@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retries, error handling and alerting · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" open><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a class="active" data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Running in production</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/11-retries-errors-alerts.html"><h1 id="retries-error-handling-and-alerting">Retries, error handling and alerting</h1>
+<p>Every pipeline fails eventually. Networks blip, APIs throttle, someone renames a column, a file arrives empty. What separates a junior pipeline from a production one is <strong>what happens next</strong>: does it recover by itself? Does it stop before bad data reaches the CEO's dashboard? Does the right person find out, with enough detail to fix it in five minutes?</p>
+<h2 id="two-kinds-of-failure">Two kinds of failure</h2>
+<div class="dg">
+<div class="dg-title">Retry the first kind. Alert on the second.</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-yellow">Transient (temporary)<small>will probably work if you try again</small></span><small>• network timeout, connection reset<br>• HTTP 429 too many requests, 503 unavailable<br>• database deadlock, briefly locked file<br>• Spark session didn't start in time</small><span class="bx c-green">→ retry automatically</span></div>
+<div class="dg-col"><span class="bx c-red">Permanent (needs a human or a code change)<small>will fail the same way every time</small></span><small>• wrong password / expired secret (401, 403)<br>• table or column doesn't exist<br>• bad data: can't cast "N/A" to a number<br>• bug in the notebook</small><span class="bx c-red">→ fail fast, alert with details</span></div>
+</div>
+<div class="dg-cap">Retrying a permanent error 10 times just delays the alert. Retrying a transient error 0 times wakes someone up for nothing.</div>
+</div>
+
+<h2 id="retries-in-fabric">Retries in Fabric</h2>
+<p>Every activity's <strong>General</strong> tab has retry settings:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Values</th>
+<th>Advice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Retry</td>
+<td>1–1000 (off by default)</td>
+<td>2–3 for copies, notebooks, web calls; 0 for steps that must not repeat (e.g. sending an email)</td>
+</tr>
+<tr>
+<td>Retry interval type</td>
+<td><strong>Fixed</strong> or <strong>Increasing delay</strong></td>
+<td>Fixed for short blips; increasing delay (exponential back-off) for outages and throttling</td>
+</tr>
+<tr>
+<td>Retry interval (sec)</td>
+<td>default 30</td>
+<td>The fixed wait, or the <em>starting</em> interval for increasing delay</td>
+</tr>
+<tr>
+<td>Max retry interval (sec)</td>
+<td>default 3600</td>
+<td>Cap for increasing delay</td>
+</tr>
+<tr>
+<td>Retry conditions (preview)</td>
+<td>Match on error code, error message or failure type</td>
+<td>Retry only what's worth retrying, e.g. error code contains <code>429</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Increasing delay</strong> picks a random wait inside a range that doubles each attempt: retry 1 waits 0–30 s, retry 2 waits 30–60 s, retry 3 waits 60–120 s, and so on up to the max. The randomness (<strong>jitter</strong>) means fifty pipelines that failed together don't all retry at the same second and knock the API over again.</p>
+<div class="viz" data-viz="retry-backoff"></div>
+
+<div class="admonition warning">
+<p class="admonition-title">Retries need idempotency</p>
+<p>A retry runs the whole activity again. If a Copy activity appended half the rows before failing, a retry appends them again. Retries are only safe on idempotent activities (Lesson 3): overwrite, replaceWhere, MERGE, or skip-already-loaded patterns.</p>
+</div>
+<h3 id="timeouts-are-part-of-retry-design">Timeouts are part of retry design</h3>
+<p>The default activity timeout is <strong>12 hours</strong>. A hung connection can sit there all night, and retries never start because the activity never "fails". Set each activity's timeout to a few times its normal duration. A timed-out activity fails, which triggers its retries, then its failure path.</p>
+<h2 id="dependency-conditions-the-four-arrows">Dependency conditions: the four arrows</h2>
+<p>Each arrow between activities has a condition. Hover on an activity's right edge to see four handles:</p>
+<table>
+<thead>
+<tr>
+<th>Arrow</th>
+<th>Next activity runs when the previous one…</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✓ <strong>On success</strong> (green)</td>
+<td>succeeded</td>
+<td>The normal flow</td>
+</tr>
+<tr>
+<td>✗ <strong>On failure</strong> (red)</td>
+<td>failed (after all retries)</td>
+<td>Alert, log, clean up</td>
+</tr>
+<tr>
+<td>→ <strong>On completion</strong> (blue)</td>
+<td>finished, success <em>or</em> failure</td>
+<td>Best-effort steps; logging that must always run</td>
+</tr>
+<tr>
+<td>↷ <strong>On skip</strong> (grey)</td>
+<td>didn't run at all (its own dependency wasn't met)</td>
+<td>Advanced error-handling patterns</td>
+</tr>
+</tbody>
+</table>
+<p>Two rules decide what runs:</p>
+<ol>
+<li><strong>Several arrows into one activity = AND.</strong> The activity waits until <em>every</em> incoming arrow's condition is true.</li>
+<li><strong>Several conditions on one arrow = OR.</strong> You can tick both <em>failure</em> and <em>skip</em> on the same dependency: "run if the previous step failed <strong>or</strong> was skipped".</li>
+</ol>
+<p>Watch the conditions in action (choose a mode):</p>
+<div class="viz" data-viz="pipeline-run"></div>
+
+<h3 id="the-classic-and-trap">The classic AND trap</h3>
+<div class="walk" data-title="Why does my alert never fire?">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">copy_orders</span><span class="ar hot">✗</span><span class="bx c-red">teams_alert</span></div>
+<div class="dg-row"><span class="bx c-purple">nb_silver</span><span class="ar hot">✗</span><span class="bx c-red">teams_alert</span></div>
+</div>
+<p class="say">Someone wants "alert if <strong>anything</strong> fails", so they connect the red ✗ arrow of <em>both</em> <code>copy_orders</code> and <code>nb_silver</code> to one <code>teams_alert</code> activity.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">copy_orders ✗ failed</span><span class="ar"></span><span class="bx c-ghost">nb_silver: skipped<br>(its input failed)</span><span class="ar"></span><span class="bx c-ghost">teams_alert: waits for BOTH<br>to have failed → never runs</span></div>
+</div>
+<p class="say"><code>copy_orders</code> fails. <code>nb_silver</code> was waiting for copy_orders' <em>success</em>, so it's <strong>skipped</strong>, not failed. <code>teams_alert</code> needs copy_orders failed <strong>AND</strong> nb_silver failed. That never happens. No alert.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">copy_orders</span><span class="ar">✓</span><span class="bx c-purple">nb_silver</span><span class="ar">✓</span><span class="bx c-yellow">sp_gold</span><span class="ar hot">✗ or ↷<br>(one arrow, two conditions)</span><span class="bx c-red">teams_alert</span></div>
+</div>
+<p class="say"><strong>Fix (generic error handler):</strong> connect only the <strong>last</strong> activity to the alert, with <strong>failure OR skip</strong> ticked on that one arrow. If any earlier step fails, everything after it is skipped, so the last step is either failed or skipped, and the alert fires. If everything succeeds, it doesn't.</p>
+</div>
+</div>
+<h3 id="how-the-pipelines-final-status-is-decided">How the pipeline's final status is decided</h3>
+<p>Fabric (like ADF) looks at the <strong>leaf</strong> activities, the ones with no arrow going out. If a leaf was skipped, it looks at that leaf's parent instead. The run <strong>succeeds only if all of these succeeded</strong>. That gives three classic patterns:</p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Arrows from the risky activity</th>
+<th>If it fails, the run shows</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Try-Catch</strong></td>
+<td>Only ✗ on failure → handler</td>
+<td><strong>Succeeded</strong> (if the handler succeeds)</td>
+<td>The failure is handled and acceptable (e.g. optional enrichment failed, logged it, move on)</td>
+</tr>
+<tr>
+<td><strong>Do-If-Else</strong></td>
+<td>✓ success → next step, and ✗ failure → handler</td>
+<td><strong>Failed</strong></td>
+<td>Most production steps: run the handler (alert, cleanup) <em>and</em> keep the run red in monitoring</td>
+</tr>
+<tr>
+<td><strong>Do-If-Skip-Else</strong></td>
+<td>✓ success → next step (+ a dummy activity on skip), ✗ failure → handler</td>
+<td><strong>Succeeded</strong></td>
+<td>Rare: handled failure, but with a success path too</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">Keep it red</p>
+<p>If your failure path sends an alert but the run shows <strong>Succeeded</strong>, dashboards of pipeline health lie, and anyone re-running "failed runs" will miss it. When you catch an error only to alert, finish the failure path with a <strong>Fail</strong> activity so the run ends <strong>Failed</strong> with your message.</p>
+</div>
+<h3 id="a-complete-error-handling-layout">A complete error-handling layout</h3>
+<div class="dg">
+<div class="dg-title">Production pattern: retries + generic handler + log + alert + fail</div>
+<div class="dg-row"><span class="bx c-blue">copy_orders<small>retry 2</small></span><span class="ar">✓</span><span class="bx c-purple">nb_silver<small>retry 1</small></span><span class="ar">✓</span><span class="bx c-yellow">sp_gold<small>retry 2</small></span><span class="ar">✓</span><span class="bx c-green">refresh_model</span></div>
+<div class="dg-row"><span class="bx c-green">refresh_model</span><span class="ar hot">✗ or ↷</span><span class="bx c-grey">sp_log_failure<small>INSERT into etl_run_log</small></span><span class="ar">→ completion</span><span class="bx c-red">teams_alert</span><span class="ar">→ completion</span><span class="bx c-red">fail_run<small>Fail activity</small></span></div>
+<div class="dg-cap">On completion arrows after the logging step mean "alert even if logging itself broke". The final Fail activity keeps the run status red.</div>
+</div>
+
+<h2 id="writing-good-error-messages">Writing good error messages</h2>
+<p>Every activity exposes its error after it fails:</p>
+<div class="highlight"><pre><span></span><code>@activity('nb_silver').error.message      → "RuntimeError: 312 duplicate order_ids in silver_orders for 2026-11-02"
+@activity('nb_silver').error.errorCode    → e.g. "6002"
+@activity('nb_silver').Status             → "Failed"
+</code></pre></div>
+
+<p>But in a generic handler you don't know <em>which</em> activity failed. Two practical tricks:</p>
+<ol>
+<li><strong>Check each one</strong> with <code>coalesce</code> and the <code>?.</code> operator, taking the first error that exists:</li>
+</ol>
+<div class="highlight"><pre><span></span><code>@coalesce(activity('copy_orders')?.error?.message,
+          activity('nb_silver')?.error?.message,
+          activity('sp_gold')?.error?.message,
+          'Unknown error: check the Monitoring hub')
+</code></pre></div>
+
+<ol start="2">
+<li><strong>Point people to the run.</strong> Always include the pipeline name and <code>@pipeline().RunId</code>, so whoever reads the alert can open the exact run in the Monitoring hub.</li>
+</ol>
+<h2 id="alerting-telling-the-right-human">Alerting: telling the right human</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>How</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Schedule failure notifications</strong></td>
+<td>In the Schedule pane, list users/groups</td>
+<td>Zero-effort safety net for scheduled runs</td>
+</tr>
+<tr>
+<td><strong>Teams activity</strong></td>
+<td>Post a message to a channel or chat, with dynamic content</td>
+<td>Team-visible alerts with details</td>
+</tr>
+<tr>
+<td><strong>Office 365 Outlook activity</strong></td>
+<td>Send an email (to, subject, HTML body all dynamic)</td>
+<td>Formal notifications, people outside Teams</td>
+</tr>
+<tr>
+<td><strong>Activator alerts</strong></td>
+<td>Rules on job events across items (e.g. "any pipeline in prod-ws failed")</td>
+<td>Central alerting without editing every pipeline</td>
+</tr>
+<tr>
+<td><strong>Web activity</strong></td>
+<td>Call PagerDuty, ServiceNow, Slack, a webhook</td>
+<td>On-call paging and ticketing</td>
+</tr>
+</tbody>
+</table>
+<p>A Teams activity message built with dynamic content:</p>
+<div class="highlight"><pre><span></span><code>🔴 Pipeline FAILED: @{pipeline().PipelineName}
+Run ID: @{pipeline().RunId}
+Triggered: @{pipeline().TriggerTime} (UTC) by @{pipeline().TriggerName}
+Error: @{coalesce(activity('nb_silver')?.error?.message, activity('copy_orders')?.error?.message, 'see run')}
+Impact: Gold sales tables NOT refreshed; dashboards show yesterday's data.
+Runbook: https://wiki.example.com/runbooks/pl_sales_nightly
+</code></pre></div>
+
+<h3 id="what-makes-an-alert-good">What makes an alert good</h3>
+<div class="split">
+<div>
+<p><strong>❌ Bad alert</strong></p>
+<blockquote>
+<p>Pipeline failed.</p>
+</blockquote>
+<p>Which pipeline? What broke? Does anyone need to act right now? People learn to ignore these.</p>
+</div>
+<div>
+<p><strong>✅ Good alert</strong></p>
+<blockquote>
+<p>🔴 <strong>pl_sales_nightly FAILED</strong> at nb_silver (run 7f3a…). Error: 312 duplicate order_ids for 2026-11-02. Impact: sales dashboard stale. Runbook: link.</p>
+</blockquote>
+<p>What, where, why, impact, and what to do.</p>
+</div>
+</div>
+<p>Rules of thumb:</p>
+<ul>
+<li><strong>Actionable or silent.</strong> Every alert should need a human. If nobody acts on it, delete it or turn it into a log entry. Too many alerts = <strong>alert fatigue</strong> = real alerts ignored.</li>
+<li><strong>Route by severity.</strong> Production Gold failures → on-call/Teams channel; dev failures → nobody's phone.</li>
+<li><strong>One alert per incident.</strong> A failed pipeline that retries hourly shouldn't send 24 messages.</li>
+<li><strong>Alert on missing success, not just on failure.</strong> A pipeline that never <em>started</em> (schedule disabled, owner left) sends no failure alert. Monitor <strong>freshness</strong> too: "silver_orders hasn't been updated for 26 hours" (Lesson 12).</li>
+</ul>
+<h2 id="cleaning-up-after-failure">Cleaning up after failure</h2>
+<p>If a step fails halfway, leave things as they were before it started:</p>
+<ul>
+<li>Write to <strong>staging</strong>, then swap/MERGE in one step, so a failure leaves the real table untouched.</li>
+<li>Prefer <strong>Delta</strong> writes: a failed Spark write never commits, so readers keep seeing the previous version.</li>
+<li>For files, write to a temp folder and <strong>move</strong> on success; a failure path can <strong>Delete</strong> the temp folder.</li>
+<li>Keep watermarks/state updates as the <strong>last</strong> step (Lesson 3).</li>
+</ul>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-retry-or-not-easy">1. Retry or not? <span class="tag easy">Easy</span></h4>
+<p>For each error, say whether retries are likely to help: (a) <code>HTTP 429 Too Many Requests</code>; (b) <code>Login failed for user 'etl_svc'</code>; (c) <code>Connection timeout after 30 s</code>; (d) <code>Invalid column name 'cust_id'</code>; (e) <code>Spark session failed to start: capacity throttled</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) Yes, with increasing delay. (b) No: credentials are wrong or expired; alert. (c) Usually yes. (d) No: the schema changed or the code is wrong; alert. (e) Often yes after a delay (capacity frees up), but repeated throttling means the capacity is undersized: alert if it persists.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-which-activities-run-medium">2. Which activities run? <span class="tag medium">Medium</span></h4>
+<p><code>A</code> →✓ <code>B</code> →✓ <code>C</code>. <code>B</code> →✗ <code>D</code>. <code>C</code> →→(completion) <code>E</code>. A succeeds, B fails. Which of C, D, E run, and is the pipeline Succeeded or Failed?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>C is <strong>skipped</strong> (B didn't succeed). D <strong>runs</strong> (B failed). E depends on C's <em>completion</em>; C was skipped, not completed, so E is <strong>skipped</strong> too. Final status: leaves are D and E. E was skipped, so look at its parent C, also skipped, so look at C's parent B: <strong>Failed</strong>. Since B has both a success path and a failure path (Do-If-Else), the pipeline is <strong>Failed</strong> even if D succeeds.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-fix-the-alert-medium">3. Fix the alert <span class="tag medium">Medium</span></h4>
+<p>A pipeline runs <code>copy → nb_silver → sp_gold</code> in sequence. The developer connected the failure arrows of all three to one Outlook activity. Copy failed last night and nobody got an email. Explain and redesign.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Multiple dependencies are <strong>AND</strong>: the email waits for copy, nb_silver <em>and</em> sp_gold to all fail. When copy fails, the other two are skipped, so the condition is never met. Redesign: one dependency from the <strong>last</strong> activity (<code>sp_gold</code>) to the Outlook activity with conditions <strong>failure OR skip</strong>. Any failure upstream makes <code>sp_gold</code> skipped (or failed), so the email fires. Build the message with <code>coalesce</code> over each activity's <code>?.error?.message</code>, and add a Fail activity afterwards to keep the run red.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-design-retry-settings-medium">4. Design retry settings <span class="tag medium">Medium</span></h4>
+<p>A Web activity calls a partner API that's rate-limited (returns 429) and occasionally down for maintenance for up to 20 minutes. Choose retry count, interval type, interval and max interval, and any retry condition.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>One reasonable design: <strong>Increasing delay</strong>, starting interval 30 s, max interval 600 s, retry count 6. Waits roughly 0–30, 30–60, 60–120, 120–240, 240–480, then up to 600 s: that covers 20+ minutes of downtime in total. Add retry conditions so it retries on error codes containing <code>429</code> or <code>503</code> only, so a 401 (bad credentials) fails immediately and alerts. Set the activity timeout so a single call can't hang for hours.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-interview-walk-me-through-your-error-handling-hard">5. Interview: "Walk me through your error handling" <span class="tag hard">Hard</span></h4>
+<p>Answer as you would for a Fabric pipeline you built.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>"I separate transient from permanent failures. Every activity that touches the network has retries: two or three, with increasing delay for APIs, and timeouts set to a few times the normal duration so hung steps fail fast. Every step is idempotent, so retries and manual reruns are safe.</p>
+<p>For the flow, I use success arrows for the main path, so downstream steps, especially Gold and the report refresh, are skipped when anything upstream fails; consumers keep yesterday's correct data instead of partial data. At the end I have a generic handler: one dependency from the last activity with 'failure or skipped', which logs the run ID and error to an audit table, posts a Teams message with pipeline, run ID, failing step, error, impact and runbook link, and then a Fail activity so the run stays red.</p>
+<p>Data problems are failures too: notebooks raise exceptions on quality checks, and Fail activities stop the pipeline on empty or suspicious loads. Finally, I monitor freshness separately, because a pipeline that never started never sends a failure alert."</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/11-retries-errors-alerts.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">← Scheduling, triggers and cron expressions</a><a class="next" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#two-kinds-of-failure">Two kinds of failure</a></li>
+<li><a href="#retries-in-fabric">Retries in Fabric</a></li>
+<li><a href="#dependency-conditions-the-four-arrows">Dependency conditions: the four arrows</a></li>
+<li><a href="#writing-good-error-messages">Writing good error messages</a></li>
+<li><a href="#alerting-telling-the-right-human">Alerting: telling the right human</a></li>
+<li><a href="#cleaning-up-after-failure">Cleaning up after failure</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

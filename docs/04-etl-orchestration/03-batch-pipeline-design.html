@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batch pipeline design: full, incremental, idempotent · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" open><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a class="active" data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Foundations</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/03-batch-pipeline-design.html"><h1 id="batch-pipeline-design-full-incremental-idempotent">Batch pipeline design: full, incremental, idempotent</h1>
+<p>A batch pipeline runs on a schedule and processes a chunk of data. Writing one that works <strong>once</strong> is easy. Writing one that still gives correct numbers after a crash, a retry, a re-run, a late file and a backfill of last year is the real skill. This lesson gives you the patterns that make that possible. They are the same in Fabric, Airflow, Dagster or plain Python.</p>
+<h2 id="the-golden-rule-idempotency">The golden rule: idempotency</h2>
+<p><strong>Idempotent</strong> means: <em>running the pipeline twice for the same input gives exactly the same result as running it once.</em> No duplicates, no missing rows, no double-counted revenue.</p>
+<p>Why does it matter so much? Because pipelines <strong>will</strong> run twice. A retry after a timeout, an engineer clicking "Rerun", an orchestrator recovering after an outage, a backfill. If your pipeline isn't idempotent, every one of those quietly corrupts data.</p>
+<div class="walk" data-title="A non-idempotent pipeline doubles revenue">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">02:00 run<small>INSERT yesterday's 1,000 orders</small></span><span class="ar"></span><table class="dt"><caption>fact_sales (3 Nov)</caption><tr><th>rows</th><th>revenue</th></tr><tr class="hl-g"><td>1,000</td><td>₹5,00,000</td></tr></table></div>
+</div>
+<p class="say">The pipeline appends yesterday's orders to <code>fact_sales</code>. Correct so far.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">Refresh report step times out<small>pipeline marked FAILED</small></span></div>
+</div>
+<p class="say">A later step (refreshing the report) times out, so the whole run shows <strong>Failed</strong> in monitoring.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">09:00 engineer clicks Rerun<small>INSERT the same 1,000 orders again</small></span><span class="ar"></span><table class="dt"><caption>fact_sales (3 Nov)</caption><tr><th>rows</th><th>revenue</th></tr><tr class="hl-r"><td>2,000</td><td>₹10,00,000</td></tr></table></div>
+</div>
+<p class="say">The on-call engineer does the natural thing and reruns it. The <code>INSERT</code> runs again: <strong>revenue doubles</strong>. The CEO's dashboard says it was a record day. Nobody notices for a week.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Idempotent version<small>DELETE 3 Nov, then INSERT 3 Nov<br>(or MERGE on order_id)</small></span><span class="ar"></span><table class="dt"><caption>after any number of runs</caption><tr><th>rows</th><th>revenue</th></tr><tr class="hl-g"><td>1,000</td><td>₹5,00,000</td></tr></table></div>
+</div>
+<p class="say">The fix: write so that re-running <strong>replaces</strong> the same slice instead of adding to it. Now rerunning is always safe, and on-call life gets much calmer.</p>
+</div>
+</div>
+<h3 id="four-ways-to-make-a-write-idempotent">Four ways to make a write idempotent</h3>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>How it works</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Full overwrite</strong></td>
+<td>Replace the whole table each run</td>
+<td>Small tables (&lt; a few million rows), dimensions, Gold aggregates</td>
+</tr>
+<tr>
+<td><strong>Delete-insert a partition</strong> (overwrite a slice)</td>
+<td>Delete rows for <code>order_date = '2026-11-03'</code>, insert that day again</td>
+<td>Fact tables processed one day/hour at a time</td>
+</tr>
+<tr>
+<td><strong>MERGE / upsert on a key</strong></td>
+<td>Update rows whose key exists, insert new keys</td>
+<td>Data where rows change (order status updates), CDC feeds</td>
+</tr>
+<tr>
+<td><strong>Track what's been loaded</strong></td>
+<td>Keep a list of processed files/batch IDs; skip ones already done</td>
+<td>Appending raw files to Bronze</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Pattern 2 in a Fabric Warehouse: delete-insert one day inside a transaction</span>
+<span class="k">BEGIN</span><span class="w"> </span><span class="k">TRANSACTION</span><span class="p">;</span>
+<span class="w">    </span><span class="k">DELETE</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">fact_sales</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">order_date</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'2026-11-03'</span><span class="p">;</span>
+<span class="w">    </span><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">fact_sales</span><span class="w"> </span><span class="p">(</span><span class="n">order_id</span><span class="p">,</span><span class="w"> </span><span class="n">order_date</span><span class="p">,</span><span class="w"> </span><span class="n">customer_id</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="n">order_id</span><span class="p">,</span><span class="w"> </span><span class="n">order_date</span><span class="p">,</span><span class="w"> </span><span class="n">customer_id</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w">   </span><span class="n">dbo</span><span class="p">.</span><span class="n">stg_orders</span>
+<span class="w">    </span><span class="k">WHERE</span><span class="w">  </span><span class="n">order_date</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'2026-11-03'</span><span class="p">;</span>
+<span class="k">COMMIT</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># Pattern 2 with Delta in a Fabric notebook: replaceWhere overwrites only that slice, atomically</span>
+<span class="p">(</span><span class="n">day_df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span>
+       <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"replaceWhere"</span><span class="p">,</span> <span class="s2">"order_date = '2026-11-03'"</span><span class="p">)</span>
+       <span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"fact_sales"</span><span class="p">))</span>
+
+<span class="c1"># Pattern 3: MERGE on the business key</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">delta.tables</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeltaTable</span>
+<span class="p">(</span><span class="n">DeltaTable</span><span class="o">.</span><span class="n">forName</span><span class="p">(</span><span class="n">spark</span><span class="p">,</span> <span class="s2">"silver_orders"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"t"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">updates</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"s"</span><span class="p">),</span> <span class="s2">"t.order_id = s.order_id"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">whenMatchedUpdateAll</span><span class="p">(</span><span class="n">condition</span><span class="o">=</span><span class="s2">"s.updated_at &gt; t.updated_at"</span><span class="p">)</span>   <span class="c1"># only newer versions</span>
+    <span class="o">.</span><span class="n">whenNotMatchedInsertAll</span><span class="p">()</span>
+    <span class="o">.</span><span class="n">execute</span><span class="p">())</span>
+</code></pre></div>
+
+<div class="admonition warning">
+<p class="admonition-title">Plain INSERT/append is the danger zone</p>
+<p><code>INSERT INTO</code> and <code>mode("append")</code> are only idempotent if something else stops duplicates, such as a list of already-loaded files (pattern 4) or a later dedupe step. Every time you write "append", ask: <em>what happens if this runs twice?</em></p>
+</div>
+<h2 id="full-load-vs-incremental-load">Full load vs incremental load</h2>
+<div class="dg">
+<div class="dg-title">Two ways to keep a copy of a source table</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">Full load</span><div class="dg-row"><span class="bx c-grey">source<small>10 M rows</small></span><span class="ar">copy ALL</span><span class="bx c-yellow">target<small>replaced: 10 M rows</small></span></div><small>Simple, always correct, catches deletes.<br>Slow and costly for big tables.</small></div>
+<div class="dg-col"><span class="dg-label">Incremental load</span><div class="dg-row"><span class="bx c-grey">source<small>10 M rows<br>(5 K changed)</small></span><span class="ar">copy CHANGES</span><span class="bx c-green">target<small>merge 5 K rows</small></span></div><small>Fast and cheap.<br>Needs a way to find changes; deletes are tricky.</small></div>
+</div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Full load</th>
+<th>Incremental load</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What's copied</td>
+<td>Everything, every run</td>
+<td>Only new/changed rows since last run</td>
+</tr>
+<tr>
+<td>Speed and cost</td>
+<td>Grows with table size</td>
+<td>Grows with <em>change</em> size</td>
+</tr>
+<tr>
+<td>Detects deletes</td>
+<td>Yes (deleted rows just aren't there)</td>
+<td>Only with CDC or a periodic full reconcile</td>
+</tr>
+<tr>
+<td>Complexity</td>
+<td>Very low</td>
+<td>Medium: needs state (watermark) and merge logic</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>Dimensions, lookup tables, anything under a few million rows</td>
+<td>Big fact/event tables, frequent loads</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule of thumb:</strong> start with full loads. Switch a table to incremental when the full load gets too slow or expensive. A common real setup: dimensions full-load nightly, facts incremental.</p>
+<h2 id="finding-the-changes-watermark-vs-cdc">Finding the changes: watermark vs CDC</h2>
+<h3 id="watermark-high-water-mark">Watermark (high-water mark)</h3>
+<p>The source table has a column that always increases when a row is inserted or updated: <code>updated_at</code>, an identity <code>id</code>, or a SQL Server <code>rowversion</code>. You store the highest value you've loaded, and next time you ask for rows above it.</p>
+<div class="walk" data-title="Watermark load across three nights (including a failure)">
+<div class="frame">
+<div class="dg">
+<div class="dg-row">
+<table class="dt"><caption>etl_watermark (control table)</caption><tr><th>table</th><th>last_value</th></tr><tr><td>orders</td><td>2026-11-01 23:59</td></tr></table><span class="ar">Night 1 reads</span><span class="bx c-blue">WHERE updated_at &gt; '11-01 23:59'<br>AND updated_at &lt;= '11-02 23:59'</span></div>
+</div>
+<p class="say"><strong>Night 1.</strong> Read the old watermark. Also fix an <strong>upper bound</strong> at the start of the run (here, now = 11-02 23:59), so rows arriving <em>during</em> the copy are left for next time instead of half-copied.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">copy + MERGE 4,210 rows ✓</span><span class="ar">then</span><table class="dt"><caption>etl_watermark</caption><tr><th>table</th><th>last_value</th></tr><tr class="hl-g"><td>orders</td><td>2026-11-02 23:59</td></tr></table></div>
+</div>
+<p class="say">Load succeeds, <strong>then</strong> the watermark moves to the upper bound. Order matters: update the watermark only after the data is safely written.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Night 2: rows &gt; 11-02 23:59</span><span class="ar"></span><span class="bx c-red">MERGE fails ✗</span><span class="ar"></span><table class="dt"><caption>etl_watermark</caption><tr><th>table</th><th>last_value</th></tr><tr class="hl-y"><td>orders</td><td>2026-11-02 23:59</td></tr></table></div>
+</div>
+<p class="say"><strong>Night 2</strong> fails halfway. Because the watermark update is the <em>last</em> step, it never ran. The watermark still says 11-02 23:59.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Night 3: rows &gt; 11-02 23:59<small>covers night 2 AND night 3</small></span><span class="ar"></span><span class="bx c-green">MERGE ✓</span><span class="ar"></span><table class="dt"><caption>etl_watermark</caption><tr><th>table</th><th>last_value</th></tr><tr class="hl-g"><td>orders</td><td>2026-11-04 23:59</td></tr></table></div>
+</div>
+<p class="say"><strong>Night 3</strong> automatically picks up both missed and new rows. MERGE makes any rows partially written on night 2 harmless. Self-healing, with zero manual work.</p>
+</div>
+</div>
+<div class="highlight"><pre><span></span><code><span class="c1">-- The control table, created once (Fabric Warehouse or SQL database)</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">etl_watermark</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">table_name</span><span class="w">  </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">last_value</span><span class="w">  </span><span class="n">DATETIME2</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span>
+<span class="p">);</span>
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">etl_watermark</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">'orders'</span><span class="p">,</span><span class="w"> </span><span class="s1">'1900-01-01'</span><span class="p">);</span>
+
+<span class="c1">-- Source query used by the Copy activity (values come from pipeline expressions)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span>
+<span class="k">FROM</span><span class="w">   </span><span class="n">dbo</span><span class="p">.</span><span class="n">orders</span>
+<span class="k">WHERE</span><span class="w">  </span><span class="n">updated_at</span><span class="w"> </span><span class="o">&gt;</span><span class="w">  </span><span class="s1">'&lt;old watermark&gt;'</span>
+<span class="w">  </span><span class="k">AND</span><span class="w">  </span><span class="n">updated_at</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="s1">'&lt;run upper bound&gt;'</span><span class="p">;</span>
+
+<span class="c1">-- Last step of the pipeline, only on success</span>
+<span class="k">UPDATE</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">etl_watermark</span>
+<span class="k">SET</span><span class="w">    </span><span class="n">last_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;run upper bound&gt;'</span>
+<span class="k">WHERE</span><span class="w">  </span><span class="k">table_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'orders'</span><span class="p">;</span>
+</code></pre></div>
+
+<p><strong>Watermark limitations, and fixes:</strong></p>
+<ul>
+<li><strong>Deletes are invisible.</strong> A deleted row has no <code>updated_at</code>. Fix: soft deletes in the source (<code>is_deleted</code> flag), CDC, or a weekly full reconcile.</li>
+<li><strong>Someone updates a row without touching <code>updated_at</code>.</strong> Fix: use <code>rowversion</code> (SQL Server bumps it automatically) or CDC.</li>
+<li><strong>Late-arriving rows</strong> (a row committed at 00:05 with <code>updated_at</code> = 23:58, after you already read up to 23:59). Fix: a <strong>lookback window</strong>: read <code>updated_at &gt; watermark - 1 hour</code>, and rely on MERGE to absorb the overlap.</li>
+</ul>
+<h3 id="cdc-change-data-capture">CDC (change data capture)</h3>
+<p>The source database itself records every insert, update and delete in a change log (SQL Server CDC, Postgres logical replication, MySQL binlog). The pipeline reads the log since its last position.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Watermark</th>
+<th>CDC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Needs</td>
+<td>A reliable increasing column</td>
+<td>CDC enabled on the source (DBA help)</td>
+</tr>
+<tr>
+<td>Captures inserts/updates</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Captures deletes</td>
+<td><strong>No</strong></td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>Load on source</td>
+<td>A range query on the table</td>
+<td>Reads the change log (lighter)</td>
+</tr>
+<tr>
+<td>In Fabric</td>
+<td>Copy job incremental (watermark) or your own pipeline</td>
+<td>Copy job CDC, Mirroring</td>
+</tr>
+</tbody>
+</table>
+<p>In Fabric, <strong>Copy job</strong> does both for you: pick a watermark column, or let it detect CDC-enabled tables, and it stores the state itself. Lesson 6 shows how. Building the watermark pattern by hand (Lesson 9) is still worth learning: it's a classic interview question and you'll meet hand-built versions in every company.</p>
+<h2 id="backfills-re-running-history">Backfills: re-running history</h2>
+<p>A <strong>backfill</strong> is running a pipeline for past periods: a new table needs 2 years of history, or a bug fix must be re-applied to last quarter. If your pipeline is built right, a backfill is just "run it with a different date".</p>
+<p>The trick is to make the pipeline take <strong>the period it should process as a parameter</strong>, instead of reading "today" from the clock.</p>
+<div class="split">
+<div>
+<p><strong>❌ Hard to backfill</strong></p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span><span class="p">,</span> <span class="n">timedelta</span>
+<span class="n">day</span> <span class="o">=</span> <span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">process</span><span class="p">(</span><span class="n">day</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The pipeline always means "yesterday", so loading 1 March is impossible without editing code.</p>
+</div>
+<div>
+<p><strong>✅ Easy to backfill</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1"># day comes from the orchestrator:</span>
+<span class="c1"># a pipeline parameter / Airflow's logical date</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">day</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="n">process</span><span class="p">(</span><span class="n">day</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">date_range</span><span class="p">(</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-12-31"</span><span class="p">):</span>
+    <span class="n">run</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>        <span class="c1"># safe: each day is replaced</span>
+</code></pre></div>
+
+</div>
+</div>
+<p>Parameter + idempotent write = backfills you can run with confidence, as many times as you need.</p>
+<h2 id="designing-the-steps-staging-atomic-swaps-and-audit-columns">Designing the steps: staging, atomic swaps and audit columns</h2>
+<p><strong>Stage, then publish.</strong> Load into a staging table first, validate it, then move it to the real table in one atomic step. Readers never see half-loaded data.</p>
+<div class="dg">
+<div class="dg-title">Stage → validate → publish</div>
+<div class="dg-row"><span class="bx c-grey">source</span><span class="ar">copy</span><span class="bx c-yellow">stg_orders<small>truncated each run</small></span><span class="ar">checks:<br>row count &gt; 0?<br>no NULL keys?</span><span class="bx c-blue">MERGE / swap</span><span class="ar"></span><span class="bx c-green">orders<small>what reports read</small></span></div>
+<div class="dg-row"><span class="bx c-red">checks fail → stop, alert, keep yesterday's good data</span></div>
+</div>
+
+<p><strong>Add audit columns</strong> to every table you write: <code>_ingested_at</code> (when it was loaded), <code>_source_file</code> or <code>_source_system</code>, <code>_pipeline_run_id</code>. When a number looks wrong, these tell you exactly which run produced it.</p>
+<p><strong>Be deterministic.</strong> The same input should always produce the same output. Avoid <code>now()</code>, <code>uuid()</code> or random sampling inside transformations; pass the run date as a parameter and derive values from it.</p>
+<p><strong>Make steps small and restartable.</strong> Five steps that can each be re-run beat one giant script that must start from scratch.</p>
+<h2 id="handling-duplicates">Handling duplicates</h2>
+<p>Sources send duplicates more often than you'd think: retries in the source's own export, overlapping file drops, the lookback window. Deduplicate on the business key, keeping the newest version:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Keep the latest version of each order (Fabric Warehouse / Spark SQL)</span>
+<span class="k">WITH</span><span class="w"> </span><span class="n">ranked</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="p">,</span>
+<span class="w">           </span><span class="n">ROW_NUMBER</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">order_id</span>
+<span class="w">                              </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">updated_at</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">_ingested_at</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rn</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w">   </span><span class="n">stg_orders</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">ranked</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">rn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="the-pipeline-design-checklist">The pipeline design checklist</h2>
+<p>Use this for every pipeline you build, and in interviews when asked "how would you design X?":</p>
+<ol>
+<li><strong>Grain:</strong> what does one run process? (a day, an hour, a file, a batch ID)</li>
+<li><strong>Load type:</strong> full or incremental? If incremental, watermark or CDC? How are deletes handled?</li>
+<li><strong>Idempotency:</strong> what happens if this exact run executes twice? (overwrite / replaceWhere / MERGE / skip-loaded-files)</li>
+<li><strong>State:</strong> where is the watermark stored, and is it updated <em>after</em> success only?</li>
+<li><strong>Late data:</strong> is there a lookback window?</li>
+<li><strong>Backfill:</strong> can I run it for any past period via a parameter?</li>
+<li><strong>Validation:</strong> what checks stop bad data from reaching Gold?</li>
+<li><strong>Lineage:</strong> audit columns on every table?</li>
+<li><strong>Failure:</strong> retries, alerts, and does a failure leave consumers on yesterday's good data?</li>
+</ol>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-is-it-idempotent-easy">1. Is it idempotent? <span class="tag easy">Easy</span></h4>
+<p>For each write, say whether re-running it for the same day is safe.
+(a) <code>INSERT INTO fact_sales SELECT * FROM stg WHERE order_date = @day</code>
+(b) <code>df.write.mode("overwrite").option("replaceWhere", f"order_date = '{day}'").saveAsTable("fact_sales")</code>
+(c) <code>MERGE INTO dim_customer USING stg ON dim_customer.customer_id = stg.customer_id …</code>
+(d) <code>df.write.mode("append").saveAsTable("bronze_orders")</code> where <code>df</code> contains only files not already listed in <code>bronze_orders._source_file</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <strong>Not safe</strong>: a second run inserts the day again, so duplicates. Add <code>DELETE … WHERE order_date = @day</code> first (in one transaction).
+(b) <strong>Safe</strong>: replaceWhere atomically replaces just that day.
+(c) <strong>Safe</strong>: MERGE updates existing keys and inserts new ones; running twice changes nothing (as long as the source has one row per key).
+(d) <strong>Safe</strong>: already-loaded files are filtered out, so the second run appends 0 rows.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-order-the-steps-easy">2. Order the steps <span class="tag easy">Easy</span></h4>
+<p>Put these watermark-pipeline steps in the correct order: (A) update watermark table, (B) read old watermark, (C) copy rows between old watermark and upper bound, (D) capture the run's upper bound, (E) MERGE staged rows into target.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><strong>B → D → C → E → A.</strong> Read where you left off, fix the upper bound for this run, copy that range, merge it, and only then move the watermark forward. If anything before A fails, the next run simply repeats the same range.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-the-vanishing-deletes-medium">3. The vanishing deletes <span class="tag medium">Medium</span></h4>
+<p>Your incremental orders load uses <code>updated_at</code> as a watermark. Finance says cancelled-and-deleted orders still appear in the report. Why, and give two ways to fix it.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>A deleted row no longer exists in the source, so the <code>WHERE updated_at &gt; watermark</code> query can never return it. The target keeps the old copy forever.</p>
+<p>Fixes: (1) Switch to <strong>CDC</strong> (Fabric Copy job CDC or Mirroring), which captures delete events and applies them with MERGE. (2) Ask the source to use <strong>soft deletes</strong> (<code>is_deleted = 1</code> plus updating <code>updated_at</code>), so deletes arrive as updates. (3) Run a periodic <strong>full reconcile</strong>: weekly, compare all source keys to target keys and delete those missing from the source.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-design-a-backfill-medium">4. Design a backfill <span class="tag medium">Medium</span></h4>
+<p>A new Gold table <code>gold_daily_store_sales</code> needs data from 1 Jan 2024 until today. The daily pipeline currently calculates <code>yesterday = today - 1</code> inside a notebook. What two changes make a safe backfill possible, and how would you run it?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<ol>
+<li>Make the day a <strong>parameter</strong> of the notebook/pipeline (default: yesterday), instead of reading the clock inside the code.</li>
+<li>Make the write <strong>idempotent per day</strong>, e.g. <code>replaceWhere "sales_date = '&lt;day&gt;'"</code> or delete-insert for that date.</li>
+</ol>
+<p>Then run it for each day from 2024-01-01 onwards: a ForEach over a list of dates in a Fabric pipeline (Lesson 9), with a sensible batch count, or a loop calling the notebook. Because each day replaces itself, a failed day can simply be re-run.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-interview-design-an-incremental-load-hard">5. Interview: design an incremental load <span class="tag hard">Hard</span></h4>
+<p>"Our <code>transactions</code> table in Azure SQL has 2 billion rows and grows by 5 million per day. Rows can be updated for up to 3 days after creation. Design the daily load into Fabric." Answer using the checklist.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<ul>
+<li><strong>Grain:</strong> one run per day.</li>
+<li><strong>Load type:</strong> incremental. If the DBA can enable CDC, use Copy job with CDC (captures updates and deletes). Otherwise use a watermark on <code>updated_at</code> (or <code>rowversion</code>).</li>
+<li><strong>Late updates:</strong> rows change for 3 days, which the watermark on <code>updated_at</code> handles naturally because updates bump it. Add a small lookback (e.g. 1 hour) for commit delays.</li>
+<li><strong>Idempotency:</strong> land the changed rows in Bronze/staging, dedupe by <code>transaction_id</code> keeping the latest <code>updated_at</code>, then MERGE into Silver.</li>
+<li><strong>State:</strong> watermark in a control table, updated only after the MERGE succeeds (or let Copy job manage it).</li>
+<li><strong>Deletes:</strong> CDC, or a weekly key reconcile if only watermark is possible.</li>
+<li><strong>Initial load:</strong> one-time full copy, partitioned by month in parallel so it doesn't run for days.</li>
+<li><strong>Validation:</strong> compare source row counts per day with target counts; check no NULL keys.</li>
+<li><strong>Backfill:</strong> run date passed as a parameter, so any day can be reprocessed.</li>
+<li><strong>Failure:</strong> retries on copy, alert on failure, Gold only rebuilt if Silver succeeded.</li>
+</ul>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/03-batch-pipeline-design.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/02-etl-vs-elt.html">← ETL vs ELT: when to use which</a><a class="next" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#the-golden-rule-idempotency">The golden rule: idempotency</a></li>
+<li><a href="#full-load-vs-incremental-load">Full load vs incremental load</a></li>
+<li><a href="#finding-the-changes-watermark-vs-cdc">Finding the changes: watermark vs CDC</a></li>
+<li><a href="#backfills-re-running-history">Backfills: re-running history</a></li>
+<li><a href="#designing-the-steps-staging-atomic-swaps-and-audit-columns">Designing the steps: staging, atomic swaps and audit columns</a></li>
+<li><a href="#handling-duplicates">Handling duplicates</a></li>
+<li><a href="#the-pipeline-design-checklist">The pipeline design checklist</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

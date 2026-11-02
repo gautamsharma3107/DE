@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parameters, expressions and control flow · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" open><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a class="active" data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Fabric Data Factory</span><span class="time">⏱ 75 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html"><h1 id="parameters-expressions-and-control-flow">Parameters, expressions and control flow</h1>
+<p>A pipeline with everything hard-coded loads one table. A pipeline built with <strong>parameters</strong>, <strong>expressions</strong> and <strong>control-flow activities</strong> can load fifty tables, any date, in dev or prod, from one design. This lesson is where pipelines start to feel like programming, and it ends with the pattern every data team uses: the <strong>metadata-driven pipeline</strong>.</p>
+<h2 id="three-kinds-of-values">Three kinds of values</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Pipeline <strong>parameter</strong></th>
+<th>Pipeline <strong>variable</strong></th>
+<th><strong>Variable library</strong> value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Like in Python…</td>
+<td>A function argument</td>
+<td>A local variable</td>
+<td>A config file per environment</td>
+</tr>
+<tr>
+<td>Set when</td>
+<td>The run starts (by a schedule, trigger, parent pipeline or you)</td>
+<td>During the run, by Set/Append Variable</td>
+<td>Per workspace/stage (dev, test, prod)</td>
+</tr>
+<tr>
+<td>Can change during run?</td>
+<td>No (read-only)</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Expression</td>
+<td><code>@pipeline().parameters.run_date</code></td>
+<td><code>@variables('row_count')</code></td>
+<td><code>@pipeline().libraryVariables.&lt;name&gt;</code> (inserted by the expression builder)</td>
+</tr>
+<tr>
+<td>Use for</td>
+<td>Which date/table/region to process</td>
+<td>Counters, lists built in a loop, flags</td>
+<td>Server names, connection IDs, email lists that differ per environment</td>
+</tr>
+</tbody>
+</table>
+<h2 id="expressions-the-pipelines-formula-language">Expressions: the pipeline's formula language</h2>
+<p>Any property that shows <strong>Add dynamic content</strong> accepts an expression. Expressions start with <code>@</code>:</p>
+<div class="highlight"><pre><span></span><code>@pipeline().parameters.table_name                      → 'orders'
+@concat('bronze_', pipeline().parameters.table_name)   → 'bronze_orders'
+@utcNow()                                              → '2026-11-03T02:00:05.1234567Z'
+@formatDateTime(utcNow(), 'yyyy-MM-dd')                → '2026-11-03'
+@addDays(pipeline().TriggerTime, -1)                   → yesterday, as a timestamp
+@if(equals(pipeline().parameters.full_reload, true), 'overwrite', 'append')
+@coalesce(pipeline().parameters.run_date, formatDateTime(addDays(utcNow(), -1), 'yyyy-MM-dd'))
+</code></pre></div>
+
+<p><strong>String interpolation</strong> with <code>@{ }</code> mixes text and expressions: much easier to read than nested <code>concat</code>:</p>
+<div class="highlight"><pre><span></span><code>Files/landing/@{pipeline().parameters.source}/@{formatDateTime(utcNow(), 'yyyy/MM/dd')}/
+    → Files/landing/erp/2026/11/03/
+
+SELECT * FROM dbo.@{pipeline().parameters.table_name}
+WHERE updated_at &gt; '@{activity('lkp_wm').output.firstRow.last_value}'
+</code></pre></div>
+
+<h3 id="the-function-families-youll-use-most">The function families you'll use most</h3>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Functions</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>String</td>
+<td><code>concat</code>, <code>replace</code>, <code>substring</code>, <code>toLower</code>, <code>toUpper</code>, <code>split</code>, <code>trim</code></td>
+<td><code>@toLower(item().table_name)</code></td>
+</tr>
+<tr>
+<td>Date/time</td>
+<td><code>utcNow</code>, <code>addDays</code>, <code>addHours</code>, <code>formatDateTime</code>, <code>convertFromUtc</code>, <code>startOfDay</code>, <code>dayOfWeek</code></td>
+<td><code>@formatDateTime(convertFromUtc(utcNow(), 'India Standard Time'), 'yyyy-MM-dd')</code></td>
+</tr>
+<tr>
+<td>Logic</td>
+<td><code>equals</code>, <code>greater</code>, <code>less</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>if</code></td>
+<td><code>@and(greater(variables('n'), 0), equals(item().active, true))</code></td>
+</tr>
+<tr>
+<td>Collections</td>
+<td><code>length</code>, <code>contains</code>, <code>first</code>, <code>last</code>, <code>union</code>, <code>createArray</code>, <code>range</code></td>
+<td><code>@length(activity('lkp').output.value)</code></td>
+</tr>
+<tr>
+<td>Conversion</td>
+<td><code>string</code>, <code>int</code>, <code>bool</code>, <code>json</code>, <code>array</code></td>
+<td><code>@json(activity('nb').output.result.exitValue)</code></td>
+</tr>
+<tr>
+<td>Null-safe</td>
+<td><code>coalesce</code>, and the <code>?.</code> operator</td>
+<td><code>@pipeline()?.TriggerEvent?.FileName</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="system-variables">System variables</h3>
+<table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@pipeline().RunId</code></td>
+<td>Unique ID of this run. Put it in every audit row!</td>
+</tr>
+<tr>
+<td><code>@pipeline().PipelineName</code> / <code>@pipeline().Pipeline</code></td>
+<td>Pipeline name / ID</td>
+</tr>
+<tr>
+<td><code>@pipeline().TriggerTime</code></td>
+<td>When the trigger fired (UTC)</td>
+</tr>
+<tr>
+<td><code>@pipeline().TriggerName</code></td>
+<td>Which schedule/trigger started it</td>
+</tr>
+<tr>
+<td><code>@pipeline().DataFactory</code></td>
+<td>Workspace</td>
+</tr>
+<tr>
+<td><code>@pipeline()?.TriggeredByPipelineName</code></td>
+<td>Parent pipeline name when run by Invoke pipeline (else null)</td>
+</tr>
+<tr>
+<td><code>@item()</code></td>
+<td>The current element inside a ForEach</td>
+</tr>
+<tr>
+<td><code>@activity('name').output…</code> / <code>.error.message</code> / <code>.Status</code></td>
+<td>Outputs, errors and status of an earlier activity</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">Test expressions before running</p>
+<p>The expression builder has an <strong>evaluate</strong> option where you type sample values for parameters and activity outputs (e.g. paste a mock Lookup JSON) and see the result. Use it: a typo in an expression is the most common cause of a failed first run.</p>
+</div>
+<h2 id="control-flow-activities">Control-flow activities</h2>
+<div class="dg">
+<div class="dg-title">The control-flow toolbox</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">Get information</span><span class="bx c-purple">Lookup<small>read rows from a table/query/file</small></span><span class="bx c-purple">Get Metadata<small>file exists? size? list a folder</small></span></div>
+<div class="dg-col"><span class="dg-label">Loop</span><span class="bx c-blue">ForEach<small>repeat for each item in a list</small></span><span class="bx c-blue">Until<small>repeat until a condition is true</small></span><span class="bx c-blue">Filter<small>keep items matching a condition</small></span></div>
+<div class="dg-col"><span class="dg-label">Branch</span><span class="bx c-yellow">If Condition<small>true / false</small></span><span class="bx c-yellow">Switch<small>several cases + default</small></span></div>
+<div class="dg-col"><span class="dg-label">State &amp; stop</span><span class="bx c-green">Set / Append Variable</span><span class="bx c-grey">Wait</span><span class="bx c-red">Fail<small>stop with a custom error</small></span></div>
+</div>
+</div>
+
+<h3 id="lookup">Lookup</h3>
+<p>Runs a query (or reads a file) and returns either <strong>the first row</strong> or <strong>all rows</strong> (up to 5,000 rows).</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// "First row only" ticked</span>
+<span class="p">{</span><span class="w"> </span><span class="nt">"firstRow"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"table_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders"</span><span class="p">,</span><span class="w"> </span><span class="nt">"last_value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-02T23:59:00"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+
+<span class="c1">// "First row only" unticked</span>
+<span class="p">{</span><span class="w"> </span><span class="nt">"count"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"table_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"table_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"customers"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"table_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"products"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>@activity('lkp_wm').output.firstRow.last_value
+@activity('lkp_tables').output.value            → the array, perfect for ForEach
+</code></pre></div>
+
+<h3 id="get-metadata">Get Metadata</h3>
+<p>Asks about a file or folder: <code>exists</code>, <code>itemName</code>, <code>lastModified</code>, <code>size</code>, <code>childItems</code> (list of files in a folder), <code>columnCount</code>, <code>structure</code>. Classic use: "does today's file exist?" or "list all files in the landing folder, then ForEach over them".</p>
+<div class="highlight"><pre><span></span><code>@activity('gm_landing').output.exists                     → true / false
+@activity('gm_landing').output.childItems                 → [{"name":"a.csv","type":"File"}, …]
+</code></pre></div>
+
+<h3 id="foreach">ForEach</h3>
+<p>Runs its inner activities once for each element of <strong>Items</strong>. Inside, <code>@item()</code> is the current element.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Items</td>
+<td>An array expression, e.g. <code>@activity('lkp_tables').output.value</code></td>
+</tr>
+<tr>
+<td>Sequential</td>
+<td>On: one at a time, in order. Off: in parallel.</td>
+</tr>
+<tr>
+<td>Batch count</td>
+<td>Max parallel iterations when not sequential (default 20, max 50)</td>
+</tr>
+</tbody>
+</table>
+<div class="viz" data-viz="foreach-batch"></div>
+
+<p>Things to know:</p>
+<ul>
+<li>Inner activities for <strong>one item</strong> run in order; <strong>different items</strong> run in parallel (unless Sequential).</li>
+<li><strong>Don't Set Variable inside a parallel ForEach.</strong> Pipeline variables are global, so parallel iterations overwrite each other. Use Append Variable (safe for collecting), a sequential loop, or put the inner logic in a child pipeline with its own variables.</li>
+<li>A ForEach can't directly contain another ForEach. Use a child pipeline (Invoke pipeline) for nested loops.</li>
+<li>Pick a batch count your <strong>source</strong> can handle. Fifty parallel <code>SELECT *</code> queries can hurt a production database.</li>
+</ul>
+<h3 id="if-condition-and-switch">If Condition and Switch</h3>
+<div class="highlight"><pre><span></span><code>If Condition expression:   @greater(activity('copy_orders').output.rowsCopied, 0)
+    True  → run nb_silver
+    False → (nothing: no new data today)
+
+Switch on:                 @pipeline().parameters.load_type
+    case 'full'        → copy with overwrite
+    case 'incremental' → copy with watermark query
+    default            → Fail activity "unknown load_type"
+</code></pre></div>
+
+<h3 id="until-wait-polling">Until + Wait: polling</h3>
+<p>Until repeats its inner activities <strong>until</strong> an expression becomes true (with a timeout). Combine with Get Metadata and Wait to poll for a file:</p>
+<div class="dg">
+<div class="dg-title">Wait for the vendor's file (max 2 hours)</div>
+<div class="dg-row"><span class="bx c-blue">Until: @variables('file_found')<small>timeout 0.02:00:00</small></span><span class="ar">contains</span><span class="bx c-purple">gm_check<small>Get Metadata: exists</small></span><span class="ar"></span><span class="bx c-green">set_found<small>= gm_check exists</small></span><span class="ar"></span><span class="bx c-grey">wait_10min<small>Wait 600 s</small></span></div>
+<div class="dg-cap">An event trigger (Lesson 10) is usually better than polling, but Until loops are useful when the source can't send events.</div>
+</div>
+
+<h3 id="fail">Fail</h3>
+<p>Stops the pipeline with <strong>your</strong> error message and code, e.g. after a quality check: message <code>@concat('Row count check failed for ', item().table_name)</code>, error code <code>DQ001</code>. This turns "the data looks wrong" into a proper failure that monitoring and alerts understand.</p>
+<h2 id="putting-it-together-a-metadata-driven-ingestion-pipeline">Putting it together: a metadata-driven ingestion pipeline</h2>
+<p>Instead of one pipeline (or one Copy activity) per table, store the list of tables in a <strong>control table</strong> and loop over it. Adding table #51 becomes an <code>INSERT</code>, not a code change.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Control table in a Fabric Warehouse or SQL database</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">etl_config</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">source_schema</span><span class="w">    </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">),</span>
+<span class="w">    </span><span class="n">source_table</span><span class="w">     </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span>
+<span class="w">    </span><span class="n">target_table</span><span class="w">     </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span>
+<span class="w">    </span><span class="n">load_type</span><span class="w">        </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span><span class="w">     </span><span class="c1">-- 'full' or 'incremental'</span>
+<span class="w">    </span><span class="n">watermark_column</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span><span class="w">    </span><span class="c1">-- NULL for full loads</span>
+<span class="w">    </span><span class="n">last_watermark</span><span class="w">   </span><span class="n">DATETIME2</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span>
+<span class="w">    </span><span class="n">is_active</span><span class="w">        </span><span class="nb">BIT</span>
+<span class="p">);</span>
+
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">etl_config</span><span class="w"> </span><span class="k">VALUES</span>
+<span class="w"> </span><span class="p">(</span><span class="s1">'dbo'</span><span class="p">,</span><span class="w"> </span><span class="s1">'orders'</span><span class="p">,</span><span class="w">    </span><span class="s1">'bronze_orders'</span><span class="p">,</span><span class="w">    </span><span class="s1">'incremental'</span><span class="p">,</span><span class="w"> </span><span class="s1">'updated_at'</span><span class="p">,</span><span class="w"> </span><span class="s1">'1900-01-01'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span>
+<span class="w"> </span><span class="p">(</span><span class="s1">'dbo'</span><span class="p">,</span><span class="w"> </span><span class="s1">'customers'</span><span class="p">,</span><span class="w"> </span><span class="s1">'bronze_customers'</span><span class="p">,</span><span class="w"> </span><span class="s1">'incremental'</span><span class="p">,</span><span class="w"> </span><span class="s1">'modified_on'</span><span class="p">,</span><span class="s1">'1900-01-01'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span>
+<span class="w"> </span><span class="p">(</span><span class="s1">'dbo'</span><span class="p">,</span><span class="w"> </span><span class="s1">'countries'</span><span class="p">,</span><span class="w"> </span><span class="s1">'bronze_countries'</span><span class="p">,</span><span class="w"> </span><span class="s1">'full'</span><span class="p">,</span><span class="w">        </span><span class="k">NULL</span><span class="p">,</span><span class="w">          </span><span class="k">NULL</span><span class="p">,</span><span class="w">        </span><span class="mi">1</span><span class="p">);</span>
+</code></pre></div>
+
+<div class="walk" data-title="pl_ingest_all, step by step">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">lkp_config<small>Lookup (all rows):<br>SELECT * FROM etl_config<br>WHERE is_active = 1</small></span><span class="ar"></span><table class="dt"><tr><th>source_table</th><th>load_type</th></tr><tr><td>orders</td><td>incremental</td></tr><tr><td>customers</td><td>incremental</td></tr><tr><td>countries</td><td>full</td></tr></table></div>
+</div>
+<p class="say"><strong>Lookup</strong> reads the active rows of the control table. Its output <code>value</code> is an array of 3 objects.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">fe_tables<small>ForEach<br>items: @activity('lkp_config').output.value<br>batch count: 4</small></span><span class="ar">for each @item()</span><span class="bx c-yellow">sw_load_type<small>Switch on @item().load_type</small></span></div>
+</div>
+<p class="say"><strong>ForEach</strong> iterates over that array, up to 4 tables at once. Inside, a <strong>Switch</strong> (or If) chooses full vs incremental.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">case 'incremental'</span><span class="ar"></span><span class="bx c-blue">copy_incr<small>query built from @item():<br>WHERE watermark_column &gt; last_watermark</small></span><span class="ar">on success</span><span class="bx c-green">sp_set_wm<small>update this table's watermark</small></span></div>
+</div>
+<p class="say">Incremental tables: a Copy activity whose <strong>source query and destination table are expressions</strong> using <code>@item()</code>, then a stored procedure moves <em>that table's</em> watermark.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">case 'full'</span><span class="ar"></span><span class="bx c-blue">copy_full<small>SELECT * FROM @item().source_table<br>table action: Overwrite</small></span></div>
+<div class="dg-row"><span class="bx c-green">all tables done</span><span class="ar">on success</span><span class="bx c-purple">nb_silver …</span></div>
+</div>
+<p class="say">Full-load tables are simply overwritten. When the ForEach finishes (all iterations succeeded), the pipeline continues to Silver. One pipeline, any number of tables.</p>
+</div>
+</div>
+<p>The key expressions:</p>
+<div class="highlight"><pre><span></span><code>-- copy_incr  › Source › Query
+SELECT * FROM @{item().source_schema}.@{item().source_table}
+WHERE @{item().watermark_column} &gt;  '@{item().last_watermark}'
+  AND @{item().watermark_column} &lt;= '@{pipeline().TriggerTime}'
+
+-- copy_incr / copy_full  › Destination › Table name
+@item().target_table
+
+-- sp_set_wm  › Stored procedure dbo.usp_set_watermark, parameters:
+--   table_name = @item().source_table
+--   new_value  = @pipeline().TriggerTime
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">PROCEDURE</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">usp_set_watermark</span><span class="w"> </span><span class="o">@</span><span class="k">table_name</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span><span class="w"> </span><span class="o">@</span><span class="n">new_value</span><span class="w"> </span><span class="n">DATETIME2</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="k">AS</span>
+<span class="w">    </span><span class="k">UPDATE</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">etl_config</span>
+<span class="w">    </span><span class="k">SET</span><span class="w">    </span><span class="n">last_watermark</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">@</span><span class="n">new_value</span>
+<span class="w">    </span><span class="k">WHERE</span><span class="w">  </span><span class="n">source_table</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="o">@</span><span class="k">table_name</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="admonition note">
+<p class="admonition-title">One failed table</p>
+<p>If <code>customers</code> fails, the other iterations still run (they're independent), and the ForEach is marked <strong>Failed</strong> at the end, so downstream steps on its success path don't run. Only <code>customers</code>' watermark stays put, so tomorrow's run catches it up automatically. That's the power of per-table state.</p>
+</div>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-write-the-expressions-easy">1. Write the expressions <span class="tag easy">Easy</span></h4>
+<p>Write expressions for: (a) the string <code>bronze_</code> + the pipeline parameter <code>entity</code>, lower-cased; (b) yesterday's date as <code>yyyy-MM-dd</code> in UTC; (c) a folder path <code>Files/raw/&lt;entity&gt;/&lt;yyyy&gt;/&lt;MM&gt;/&lt;dd&gt;/</code> for today.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <code>@toLower(concat('bronze_', pipeline().parameters.entity))</code>
+(b) <code>@formatDateTime(addDays(utcNow(), -1), 'yyyy-MM-dd')</code>
+(c) <code>Files/raw/@{pipeline().parameters.entity}/@{formatDateTime(utcNow(), 'yyyy/MM/dd')}/</code></p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-lookup-output-easy">2. Lookup output <span class="tag easy">Easy</span></h4>
+<p>A Lookup <code>lkp_tables</code> has "First row only" <strong>unticked</strong>. Write (a) the ForEach Items expression, (b) an expression for how many tables were returned.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <code>@activity('lkp_tables').output.value</code> (b) <code>@activity('lkp_tables').output.count</code> (or <code>@length(activity('lkp_tables').output.value)</code>).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-the-racing-variable-medium">3. The racing variable <span class="tag medium">Medium</span></h4>
+<p>Inside a parallel ForEach (batch count 10) each iteration does <code>Set Variable current_table = @item().source_table</code>, then a Copy activity uses <code>@variables('current_table')</code> as the destination. Some tables end up loaded into the wrong destination. Why, and what are two fixes?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Pipeline variables are <strong>pipeline-wide</strong>, not per iteration. Ten iterations set the same variable at nearly the same time, so an iteration may read a value written by another one. Fixes: (1) use <code>@item().source_table</code> directly in the Copy activity (no variable needed); (2) make the ForEach <strong>sequential</strong>; (3) move the inner logic into a child pipeline called with Invoke pipeline, where each run has its own variables.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-design-skip-empty-days-medium">4. Design: skip empty days <span class="tag medium">Medium</span></h4>
+<p>Design the activities so that: if the vendor's file <code>Files/landing/vendor/&lt;today&gt;.csv</code> doesn't exist, the pipeline ends successfully with nothing done; if it exists, it copies it and runs <code>nb_vendor</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<ol>
+<li><strong>Get Metadata</strong> <code>gm_file</code> on the dataset path (dynamic: <code>@{formatDateTime(utcNow(),'yyyy-MM-dd')}.csv</code>) with field list <code>exists</code>.</li>
+<li><strong>If Condition</strong> <code>@activity('gm_file').output.exists</code>.
+   - True: Copy activity → (on success) Notebook <code>nb_vendor</code>.
+   - False: nothing (or a Set Variable / log step saying "no file today").
+The If activity succeeds either way, so the pipeline shows Succeeded.</li>
+</ol>
+</details>
+</div>
+<div class="q">
+<h4 id="5-interview-metadata-driven-pipelines-hard">5. Interview: metadata-driven pipelines <span class="tag hard">Hard</span></h4>
+<p>"Explain a metadata-driven pipeline. What are its advantages and risks?"</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>"Instead of one pipeline per table, a control table lists each source object with its settings: source and target names, load type, watermark column and last watermark, active flag, sometimes the batch group. A Lookup reads that table; a ForEach iterates the rows; inside, parameterised Copy activities build their queries and destinations from <code>@item()</code>, and a stored procedure updates each table's watermark after success.</p>
+<p>Advantages: adding a table is a row insert, not development; one pattern means consistent logging and error handling; easy to enable/disable tables; scales to hundreds of tables.</p>
+<p>Risks: one bug affects every table; debugging is harder because everything is dynamic; parallelism must be tuned so the source isn't overloaded; the control table becomes critical config that needs access control, versioning and validation. I mitigate with audit logging per table and run ID, sensible batch counts, a per-table failure that doesn't block others, and keeping the config in source control."</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/08-notebook-sql-activities.html">← Running notebooks and SQL from pipelines</a><a class="next" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#three-kinds-of-values">Three kinds of values</a></li>
+<li><a href="#expressions-the-pipelines-formula-language">Expressions: the pipeline's formula language</a></li>
+<li><a href="#control-flow-activities">Control-flow activities</a></li>
+<li><a href="#putting-it-together-a-metadata-driven-ingestion-pipeline">Putting it together: a metadata-driven ingestion pipeline</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

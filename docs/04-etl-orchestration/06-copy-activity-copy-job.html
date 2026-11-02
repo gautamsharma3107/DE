@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingesting data: Copy activity, Copy job and Mirroring · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" open><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a class="active" data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Fabric Data Factory</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html"><h1 id="ingesting-data-copy-activity-copy-job-and-mirroring">Ingesting data: Copy activity, Copy job and Mirroring</h1>
+<p>The "E" and "L" of ELT, getting data <strong>into</strong> Fabric, is the part of the job you'll do most often. Fabric gives you three tools for it. This lesson shows how each works, how to configure them properly, and how to pick one.</p>
+<div class="dg">
+<div class="dg-title">Three ways to bring data into OneLake</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Copy activity<small>a step inside a pipeline</small></span><small>Full control, dynamic (parameters, loops).<br>You build incremental logic yourself.</small></div>
+<div class="dg-col"><span class="bx c-green">Copy job<small>its own item, no pipeline needed</small></span><small>Many tables in one wizard.<br>Built-in incremental (watermark/CDC), merge, schedules.</small></div>
+<div class="dg-col"><span class="bx c-purple">Mirroring<small>continuous replication</small></span><small>A live, read-only replica of a database in OneLake.<br>Near real time; no schedule at all.</small></div>
+</div>
+<div class="dg-cap">Batch, scheduled ingestion = Copy activity or Copy job. "Always up to date" replica of a supported database = Mirroring.</div>
+</div>
+
+<h2 id="part-1-the-copy-activity">Part 1: The Copy activity</h2>
+<p>A Copy activity reads from a <strong>source</strong>, optionally maps columns and converts types, and writes to a <strong>destination</strong>. It moves data through Fabric's managed copy service: no Spark, no code.</p>
+<div class="dg">
+<div class="dg-title">What happens inside one Copy activity</div>
+<div class="dg-row"><span class="bx c-grey">Source<small>Azure SQL · table/query</small></span><span class="ar">read<br>(parallel)</span><span class="bx c-yellow">Copy service<small>convert types · map columns ·<br>compress · (stage)</small></span><span class="ar">write</span><span class="bx c-green">Destination<small>Lakehouse table · Append</small></span></div>
+<div class="dg-row"><span class="bx c-ghost">Output JSON: rowsRead · rowsCopied · dataRead · copyDuration · throughput · errors</span></div>
+</div>
+
+<h3 id="the-tabs-one-by-one">The tabs, one by one</h3>
+<p><strong>General:</strong> name, timeout, retry (Lesson 5). Give it a real name like <code>copy_orders</code>, because you'll reference it in expressions.</p>
+<p><strong>Source tab</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Options and advice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connection</td>
+<td>A saved connection (Azure SQL, SQL Server via gateway, ADLS, S3, REST, Salesforce, SharePoint…). Fabric has well over 100 connectors.</td>
+</tr>
+<tr>
+<td>Use query</td>
+<td><strong>Table</strong> (copy the whole table), <strong>Query</strong> (your own <code>SELECT</code>, best for incremental filters), or <strong>Stored procedure</strong>.</td>
+</tr>
+<tr>
+<td>For files</td>
+<td>File path, wildcards (<code>*.csv</code>), file format (CSV, Parquet, JSON, Excel…), "filter by last modified" for new files only.</td>
+</tr>
+<tr>
+<td>Advanced</td>
+<td>Query timeout, <strong>partition option</strong> (physical partitions or dynamic range on a column) so big tables are read in parallel slices.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Destination tab</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Options and advice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connection</td>
+<td>Usually your Lakehouse or Warehouse in the same workspace.</td>
+</tr>
+<tr>
+<td>Root folder (Lakehouse)</td>
+<td><strong>Tables</strong> → creates/writes a Delta table. <strong>Files</strong> → writes raw files (CSV/Parquet) under <code>Files/</code>.</td>
+</tr>
+<tr>
+<td>Table action</td>
+<td><strong>Append</strong> (add rows) or <strong>Overwrite</strong> (replace the table). Pick based on idempotency (Lesson 3)!</td>
+</tr>
+<tr>
+<td>Warehouse extras</td>
+<td>Pre-copy script (e.g. <code>DELETE FROM stg_orders</code>), and the write method (Warehouse uses <code>COPY INTO</code> under the hood for speed).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mapping tab:</strong> <em>Import schemas</em> auto-maps columns by name. Rename destination columns or change types here. If the destination table already exists, its column names are fixed.</p>
+<p><strong>Settings tab:</strong> performance and safety.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>When to use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intelligent throughput optimization</td>
+<td>How much copy compute to use: Auto, Standard, Balanced, Maximum, or 4–256</td>
+<td>Leave on Auto; raise for very large copies</td>
+</tr>
+<tr>
+<td>Degree of copy parallelism</td>
+<td>How many parallel readers/writers</td>
+<td>Large partitioned sources</td>
+</tr>
+<tr>
+<td>Fault tolerance</td>
+<td>Skip incompatible rows / missing files instead of failing</td>
+<td>When a few bad rows are acceptable, combine with logging so you can see what was skipped</td>
+</tr>
+<tr>
+<td>Enable logging</td>
+<td>Log copied/skipped files and rows</td>
+<td>Audits, debugging fault tolerance</td>
+</tr>
+<tr>
+<td>Data consistency verification</td>
+<td>Check row counts / file checksums after copy</td>
+<td>Critical copies; costs some speed</td>
+</tr>
+<tr>
+<td>Enable staging</td>
+<td>Copy through an interim store</td>
+<td>Required by some source/destination pairs, e.g. some loads into a Warehouse</td>
+</tr>
+</tbody>
+</table>
+<h3 id="reading-the-copy-output">Reading the Copy output</h3>
+<p>After a run, the Output tab shows a JSON like this (simplified). Every value can be used by later activities:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"dataRead"</span><span class="p">:</span><span class="w"> </span><span class="mi">52428800</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"dataWritten"</span><span class="p">:</span><span class="w"> </span><span class="mi">18350080</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"rowsRead"</span><span class="p">:</span><span class="w"> </span><span class="mi">250000</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"rowsCopied"</span><span class="p">:</span><span class="w"> </span><span class="mi">250000</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"rowsSkipped"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"copyDuration"</span><span class="p">:</span><span class="w"> </span><span class="mi">41</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"throughput"</span><span class="p">:</span><span class="w"> </span><span class="mf">1250.3</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"errors"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>@activity('copy_orders').output.rowsCopied          → 250000
+@greater(activity('copy_orders').output.rowsCopied, 0)   → true / false (use in an If Condition)
+</code></pre></div>
+
+<p>A classic pattern: <em>if <code>rowsCopied</code> = 0, skip the rest of the pipeline</em> (nothing new arrived), or <em>alert if <code>rowsCopied</code> is suspiciously low</em> (a broken extract).</p>
+<h3 id="example-an-incremental-copy-with-a-query">Example: an incremental copy with a query</h3>
+<p>This is the hand-built watermark pattern from Lesson 3, implemented with real activities. You'll parameterise it fully in Lesson 9; here's the shape:</p>
+<div class="dg">
+<div class="dg-title">Hand-built incremental load (one table)</div>
+<div class="dg-row"><span class="bx c-purple">lkp_old_wm<small>Lookup: SELECT last_value<br>FROM etl_watermark</small></span><span class="ar"></span><span class="bx c-blue">copy_orders<small>Query uses old wm and<br>@pipeline().TriggerTime</small></span><span class="ar"></span><span class="bx c-yellow">nb_merge<small>MERGE staging → silver</small></span><span class="ar"></span><span class="bx c-green">sp_update_wm<small>UPDATE etl_watermark</small></span></div>
+</div>
+
+<p>Source query on <code>copy_orders</code> (dynamic content):</p>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span>
+<span class="k">FROM</span><span class="w">   </span><span class="n">dbo</span><span class="p">.</span><span class="n">orders</span>
+<span class="k">WHERE</span><span class="w">  </span><span class="n">updated_at</span><span class="w"> </span><span class="o">&gt;</span><span class="w">  </span><span class="s1">'@{activity('</span><span class="n">lkp_old_wm</span><span class="s1">').output.firstRow.last_value}'</span>
+<span class="w">  </span><span class="k">AND</span><span class="w">  </span><span class="n">updated_at</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="s1">'@{pipeline().TriggerTime}'</span>
+</code></pre></div>
+
+<p><code>@{ … }</code> is <strong>string interpolation</strong>: the expression inside is evaluated and pasted into the text. The final stored procedure sets the watermark to the same <code>TriggerTime</code>, but only runs <strong>on success</strong> of the merge.</p>
+<div class="admonition warning">
+<p class="admonition-title">Time zones</p>
+<p><code>@pipeline().TriggerTime</code> is in <strong>UTC</strong>. If the source's <code>updated_at</code> is local time (say IST), convert one side, e.g. <code>convertFromUtc(pipeline().TriggerTime, 'India Standard Time')</code>. Mixing time zones is the most common reason "incremental loads miss rows".</p>
+</div>
+<h3 id="copying-files">Copying files</h3>
+<p>For files in ADLS, S3, SFTP or SharePoint, the Copy activity can copy a folder, a wildcard (<code>sales_*.csv</code>) or only files modified in a time window (great for incremental file loads). Two common designs:</p>
+<ul>
+<li><strong>Land files as-is</strong> into <code>Files/landing/…</code> (binary copy, very fast), then let a notebook read them into Bronze tables.</li>
+<li><strong>Land directly into a table</strong> by choosing <em>Tables</em> as the destination: the Copy activity parses the CSV/JSON and writes Delta.</li>
+</ul>
+<h2 id="part-2-copy-job">Part 2: Copy job</h2>
+<p>A <strong>Copy job</strong> is a separate Fabric item built for one thing: moving data from many sources to a destination, in bulk or incrementally, with almost no setup. It's the easiest way to ingest whole databases.</p>
+<div class="walk" data-title="Create a Copy job for 30 ERP tables">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">+ New item → Copy job</span><span class="ar"></span><span class="bx c-blue">Source: Azure SQL "erp"<small>☑ dbo.orders ☑ dbo.customers ☑ … (30 tables)</small></span></div>
+</div>
+<p class="say">Choose a source connection and tick the tables you want, or write queries for subsets (e.g. <code>WHERE region = 'IN'</code>).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Destination: Lakehouse lh_sales<small>tables auto-created · optional column mapping</small></span></div>
+</div>
+<p class="say">Choose the destination. Copy job can <strong>create the tables</strong> for you, and you can rename tables/columns or change types in the mapping step.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt"><caption>Copy mode: Incremental</caption><tr><th>table</th><th>incremental column</th></tr><tr><td>orders</td><td class="hl-g">updated_at</td></tr><tr><td>customers</td><td class="hl-g">modified_on</td></tr><tr><td>countries</td><td class="hl-y">Read all data every run</td></tr><tr><td>payments</td><td class="hl-b">CDC (auto-detected)</td></tr></table>
+</div>
+</div>
+<p class="say">Choose <strong>Full copy</strong> or <strong>Incremental copy</strong>. In incremental mode, pick a watermark column per table, choose "read all data every run" for small tables, and CDC-enabled tables are detected automatically.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Update method<small>Append · Overwrite · Merge · SCD Type 2</small></span><span class="ar"></span><span class="bx c-red">Run: once / schedule<small>e.g. every day 01:30</small></span></div>
+</div>
+<p class="say">Choose how to write (<strong>Merge</strong> on the primary key is typical for incremental), then run once or set a schedule. The first run copies everything; later runs move only changes.</p>
+</div>
+</div>
+<h3 id="copy-job-concepts">Copy job concepts</h3>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Full copy</strong></td>
+<td>Every run copies all data</td>
+</tr>
+<tr>
+<td><strong>Incremental copy</strong></td>
+<td>First run copies everything; later runs copy only new/changed rows. <strong>Copy job stores the state</strong> (the last watermark/CDC position) for you.</td>
+</tr>
+<tr>
+<td><strong>Watermark-based</strong></td>
+<td>Uses an increasing column: <code>rowversion</code>, datetime, date, integer… Catches inserts and updates, <strong>not deletes</strong>.</td>
+</tr>
+<tr>
+<td><strong>CDC-based</strong></td>
+<td>Reads the database's change log. Catches inserts, updates <strong>and deletes</strong>. Needs CDC enabled on the source.</td>
+</tr>
+<tr>
+<td><strong>Append / Overwrite / Merge / SCD Type 2</strong></td>
+<td>How rows are written. Merge upserts by key. SCD Type 2 keeps history with effective dates (with CDC).</td>
+</tr>
+<tr>
+<td><strong>Reset</strong></td>
+<td>Turn an incremental table back into a full copy (for one table or all) when you need a clean reload</td>
+</tr>
+<tr>
+<td><strong>Failure safety</strong></td>
+<td>A failed run doesn't move the saved state, so the next run resumes from the last <em>successful</em> point</td>
+</tr>
+<tr>
+<td><strong>Audit columns</strong></td>
+<td>Optional extra columns such as load time and the incremental window bounds, for lineage</td>
+</tr>
+</tbody>
+</table>
+<p>A Copy job can run on its own schedule, or a pipeline can run it with the <strong>Copy job activity</strong>, so the copy becomes one step in a bigger orchestration ("copy, <em>then</em> run the Silver notebook").</p>
+<h2 id="part-3-mirroring-in-one-minute">Part 3: Mirroring (in one minute)</h2>
+<p><strong>Mirroring</strong> creates a continuously updated replica of a whole database (or chosen tables) in OneLake as Delta tables. Supported sources include Azure SQL Database, Azure SQL Managed Instance, SQL Server, Azure Cosmos DB, Azure Database for PostgreSQL, Snowflake and more. There is no schedule: changes flow within seconds to minutes.</p>
+<p>Use it when you want an up-to-date analytical copy without managing incremental logic. You still transform the mirrored tables with notebooks or SQL; mirroring only replaces the "EL".</p>
+<h2 id="how-to-choose">How to choose</h2>
+<div class="dg">
+<div class="dg-title">Decision flow</div>
+<div class="dg-row"><span class="bx c-grey">Need a near-real-time replica of a supported database?</span><span class="ar">yes</span><span class="bx c-purple">Mirroring</span></div>
+<div class="dg-row"><span class="bx c-grey">No. Just moving tables/files, full or incremental?</span><span class="ar">yes</span><span class="bx c-green">Copy job</span></div>
+<div class="dg-row"><span class="bx c-grey">No. Copy is one step with dynamic logic, loops, branching, or custom alerts?</span><span class="ar">yes</span><span class="bx c-blue">Copy activity in a pipeline</span></div>
+<div class="dg-row"><span class="bx c-grey">Need to reshape data with clicks on the way in?</span><span class="ar">yes</span><span class="bx c-yellow">Dataflow Gen2 (next lesson)</span></div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Copy activity</th>
+<th>Copy job</th>
+<th>Mirroring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lives in</td>
+<td>A pipeline</td>
+<td>Its own item</td>
+<td>Its own item</td>
+</tr>
+<tr>
+<td>Incremental</td>
+<td>Build it yourself (Lookup + query + watermark table)</td>
+<td>Built in: watermark or CDC, state managed</td>
+<td>Continuous, automatic</td>
+</tr>
+<tr>
+<td>Deletes</td>
+<td>Only if you build it</td>
+<td>Yes, with CDC</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Many tables</td>
+<td>ForEach + parameters</td>
+<td>Tick boxes</td>
+<td>Whole database</td>
+</tr>
+<tr>
+<td>Dynamic logic</td>
+<td>Full expressions, loops, branches</td>
+<td>Limited</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Schedule</td>
+<td>Pipeline's schedule/trigger</td>
+<td>Own schedule(s), or a pipeline</td>
+<td>Always on</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-choose-the-table-action-easy">1. Choose the table action <span class="tag easy">Easy</span></h4>
+<p>A Copy activity loads the full <code>countries</code> table (250 rows) into the Lakehouse every night. Should the table action be Append or Overwrite? What goes wrong with the other choice?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><strong>Overwrite.</strong> It's a full load, so each run should replace the table. With Append, every night adds another 250 copies: after a month the table has 7,500 rows and every join to it multiplies your facts.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-use-the-output-easy">2. Use the output <span class="tag easy">Easy</span></h4>
+<p>Write the expression that's <code>true</code> when the activity <code>copy_orders</code> copied no rows.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><code>@equals(activity('copy_orders').output.rowsCopied, 0)</code></p>
+<p>Put it in an If Condition: True branch → do nothing (or log "no new data"); False branch → run the Silver notebook.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-missing-rows-medium">3. Missing rows <span class="tag medium">Medium</span></h4>
+<p>A hand-built incremental copy uses <code>WHERE modified &gt; '@{activity('lkp').output.firstRow.wm}' AND modified &lt;= '@{pipeline().TriggerTime}'</code>. The source stores <code>modified</code> in India Standard Time (UTC+5:30). What happens to rows modified between 02:00 and 07:30 IST if the pipeline runs at 02:00 IST every day?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>At 02:00 IST, <code>TriggerTime</code> is 20:30 UTC the previous day. The upper bound is compared to IST values, so it's effectively 20:30 IST, 5.5 hours in the past. Rows modified between 20:30 and 02:00 IST aren't copied in this run, but the watermark moves to 20:30 and the <em>next</em> run picks them up, so you get a permanent 5.5-hour delay rather than lost rows. The real danger is the reverse: if the watermark were stored in IST and compared with UTC (or the other way round), rows could be skipped forever. Fix: convert explicitly, e.g. <code>convertFromUtc(pipeline().TriggerTime, 'India Standard Time')</code>, and store watermarks in one time zone (ideally UTC) everywhere.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-copy-job-or-pipeline-medium">4. Copy job or pipeline? <span class="tag medium">Medium</span></h4>
+<p>You need to ingest 120 tables from an on-premises SQL Server nightly, capture deletes, and afterwards run Silver notebooks. The DBA can enable CDC. Design it in two sentences.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Create a <strong>Copy job</strong> with incremental copy, using <strong>CDC</strong> (deletes captured) and <strong>Merge</strong> into Bronze/Silver tables in the Lakehouse, connected through an <strong>on-premises data gateway</strong>. A <strong>pipeline</strong> runs that Copy job with the Copy job activity and, on success, runs the Silver notebooks, with retries and a failure alert.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-interview-speeding-up-a-slow-copy-hard">5. Interview: speeding up a slow copy <span class="tag hard">Hard</span></h4>
+<p>"A Copy activity from Azure SQL into the Lakehouse takes 3 hours for a 400-million-row table. How would you speed it up?"</p>
+<details class="solution">
+<summary>Show solution</summary>
+<ol>
+<li><strong>Copy less:</strong> switch from full to incremental (watermark or CDC, e.g. via Copy job), so nightly runs move only changes.</li>
+<li><strong>Read in parallel:</strong> set the source <strong>partition option</strong> (physical partitions or dynamic range on an indexed numeric/date column) and raise the <strong>degree of copy parallelism</strong>.</li>
+<li><strong>More copy compute:</strong> raise <strong>intelligent throughput optimization</strong> from Auto/Standard towards Maximum.</li>
+<li><strong>Select only needed columns</strong> with a query instead of <code>SELECT *</code>.</li>
+<li><strong>Check the source:</strong> an index on the filter/partition column; avoid copying during peak load.</li>
+<li><strong>Check the path:</strong> for on-prem sources, the gateway machine's CPU and network often bottleneck. Scale it or add nodes.</li>
+<li>For a one-time historical load, split it into chunks (e.g. ForEach over months) running in parallel.
+Then measure: the copy's duration breakdown (queue time, read time, write time) shows where the time goes.</li>
+</ol>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">← Fabric Data Factory: a guided tour</a><a class="next" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#part-1-the-copy-activity">Part 1: The Copy activity</a></li>
+<li><a href="#part-2-copy-job">Part 2: Copy job</a></li>
+<li><a href="#part-3-mirroring-in-one-minute">Part 3: Mirroring (in one minute)</a></li>
+<li><a href="#how-to-choose">How to choose</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
