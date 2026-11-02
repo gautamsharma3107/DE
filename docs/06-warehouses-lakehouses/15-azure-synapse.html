@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure Synapse Analytics · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" open><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a class="active" data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Version control with Git</li><li><a data-lesson="09-engineering-basics/02-git-basics.html" href="../09-engineering-basics/02-git-basics.html">Git basics: commits, history and undo</a></li><li><a data-lesson="09-engineering-basics/03-git-branching-merging.html" href="../09-engineering-basics/03-git-branching-merging.html">Branching, merging and rebasing</a></li><li><a data-lesson="09-engineering-basics/04-pull-requests-workflows.html" href="../09-engineering-basics/04-pull-requests-workflows.html">Pull requests, Git Flow and Fabric Git integration</a></li><li class="nav-group">The Linux command line</li><li><a data-lesson="09-engineering-basics/05-linux-filesystem-commands.html" href="../09-engineering-basics/05-linux-filesystem-commands.html">Linux: the file system and essential commands</a></li><li><a data-lesson="09-engineering-basics/06-linux-permissions-processes.html" href="../09-engineering-basics/06-linux-permissions-processes.html">Linux: permissions, processes, environment variables and SSH</a></li><li><a data-lesson="09-engineering-basics/07-shell-scripting-cron.html" href="../09-engineering-basics/07-shell-scripting-cron.html">Shell scripting and cron</a></li><li class="nav-group">Containers with Docker</li><li><a data-lesson="09-engineering-basics/08-docker-images-containers.html" href="../09-engineering-basics/08-docker-images-containers.html">Docker: images, containers and the Dockerfile</a></li><li><a data-lesson="09-engineering-basics/09-docker-compose-volumes-networking.html" href="../09-engineering-basics/09-docker-compose-volumes-networking.html">Docker Compose, volumes and networking</a></li><li class="nav-group">CI/CD and testing</li><li><a data-lesson="09-engineering-basics/10-cicd-github-actions.html" href="../09-engineering-basics/10-cicd-github-actions.html">CI/CD concepts and GitHub Actions</a></li><li><a data-lesson="09-engineering-basics/11-azure-devops-fabric-deployment.html" href="../09-engineering-basics/11-azure-devops-fabric-deployment.html">Azure DevOps pipelines and Fabric deployment (Dev → Test → Prod)</a></li><li><a data-lesson="09-engineering-basics/12-testing-data-pipelines.html" href="../09-engineering-basics/12-testing-data-pipelines.html">Testing data pipelines with pytest</a></li><li class="nav-group">Data quality</li><li><a data-lesson="09-engineering-basics/13-data-quality-checks.html" href="../09-engineering-basics/13-data-quality-checks.html">Data quality checks and custom validations in Fabric</a></li><li><a data-lesson="09-engineering-basics/14-great-expectations-dbt-tests.html" href="../09-engineering-basics/14-great-expectations-dbt-tests.html">Great Expectations and dbt tests</a></li><li class="nav-group">Writing professional code</li><li><a data-lesson="09-engineering-basics/15-code-quality.html" href="../09-engineering-basics/15-code-quality.html">Code quality: linting, formatting, type hints and pre-commit</a></li><li><a data-lesson="09-engineering-basics/16-environment-management.html" href="../09-engineering-basics/16-environment-management.html">Environment management: venv, pip, pyenv, Poetry, uv and Fabric environments</a></li><li><a data-lesson="09-engineering-basics/17-logging-error-handling.html" href="../09-engineering-basics/17-logging-error-handling.html">Logging and error handling best practices</a></li><li><a data-lesson="09-engineering-basics/18-project-structure-packaging.html" href="../09-engineering-basics/18-project-structure-packaging.html">Project structure and packaging</a></li><li><a data-lesson="09-engineering-basics/19-documentation-standards.html" href="../09-engineering-basics/19-documentation-standards.html">Documentation standards</a></li><li class="nav-group">Practice</li><li><a data-lesson="09-engineering-basics/20-project-fabric-repo-with-ci.html" href="../09-engineering-basics/20-project-fabric-repo-with-ci.html">Project: a Fabric project under Git with CI/CD and quality checks</a></li><li><a data-lesson="09-engineering-basics/21-interview-practice.html" href="../09-engineering-basics/21-interview-practice.html">Interview practice: engineering basics</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🏛️ Warehouses &amp; Lakehouses › Other Platforms</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="06-warehouses-lakehouses/15-azure-synapse.html"><h1 id="azure-synapse-analytics-dedicated-vs-serverless-sql-pools">Azure Synapse Analytics: dedicated vs serverless SQL pools</h1>
+<p>Azure Synapse Analytics (2019) was Microsoft's previous "one workspace for analytics" product: SQL warehouse, Spark, pipelines and Power BI in one studio. <strong>Microsoft Fabric is its successor</strong>: most new investment goes into Fabric, and Microsoft provides migration tools from Synapse to Fabric. You still need Synapse knowledge, though, because many companies run it in production and job posts ask about it, especially the difference between <strong>dedicated</strong> and <strong>serverless</strong> SQL pools.</p>
+<h2 id="whats-inside-a-synapse-workspace">What's inside a Synapse workspace</h2>
+<div class="dg">
+<div class="dg-title">Synapse workspace</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Dedicated SQL pool<small>provisioned MPP warehouse<br>(formerly Azure SQL Data Warehouse)</small></span></div>
+<div class="dg-col"><span class="bx c-green">Serverless SQL pool<small>always on, pay per TB processed<br>queries files in the lake</small></span></div>
+<div class="dg-col"><span class="bx c-yellow">Apache Spark pools<small>notebooks, Spark jobs</small></span></div>
+<div class="dg-col"><span class="bx c-purple">Synapse pipelines<small>same engine as Azure Data Factory</small></span></div>
+</div>
+<div class="dg-row"><span class="ar ar-down"></span></div>
+<div class="dg-row"><span class="bx c-grey wide">Primary storage: an Azure Data Lake Storage Gen2 account you own</span></div>
+</div>
+
+<h2 id="dedicated-sql-pool">Dedicated SQL pool</h2>
+<p>A <strong>dedicated SQL pool</strong> is a provisioned MPP data warehouse. You choose its size in <strong>DWUs</strong> (Data Warehouse Units, from DW100c to DW30000c); more DWUs = more compute nodes = more money per hour. You can <strong>pause</strong> it to stop compute charges (storage is still billed).</p>
+<h3 id="60-distributions">60 distributions</h3>
+<p>Every table in a dedicated pool is split into <strong>60 distributions</strong>, spread over the compute nodes. Just like Redshift, you choose how rows are assigned:</p>
+<table>
+<thead>
+<tr>
+<th>Distribution</th>
+<th>How</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>HASH(column)</strong></td>
+<td><code>hash(col) % 60</code></td>
+<td>Large fact tables (&gt; ~2 GB), joined on that column</td>
+</tr>
+<tr>
+<td><strong>ROUND_ROBIN</strong> (default)</td>
+<td>Evenly, no logic</td>
+<td>Staging tables, no clear join key</td>
+</tr>
+<tr>
+<td><strong>REPLICATE</strong></td>
+<td>Full copy cached on each compute node</td>
+<td>Small dimensions (&lt; ~2 GB)</td>
+</tr>
+</tbody>
+</table>
+<p>Tables default to a <strong>clustered columnstore index</strong> (columnar, compressed); you can also use heaps (fast staging loads) or clustered rowstore indexes.</p>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">fact_sales</span>
+<span class="p">(</span>
+<span class="w">    </span><span class="n">sale_id</span><span class="w">      </span><span class="nb">BIGINT</span><span class="w">        </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">customer_id</span><span class="w">  </span><span class="nb">INT</span><span class="w">           </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">sale_date</span><span class="w">    </span><span class="nb">DATE</span><span class="w">          </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">amount</span><span class="w">       </span><span class="nb">DECIMAL</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="k">WITH</span>
+<span class="p">(</span>
+<span class="w">    </span><span class="n">DISTRIBUTION</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HASH</span><span class="p">(</span><span class="n">customer_id</span><span class="p">),</span>
+<span class="w">    </span><span class="n">CLUSTERED</span><span class="w"> </span><span class="n">COLUMNSTORE</span><span class="w"> </span><span class="k">INDEX</span><span class="p">,</span>
+<span class="w">    </span><span class="n">PARTITION</span><span class="w"> </span><span class="p">(</span><span class="n">sale_date</span><span class="w"> </span><span class="n">RANGE</span><span class="w"> </span><span class="k">RIGHT</span><span class="w"> </span><span class="k">FOR</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">'2025-01-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">'2026-01-01'</span><span class="p">))</span>
+<span class="p">);</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">dim_product</span>
+<span class="k">WITH</span><span class="w"> </span><span class="p">(</span><span class="n">DISTRIBUTION</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">REPLICATE</span><span class="p">,</span><span class="w"> </span><span class="n">CLUSTERED</span><span class="w"> </span><span class="n">COLUMNSTORE</span><span class="w"> </span><span class="k">INDEX</span><span class="p">)</span>
+<span class="k">AS</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">stage</span><span class="p">.</span><span class="n">product</span><span class="p">;</span><span class="w">            </span><span class="c1">-- CTAS: the standard way to build tables</span>
+
+<span class="c1">-- Load files from ADLS</span>
+<span class="k">COPY</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">fact_sales</span>
+<span class="k">FROM</span><span class="w"> </span><span class="s1">'https://lake.dfs.core.windows.net/raw/sales/*.parquet'</span>
+<span class="k">WITH</span><span class="w"> </span><span class="p">(</span><span class="n">FILE_TYPE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PARQUET'</span><span class="p">,</span><span class="w"> </span><span class="n">CREDENTIAL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">IDENTITY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Managed Identity'</span><span class="p">));</span>
+</code></pre></div>
+
+<p>Common tuning tasks: pick distributions to avoid <strong>data movement</strong> (<code>ShuffleMoveOperation</code> in plans), check <strong>skew</strong> across distributions (<code>DBCC PDW_SHOWSPACEUSED</code>), keep columnstore rowgroups healthy (large batch loads, ~1 million rows per rowgroup), update statistics, and use <strong>workload management</strong> (workload groups and classifiers) for concurrency.</p>
+<h2 id="serverless-sql-pool">Serverless SQL pool</h2>
+<p>Every Synapse workspace also has a <strong>serverless SQL pool</strong> called <code>Built-in</code>. It has <strong>no storage of its own</strong>: it queries files in the data lake (Parquet, CSV, JSON, Delta) directly, and you pay <strong>per TB of data processed</strong>. Nothing to size, nothing to pause.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Ad-hoc exploration of lake files</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">TOP</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">*</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">OPENROWSET</span><span class="p">(</span>
+<span class="w">    </span><span class="n">BULK</span><span class="w"> </span><span class="s1">'https://lake.dfs.core.windows.net/raw/sales/year=2026/*.parquet'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">FORMAT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PARQUET'</span>
+<span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">rows</span><span class="p">;</span>
+
+<span class="c1">-- A reusable "logical data warehouse": views over the lake</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">v_sales</span><span class="w"> </span><span class="k">AS</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="k">rows</span><span class="p">.</span><span class="n">filepath</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">sale_year</span><span class="w">           </span><span class="c1">-- partition value from the folder</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">OPENROWSET</span><span class="p">(</span>
+<span class="w">    </span><span class="n">BULK</span><span class="w"> </span><span class="s1">'https://lake.dfs.core.windows.net/curated/sales/year=*/*.parquet'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">FORMAT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PARQUET'</span>
+<span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">rows</span><span class="p">;</span>
+
+<span class="c1">-- CETAS: write query results back to the lake as Parquet</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">EXTERNAL</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">sales_2026_summary</span>
+<span class="k">WITH</span><span class="w"> </span><span class="p">(</span><span class="k">LOCATION</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'gold/sales_2026_summary/'</span><span class="p">,</span><span class="w"> </span><span class="n">DATA_SOURCE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lake_ds</span><span class="p">,</span><span class="w"> </span><span class="n">FILE_FORMAT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parquet_ff</span><span class="p">)</span>
+<span class="k">AS</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="n">customer_id</span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">total</span>
+<span class="w">   </span><span class="k">FROM</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">v_sales</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">sale_year</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'2026'</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">customer_id</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="dedicated-vs-serverless">Dedicated vs serverless</h2>
+<div class="dg">
+<div class="dg-title">The same question, two engines</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Dedicated SQL pool</span><span class="ar ar-down">data loaded into</span><span class="bx c-blue">its own columnstore tables<small>DW1000c running 24/7<br>(or paused at night)</small></span></div>
+<div class="dg-col"><span class="bx c-green">Serverless SQL pool</span><span class="ar ar-down">reads directly</span><span class="bx c-green">Parquet / Delta files in ADLS<small>billed per TB scanned<br>$0 when idle</small></span></div>
+</div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dedicated SQL pool</th>
+<th>Serverless SQL pool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage</td>
+<td>Its own (loaded tables)</td>
+<td>None; reads lake files</td>
+</tr>
+<tr>
+<td>Compute</td>
+<td>Provisioned (DWUs), you scale &amp; pause</td>
+<td>Automatic, always available</td>
+</tr>
+<tr>
+<td>Billing</td>
+<td>Per DWU-hour while running</td>
+<td>Per TB processed</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>Consistent, high for heavy BI</td>
+<td>Good, depends on file layout; no caching of your data</td>
+</tr>
+<tr>
+<td>Write data</td>
+<td>Full DML (INSERT, UPDATE, DELETE, MERGE)</td>
+<td>Only CETAS to the lake (no UPDATE)</td>
+</tr>
+<tr>
+<td>Tuning</td>
+<td>Distributions, indexes, partitions, statistics</td>
+<td>File format (Parquet), partition folders, file sizes</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>Enterprise warehouse with heavy, steady, predictable queries</td>
+<td>Exploration, logical data warehouse over the lake, occasional queries</td>
+</tr>
+<tr>
+<td>Fabric successor</td>
+<td><strong>Fabric Warehouse</strong></td>
+<td><strong>Lakehouse SQL analytics endpoint</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="other-synapse-pieces">Other Synapse pieces</h2>
+<ul>
+<li><strong>Spark pools</strong>: Spark clusters with autoscale and auto-pause (Fabric Spark is the successor, with faster start-up via starter pools).</li>
+<li><strong>Synapse pipelines</strong>: Azure Data Factory inside Synapse (Fabric Data Factory is the successor; Section 4).</li>
+<li><strong>Synapse Link</strong>: near-real-time replication from Cosmos DB / SQL / Dataverse into the lake (Fabric <strong>Mirroring</strong> is the successor).</li>
+<li><strong>Data Explorer pools</strong>: KQL analytics (Fabric Eventhouse is the successor).</li>
+</ul>
+<h2 id="synapse-fabric-migration-map">Synapse → Fabric migration map</h2>
+<table>
+<thead>
+<tr>
+<th>Synapse</th>
+<th>Fabric</th>
+<th>Migration notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Workspace</td>
+<td>Workspace</td>
+<td></td>
+</tr>
+<tr>
+<td>Dedicated SQL pool</td>
+<td>Warehouse</td>
+<td>Use the <strong>Fabric Migration Assistant</strong> for schema + code; remove distribution/index clauses; <code>nvarchar</code> → <code>varchar</code></td>
+</tr>
+<tr>
+<td>Serverless SQL pool views</td>
+<td>Lakehouse SQL analytics endpoint views / shortcuts</td>
+<td>OPENROWSET over OneLake or shortcuts to ADLS</td>
+</tr>
+<tr>
+<td>Spark pools &amp; notebooks</td>
+<td>Fabric Spark notebooks</td>
+<td>Mostly portable; replace <code>mssparkutils</code> with <code>notebookutils</code></td>
+</tr>
+<tr>
+<td>Pipelines</td>
+<td>Fabric Data Factory pipelines</td>
+<td>Most activities map one-to-one</td>
+</tr>
+<tr>
+<td>ADLS Gen2 primary storage</td>
+<td>OneLake (or shortcut to the existing ADLS)</td>
+<td>Shortcuts let you start without moving data</td>
+</tr>
+<tr>
+<td>Synapse Link</td>
+<td>Mirroring</td>
+<td></td>
+</tr>
+<tr>
+<td>DWUs</td>
+<td>Capacity Units</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-dedicated-or-serverless-easy">1. Dedicated or serverless? <span class="tag easy">Easy</span></h4>
+<p>(a) A data analyst wants to peek at a 3 GB Parquet folder once a week. (b) 300 Power BI users hit an enterprise star schema all day with tight SLAs. (c) Create curated Parquet summaries in the lake from raw files once a month.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <strong>Serverless</strong> (pay a few cents per query, nothing when idle). (b) <strong>Dedicated</strong> (consistent high performance for heavy, steady workloads), or in a new project, Fabric Warehouse. (c) <strong>Serverless</strong> with <strong>CETAS</strong>.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-why-is-the-bill-high-medium">2. Why is the bill high? <span class="tag medium">Medium</span></h4>
+<p>A dedicated pool at DW3000c is used only from 08:00 to 18:00 on weekdays, but the bill shows 24×7 usage. What two actions cut the cost?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<ol>
+<li><strong>Pause</strong> the pool outside business hours (automate with a pipeline, Logic App or Azure Automation calling the REST API), cutting compute hours from 168 to 50 per week. 2. <strong>Right-size</strong>: check DWU usage and scale down (e.g. to DW1500c) if it's not near 100%; scale up only during heavy load windows. Storage is still billed while paused.</li>
+</ol>
+</details>
+</div>
+<div class="q">
+<h4 id="3-interview-dedicated-vs-serverless-sql-pool-and-what-replaces-them-in-fabric-medium">3. Interview: "Dedicated vs serverless SQL pool, and what replaces them in Fabric?" <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show solution</summary>
+<p>"A dedicated SQL pool is a provisioned MPP warehouse: you load data into its columnstore tables, choose DWUs and distributions across its 60 distributions, and pay per hour while it's running, so you pause it when idle. A serverless SQL pool has no storage: it queries Parquet, CSV or Delta files in ADLS with OPENROWSET or external tables and charges per TB processed, which is great for exploration and logical data warehouses. In Fabric, the dedicated pool's role is taken by the Fabric Warehouse, which autoscales and stores Delta in OneLake with no distributions to tune, and the serverless pool's role by the Lakehouse SQL analytics endpoint plus shortcuts."</p>
+</details>
+</div>
+<p>Next: put all the platforms side by side and learn to choose between them.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/15-azure-synapse.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/14-redshift.html">← Amazon Redshift</a><a class="next" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#whats-inside-a-synapse-workspace">What's inside a Synapse workspace</a></li>
+<li><a href="#dedicated-sql-pool">Dedicated SQL pool</a></li>
+<li><a href="#serverless-sql-pool">Serverless SQL pool</a></li>
+<li><a href="#dedicated-vs-serverless">Dedicated vs serverless</a></li>
+<li><a href="#other-synapse-pieces">Other Synapse pieces</a></li>
+<li><a href="#synapse-fabric-migration-map">Synapse → Fabric migration map</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

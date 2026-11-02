@@ -898,6 +898,137 @@
     }
   };
 
+  // ---------------------------------------------------------------- warehouses: Redshift distribution
+  V["redshift-dist"] = {
+    title: "Redshift distribution styles: where do rows land, and does the join move data?", kind: "table",
+    modes: [["even", "orders EVEN, customers EVEN"], ["key", "both DISTKEY(customer_id)"], ["all", "orders EVEN, customers ALL"]],
+    legend: [["active", "row just placed"], ["done", "join is local"], ["swap", "row must move across the network"], ["cmp", "busier slice (skew)"]],
+    gen: function (_, mode) {
+      var orders = [["o1", "c1"], ["o2", "c2"], ["o3", "c1"], ["o4", "c3"], ["o5", "c2"], ["o6", "c4"], ["o7", "c1"], ["o8", "c3"]];
+      var custs = ["c1", "c2", "c3", "c4"];
+      var hash = { c1: 1, c2: 2, c3: 3, c4: 0 };          // pretend hash(customer_id) % 4
+      var S = [0, 1, 2, 3], oOn = [[], [], [], []], cOn = [[], [], [], []], f = [];
+      var head = ["slice", "orders rows", "customers rows", "join check"];
+      function rows(check) {
+        return S.map(function (s) {
+          return ["slice " + s, oOn[s].map(function (o) { return o[0] + "(" + o[1] + ")"; }).join(" ") || "–",
+            cOn[s].join(" ") || "–", check ? check[s] : ""];
+        });
+      }
+      f.push({ head: head, rows: rows(), msg: "A 4-slice cluster. We load 8 orders (o1–o8, each with a customer_id) and 4 customers, then run: orders JOIN customers ON customer_id." });
+      orders.forEach(function (o, i) {
+        var s = mode === "key" ? hash[o[1]] : i % 4;
+        oOn[s].push(o);
+      });
+      var hl = {};
+      S.forEach(function (s) { if (oOn[s].length) hl[s + ",0"] = "active"; });
+      f.push({ head: head, rows: rows(), hl: hl, msg: mode === "key"
+        ? "DISTKEY(customer_id): each order goes to slice = hash(customer_id). All of c1's orders land together on slice 1."
+        : "EVEN: orders are dealt out round-robin like playing cards, so every slice gets exactly 2 rows. Perfectly balanced." });
+      custs.forEach(function (c, i) {
+        if (mode === "all") S.forEach(function (s) { cOn[s].push(c); });
+        else cOn[mode === "key" ? hash[c] : i % 4].push(c);
+      });
+      hl = {};
+      S.forEach(function (s) { hl[s + ",1"] = "active"; });
+      f.push({ head: head, rows: rows(), hl: hl, msg: mode === "all"
+        ? "DISTSTYLE ALL: the small customers table is copied to EVERY slice (4× the storage, slower loads)."
+        : mode === "key" ? "Customers also use DISTKEY(customer_id), so customer c1 lands on slice 1, right next to c1's orders."
+        : "Customers are also spread round-robin, with no relation to where their orders went." });
+      var moved = 0, check = [];
+      S.forEach(function (s) {
+        var bad = oOn[s].filter(function (o) { return cOn[s].indexOf(o[1]) === -1; });
+        moved += bad.length;
+        check[s] = bad.length ? "✗ " + bad.map(function (o) { return o[0]; }).join(",") + " must fetch customer" : "✓ all local";
+      });
+      hl = {};
+      S.forEach(function (s) { hl[s + ",2"] = check[s][0] === "✓" ? "done" : "swap"; });
+      f.push({ head: head, rows: rows(check), hl: hl, msg: "Join time: each slice can only join rows it holds. " + (moved
+        ? moved + " of 8 orders can't find their customer locally, so Redshift must redistribute or broadcast rows across the network (DS_DIST_* / DS_BCAST_* in EXPLAIN). Slow on big tables."
+        : "Every order finds its customer on the same slice: zero network traffic (DS_DIST_NONE in EXPLAIN). This is the goal.") });
+      var last = { head: head, rows: rows(check), hl: Object.assign({}, hl) };
+      if (mode === "key") {
+        last.hl["1,0"] = "cmp";
+        last.msg = "The catch: c1 has 3 orders, so slice 1 holds 3 rows while slice 0 holds 1. With real data, a 'hot' key (one huge customer) makes one slice do most of the work. Pick a high-cardinality, evenly spread key.";
+      } else if (mode === "all") {
+        last.msg = "ALL is great for small, rarely-changing dimension tables (a few million rows at most): every join against them is local. Never use ALL for big fact tables.";
+      } else {
+        last.msg = "EVEN is the safe default for tables that are not joined on one obvious key, but joins pay a network cost. Today AUTO lets Redshift choose and change the style for you.";
+      }
+      f.push(last);
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- warehouses: BigQuery pruning
+  V["bq-pruning"] = {
+    title: "BigQuery: how partitioning and clustering cut the bytes you pay for", kind: "table",
+    modes: [["none", "No partitioning"], ["part", "PARTITION BY order_date"], ["clust", "Partition + CLUSTER BY country"]],
+    legend: [["swap", "block scanned (billed)"], ["done", "block skipped (free)"], ["active", "being checked"]],
+    gen: function (_, mode) {
+      var blocks = [["03-01", "IN"], ["03-01", "US"], ["03-02", "IN"], ["03-02", "US"], ["03-03", "IN"], ["03-03", "US"]];
+      var head = ["storage block", "order_date", "country", "size", "scanned?"];
+      var rows = blocks.map(function (b, i) { return ["block " + (i + 1), "2026-" + b[0], mode === "clust" ? b[1] : "mixed", "10 GB", ""]; });
+      var f = [], hl = {}, scanned = 0;
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), msg: "Query: SELECT SUM(amount) FROM sales WHERE order_date = '2026-03-02' AND country = 'IN'. The table is 60 GB in 6 blocks. On-demand BigQuery bills by bytes scanned." });
+      blocks.forEach(function (b, i) {
+        var skip = (mode !== "none" && b[0] !== "03-02") || (mode === "clust" && b[1] !== "IN");
+        var why = mode === "none" ? "no way to know what's inside → read it"
+          : b[0] !== "03-02" ? "wrong partition → pruned" : (mode === "clust" && b[1] !== "IN") ? "cluster range says US only → skipped" : "might match → read";
+        rows[i][4] = skip ? "skipped" : "scanned";
+        if (!skip) scanned += 10;
+        var h2 = Object.assign({}, hl); h2[i + ",3"] = "active";
+        hl[i + ",3"] = skip ? "done" : "swap";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: h2, msg: "Block " + (i + 1) + ": " + why + "." });
+      });
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl, msg: "Bytes billed: " + scanned + " GB of 60 GB. " + (mode === "none"
+        ? "Without partitioning, even a one-day query reads the whole table. (Adding LIMIT does NOT reduce bytes scanned.)"
+        : mode === "part" ? "Partition pruning dropped 4 of 6 blocks before reading anything: a 3× saving."
+        : "Partitioning dropped other days and clustering skipped the US block inside the partition: a 6× saving, and the dry run estimate shows it before you spend a cent.") });
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- warehouses: Snowflake scale up vs out
+  V["snowflake-scale"] = {
+    title: "Snowflake: scale UP (bigger warehouse) vs scale OUT (more clusters)", kind: "table",
+    modes: [["xs", "One X-Small warehouse"], ["up", "Scale up to Large"], ["out", "Multi-cluster X-Small (3 clusters)"]],
+    legend: [["active", "running"], ["cmp", "queued (waiting)"], ["done", "finished"]],
+    gen: function (_, mode) {
+      // 6 dashboard queries arrive at t=0. Each cluster runs 2 queries at once (simplified).
+      var dur = mode === "up" ? 2 : 8, clusters = mode === "out" ? 3 : 1, slots = 2 * clusters;
+      var credits = { xs: 1, up: 8, out: 1 }[mode];
+      var head = ["query", "cluster", "starts (min)", "ends (min)", "waited"];
+      var rows = [], f = [], hl = {}, end = 0;
+      for (var q = 0; q < 6; q++) {
+        var wave = Math.floor(q / slots), st = wave * dur;
+        rows.push(["Q" + (q + 1), "#" + (Math.floor((q % slots) / 2) + 1), String(st), String(st + dur), st ? st + " min" : "0"]);
+        end = Math.max(end, st + dur);
+      }
+      var blank = rows.map(function (r) { return [r[0], "", "", "", ""]; });
+      f.push({ head: head, rows: blank, msg: "Monday 09:00: 6 analysts open dashboards at the same moment, firing 6 queries. In this simplified model a cluster runs 2 queries at a time. On X-Small each query takes 8 min; a Large is 8× the compute, so ~2 min." });
+      var shown = blank.map(function (r) { return r.slice(); });
+      var waves = Math.ceil(6 / slots);
+      for (var w = 0; w < waves; w++) {
+        hl = {};
+        for (var i = 0; i < 6; i++) {
+          var wi = Math.floor(i / slots);
+          if (wi < w) { shown[i] = rows[i].slice(); hl[i + ",3"] = "done"; }
+          else if (wi === w) { shown[i] = rows[i].slice(); hl[i + ",0"] = "active"; hl[i + ",1"] = "active"; }
+          else { hl[i + ",3"] = "cmp"; shown[i] = [rows[i][0], "queued", "", "", "…"]; }
+        }
+        f.push({ head: head, rows: shown.map(function (r) { return r.slice(); }), hl: hl, msg: "t = " + (w * dur) + " min: queries " + (w * slots + 1) + "–" + Math.min(6, (w + 1) * slots) + " running" + (w * slots + slots < 6 ? "; the rest wait in the queue." : ".") });
+      }
+      hl = {}; for (var k = 0; k < 6; k++) hl[k + ",3"] = "done";
+      var cr = credits * clusters * (end / 60);
+      f.push({ head: head, rows: rows, hl: hl, msg: "All done at t = " + end + " min. Credits used ≈ " + credits * clusters + (credits * clusters === 1 ? " credit" : " credits") + "/hour × " + end + " min = " + cr.toFixed(2) + " credits. " + (mode === "xs"
+        ? "Cheapest, but the last analysts waited 16 minutes. Queuing = too little concurrency."
+        : mode === "up" ? "Everyone finished in 6 min, but you paid twice the credits. Scale UP when single queries are slow and complex."
+        : "No queue at all, same credits as one X-Small, because clusters only run while there's work. Scale OUT (multi-cluster) when MANY users run queries at the same time.") });
+      return f;
+    }
+  };
+
   // ---------------------------------------------------------------- cron
   var CRON_F = [["minute", 0, 59], ["hour", 0, 23], ["day of month", 1, 31], ["month", 1, 12], ["day of week", 0, 6]];
   var MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];

@@ -37,7 +37,7 @@ SECTIONS = [
     ("05-processing-at-scale", "Processing at Scale", "🚀",
      "Spark internals, partitioning and performance tuning on Fabric."),
     ("06-warehouses-lakehouses", "Warehouses & Lakehouses", "🏛️",
-     "Fabric Lakehouse, Warehouse, OneLake and Delta tables."),
+     "Fabric Lakehouse, Warehouse, OneLake, Delta and medallion modelling, plus Snowflake, Databricks, BigQuery, Redshift and Synapse."),
     ("07-cloud", "Cloud (Azure)", "☁️",
      "Storage, compute and identity/IAM on Azure, as used by Fabric."),
     ("08-streaming", "Streaming", "🌊",
