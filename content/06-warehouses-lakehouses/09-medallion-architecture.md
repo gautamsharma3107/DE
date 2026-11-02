@@ -1,0 +1,190 @@
+---
+title: "Medallion architecture"
+group: Data Modelling
+time: 55 min
+---
+
+# Data modelling for lakehouses: the medallion architecture
+
+A lakehouse can hold anything, which is exactly why it can turn into a mess. The **medallion architecture** is a simple, widely used convention for organising it into three layers of increasing quality: **🥉 Bronze → 🥈 Silver → 🥇 Gold**. Microsoft recommends it for Fabric, Databricks invented the name, and you'll be asked about it in almost every data engineering interview.
+
+## The three layers
+
+<div class="dg">
+<div class="dg-title">Quality goes up, volume and number of tables go down</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-yellow">🥉 Bronze<small>raw, as received</small></span><small>"What did the source send us?"<br>append-only, full history<br>source schema, strings OK<br>+ ingest metadata</small></div>
+<span class="ar">clean<br>conform</span>
+<div class="dg-col"><span class="bx c-blue">🥈 Silver<small>clean, validated, conformed</small></span><small>"What is true about our business entities?"<br>typed, deduplicated<br>one row per entity/event<br>joined keys, standard names</small></div>
+<span class="ar">model<br>aggregate</span>
+<div class="dg-col"><span class="bx c-green">🥇 Gold<small>business-ready</small></span><small>"What do users need to answer questions?"<br>star schemas, aggregates<br>business names and KPIs<br>served to Power BI</small></div>
+</div>
+</div>
+
+| | Bronze | Silver | Gold |
+|---|---|---|---|
+| Purpose | Exact copy of the source, kept forever | Single clean version of each entity | Optimised for consumption |
+| Who reads it | Data engineers only | Engineers, data scientists, advanced analysts | Analysts, Power BI, apps |
+| Schema | Source schema (often all strings), schema-on-read | Enforced, typed, standard names | Business model (facts/dims), business names |
+| Changes | Append only, never update | MERGE/upsert, dedup, SCD | Rebuilt or incrementally merged |
+| Data quality | None (store bad rows too!) | Validation rules, quarantine bad rows | Reconciled KPIs, tests |
+| Typical Fabric item | Lakehouse (Files + Tables), Mirrored DB | Lakehouse (or Warehouse) | Warehouse or Lakehouse |
+
+## Follow one order through the layers
+
+<div class="walk" data-title="Order 1043 travels Bronze → Silver → Gold" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-title">Source sends (twice, because of a retry)</div><table class="dt"><tr><th>OrderID</th><th>Cust</th><th>Date</th><th>Amt</th><th>Status</th></tr><tr><td>"1043"</td><td>"C-07"</td><td>"02/03/2026"</td><td>"1,250.00"</td><td>" Shipped"</td></tr><tr><td>"1043"</td><td>"C-07"</td><td>"02/03/2026"</td><td>"1,250.00"</td><td>" Shipped"</td></tr></table></div>
+<p class="say" markdown="1">The source API sends order 1043 as text, with a comma in the amount, a day/month date, a leading space in the status, and **twice** because the pipeline retried.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-title">🥉 bronze.orders (append, untouched + metadata)</div><table class="dt"><tr><th>OrderID</th><th>Amt</th><th>Status</th><th>_ingested_at</th><th>_source_file</th></tr><tr class="hl-y"><td>"1043"</td><td>"1,250.00"</td><td>" Shipped"</td><td>03-02 02:05</td><td>orders_0205.json</td></tr><tr class="hl-y"><td>"1043"</td><td>"1,250.00"</td><td>" Shipped"</td><td>03-02 02:07</td><td>orders_0207.json</td></tr></table></div>
+<p class="say" markdown="1">**Bronze stores exactly what arrived**, including the duplicate, plus metadata columns (when, from which file, which run). If Silver logic has a bug, you can replay from here without asking the source again.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-title">🥈 silver.orders (typed, deduplicated, standard names)</div><table class="dt"><tr><th>order_id</th><th>customer_id</th><th>order_date</th><th>amount</th><th>status</th></tr><tr class="hl-b"><td>1043</td><td>7</td><td>2026-03-02</td><td>1250.00</td><td>shipped</td></tr></table></div>
+<p class="say" markdown="1">**Silver fixes types and format** (BIGINT, DATE parsed as dd/MM, DECIMAL, trimmed lowercase status), maps `C-07` to the conformed `customer_id = 7`, and keeps **one row per order** (the latest by `_ingested_at`).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-title">🥇 gold.fact_sales + gold.dim_customer</div><div class="dg-row"><table class="dt"><tr><th>date_key</th><th>customer_key</th><th>amount</th></tr><tr class="hl-g"><td>20260302</td><td>501</td><td>1250.00</td></tr></table><table class="dt"><tr><th>customer_key</th><th>name</th><th>segment</th></tr><tr class="hl-g"><td>501</td><td>Asha Rao</td><td>Retail</td></tr></table></div></div>
+<p class="say" markdown="1">**Gold models it for analysis**: a fact row with surrogate keys pointing to dimensions, ready for "revenue by segment by month" in Power BI. Gold may also hold pre-aggregated tables like `gold.agg_daily_revenue`.</p>
+</div>
+</div>
+
+## Rules for each layer
+
+### 🥉 Bronze
+
+- **Never transform business values.** Store the raw payload (as strings or the source types). The point is replayability.
+- **Append only.** Every load adds rows; nothing is updated or deleted (except for legal deletion requests).
+- **Add metadata columns**: `_ingested_at`, `_source_file` / `_source_system`, `_run_id`, optionally `_raw` (the full JSON).
+- **Keep bad records.** A malformed row in Bronze is evidence; dropping it hides problems.
+- Lock it down: Bronze often contains PII. Only engineers should read it.
+
+```python
+from pyspark.sql import functions as F
+
+(spark.read.json("Files/landing/orders/2026-03-02/")
+   .withColumn("_ingested_at", F.current_timestamp())
+   .withColumn("_source_file", F.col("_metadata.file_path"))
+   .withColumn("_run_id", F.lit(run_id))
+   .write.mode("append").saveAsTable("bronze.orders"))
+```
+
+### 🥈 Silver
+
+- **Types, names, formats**: cast to real types, `snake_case` names, standard units/currencies/time zones (store UTC).
+- **Deduplicate** to one row per business key (latest version wins).
+- **Validate**: not-null keys, valid ranges, referential checks. Send failures to a **quarantine** table instead of silently dropping them.
+- **Conform**: the same customer has the same `customer_id` everywhere; map codes from different sources to one list.
+- **Upsert (MERGE)** so re-running the same day doesn't create duplicates.
+- Keep it **close to the source entities** (orders, customers, products), not yet shaped for a specific report.
+
+```python
+from pyspark.sql import Window, functions as F
+from delta.tables import DeltaTable
+
+b = spark.read.table("bronze.orders").filter(F.col("_ingested_at") >= F.lit(since))
+
+typed = b.select(
+    F.col("OrderID").cast("bigint").alias("order_id"),
+    F.regexp_replace("Cust", "^C-0*", "").cast("bigint").alias("customer_id"),
+    F.to_date("Date", "dd/MM/yyyy").alias("order_date"),
+    F.regexp_replace("Amt", ",", "").cast("decimal(12,2)").alias("amount"),
+    F.lower(F.trim("Status")).alias("status"),
+    "_ingested_at")
+
+latest = (typed
+    .withColumn("rn", F.row_number().over(
+        Window.partitionBy("order_id").orderBy(F.col("_ingested_at").desc())))
+    .filter("rn = 1").drop("rn"))
+
+good = latest.filter("order_id IS NOT NULL AND amount >= 0 AND order_date IS NOT NULL")
+bad  = latest.subtract(good)
+bad.write.mode("append").saveAsTable("silver.orders_quarantine")
+
+(DeltaTable.forName(spark, "silver.orders").alias("t")
+   .merge(good.alias("s"), "t.order_id = s.order_id")
+   .whenMatchedUpdateAll()
+   .whenNotMatchedInsertAll()
+   .execute())
+```
+
+### 🥇 Gold
+
+- **Model for questions**: star schemas (lesson 10), wide denormalised tables, or aggregates.
+- **Business language**: `net_revenue`, `customer_segment`, not `amt2` or `seg_cd`.
+- **Reconcile**: Gold totals must match finance's numbers; add tests (row counts, sum checks against Silver).
+- **Performance for readers**: V-Order, clustering on common filters, aggregates for heavy dashboards.
+- One Gold "product" per use case is fine (`gold_sales`, `gold_finance`), all built from the same Silver.
+
+## How to lay out layers in Fabric
+
+| Option | Layout | Pros | Cons |
+|---|---|---|---|
+| **One item per layer** | `lh_bronze`, `lh_silver`, `wh_gold` in one workspace | Clear separation, easy to secure per item | More items to manage |
+| **Schemas in one item** | `lh_sales` with `bronze`, `silver`, `gold` schemas | Simple, few items | Coarser security (one item) |
+| **Workspace per layer** | `sales_bronze`, `sales_silver`, `sales_gold` workspaces | Strongest isolation; analysts only get the Gold workspace | Most overhead; cross-workspace shortcuts needed |
+
+A common, sensible choice: **one workspace per environment** (dev/test/prod) containing **one item per layer**, with Gold shared to analysts via item permissions or a separate Gold workspace.
+
+## Medallion is a guideline, not a law
+
+- Some teams add **🥈+ "Platinum"/semantic layer** (the Power BI semantic model with measures).
+- Small, already-clean sources (a mirrored, well-designed database) may go **Bronze → Gold** directly, or use the mirrored DB as Bronze.
+- Streaming data can flow through the same layers continuously (Section 8).
+- Don't create layers for their own sake: each layer costs storage, compute and maintenance. Its purpose should be clear.
+
+## Common mistakes
+
+| Mistake | Why it hurts | Instead |
+|---|---|---|
+| Cleaning data in Bronze | You lose the ability to replay | Keep Bronze raw; clean in Silver |
+| Reports reading Silver or Bronze | Inconsistent numbers, broken reports on schema changes | Reports read Gold only |
+| Gold built directly from Bronze | Cleaning logic duplicated in every Gold table | Always via Silver |
+| No metadata columns | Can't debug "where did this row come from?" | `_ingested_at`, `_source_file`, `_run_id` |
+| Overwriting Silver from only the latest batch | Deletes history of earlier rows | MERGE on business key |
+| Dropping bad rows silently | Totals don't reconcile, nobody knows why | Quarantine table + alert |
+
+## Practice
+
+<div class="q" markdown="1">
+#### 1. Which layer? <span class="tag easy">Easy</span>
+(a) A table of raw webhook JSON with an `_ingested_at` column. (b) `agg_monthly_revenue_by_region`. (c) `customers` deduplicated across CRM and web sign-ups, with standard country codes. (d) `orders_quarantine`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+(a) **Bronze**. (b) **Gold** (aggregate for reports). (c) **Silver** (cleaned, conformed entity). (d) **Silver** (rejected rows from Silver validation, kept for investigation).
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. The duplicate problem <span class="tag medium">Medium</span>
+The source occasionally re-sends the same order with a later `updated_at` and a changed status. Bronze has both rows. Write the Spark logic (or describe it) that keeps only the latest version per order in Silver.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+Use a window: `row_number() over (partition by order_id order by updated_at desc, _ingested_at desc)` and keep `rn = 1`, then **MERGE** into `silver.orders` on `order_id` (update when matched and the incoming `updated_at` is newer, insert when not matched). Ordering by `_ingested_at` as a tie-breaker handles exact re-sends.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Replay after a bug <span class="tag medium">Medium</span>
+You discover Silver parsed dates as MM/dd instead of dd/MM for three months. Describe the fix, step by step, and explain why medallion makes this painless.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+1. Fix the parsing in the Silver notebook. 2. Rebuild Silver for the affected period from **Bronze** (which still has the raw strings): either overwrite the affected date range (`replaceWhere`) or fully rebuild Silver. 3. Rebuild the Gold tables that depend on it (facts for those dates, aggregates). 4. Add a test (for example "no order_date in the future", "day > 12 appears") to catch it next time. It's painless because Bronze kept the original values, so we never re-extract from the source.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Interview: "Explain the medallion architecture" <span class="tag medium">Medium</span>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+"It's a layered way to organise a lakehouse. Bronze holds raw data exactly as received, append-only with ingestion metadata, so we can always replay. Silver is cleaned and conformed: real data types, standard names, deduplicated to one row per entity, validated with bad rows quarantined, and upserted with MERGE so loads are idempotent. Gold is business-ready: star schemas and aggregates in business terms that Power BI and analysts use, with reconciliation tests. In Fabric I usually use lakehouses for Bronze and Silver with Spark notebooks, and a Warehouse or Lakehouse for Gold, orchestrated by a pipeline, with reports only allowed to read Gold."
+</details>
+</div>
+
+Next: designing the Gold layer as a star schema and serving it with Direct Lake.
