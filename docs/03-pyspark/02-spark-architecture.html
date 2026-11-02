@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Spark works (and runs in Fabric) · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" open><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a class="active" data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Spark Foundations</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="03-pyspark/02-spark-architecture.html"><h1 id="how-spark-works-and-how-it-runs-in-fabric">How Spark works (and how it runs in Fabric)</h1>
+<p>Before writing PySpark, it pays to know what happens when you press <strong>Run</strong>. Most "why is my job slow?" and "why did it run out of memory?" questions are answered by the ideas on this page.</p>
+<h2 id="why-one-computer-isnt-enough">Why one computer isn't enough</h2>
+<p>Your laptop has maybe 8 CPU cores and 16 GB of memory. A company's sales history might be 2 TB. With pandas you would have to load it all into memory, which is impossible. Even if it fit, one core would read it row by row.</p>
+<p>Spark solves two problems at once:</p>
+<div class="split">
+<div>
+<p><strong>Too big → split the data.</strong>
+The data is cut into <strong>partitions</strong> (chunks of roughly 128 MB). No single machine ever needs to hold all of it.</p>
+</div>
+<div>
+<p><strong>Too slow → work in parallel.</strong>
+Each partition is processed by a separate CPU core at the same time. 100 cores ≈ 100× faster (in the ideal case).</p>
+</div>
+</div>
+<h2 id="the-cast-of-characters">The cast of characters</h2>
+<div class="dg">
+<div class="dg-title">A Spark application</div>
+<div class="dg-row"><span class="bx c-blue">Notebook cell<small>df.groupBy("city").count()</small></span><span class="ar">submits</span><span class="bx c-purple">Driver<small>1 per application<br>builds the plan, schedules tasks,<br>collects small results</small></span></div>
+<div class="dg-row"><span class="ar ar-down">sends tasks</span></div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-green">Executor 1<small>JVM process on a worker node</small></span><div class="cells"><span>core</span><span>core</span><span>core</span><span>core</span></div><small>4 cores = 4 tasks at once</small></div>
+<div class="dg-col"><span class="bx c-green">Executor 2<small>JVM process on a worker node</small></span><div class="cells"><span>core</span><span>core</span><span>core</span><span>core</span></div><small>4 cores = 4 tasks at once</small></div>
+<div class="dg-col"><span class="bx c-ghost">Executor N<small>added by autoscale</small></span></div>
+</div>
+<div class="dg-row"><span class="ar ar-down">read / write</span></div>
+<div class="dg-row"><span class="bx c-yellow">OneLake<small>Lakehouse Files/ and Tables/</small></span></div>
+<div class="dg-cap">Cluster manager (in Fabric this is fully managed for you) gives the driver its executors. You never log into these machines.</div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>What it is</th>
+<th>Analogy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Driver</strong></td>
+<td>The "brain". Runs your Python code, turns DataFrame operations into a plan, splits the plan into tasks, and tracks progress.</td>
+<td>The teacher handing out worksheets</td>
+</tr>
+<tr>
+<td><strong>Executor</strong></td>
+<td>A worker process with some cores and memory. Runs tasks and keeps cached data.</td>
+<td>The students doing the worksheets</td>
+</tr>
+<tr>
+<td><strong>Core / slot</strong></td>
+<td>One core runs one task at a time.</td>
+<td>One student's pair of hands</td>
+</tr>
+<tr>
+<td><strong>Partition</strong></td>
+<td>One chunk of the data. One task processes one partition.</td>
+<td>One worksheet</td>
+</tr>
+<tr>
+<td><strong>Cluster manager</strong></td>
+<td>Starts and stops machines. In Fabric this is hidden.</td>
+<td>The school office</td>
+</tr>
+<tr>
+<td><strong>SparkSession (<code>spark</code>)</strong></td>
+<td>Your entry point object. Already created in every Fabric notebook.</td>
+<td>The phone number for the teacher</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">The driver is not a worker</p>
+<p>Anything you pull <strong>back</strong> to the driver with <code>.collect()</code>, <code>.toPandas()</code> or a Python <code>for</code> loop over rows has to fit in the driver's memory. Collecting a 50 GB DataFrame crashes the driver. Keep work on the executors and only bring back small results.</p>
+</div>
+<h2 id="jobs-stages-and-tasks">Jobs, stages and tasks</h2>
+<p>When you call an <strong>action</strong>, Spark creates a <strong>job</strong>. The job is split into <strong>stages</strong> at every point where data must move between machines (a <strong>shuffle</strong>). Each stage is made of <strong>tasks</strong>, one per partition.</p>
+<div class="dg">
+<div class="dg-title">df.filter(...).groupBy("city").count().show()</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Stage 1<small>read + filter + partial count</small></span><div class="cells"><span class="hl-b">task</span><span class="hl-b">task</span><span class="hl-b">task</span><span class="hl-b">task</span></div><small>one task per input partition</small></div>
+<span class="ar hot">shuffle</span>
+<div class="dg-col"><span class="bx c-green">Stage 2<small>final count per city</small></span><div class="cells"><span class="hl-g">task</span><span class="hl-g">task</span><span class="hl-g">task</span></div><small>one task per shuffle partition</small></div>
+<span class="ar"></span>
+<span class="bx c-yellow">Job result<small>returned to driver<br>by .show()</small></span>
+</div>
+<div class="dg-cap">1 action = 1 job (sometimes a few). 1 shuffle boundary = a new stage. 1 partition = 1 task.</div>
+</div>
+
+<h2 id="narrow-vs-wide-transformations">Narrow vs wide transformations</h2>
+<p>This is the single most important performance idea in Spark.</p>
+<div class="split">
+<div>
+<p><strong>Narrow</strong> — each output partition needs data from <strong>one</strong> input partition. No network traffic. Fast.</p>
+<p><code>select</code>, <code>filter</code>, <code>withColumn</code>, <code>drop</code>, <code>cast</code>, <code>union</code></p>
+</div>
+<div>
+<p><strong>Wide</strong> — an output partition needs data from <strong>many</strong> input partitions. Data is <strong>shuffled</strong> across the network. Slow and expensive.</p>
+<p><code>groupBy</code>, <code>join</code> (non-broadcast), <code>distinct</code>, <code>orderBy</code>, <code>repartition</code>, window functions</p>
+</div>
+</div>
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><svg viewBox="0 0 220 170" width="220"><rect x="10" y="10" width="60" height="30" rx="6" class="f-blue"/><rect x="10" y="70" width="60" height="30" rx="6" class="f-blue"/><rect x="10" y="130" width="60" height="30" rx="6" class="f-blue"/><rect x="150" y="10" width="60" height="30" rx="6" class="f-green"/><rect x="150" y="70" width="60" height="30" rx="6" class="f-green"/><rect x="150" y="130" width="60" height="30" rx="6" class="f-green"/><line x1="70" y1="25" x2="150" y2="25" class="ln"/><line x1="70" y1="85" x2="150" y2="85" class="ln"/><line x1="70" y1="145" x2="150" y2="145" class="ln"/></svg><small><b>Narrow</b>: 1 → 1, stays on the same machine</small></div>
+<div class="dg-col"><svg viewBox="0 0 220 170" width="220"><rect x="10" y="10" width="60" height="30" rx="6" class="f-blue"/><rect x="10" y="70" width="60" height="30" rx="6" class="f-blue"/><rect x="10" y="130" width="60" height="30" rx="6" class="f-blue"/><rect x="150" y="10" width="60" height="30" rx="6" class="f-yellow"/><rect x="150" y="70" width="60" height="30" rx="6" class="f-yellow"/><rect x="150" y="130" width="60" height="30" rx="6" class="f-yellow"/><line x1="70" y1="25" x2="150" y2="25" class="ln"/><line x1="70" y1="25" x2="150" y2="85" class="ln"/><line x1="70" y1="25" x2="150" y2="145" class="ln"/><line x1="70" y1="85" x2="150" y2="25" class="ln"/><line x1="70" y1="85" x2="150" y2="85" class="ln"/><line x1="70" y1="85" x2="150" y2="145" class="ln"/><line x1="70" y1="145" x2="150" y2="25" class="ln"/><line x1="70" y1="145" x2="150" y2="85" class="ln"/><line x1="70" y1="145" x2="150" y2="145" class="ln"/></svg><small><b>Wide</b>: many → many, data crosses the network</small></div>
+</div>
+</div>
+
+<h2 id="watch-a-shuffle-happen">Watch a shuffle happen</h2>
+<p>We want <code>orders.groupBy("city").sum("amount")</code>. The data starts spread over 3 partitions in no particular order.</p>
+<div class="walk" data-title="groupBy with a shuffle, step by step">
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt"><caption>Partition 1</caption><tr><th>city</th><th>amt</th></tr><tr><td>Pune</td><td>100</td></tr><tr><td>Delhi</td><td>50</td></tr><tr><td>Pune</td><td>30</td></tr></table>
+<table class="dt"><caption>Partition 2</caption><tr><th>city</th><th>amt</th></tr><tr><td>Delhi</td><td>20</td></tr><tr><td>Mumbai</td><td>70</td></tr></table>
+<table class="dt"><caption>Partition 3</caption><tr><th>city</th><th>amt</th></tr><tr><td>Pune</td><td>10</td></tr><tr><td>Mumbai</td><td>40</td></tr><tr><td>Delhi</td><td>5</td></tr></table>
+</div>
+</div>
+<p class="say">Three executors each hold one partition. Rows for the same city are scattered across partitions, so no single executor can compute a city's total yet.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt"><caption>P1 partial</caption><tr><th>city</th><th>sum</th></tr><tr class="hl-y"><td>Pune</td><td>130</td></tr><tr class="hl-y"><td>Delhi</td><td>50</td></tr></table>
+<table class="dt"><caption>P2 partial</caption><tr><th>city</th><th>sum</th></tr><tr class="hl-y"><td>Delhi</td><td>20</td></tr><tr class="hl-y"><td>Mumbai</td><td>70</td></tr></table>
+<table class="dt"><caption>P3 partial</caption><tr><th>city</th><th>sum</th></tr><tr class="hl-y"><td>Pune</td><td>10</td></tr><tr class="hl-y"><td>Mumbai</td><td>40</td></tr><tr class="hl-y"><td>Delhi</td><td>5</td></tr></table>
+</div>
+</div>
+<p class="say"><strong>Stage 1, map side.</strong> Each task pre-aggregates its own rows (a "partial sum"). This shrinks the data before it travels. Still narrow, still local.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-red">hash("Pune") % 3 = 0</span><span class="bx c-blue">hash("Delhi") % 3 = 1</span><span class="bx c-green">hash("Mumbai") % 3 = 2</span></div>
+<span class="ar hot">network</span>
+<div class="dg-col"><span class="bx c-red">Pune: 130, 10</span><span class="bx c-blue">Delhi: 50, 20, 5</span><span class="bx c-green">Mumbai: 70, 40</span></div>
+</div>
+</div>
+<p class="say"><strong>The shuffle.</strong> Each partial row is sent to a target partition chosen by hashing the key. Every "Pune" row, from every executor, lands in the same place. This is written to disk and sent over the network, which is why shuffles are expensive.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt"><caption>Result</caption><tr><th>city</th><th>sum(amount)</th></tr><tr class="hl-g"><td>Pune</td><td>140</td></tr><tr class="hl-g"><td>Delhi</td><td>75</td></tr><tr class="hl-g"><td>Mumbai</td><td>110</td></tr></table>
+</div>
+</div>
+<p class="say"><strong>Stage 2, reduce side.</strong> Each task now has <em>all</em> rows for its cities and adds them up. Done. Rule of thumb: <strong>fewer shuffles = faster jobs.</strong></p>
+</div>
+</div>
+<h2 id="the-dag-and-the-catalyst-optimizer">The DAG and the Catalyst optimizer</h2>
+<p>Because Spark is lazy, it sees your <strong>whole</strong> chain of transformations before it runs anything. It turns your code into a <strong>DAG</strong> (Directed Acyclic Graph: a flowchart with no loops) and the <strong>Catalyst optimizer</strong> rewrites it to be cheaper.</p>
+<div class="walk" data-title="From your code to running tasks">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Your code<small>df.select(...).filter(...)</small></span><span class="ar"></span><span class="bx c-grey">Unresolved logical plan<small>"some column called amount"</small></span></div>
+</div>
+<p class="say">Spark parses your DataFrame code (or SQL) into a tree of operations. It hasn't checked anything yet.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">Unresolved plan</span><span class="ar">catalog lookup</span><span class="bx c-grey">Analyzed logical plan<small>amount is a double in table orders</small></span></div>
+</div>
+<p class="say"><strong>Analysis.</strong> Spark checks column names and types against the catalog. A typo in a column name fails <em>here</em>, with an <code>AnalysisException</code>, even before any data is read.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">Analyzed plan</span><span class="ar">rules</span><span class="bx c-green">Optimized logical plan<small>filter pushed down<br>unused columns pruned</small></span></div>
+</div>
+<p class="say"><strong>Optimisation.</strong> Catalyst applies rules: push filters as early as possible (<em>predicate pushdown</em>), read only needed columns (<em>column pruning</em>), combine steps, fold constants.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Optimized plan</span><span class="ar">cost model</span><span class="bx c-purple">Physical plan<small>BroadcastHashJoin? SortMergeJoin?</small></span><span class="ar"></span><span class="bx c-yellow">Tasks on executors</span></div>
+</div>
+<p class="say"><strong>Physical planning.</strong> Spark picks concrete algorithms (e.g. which join strategy) and generates efficient code. In Fabric, the <strong>Native Execution Engine</strong> can run supported steps in fast C++ instead of the JVM. Then tasks are scheduled on executors.</p>
+</div>
+</div>
+<p>You can see the plan any time with <code>.explain()</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"amount &gt; 100"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">))</span>
+<span class="n">df</span><span class="o">.</span><span class="n">explain</span><span class="p">()</span>          <span class="c1"># physical plan</span>
+<span class="n">df</span><span class="o">.</span><span class="n">explain</span><span class="p">(</span><span class="s2">"formatted"</span><span class="p">)</span>  <span class="c1"># easier to read, numbered steps</span>
+</code></pre></div>
+
+<p>Look for <code>PushedFilters: [IsNotNull(amount), GreaterThan(amount,100)]</code> in the scan step. That means the filter is applied while reading, not after.</p>
+<h2 id="how-this-maps-to-microsoft-fabric">How this maps to Microsoft Fabric</h2>
+<p>In Fabric you never install Spark or manage machines. Here's what is going on behind the scenes:</p>
+<div class="dg">
+<div class="dg-title">Fabric Spark, from capacity to task</div>
+<div class="dg-row"><span class="bx c-purple">Fabric capacity<small>e.g. F64 = 64 capacity units<br>= 128 Spark VCores</small></span><span class="ar"></span><span class="bx c-blue">Workspace<small>Spark settings, runtime version,<br>default pool, environment</small></span><span class="ar"></span><span class="bx c-green">Spark pool<small>Starter pool (pre-warmed)<br>or custom pool</small></span></div>
+<div class="dg-row"><span class="ar ar-down">you press Run</span></div>
+<div class="dg-row"><span class="bx c-yellow">Spark session<small>driver + executors for your notebook<br>autoscales, stops after idle timeout</small></span><span class="ar"></span><span class="bx c-grey">Lakehouse<small>data in OneLake (Delta/Parquet)</small></span></div>
+<div class="dg-cap">One capacity unit (CU) gives two Spark VCores. Your notebook's session borrows cores from the capacity while it runs.</div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Fabric term</th>
+<th>What it means for you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Runtime</strong></td>
+<td>The bundle of Spark + Delta + Python versions. <strong>Runtime 2.0</strong> (Spark 4.1, Delta 4.2, Python 3.13) is the default for new workspaces; Runtime 1.3 is Spark 3.5. Change it in <em>Workspace settings → Data Engineering/Science → Spark settings</em>.</td>
+</tr>
+<tr>
+<td><strong>Starter pool</strong></td>
+<td>Pre-warmed machines, so a session starts in seconds instead of minutes. Use it for learning and most development.</td>
+</tr>
+<tr>
+<td><strong>Custom pool</strong></td>
+<td>You choose node size (Small → XXLarge) and node count limits. Needed for private networking or special sizing.</td>
+</tr>
+<tr>
+<td><strong>Environment</strong></td>
+<td>A Fabric item holding libraries (<code>pip</code> packages), Spark properties and the runtime version. Attach it to notebooks so every run is consistent.</td>
+</tr>
+<tr>
+<td><strong>Session</strong></td>
+<td>Starts on the first cell you run. Stops automatically after it's idle (default 20 minutes) so you don't burn capacity.</td>
+</tr>
+<tr>
+<td><strong>High concurrency mode</strong></td>
+<td>Several notebooks share one session, so the second notebook starts instantly.</td>
+</tr>
+<tr>
+<td><strong>Native Execution Engine</strong></td>
+<td>Optional vectorized C++ engine for Parquet/Delta workloads. Turn it on in the environment (<em>Acceleration</em>) or with <code>spark.conf.set("spark.native.enabled", "true")</code>. No code changes.</td>
+</tr>
+<tr>
+<td><strong>Monitoring hub / Spark UI</strong></td>
+<td>Where you see jobs, stages, tasks, skew and errors after a run.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="check-your-session-from-code">Check your session from code</h3>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">version</span><span class="p">)</span>                         <span class="c1"># e.g. 4.1.x on Runtime 2.0</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">sparkContext</span><span class="o">.</span><span class="n">defaultParallelism</span><span class="p">)</span>  <span class="c1"># total cores available right now</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"spark.sql.shuffle.partitions"</span><span class="p">))</span>  <span class="c1"># partitions after a shuffle (default 200)</span>
+</code></pre></div>
+
+<div class="admonition tip">
+<p class="admonition-title">Spark 4 is stricter (ANSI mode)</p>
+<p>Runtime 2.0 runs Spark 4, where <strong>ANSI SQL mode</strong> is on by default. Things that used to quietly return <code>null</code>, like casting <code>"abc"</code> to an integer or dividing by zero, now raise an error. That's safer, and you'll learn the <code>try_</code> functions (<code>try_cast</code>, <code>try_divide</code>) that give you the old "null instead of error" behaviour on purpose.</p>
+</div>
+<h2 id="reading-the-spark-ui-first-look">Reading the Spark UI (first look)</h2>
+<p>After any cell runs, Fabric shows a <strong>Spark jobs</strong> progress bar under the cell. Expand it to see each job and its stages. Open the <strong>Spark UI</strong> (or <em>Monitoring hub → your notebook run</em>) to dig in. For now, notice three things:</p>
+<ol>
+<li><strong>Number of tasks per stage</strong> = number of partitions in that stage.</li>
+<li><strong>Shuffle read/write</strong> columns show how much data crossed the network.</li>
+<li>A stage where one task takes 10× longer than the others means <strong>data skew</strong> (Lesson 15 explains how to fix it).</li>
+</ol>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-narrow-or-wide-easy">1. Narrow or wide? <span class="tag easy">Easy</span></h4>
+<p>For each operation say whether it causes a shuffle: <code>filter</code>, <code>groupBy().count()</code>, <code>withColumn</code>, <code>orderBy</code>, <code>select</code>, <code>distinct</code>, a join between two 1 TB tables.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Narrow (no shuffle): <code>filter</code>, <code>withColumn</code>, <code>select</code>.
+Wide (shuffle): <code>groupBy().count()</code>, <code>orderBy</code>, <code>distinct</code>, and the big join (sort-merge join shuffles both sides).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-count-the-stages-medium">2. Count the stages <span class="tag medium">Medium</span></h4>
+<p>How many stages does this job have, at minimum?</p>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">parquet</span><span class="p">(</span><span class="s2">"Files/sales"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"country = 'IN'"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"state"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="s2">"state"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">show</span><span class="p">())</span>
+</code></pre></div>
+
+<details class="solution">
+<summary>Show solution</summary>
+<p>Three: (1) read + filter + partial sum, then a shuffle for <code>groupBy</code>; (2) final sum, then a shuffle for <code>orderBy</code> (range partitioning); (3) the sort and output. In practice Spark may run an extra small job to sample the data for <code>orderBy</code>, and AQE may merge or skip stages. The key idea: <strong>each wide transformation adds a stage boundary.</strong></p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-why-did-my-notebook-crash-medium">3. Why did my notebook crash? <span class="tag medium">Medium</span></h4>
+<p>A colleague runs <code>rows = big_df.collect()</code> on a 30 GB DataFrame and the notebook dies with an out-of-memory error, even though the cluster has 10 executors with 32 GB each. Why?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><code>collect()</code> brings <strong>every row back to the driver</strong>. The executors' memory doesn't help; the driver alone must hold 30 GB of Python objects (much more than 30 GB once converted). Fix: keep the work in Spark (<code>groupBy</code>, <code>write</code>), or bring back a sample with <code>.limit(100).collect()</code> / <code>.take(100)</code>.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-lazy-evaluation-puzzle-easy">4. Lazy evaluation puzzle <span class="tag easy">Easy</span></h4>
+<p>This cell finishes in 0.1 seconds on a 500 GB table. Did it filter 500 GB that fast?</p>
+<div class="highlight"><pre><span></span><code><span class="n">big</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"events"</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"event_type = 'click'"</span><span class="p">)</span>
+</code></pre></div>
+
+<details class="solution">
+<summary>Show solution</summary>
+<p>No. Nothing was read. <code>read</code> and <code>filter</code> are transformations; Spark only built a plan. The work happens when an action such as <code>count()</code>, <code>show()</code> or <code>write</code> runs.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-interview-explain-spark-in-60-seconds-medium">5. Interview: explain Spark in 60 seconds <span class="tag medium">Medium</span></h4>
+<p>An interviewer asks: "How does Spark process data in parallel?" Write a 4–5 sentence answer.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>"Spark splits data into partitions and processes each partition as a task on an executor core, so many partitions are processed at the same time. The driver turns my DataFrame code into a logical plan, the Catalyst optimizer improves it, and it becomes a physical plan split into stages at shuffle boundaries. Narrow transformations like filter run within a partition; wide ones like groupBy and join shuffle data across the network, which is the expensive part. Transformations are lazy and nothing runs until an action like write or count. In Microsoft Fabric the cluster is managed for me: my notebook gets a session from a starter pool using my capacity's Spark VCores."</p>
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><strong>Driver</strong> plans and schedules; <strong>executors</strong> run tasks; <strong>one task per partition</strong>.</li>
+<li>An <strong>action</strong> triggers a <strong>job</strong>; a <strong>shuffle</strong> splits a job into <strong>stages</strong>.</li>
+<li><strong>Narrow</strong> transformations are cheap; <strong>wide</strong> ones shuffle data and are expensive.</li>
+<li><strong>Catalyst</strong> optimises your whole plan (pushdown, pruning) because Spark is <strong>lazy</strong>. See it with <code>.explain()</code>.</li>
+<li>In <strong>Fabric</strong>: capacity → workspace → pool → session. Runtime 2.0 = Spark 4.1. Starter pools start fast; environments hold libraries and settings.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="03-pyspark/02-spark-architecture.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../03-pyspark/01-overview.html">← Overview &amp; Roadmap</a><a class="next" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#why-one-computer-isnt-enough">Why one computer isn't enough</a></li>
+<li><a href="#the-cast-of-characters">The cast of characters</a></li>
+<li><a href="#jobs-stages-and-tasks">Jobs, stages and tasks</a></li>
+<li><a href="#narrow-vs-wide-transformations">Narrow vs wide transformations</a></li>
+<li><a href="#watch-a-shuffle-happen">Watch a shuffle happen</a></li>
+<li><a href="#the-dag-and-the-catalyst-optimizer">The DAG and the Catalyst optimizer</a></li>
+<li><a href="#how-this-maps-to-microsoft-fabric">How this maps to Microsoft Fabric</a></li>
+<li><a href="#reading-the-spark-ui-first-look">Reading the Spark UI (first look)</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

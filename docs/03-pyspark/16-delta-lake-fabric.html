@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta Lake in Fabric: write, MERGE, time travel · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" open><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a class="active" data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Performance &amp; Delta</span><span class="time">⏱ 75 min</span></div><article class="lesson" data-lesson="03-pyspark/16-delta-lake-fabric.html"><h1 id="delta-lake-in-fabric-writing-merge-time-travel-and-maintenance">Delta Lake in Fabric: writing, MERGE, time travel and maintenance</h1>
+<p>Every table in a Fabric Lakehouse is a <strong>Delta table</strong>. Delta turns a folder of Parquet files into something that behaves like a database table: safe concurrent writes, updates and deletes, schema enforcement and a full history. This lesson covers everything you'll do with Delta day to day.</p>
+<h2 id="what-a-delta-table-really-is">What a Delta table really is</h2>
+<div class="dg">
+<div class="dg-title">Tables/dbo/orders/ on OneLake</div>
+<div class="dg-row top">
+<div class="dg-col left"><span class="bx c-purple">_delta_log/<small>the transaction log</small></span><div class="cells"><span class="hl-p">00000.json</span></div><div class="cells"><span class="hl-p">00001.json</span></div><div class="cells"><span class="hl-p">00002.json</span></div><div class="cells"><span class="hl-p">00010.checkpoint.parquet</span></div><small>each commit = one JSON file listing<br>files added and removed</small></div>
+<div class="dg-col left"><span class="bx c-green">data files</span><div class="cells"><span class="hl-g">part-0000-a.parquet</span></div><div class="cells"><span class="hl-g">part-0001-b.parquet</span></div><div class="cells"><span class="hl-x">part-0000-c.parquet (removed in v2)</span></div><small>ordinary, immutable Parquet files</small></div>
+</div>
+<div class="dg-cap">Readers ask the log "which files make up the current version?" and read only those. Files are never edited in place; changes add new files and mark old ones as removed.</div>
+</div>
+
+<p>This simple design gives you:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ACID transactions</strong></td>
+<td>A write either fully commits or not at all. Readers never see half-written data.</td>
+</tr>
+<tr>
+<td><strong>Schema enforcement</strong></td>
+<td>Writes with wrong types or unexpected columns are rejected.</td>
+</tr>
+<tr>
+<td><strong>Schema evolution</strong></td>
+<td>Opt in to adding new columns (<code>mergeSchema</code>).</td>
+</tr>
+<tr>
+<td><strong>UPDATE / DELETE / MERGE</strong></td>
+<td>Change rows, not just append.</td>
+</tr>
+<tr>
+<td><strong>Time travel</strong></td>
+<td>Query any older version by number or timestamp.</td>
+</tr>
+<tr>
+<td><strong>Audit history</strong></td>
+<td><code>DESCRIBE HISTORY</code> shows who changed what, when.</td>
+</tr>
+<tr>
+<td><strong>Data skipping</strong></td>
+<td>Min/max statistics per file let readers skip irrelevant files.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="writing-dataframes-to-delta">Writing DataFrames to Delta</h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># Create or replace a managed table (Tables/dbo/sales)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"sales"</span><span class="p">)</span>
+
+<span class="c1"># Add rows</span>
+<span class="n">new_rows</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"sales"</span><span class="p">)</span>
+
+<span class="c1"># Into a specific schema / another lakehouse</span>
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"silver.sales"</span><span class="p">)</span>              <span class="c1"># schema "silver"</span>
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"gold_lh.dbo.sales_daily"</span><span class="p">)</span>   <span class="c1"># other lakehouse, same workspace</span>
+
+<span class="c1"># By path (e.g. from a Spark job definition)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"delta"</span><span class="p">)</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"Tables/dbo/sales"</span><span class="p">)</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th><code>mode</code></th>
+<th>Table exists</th>
+<th>Table doesn't exist</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"error"</code> / <code>"errorifexists"</code> (default)</td>
+<td>❌ fails</td>
+<td>creates</td>
+</tr>
+<tr>
+<td><code>"append"</code></td>
+<td>adds rows</td>
+<td>creates</td>
+</tr>
+<tr>
+<td><code>"overwrite"</code></td>
+<td>replaces <strong>all</strong> rows (new version; old one still in history)</td>
+<td>creates</td>
+</tr>
+<tr>
+<td><code>"ignore"</code></td>
+<td>does nothing</td>
+<td>creates</td>
+</tr>
+</tbody>
+</table>
+<h3 id="overwriting-only-part-of-a-table">Overwriting only part of a table</h3>
+<p>Full overwrites are wasteful when only one day changed. Two safer options:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># replaceWhere: atomically replace only rows matching a condition</span>
+<span class="p">(</span><span class="n">day_df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span>
+       <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"replaceWhere"</span><span class="p">,</span> <span class="s2">"order_date = '2026-11-01'"</span><span class="p">)</span>
+       <span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"sales"</span><span class="p">))</span>
+
+<span class="c1"># Dynamic partition overwrite: replace only the partitions present in day_df</span>
+<span class="p">(</span><span class="n">day_df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span>
+       <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"partitionOverwriteMode"</span><span class="p">,</span> <span class="s2">"dynamic"</span><span class="p">)</span>
+       <span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"sales_partitioned"</span><span class="p">))</span>
+</code></pre></div>
+
+<p>Both make a daily load <strong>idempotent</strong>: running it twice for the same day gives the same result.</p>
+<h3 id="schema-evolution">Schema evolution</h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># The DataFrame has a new column "channel" the table doesn't have yet</span>
+<span class="n">df_with_channel</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"mergeSchema"</span><span class="p">,</span> <span class="s2">"true"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"sales"</span><span class="p">)</span>
+
+<span class="c1"># Replacing the schema completely (e.g. changing a column type) needs overwriteSchema</span>
+<span class="n">df_new_types</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"overwriteSchema"</span><span class="p">,</span> <span class="s2">"true"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"sales"</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="reading-updating-and-deleting-with-sql-or-the-python-api">Reading, updating and deleting with SQL or the Python API</h2>
+<div class="highlight"><pre><span></span><code><span class="o">%%</span><span class="k">sql</span>
+<span class="k">UPDATE</span><span class="w"> </span><span class="n">sales</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'refunded'</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">order_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">103</span><span class="p">;</span>
+<span class="k">DELETE</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sales</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">order_date</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="s1">'2020-01-01'</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">delta.tables</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeltaTable</span>
+
+<span class="n">t</span> <span class="o">=</span> <span class="n">DeltaTable</span><span class="o">.</span><span class="n">forName</span><span class="p">(</span><span class="n">spark</span><span class="p">,</span> <span class="s2">"sales"</span><span class="p">)</span>
+<span class="n">t</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">condition</span><span class="o">=</span><span class="s2">"order_id = 103"</span><span class="p">,</span> <span class="nb">set</span><span class="o">=</span><span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="s2">"'refunded'"</span><span class="p">})</span>
+<span class="n">t</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"order_date &lt; '2020-01-01'"</span><span class="p">)</span>
+<span class="n">t</span><span class="o">.</span><span class="n">toDF</span><span class="p">()</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>            <span class="c1"># the current version as a DataFrame</span>
+</code></pre></div>
+
+<p>In Runtime 2.0, <strong>deletion vectors</strong> are on by default: deletes and updates mark rows as removed in a small side file instead of rewriting whole Parquet files, so they're much faster. <code>OPTIMIZE</code> cleans them up later.</p>
+<h2 id="merge-the-upsert">MERGE: the upsert</h2>
+<p><code>MERGE</code> is the most important Delta operation for data engineers. It compares a <strong>source</strong> (new/changed data) with a <strong>target</strong> table on a key and decides per row: update, insert, or delete. It's how you load Silver and Gold tables incrementally and idempotently.</p>
+<div class="walk" data-title="MERGE INTO customers USING updates ON customer_id">
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt"><caption>target: dim_customer</caption><tr><th>id</th><th>name</th><th>city</th></tr><tr><td>1</td><td>Asha</td><td>Pune</td></tr><tr><td>2</td><td>Ravi</td><td>Delhi</td></tr><tr><td>3</td><td>Meena</td><td>Pune</td></tr></table>
+<table class="dt"><caption>source: today's updates</caption><tr><th>id</th><th>name</th><th>city</th></tr><tr><td>2</td><td>Ravi</td><td>Mumbai</td></tr><tr><td>4</td><td>John</td><td>Chennai</td></tr></table>
+</div>
+</div>
+<p class="say">The target has 3 customers. Today's file says Ravi moved to Mumbai, and John is new.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt"><caption>match on id</caption><tr><th>source id</th><th>found in target?</th><th>action</th></tr><tr class="hl-y"><td>2</td><td>yes</td><td>WHEN MATCHED → UPDATE</td></tr><tr class="hl-g"><td>4</td><td>no</td><td>WHEN NOT MATCHED → INSERT</td></tr></table>
+</div>
+</div>
+<p class="say">Delta joins source to target on the key. Each source row is either <strong>matched</strong> (exists) or <strong>not matched</strong> (new).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt"><caption>target after MERGE (version + 1)</caption><tr><th>id</th><th>name</th><th>city</th></tr><tr><td>1</td><td>Asha</td><td>Pune</td></tr><tr class="hl-y"><td>2</td><td>Ravi</td><td>Mumbai</td></tr><tr><td>3</td><td>Meena</td><td>Pune</td></tr><tr class="hl-g"><td>4</td><td>John</td><td>Chennai</td></tr></table>
+</div>
+</div>
+<p class="say">One atomic commit: Ravi updated, John inserted, others untouched. Run the same MERGE again and nothing changes: it's <strong>idempotent</strong>, unlike <code>append</code>.</p>
+</div>
+</div>
+<h3 id="merge-with-the-python-api">MERGE with the Python API</h3>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">delta.tables</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeltaTable</span>
+
+<span class="n">target</span> <span class="o">=</span> <span class="n">DeltaTable</span><span class="o">.</span><span class="n">forName</span><span class="p">(</span><span class="n">spark</span><span class="p">,</span> <span class="s2">"dim_customer"</span><span class="p">)</span>
+
+<span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"t"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">updates</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"s"</span><span class="p">),</span> <span class="s2">"t.customer_id = s.customer_id"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">whenMatchedUpdate</span><span class="p">(</span><span class="nb">set</span><span class="o">=</span><span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"s.name"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"s.city"</span><span class="p">,</span> <span class="s2">"updated_at"</span><span class="p">:</span> <span class="s2">"current_timestamp()"</span><span class="p">})</span>
+   <span class="o">.</span><span class="n">whenNotMatchedInsert</span><span class="p">(</span><span class="n">values</span><span class="o">=</span><span class="p">{</span><span class="s2">"customer_id"</span><span class="p">:</span> <span class="s2">"s.customer_id"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"s.name"</span><span class="p">,</span>
+                                 <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"s.city"</span><span class="p">,</span> <span class="s2">"updated_at"</span><span class="p">:</span> <span class="s2">"current_timestamp()"</span><span class="p">})</span>
+   <span class="o">.</span><span class="n">execute</span><span class="p">())</span>
+</code></pre></div>
+
+<p>Shortcuts when the columns line up: <code>.whenMatchedUpdateAll()</code> and <code>.whenNotMatchedInsertAll()</code>.</p>
+<h3 id="merge-with-sql">MERGE with SQL</h3>
+<div class="highlight"><pre><span></span><code><span class="n">updates</span><span class="o">.</span><span class="n">createOrReplaceTempView</span><span class="p">(</span><span class="s2">"updates"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="o">%%</span><span class="k">sql</span>
+<span class="n">MERGE</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">dim_customer</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">t</span>
+<span class="k">USING</span><span class="w"> </span><span class="n">updates</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">s</span>
+<span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">customer_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">customer_id</span>
+<span class="k">WHEN</span><span class="w"> </span><span class="n">MATCHED</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">city</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">city</span><span class="p">)</span><span class="w"> </span><span class="k">THEN</span>
+<span class="w">  </span><span class="k">UPDATE</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">city</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">updated_at</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">current_timestamp</span><span class="p">()</span>
+<span class="k">WHEN</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="n">MATCHED</span><span class="w"> </span><span class="k">THEN</span>
+<span class="w">  </span><span class="k">INSERT</span><span class="w"> </span><span class="p">(</span><span class="n">customer_id</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">city</span><span class="p">,</span><span class="w"> </span><span class="n">updated_at</span><span class="p">)</span>
+<span class="w">  </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">customer_id</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">city</span><span class="p">,</span><span class="w"> </span><span class="k">current_timestamp</span><span class="p">())</span>
+<span class="k">WHEN</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="n">MATCHED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">SOURCE</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">is_active</span><span class="w"> </span><span class="k">THEN</span>
+<span class="w">  </span><span class="k">UPDATE</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">is_active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">false</span><span class="p">;</span><span class="w">      </span><span class="c1">-- in target but missing from a FULL source extract</span>
+</code></pre></div>
+
+<div class="admonition warning">
+<p class="admonition-title">Deduplicate the source before MERGE</p>
+<p>If two source rows match the <strong>same</strong> target row, MERGE fails: <em>"Cannot perform Merge as multiple source rows matched and attempted to modify the same target row"</em>. Always keep one row per key in the source first (latest version with <code>row_number</code>, Lesson 11).</p>
+</div>
+<h3 id="a-reusable-upsert-function">A reusable upsert function</h3>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql.window</span><span class="w"> </span><span class="kn">import</span> <span class="n">Window</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">upsert</span><span class="p">(</span><span class="n">source_df</span><span class="p">,</span> <span class="n">table_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">keys</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">order_col</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Idempotent upsert: dedupe the source on keys (latest by order_col), then MERGE."""</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="o">*</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">order_col</span><span class="p">)</span><span class="o">.</span><span class="n">desc</span><span class="p">())</span>
+    <span class="n">src</span> <span class="o">=</span> <span class="p">(</span><span class="n">source_df</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"_rn"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">row_number</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+                    <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"_rn = 1"</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"_rn"</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">spark</span><span class="o">.</span><span class="n">catalog</span><span class="o">.</span><span class="n">tableExists</span><span class="p">(</span><span class="n">table_name</span><span class="p">):</span>
+        <span class="n">src</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="n">table_name</span><span class="p">)</span>          <span class="c1"># first run: just create it</span>
+        <span class="k">return</span>
+
+    <span class="n">cond</span> <span class="o">=</span> <span class="s2">" AND "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"t.</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2"> = s.</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">DeltaTable</span><span class="o">.</span><span class="n">forName</span><span class="p">(</span><span class="n">spark</span><span class="p">,</span> <span class="n">table_name</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"t"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"s"</span><span class="p">),</span> <span class="n">cond</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">whenMatchedUpdateAll</span><span class="p">(</span><span class="n">condition</span><span class="o">=</span><span class="sa">f</span><span class="s2">"s.</span><span class="si">{</span><span class="n">order_col</span><span class="si">}</span><span class="s2"> &gt; t.</span><span class="si">{</span><span class="n">order_col</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>   <span class="c1"># only newer data</span>
+        <span class="o">.</span><span class="n">whenNotMatchedInsertAll</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">execute</span><span class="p">())</span>
+
+<span class="n">upsert</span><span class="p">(</span><span class="n">todays_orders</span><span class="p">,</span> <span class="s2">"silver_orders"</span><span class="p">,</span> <span class="n">keys</span><span class="o">=</span><span class="p">[</span><span class="s2">"order_id"</span><span class="p">],</span> <span class="n">order_col</span><span class="o">=</span><span class="s2">"updated_at"</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="scd-type-2-with-merge-keeping-history">SCD Type 2 with MERGE (keeping history)</h3>
+<p>Section 2 introduced Slowly Changing Dimensions. Type 2 keeps every version of a customer with <code>valid_from</code>, <code>valid_to</code> and <code>is_current</code>. The trick: one MERGE that <strong>closes</strong> the old row and <strong>inserts</strong> the new version, by feeding changed rows in twice (once with a null merge key so they always "don't match" and get inserted).</p>
+<div class="highlight"><pre><span></span><code><span class="n">dim</span> <span class="o">=</span> <span class="n">DeltaTable</span><span class="o">.</span><span class="n">forName</span><span class="p">(</span><span class="n">spark</span><span class="p">,</span> <span class="s2">"dim_customer_scd2"</span><span class="p">)</span>
+<span class="n">current</span> <span class="o">=</span> <span class="n">dim</span><span class="o">.</span><span class="n">toDF</span><span class="p">()</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"is_current"</span><span class="p">)</span>
+
+<span class="n">changed</span> <span class="o">=</span> <span class="p">(</span><span class="n">updates</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"s"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">current</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"t"</span><span class="p">),</span> <span class="s2">"customer_id"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"s.city &lt;&gt; t.city"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"s.*"</span><span class="p">))</span>
+
+<span class="n">staged</span> <span class="o">=</span> <span class="p">(</span><span class="n">changed</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"merge_key"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">lit</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"int"</span><span class="p">))</span>                   <span class="c1"># -&gt; INSERT new version</span>
+          <span class="o">.</span><span class="n">unionByName</span><span class="p">(</span><span class="n">updates</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"merge_key"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">))))</span>      <span class="c1"># -&gt; close old / insert brand-new</span>
+
+<span class="p">(</span><span class="n">dim</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"t"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">staged</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"s"</span><span class="p">),</span> <span class="s2">"t.customer_id = s.merge_key AND t.is_current"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">whenMatchedUpdate</span><span class="p">(</span><span class="n">condition</span><span class="o">=</span><span class="s2">"t.city &lt;&gt; s.city"</span><span class="p">,</span>
+                      <span class="nb">set</span><span class="o">=</span><span class="p">{</span><span class="s2">"is_current"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span> <span class="s2">"valid_to"</span><span class="p">:</span> <span class="s2">"current_date()"</span><span class="p">})</span>
+   <span class="o">.</span><span class="n">whenNotMatchedInsert</span><span class="p">(</span><span class="n">values</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"customer_id"</span><span class="p">:</span> <span class="s2">"s.customer_id"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"s.name"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"s.city"</span><span class="p">,</span>
+        <span class="s2">"valid_from"</span><span class="p">:</span> <span class="s2">"current_date()"</span><span class="p">,</span> <span class="s2">"valid_to"</span><span class="p">:</span> <span class="s2">"DATE'9999-12-31'"</span><span class="p">,</span> <span class="s2">"is_current"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">})</span>
+   <span class="o">.</span><span class="n">execute</span><span class="p">())</span>
+</code></pre></div>
+
+<h2 id="time-travel-and-history">Time travel and history</h2>
+<p>Every commit creates a new <strong>version</strong>. Old versions stay readable until <code>VACUUM</code> removes their files.</p>
+<div class="highlight"><pre><span></span><code><span class="o">%%</span><span class="k">sql</span>
+<span class="k">DESCRIBE</span><span class="w"> </span><span class="n">HISTORY</span><span class="w"> </span><span class="n">sales</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>+-------+-------------------+---------+--------------------------------+
+|version|timestamp          |operation|operationMetrics                |
++-------+-------------------+---------+--------------------------------+
+|3      |2026-11-02 09:15:02|MERGE    |{numTargetRowsUpdated -&gt; 1, …}  |
+|2      |2026-11-01 09:14:40|DELETE   |{numDeletedRows -&gt; 120, …}      |
+|1      |2026-10-31 09:13:55|WRITE    |{numOutputRows -&gt; 5000, …}      |
+|0      |2026-10-30 18:02:11|CREATE TABLE AS SELECT | …              |
++-------+-------------------+---------+--------------------------------+
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="n">v1</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"versionAsOf"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"sales"</span><span class="p">)</span>
+<span class="n">yesterday</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"timestampAsOf"</span><span class="p">,</span> <span class="s2">"2026-11-01 00:00:00"</span><span class="p">)</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"sales"</span><span class="p">)</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">"SELECT COUNT(*) FROM sales VERSION AS OF 1"</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="c1"># What changed between versions?</span>
+<span class="n">added</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"sales"</span><span class="p">)</span><span class="o">.</span><span class="n">exceptAll</span><span class="p">(</span><span class="n">v1</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Undo a bad load</strong> in one command:</p>
+<div class="highlight"><pre><span></span><code><span class="o">%%</span><span class="k">sql</span>
+<span class="n">RESTORE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">sales</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="k">VERSION</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">OF</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="keeping-tables-healthy-optimize-and-vacuum">Keeping tables healthy: OPTIMIZE and VACUUM</h2>
+<p>Frequent small appends create many small files. Reading 10,000 files of 1 MB is far slower than 10 files of 1 GB.</p>
+<div class="walk" data-title="OPTIMIZE then VACUUM">
+<div class="frame">
+<div class="dg">
+<div class="cells"><span>1MB</span><span>2MB</span><span>1MB</span><span>3MB</span><span>1MB</span><span>1MB</span><span>2MB</span><span>…×2000</span></div>
+<div class="dg-cap">After a month of hourly appends: thousands of tiny files</div>
+</div>
+<p class="say">Each small file costs a request to OneLake and a task to open. Queries slow down and Power BI Direct Lake suffers.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="cells"><span class="hl-g">1 GB</span><span class="hl-g">1 GB</span><span class="hl-g">0.9 GB</span></div>
+<div class="cells"><span class="hl-x">old small files: still on disk, marked removed in the log</span></div>
+</div>
+<p class="say"><strong><code>OPTIMIZE</code></strong> rewrites small files into large ones (bin-packing) in a new version. Readers immediately use the new files. Old files remain for time travel.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="cells"><span class="hl-g">1 GB</span><span class="hl-g">1 GB</span><span class="hl-g">0.9 GB</span></div>
+<div class="dg-cap">VACUUM deleted files no longer referenced and older than the retention period (default 7 days)</div>
+</div>
+<p class="say"><strong><code>VACUUM</code></strong> physically deletes files that no current version needs and that are older than the retention period. It frees storage but limits how far back time travel can go.</p>
+</div>
+</div>
+<div class="highlight"><pre><span></span><code><span class="o">%%</span><span class="k">sql</span>
+<span class="n">OPTIMIZE</span><span class="w"> </span><span class="n">sales</span><span class="p">;</span><span class="w">                                    </span><span class="c1">-- compact small files</span>
+<span class="n">OPTIMIZE</span><span class="w"> </span><span class="n">sales</span><span class="w"> </span><span class="n">ZORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="p">(</span><span class="n">customer_id</span><span class="p">);</span><span class="w">            </span><span class="c1">-- + co-locate similar values for data skipping</span>
+<span class="n">OPTIMIZE</span><span class="w"> </span><span class="n">sales</span><span class="w"> </span><span class="n">VORDER</span><span class="p">;</span><span class="w">                             </span><span class="c1">-- + apply V-Order (Fabric)</span>
+<span class="n">OPTIMIZE</span><span class="w"> </span><span class="n">sales</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">order_date</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="s1">'2026-10-01'</span><span class="p">;</span><span class="w">   </span><span class="c1">-- only recent data (partition columns)</span>
+
+<span class="k">VACUUM</span><span class="w"> </span><span class="n">sales</span><span class="p">;</span><span class="w">                                      </span><span class="c1">-- default retention: 7 days</span>
+<span class="k">VACUUM</span><span class="w"> </span><span class="n">sales</span><span class="w"> </span><span class="n">RETAIN</span><span class="w"> </span><span class="mi">336</span><span class="w"> </span><span class="n">HOURS</span><span class="p">;</span><span class="w">                     </span><span class="c1">-- keep 14 days of history</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">delta.tables</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeltaTable</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">DeltaTable</span><span class="o">.</span><span class="n">forName</span><span class="p">(</span><span class="n">spark</span><span class="p">,</span> <span class="s2">"sales"</span><span class="p">)</span>
+<span class="n">t</span><span class="o">.</span><span class="n">optimize</span><span class="p">()</span><span class="o">.</span><span class="n">executeCompaction</span><span class="p">()</span>
+<span class="n">t</span><span class="o">.</span><span class="n">optimize</span><span class="p">()</span><span class="o">.</span><span class="n">executeZOrderBy</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">)</span>
+<span class="n">t</span><span class="o">.</span><span class="n">vacuum</span><span class="p">()</span>            <span class="c1"># default retention</span>
+</code></pre></div>
+
+<p>You can also run these from the Lakehouse UI (right-click a table → <strong>Maintenance</strong>) or schedule them with the <strong>Lakehouse maintenance</strong> activity in a pipeline.</p>
+<div class="admonition warning">
+<p class="admonition-title">Don't vacuum with a short retention</p>
+<p>Fabric rejects retention under 7 days by default. A short retention can delete files that a running query or a time-travel request still needs, breaking readers. Keep the default unless you have a strong reason.</p>
+</div>
+<h2 id="fabric-specific-v-order-optimize-write-liquid-clustering">Fabric-specific: V-Order, optimize write, liquid clustering</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>What it is</th>
+<th>When to use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>V-Order</strong></td>
+<td>A Fabric write-time Parquet layout (sorting, encoding, compression) that speeds up reads, especially in Power BI <strong>Direct Lake</strong></td>
+<td>Gold tables read by Power BI or the SQL endpoint. Disabled by default in new workspaces (it slows writes ~15%). Turn on per session, per table, or use the <code>readHeavyForPBI</code> resource profile.</td>
+</tr>
+<tr>
+<td><strong>Optimize write</strong></td>
+<td>Shuffles before writing so you get fewer, bigger files</td>
+<td>Many small writes (streaming, frequent appends)</td>
+</tr>
+<tr>
+<td><strong>Auto compaction</strong></td>
+<td>Compacts small files automatically after writes</td>
+<td>Frequent small appends</td>
+</tr>
+<tr>
+<td><strong>Z-Order</strong></td>
+<td><code>OPTIMIZE … ZORDER BY (col)</code> co-locates values for better file skipping</td>
+<td>Existing partitioned tables filtered by other columns</td>
+</tr>
+<tr>
+<td><strong>Liquid clustering</strong></td>
+<td><code>CLUSTER BY (col)</code> declarative layout; replaces partitioning + Z-Order; columns can change later</td>
+<td>New tables filtered by high-cardinality columns</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="c1"># V-Order for this session's writes</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"spark.sql.parquet.vorder.default"</span><span class="p">,</span> <span class="s2">"true"</span><span class="p">)</span>
+
+<span class="c1"># V-Order for one table, always</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">"ALTER TABLE gold_sales SET TBLPROPERTIES ('delta.parquet.vorder.enabled' = 'true')"</span><span class="p">)</span>
+
+<span class="c1"># Or a resource profile tuned for Power BI</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"spark.fabric.resourceProfile"</span><span class="p">,</span> <span class="s2">"readHeavyForPBI"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="o">%%</span><span class="k">sql</span>
+<span class="c1">-- Liquid clustering: create a clustered table, then OPTIMIZE applies the layout</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">events_clustered</span><span class="w"> </span><span class="p">(</span><span class="n">event_id</span><span class="w"> </span><span class="n">STRING</span><span class="p">,</span><span class="w"> </span><span class="n">user_id</span><span class="w"> </span><span class="n">STRING</span><span class="p">,</span><span class="w"> </span><span class="n">event_ts</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="p">,</span><span class="w"> </span><span class="n">action</span><span class="w"> </span><span class="n">STRING</span><span class="p">)</span>
+<span class="k">USING</span><span class="w"> </span><span class="n">DELTA</span>
+<span class="k">CLUSTER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="p">(</span><span class="n">user_id</span><span class="p">);</span>
+
+<span class="n">OPTIMIZE</span><span class="w"> </span><span class="n">events_clustered</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="inspecting-a-table">Inspecting a table</h2>
+<div class="highlight"><pre><span></span><code><span class="o">%%</span><span class="k">sql</span>
+<span class="k">DESCRIBE</span><span class="w"> </span><span class="n">DETAIL</span><span class="w"> </span><span class="n">sales</span><span class="p">;</span><span class="w">          </span><span class="c1">-- location, numFiles, sizeInBytes, partition columns, properties</span>
+<span class="k">DESCRIBE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">EXTENDED</span><span class="w"> </span><span class="n">sales</span><span class="p">;</span><span class="w">  </span><span class="c1">-- columns + metadata</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">TBLPROPERTIES</span><span class="w"> </span><span class="n">sales</span><span class="p">;</span>
+</code></pre></div>
+
+<p><code>numFiles</code> divided into <code>sizeInBytes</code> tells you the average file size. If it's a few MB, it's time to <code>OPTIMIZE</code>.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-pick-the-write-mode-easy">1. Pick the write mode <span class="tag easy">Easy</span></h4>
+<p>(a) Rebuild a small Gold summary table every night. (b) Add today's click events to an ever-growing table. (c) Reload one day of sales that had an error, without touching other days.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <code>mode("overwrite")</code>. (b) <code>mode("append")</code> (or MERGE on <code>event_id</code> if duplicates are possible). (c) <code>mode("overwrite").option("replaceWhere", "sale_date = '…'")</code>.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-write-the-merge-medium">2. Write the MERGE <span class="tag medium">Medium</span></h4>
+<p>Target <code>silver_products(product_id, name, price, updated_at)</code>. Source <code>staged</code> may contain new products, price changes, and rows with <code>is_deleted = true</code>. Delete flagged products, update changed ones, insert new ones.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="n">DeltaTable</span><span class="o">.</span><span class="n">forName</span><span class="p">(</span><span class="n">spark</span><span class="p">,</span> <span class="s2">"silver_products"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"t"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">staged</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"s"</span><span class="p">),</span> <span class="s2">"t.product_id = s.product_id"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">whenMatchedDelete</span><span class="p">(</span><span class="n">condition</span><span class="o">=</span><span class="s2">"s.is_deleted = true"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">whenMatchedUpdate</span><span class="p">(</span><span class="n">condition</span><span class="o">=</span><span class="s2">"t.price &lt;&gt; s.price OR t.name &lt;&gt; s.name"</span><span class="p">,</span>
+                      <span class="nb">set</span><span class="o">=</span><span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"s.name"</span><span class="p">,</span> <span class="s2">"price"</span><span class="p">:</span> <span class="s2">"s.price"</span><span class="p">,</span> <span class="s2">"updated_at"</span><span class="p">:</span> <span class="s2">"s.updated_at"</span><span class="p">})</span>
+   <span class="o">.</span><span class="n">whenNotMatchedInsert</span><span class="p">(</span><span class="n">condition</span><span class="o">=</span><span class="s2">"s.is_deleted = false"</span><span class="p">,</span>
+                         <span class="n">values</span><span class="o">=</span><span class="p">{</span><span class="s2">"product_id"</span><span class="p">:</span> <span class="s2">"s.product_id"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"s.name"</span><span class="p">,</span>
+                                 <span class="s2">"price"</span><span class="p">:</span> <span class="s2">"s.price"</span><span class="p">,</span> <span class="s2">"updated_at"</span><span class="p">:</span> <span class="s2">"s.updated_at"</span><span class="p">})</span>
+   <span class="o">.</span><span class="n">execute</span><span class="p">())</span>
+</code></pre></div>
+
+<p>Clauses are evaluated in order; the first matching <code>whenMatched…</code> wins.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-oops-i-overwrote-the-table-easy">3. Oops, I overwrote the table <span class="tag easy">Easy</span></h4>
+<p>A teammate ran <code>mode("overwrite")</code> on <code>gold_sales</code> with a buggy DataFrame an hour ago. How do you recover?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">DESCRIBE</span><span class="w"> </span><span class="n">HISTORY</span><span class="w"> </span><span class="n">gold_sales</span><span class="p">;</span><span class="w">                 </span><span class="c1">-- find the last good version, e.g. 41</span>
+<span class="n">RESTORE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">gold_sales</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="k">VERSION</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">OF</span><span class="w"> </span><span class="mi">41</span><span class="p">;</span>
+</code></pre></div>
+
+<p>This works as long as <code>VACUUM</code> hasn't removed that version's files (default retention 7 days).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-interview-delta-vs-parquet-medium">4. Interview: Delta vs Parquet <span class="tag medium">Medium</span></h4>
+<p>"What does Delta Lake add on top of Parquet?"</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>A transaction log (<code>_delta_log</code>) over Parquet files, which provides: ACID commits (no partial writes, consistent reads during writes); schema enforcement and opt-in evolution; UPDATE/DELETE/MERGE; time travel and audit history; file-level statistics for data skipping; and maintenance operations (OPTIMIZE, Z-order/clustering, VACUUM). Plain Parquet folders have none of that: a failed job can leave half-written files and there's no way to update a row except rewriting files yourself. In Fabric, Delta is also the shared format that Spark, the SQL endpoint, Warehouse and Power BI Direct Lake all read.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-why-did-merge-fail-medium">5. Why did MERGE fail? <span class="tag medium">Medium</span></h4>
+<p><code>MERGE</code> fails with <em>"multiple source rows matched and attempted to modify the same target row"</em>. Fix it.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>The source has duplicate keys. Deduplicate before merging, keeping the latest:</p>
+<div class="highlight"><pre><span></span><code><span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">desc</span><span class="p">(</span><span class="s2">"updated_at"</span><span class="p">))</span>
+<span class="n">source</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">row_number</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"rn = 1"</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Delta = Parquet files + <code>_delta_log</code>. Every write is an atomic, versioned commit.</li>
+<li>Write modes: <code>append</code>, <code>overwrite</code>, <code>replaceWhere</code> / dynamic partition overwrite for idempotent partial reloads; <code>mergeSchema</code> to add columns.</li>
+<li><strong>MERGE</strong> = upsert (and delete); dedupe the source first. SCD2 = MERGE with a staged union.</li>
+<li><strong>Time travel</strong>: <code>versionAsOf</code>, <code>timestampAsOf</code>, <code>DESCRIBE HISTORY</code>, <code>RESTORE</code>.</li>
+<li><strong>Maintenance</strong>: <code>OPTIMIZE</code> (+ <code>ZORDER BY</code> / <code>VORDER</code>), <code>VACUUM</code> (keep ≥ 7 days).</li>
+<li>Fabric: V-Order for Power BI-facing tables, optimize write/auto compaction for many small writes, liquid clustering for flexible layout.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="03-pyspark/16-delta-lake-fabric.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../03-pyspark/15-partitioning-performance.html">← Partitioning, caching &amp; performance tuning</a><a class="next" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#what-a-delta-table-really-is">What a Delta table really is</a></li>
+<li><a href="#writing-dataframes-to-delta">Writing DataFrames to Delta</a></li>
+<li><a href="#reading-updating-and-deleting-with-sql-or-the-python-api">Reading, updating and deleting with SQL or the Python API</a></li>
+<li><a href="#merge-the-upsert">MERGE: the upsert</a></li>
+<li><a href="#time-travel-and-history">Time travel and history</a></li>
+<li><a href="#keeping-tables-healthy-optimize-and-vacuum">Keeping tables healthy: OPTIMIZE and VACUUM</a></li>
+<li><a href="#fabric-specific-v-order-optimize-write-liquid-clustering">Fabric-specific: V-Order, optimize write, liquid clustering</a></li>
+<li><a href="#inspecting-a-table">Inspecting a table</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

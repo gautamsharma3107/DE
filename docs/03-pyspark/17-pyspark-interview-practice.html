@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PySpark interview practice · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" open><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a class="active" data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Practice</span><span class="time">⏱ 120 min</span></div><article class="lesson" data-lesson="03-pyspark/17-pyspark-interview-practice.html"><h1 id="pyspark-interview-practice">PySpark interview practice</h1>
+<p>Twenty problems in the style of real data-engineering interviews and LeetCode's database/pandas sets, solved the PySpark way. Try each one in a notebook <strong>before</strong> opening the solution. Every solution uses only what you learned in Lessons 5–16.</p>
+<div class="keyidea">
+<p><strong>How to practise:</strong> build the input with <code>spark.createDataFrame(...)</code> (copy the example from the LeetCode page), write your answer, then compare with <code>.show()</code>. Say out loud which operations shuffle. Interviewers care as much about <em>why</em> as about the code.</p>
+</div>
+<h2 id="setup">Setup</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">functions</span> <span class="k">as</span> <span class="n">F</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql.window</span><span class="w"> </span><span class="kn">import</span> <span class="n">Window</span>
+</code></pre></div>
+
+<h2 id="warm-up-easy">Warm-up (Easy)</h2>
+<div class="q">
+<h4 id="1-not-boring-movies-easy">1. Not Boring Movies <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/not-boring-movies/">LeetCode 620</a>. Movies with an odd <code>id</code> and description not <code>"boring"</code>, ordered by <code>rating</code> desc.</p>
+<details class="hint">
+<summary>Hint</summary>
+<p><code>%</code> works on columns; combine conditions with <code>&amp;</code>.</p>
+</details>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="n">cinema</span><span class="o">.</span><span class="n">filter</span><span class="p">((</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"description"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"boring"</span><span class="p">))</span>
+       <span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">desc</span><span class="p">(</span><span class="s2">"rating"</span><span class="p">)))</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-average-selling-price-easy">2. Average Selling Price <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/average-selling-price/">LeetCode 1251</a>. Join <code>Prices(product_id, start_date, end_date, price)</code> with <code>UnitsSold(product_id, purchase_date, units)</code> where the purchase falls in the price period. Average price weighted by units, rounded to 2 dp; 0 for products with no sales.</p>
+<details class="hint">
+<summary>Hint</summary>
+<p>A left join with a <strong>range condition</strong>, then <code>sum(price*units)/sum(units)</code> and <code>coalesce</code> for products without sales.</p>
+</details>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">p</span><span class="p">,</span> <span class="n">u</span> <span class="o">=</span> <span class="n">prices</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"p"</span><span class="p">),</span> <span class="n">units_sold</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"u"</span><span class="p">)</span>
+<span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"p.product_id"</span><span class="p">)</span> <span class="o">==</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"u.product_id"</span><span class="p">))</span> <span class="o">&amp;</span>
+           <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"u.purchase_date"</span><span class="p">)</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"p.start_date"</span><span class="p">),</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"p.end_date"</span><span class="p">)),</span> <span class="s2">"left"</span><span class="p">)</span>
+  <span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"p.product_id"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"product_id"</span><span class="p">))</span>
+  <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">coalesce</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"p.price"</span><span class="p">)</span> <span class="o">*</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"u.units"</span><span class="p">))</span> <span class="o">/</span> <span class="n">F</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"u.units"</span><span class="p">),</span>
+                          <span class="n">F</span><span class="o">.</span><span class="n">lit</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"average_price"</span><span class="p">)))</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-project-employees-i-easy">3. Project Employees I <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/project-employees-i/">LeetCode 1075</a>. Average experience years of employees per project, rounded to 2 dp.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">employee</span><span class="p">,</span> <span class="s2">"employee_id"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"project_id"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">avg</span><span class="p">(</span><span class="s2">"experience_years"</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"average_years"</span><span class="p">)))</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-word-count-easy">4. Word count <span class="tag easy">Easy</span></h4>
+<p>The "hello world" of Spark interviews. Given a DataFrame <code>docs(line STRING)</code>, return the 10 most frequent lowercase words (letters only).</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="n">docs</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">explode</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">lower</span><span class="p">(</span><span class="s2">"line"</span><span class="p">),</span> <span class="sa">r</span><span class="s2">"[^a-z]+"</span><span class="p">))</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"word"</span><span class="p">))</span>
+     <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"word"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">)</span>
+     <span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"word"</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+     <span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">desc</span><span class="p">(</span><span class="s2">"count"</span><span class="p">),</span> <span class="s2">"word"</span><span class="p">)</span>
+     <span class="o">.</span><span class="n">limit</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
+</code></pre></div>
+
+<p>Talking point: <code>explode</code> is narrow; <code>groupBy</code> shuffles (with map-side partial counts); <code>orderBy + limit</code> becomes an efficient top-K.</p>
+</details>
+</div>
+<h2 id="core-medium">Core (Medium)</h2>
+<div class="q">
+<h4 id="5-nth-highest-salary-medium">5. Nth Highest Salary <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/nth-highest-salary/">LeetCode 177</a>. Write a function <code>nth_highest(df, n)</code> returning the nth highest <strong>distinct</strong> salary (or null).</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">nth_highest</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">desc</span><span class="p">(</span><span class="s2">"salary"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"salary"</span><span class="p">)</span><span class="o">.</span><span class="n">distinct</span><span class="p">()</span>
+              <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"dr"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">dense_rank</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+              <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"dr"</span><span class="p">)</span> <span class="o">==</span> <span class="n">n</span><span class="p">)</span>
+              <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="s2">"salary"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="sa">f</span><span class="s2">"getNthHighestSalary(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">)"</span><span class="p">)))</span>
+</code></pre></div>
+
+<p><code>agg(max)</code> on an empty DataFrame returns one row with null, matching the expected output.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="6-rank-scores-medium">6. Rank Scores <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/rank-scores/">LeetCode 178</a>. Rank scores high to low; ties share a rank; no gaps.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">scores</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"score"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">dense_rank</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">Window</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">desc</span><span class="p">(</span><span class="s2">"score"</span><span class="p">)))</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"rank"</span><span class="p">))</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="7-confirmation-rate-medium">7. Confirmation Rate <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/confirmation-rate/">LeetCode 1934</a>. For each user in <code>Signups</code>, the fraction of their <code>Confirmations</code> with <code>action = 'confirmed'</code> (0 if none), rounded to 2 dp.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="n">signups</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">confirmations</span><span class="p">,</span> <span class="s2">"user_id"</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"user_id"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">coalesce</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">avg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">when</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"action"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"confirmed"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+                                        <span class="o">.</span><span class="n">when</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"action"</span><span class="p">)</span><span class="o">.</span><span class="n">isNotNull</span><span class="p">(),</span> <span class="mf">0.0</span><span class="p">)),</span> <span class="n">F</span><span class="o">.</span><span class="n">lit</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)),</span> <span class="mi">2</span><span class="p">)</span>
+              <span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"confirmation_rate"</span><span class="p">)))</span>
+</code></pre></div>
+
+<p><code>avg</code> ignores nulls, so users without confirmations get null → <code>coalesce</code> to 0.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="8-immediate-food-delivery-ii-medium">8. Immediate Food Delivery II <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/immediate-food-delivery-ii/">LeetCode 1174</a>. Among each customer's <strong>first</strong> order, the percentage where <code>order_date == customer_pref_delivery_date</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="s2">"order_date"</span><span class="p">)</span>
+<span class="n">first</span> <span class="o">=</span> <span class="n">delivery</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">row_number</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"rn = 1"</span><span class="p">)</span>
+<span class="n">first</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">avg</span><span class="p">((</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"order_date"</span><span class="p">)</span> <span class="o">==</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"customer_pref_delivery_date"</span><span class="p">))</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"double"</span><span class="p">))</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+          <span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"immediate_percentage"</span><span class="p">))</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="9-game-play-analysis-iv-retention-medium">9. Game Play Analysis IV (retention) <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/game-play-analysis-iv/">LeetCode 550</a>. Fraction of players who logged in again the day after their first login.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">firsts</span> <span class="o">=</span> <span class="n">activity</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"player_id"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="s2">"event_date"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"first_day"</span><span class="p">))</span>
+<span class="n">returned</span> <span class="o">=</span> <span class="p">(</span><span class="n">firsts</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">activity</span><span class="p">,</span> <span class="s2">"player_id"</span><span class="p">)</span>
+                  <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"event_date"</span><span class="p">)</span> <span class="o">==</span> <span class="n">F</span><span class="o">.</span><span class="n">date_add</span><span class="p">(</span><span class="s2">"first_day"</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+                  <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"player_id"</span><span class="p">)</span><span class="o">.</span><span class="n">distinct</span><span class="p">())</span>
+<span class="n">fraction</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">returned</span><span class="o">.</span><span class="n">count</span><span class="p">()</span> <span class="o">/</span> <span class="n">firsts</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span> <span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+
+<p>For a pure-DataFrame answer, left-join <code>returned</code> back to <code>firsts</code> and <code>avg</code> an indicator column.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="10-product-price-at-a-given-date-medium">10. Product Price at a Given Date <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/product-price-at-a-given-date/">LeetCode 1164</a>. Price of every product on <code>2019-08-16</code>; products with no change before that date cost 10.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"product_id"</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">desc</span><span class="p">(</span><span class="s2">"change_date"</span><span class="p">))</span>
+<span class="n">latest</span> <span class="o">=</span> <span class="p">(</span><span class="n">products</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"change_date &lt;= '2019-08-16'"</span><span class="p">)</span>
+                  <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">row_number</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"rn = 1"</span><span class="p">)</span>
+                  <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"product_id"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"new_price"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"price"</span><span class="p">)))</span>
+<span class="p">(</span><span class="n">products</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"product_id"</span><span class="p">)</span><span class="o">.</span><span class="n">distinct</span><span class="p">()</span>
+         <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">latest</span><span class="p">,</span> <span class="s2">"product_id"</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"price"</span><span class="p">]))</span>
+</code></pre></div>
+
+<p>This is the "as-of" pattern you'll use for slowly changing data.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="11-last-person-to-fit-in-the-bus-medium">11. Last Person to Fit in the Bus <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/last-person-to-fit-in-the-bus/">LeetCode 1204</a>. Running total of <code>weight</code> by <code>turn</code>; last person with total ≤ 1000.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="s2">"turn"</span><span class="p">)</span><span class="o">.</span><span class="n">rowsBetween</span><span class="p">(</span><span class="n">Window</span><span class="o">.</span><span class="n">unboundedPreceding</span><span class="p">,</span> <span class="n">Window</span><span class="o">.</span><span class="n">currentRow</span><span class="p">)</span>
+<span class="p">(</span><span class="n">queue</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"total"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"weight"</span><span class="p">)</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+      <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"total &lt;= 1000"</span><span class="p">)</span>
+      <span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">desc</span><span class="p">(</span><span class="s2">"turn"</span><span class="p">))</span><span class="o">.</span><span class="n">limit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+      <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"person_name"</span><span class="p">))</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="12-count-salary-categories-medium">12. Count Salary Categories <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/count-salary-categories/">LeetCode 1907</a>. Count accounts in "Low Salary" (&lt; 20000), "Average Salary" (20000–50000), "High Salary" (&gt; 50000). All three categories must appear, even with 0.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">cats</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([(</span><span class="s2">"Low Salary"</span><span class="p">,),</span> <span class="p">(</span><span class="s2">"Average Salary"</span><span class="p">,),</span> <span class="p">(</span><span class="s2">"High Salary"</span><span class="p">,)],</span> <span class="p">[</span><span class="s2">"category"</span><span class="p">])</span>
+<span class="n">labelled</span> <span class="o">=</span> <span class="n">accounts</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"category"</span><span class="p">,</span>
+    <span class="n">F</span><span class="o">.</span><span class="n">when</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"income"</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">20000</span><span class="p">,</span> <span class="s2">"Low Salary"</span><span class="p">)</span>
+     <span class="o">.</span><span class="n">when</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"income"</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">50000</span><span class="p">,</span> <span class="s2">"Average Salary"</span><span class="p">)</span>
+     <span class="o">.</span><span class="n">otherwise</span><span class="p">(</span><span class="s2">"High Salary"</span><span class="p">))</span>
+<span class="p">(</span><span class="n">cats</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">labelled</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"category"</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span> <span class="s2">"category"</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">)</span>
+     <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"category"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">coalesce</span><span class="p">(</span><span class="s2">"count"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">lit</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"accounts_count"</span><span class="p">)))</span>
+</code></pre></div>
+
+<p>The "drive from a list of all categories, left-join the counts" trick guarantees zero rows appear.</p>
+</details>
+</div>
+<h2 id="data-engineering-scenarios-mediumhard">Data-engineering scenarios (Medium/Hard)</h2>
+<div class="q">
+<h4 id="13-consecutive-login-streaks-gaps-and-islands-hard">13. Consecutive login streaks (gaps and islands) <span class="tag hard">Hard</span></h4>
+<p><code>logins(user_id, login_date)</code> may have duplicates. For each user, find their <strong>longest streak</strong> of consecutive days.</p>
+<details class="hint">
+<summary>Hint</summary>
+<p>For consecutive dates, <code>login_date - row_number()</code> is constant. Group by that value.</p>
+</details>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">days</span> <span class="o">=</span> <span class="n">logins</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"user_id"</span><span class="p">,</span> <span class="s2">"login_date"</span><span class="p">)</span><span class="o">.</span><span class="n">distinct</span><span class="p">()</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"user_id"</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="s2">"login_date"</span><span class="p">)</span>
+<span class="n">islands</span> <span class="o">=</span> <span class="n">days</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"grp"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">date_sub</span><span class="p">(</span><span class="s2">"login_date"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">row_number</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">)))</span>
+<span class="n">streaks</span> <span class="o">=</span> <span class="n">islands</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"user_id"</span><span class="p">,</span> <span class="s2">"grp"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+    <span class="n">F</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"streak_len"</span><span class="p">),</span>
+    <span class="n">F</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="s2">"login_date"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"start"</span><span class="p">),</span> <span class="n">F</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="s2">"login_date"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"end"</span><span class="p">))</span>
+<span class="n">longest</span> <span class="o">=</span> <span class="p">(</span><span class="n">streaks</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"rk"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">row_number</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span>
+                <span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"user_id"</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">desc</span><span class="p">(</span><span class="s2">"streak_len"</span><span class="p">),</span> <span class="s2">"start"</span><span class="p">)))</span>
+                  <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"rk = 1"</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"rk"</span><span class="p">,</span> <span class="s2">"grp"</span><span class="p">))</span>
+</code></pre></div>
+
+<div class="dg">
+<div class="dg-row top">
+<table class="dt">
+<tr>
+<th>login_date</th>
+<th>row_number</th>
+<th>date − rn</th>
+</tr>
+<tr class="hl-b">
+<td>Jan 1</td>
+<td>1</td>
+<td>Dec 31</td>
+</tr>
+<tr class="hl-b">
+<td>Jan 2</td>
+<td>2</td>
+<td>Dec 31</td>
+</tr>
+<tr class="hl-b">
+<td>Jan 3</td>
+<td>3</td>
+<td>Dec 31</td>
+</tr>
+<tr class="hl-y">
+<td>Jan 7</td>
+<td>4</td>
+<td>Jan 3</td>
+</tr>
+<tr class="hl-y">
+<td>Jan 8</td>
+<td>5</td>
+<td>Jan 3</td>
+</tr>
+</table>
+</div>
+<div class="dg-cap">Same "date − rn" = same island. Two islands: 3 days and 2 days.</div>
+</div>
+</details>
+</div>
+<div class="q">
+<h4 id="14-sessionisation-hard">14. Sessionisation <span class="tag hard">Hard</span></h4>
+<p><code>clicks(user_id, ts)</code>. A new session starts when a user is inactive for more than 30 minutes. Assign <code>session_id</code> (1, 2, 3… per user) and compute each session's duration in minutes.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"user_id"</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="s2">"ts"</span><span class="p">)</span>
+<span class="n">sessions</span> <span class="o">=</span> <span class="p">(</span><span class="n">clicks</span>
+    <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"prev_ts"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">lag</span><span class="p">(</span><span class="s2">"ts"</span><span class="p">)</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"gap_min"</span><span class="p">,</span> <span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"ts"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"long"</span><span class="p">)</span> <span class="o">-</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"prev_ts"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"long"</span><span class="p">))</span> <span class="o">/</span> <span class="mi">60</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"new_session"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">when</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"prev_ts"</span><span class="p">)</span><span class="o">.</span><span class="n">isNull</span><span class="p">()</span> <span class="o">|</span> <span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"gap_min"</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">30</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">otherwise</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"session_id"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"new_session"</span><span class="p">)</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">rowsBetween</span><span class="p">(</span><span class="n">Window</span><span class="o">.</span><span class="n">unboundedPreceding</span><span class="p">,</span> <span class="mi">0</span><span class="p">))))</span>
+
+<span class="p">(</span><span class="n">sessions</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"user_id"</span><span class="p">,</span> <span class="s2">"session_id"</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="s2">"ts"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"start"</span><span class="p">),</span> <span class="n">F</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="s2">"ts"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"end"</span><span class="p">),</span> <span class="n">F</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"clicks"</span><span class="p">))</span>
+         <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"duration_min"</span><span class="p">,</span>
+                     <span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"end"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"long"</span><span class="p">)</span> <span class="o">-</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"start"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"long"</span><span class="p">))</span> <span class="o">/</span> <span class="mi">60</span><span class="p">))</span>
+</code></pre></div>
+
+<p>The pattern "flag the start of a group, then running-sum the flags" solves many grouping-by-change problems.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="15-month-over-month-growth-medium">15. Month-over-month growth <span class="tag medium">Medium</span></h4>
+<p>From <code>orders(order_date, amount)</code>, produce <code>month, revenue, prev_revenue, growth_pct</code> (1 dp).</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">monthly</span> <span class="o">=</span> <span class="p">(</span><span class="n">orders</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">date_trunc</span><span class="p">(</span><span class="s2">"month"</span><span class="p">,</span> <span class="s2">"order_date"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"month"</span><span class="p">))</span>
+                 <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"revenue"</span><span class="p">)))</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="s2">"month"</span><span class="p">)</span>
+<span class="p">(</span><span class="n">monthly</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"prev_revenue"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">lag</span><span class="p">(</span><span class="s2">"revenue"</span><span class="p">)</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+        <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"growth_pct"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">round</span><span class="p">((</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"revenue"</span><span class="p">)</span> <span class="o">-</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"prev_revenue"</span><span class="p">))</span> <span class="o">*</span> <span class="mi">100</span>
+                                          <span class="o">/</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"prev_revenue"</span><span class="p">),</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="s2">"month"</span><span class="p">))</span>
+</code></pre></div>
+
+<p>The unpartitioned window is fine here: after aggregation there are only a handful of months.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="16-flatten-an-api-response-medium">16. Flatten an API response <span class="tag medium">Medium</span></h4>
+<p><code>api_raw(payload STRING)</code> holds JSON like <code>{"order_id": 1, "customer": {"id": 7, "tier": "gold"}, "items": [{"sku": "A", "qty": 2, "price": 5.0}]}</code>. Produce one row per item with <code>order_id, customer_id, tier, sku, qty, line_total</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">schema</span> <span class="o">=</span> <span class="s2">"""order_id INT,</span>
+<span class="s2">            customer STRUCT&lt;id: INT, tier: STRING&gt;,</span>
+<span class="s2">            items ARRAY&lt;STRUCT&lt;sku: STRING, qty: INT, price: DOUBLE&gt;&gt;"""</span>
+<span class="p">(</span><span class="n">api_raw</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">from_json</span><span class="p">(</span><span class="s2">"payload"</span><span class="p">,</span> <span class="n">schema</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"j"</span><span class="p">))</span>
+        <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"j.order_id"</span><span class="p">,</span>
+                <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"j.customer.id"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">),</span>
+                <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"j.customer.tier"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"tier"</span><span class="p">),</span>
+                <span class="n">F</span><span class="o">.</span><span class="n">explode_outer</span><span class="p">(</span><span class="s2">"j.items"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"item"</span><span class="p">))</span>
+        <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="s2">"customer_id"</span><span class="p">,</span> <span class="s2">"tier"</span><span class="p">,</span> <span class="s2">"item.sku"</span><span class="p">,</span> <span class="s2">"item.qty"</span><span class="p">,</span>
+                <span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"item.qty"</span><span class="p">)</span> <span class="o">*</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"item.price"</span><span class="p">))</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"line_total"</span><span class="p">)))</span>
+</code></pre></div>
+
+<p><code>explode_outer</code> keeps orders with an empty <code>items</code> array (as a row with null item) so they aren't silently lost.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="17-compare-two-tables-reconciliation-medium">17. Compare two tables (reconciliation) <span class="tag medium">Medium</span></h4>
+<p>After a migration you have <code>source</code> and <code>target</code> with the same schema and key <code>id</code>. Report rows missing in target, extra in target, and rows whose values differ.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">missing</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">,</span> <span class="s2">"left_anti"</span><span class="p">)</span>
+<span class="n">extra</span>   <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">,</span> <span class="s2">"left_anti"</span><span class="p">)</span>
+
+<span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">source</span><span class="o">.</span><span class="n">columns</span> <span class="k">if</span> <span class="n">c</span> <span class="o">!=</span> <span class="s2">"id"</span><span class="p">]</span>
+<span class="n">s</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"s"</span><span class="p">),</span> <span class="n">target</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"t"</span><span class="p">)</span>
+<span class="n">diff_cond</span> <span class="o">=</span> <span class="s2">" OR "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"NOT (s.</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2"> &lt;=&gt; t.</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">)"</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cols</span><span class="p">)</span>   <span class="c1"># &lt;=&gt; is null-safe equality</span>
+<span class="n">changed</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">expr</span><span class="p">(</span><span class="n">diff_cond</span><span class="p">))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">missing</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span> <span class="n">extra</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span> <span class="n">changed</span><span class="o">.</span><span class="n">count</span><span class="p">())</span>
+</code></pre></div>
+
+<p>Alternative quick check: <code>source.exceptAll(target)</code> and <code>target.exceptAll(source)</code> (row-level, including duplicates).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="18-median-per-group-medium">18. Median per group <span class="tag medium">Medium</span></h4>
+<p>Median <code>amount</code> per <code>category</code> from <code>orders</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">orders</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"category"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"median_amount"</span><span class="p">))</span>                 <span class="c1"># Spark 3.4+</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"category"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">percentile_approx</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"approx_median"</span><span class="p">))</span>  <span class="c1"># faster on big data</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="19-top-3-products-per-region-with-ties-medium">19. Top 3 products per region, with ties <span class="tag medium">Medium</span></h4>
+<p><code>sales(region, product, revenue)</code>. Return the top 3 revenue values per region <strong>including ties</strong> (so a region may return more than 3 products).</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"region"</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">desc</span><span class="p">(</span><span class="s2">"revenue"</span><span class="p">))</span>
+<span class="n">sales</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"dr"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">dense_rank</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"dr &lt;= 3"</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>row_number</code> would cut ties arbitrarily; <code>rank</code> could skip numbers; <code>dense_rank</code> matches "top 3 values".</p>
+</details>
+</div>
+<div class="q">
+<h4 id="20-incremental-load-design-hard">20. Incremental load design <span class="tag hard">Hard</span></h4>
+<p>Every hour a CSV lands in <code>Files/landing/orders/</code>. Some files repeat rows from earlier files with updated <code>status</code> and <code>updated_at</code>. Write the notebook logic to load only <strong>new files</strong> into <code>silver_orders</code> idempotently.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">delta.tables</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeltaTable</span>
+
+<span class="c1"># 1. Find files not processed yet (control table of loaded file paths)</span>
+<span class="n">loaded</span> <span class="o">=</span> <span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"etl_loaded_files"</span><span class="p">)</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"file_path"</span><span class="p">)</span>
+          <span class="k">if</span> <span class="n">spark</span><span class="o">.</span><span class="n">catalog</span><span class="o">.</span><span class="n">tableExists</span><span class="p">(</span><span class="s2">"etl_loaded_files"</span><span class="p">)</span>
+          <span class="k">else</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([],</span> <span class="s2">"file_path STRING"</span><span class="p">))</span>
+
+<span class="n">raw</span> <span class="o">=</span> <span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">schema</span><span class="p">(</span><span class="s2">"order_id INT, status STRING, amount DECIMAL(10,2), updated_at TIMESTAMP"</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/landing/orders/"</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"file_path"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"_metadata.file_path"</span><span class="p">)))</span>
+<span class="n">new</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">broadcast</span><span class="p">(</span><span class="n">loaded</span><span class="p">),</span> <span class="s2">"file_path"</span><span class="p">,</span> <span class="s2">"left_anti"</span><span class="p">)</span>
+
+<span class="c1"># 2. Latest version per order in this batch</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">desc</span><span class="p">(</span><span class="s2">"updated_at"</span><span class="p">))</span>
+<span class="n">batch</span> <span class="o">=</span> <span class="n">new</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">row_number</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"rn = 1"</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">)</span>
+
+<span class="c1"># 3. Idempotent MERGE (only overwrite with newer data)</span>
+<span class="k">if</span> <span class="n">spark</span><span class="o">.</span><span class="n">catalog</span><span class="o">.</span><span class="n">tableExists</span><span class="p">(</span><span class="s2">"silver_orders"</span><span class="p">):</span>
+    <span class="p">(</span><span class="n">DeltaTable</span><span class="o">.</span><span class="n">forName</span><span class="p">(</span><span class="n">spark</span><span class="p">,</span> <span class="s2">"silver_orders"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"t"</span><span class="p">)</span>
+       <span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"file_path"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"s"</span><span class="p">),</span> <span class="s2">"t.order_id = s.order_id"</span><span class="p">)</span>
+       <span class="o">.</span><span class="n">whenMatchedUpdateAll</span><span class="p">(</span><span class="n">condition</span><span class="o">=</span><span class="s2">"s.updated_at &gt; t.updated_at"</span><span class="p">)</span>
+       <span class="o">.</span><span class="n">whenNotMatchedInsertAll</span><span class="p">()</span>
+       <span class="o">.</span><span class="n">execute</span><span class="p">())</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">batch</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"file_path"</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"silver_orders"</span><span class="p">)</span>
+
+<span class="c1"># 4. Record processed files</span>
+<span class="n">new</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"file_path"</span><span class="p">)</span><span class="o">.</span><span class="n">distinct</span><span class="p">()</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"loaded_at"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">current_timestamp</span><span class="p">())</span> \
+   <span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"etl_loaded_files"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Talking points: control table for file-level idempotency, row-level idempotency via MERGE, dedupe before MERGE, explicit schema, lineage via <code>_metadata.file_path</code>. In production, Spark Structured Streaming with <code>trigger(availableNow=True)</code> and a checkpoint (Section 8) can track new files for you.</p>
+</details>
+</div>
+<h2 id="quick-fire-concept-questions">Quick-fire concept questions</h2>
+<details class="solution">
+<summary>1. What's the difference between a transformation and an action?</summary>
+<p>Transformations (select, filter, join…) are lazy and return a new DataFrame; actions (show, count, collect, write) trigger execution of the plan.</p>
+</details>
+<details class="solution">
+<summary>2. What causes a shuffle? Name four operations.</summary>
+<p>Redistributing data across partitions by key: groupBy/agg, join (non-broadcast), distinct/dropDuplicates, orderBy, repartition, window functions with partitionBy.</p>
+</details>
+<details class="solution">
+<summary>3. repartition vs coalesce?</summary>
+<p>repartition does a full shuffle, can increase or decrease partitions, and balances sizes. coalesce merges existing partitions without a shuffle, can only decrease, and may leave them uneven.</p>
+</details>
+<details class="solution">
+<summary>4. When does Spark broadcast a join?</summary>
+<p>When one side's estimated size is below <code>spark.sql.autoBroadcastJoinThreshold</code> (10 MB default), when AQE sees at runtime that a side is small, or when you hint with <code>broadcast(df)</code>.</p>
+</details>
+<details class="solution">
+<summary>5. cache() vs persist()?</summary>
+<p><code>cache()</code> is <code>persist()</code> with the default storage level (MEMORY_AND_DISK for DataFrames). <code>persist(level)</code> lets you choose (DISK_ONLY, MEMORY_ONLY, …). Both are lazy until an action.</p>
+</details>
+<details class="solution">
+<summary>6. Why prefer built-in functions over UDFs?</summary>
+<p>Built-ins run in the JVM/native engine and are optimised by Catalyst; Python UDFs serialise every row to Python and block optimisations. pandas UDFs are the vectorised middle ground.</p>
+</details>
+<details class="solution">
+<summary>7. What is data skew and how do you fix it?</summary>
+<p>A few keys hold most rows, so a few tasks run much longer. Fix with AQE skew join handling, broadcasting the small side, salting the hot keys, or pre-aggregating.</p>
+</details>
+<details class="solution">
+<summary>8. What does Delta Lake add to Parquet?</summary>
+<p>A transaction log giving ACID writes, schema enforcement/evolution, UPDATE/DELETE/MERGE, time travel, and file statistics for data skipping.</p>
+</details>
+<details class="solution">
+<summary>9. What's a Lakehouse in Microsoft Fabric?</summary>
+<p>A Fabric item storing data in OneLake with a <code>Files/</code> area for any files and a <code>Tables/</code> area of Delta tables, automatically exposed through a SQL analytics endpoint and usable by Power BI Direct Lake.</p>
+</details>
+<details class="solution">
+<summary>10. How would you make a daily load idempotent?</summary>
+<p>Use MERGE on a business key (or <code>replaceWhere</code> for a date slice) instead of plain append, deduplicate the batch, and track processed files/watermarks in a control table.</p>
+</details>
+<h2 id="recap">Recap</h2>
+<p>You now have patterns for: filtering and projecting, conditional aggregation, as-of joins, top-N with ties, gaps and islands, sessionisation, flattening JSON, reconciliation, and idempotent incremental loads. Next, put it all together in a real Fabric project.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="03-pyspark/17-pyspark-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../03-pyspark/16-delta-lake-fabric.html">← Delta Lake in Fabric: write, MERGE, time travel</a><a class="next" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#setup">Setup</a></li>
+<li><a href="#warm-up-easy">Warm-up (Easy)</a></li>
+<li><a href="#core-medium">Core (Medium)</a></li>
+<li><a href="#data-engineering-scenarios-mediumhard">Data-engineering scenarios (Medium/Hard)</a></li>
+<li><a href="#quick-fire-concept-questions">Quick-fire concept questions</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

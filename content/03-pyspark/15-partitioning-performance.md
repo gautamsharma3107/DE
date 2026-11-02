@@ -1,0 +1,320 @@
+---
+title: "Partitioning, caching & performance tuning"
+group: Performance & Delta
+time: 75 min
+---
+
+# Partitioning, bucketing, caching and performance tuning
+
+Your code is correct. Now it needs to be fast and cheap, because in Fabric every minute of Spark uses **capacity units** you pay for. Almost all Spark tuning comes down to four questions:
+
+<div class="dg">
+<div class="dg-title">The four levers</div>
+<div class="dg-row"><span class="bx c-blue">1. Read less<small>filters, column pruning,<br>partition pruning, file skipping</small></span><span class="bx c-green">2. Shuffle less<small>broadcast joins, filter before<br>groupBy/join, avoid needless sorts</small></span><span class="bx c-yellow">3. Balance the work<small>right number of partitions,<br>no skewed tasks</small></span><span class="bx c-purple">4. Don't repeat work<small>cache reused DataFrames,<br>avoid recomputation</small></span></div>
+</div>
+
+## In-memory partitions
+
+A DataFrame is split into **partitions**; each partition becomes one **task**. Too few partitions and cores sit idle; too many and Spark spends more time scheduling tiny tasks than working.
+
+```python
+df = spark.read.table("orders")
+df.rdd.getNumPartitions()          # how many partitions right now
+
+spark.conf.get("spark.sql.files.maxPartitionBytes")   # ~128 MB of input per read partition
+spark.conf.get("spark.sql.shuffle.partitions")        # partitions after a shuffle (default 200)
+```
+
+| Where partitions come from | How many |
+|---|---|
+| Reading files | Roughly total size ÷ 128 MB (one big file can split; tiny files get packed together) |
+| After a shuffle (`groupBy`, `join`, …) | `spark.sql.shuffle.partitions` (200), then **AQE** merges small ones |
+| `spark.createDataFrame(list)` | Number of cores (`defaultParallelism`) |
+
+**Good target:** partitions of roughly **100–200 MB** each, and at least 2–3× as many partitions as total cores.
+
+### repartition vs coalesce
+
+<div class="walk" data-title="repartition(4) vs coalesce(2) on 6 uneven partitions" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">P1 ▮▮▮▮▮▮</span><span class="bx c-blue">P2 ▮</span><span class="bx c-blue">P3 ▮▮</span><span class="bx c-blue">P4 ▮</span><span class="bx c-blue">P5 ▮▮▮</span><span class="bx c-blue">P6 ▮</span></div></div>
+<p class="say" markdown="1">Six partitions of very different sizes. P1 will take much longer than the others.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="ar hot">full shuffle</span><span class="bx c-green">P1 ▮▮▮▮</span><span class="bx c-green">P2 ▮▮▮▮</span><span class="bx c-green">P3 ▮▮▮▮</span><span class="bx c-green">P4 ▮▮▮▮</span></div></div>
+<p class="say" markdown="1">**`repartition(4)`** shuffles **all** rows into 4 evenly sized partitions. Can increase *or* decrease the count. Costs a full shuffle. `repartition(4, "country")` hashes by a column so equal keys land together.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="ar">merge neighbours, no shuffle</span><span class="bx c-yellow">P1 ▮▮▮▮▮▮▮▮▮</span><span class="bx c-yellow">P2 ▮▮▮▮▮</span></div></div>
+<p class="say" markdown="1">**`coalesce(2)`** just glues existing partitions together **without a shuffle**. Cheap, but can only **reduce** the count, and sizes may stay uneven. Classic use: shrinking the number of output files before a write.</p>
+</div>
+</div>
+
+```python
+df.repartition(64)                    # even 64 partitions (shuffle)
+df.repartition("customer_id")         # by key: helps later joins/groupBy on that key
+df.repartition(64, "customer_id")
+df.coalesce(8)                        # fewer partitions, no shuffle
+```
+
+!!! warning "coalesce(1) is not free"
+    `df.coalesce(1).write…` makes **one task** do all the work of the final stage. Fine for a 50 MB export, a disaster for 50 GB. If you need one file from big data, ask whether the consumer really needs one file.
+
+## Partitioning data on disk: partitionBy
+
+When writing, `partitionBy` creates **one folder per value** of a column:
+
+```python
+(sales.write
+      .mode("overwrite")
+      .partitionBy("order_year", "order_month")
+      .saveAsTable("sales_partitioned"))
+```
+
+```
+Tables/dbo/sales_partitioned/
+├── _delta_log/
+├── order_year=2025/order_month=11/part-0000….parquet
+├── order_year=2025/order_month=12/part-0000….parquet
+└── order_year=2026/order_month=01/part-0000….parquet
+```
+
+A query that filters on the partition column only opens the matching folders: **partition pruning**.
+
+```python
+spark.read.table("sales_partitioned").filter("order_year = 2026 AND order_month = 1").count()
+# Physical plan shows: PartitionFilters: [order_year = 2026, order_month = 1]
+```
+
+<div class="dg">
+<div class="dg-title">Choosing a partition column</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-green">✅ Good</span><small>Low cardinality (tens to a few thousand values)<br>Used in almost every query's WHERE<br>Each partition ≥ ~1 GB of data<br>e.g. date/month on a big fact table</small></div>
+<div class="dg-col"><span class="bx c-red">❌ Bad</span><small>High cardinality: customer_id, order_id, timestamp<br>→ millions of folders and tiny files<br>Tables under ~1 TB often don't need<br>partitioning at all</small></div>
+</div>
+</div>
+
+!!! tip "In Fabric: partition less, optimise more"
+    Small files are the #1 Delta performance killer. For most Lakehouse tables under ~1 TB, **don't partition**; rely on Delta's file statistics (data skipping), `OPTIMIZE` compaction and V-Order (Lesson 16). Fabric also supports **liquid clustering** (`CLUSTER BY`), the modern alternative to `partitionBy` + Z-order: it handles high-cardinality columns without creating folders, and you can change the clustering columns later (Lesson 16).
+
+## Bucketing
+
+**Bucketing** pre-shuffles a table into a fixed number of buckets by a key and saves that layout. Two tables bucketed the same way on the join key can later be joined **without a shuffle**.
+
+```python
+(orders.write
+       .bucketBy(16, "customer_id")
+       .sortBy("customer_id")
+       .format("parquet")              # bucketing works for Hive-style Parquet tables
+       .saveAsTable("orders_bucketed"))
+```
+
+Know it for interviews, but in Fabric it's rarely used: **Delta tables don't support `bucketBy`**. The Delta equivalents for faster joins and filters are broadcast joins, Z-order / liquid clustering, and AQE.
+
+## Caching and persisting
+
+Spark is lazy: if you use the same DataFrame in three actions, Spark recomputes it **three times** from the source. Caching keeps it in executor memory after the first computation.
+
+<div class="walk" data-title="Without vs with cache" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-grey">read 50 GB → clean → join</span><span class="ar"></span><span class="bx c-blue">.count()</span></div><div class="dg-row"><span class="bx c-grey">read 50 GB → clean → join</span><span class="ar"></span><span class="bx c-blue">.write gold_a</span></div><div class="dg-row"><span class="bx c-grey">read 50 GB → clean → join</span><span class="ar"></span><span class="bx c-blue">.write gold_b</span></div></div>
+<p class="say" markdown="1">Without caching, every action re-runs the whole chain: 150 GB read, three expensive joins.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-grey">read 50 GB → clean → join</span><span class="ar">.cache()</span><span class="bx c-green">💾 in executor memory</span></div><div class="dg-row"><span class="bx c-green">💾</span><span class="ar"></span><span class="bx c-blue">.count()</span><span class="bx c-green">💾</span><span class="ar"></span><span class="bx c-blue">.write gold_a</span><span class="bx c-green">💾</span><span class="ar"></span><span class="bx c-blue">.write gold_b</span></div></div>
+<p class="say" markdown="1">With `cache()`, the first action computes and stores the result; the next actions read it from memory. Remember `.unpersist()` when done.</p>
+</div>
+</div>
+
+```python
+from pyspark import StorageLevel
+
+silver = spark.read.table("silver_orders").filter("order_date >= '2026-01-01'")
+silver.cache()            # = persist(MEMORY_AND_DISK) for DataFrames
+silver.count()            # an action fills the cache
+
+daily = silver.groupBy("order_date").agg(F.sum("amount").alias("revenue"))
+by_city = silver.groupBy("city").agg(F.sum("amount").alias("revenue"))
+
+silver.unpersist()        # free memory
+
+df.persist(StorageLevel.DISK_ONLY)      # other levels when memory is tight
+```
+
+| Cache when… | Don't cache when… |
+|---|---|
+| The same DataFrame feeds **2+ actions** | It's used once (caching costs time and memory) |
+| It's expensive to compute (joins, wide transforms) | It's a simple read of a Delta table (re-reading is cheap; Fabric's intelligent cache helps here) |
+| It's much smaller than the source (after filtering) | It's bigger than cluster memory (spills to disk, may be slower) |
+
+!!! note "Fabric's intelligent cache"
+    Fabric Spark automatically caches **remote files** from OneLake on the executors' local disks. Re-reading the same Delta files is often fast without `.cache()`. Use `.cache()` for **computed** results you reuse.
+
+## Adaptive Query Execution (AQE)
+
+AQE (on by default) re-plans the query **while it runs**, using real statistics from finished stages:
+
+| AQE feature | What it fixes |
+|---|---|
+| **Coalesce shuffle partitions** | 200 tiny shuffle partitions → merged into a sensible number |
+| **Switch join strategy** | A side turned out small after filtering → becomes a broadcast join |
+| **Skew join handling** | Splits an oversized partition into smaller tasks |
+
+```python
+spark.conf.get("spark.sql.adaptive.enabled")                    # 'true'
+spark.conf.get("spark.sql.adaptive.skewJoin.enabled")           # 'true'
+spark.conf.get("spark.sql.adaptive.coalescePartitions.enabled") # 'true'
+```
+
+In `explain()` output you'll see `AdaptiveSparkPlan isFinalPlan=false` before running and `true` afterwards.
+
+## Data skew and salting
+
+Skew means one key has far more rows than the others, so one task does most of the work while everything else waits.
+
+<div class="walk" data-title="Fixing a skewed join with salting" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-red">task "Amazon" ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮ 40 min</span></div><div class="dg-row"><span class="bx c-green">task "ShopA" ▮ 20 s</span><span class="bx c-green">task "ShopB" ▮ 25 s</span><span class="bx c-green">… 198 more ▮</span></div></div>
+<p class="say" markdown="1">Joining orders to sellers on `seller_id`: one giant seller has 40% of all orders. Every row for that key goes to **one** task. The Spark UI shows one task running for 40 minutes, the rest finished in seconds.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">orders: add salt = rand(0..9)</span><span class="ar"></span><span class="bx c-blue">key = ("Amazon", 0) … ("Amazon", 9)</span></div></div>
+<p class="say" markdown="1">**Salting**: add a random number 0–9 to each row of the big side, making the join key `(seller_id, salt)`. The hot key is now spread over 10 different keys.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">sellers: explode salt 0..9</span><span class="ar"></span><span class="bx c-yellow">each seller row copied 10×</span></div></div>
+<p class="say" markdown="1">On the small side, **copy** each row 10 times, once per salt value, so every salted order still finds its seller.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Amazon,0 ▮▮</span><span class="bx c-green">Amazon,1 ▮▮</span><span class="bx c-green">…</span><span class="bx c-green">Amazon,9 ▮▮</span><span class="bx c-green">others ▮</span></div></div>
+<p class="say" markdown="1">Now 10 tasks share the hot key in parallel: 40 minutes becomes ~4. Try AQE skew handling and broadcasting first; salting is the manual fallback.</p>
+</div>
+</div>
+
+```python
+SALT = 10
+orders_salted = orders_big.withColumn("salt", (F.rand() * SALT).cast("int"))
+sellers_salted = sellers.withColumn("salt", F.explode(F.array([F.lit(i) for i in range(SALT)])))
+joined = orders_salted.join(sellers_salted, ["seller_id", "salt"]).drop("salt")
+```
+
+Find skew quickly:
+
+```python
+orders_big.groupBy("seller_id").count().orderBy(F.desc("count")).show(5)
+```
+
+## Reading a query plan
+
+`explain()` is your X-ray. Read it **bottom-up**:
+
+```python
+(spark.read.table("sales_partitioned")
+      .filter("order_year = 2026")
+      .join(F.broadcast(spark.read.table("dim_store")), "store_id")
+      .groupBy("store_name").agg(F.sum("amount"))
+      .explain("formatted"))
+```
+
+| Look for | Meaning | Good or bad? |
+|---|---|---|
+| `PartitionFilters: [...]` | Folders skipped by partition pruning | ✅ |
+| `PushedFilters: [...]` | Filter applied while reading files | ✅ |
+| `ReadSchema: struct<only, needed, cols>` | Column pruning worked | ✅ |
+| `BroadcastHashJoin` | Small side broadcast, no big shuffle | ✅ |
+| `SortMergeJoin` | Both sides shuffled and sorted | OK for big × big |
+| `Exchange hashpartitioning(...)` | A shuffle | Count them; fewer is better |
+| `CartesianProduct` / `BroadcastNestedLoopJoin` | Comparing every pair | ⚠️ check your join condition |
+| `BatchEvalPython` / `ArrowEvalPython` | A Python UDF | ⚠️ slow path |
+
+## Fabric-specific performance features
+
+| Feature | What it does | How to use |
+|---|---|---|
+| **Native Execution Engine** | Runs supported operators in vectorised C++ (Velox/Gluten) | Environment → Acceleration, or `spark.native.enabled=true` |
+| **Starter pools / autoscale** | Fast start, adds executors under load | Workspace Spark settings |
+| **Resource profiles** | Preset configs: `writeHeavy` (default), `readHeavyForSpark`, `readHeavyForPBI` | `spark.conf.set("spark.fabric.resourceProfile", "readHeavyForSpark")` |
+| **Optimize write** | Fewer, larger files on write | On in read-heavy profiles; or `spark.conf.set("spark.databricks.delta.optimizeWrite.enabled", "true")` |
+| **V-Order** | Read-optimised Parquet layout (great for Power BI Direct Lake) | Off by default in new workspaces; see Lesson 16 |
+| **Monitoring hub / Spark UI / Spark advisor** | Find slow stages, skew, spills; advisor shows hints under cells | After each run |
+
+## Tuning checklist
+
+1. **Filter early, select only needed columns.** Especially before joins and `groupBy`.
+2. **Broadcast small dimension tables** in joins.
+3. **Avoid Python UDFs**; use built-ins.
+4. **Don't `collect()` / `toPandas()` big data**; aggregate in Spark first.
+5. **Avoid unnecessary `orderBy`**, `distinct` and `count()` in the middle of pipelines (each is a job/shuffle).
+6. **Cache** only DataFrames reused by multiple actions; unpersist after.
+7. **Right-size partitions**: let AQE coalesce; repartition before heavy work if input is badly split.
+8. **Fix skew**: AQE skew join, broadcast, or salting.
+9. **Keep Delta tables healthy**: compact small files with `OPTIMIZE`, avoid over-partitioning.
+10. **Measure**: Spark UI stage times, shuffle read/write sizes, spill, and `explain()`.
+
+## Practice
+
+<div class="q" markdown="1">
+#### 1. repartition or coalesce? <span class="tag easy">Easy</span>
+(a) A filter left you with 2,000 nearly empty partitions and you're about to write. (b) You read one huge gzip CSV (not splittable) into 1 partition and need to process it on 64 cores.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+(a) `coalesce(n)`: reduce without a shuffle. (b) `repartition(64)` (or more): you need to *increase* parallelism, which only a shuffle can do.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Partition column choice <span class="tag medium">Medium</span>
+A 3 TB `web_events` Delta table is always queried by `event_date` (last 7–30 days) and sometimes by `user_id`. It has 2 years of data and 50M users. What do you partition by?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+`event_date` (~730 partitions of ~4 GB each): low cardinality, used in every query's filter, so pruning reads only 7–30 folders. **Not** `user_id` (50M folders of tiny files). For `user_id` lookups, rely on Z-order / liquid clustering on `user_id` within the partitions plus data skipping.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Spot the problems <span class="tag hard">Hard</span>
+List every performance problem:
+
+```python
+df = spark.read.table("orders")                     # 2 TB
+rows = df.collect()
+big = [r for r in rows if r.amount > 1000]
+result = spark.createDataFrame(big)
+result = result.orderBy("order_date")
+for c in result.columns:
+    result = result.withColumn(c, F.trim(F.col(c).cast("string")))
+print(result.count())
+result.join(spark.read.table("dim_country"), "country_code").write.saveAsTable("out")
+```
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+1. `collect()` pulls 2 TB to the driver (crash). Filter in Spark: `df.filter("amount > 1000")`.
+2. Python list comprehension filters on the driver, single-threaded.
+3. `orderBy` mid-pipeline is a needless global sort.
+4. `withColumn` in a loop builds a huge plan; use one `select`.
+5. `count()` triggers a full extra job (and without caching, everything recomputes for the write).
+6. The join to the tiny `dim_country` should be broadcast.
+7. Selecting all columns; select only what `out` needs.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Interview: "My job is slow. How do you investigate?" <span class="tag medium">Medium</span>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+Open the Spark UI / Fabric monitoring for the run. Find the slowest **stage**; check its **task duration distribution** (one long task = skew), **shuffle read/write** (big shuffles = missing broadcast or late filtering), and **spill** (memory pressure → more/smaller partitions). Read `explain()` for missing pushdown/pruning, SortMergeJoin where a broadcast fits, Python UDFs, or Cartesian products. Check input file counts and sizes (small-files problem → `OPTIMIZE`). Then change one thing at a time and re-measure.
+</details>
+</div>
+
+## Recap
+
+- One partition = one task. Aim for ~100–200 MB partitions; let AQE coalesce shuffle partitions.
+- `repartition` = shuffle, even, up or down. `coalesce` = no shuffle, down only.
+- `partitionBy` on write enables partition pruning; choose low-cardinality, frequently filtered columns and avoid tiny files. Bucketing exists but not for Delta.
+- `cache()` DataFrames reused by multiple actions; `unpersist()` after.
+- AQE handles small partitions, late broadcasts and skew; salting is the manual skew fix.
+- Read plans bottom-up; in Fabric use the Native Execution Engine, resource profiles and the Spark UI.

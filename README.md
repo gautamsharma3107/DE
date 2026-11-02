@@ -17,7 +17,8 @@ and quality/observability. From PySpark onward the focus is **Microsoft Fabric**
 |---|---|
 | 1. Python & DSA (36 lessons: Python basics → OOP → DSA with LeetCode/HackerRank practice, 24 step-by-step algorithm animations, REST APIs and FastAPI) | Done |
 | 2. SQL (17 lessons: SELECT/FROM/WHERE → joins, CTEs, window functions, execution plans, normalisation, star schemas, SCDs; every lesson has live SQL editors) | Done |
-| 3–10. PySpark, ETL/orchestration, scale, lakehouses, cloud, streaming, engineering basics, observability | Roadmap pages; lessons coming next |
+| 3. PySpark & DataFrames (18 lessons: Spark architecture in Fabric, RDD vs DataFrame, Fabric notebooks & Lakehouses, reading CSV/JSON/Parquet/Delta, schemas, transformations, aggregations, joins, window functions, Spark SQL, data cleaning, UDFs, performance tuning, Delta Lake MERGE/time travel, LeetCode-style practice and a Bronze→Silver→Gold project) | Done |
+| 4–10. ETL/orchestration, scale, lakehouses, cloud, streaming, engineering basics, observability | Roadmap pages; lessons coming next |
 
 ## Editing lessons
 

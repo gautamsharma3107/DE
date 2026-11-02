@@ -1,0 +1,289 @@
+---
+title: "How Spark works (and runs in Fabric)"
+group: Spark Foundations
+time: 50 min
+---
+
+# How Spark works (and how it runs in Fabric)
+
+Before writing PySpark, it pays to know what happens when you press **Run**. Most "why is my job slow?" and "why did it run out of memory?" questions are answered by the ideas on this page.
+
+## Why one computer isn't enough
+
+Your laptop has maybe 8 CPU cores and 16 GB of memory. A company's sales history might be 2 TB. With pandas you would have to load it all into memory, which is impossible. Even if it fit, one core would read it row by row.
+
+Spark solves two problems at once:
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**Too big → split the data.**
+The data is cut into **partitions** (chunks of roughly 128 MB). No single machine ever needs to hold all of it.
+
+</div>
+<div markdown="1">
+
+**Too slow → work in parallel.**
+Each partition is processed by a separate CPU core at the same time. 100 cores ≈ 100× faster (in the ideal case).
+
+</div>
+</div>
+
+## The cast of characters
+
+<div class="dg">
+<div class="dg-title">A Spark application</div>
+<div class="dg-row"><span class="bx c-blue">Notebook cell<small>df.groupBy("city").count()</small></span><span class="ar">submits</span><span class="bx c-purple">Driver<small>1 per application<br>builds the plan, schedules tasks,<br>collects small results</small></span></div>
+<div class="dg-row"><span class="ar ar-down">sends tasks</span></div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-green">Executor 1<small>JVM process on a worker node</small></span><div class="cells"><span>core</span><span>core</span><span>core</span><span>core</span></div><small>4 cores = 4 tasks at once</small></div>
+<div class="dg-col"><span class="bx c-green">Executor 2<small>JVM process on a worker node</small></span><div class="cells"><span>core</span><span>core</span><span>core</span><span>core</span></div><small>4 cores = 4 tasks at once</small></div>
+<div class="dg-col"><span class="bx c-ghost">Executor N<small>added by autoscale</small></span></div>
+</div>
+<div class="dg-row"><span class="ar ar-down">read / write</span></div>
+<div class="dg-row"><span class="bx c-yellow">OneLake<small>Lakehouse Files/ and Tables/</small></span></div>
+<div class="dg-cap">Cluster manager (in Fabric this is fully managed for you) gives the driver its executors. You never log into these machines.</div>
+</div>
+
+| Piece | What it is | Analogy |
+|---|---|---|
+| **Driver** | The "brain". Runs your Python code, turns DataFrame operations into a plan, splits the plan into tasks, and tracks progress. | The teacher handing out worksheets |
+| **Executor** | A worker process with some cores and memory. Runs tasks and keeps cached data. | The students doing the worksheets |
+| **Core / slot** | One core runs one task at a time. | One student's pair of hands |
+| **Partition** | One chunk of the data. One task processes one partition. | One worksheet |
+| **Cluster manager** | Starts and stops machines. In Fabric this is hidden. | The school office |
+| **SparkSession (`spark`)** | Your entry point object. Already created in every Fabric notebook. | The phone number for the teacher |
+
+!!! warning "The driver is not a worker"
+    Anything you pull **back** to the driver with `.collect()`, `.toPandas()` or a Python `for` loop over rows has to fit in the driver's memory. Collecting a 50 GB DataFrame crashes the driver. Keep work on the executors and only bring back small results.
+
+## Jobs, stages and tasks
+
+When you call an **action**, Spark creates a **job**. The job is split into **stages** at every point where data must move between machines (a **shuffle**). Each stage is made of **tasks**, one per partition.
+
+<div class="dg">
+<div class="dg-title">df.filter(...).groupBy("city").count().show()</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Stage 1<small>read + filter + partial count</small></span><div class="cells"><span class="hl-b">task</span><span class="hl-b">task</span><span class="hl-b">task</span><span class="hl-b">task</span></div><small>one task per input partition</small></div>
+<span class="ar hot">shuffle</span>
+<div class="dg-col"><span class="bx c-green">Stage 2<small>final count per city</small></span><div class="cells"><span class="hl-g">task</span><span class="hl-g">task</span><span class="hl-g">task</span></div><small>one task per shuffle partition</small></div>
+<span class="ar"></span>
+<span class="bx c-yellow">Job result<small>returned to driver<br>by .show()</small></span>
+</div>
+<div class="dg-cap">1 action = 1 job (sometimes a few). 1 shuffle boundary = a new stage. 1 partition = 1 task.</div>
+</div>
+
+## Narrow vs wide transformations
+
+This is the single most important performance idea in Spark.
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**Narrow** — each output partition needs data from **one** input partition. No network traffic. Fast.
+
+`select`, `filter`, `withColumn`, `drop`, `cast`, `union`
+
+</div>
+<div markdown="1">
+
+**Wide** — an output partition needs data from **many** input partitions. Data is **shuffled** across the network. Slow and expensive.
+
+`groupBy`, `join` (non-broadcast), `distinct`, `orderBy`, `repartition`, window functions
+
+</div>
+</div>
+
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><svg viewBox="0 0 220 170" width="220"><rect x="10" y="10" width="60" height="30" rx="6" class="f-blue"/><rect x="10" y="70" width="60" height="30" rx="6" class="f-blue"/><rect x="10" y="130" width="60" height="30" rx="6" class="f-blue"/><rect x="150" y="10" width="60" height="30" rx="6" class="f-green"/><rect x="150" y="70" width="60" height="30" rx="6" class="f-green"/><rect x="150" y="130" width="60" height="30" rx="6" class="f-green"/><line x1="70" y1="25" x2="150" y2="25" class="ln"/><line x1="70" y1="85" x2="150" y2="85" class="ln"/><line x1="70" y1="145" x2="150" y2="145" class="ln"/></svg><small><b>Narrow</b>: 1 → 1, stays on the same machine</small></div>
+<div class="dg-col"><svg viewBox="0 0 220 170" width="220"><rect x="10" y="10" width="60" height="30" rx="6" class="f-blue"/><rect x="10" y="70" width="60" height="30" rx="6" class="f-blue"/><rect x="10" y="130" width="60" height="30" rx="6" class="f-blue"/><rect x="150" y="10" width="60" height="30" rx="6" class="f-yellow"/><rect x="150" y="70" width="60" height="30" rx="6" class="f-yellow"/><rect x="150" y="130" width="60" height="30" rx="6" class="f-yellow"/><line x1="70" y1="25" x2="150" y2="25" class="ln"/><line x1="70" y1="25" x2="150" y2="85" class="ln"/><line x1="70" y1="25" x2="150" y2="145" class="ln"/><line x1="70" y1="85" x2="150" y2="25" class="ln"/><line x1="70" y1="85" x2="150" y2="85" class="ln"/><line x1="70" y1="85" x2="150" y2="145" class="ln"/><line x1="70" y1="145" x2="150" y2="25" class="ln"/><line x1="70" y1="145" x2="150" y2="85" class="ln"/><line x1="70" y1="145" x2="150" y2="145" class="ln"/></svg><small><b>Wide</b>: many → many, data crosses the network</small></div>
+</div>
+</div>
+
+## Watch a shuffle happen
+
+We want `orders.groupBy("city").sum("amount")`. The data starts spread over 3 partitions in no particular order.
+
+<div class="walk" data-title="groupBy with a shuffle, step by step" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row top">
+<table class="dt"><caption>Partition 1</caption><tr><th>city</th><th>amt</th></tr><tr><td>Pune</td><td>100</td></tr><tr><td>Delhi</td><td>50</td></tr><tr><td>Pune</td><td>30</td></tr></table>
+<table class="dt"><caption>Partition 2</caption><tr><th>city</th><th>amt</th></tr><tr><td>Delhi</td><td>20</td></tr><tr><td>Mumbai</td><td>70</td></tr></table>
+<table class="dt"><caption>Partition 3</caption><tr><th>city</th><th>amt</th></tr><tr><td>Pune</td><td>10</td></tr><tr><td>Mumbai</td><td>40</td></tr><tr><td>Delhi</td><td>5</td></tr></table>
+</div></div>
+<p class="say" markdown="1">Three executors each hold one partition. Rows for the same city are scattered across partitions, so no single executor can compute a city's total yet.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row top">
+<table class="dt"><caption>P1 partial</caption><tr><th>city</th><th>sum</th></tr><tr class="hl-y"><td>Pune</td><td>130</td></tr><tr class="hl-y"><td>Delhi</td><td>50</td></tr></table>
+<table class="dt"><caption>P2 partial</caption><tr><th>city</th><th>sum</th></tr><tr class="hl-y"><td>Delhi</td><td>20</td></tr><tr class="hl-y"><td>Mumbai</td><td>70</td></tr></table>
+<table class="dt"><caption>P3 partial</caption><tr><th>city</th><th>sum</th></tr><tr class="hl-y"><td>Pune</td><td>10</td></tr><tr class="hl-y"><td>Mumbai</td><td>40</td></tr><tr class="hl-y"><td>Delhi</td><td>5</td></tr></table>
+</div></div>
+<p class="say" markdown="1">**Stage 1, map side.** Each task pre-aggregates its own rows (a "partial sum"). This shrinks the data before it travels. Still narrow, still local.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row top">
+<div class="dg-col"><span class="bx c-red">hash("Pune") % 3 = 0</span><span class="bx c-blue">hash("Delhi") % 3 = 1</span><span class="bx c-green">hash("Mumbai") % 3 = 2</span></div>
+<span class="ar hot">network</span>
+<div class="dg-col"><span class="bx c-red">Pune: 130, 10</span><span class="bx c-blue">Delhi: 50, 20, 5</span><span class="bx c-green">Mumbai: 70, 40</span></div>
+</div></div>
+<p class="say" markdown="1">**The shuffle.** Each partial row is sent to a target partition chosen by hashing the key. Every "Pune" row, from every executor, lands in the same place. This is written to disk and sent over the network, which is why shuffles are expensive.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row top">
+<table class="dt"><caption>Result</caption><tr><th>city</th><th>sum(amount)</th></tr><tr class="hl-g"><td>Pune</td><td>140</td></tr><tr class="hl-g"><td>Delhi</td><td>75</td></tr><tr class="hl-g"><td>Mumbai</td><td>110</td></tr></table>
+</div></div>
+<p class="say" markdown="1">**Stage 2, reduce side.** Each task now has *all* rows for its cities and adds them up. Done. Rule of thumb: **fewer shuffles = faster jobs.**</p>
+</div>
+</div>
+
+## The DAG and the Catalyst optimizer
+
+Because Spark is lazy, it sees your **whole** chain of transformations before it runs anything. It turns your code into a **DAG** (Directed Acyclic Graph: a flowchart with no loops) and the **Catalyst optimizer** rewrites it to be cheaper.
+
+<div class="walk" data-title="From your code to running tasks" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Your code<small>df.select(...).filter(...)</small></span><span class="ar"></span><span class="bx c-grey">Unresolved logical plan<small>"some column called amount"</small></span></div></div>
+<p class="say" markdown="1">Spark parses your DataFrame code (or SQL) into a tree of operations. It hasn't checked anything yet.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-grey">Unresolved plan</span><span class="ar">catalog lookup</span><span class="bx c-grey">Analyzed logical plan<small>amount is a double in table orders</small></span></div></div>
+<p class="say" markdown="1">**Analysis.** Spark checks column names and types against the catalog. A typo in a column name fails *here*, with an `AnalysisException`, even before any data is read.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-grey">Analyzed plan</span><span class="ar">rules</span><span class="bx c-green">Optimized logical plan<small>filter pushed down<br>unused columns pruned</small></span></div></div>
+<p class="say" markdown="1">**Optimisation.** Catalyst applies rules: push filters as early as possible (*predicate pushdown*), read only needed columns (*column pruning*), combine steps, fold constants.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Optimized plan</span><span class="ar">cost model</span><span class="bx c-purple">Physical plan<small>BroadcastHashJoin? SortMergeJoin?</small></span><span class="ar"></span><span class="bx c-yellow">Tasks on executors</span></div></div>
+<p class="say" markdown="1">**Physical planning.** Spark picks concrete algorithms (e.g. which join strategy) and generates efficient code. In Fabric, the **Native Execution Engine** can run supported steps in fast C++ instead of the JVM. Then tasks are scheduled on executors.</p>
+</div>
+</div>
+
+You can see the plan any time with `.explain()`:
+
+```python
+df = (spark.read.table("orders")
+        .filter("amount > 100")
+        .select("order_id", "city"))
+df.explain()          # physical plan
+df.explain("formatted")  # easier to read, numbered steps
+```
+
+Look for `PushedFilters: [IsNotNull(amount), GreaterThan(amount,100)]` in the scan step. That means the filter is applied while reading, not after.
+
+## How this maps to Microsoft Fabric
+
+In Fabric you never install Spark or manage machines. Here's what is going on behind the scenes:
+
+<div class="dg">
+<div class="dg-title">Fabric Spark, from capacity to task</div>
+<div class="dg-row"><span class="bx c-purple">Fabric capacity<small>e.g. F64 = 64 capacity units<br>= 128 Spark VCores</small></span><span class="ar"></span><span class="bx c-blue">Workspace<small>Spark settings, runtime version,<br>default pool, environment</small></span><span class="ar"></span><span class="bx c-green">Spark pool<small>Starter pool (pre-warmed)<br>or custom pool</small></span></div>
+<div class="dg-row"><span class="ar ar-down">you press Run</span></div>
+<div class="dg-row"><span class="bx c-yellow">Spark session<small>driver + executors for your notebook<br>autoscales, stops after idle timeout</small></span><span class="ar"></span><span class="bx c-grey">Lakehouse<small>data in OneLake (Delta/Parquet)</small></span></div>
+<div class="dg-cap">One capacity unit (CU) gives two Spark VCores. Your notebook's session borrows cores from the capacity while it runs.</div>
+</div>
+
+| Fabric term | What it means for you |
+|---|---|
+| **Runtime** | The bundle of Spark + Delta + Python versions. **Runtime 2.0** (Spark 4.1, Delta 4.2, Python 3.13) is the default for new workspaces; Runtime 1.3 is Spark 3.5. Change it in *Workspace settings → Data Engineering/Science → Spark settings*. |
+| **Starter pool** | Pre-warmed machines, so a session starts in seconds instead of minutes. Use it for learning and most development. |
+| **Custom pool** | You choose node size (Small → XXLarge) and node count limits. Needed for private networking or special sizing. |
+| **Environment** | A Fabric item holding libraries (`pip` packages), Spark properties and the runtime version. Attach it to notebooks so every run is consistent. |
+| **Session** | Starts on the first cell you run. Stops automatically after it's idle (default 20 minutes) so you don't burn capacity. |
+| **High concurrency mode** | Several notebooks share one session, so the second notebook starts instantly. |
+| **Native Execution Engine** | Optional vectorized C++ engine for Parquet/Delta workloads. Turn it on in the environment (*Acceleration*) or with `spark.conf.set("spark.native.enabled", "true")`. No code changes. |
+| **Monitoring hub / Spark UI** | Where you see jobs, stages, tasks, skew and errors after a run. |
+
+### Check your session from code
+
+```python
+print(spark.version)                         # e.g. 4.1.x on Runtime 2.0
+print(spark.sparkContext.defaultParallelism)  # total cores available right now
+print(spark.conf.get("spark.sql.shuffle.partitions"))  # partitions after a shuffle (default 200)
+```
+
+!!! tip "Spark 4 is stricter (ANSI mode)"
+    Runtime 2.0 runs Spark 4, where **ANSI SQL mode** is on by default. Things that used to quietly return `null`, like casting `"abc"` to an integer or dividing by zero, now raise an error. That's safer, and you'll learn the `try_` functions (`try_cast`, `try_divide`) that give you the old "null instead of error" behaviour on purpose.
+
+## Reading the Spark UI (first look)
+
+After any cell runs, Fabric shows a **Spark jobs** progress bar under the cell. Expand it to see each job and its stages. Open the **Spark UI** (or *Monitoring hub → your notebook run*) to dig in. For now, notice three things:
+
+1. **Number of tasks per stage** = number of partitions in that stage.
+2. **Shuffle read/write** columns show how much data crossed the network.
+3. A stage where one task takes 10× longer than the others means **data skew** (Lesson 15 explains how to fix it).
+
+## Practice
+
+<div class="q" markdown="1">
+#### 1. Narrow or wide? <span class="tag easy">Easy</span>
+For each operation say whether it causes a shuffle: `filter`, `groupBy().count()`, `withColumn`, `orderBy`, `select`, `distinct`, a join between two 1 TB tables.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+Narrow (no shuffle): `filter`, `withColumn`, `select`.
+Wide (shuffle): `groupBy().count()`, `orderBy`, `distinct`, and the big join (sort-merge join shuffles both sides).
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Count the stages <span class="tag medium">Medium</span>
+How many stages does this job have, at minimum?
+
+```python
+(spark.read.parquet("Files/sales")
+   .filter("country = 'IN'")
+   .groupBy("state").sum("amount")
+   .orderBy("state")
+   .show())
+```
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+Three: (1) read + filter + partial sum, then a shuffle for `groupBy`; (2) final sum, then a shuffle for `orderBy` (range partitioning); (3) the sort and output. In practice Spark may run an extra small job to sample the data for `orderBy`, and AQE may merge or skip stages. The key idea: **each wide transformation adds a stage boundary.**
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Why did my notebook crash? <span class="tag medium">Medium</span>
+A colleague runs `rows = big_df.collect()` on a 30 GB DataFrame and the notebook dies with an out-of-memory error, even though the cluster has 10 executors with 32 GB each. Why?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+`collect()` brings **every row back to the driver**. The executors' memory doesn't help; the driver alone must hold 30 GB of Python objects (much more than 30 GB once converted). Fix: keep the work in Spark (`groupBy`, `write`), or bring back a sample with `.limit(100).collect()` / `.take(100)`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Lazy evaluation puzzle <span class="tag easy">Easy</span>
+This cell finishes in 0.1 seconds on a 500 GB table. Did it filter 500 GB that fast?
+
+```python
+big = spark.read.table("events").filter("event_type = 'click'")
+```
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+No. Nothing was read. `read` and `filter` are transformations; Spark only built a plan. The work happens when an action such as `count()`, `show()` or `write` runs.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Interview: explain Spark in 60 seconds <span class="tag medium">Medium</span>
+An interviewer asks: "How does Spark process data in parallel?" Write a 4–5 sentence answer.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+"Spark splits data into partitions and processes each partition as a task on an executor core, so many partitions are processed at the same time. The driver turns my DataFrame code into a logical plan, the Catalyst optimizer improves it, and it becomes a physical plan split into stages at shuffle boundaries. Narrow transformations like filter run within a partition; wide ones like groupBy and join shuffle data across the network, which is the expensive part. Transformations are lazy and nothing runs until an action like write or count. In Microsoft Fabric the cluster is managed for me: my notebook gets a session from a starter pool using my capacity's Spark VCores."
+</details>
+</div>
+
+## Recap
+
+- **Driver** plans and schedules; **executors** run tasks; **one task per partition**.
+- An **action** triggers a **job**; a **shuffle** splits a job into **stages**.
+- **Narrow** transformations are cheap; **wide** ones shuffle data and are expensive.
+- **Catalyst** optimises your whole plan (pushdown, pruning) because Spark is **lazy**. See it with `.explain()`.
+- In **Fabric**: capacity → workspace → pool → session. Runtime 2.0 = Spark 4.1. Starter pools start fast; environments hold libraries and settings.

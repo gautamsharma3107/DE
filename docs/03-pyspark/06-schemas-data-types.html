@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schemas &amp; data types · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" open><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a class="active" data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › DataFrame Basics</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="03-pyspark/06-schemas-data-types.html"><h1 id="schemas-data-types">Schemas &amp; data types</h1>
+<p>A <strong>schema</strong> is the list of columns, their types, and whether they can be null. Getting it right up front prevents a whole class of bugs: numbers stored as text, dates that won't sort, IDs that lose their leading zeros.</p>
+<h2 id="what-a-schema-looks-like">What a schema looks like</h2>
+<div class="highlight"><pre><span></span><code><span class="n">df</span><span class="o">.</span><span class="n">printSchema</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>root
+ |-- order_id: integer (nullable = false)
+ |-- customer: string (nullable = true)
+ |-- amount: decimal(10,2) (nullable = true)
+ |-- ordered_at: timestamp (nullable = true)
+</code></pre></div>
+
+<p>Behind that printout is a Python object, a <code>StructType</code> made of <code>StructField</code>s:</p>
+<div class="dg">
+<div class="dg-title">StructType = the whole row · StructField = one column</div>
+<div class="dg-row"><span class="bx c-blue">StructType([</span></div>
+<div class="dg-row"><span class="bx c-green">StructField("order_id", IntegerType(), False)<small>name · type · nullable?</small></span></div>
+<div class="dg-row"><span class="bx c-green">StructField("customer", StringType(), True)</span></div>
+<div class="dg-row"><span class="bx c-green">StructField("amount", DecimalType(10, 2), True)</span></div>
+<div class="dg-row"><span class="bx c-green">StructField("ordered_at", TimestampType(), True)</span></div>
+<div class="dg-row"><span class="bx c-blue">])</span></div>
+</div>
+
+<h2 id="spark-data-types-cheat-sheet">Spark data types cheat sheet</h2>
+<table>
+<thead>
+<tr>
+<th>Spark type</th>
+<th>DDL name</th>
+<th>Python value</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>StringType</code></td>
+<td><code>STRING</code></td>
+<td><code>str</code></td>
+<td>Text, codes, IDs with leading zeros</td>
+</tr>
+<tr>
+<td><code>IntegerType</code></td>
+<td><code>INT</code></td>
+<td><code>int</code></td>
+<td>Counts, small IDs (±2.1 billion)</td>
+</tr>
+<tr>
+<td><code>LongType</code></td>
+<td><code>BIGINT</code></td>
+<td><code>int</code></td>
+<td>Large IDs, row counts</td>
+</tr>
+<tr>
+<td><code>ShortType</code> / <code>ByteType</code></td>
+<td><code>SMALLINT</code> / <code>TINYINT</code></td>
+<td><code>int</code></td>
+<td>Rarely needed</td>
+</tr>
+<tr>
+<td><code>DoubleType</code></td>
+<td><code>DOUBLE</code></td>
+<td><code>float</code></td>
+<td>Measurements, scientific values</td>
+</tr>
+<tr>
+<td><code>FloatType</code></td>
+<td><code>FLOAT</code></td>
+<td><code>float</code></td>
+<td>Rarely (less precise)</td>
+</tr>
+<tr>
+<td><code>DecimalType(p, s)</code></td>
+<td><code>DECIMAL(10,2)</code></td>
+<td><code>decimal.Decimal</code></td>
+<td><strong>Money</strong>: exact, no rounding errors</td>
+</tr>
+<tr>
+<td><code>BooleanType</code></td>
+<td><code>BOOLEAN</code></td>
+<td><code>bool</code></td>
+<td>Flags</td>
+</tr>
+<tr>
+<td><code>DateType</code></td>
+<td><code>DATE</code></td>
+<td><code>datetime.date</code></td>
+<td>Calendar dates</td>
+</tr>
+<tr>
+<td><code>TimestampType</code></td>
+<td><code>TIMESTAMP</code></td>
+<td><code>datetime.datetime</code></td>
+<td>Date + time (with session time zone)</td>
+</tr>
+<tr>
+<td><code>TimestampNTZType</code></td>
+<td><code>TIMESTAMP_NTZ</code></td>
+<td><code>datetime.datetime</code></td>
+<td>Date + time, no time zone</td>
+</tr>
+<tr>
+<td><code>BinaryType</code></td>
+<td><code>BINARY</code></td>
+<td><code>bytes</code></td>
+<td>Raw bytes, files</td>
+</tr>
+<tr>
+<td><code>ArrayType(T)</code></td>
+<td><code>ARRAY&lt;T&gt;</code></td>
+<td><code>list</code></td>
+<td>Lists: tags, items</td>
+</tr>
+<tr>
+<td><code>MapType(K, V)</code></td>
+<td><code>MAP&lt;K,V&gt;</code></td>
+<td><code>dict</code></td>
+<td>Key/value bags: attributes</td>
+</tr>
+<tr>
+<td><code>StructType</code></td>
+<td><code>STRUCT&lt;…&gt;</code></td>
+<td><code>Row</code> / <code>dict</code></td>
+<td>Nested objects</td>
+</tr>
+<tr>
+<td><code>VariantType</code></td>
+<td><code>VARIANT</code></td>
+<td>—</td>
+<td>Semi-structured JSON (new in Spark 4)</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Never use DOUBLE for money</p>
+<p><code>0.1 + 0.2</code> in floating point is <code>0.30000000000000004</code>. Summing millions of prices as <code>DOUBLE</code> drifts. Use <code>DECIMAL(18,2)</code> for currency.</p>
+</div>
+<h2 id="three-ways-to-define-a-schema">Three ways to define a schema</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql.types</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">StructType</span><span class="p">,</span> <span class="n">StructField</span><span class="p">,</span> <span class="n">IntegerType</span><span class="p">,</span> <span class="n">StringType</span><span class="p">,</span>
+                               <span class="n">DecimalType</span><span class="p">,</span> <span class="n">TimestampType</span><span class="p">,</span> <span class="n">ArrayType</span><span class="p">)</span>
+
+<span class="c1"># 1. StructType objects: verbose but explicit, easy to generate in code</span>
+<span class="n">schema</span> <span class="o">=</span> <span class="n">StructType</span><span class="p">([</span>
+    <span class="n">StructField</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="n">IntegerType</span><span class="p">(),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+    <span class="n">StructField</span><span class="p">(</span><span class="s2">"customer"</span><span class="p">,</span> <span class="n">StringType</span><span class="p">(),</span> <span class="kc">True</span><span class="p">),</span>
+    <span class="n">StructField</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">,</span> <span class="n">DecimalType</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="kc">True</span><span class="p">),</span>
+    <span class="n">StructField</span><span class="p">(</span><span class="s2">"ordered_at"</span><span class="p">,</span> <span class="n">TimestampType</span><span class="p">(),</span> <span class="kc">True</span><span class="p">),</span>
+<span class="p">])</span>
+
+<span class="c1"># 2. DDL string: short and readable (same result)</span>
+<span class="n">schema</span> <span class="o">=</span> <span class="s2">"order_id INT NOT NULL, customer STRING, amount DECIMAL(10,2), ordered_at TIMESTAMP"</span>
+
+<span class="c1"># 3. Copy from an existing DataFrame/table</span>
+<span class="n">schema</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">)</span><span class="o">.</span><span class="n">schema</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">schema</span><span class="p">(</span><span class="n">schema</span><span class="p">)</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/orders.csv"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>You can turn a schema into JSON to store it in a config file, and load it back:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="n">schema_json</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">schema</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>                      <span class="c1"># string</span>
+<span class="n">same_schema</span> <span class="o">=</span> <span class="n">StructType</span><span class="o">.</span><span class="n">fromJson</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">schema_json</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">schema</span><span class="o">.</span><span class="n">simpleString</span><span class="p">())</span>                     <span class="c1"># struct&lt;order_id:int,customer:string,…&gt;</span>
+</code></pre></div>
+
+<h2 id="inferschema-vs-explicit-schema">inferSchema vs explicit schema</h2>
+<div class="walk" data-title="Why explicit schemas win">
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt"><caption>customers.csv</caption><tr><th>cust_id</th><th>pincode</th><th>joined</th></tr><tr><td>C001</td><td>011001</td><td>2026-01-05</td></tr><tr><td>C002</td><td>411045</td><td>2026-02-11</td></tr></table>
+</div>
+</div>
+<p class="say">A small CSV. Indian PIN codes can start with <code>0</code> (Delhi is <code>110001</code>, but some datasets pad to 6 chars like <code>011001</code>).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top"><span class="bx c-yellow">inferSchema=True</span><span class="ar"></span><table class="dt"><tr><th>cust_id<br><small>string</small></th><th>pincode<br><small class="hl-r">int</small></th><th>joined<br><small>date</small></th></tr><tr><td>C001</td><td class="hl-r">11001</td><td>2026-01-05</td></tr><tr><td>C002</td><td>411045</td><td>2026-02-11</td></tr></table></div>
+</div>
+<p class="say">Spark guesses <code>pincode</code> is a number and <strong>drops the leading zero</strong>. It also had to scan the whole file to guess. On next month's file it might guess differently.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top"><span class="bx c-green">.schema("cust_id STRING,<br>pincode STRING, joined DATE")</span><span class="ar"></span><table class="dt"><tr><th>cust_id<br><small>string</small></th><th>pincode<br><small class="hl-g">string</small></th><th>joined<br><small>date</small></th></tr><tr><td>C001</td><td class="hl-g">011001</td><td>2026-01-05</td></tr><tr><td>C002</td><td>411045</td><td>2026-02-11</td></tr></table></div>
+</div>
+<p class="say">With an explicit schema: correct types, one pass over the data, and the same result every run. <strong>Codes and IDs are strings, even if they look like numbers.</strong></p>
+</div>
+</div>
+<h2 id="casting-changing-a-columns-type">Casting: changing a column's type</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">functions</span> <span class="k">as</span> <span class="n">F</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span>
+      <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"decimal(10,2)"</span><span class="p">))</span>
+      <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"qty"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"qty"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"int"</span><span class="p">))</span>
+      <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"order_date"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">to_date</span><span class="p">(</span><span class="s2">"order_date"</span><span class="p">,</span> <span class="s2">"dd/MM/yyyy"</span><span class="p">))</span>
+      <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"ordered_at"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">to_timestamp</span><span class="p">(</span><span class="s2">"ordered_at"</span><span class="p">,</span> <span class="s2">"yyyy-MM-dd HH:mm:ss"</span><span class="p">)))</span>
+</code></pre></div>
+
+<div class="admonition tip">
+<p class="admonition-title">Bad values: cast vs try_cast in Spark 4 (Fabric Runtime 2.0)</p>
+<p>With ANSI mode on (the Spark 4 default), <code>F.col("x").cast("int")</code> on <code>"abc"</code> <strong>raises an error</strong>. If you'd rather get <code>null</code> and deal with it later, use <code>try_cast</code> (below), then count the nulls you created so bad data doesn't slip through silently.</p>
+</div>
+<div class="highlight"><pre><span></span><code><span class="n">df</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"qty"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"qty"</span><span class="p">)</span><span class="o">.</span><span class="n">try_cast</span><span class="p">(</span><span class="s2">"int"</span><span class="p">))</span>       <span class="c1"># PySpark 4.0+</span>
+<span class="n">df</span><span class="o">.</span><span class="n">selectExpr</span><span class="p">(</span><span class="s2">"try_cast(qty AS INT) AS qty"</span><span class="p">)</span>             <span class="c1"># SQL expression, any version</span>
+</code></pre></div>
+
+<h2 id="nested-data-structs-arrays-and-maps">Nested data: structs, arrays and maps</h2>
+<p>Real JSON from APIs is nested. Spark handles it natively.</p>
+<div class="highlight"><pre><span></span><code><span class="n">orders</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">(</span>
+    <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="p">(</span><span class="s2">"Asha"</span><span class="p">,</span> <span class="s2">"Pune"</span><span class="p">),</span> <span class="p">[(</span><span class="s2">"P1"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"P2"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span> <span class="p">{</span><span class="s2">"channel"</span><span class="p">:</span> <span class="s2">"web"</span><span class="p">}),</span>
+     <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="s2">"Ravi"</span><span class="p">,</span> <span class="s2">"Delhi"</span><span class="p">),</span> <span class="p">[(</span><span class="s2">"P3"</span><span class="p">,</span> <span class="mi">5</span><span class="p">)],</span> <span class="p">{</span><span class="s2">"channel"</span><span class="p">:</span> <span class="s2">"app"</span><span class="p">,</span> <span class="s2">"coupon"</span><span class="p">:</span> <span class="s2">"DIWALI"</span><span class="p">})],</span>
+    <span class="s2">"order_id INT, customer STRUCT&lt;name: STRING, city: STRING&gt;, "</span>
+    <span class="s2">"items ARRAY&lt;STRUCT&lt;sku: STRING, qty: INT&gt;&gt;, attrs MAP&lt;STRING, STRING&gt;"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">printSchema</span><span class="p">()</span>
+</code></pre></div>
+
+<h3 id="structs-use-dot-notation">Structs: use dot notation</h3>
+<div class="highlight"><pre><span></span><code><span class="n">orders</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="s2">"customer.name"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"customer.city"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"city"</span><span class="p">))</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="s2">"customer.*"</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>      <span class="c1"># all fields of the struct as columns</span>
+</code></pre></div>
+
+<h3 id="arrays-explode-into-rows">Arrays: explode into rows</h3>
+<div class="walk" data-title="explode(items): one row per array element">
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt">
+<tr>
+<th>order_id</th>
+<th>items</th>
+</tr>
+<tr class="hl-b">
+<td>1</td>
+<td>[{P1, 2}, {P2, 1}]</td>
+</tr>
+<tr class="hl-y">
+<td>2</td>
+<td>[{P3, 5}]</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Each order holds a list of items. You can't sum quantities or join to a product table while they're trapped inside an array.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt">
+<tr>
+<th>order_id</th>
+<th>item</th>
+</tr>
+<tr class="hl-b">
+<td>1</td>
+<td>{P1, 2}</td>
+</tr>
+<tr class="hl-b">
+<td>1</td>
+<td>{P2, 1}</td>
+</tr>
+<tr class="hl-y">
+<td>2</td>
+<td>{P3, 5}</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say"><code>explode("items")</code> creates <strong>one row per element</strong>, repeating the other columns. Order 1 now has two rows.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt">
+<tr>
+<th>order_id</th>
+<th>sku</th>
+<th>qty</th>
+</tr>
+<tr class="hl-b">
+<td>1</td>
+<td>P1</td>
+<td>2</td>
+</tr>
+<tr class="hl-b">
+<td>1</td>
+<td>P2</td>
+<td>1</td>
+</tr>
+<tr class="hl-y">
+<td>2</td>
+<td>P3</td>
+<td>5</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Then <code>item.sku</code> and <code>item.qty</code> pull the struct fields out into ordinary columns. The data is flat and ready to join or aggregate.</p>
+</div>
+</div>
+<div class="highlight"><pre><span></span><code><span class="n">lines</span> <span class="o">=</span> <span class="p">(</span><span class="n">orders</span>
+         <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">explode</span><span class="p">(</span><span class="s2">"items"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"item"</span><span class="p">))</span>
+         <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="s2">"item.sku"</span><span class="p">,</span> <span class="s2">"item.qty"</span><span class="p">))</span>
+<span class="n">lines</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>explode(arr)</code></td>
+<td>One row per element; rows with empty/null arrays <strong>disappear</strong></td>
+</tr>
+<tr>
+<td><code>explode_outer(arr)</code></td>
+<td>Same, but keeps rows with empty/null arrays (element = null)</td>
+</tr>
+<tr>
+<td><code>posexplode(arr)</code></td>
+<td>Also returns the element's position</td>
+</tr>
+<tr>
+<td><code>size(arr)</code></td>
+<td>Number of elements</td>
+</tr>
+<tr>
+<td><code>array_contains(arr, v)</code></td>
+<td>True if <code>v</code> is in the array</td>
+</tr>
+<tr>
+<td><code>F.col("arr")[0]</code> / <code>element_at(arr, 1)</code></td>
+<td>Get one element (0-based / 1-based)</td>
+</tr>
+<tr>
+<td><code>collect_list(col)</code> / <code>collect_set(col)</code></td>
+<td>The reverse: group rows back into an array</td>
+</tr>
+<tr>
+<td><code>split(str, ",")</code></td>
+<td>String → array</td>
+</tr>
+<tr>
+<td><code>array_join(arr, ",")</code></td>
+<td>Array → string</td>
+</tr>
+</tbody>
+</table>
+<h3 id="maps-key-lookups">Maps: key lookups</h3>
+<div class="highlight"><pre><span></span><code><span class="n">orders</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"attrs"</span><span class="p">)[</span><span class="s2">"channel"</span><span class="p">]</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"channel"</span><span class="p">),</span>
+              <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"attrs"</span><span class="p">)</span><span class="o">.</span><span class="n">getItem</span><span class="p">(</span><span class="s2">"coupon"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"coupon"</span><span class="p">))</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">explode</span><span class="p">(</span><span class="s2">"attrs"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"key"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">))</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>  <span class="c1"># one row per key</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">map_keys</span><span class="p">(</span><span class="s2">"attrs"</span><span class="p">),</span> <span class="n">F</span><span class="o">.</span><span class="n">map_values</span><span class="p">(</span><span class="s2">"attrs"</span><span class="p">))</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+
+<h3 id="parsing-a-json-string-column">Parsing a JSON string column</h3>
+<p>Often a column holds JSON <strong>as text</strong> (e.g. from Event Hubs or a database). Turn it into a struct with <code>from_json</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">events</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([(</span><span class="s1">'{"user": "asha", "action": "click", "ms": 120}'</span><span class="p">,)],</span> <span class="p">[</span><span class="s2">"payload"</span><span class="p">])</span>
+<span class="n">payload_schema</span> <span class="o">=</span> <span class="s2">"user STRING, action STRING, ms INT"</span>
+<span class="n">events</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">from_json</span><span class="p">(</span><span class="s2">"payload"</span><span class="p">,</span> <span class="n">payload_schema</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"p"</span><span class="p">))</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"p.*"</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">events</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">get_json_object</span><span class="p">(</span><span class="s2">"payload"</span><span class="p">,</span> <span class="s2">"$.action"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"action"</span><span class="p">))</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>   <span class="c1"># one field quickly</span>
+</code></pre></div>
+
+<p><code>to_json(struct_col)</code> does the reverse.</p>
+<h2 id="nullability-and-schema-enforcement">Nullability and schema enforcement</h2>
+<p><code>nullable=False</code> documents that a column should never be null. Spark doesn't fully enforce it on read, but <strong>Delta tables do enforce schema on write</strong>: writing a DataFrame with a different column type, or extra columns, into an existing Delta table fails unless you allow it.</p>
+<div class="highlight"><pre><span></span><code><span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">)</span>
+<span class="c1"># AnalysisException: A schema mismatch detected when writing to the Delta table…</span>
+
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"mergeSchema"</span><span class="p">,</span> <span class="s2">"true"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">)</span>   <span class="c1"># allow new columns</span>
+</code></pre></div>
+
+<p>That safety net is one of the big reasons we store tables as Delta (Lesson 16).</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-write-the-schema-easy">1. Write the schema <span class="tag easy">Easy</span></h4>
+<p>Write a DDL schema string for a file with: employee id (text like <code>E0007</code>), salary (money), hire date, is_manager flag, and a list of skills.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">schema</span> <span class="o">=</span> <span class="s2">"emp_id STRING, salary DECIMAL(12,2), hire_date DATE, is_manager BOOLEAN, skills ARRAY&lt;STRING&gt;"</span>
+</code></pre></div>
+
+<p>(CSV can't hold arrays directly; you'd read <code>skills</code> as a string like <code>"python|sql"</code> and use <code>F.split("skills", "\\|")</code>.)</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-flatten-nested-json-medium">2. Flatten nested JSON <span class="tag medium">Medium</span></h4>
+<p>Using the <code>orders</code> DataFrame above, produce one row per item with columns <code>order_id, customer_name, city, sku, qty, channel</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">flat</span> <span class="o">=</span> <span class="p">(</span><span class="n">orders</span>
+        <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span>
+                <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"customer.name"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"customer_name"</span><span class="p">),</span>
+                <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"customer.city"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"city"</span><span class="p">),</span>
+                <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"attrs"</span><span class="p">)[</span><span class="s2">"channel"</span><span class="p">]</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"channel"</span><span class="p">),</span>
+                <span class="n">F</span><span class="o">.</span><span class="n">explode</span><span class="p">(</span><span class="s2">"items"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"item"</span><span class="p">))</span>
+        <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="s2">"customer_name"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">,</span> <span class="s2">"item.sku"</span><span class="p">,</span> <span class="s2">"item.qty"</span><span class="p">,</span> <span class="s2">"channel"</span><span class="p">))</span>
+<span class="n">flat</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-safe-casting-with-a-bad-row-count-medium">3. Safe casting with a bad-row count <span class="tag medium">Medium</span></h4>
+<p>Column <code>qty</code> is a string and some values are <code>"two"</code>, <code>""</code> or <code>null</code>. Cast it to INT without failing, and print how many values could not be converted (ignore values that were already null).</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">casted</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"qty_int"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">expr</span><span class="p">(</span><span class="s2">"try_cast(qty AS INT)"</span><span class="p">))</span>
+<span class="n">bad</span> <span class="o">=</span> <span class="n">casted</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"qty"</span><span class="p">)</span><span class="o">.</span><span class="n">isNotNull</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"qty_int"</span><span class="p">)</span><span class="o">.</span><span class="n">isNull</span><span class="p">())</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">bad</span><span class="si">}</span><span class="s2"> qty values could not be converted"</span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-group-back-into-arrays-medium">4. Group back into arrays <span class="tag medium">Medium</span></h4>
+<p>From the flat <code>lines</code> DataFrame (<code>order_id, sku, qty</code>), rebuild one row per order with an array of SKUs and the total quantity.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="n">lines</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">)</span>
+      <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">collect_list</span><span class="p">(</span><span class="s2">"sku"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"skus"</span><span class="p">),</span> <span class="n">F</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"qty"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"total_qty"</span><span class="p">))</span>
+      <span class="o">.</span><span class="n">show</span><span class="p">())</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A schema is a <code>StructType</code> of <code>StructField(name, type, nullable)</code>; a DDL string is the short form.</li>
+<li>Prefer <strong>explicit schemas</strong> in production; keep IDs and codes as <strong>strings</strong>; use <strong>DECIMAL</strong> for money.</li>
+<li>Cast with <code>.cast()</code>; in Spark 4 use <code>try_cast</code> when bad values should become null instead of failing.</li>
+<li>Nested data: dot notation for <strong>structs</strong>, <code>explode</code> for <strong>arrays</strong>, <code>["key"]</code> for <strong>maps</strong>, <code>from_json</code> for JSON strings.</li>
+<li>Delta tables <strong>enforce</strong> the schema on write; use <code>mergeSchema</code> deliberately when columns are added.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="03-pyspark/06-schemas-data-types.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../03-pyspark/05-creating-reading-dataframes.html">← Creating &amp; reading DataFrames</a><a class="next" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#what-a-schema-looks-like">What a schema looks like</a></li>
+<li><a href="#spark-data-types-cheat-sheet">Spark data types cheat sheet</a></li>
+<li><a href="#three-ways-to-define-a-schema">Three ways to define a schema</a></li>
+<li><a href="#inferschema-vs-explicit-schema">inferSchema vs explicit schema</a></li>
+<li><a href="#casting-changing-a-columns-type">Casting: changing a column's type</a></li>
+<li><a href="#nested-data-structs-arrays-and-maps">Nested data: structs, arrays and maps</a></li>
+<li><a href="#nullability-and-schema-enforcement">Nullability and schema enforcement</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
