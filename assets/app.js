@@ -90,3 +90,44 @@
     });
   };
 })();
+
+// Step-by-step walkthroughs: <div class="walk"> with <div class="frame"> children.
+(function () {
+  document.querySelectorAll(".walk").forEach(function (walk) {
+    var frames = Array.prototype.filter.call(walk.children, function (c) { return c.classList.contains("frame"); });
+    if (!frames.length) return;
+    walk.classList.add("ready");
+    var bar = document.createElement("div"); bar.className = "walk-bar";
+    function btn(txt, cls, title) { var b = document.createElement("button"); b.textContent = txt; if (cls) b.className = cls; if (title) b.title = title; bar.appendChild(b); return b; }
+    var bReset = btn("⏮", "", "Back to start"), bPrev = btn("◀ Back", "", "Previous step"),
+        bPlay = btn("▶ Play", "walk-play"), bNext = btn("Next ▶", "", "Next step");
+    var dots = document.createElement("span"); dots.className = "walk-dots";
+    frames.forEach(function (_, k) { var d = document.createElement("i"); d.title = "Step " + (k + 1); d.onclick = function () { stop(); go(k); }; dots.appendChild(d); });
+    var count = document.createElement("span"); count.className = "walk-count";
+    bar.appendChild(dots); bar.appendChild(count);
+    if (walk.dataset.title) {
+      var t = document.createElement("div"); t.className = "walk-title"; t.textContent = walk.dataset.title;
+      walk.insertBefore(t, walk.firstChild);
+      walk.insertBefore(bar, t.nextSibling);
+    } else walk.insertBefore(bar, walk.firstChild);
+    var i = 0, timer = null;
+    function go(k) {
+      i = k;
+      frames.forEach(function (f, n) { f.classList.toggle("on", n === i); });
+      Array.prototype.forEach.call(dots.children, function (d, n) { d.classList.toggle("on", n === i); });
+      count.textContent = (i + 1) + " / " + frames.length;
+      bPrev.disabled = i === 0; bNext.disabled = i === frames.length - 1;
+    }
+    function stop() { if (timer) clearInterval(timer); timer = null; bPlay.textContent = "▶ Play"; }
+    bPlay.onclick = function () {
+      if (timer) { stop(); return; }
+      if (i >= frames.length - 1) go(0);
+      bPlay.textContent = "❚❚ Pause";
+      timer = setInterval(function () { if (i >= frames.length - 1) { stop(); return; } go(i + 1); }, 2600);
+    };
+    bNext.onclick = function () { stop(); if (i < frames.length - 1) go(i + 1); };
+    bPrev.onclick = function () { stop(); if (i > 0) go(i - 1); };
+    bReset.onclick = function () { stop(); go(0); };
+    go(0);
+  });
+})();

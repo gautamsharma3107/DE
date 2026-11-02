@@ -18,6 +18,18 @@ Data engineering coding rounds are usually **LeetCode Easy–Medium** plus Pytho
 
 ## Week-by-week plan (about 6 weeks, 1 hour/day)
 
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-grey">W1<small>Python warm-ups</small></span><span class="ar"></span>
+<span class="bx c-blue">W2<small>arrays · hashing<br>2 pointers · window</small></span><span class="ar"></span>
+<span class="bx c-blue">W3<small>stack · queue<br>linked list · binary search</small></span><span class="ar"></span>
+<span class="bx c-yellow">W4<small>trees · heaps</small></span><span class="ar"></span>
+<span class="bx c-yellow">W5<small>graphs · backtracking</small></span><span class="ar"></span>
+<span class="bx c-green">W6<small>greedy · DP · review</small></span>
+</div>
+<div class="dg-cap">Each week builds on the previous one: hashing shows up in graphs, recursion powers trees and DP, and so on. Don't skip ahead.</div>
+</div>
+
 | Week | Focus | Lessons |
 |---|---|---|
 | 1 | Python warm-ups on HackerRank | Python Basics lessons |

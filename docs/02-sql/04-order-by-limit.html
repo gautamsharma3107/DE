@@ -30,6 +30,15 @@ ORDER BY salary DESC;      -- DESC = highest first; ASC (default) = lowest first
 FROM employees
 ORDER BY dept_id ASC, salary DESC;</div>
 
+<div class="dg">
+<div class="dg-title">ORDER BY dept_id ASC, salary DESC</div>
+<div class="dg-row"><table class="dt"><tr><th>first_name</th><th>dept_id ↑</th><th>salary ↓</th></tr>
+<tr class="hl-b"><td>Priya</td><td>1</td><td>250000</td></tr><tr class="hl-b"><td>Rahul</td><td>1</td><td>150000</td></tr>
+<tr class="hl-y"><td>Asha</td><td>2</td><td>170000</td></tr><tr class="hl-y"><td>Neha</td><td>2</td><td>130000</td></tr><tr class="hl-y"><td>Vikram</td><td>2</td><td>120000</td></tr>
+<tr class="hl-g"><td>Kiran</td><td>3</td><td>140000</td></tr></table></div>
+<div class="dg-cap">First sort by department (colour bands). The second column only matters <b>inside</b> a band, to break ties. It's like sorting a phone book by surname, then by first name.</div>
+</div>
+
 <h3 id="other-things-you-can-sort-by">Other things you can sort by</h3>
 <div class="sqlplay">SELECT first_name, salary / 12 AS monthly
 FROM employees
@@ -59,6 +68,12 @@ SELECT emp_id, first_name
 FROM employees
 ORDER BY emp_id
 LIMIT 4 OFFSET 4;</div>
+
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span data-i="1">r1</span><span data-i="2">r2</span><span data-i="3">r3</span><span data-i="4">r4</span><span data-i="5" class="hl-g">r5</span><span data-i="6" class="hl-g">r6</span><span data-i="7" class="hl-g">r7</span><span data-i="8" class="hl-g">r8</span><span data-i="9">r9</span><span data-i="10">r10</span></span></div>
+<div class="dg-row"><span class="bx c-grey">OFFSET 4: skip these</span><span class="bx c-green">LIMIT 4: take these</span></div>
+<div class="dg-cap">Page n (size p) = <code>LIMIT p OFFSET (n − 1) × p</code>. Always pair it with ORDER BY, otherwise "page 2" could contain different rows each time. On huge tables OFFSET gets slow (it still reads the skipped rows); "keyset pagination" (<code>WHERE emp_id &gt; last_seen_id</code>) is faster.</div>
+</div>
 
 <h2 id="the-same-thing-in-t-sql-sql-server-microsoft-fabric-warehouse">The same thing in T-SQL (SQL Server / Microsoft Fabric Warehouse)</h2>
 <p>T-SQL doesn't use <code>LIMIT</code>:</p>

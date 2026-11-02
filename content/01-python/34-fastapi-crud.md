@@ -17,6 +17,17 @@ time: 75 min
 
 We'll build a **Products API** in two steps: first with an in-memory dict (to learn the methods), then backed by a real SQLite database.
 
+<div class="dg">
+<div class="dg-title">The same four operations at every layer</div>
+<div class="dg-row">
+<table class="dt"><tr><th></th><th>client sends</th><th>FastAPI route</th><th>database runs</th><th>client gets</th></tr>
+<tr class="hl-g"><td><b>C</b>reate</td><td><code>POST /products</code> + JSON</td><td><code>@app.post</code></td><td><code>INSERT</code></td><td>201 + new product (with id)</td></tr>
+<tr class="hl-b"><td><b>R</b>ead</td><td><code>GET /products/1</code></td><td><code>@app.get</code></td><td><code>SELECT</code></td><td>200 + product, or 404</td></tr>
+<tr class="hl-y"><td><b>U</b>pdate</td><td><code>PATCH /products/1</code> + changes</td><td><code>@app.patch</code></td><td><code>UPDATE</code></td><td>200 + updated product</td></tr>
+<tr class="hl-r"><td><b>D</b>elete</td><td><code>DELETE /products/1</code></td><td><code>@app.delete</code></td><td><code>DELETE</code></td><td>204, empty body</td></tr></table>
+</div>
+</div>
+
 ## Step 1: CRUD with an in-memory store
 
 ```python
@@ -118,6 +129,16 @@ The data disappears when the server restarts. Let's fix that.
 ## Step 2: a real database with SQLModel
 
 **SQLModel** (by FastAPI's author) combines Pydantic models and SQLAlchemy database tables.
+
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-blue">HTTP request</span><span class="ar"></span>
+<span class="bx c-purple">route function<small>gets a <code>session</code> via Depends</small></span><span class="ar">session.add / exec</span>
+<span class="bx c-yellow">SQLModel / SQLAlchemy<small>writes the SQL for you</small></span><span class="ar"></span>
+<span class="bx c-grey">🗄️ SQLite file</span>
+</div>
+<div class="dg-cap">One class (<code>class Product(SQLModel, table=True)</code>) is both the database table definition and the Pydantic model used to validate JSON. Less duplicated code, fewer mismatches.</div>
+</div>
 
 ```bash
 pip install sqlmodel

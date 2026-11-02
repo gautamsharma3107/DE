@@ -13,6 +13,21 @@ SELECT column1, column2
 FROM table_name;
 ```
 
+<div class="walk" data-title="SELECT first_name, salary FROM employees" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><table class="dt"><caption>FROM employees</caption><tr><th>emp_id</th><th>first_name</th><th>last_name</th><th>dept_id</th><th>salary</th></tr><tr><td>1</td><td>Priya</td><td>Nair</td><td>1</td><td>250000</td></tr><tr><td>2</td><td>Rahul</td><td>Verma</td><td>1</td><td>150000</td></tr><tr><td>3</td><td>Asha</td><td>Iyer</td><td>2</td><td>170000</td></tr></table></div></div>
+<p class="say" markdown="1">Step 1, **FROM**: the database first picks the table. Think of it as putting the whole table on the desk.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><table class="dt"><caption>SELECT first_name, salary</caption><tr><th>emp_id</th><th class="hl-g">first_name</th><th>last_name</th><th>dept_id</th><th class="hl-g">salary</th></tr><tr><td class="hl-x">1</td><td class="hl-g">Priya</td><td class="hl-x">Nair</td><td class="hl-x">1</td><td class="hl-g">250000</td></tr><tr><td class="hl-x">2</td><td class="hl-g">Rahul</td><td class="hl-x">Verma</td><td class="hl-x">1</td><td class="hl-g">150000</td></tr><tr><td class="hl-x">3</td><td class="hl-g">Asha</td><td class="hl-x">Iyer</td><td class="hl-x">2</td><td class="hl-g">170000</td></tr></table></div></div>
+<p class="say" markdown="1">Step 2, **SELECT**: keep only the columns you named. Every row is still there; you just see fewer columns.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><table class="dt"><caption>result</caption><tr><th>first_name</th><th>salary</th></tr><tr><td>Priya</td><td>250000</td></tr><tr><td>Rahul</td><td>150000</td></tr><tr><td>Asha</td><td>170000</td></tr></table></div></div>
+<p class="say" markdown="1">The result is itself a **table** (rows and columns). That's a key idea: every query returns a table, so queries can be built on top of other queries.</p>
+</div>
+</div>
+
 ## Select every column
 
 `*` means "all columns". Great for exploring a table quickly.
@@ -84,6 +99,21 @@ FROM customers;</div>
 Handy for quick calculations and testing functions:
 
 <div class="sqlplay">SELECT 2 + 3 AS answer, UPPER('hello') AS shout, DATE('now') AS today;</div>
+
+## The order SQL runs in (not the order you write it)
+
+You **write** a query in this order, but the database **runs** it in a different order. This explains many beginner errors, like "why can't I use my alias in WHERE?".
+
+<div class="dg">
+<div class="dg-row top nowrap">
+<div class="dg-col"><span class="dg-label">you write</span>
+<span class="bx c-grey wide">SELECT</span><span class="bx c-grey wide">FROM / JOIN</span><span class="bx c-grey wide">WHERE</span><span class="bx c-grey wide">GROUP BY</span><span class="bx c-grey wide">HAVING</span><span class="bx c-grey wide">ORDER BY</span><span class="bx c-grey wide">LIMIT</span></div>
+<span class="ar" style="margin-top:120px">runs as</span>
+<div class="dg-col"><span class="dg-label">database runs</span>
+<span class="bx c-blue wide">① FROM / JOIN<small>get the rows</small></span><span class="bx c-yellow wide">② WHERE<small>filter rows</small></span><span class="bx c-purple wide">③ GROUP BY<small>make groups</small></span><span class="bx c-purple wide">④ HAVING<small>filter groups</small></span><span class="bx c-green wide">⑤ SELECT<small>pick / compute columns, aliases born here</small></span><span class="bx c-red wide">⑥ ORDER BY<small>sort</small></span><span class="bx c-grey wide">⑦ LIMIT<small>cut</small></span></div>
+</div>
+<div class="dg-cap">Aliases are created in step ⑤. WHERE (step ②) runs before that, so it can't see them; ORDER BY (step ⑥) runs after, so it can. Keep this picture in mind for the whole SQL section.</div>
+</div>
 
 ## Writing readable SQL
 

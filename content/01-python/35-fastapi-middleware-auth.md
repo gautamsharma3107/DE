@@ -30,6 +30,15 @@ def list_customers(page: Page):          # same logic reused, no copy-paste
     return {"page": page}
 ```
 
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-grey">GET /orders?skip=40</span><span class="ar"></span>
+<span class="bx c-yellow">pagination()<small>dependency runs first<br>returns {skip: 40, limit: 20}</small></span><span class="ar">injected as page</span>
+<span class="bx c-green">list_orders(page)</span>
+</div>
+<div class="dg-cap">"Dependency injection" just means: you declare what your function needs, and FastAPI works out how to build it and passes it in. Dependencies can depend on other dependencies (e.g. <code>get_current_user</code> depends on <code>get_token</code>).</div>
+</div>
+
 Dependencies with `yield` run cleanup after the response (like the DB session in the last lesson):
 
 ```python
@@ -67,10 +76,12 @@ async def log_requests(request: Request, call_next):
     return response
 ```
 
-```text
-Request  ──▶ middleware (before) ──▶ dependencies ──▶ endpoint
-Response ◀── middleware (after)  ◀──────────────────────┘
-```
+<div class="dg">
+<div class="dg-title">The journey of every request</div>
+<div class="dg-row nowrap"><span class="bx c-grey">request</span><span class="ar hot"></span><span class="bx c-purple">middleware<small>before: start timer, request id</small></span><span class="ar hot"></span><span class="bx c-yellow">dependencies<small>auth, db session, paging</small></span><span class="ar hot"></span><span class="bx c-blue">endpoint<small>your function</small></span></div>
+<div class="dg-row nowrap"><span class="bx c-green">response</span><span class="ar ar-left hot"></span><span class="bx c-purple">middleware<small>after: add headers, log time</small></span><span class="ar ar-left hot"></span><span class="bx c-yellow">yield-cleanup<small>close db session</small></span><span class="ar ar-left hot"></span><span class="bx c-blue">return value</span></div>
+<div class="dg-cap">Middleware is just like a decorator around the whole app: it sees every request on the way in and every response on the way out.</div>
+</div>
 
 ### CORS (needed when a browser app calls your API)
 
@@ -93,6 +104,19 @@ Other built-ins: `GZipMiddleware` (compress big JSON responses), `TrustedHostMid
 
 - **Authentication**: *who are you?* (login, token check) → failure = **401 Unauthorized**.
 - **Authorization**: *what are you allowed to do?* (roles, permissions) → failure = **403 Forbidden**.
+
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-grey">request</span><span class="ar"></span>
+<span class="bx c-blue">🪪 who are you?<small>valid token?</small></span><span class="ar">no</span><span class="bx c-red">401</span>
+</div>
+<div class="dg-row nowrap">
+<span class="bx c-blue">🪪 known user</span><span class="ar">yes</span>
+<span class="bx c-yellow">🔑 allowed to do this?<small>role = admin?</small></span><span class="ar">no</span><span class="bx c-red">403</span>
+<span class="ar">yes</span><span class="bx c-green">200 ✔</span>
+</div>
+<div class="dg-cap">At an office: the security desk checks your ID badge (authentication, 401 if you don't have one); the server room door checks whether your badge opens <i>that</i> door (authorization, 403).</div>
+</div>
 
 ## Level 1: API key authentication
 
@@ -140,6 +164,26 @@ The standard way for user logins:
 4. Server verifies the signature and expiry, and knows who the user is, without a DB lookup for the session.
 
 A JWT has three base64 parts, `header.payload.signature`. The payload (e.g. `{"sub": "gautam", "exp": 1735689600}`) is **readable by anyone**, so never put secrets in it. The signature proves the server created it.
+
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-red"><code>eyJhbGciOi…</code><small>header: algorithm</small></span><span class="bx c-grey">.</span><span class="bx c-purple"><code>eyJzdWIiOi…</code><small>payload: who + expiry</small></span><span class="bx c-grey">.</span><span class="bx c-blue"><code>SflKxwRJSM…</code><small>signature: made with the server's secret key</small></span></div>
+<div class="dg-cap">Change one letter of the payload and the signature no longer matches, so the server rejects it. That's how a token can be trusted without a database lookup.</div>
+</div>
+
+<div class="walk" data-title="Logging in and using a token" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-blue">client</span><span class="ar hot">POST /token · username + password</span><span class="bx c-purple">API<small>checks password hash ✔</small></span></div></div>
+<p class="say" markdown="1">The password is sent **once**, over HTTPS, to the token endpoint. The server compares it with the stored hash.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-blue">client<small>stores the token</small></span><span class="ar ar-left hot">{"access_token": "eyJ…", "token_type": "bearer"}</span><span class="bx c-purple">API<small>signs a JWT, expires in 30 min</small></span></div></div>
+<p class="say" markdown="1">The server returns a signed token that expires. No session is stored on the server.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-blue">client</span><span class="ar hot">GET /me · Authorization: Bearer eyJ…</span><span class="bx c-purple">API<small>verify signature + expiry ✔<br>user = "gautam"</small></span><span class="ar"></span><span class="bx c-green">200</span></div></div>
+<p class="say" markdown="1">Every later request carries the token. The server checks the signature and expiry, reads the username from the payload, and serves the request. When the token expires, the client logs in again (or uses a refresh token).</p>
+</div>
+</div>
 
 ```bash
 pip install pyjwt "pwdlib[argon2]"

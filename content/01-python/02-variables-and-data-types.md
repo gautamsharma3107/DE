@@ -32,6 +32,37 @@ count = count + 5   # now 15
 count += 5          # shortcut, now 20
 ```
 
+### Picture it: names point at values
+
+In Python a variable does not *contain* the value; it is a **name tag tied to a value** that lives somewhere in memory. This small idea explains a lot of "weird" behaviour later (especially with lists).
+
+<div class="walk" data-title="What = really does" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="ntag">count</span><span class="ar">points to</span><span class="bx c-blue">10<small>int object</small></span></div></div>
+<p class="say" markdown="1">`count = 10` creates the value `10` in memory, then ties the name `count` to it. The `=` sign means "make this name point at that value", **not** "is equal to".</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="ntag">count</span><span class="ar">reads</span><span class="bx c-blue">10</span><span class="ar hot">+ 5</span><span class="bx c-green">15<small>new int object</small></span></div></div>
+<p class="say" markdown="1">`count = count + 5`: Python first works out the **right-hand side** using the current value (10 + 5 = 15). A brand-new value `15` is created.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="ntag">count</span><span class="ar hot">now points to</span><span class="bx c-green">15</span><span class="bx c-ghost dim">10<small>no name left: Python throws it away</small></span></div></div>
+<p class="say" markdown="1">Then the tag `count` is moved to the new value. The old `10` has no names pointing at it any more, so Python's garbage collector frees that memory automatically.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><div class="dg-col"><span class="ntag">count</span><span class="ntag">total</span></div><span class="ar">both point to</span><span class="bx c-green">15</span></div></div>
+<p class="say" markdown="1">`total = count` does **not** copy the number. It ties a second tag to the *same* value. For numbers and strings this never causes surprises (they can't be changed in place). For lists it matters a lot; you'll see why in the Lists lesson.</p>
+</div>
+</div>
+
+You can see the memory address of the value a name points to with `id()`:
+
+```python
+a = 15
+b = a
+print(id(a) == id(b))   # True: same object, two names
+```
+
 ## The basic data types
 
 | Type | Example | Used for |
@@ -41,6 +72,30 @@ count += 5          # shortcut, now 20
 | `str` | `"hello"`, `'Delhi'` | Text |
 | `bool` | `True`, `False` | Yes/no flags |
 | `NoneType` | `None` | "No value" (like SQL `NULL`) |
+
+<div class="dg">
+<div class="dg-title">The five basic types at a glance</div>
+<div class="dg-row">
+<span class="bx c-blue"><b>int</b><small>whole numbers</small><code>42</code> <code>-7</code></span>
+<span class="bx c-purple"><b>float</b><small>decimals</small><code>3.14</code> <code>2e6</code></span>
+<span class="bx c-yellow"><b>str</b><small>text, in quotes</small><code>"Delhi"</code></span>
+<span class="bx c-green"><b>bool</b><small>yes / no</small><code>True</code> <code>False</code></span>
+<span class="bx c-ghost"><b>None</b><small>"nothing here"</small><code>None</code></span>
+</div>
+<div class="dg-cap">Every value in Python has exactly one type. The type decides what you can do with it: you can add two ints, but you can't add an int to a str.</div>
+</div>
+
+Python is **dynamically typed**: you never write the type yourself, Python works it out from the value. The same name can even point to different types over time (`x = 5` then `x = "five"`), although doing that on purpose makes code confusing.
+
+A data engineering example: one row from a CSV of orders might become these Python values:
+
+```python
+order_id   = 1042          # int   -> an ID
+amount     = 1999.50       # float -> money (or Decimal, see below)
+customer   = "Asha Rao"    # str   -> text
+is_paid    = True          # bool  -> a flag
+coupon     = None          # None  -> the column was empty
+```
 
 Check a type with `type()`:
 
@@ -71,6 +126,40 @@ int("abc")       # ValueError: invalid literal for int()
 
 **Truthy and falsy:** these values count as `False` in an `if`: `0`, `0.0`, `""`, `[]`, `{}`, `set()`, `None`. Everything else is `True`.
 
+<div class="dg">
+<div class="dg-title">Truthy or falsy?</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">count as False</span><span class="bx c-red"><code>0</code> &nbsp; <code>0.0</code> &nbsp; <code>""</code><br><code>[]</code> &nbsp; <code>{}</code> &nbsp; <code>set()</code><br><code>None</code> &nbsp; <code>False</code></span></div>
+<div class="dg-col"><span class="dg-label">count as True</span><span class="bx c-green"><code>1</code> &nbsp; <code>-3</code> &nbsp; <code>0.1</code><br><code>"0"</code> &nbsp; <code>" "</code> &nbsp; <code>[0]</code><br><code>"False"</code> &nbsp; <code>True</code></span></div>
+</div>
+<div class="dg-cap">Rule of thumb: "empty" or "zero" is False; anything with something in it is True. Note that the <i>text</i> <code>"0"</code> and <code>"False"</code> are True because they are non-empty strings!</div>
+</div>
+
+This is handy for quick checks: `if rows:` means "if the list `rows` is not empty".
+
+### Why casting matters so much in data work
+
+When you read a CSV, **every value arrives as a string**, even numbers. Look what happens if you forget to convert:
+
+```python
+a = "100"     # from a CSV
+b = "250"
+print(a + b)              # "100250"   <- joined as text, not added!
+print(int(a) + int(b))    # 350        <- correct
+```
+
+And conversion can fail if the data is dirty, so real pipelines guard against it:
+
+```python
+raw = "12a"
+try:
+    qty = int(raw)
+except ValueError:
+    qty = None            # mark as missing instead of crashing the whole job
+```
+
+You'll learn `try/except` properly in the Exception Handling lesson.
+
 ## Arithmetic operators
 
 ```python
@@ -85,6 +174,23 @@ a ** b   # 1419857  power
 ```
 
 `%` is very useful: `n % 2 == 0` means `n` is even.
+
+<div class="dg">
+<div class="dg-title">17 // 5 and 17 % 5, pictured</div>
+<div class="dg-row">
+<span class="cells"><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span></span>
+<span class="cells"><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span></span>
+<span class="cells"><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span></span>
+<span class="cells"><span class="hl-y">●</span><span class="hl-y">●</span></span>
+</div>
+<div class="dg-row"><span class="bx c-blue"><code>17 // 5 = 3</code><small>3 full groups of 5</small></span><span class="bx c-yellow"><code>17 % 5 = 2</code><small>2 left over</small></span><span class="bx c-grey"><code>17 / 5 = 3.4</code><small>exact division, always a float</small></span></div>
+</div>
+
+Where you'll use them in data engineering:
+
+- **Batching:** split 1,050 rows into batches of 100 → `1050 // 100 = 10` full batches and `1050 % 100 = 50` rows left over.
+- **Partitioning / bucketing:** `customer_id % 4` puts every customer into one of 4 buckets (0, 1, 2, 3). Spark uses this exact idea to spread data across machines.
+- **Every N-th row:** `if i % 1000 == 0: print(f"processed {i} rows")` for progress logs.
 
 ## Comparison operators
 
@@ -107,6 +213,20 @@ age >= 18 and has_id     # True  (both must be True)
 age < 18 or has_id       # True  (at least one True)
 not has_id               # False (flips it)
 ```
+
+<div class="dg">
+<div class="dg-title">and / or truth table</div>
+<div class="dg-row">
+<table class="dt"><tr><th>A</th><th>B</th><th>A and B</th><th>A or B</th></tr>
+<tr><td>True</td><td>True</td><td class="hl-g">True</td><td class="hl-g">True</td></tr>
+<tr><td>True</td><td>False</td><td class="hl-r">False</td><td class="hl-g">True</td></tr>
+<tr><td>False</td><td>True</td><td class="hl-r">False</td><td class="hl-g">True</td></tr>
+<tr><td>False</td><td>False</td><td class="hl-r">False</td><td class="hl-r">False</td></tr></table>
+</div>
+<div class="dg-cap"><b>and</b> needs both sides True. <b>or</b> needs at least one. Python stops early ("short-circuits"): in <code>A and B</code>, if A is False it never even looks at B.</div>
+</div>
+
+Short-circuiting is useful to avoid errors: `if row is not None and row["amount"] > 0:` never tries to read `row["amount"]` when `row` is `None`.
 
 ## Other useful operators
 
@@ -136,6 +256,19 @@ Decimal("0.1") + Decimal("0.2")   # Decimal('0.3')  -> use for money
 ```
 
 Python `int` has no size limit: `2 ** 100` just works.
+
+**Why does `0.1 + 0.2` give `0.30000000000000004`?** Computers store floats in binary (base 2). Just as 1/3 can't be written exactly in decimal (0.3333…), 0.1 can't be written exactly in binary. The tiny error shows up when you add. That's fine for measurements, but **never use float for money**: use `Decimal`, or store amounts as whole paise/cents in an `int`.
+
+### Operator precedence (what runs first)
+
+Like school maths (BODMAS): `**` first, then `* / // %`, then `+ -`, then comparisons, then `not`, `and`, `or`.
+
+```python
+2 + 3 * 4        # 14, not 20
+(2 + 3) * 4      # 20  -> brackets make your intent clear
+```
+
+When in doubt, add brackets. They cost nothing and make code easier to read.
 
 ## Practice
 

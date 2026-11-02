@@ -8,6 +8,14 @@ time: 45 min
 
 ## Testing with TestClient
 
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-yellow">pytest test<small><code>client.get("/products/1")</code></small></span><span class="ar hot">fake HTTP, in memory</span>
+<span class="bx c-purple">your FastAPI app<small>same routes, same validation</small></span><span class="ar ar-left hot">response</span>
+</div>
+<div class="dg-cap">No server needs to be running and no network is used, so tests are fast and reliable. You check <code>response.status_code</code> and <code>response.json()</code> just like a real client would.</div>
+</div>
+
 FastAPI's `TestClient` calls your app directly, without starting a server.
 
 ```bash
@@ -159,6 +167,17 @@ On Azure, common hosts are **Azure App Service**, **Azure Container Apps** and *
 ## Capstone project: Data Pipeline Status API
 
 Build this to tie the whole Python section together. Put it on GitHub; it's a great portfolio piece.
+
+<div class="dg">
+<div class="dg-title">Capstone architecture</div>
+<div class="dg-row nowrap">
+<span class="bx c-blue">client / pipeline<small>curl, requests, Swagger</small></span><span class="ar"></span>
+<div class="dg-col"><span class="bx c-purple">middleware<small>request id + timing log</small></span><span class="bx c-yellow">API-key dependency<small>on write routes</small></span></div><span class="ar"></span>
+<div class="dg-col"><span class="bx c-green">routers/pipelines.py</span><span class="bx c-green">routers/runs.py</span></div><span class="ar"></span>
+<span class="bx c-grey">SQLite<small>Pipeline 1 — * Run</small></span>
+</div>
+<div class="dg-cap">One pipeline has many runs (a one-to-many relationship, which you'll model properly in the SQL section).</div>
+</div>
 
 **Requirements**
 

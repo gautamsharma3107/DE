@@ -39,6 +39,41 @@
 <span class="n">count</span> <span class="o">+=</span> <span class="mi">5</span>          <span class="c1"># shortcut, now 20</span>
 </code></pre></div>
 
+<h3 id="picture-it-names-point-at-values">Picture it: names point at values</h3>
+<p>In Python a variable does not <em>contain</em> the value; it is a <strong>name tag tied to a value</strong> that lives somewhere in memory. This small idea explains a lot of "weird" behaviour later (especially with lists).</p>
+<div class="walk" data-title="What = really does">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="ntag">count</span><span class="ar">points to</span><span class="bx c-blue">10<small>int object</small></span></div>
+</div>
+<p class="say"><code>count = 10</code> creates the value <code>10</code> in memory, then ties the name <code>count</code> to it. The <code>=</code> sign means "make this name point at that value", <strong>not</strong> "is equal to".</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="ntag">count</span><span class="ar">reads</span><span class="bx c-blue">10</span><span class="ar hot">+ 5</span><span class="bx c-green">15<small>new int object</small></span></div>
+</div>
+<p class="say"><code>count = count + 5</code>: Python first works out the <strong>right-hand side</strong> using the current value (10 + 5 = 15). A brand-new value <code>15</code> is created.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="ntag">count</span><span class="ar hot">now points to</span><span class="bx c-green">15</span><span class="bx c-ghost dim">10<small>no name left: Python throws it away</small></span></div>
+</div>
+<p class="say">Then the tag <code>count</code> is moved to the new value. The old <code>10</code> has no names pointing at it any more, so Python's garbage collector frees that memory automatically.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row">
+<div class="dg-col"><span class="ntag">count</span><span class="ntag">total</span></div><span class="ar">both point to</span><span class="bx c-green">15</span></div>
+</div>
+<p class="say"><code>total = count</code> does <strong>not</strong> copy the number. It ties a second tag to the <em>same</em> value. For numbers and strings this never causes surprises (they can't be changed in place). For lists it matters a lot; you'll see why in the Lists lesson.</p>
+</div>
+</div>
+<p>You can see the memory address of the value a name points to with <code>id()</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">a</span> <span class="o">=</span> <span class="mi">15</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">a</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="nb">id</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>   <span class="c1"># True: same object, two names</span>
+</code></pre></div>
+
 <h2 id="the-basic-data-types">The basic data types</h2>
 <table>
 <thead>
@@ -76,6 +111,27 @@
 </tr>
 </tbody>
 </table>
+<div class="dg">
+<div class="dg-title">The five basic types at a glance</div>
+<div class="dg-row">
+<span class="bx c-blue"><b>int</b><small>whole numbers</small><code>42</code> <code>-7</code></span>
+<span class="bx c-purple"><b>float</b><small>decimals</small><code>3.14</code> <code>2e6</code></span>
+<span class="bx c-yellow"><b>str</b><small>text, in quotes</small><code>"Delhi"</code></span>
+<span class="bx c-green"><b>bool</b><small>yes / no</small><code>True</code> <code>False</code></span>
+<span class="bx c-ghost"><b>None</b><small>"nothing here"</small><code>None</code></span>
+</div>
+<div class="dg-cap">Every value in Python has exactly one type. The type decides what you can do with it: you can add two ints, but you can't add an int to a str.</div>
+</div>
+
+<p>Python is <strong>dynamically typed</strong>: you never write the type yourself, Python works it out from the value. The same name can even point to different types over time (<code>x = 5</code> then <code>x = "five"</code>), although doing that on purpose makes code confusing.</p>
+<p>A data engineering example: one row from a CSV of orders might become these Python values:</p>
+<div class="highlight"><pre><span></span><code><span class="n">order_id</span>   <span class="o">=</span> <span class="mi">1042</span>          <span class="c1"># int   -&gt; an ID</span>
+<span class="n">amount</span>     <span class="o">=</span> <span class="mf">1999.50</span>       <span class="c1"># float -&gt; money (or Decimal, see below)</span>
+<span class="n">customer</span>   <span class="o">=</span> <span class="s2">"Asha Rao"</span>    <span class="c1"># str   -&gt; text</span>
+<span class="n">is_paid</span>    <span class="o">=</span> <span class="kc">True</span>          <span class="c1"># bool  -&gt; a flag</span>
+<span class="n">coupon</span>     <span class="o">=</span> <span class="kc">None</span>          <span class="c1"># None  -&gt; the column was empty</span>
+</code></pre></div>
+
 <p>Check a type with <code>type()</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="mi">42</span><span class="p">))</span>        <span class="c1"># &lt;class 'int'&gt;</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="mf">3.0</span><span class="p">))</span>       <span class="c1"># &lt;class 'float'&gt;</span>
@@ -101,6 +157,33 @@
 </code></pre></div>
 
 <p><strong>Truthy and falsy:</strong> these values count as <code>False</code> in an <code>if</code>: <code>0</code>, <code>0.0</code>, <code>""</code>, <code>[]</code>, <code>{}</code>, <code>set()</code>, <code>None</code>. Everything else is <code>True</code>.</p>
+<div class="dg">
+<div class="dg-title">Truthy or falsy?</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">count as False</span><span class="bx c-red"><code>0</code> &nbsp; <code>0.0</code> &nbsp; <code>""</code><br><code>[]</code> &nbsp; <code>{}</code> &nbsp; <code>set()</code><br><code>None</code> &nbsp; <code>False</code></span></div>
+<div class="dg-col"><span class="dg-label">count as True</span><span class="bx c-green"><code>1</code> &nbsp; <code>-3</code> &nbsp; <code>0.1</code><br><code>"0"</code> &nbsp; <code>" "</code> &nbsp; <code>[0]</code><br><code>"False"</code> &nbsp; <code>True</code></span></div>
+</div>
+<div class="dg-cap">Rule of thumb: "empty" or "zero" is False; anything with something in it is True. Note that the <i>text</i> <code>"0"</code> and <code>"False"</code> are True because they are non-empty strings!</div>
+</div>
+
+<p>This is handy for quick checks: <code>if rows:</code> means "if the list <code>rows</code> is not empty".</p>
+<h3 id="why-casting-matters-so-much-in-data-work">Why casting matters so much in data work</h3>
+<p>When you read a CSV, <strong>every value arrives as a string</strong>, even numbers. Look what happens if you forget to convert:</p>
+<div class="highlight"><pre><span></span><code><span class="n">a</span> <span class="o">=</span> <span class="s2">"100"</span>     <span class="c1"># from a CSV</span>
+<span class="n">b</span> <span class="o">=</span> <span class="s2">"250"</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>              <span class="c1"># "100250"   &lt;- joined as text, not added!</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>    <span class="c1"># 350        &lt;- correct</span>
+</code></pre></div>
+
+<p>And conversion can fail if the data is dirty, so real pipelines guard against it:</p>
+<div class="highlight"><pre><span></span><code><span class="n">raw</span> <span class="o">=</span> <span class="s2">"12a"</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">qty</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="n">qty</span> <span class="o">=</span> <span class="kc">None</span>            <span class="c1"># mark as missing instead of crashing the whole job</span>
+</code></pre></div>
+
+<p>You'll learn <code>try/except</code> properly in the Exception Handling lesson.</p>
 <h2 id="arithmetic-operators">Arithmetic operators</h2>
 <div class="highlight"><pre><span></span><code><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">5</span>
 <span class="n">a</span> <span class="o">+</span> <span class="n">b</span>    <span class="c1"># 22   addition</span>
@@ -113,6 +196,23 @@
 </code></pre></div>
 
 <p><code>%</code> is very useful: <code>n % 2 == 0</code> means <code>n</code> is even.</p>
+<div class="dg">
+<div class="dg-title">17 // 5 and 17 % 5, pictured</div>
+<div class="dg-row">
+<span class="cells"><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span></span>
+<span class="cells"><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span></span>
+<span class="cells"><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span><span class="hl-b">●</span></span>
+<span class="cells"><span class="hl-y">●</span><span class="hl-y">●</span></span>
+</div>
+<div class="dg-row"><span class="bx c-blue"><code>17 // 5 = 3</code><small>3 full groups of 5</small></span><span class="bx c-yellow"><code>17 % 5 = 2</code><small>2 left over</small></span><span class="bx c-grey"><code>17 / 5 = 3.4</code><small>exact division, always a float</small></span></div>
+</div>
+
+<p>Where you'll use them in data engineering:</p>
+<ul>
+<li><strong>Batching:</strong> split 1,050 rows into batches of 100 → <code>1050 // 100 = 10</code> full batches and <code>1050 % 100 = 50</code> rows left over.</li>
+<li><strong>Partitioning / bucketing:</strong> <code>customer_id % 4</code> puts every customer into one of 4 buckets (0, 1, 2, 3). Spark uses this exact idea to spread data across machines.</li>
+<li><strong>Every N-th row:</strong> <code>if i % 1000 == 0: print(f"processed {i} rows")</code> for progress logs.</li>
+</ul>
 <h2 id="comparison-operators">Comparison operators</h2>
 <p>They return <code>True</code> or <code>False</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="mi">5</span> <span class="o">==</span> <span class="mi">5</span>     <span class="c1"># True   equal (two = signs!)</span>
@@ -130,6 +230,19 @@
 <span class="ow">not</span> <span class="n">has_id</span>               <span class="c1"># False (flips it)</span>
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-title">and / or truth table</div>
+<div class="dg-row">
+<table class="dt"><tr><th>A</th><th>B</th><th>A and B</th><th>A or B</th></tr>
+<tr><td>True</td><td>True</td><td class="hl-g">True</td><td class="hl-g">True</td></tr>
+<tr><td>True</td><td>False</td><td class="hl-r">False</td><td class="hl-g">True</td></tr>
+<tr><td>False</td><td>True</td><td class="hl-r">False</td><td class="hl-g">True</td></tr>
+<tr><td>False</td><td>False</td><td class="hl-r">False</td><td class="hl-r">False</td></tr></table>
+</div>
+<div class="dg-cap"><b>and</b> needs both sides True. <b>or</b> needs at least one. Python stops early ("short-circuits"): in <code>A and B</code>, if A is False it never even looks at B.</div>
+</div>
+
+<p>Short-circuiting is useful to avoid errors: <code>if row is not None and row["amount"] &gt; 0:</code> never tries to read <code>row["amount"]</code> when <code>row</code> is <code>None</code>.</p>
 <h2 id="other-useful-operators">Other useful operators</h2>
 <div class="highlight"><pre><span></span><code><span class="n">x</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="n">x</span> <span class="ow">is</span> <span class="kc">None</span>          <span class="c1"># True  -&gt; always use `is` to check for None</span>
@@ -152,6 +265,14 @@
 </code></pre></div>
 
 <p>Python <code>int</code> has no size limit: <code>2 ** 100</code> just works.</p>
+<p><strong>Why does <code>0.1 + 0.2</code> give <code>0.30000000000000004</code>?</strong> Computers store floats in binary (base 2). Just as 1/3 can't be written exactly in decimal (0.3333…), 0.1 can't be written exactly in binary. The tiny error shows up when you add. That's fine for measurements, but <strong>never use float for money</strong>: use <code>Decimal</code>, or store amounts as whole paise/cents in an <code>int</code>.</p>
+<h3 id="operator-precedence-what-runs-first">Operator precedence (what runs first)</h3>
+<p>Like school maths (BODMAS): <code>**</code> first, then <code>* / // %</code>, then <code>+ -</code>, then comparisons, then <code>not</code>, <code>and</code>, <code>or</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="mi">2</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="mi">4</span>        <span class="c1"># 14, not 20</span>
+<span class="p">(</span><span class="mi">2</span> <span class="o">+</span> <span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="mi">4</span>      <span class="c1"># 20  -&gt; brackets make your intent clear</span>
+</code></pre></div>
+
+<p>When in doubt, add brackets. They cost nothing and make code easier to read.</p>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-arithmetic-operators-easy">1. Arithmetic operators <span class="tag easy">Easy</span></h4>

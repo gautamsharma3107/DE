@@ -13,6 +13,39 @@ time: 10 min
 
 Spark is how data engineers process data too big for one machine. In Fabric you write PySpark in **notebooks** attached to a **Lakehouse**, and save results as **Delta tables**.
 
+## The big picture
+
+Imagine counting every word in 1,000 books. Alone, it takes weeks. With 100 friends, you hand each person 10 books, everyone counts their pile at the same time, and one person adds up the 100 small totals. **Spark is exactly that, for data.** The person handing out work is the **driver**; the friends are **executors**; each pile of books is a **partition**.
+
+<div class="dg">
+<div class="dg-title">How a Spark job runs</div>
+<div class="dg-row nowrap"><span class="bx c-blue">Your notebook<small>PySpark code</small></span><span class="ar"></span><span class="bx c-purple">Driver<small>plans the work, splits it into tasks</small></span></div>
+<div class="dg-row"><span class="ar ar-down"></span></div>
+<div class="dg-row nowrap"><span class="bx c-green">Executor 1<small>partition 1, 2</small></span><span class="bx c-green">Executor 2<small>partition 3, 4</small></span><span class="bx c-green">Executor 3<small>partition 5, 6</small></span></div>
+<div class="dg-row"><span class="ar ar-down">results combined</span></div>
+<div class="dg-row nowrap"><span class="bx c-yellow">Delta table in a Fabric Lakehouse<small>stored in OneLake</small></span></div>
+<div class="dg-cap">Each executor works on its own slice of the data at the same time. More executors → more slices processed in parallel.</div>
+</div>
+
+### Lazy evaluation: Spark writes a plan first
+
+When you write `df.filter(...).select(...)`, **nothing runs yet**. Spark only records the steps. Work starts when you ask for a result (an **action** like `show()`, `count()` or `write`). This lets Spark optimise the whole plan, for example by reading only the columns you need.
+
+<div class="walk" data-title="Transformations vs actions" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-grey">df = spark.read.parquet(...)</span><span class="ar">plan</span><span class="bx c-ghost">(nothing read yet)</span></div></div>
+<p class="say" markdown="1">Reading a file is a **transformation**. Spark notes "read this file" in its plan and returns instantly.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-grey">read</span><span class="ar"></span><span class="bx c-grey">.filter(city == 'Pune')</span><span class="ar"></span><span class="bx c-grey">.select('name','amount')</span></div></div>
+<p class="say" markdown="1">More transformations just add steps to the plan. Still no data has moved.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-grey">read</span><span class="ar"></span><span class="bx c-grey">filter</span><span class="ar"></span><span class="bx c-grey">select</span><span class="ar">now!</span><span class="bx c-green">.show()<small>action</small></span></div></div>
+<p class="say" markdown="1">`.show()` is an **action**. Spark optimises the whole chain (reads only 2 columns, skips files without Pune) and finally runs it on the executors.</p>
+</div>
+</div>
+
 ## What you'll learn
 
 1. Why Spark: driver, executors, cluster, lazy evaluation

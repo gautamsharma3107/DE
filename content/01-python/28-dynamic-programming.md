@@ -14,6 +14,20 @@ time: 75 min
 2. The answer for size `n` can be built from answers for smaller sizes.
 3. A plain recursive solution recomputes the same things again and again.
 
+<div class="dg">
+<div class="dg-title">DP in one picture: fill a table of small answers, read off the big one</div>
+<div class="dg-row nowrap">
+<span class="bx c-grey">big problem<small>ways to reach step 5</small></span><span class="ar">depends on</span>
+<span class="bx c-yellow">smaller versions<small>steps 4 and 3</small></span><span class="ar">which depend on</span>
+<span class="bx c-blue">even smaller<small>… down to steps 1 and 0</small></span>
+</div>
+<div class="dg-row"><span class="ar ar-down">so build it bottom-up</span></div>
+<div class="dg-row"><span class="cells idx"><span data-i="0" class="hl-b">1</span><span data-i="1" class="hl-b">1</span><span data-i="2" class="hl-y">2</span><span data-i="3" class="hl-y">3</span><span data-i="4" class="hl-y">5</span><span data-i="5" class="hl-g">8</span></span></div>
+<div class="dg-cap">Each cell is computed once from cells already filled in. That's the whole trick: no answer is ever calculated twice.</div>
+</div>
+
+**Greedy vs DP vs brute force:** brute force tries every possibility (often exponential). Greedy commits to one choice per step (fast, but only sometimes correct). DP considers every choice, like brute force, but stores the answer to each subproblem so the work becomes polynomial.
+
 ## The 4-step recipe
 
 1. **Define the state**: what does `dp[i]` mean, in words? (e.g. "number of ways to reach step i")
@@ -28,6 +42,18 @@ You can climb 1 or 2 steps at a time. How many ways to reach step `n`?
 1. State: `dp[i]` = ways to reach step i.
 2. Recurrence: you arrive at i from i−1 (1 step) or i−2 (2 steps): `dp[i] = dp[i-1] + dp[i-2]`.
 3. Base: `dp[0] = 1`, `dp[1] = 1`.
+
+<div class="dg">
+<div class="dg-title">Why dp[i] = dp[i−1] + dp[i−2]</div>
+<div class="dg-row nowrap">
+<span class="bx c-blue">every way to reach step <b>i−1</b><small>…then take 1 step</small></span>
+<span class="bx c-grey">+</span>
+<span class="bx c-yellow">every way to reach step <b>i−2</b><small>…then take 2 steps</small></span>
+<span class="ar"></span>
+<span class="bx c-green">every way to reach step <b>i</b></span>
+</div>
+<div class="dg-cap">Your very last move was either a 1-step or a 2-step, never both, so the two groups don't overlap and you can simply add them.</div>
+</div>
 
 **Top-down (memoization):**
 
@@ -64,6 +90,14 @@ def climb_stairs(n: int) -> int:
     return b
 ```
 
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">top-down (memoization)</span><span class="bx c-blue left">start from <b>n</b>, recurse down<br>cache each answer on the way back<small>natural to write; uses the call stack</small></span></div>
+<div class="dg-col"><span class="dg-label">bottom-up (tabulation)</span><span class="bx c-green left">start from the <b>base cases</b><br>fill the table upwards in a loop<small>no recursion limit; easy to shrink memory</small></span></div>
+</div>
+<div class="dg-cap">Same answers, same Big-O. In interviews, write whichever you find clearer, then mention the other.</div>
+</div>
+
 <div class="viz" data-viz="dp-climbing-stairs"></div>
 
 ## Example: Coin Change (where greedy fails)
@@ -86,6 +120,17 @@ def coin_change(coins: list[int], amount: int) -> int:
 
 coin_change([1, 3, 4], 6)   # 2  (3 + 3)
 ```
+
+<div class="dg">
+<div class="dg-title">How dp[6] is decided with coins [1, 3, 4]</div>
+<div class="dg-row"><span class="cells idx"><span data-i="0">0</span><span data-i="1">1</span><span data-i="2" class="hl-y">2</span><span data-i="3" class="hl-g">1</span><span data-i="4">1</span><span data-i="5" class="hl-y">2</span><span data-i="6" class="hl-b">?</span></span></div>
+<div class="dg-row nowrap">
+<span class="bx c-yellow">last coin 1 → dp[5] + 1 = 3</span>
+<span class="bx c-green">last coin 3 → dp[3] + 1 = <b>2</b></span>
+<span class="bx c-yellow">last coin 4 → dp[2] + 1 = 3</span>
+</div>
+<div class="dg-cap">Try every coin as "the last coin used", look up the best way to make what's left, and keep the minimum. dp[6] = 2.</div>
+</div>
 
 <div class="viz" data-viz="dp-coin-change"></div>
 

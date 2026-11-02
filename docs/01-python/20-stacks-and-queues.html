@@ -29,6 +29,33 @@
 <span class="nb">len</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>       <span class="c1"># is it empty?</span>
 </code></pre></div>
 
+<div class="walk" data-title="push, push, push, pop">
+<div class="frame">
+<div class="dg">
+<div class="dg-col"><span class="bx c-green wide">"a"</span><span class="dg-label">bottom</span></div>
+</div>
+<p class="say"><code>append("a")</code> pushes "a". It is both the bottom and the top.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-col"><span class="bx c-green wide">"b" ← top</span><span class="bx wide">"a"</span><span class="dg-label">bottom</span></div>
+</div>
+<p class="say">Push "b" on top.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-col"><span class="bx c-green wide">"c" ← top</span><span class="bx wide">"b"</span><span class="bx wide">"a"</span><span class="dg-label">bottom</span></div>
+</div>
+<p class="say">Push "c". <code>stack[-1]</code> peeks at the top without removing it.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row">
+<div class="dg-col"><span class="bx c-ghost wide">&nbsp;</span><span class="bx c-yellow wide">"b" ← top</span><span class="bx wide">"a"</span><span class="dg-label">bottom</span></div><span class="ar">pop() returns</span><span class="bx c-red">"c"</span></div>
+</div>
+<p class="say"><code>pop()</code> removes the <strong>last one added</strong>. You can only ever touch the top; that restriction is exactly what makes stacks useful for "undo" and "matching the most recent opening bracket".</p>
+</div>
+</div>
 <p>All O(1). Used for: undo, the browser back button, matching brackets, the function call stack (recursion), evaluating expressions, and DFS.</p>
 <div class="viz" data-viz="stack-brackets"></div>
 
@@ -41,6 +68,18 @@
 <span class="n">queue</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"job2"</span><span class="p">)</span>
 <span class="n">queue</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>           <span class="c1"># dequeue from the front -&gt; 'job1'</span>
 </code></pre></div>
+
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-red">popleft() →<small>leaves from the front</small></span>
+<span class="cells"><span class="hl-r">job1</span><span>job2</span><span>job3</span><span class="hl-g">job4</span></span>
+<span class="bx c-green">← append()<small>joins at the back</small></span>
+</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">stack (LIFO)</span><span class="bx c-yellow">in and out at the <b>same</b> end<small>newest leaves first</small></span></div>
+<div class="dg-col"><span class="dg-label">queue (FIFO)</span><span class="bx c-blue">in at the back, out at the <b>front</b><small>oldest leaves first: fair</small></span></div>
+</div>
+</div>
 
 <div class="admonition warning">
 <p class="admonition-title">Don't use <code>list.pop(0)</code> for queues</p>
@@ -62,6 +101,32 @@
 </code></pre></div>
 
 <p>O(n) because each index is pushed and popped once.</p>
+<div class="walk" data-title="next_greater([2, 1, 5, 3])">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span data-i="0" class="hl-y">2</span><span data-i="1">1</span><span data-i="2">5</span><span data-i="3">3</span></span><span class="bx c-blue">stack: [2]</span><span class="bx">result: [-1, -1, -1, -1]</span></div>
+</div>
+<p class="say">2: nothing in the stack to resolve. Push it; it is waiting for something bigger.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span data-i="0">2</span><span data-i="1" class="hl-y">1</span><span data-i="2">5</span><span data-i="3">3</span></span><span class="bx c-blue">stack: [2, 1]</span><span class="bx">result: [-1, -1, -1, -1]</span></div>
+</div>
+<p class="say">1 is not bigger than 2 (the top), so nothing resolves. Push it. The stack stays in <strong>decreasing</strong> order.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span data-i="0" class="hl-g">2</span><span data-i="1" class="hl-g">1</span><span data-i="2" class="hl-y">5</span><span data-i="3">3</span></span><span class="bx c-blue">stack: [5]</span><span class="bx c-green">result: [5, 5, -1, -1]</span></div>
+</div>
+<p class="say">5 is bigger than the top (1): pop 1, its answer is 5. Still bigger than the new top (2): pop 2, answer 5. Then push 5. One new number resolved two waiting ones.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span data-i="0">2</span><span data-i="1">1</span><span data-i="2">5</span><span data-i="3" class="hl-y">3</span></span><span class="bx c-blue">stack: [5, 3]</span><span class="bx c-green">result: [5, 5, -1, -1]</span></div>
+</div>
+<p class="say">3 is smaller than 5, so push. The loop ends; anything left in the stack never found a bigger number and keeps −1.</p>
+</div>
+</div>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-valid-parentheses-easy">1. Valid Parentheses <span class="tag easy">Easy</span></h4>

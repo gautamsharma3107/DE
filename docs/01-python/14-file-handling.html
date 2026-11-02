@@ -29,6 +29,17 @@
 </code></pre></div>
 
 <p><code>with</code> closes the file automatically, even if an error happens. Always use it.</p>
+<div class="dg">
+<div class="dg-title">The life of a file handle</div>
+<div class="dg-row nowrap">
+<span class="bx c-blue">open()<small>OS gives you a handle</small></span><span class="ar"></span>
+<span class="bx c-yellow">read / write<small>through the handle; writes may sit in a buffer</small></span><span class="ar"></span>
+<span class="bx c-green">close()<small>buffer flushed to disk, handle released</small></span>
+</div>
+<div class="dg-cap">Forget to close and your last writes may never reach the disk, and on Windows other programs can't touch the file. <code>with</code> calls <code>close()</code> for you at the end of the block, even after an error.</div>
+</div>
+
+<p><strong>Always pass <code>encoding="utf-8"</code>.</strong> Without it, Python uses your operating system's default, which on Windows is often not UTF-8. A file with "₹" or "é" in it will then fail with <code>UnicodeDecodeError</code> on one machine and work on another.</p>
 <table>
 <thead>
 <tr>
@@ -59,6 +70,15 @@
 </tr>
 </tbody>
 </table>
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">"w" write</span><span class="cells"><span class="hl-x">old</span><span class="hl-x">old</span></span><span class="ar ar-down"></span><span class="cells"><span class="hl-g">new</span></span></div>
+<div class="dg-col"><span class="dg-label">"a" append</span><span class="cells"><span>old</span><span>old</span></span><span class="ar ar-down"></span><span class="cells"><span>old</span><span>old</span><span class="hl-g">new</span></span></div>
+<div class="dg-col"><span class="dg-label">"x" exclusive create</span><span class="bx c-red">file exists → FileExistsError</span><span class="bx c-green">no file → create it</span></div>
+</div>
+<div class="dg-cap">"w" wipes the file the moment it opens, before you write anything. Double-check the mode before running on real data!</div>
+</div>
+
 <h2 id="reading-line-by-line-memory-friendly">Reading line by line (memory-friendly)</h2>
 <div class="highlight"><pre><span></span><code><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"notes.txt"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>                 <span class="c1"># one line at a time, works for huge files</span>
@@ -88,6 +108,22 @@
     <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span> <span class="s2">"bytes"</span><span class="p">)</span>
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-title">Parts of a Path</div>
+<div class="dg-row nowrap">
+<span class="bx c-grey"><code>data/raw/</code><small>.parent</small></span><span class="bx c-blue"><code>orders</code><small>.stem</small></span><span class="bx c-yellow"><code>.csv</code><small>.suffix</small></span>
+</div>
+<div class="dg-row"><span class="bx c-green"><code>orders.csv</code><small>.name = stem + suffix</small></span></div>
+<div class="dg-cap"><code>Path("data") / "raw" / "orders.csv"</code> builds <code>data/raw/orders.csv</code> on Mac/Linux and <code>data\raw\orders.csv</code> on Windows, automatically.</div>
+</div>
+
+<p>A common data lake folder layout uses dates in the path, which pathlib makes easy:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+<span class="n">run_date</span> <span class="o">=</span> <span class="n">date</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"lake"</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"orders"</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"year=</span><span class="si">{</span><span class="n">run_date</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">"</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"month=</span><span class="si">{</span><span class="n">run_date</span><span class="o">.</span><span class="n">month</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span> <span class="o">/</span> <span class="s2">"part-0001.parquet"</span>
+<span class="c1"># lake/orders/year=2024/month=03/part-0001.parquet   &lt;- "Hive-style" partition folders</span>
+</code></pre></div>
+
 <h2 id="csv-files">CSV files</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 
@@ -108,6 +144,17 @@
         <span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">]))</span>
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-title">csv.DictReader turns lines into dicts using the header</div>
+<div class="dg-row nowrap">
+<div class="dg-col left"><span class="bx c-purple left"><code>id,name,amount</code><small>header line</small></span><span class="bx left"><code>1,Asha,100.5</code></span><span class="bx left"><code>2,Ravi,250.0</code></span></div>
+<span class="ar">DictReader</span>
+<div class="dg-col left"><span class="bx c-blue left"><code>{"id": "1", "name": "Asha", "amount": "100.5"}</code></span><span class="bx c-blue left"><code>{"id": "2", "name": "Ravi", "amount": "250.0"}</code></span></div>
+</div>
+<div class="dg-cap">Look closely: <code>"1"</code> and <code>"100.5"</code> are <b>strings</b>. CSV has no types; converting is your job.</div>
+</div>
+
+<p><strong>Why not just <code>line.split(",")</code>?</strong> Real CSVs contain quoted fields with commas inside, like <code>3,"Sharma, Gautam",99</code>. A naive split breaks that into 4 pieces; the <code>csv</code> module understands quoting and gives you 3.</p>
 <div class="admonition tip">
 <p class="admonition-title">Why <code>newline=\"\"</code>?</p>
 <p>It stops blank lines appearing between rows on Windows. Always pass it when using the <code>csv</code> module.</p>
@@ -162,6 +209,16 @@
 </tr>
 </tbody>
 </table>
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-blue">Python dict / list</span>
+<span class="ar">json.dump → file<br>json.dumps → string</span>
+<span class="bx c-yellow">JSON text</span>
+<span class="ar ar-left">json.load ← file<br>json.loads ← string</span>
+</div>
+<div class="dg-cap">Memory trick: the <b>s</b> in <code>dumps</code>/<code>loads</code> means <b>s</b>tring.</div>
+</div>
+
 <h3 id="json-lines-one-json-object-per-line">JSON Lines (one JSON object per line)</h3>
 <p>Very common for logs and streaming data:</p>
 <div class="highlight"><pre><span></span><code><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"events.jsonl"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
@@ -186,6 +243,69 @@
 </code></pre></div>
 
 <p><strong>Parquet</strong> is the standard file format in data lakes (and in Microsoft Fabric's OneLake via Delta tables). It stores data by column, keeps data types, and compresses well. You'll use it heavily from Step 3 onward.</p>
+<div class="dg">
+<div class="dg-title">Row storage (CSV) vs column storage (Parquet)</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">CSV: one row after another</span>
+<span class="cells"><span class="hl-b">1</span><span class="hl-y">Asha</span><span class="hl-g">100.5</span></span>
+<span class="cells"><span class="hl-b">2</span><span class="hl-y">Ravi</span><span class="hl-g">250.0</span></span>
+<span class="cells"><span class="hl-b">3</span><span class="hl-y">Meena</span><span class="hl-g">75.0</span></span></div>
+<div class="dg-col"><span class="dg-label">Parquet: one column after another</span>
+<span class="cells"><span class="hl-b">1</span><span class="hl-b">2</span><span class="hl-b">3</span></span>
+<span class="cells"><span class="hl-y">Asha</span><span class="hl-y">Ravi</span><span class="hl-y">Meena</span></span>
+<span class="cells"><span class="hl-g">100.5</span><span class="hl-g">250.0</span><span class="hl-g">75.0</span></span></div>
+</div>
+<div class="dg-cap"><code>SELECT SUM(amount)</code> on Parquet reads only the green column and skips the rest. Similar values side by side also compress much better. That's why analytics systems love columnar formats.</div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>CSV</th>
+<th>JSON / JSONL</th>
+<th>Parquet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Human-readable</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No (binary)</td>
+</tr>
+<tr>
+<td>Keeps data types</td>
+<td>No, all text</td>
+<td>Partly (numbers, bools)</td>
+<td>Yes (int, date, decimal…)</td>
+</tr>
+<tr>
+<td>Nested data</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>Large</td>
+<td>Larger</td>
+<td>Small (compressed)</td>
+</tr>
+<tr>
+<td>Read a few columns fast</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>Exports, small hand-offs</td>
+<td>APIs, logs, events</td>
+<td>Data lakes, warehouses, Spark</td>
+</tr>
+</tbody>
+</table>
 <h2 id="other-handy-modules">Other handy modules</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">shutil</span><span class="o">,</span><span class="w"> </span><span class="nn">glob</span>
 

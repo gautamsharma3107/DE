@@ -23,6 +23,56 @@ print(message)               # Hello, Gautam!
 - `return` sends a value back. Without `return`, a function returns `None`.
 - `return` immediately exits the function.
 
+<div class="dg">
+<div class="dg-title">A function is a little machine</div>
+<div class="dg-row nowrap">
+<span class="bx c-yellow">"Gautam"<small>argument (input)</small></span>
+<span class="ar">goes in as name</span>
+<span class="bx c-blue wide"><b>greet(name)</b><small>the body runs with name = "Gautam"</small></span>
+<span class="ar">return</span>
+<span class="bx c-green">"Hello, Gautam!"<small>result (output)</small></span>
+</div>
+<div class="dg-cap"><b>Parameter</b> = the name in the definition (<code>name</code>). <b>Argument</b> = the actual value you pass in (<code>"Gautam"</code>).</div>
+</div>
+
+### What happens during a call: the call stack
+
+When one function calls another, Python pauses the first one, runs the second, and comes back. It keeps track using a **call stack**: a pile of "frames", one per running function, each with its own local variables.
+
+```python
+def clean(email):
+    return email.strip().lower()
+
+def register(raw_email):
+    email = clean(raw_email)
+    return f"registered {email}"
+
+print(register("  Asha@X.com "))
+```
+
+<div class="walk" data-title="The call stack, frame by frame" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-col"><span class="bx c-grey wide">main program<small>calls register("␣␣Asha@X.com␣")</small></span></div></div>
+<p class="say" markdown="1">The program starts at the bottom of the stack. It reaches `register(...)` and has to wait for the answer.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-col"><span class="bx c-blue wide">register<small>raw_email = "␣␣Asha@X.com␣"<br>calls clean(raw_email)…</small></span><span class="bx c-grey wide">main program <small>(paused)</small></span></div></div>
+<p class="say" markdown="1">A new frame for `register` is pushed on top. It has its own local variable `raw_email`. It calls `clean`, so it pauses too.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-col"><span class="bx c-yellow wide">clean<small>email = "␣␣Asha@X.com␣"<br>returns "asha@x.com"</small></span><span class="bx c-blue wide">register <small>(paused)</small></span><span class="bx c-grey wide">main program <small>(paused)</small></span></div></div>
+<p class="say" markdown="1">`clean` runs on top of the stack. Its `email` variable is separate from anything in `register`. It returns `"asha@x.com"`.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-col"><span class="bx c-blue wide">register<small>email = "asha@x.com"<br>returns "registered asha@x.com"</small></span><span class="bx c-grey wide">main program <small>(paused)</small></span></div></div>
+<p class="say" markdown="1">`clean`'s frame is **popped** off and thrown away (its local variables are gone). `register` resumes with the returned value and returns its own result.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-col"><span class="bx c-green wide">main program<small>prints "registered asha@x.com"</small></span></div></div>
+<p class="say" markdown="1">Back at the bottom. This is also why tracebacks list several lines: they show the call stack at the moment of the crash, oldest call at the top, the failing line at the bottom.</p>
+</div>
+</div>
+
 ## Parameters and arguments
 
 ```python
@@ -35,12 +85,36 @@ load(table="orders", rows=500, mode="overwrite")   # keyword arguments (clearer)
 load("orders", mode="overwrite", rows=10)          # mix: positional first
 ```
 
+<div class="dg">
+<div class="dg-title">How arguments are matched to parameters</div>
+<div class="dg-row"><span class="bx c-yellow"><code>load("orders", 500)</code></span><span class="ar">by position</span><span class="bx c-blue">table = "orders"</span><span class="bx c-blue">rows = 500</span><span class="bx c-green">mode = "append"<small>default</small></span></div>
+<div class="dg-row"><span class="bx c-purple"><code>load("orders", mode="overwrite", rows=10)</code></span><span class="ar">by name</span><span class="bx c-blue">table = "orders"</span><span class="bx c-blue">rows = 10</span><span class="bx c-blue">mode = "overwrite"</span></div>
+<div class="dg-cap">Positional arguments fill parameters left to right; keyword arguments go to the parameter with that name, in any order. Positional must always come before keyword.</div>
+</div>
+
+Rules for defaults: parameters with defaults must come **after** those without (`def f(a, b=1)` is fine, `def f(a=1, b)` is a `SyntaxError`). Keyword arguments make calls self-documenting: `load("orders", 500, True)` is a puzzle; `load("orders", 500, truncate=True)` is obvious.
+
 !!! warning "Never use a mutable default"
     ```python
     def add_item(item, bucket=[]):    # BAD: the same list is reused across calls!
         bucket.append(item)
         return bucket
     ```
+
+<div class="walk" data-title="Why the mutable default bites" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">def add_item(item, bucket=[])</span><span class="ar">creates once</span><span class="cells"><span class="hl-y">&nbsp;&nbsp;</span></span></div></div>
+<p class="say" markdown="1">The default `[]` is created **once**, when Python reads the `def` line, not each time you call the function.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx">add_item("a")</span><span class="ar"></span><span class="cells"><span class="hl-y">"a"</span></span></div></div>
+<p class="say" markdown="1">First call: `bucket` is that shared list; "a" is appended. Returns `["a"]`. Looks fine.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx">add_item("b")</span><span class="ar"></span><span class="cells"><span class="hl-y">"a"</span><span class="hl-r">"b"</span></span></div></div>
+<p class="say" markdown="1">Second call: you expected `["b"]` but got `["a", "b"]`. The **same** list was reused and still holds "a" from last time. With `bucket=None` a fresh list is made inside the body on every call.</p>
+</div>
+</div>
     Use `None` instead:
     ```python
     def add_item(item, bucket=None):
@@ -75,6 +149,16 @@ total(*nums)              # same as total(1, 2, 3)
 cfg = {"table": "orders", "rows": 5}
 load(**cfg)               # same as load(table="orders", rows=5)
 ```
+
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-grey"><code>log(</code></span><span class="bx c-yellow">"INFO"</span><span class="bx c-blue">"started"</span><span class="bx c-blue">"step 1"</span><span class="bx c-purple">job="daily_load"</span><span class="bx c-grey"><code>)</code></span>
+</div>
+<div class="dg-row"><span class="ar ar-down"></span></div>
+<div class="dg-row nowrap">
+<span class="bx c-yellow">level = "INFO"</span><span class="bx c-blue">messages = ("started", "step 1")<small>*args collects extra positional → tuple</small></span><span class="bx c-purple">extra = {"job": "daily_load"}<small>**kwargs collects extra keyword → dict</small></span>
+</div>
+</div>
 
 ## Returning multiple values
 
@@ -112,6 +196,19 @@ print(result)             # NameError: result is local to add()
 
 Functions can **read** globals, but should not change them. Pass values in as parameters and `return` results out; it keeps code testable.
 
+<div class="dg">
+<div class="dg-title">Where Python looks for a name: L → E → G → B</div>
+<div class="dg-col">
+<span class="bx c-grey wide" style="min-width:420px"><b>Built-in</b><small>print, len, range, …</small>
+<span class="bx c-purple" style="display:block;margin:8px 10px 2px"><b>Global</b><small>names at the top level of the file: total</small>
+<span class="bx c-blue" style="display:block;margin:8px 10px 2px"><b>Enclosing</b><small>the outer function, if functions are nested</small>
+<span class="bx c-yellow" style="display:block;margin:8px 10px 2px"><b>Local</b><small>inside add(): x, result</small></span></span></span></span>
+</div>
+<div class="dg-cap">Python searches from the innermost box outwards and uses the first match. Code outside can't see into an inner box: that's why <code>print(result)</code> fails.</div>
+</div>
+
+If you really must change a global inside a function, you need the `global` keyword (`global total`). Treat that as a code smell; returning a value is almost always cleaner.
+
 ## Functions are values
 
 You can store functions in variables, pass them to other functions, and return them.
@@ -128,6 +225,11 @@ print(value)                         # 'hello'
 ```
 
 This idea powers decorators (next lessons) and pipeline frameworks.
+
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-grey">"␣␣HeLLo␣"</span><span class="ar">str.strip</span><span class="bx c-yellow">"HeLLo"</span><span class="ar">to_lower</span><span class="bx c-green">"hello"</span></div>
+<div class="dg-cap">A pipeline is just a list of functions applied one after another. Note we put <code>to_lower</code> in the list, <b>not</b> <code>to_lower()</code>: without brackets you pass the function itself; with brackets you'd call it immediately.</div>
+</div>
 
 ## lambda: tiny anonymous functions
 

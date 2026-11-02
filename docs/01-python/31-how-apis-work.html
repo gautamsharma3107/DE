@@ -25,14 +25,35 @@
 <li><strong>The waiter</strong> (the API) takes your order in a fixed format, brings it to the kitchen (the server/database) and brings back your food (the response).</li>
 <li><strong>The menu</strong> is the API documentation: what you can ask for and how.</li>
 </ul>
+<div class="walk" data-title="One API call, start to finish">
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-blue">🐍 your pipeline<small>client</small></span><span class="ar hot">GET /orders?date=2024-01-15</span><span class="bx c-ghost">🌐 API server</span><span class="bx c-ghost">🗄️ database</span></div>
+</div>
+<p class="say">Your code (the <strong>client</strong>) sends an HTTP <strong>request</strong> over the internet: a method (GET), a path (/orders), some options (?date=…) and headers (like your API token).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-blue">🐍 your pipeline</span><span class="ar"></span><span class="bx c-purple">🌐 API server<small>checks token ✔<br>validates params ✔</small></span><span class="ar hot">SELECT …</span><span class="bx c-yellow">🗄️ database</span></div>
+</div>
+<p class="say">The <strong>server</strong> checks who you are and whether the request makes sense, then fetches the data from wherever it really lives. You never see or touch that database directly.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-green">🐍 your pipeline<small>resp.json() → list of dicts</small></span><span class="ar ar-left hot">200 OK + JSON body</span><span class="bx c-purple">🌐 API server</span><span class="bx c-yellow">🗄️ database</span></div>
+</div>
+<p class="say">The server sends back a <strong>response</strong>: a status code (200 = success), headers, and a body, usually JSON. Your code turns the JSON into Python objects and carries on.</p>
+</div>
+</div>
 <h2 id="anatomy-of-an-http-request">Anatomy of an HTTP request</h2>
-<div class="highlight"><pre><span></span><code>POST /api/v1/orders?notify=true HTTP/1.1          &lt;- method, path, query string
-Host: shop.example.com
-Content-Type: application/json                    &lt;- headers (metadata)
-Authorization: Bearer eyJhbGciOi...
-
-{"customer_id": 7, "items": [{"sku": "A1", "qty": 2}]}    &lt;- body (data)
-</code></pre></div>
+<div class="dg">
+<div class="dg-title">An HTTP request is like a posted letter</div>
+<div class="dg-col left" style="max-width:600px;margin:0 auto">
+<span class="bx c-purple left"><code>POST /api/v1/orders?notify=true HTTP/1.1</code><small>① request line: <b>method</b> (what to do) + <b>path</b> (to which resource) + <b>query string</b> (options)</small></span>
+<span class="bx c-blue left"><code>Host: shop.example.com</code><br><code>Content-Type: application/json</code><br><code>Authorization: Bearer eyJhbGciOi...</code><small>② headers: the envelope: who it's for, what's inside, proof of identity</small></span>
+<span class="bx c-green left"><code>{"customer_id": 7, "items": [{"sku": "A1", "qty": 2}]}</code><small>③ body: the letter itself (data). GET requests usually have none.</small></span>
+</div>
+</div>
 
 <table>
 <thead>
@@ -132,18 +153,52 @@ Location: /api/v1/orders/1001
 ✅ POST /orders                    ❌ POST /createOrder
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-title">One resource, five methods</div>
+<div class="dg-row nowrap">
+<div class="dg-col left">
+<span class="bx c-blue left"><b>GET</b> /orders<small>list them</small></span>
+<span class="bx c-green left"><b>POST</b> /orders<small>add a new one</small></span>
+</div>
+<span class="bx c-yellow" style="padding:16px">📦 orders<small>the resource (a noun)</small></span>
+<div class="dg-col left">
+<span class="bx c-blue left"><b>GET</b> /orders/42<small>read one</small></span>
+<span class="bx c-purple left"><b>PUT</b> / <b>PATCH</b> /orders/42<small>replace / change one</small></span>
+<span class="bx c-red left"><b>DELETE</b> /orders/42<small>remove one</small></span>
+</div></div>
+<div class="dg-cap">Collection URL (<code>/orders</code>) on the left, single-item URL (<code>/orders/42</code>) on the right. Same pattern for every resource: customers, products, invoices… That predictability is what "RESTful" means.</div>
+</div>
+
+<p>These map neatly onto database operations (often called <strong>CRUD</strong>): <strong>C</strong>reate = POST, <strong>R</strong>ead = GET, <strong>U</strong>pdate = PUT/PATCH, <strong>D</strong>elete = DELETE.</p>
 <h3 id="put-vs-patch-common-interview-question">PUT vs PATCH (common interview question)</h3>
 <p>Current item: <code>{"id": 42, "status": "paid", "amount": 500}</code></p>
 <ul>
 <li><code>PATCH /orders/42</code> with <code>{"status": "shipped"}</code> → <code>{"id": 42, "status": "shipped", "amount": 500}</code>.</li>
 <li><code>PUT /orders/42</code> with <code>{"status": "shipped"}</code> → replaces everything; <code>amount</code> is gone or invalid. PUT expects the <strong>whole</strong> object.</li>
 </ul>
+<div class="dg">
+<div class="dg-row nowrap">
+<table class="dt"><caption>before</caption><tr><th>id</th><th>status</th><th>amount</th></tr><tr><td>42</td><td>paid</td><td>500</td></tr></table>
+<div class="dg-col">
+<div class="dg-row nowrap"><span class="ar">PATCH {status: shipped}</span><table class="dt"><tr><td>42</td><td class="hl-y">shipped</td><td class="hl-g">500</td></tr></table></div>
+<div class="dg-row nowrap"><span class="ar">PUT {status: shipped}</span><table class="dt"><tr><td>42</td><td class="hl-y">shipped</td><td class="hl-r">—</td></tr></table></div>
+</div></div>
+<div class="dg-cap">PATCH = "change just these fields". PUT = "here is the complete new version".</div>
+</div>
+
 <h3 id="safe-and-idempotent">Safe and idempotent</h3>
 <ul>
 <li><strong>Safe</strong>: doesn't change data. <code>GET</code> is safe.</li>
 <li><strong>Idempotent</strong>: calling it 1 time or 10 times gives the same end result. <code>GET</code>, <code>PUT</code>, <code>DELETE</code> are idempotent; <code>POST</code> is <strong>not</strong> (10 calls = 10 orders).</li>
 </ul>
 <p>This matters for pipelines with <strong>retries</strong>: retrying an idempotent call is harmless; retrying a <code>POST</code> can create duplicates. Many APIs accept an <code>Idempotency-Key</code> header to make retries safe.</p>
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">DELETE /orders/42 three times</span><div class="dg-row nowrap"><span class="bx c-green">gone</span><span class="bx c-green">still gone</span><span class="bx c-green">still gone</span></div><small>same end state → idempotent ✔</small></div>
+<div class="dg-col"><span class="dg-label">POST /orders three times</span><div class="dg-row nowrap"><span class="bx c-red">order 1001</span><span class="bx c-red">order 1002</span><span class="bx c-red">order 1003</span></div><small>three orders! → not idempotent ✘</small></div>
+</div>
+</div>
+
 <h2 id="http-status-codes">HTTP status codes</h2>
 <table>
 <thead>
@@ -180,6 +235,16 @@ Location: /api/v1/orders/1001
 <p class="admonition-title">Retry rule for pipelines</p>
 <p>Retry <strong>429 and 5xx</strong> (with backoff; respect the <code>Retry-After</code> header). <strong>Don't</strong> retry other 4xx; your request is wrong and will fail again.</p>
 </div>
+<div class="dg">
+<div class="dg-row">
+<span class="bx c-green">2xx<small>🙂 it worked</small></span>
+<span class="bx c-blue">3xx<small>👉 look over there</small></span>
+<span class="bx c-yellow">4xx<small>🙋 <b>you</b> made a mistake</small></span>
+<span class="bx c-red">5xx<small>🔥 <b>they</b> have a problem</small></span>
+</div>
+<div class="dg-cap">Just the first digit tells you who should fix it.</div>
+</div>
+
 <h2 id="json-and-serialization">JSON and serialization</h2>
 <p><strong>Serialization</strong> = converting an in-memory object to a format you can send/store (Python dict → JSON text). <strong>Deserialization</strong> is the reverse.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
@@ -197,6 +262,16 @@ Location: /api/v1/orders/1001
 <li><strong>Cursor pagination</strong>: the response includes <code>"next_cursor": "abc123"</code>; you send it back to get the next page. Most reliable for changing data.</li>
 <li><strong>Rate limits</strong>: e.g. 100 requests/minute; exceeding gives <code>429</code>.</li>
 </ul>
+<div class="dg">
+<div class="dg-title">Cursor pagination</div>
+<div class="dg-row nowrap">
+<span class="bx c-blue">GET /orders?limit=100</span><span class="ar"></span><span class="bx c-yellow">100 rows<small>next_cursor: "abc"</small></span><span class="ar"></span>
+<span class="bx c-blue">GET …&amp;cursor=abc</span><span class="ar"></span><span class="bx c-yellow">100 rows<small>next_cursor: "def"</small></span><span class="ar"></span>
+<span class="bx c-blue">GET …&amp;cursor=def</span><span class="ar"></span><span class="bx c-green">37 rows<small>next_cursor: null → stop</small></span>
+</div>
+<div class="dg-cap">The cursor is a bookmark the server gives you. Unlike offsets, it doesn't skip or repeat rows when new data arrives while you're paging.</div>
+</div>
+
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 
@@ -248,6 +323,16 @@ Location: /api/v1/orders/1001
 </tr>
 </tbody>
 </table>
+<div class="dg">
+<div class="dg-title">OAuth 2.0 client-credentials flow (machine to machine)</div>
+<div class="dg-row nowrap">
+<span class="bx c-blue">pipeline</span><span class="ar hot">① client id + secret</span><span class="bx c-purple">auth server<small>e.g. Microsoft Entra ID</small></span>
+<span class="ar ar-left hot">② access token (expires in ~1h)</span>
+</div>
+<div class="dg-row nowrap"><span class="bx c-blue">pipeline</span><span class="ar hot">③ Authorization: Bearer &lt;token&gt;</span><span class="bx c-green">the real API</span></div>
+<div class="dg-cap">The secret is only ever sent to the auth server. The API only sees a short-lived token, so a leaked token does limited damage.</div>
+</div>
+
 <p>Never hard-code secrets in code; read them from environment variables or a secret store (Azure Key Vault in Fabric).</p>
 <h2 id="try-it-yourself-no-code">Try it yourself (no code)</h2>
 <p>Open these in your browser; a browser address bar does a <code>GET</code>:</p>

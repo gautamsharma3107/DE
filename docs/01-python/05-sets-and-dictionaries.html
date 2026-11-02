@@ -19,6 +19,43 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Python Basics</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="01-python/05-sets-and-dictionaries.html"><h1 id="sets-dictionaries">Sets &amp; Dictionaries</h1>
 <p>These two are the most important tools for fast lookups. Both use <strong>hashing</strong> under the hood, so checking "is X in here?" is instant even with millions of items.</p>
+<h2 id="how-hashing-makes-lookups-instant">How hashing makes lookups instant</h2>
+<p>Imagine finding a name in a list of 10 million customers. A list has to check items one by one (up to 10 million checks). A set or dict jumps straight to the right place. Here is the trick:</p>
+<div class="walk" data-title="How a set finds 'Ravi' without searching">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">"Ravi"</span><span class="ar hot">hash()</span><span class="bx c-purple">8471926305…<small>a big number</small></span></div>
+</div>
+<p class="say">Python runs the value through a <strong>hash function</strong>. It turns any immutable value into a big whole number. The same value always gives the same number.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">8471926305…</span><span class="ar hot">% 8 buckets</span><span class="bx c-blue">bucket 5</span></div>
+</div>
+<p class="say">The number is squeezed down to a slot (a "bucket") in an internal table, for example with <code>% 8</code> when there are 8 slots.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span data-i="0">—</span><span data-i="1">"Asha"</span><span data-i="2">—</span><span data-i="3">"Meena"</span><span data-i="4">—</span><span data-i="5" class="hl-g">"Ravi"</span><span data-i="6">—</span><span data-i="7">—</span></span></div>
+</div>
+<p class="say">When you <strong>add</strong> "Ravi", it is stored in bucket 5. When you later ask <code>"Ravi" in names</code>, Python repeats the same maths, goes straight to bucket 5, and finds it. One step, no matter how big the set is. That's <strong>O(1)</strong>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">"Zara"</span><span class="ar hot">hash → bucket 2</span><span class="cells idx"><span data-i="0">—</span><span data-i="1">"Asha"</span><span data-i="2" class="hl-r">—</span><span data-i="3">"Meena"</span><span data-i="4">—</span><span data-i="5">"Ravi"</span><span data-i="6">—</span><span data-i="7">—</span></span></div>
+</div>
+<p class="say">Looking for "Zara"? Its bucket (2) is empty, so the answer is <code>False</code> immediately. (If two values ever land in the same bucket, Python just checks the next free slot; this is called a <em>collision</em> and is handled for you.)</p>
+</div>
+</div>
+<p><strong>Why keys must be immutable:</strong> if you could change a key after storing it, its hash would change and Python would look in the wrong bucket. That's why <code>str</code>, <code>int</code> and <code>tuple</code> can be keys or set members, but <code>list</code> and <code>dict</code> cannot (<code>TypeError: unhashable type: 'list'</code>).</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="n">big_list</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">))</span>
+<span class="n">big_set</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">big_list</span><span class="p">)</span>
+
+<span class="n">t</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">();</span> <span class="mi">9_999_999</span> <span class="ow">in</span> <span class="n">big_list</span><span class="p">;</span> <span class="nb">print</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t</span><span class="p">)</span>   <span class="c1"># ~0.1 s</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">();</span> <span class="mi">9_999_999</span> <span class="ow">in</span> <span class="n">big_set</span><span class="p">;</span>  <span class="nb">print</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t</span><span class="p">)</span>   <span class="c1"># ~0.000001 s</span>
+</code></pre></div>
+
 <h2 id="sets-unique-values-no-order">Sets: unique values, no order</h2>
 <div class="highlight"><pre><span></span><code><span class="n">ids</span> <span class="o">=</span> <span class="p">{</span><span class="mi">101</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">101</span><span class="p">}</span>     <span class="c1"># duplicates are dropped</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>                     <span class="c1"># {101, 102, 103}</span>
@@ -36,6 +73,11 @@
 <span class="n">unique_ordered</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">emails</span><span class="p">))</span>   <span class="c1"># keeps first-seen order</span>
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-row"><span class="cells"><span>a@x</span><span>b@x</span><span class="hl-r">a@x</span><span>c@x</span><span class="hl-r">b@x</span></span><span class="ar hot">set(…)</span><span class="bx c-green round">{ a@x, b@x, c@x }</span></div>
+<div class="dg-cap">A set keeps one copy of each value. Sets have no positions, so <code>ids[0]</code> doesn't work.</div>
+</div>
+
 <h3 id="set-maths-great-for-comparing-datasets">Set maths (great for comparing datasets)</h3>
 <div class="highlight"><pre><span></span><code><span class="n">yesterday</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">}</span>
 <span class="n">today</span>     <span class="o">=</span> <span class="p">{</span><span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">}</span>
@@ -47,9 +89,65 @@
 <span class="n">today</span> <span class="o">^</span> <span class="n">yesterday</span>     <span class="c1"># symmetric difference: {'A','D'} in one only</span>
 </code></pre></div>
 
+<div class="walk" data-title="Set maths as Venn diagrams">
+<div class="frame">
+<div class="dg"><svg viewBox="0 0 360 190" width="360"><defs><clipPath id="vua"><circle cx="140" cy="90" r="70"/></clipPath><clipPath id="vub"><circle cx="220" cy="90" r="70"/></clipPath></defs>
+<circle cx="140" cy="90" r="70" class="f-accent"/><circle cx="220" cy="90" r="70" class="f-accent"/>
+
+
+<circle cx="140" cy="90" r="70" class="ln"/><circle cx="220" cy="90" r="70" class="ln"/>
+<text x="95" y="95">A</text><text x="180" y="95">B C</text><text x="255" y="95">D</text>
+<text x="100" y="20" class="muted">yesterday</text><text x="215" y="20" class="muted">today</text>
+<text x="180" y="182" text-anchor="middle">union: {A, B, C, D}</text></svg></div>
+<p class="say"><strong>Union</strong> <code>|</code>: everything in either set. "All customers we have seen across both days."</p>
+</div>
+<div class="frame">
+<div class="dg"><svg viewBox="0 0 360 190" width="360"><defs><clipPath id="via"><circle cx="140" cy="90" r="70"/></clipPath><clipPath id="vib"><circle cx="220" cy="90" r="70"/></clipPath></defs>
+
+<circle cx="220" cy="90" r="70" class="f-accent" clip-path="url(#via)"/>
+
+<circle cx="140" cy="90" r="70" class="ln"/><circle cx="220" cy="90" r="70" class="ln"/>
+<text x="95" y="95">A</text><text x="180" y="95">B C</text><text x="255" y="95">D</text>
+<text x="100" y="20" class="muted">yesterday</text><text x="215" y="20" class="muted">today</text>
+<text x="180" y="182" text-anchor="middle">intersection: {B, C}</text></svg></div>
+<p class="say"><strong>Intersection</strong> <code>&amp;</code>: only what is in <strong>both</strong>. "Customers who came back."</p>
+</div>
+<div class="frame">
+<div class="dg"><svg viewBox="0 0 360 190" width="360"><defs><clipPath id="vda"><circle cx="140" cy="90" r="70"/></clipPath><clipPath id="vdb"><circle cx="220" cy="90" r="70"/></clipPath></defs>
+<circle cx="220" cy="90" r="70" class="f-accent"/>
+
+<circle cx="220" cy="90" r="70" fill="var(--panel)" clip-path="url(#vda)"/>
+<circle cx="140" cy="90" r="70" class="ln"/><circle cx="220" cy="90" r="70" class="ln"/>
+<text x="95" y="95">A</text><text x="180" y="95">B C</text><text x="255" y="95">D</text>
+<text x="100" y="20" class="muted">yesterday</text><text x="215" y="20" class="muted">today</text>
+<text x="180" y="182" text-anchor="middle">difference: {D}</text></svg></div>
+<p class="say"><strong>Difference</strong> <code>today - yesterday</code>: in today but <strong>not</strong> yesterday. "New customers." Order matters: <code>yesterday - today</code> gives <code>{A}</code>, the customers we lost.</p>
+</div>
+<div class="frame">
+<div class="dg"><svg viewBox="0 0 360 190" width="360"><defs><clipPath id="vsa"><circle cx="140" cy="90" r="70"/></clipPath><clipPath id="vsb"><circle cx="220" cy="90" r="70"/></clipPath></defs>
+<circle cx="140" cy="90" r="70" class="f-accent"/><circle cx="220" cy="90" r="70" class="f-accent"/>
+
+<circle cx="220" cy="90" r="70" fill="var(--panel)" clip-path="url(#vsa)"/>
+<circle cx="140" cy="90" r="70" class="ln"/><circle cx="220" cy="90" r="70" class="ln"/>
+<text x="95" y="95">A</text><text x="180" y="95">B C</text><text x="255" y="95">D</text>
+<text x="100" y="20" class="muted">yesterday</text><text x="215" y="20" class="muted">today</text>
+<text x="180" y="182" text-anchor="middle">symmetric difference: {A, D}</text></svg></div>
+<p class="say"><strong>Symmetric difference</strong> <code>^</code>: in exactly one of the two, not both. "Customers whose status changed."</p>
+</div>
+</div>
 <p>Real use: "which IDs exist in the source but not in the target table?" is <code>source_ids - target_ids</code>.</p>
 <h2 id="dictionaries-key-value-pairs">Dictionaries: key → value pairs</h2>
 <p>A <strong>dict</strong> maps keys to values, like a JSON object or a row with column names.</p>
+<div class="dg">
+<div class="dg-row nowrap"><span class="ntag">user</span><span class="ar"></span>
+<div class="dg-col left">
+<div class="dg-row nowrap"><span class="bx c-yellow">"id"</span><span class="ar"></span><span class="bx c-blue">7</span></div>
+<div class="dg-row nowrap"><span class="bx c-yellow">"name"</span><span class="ar"></span><span class="bx c-blue">"Asha"</span></div>
+<div class="dg-row nowrap"><span class="bx c-yellow">"city"</span><span class="ar"></span><span class="bx c-blue">"Delhi"</span></div>
+</div></div>
+<div class="dg-cap">Yellow = keys (unique, like column names). Blue = values. You look things up by key, not by position.</div>
+</div>
+
 <div class="highlight"><pre><span></span><code><span class="n">user</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"id"</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span>
     <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Asha"</span><span class="p">,</span>
@@ -101,6 +199,35 @@
 </code></pre></div>
 
 <p>API responses look exactly like this. Getting comfortable with nested dicts is essential.</p>
+<div class="dg">
+<div class="dg-title">The order as a tree: follow the path of keys and indexes</div>
+<div class="dg-row nowrap top">
+<span class="bx c-purple">order</span><span class="ar"></span>
+<div class="dg-col left">
+<div class="dg-row nowrap"><span class="bx c-yellow">"order_id"</span><span class="ar"></span><span class="bx">5001</span></div>
+<div class="dg-row nowrap"><span class="bx c-yellow">"customer"</span><span class="ar"></span><span class="bx c-purple">dict</span><span class="ar"></span><span class="bx c-yellow">"name"</span><span class="ar"></span><span class="bx c-green">"Asha"</span></div>
+<div class="dg-row nowrap"><span class="bx c-yellow">"items"</span><span class="ar"></span><span class="bx c-blue">list</span><span class="ar">[0]</span><span class="bx c-purple">{"sku": "A1", "qty": 2, …}</span></div>
+<div class="dg-row nowrap"><span class="bx c-ghost">&nbsp;</span><span class="ar" style="visibility:hidden"></span><span class="bx c-ghost">&nbsp;</span><span class="ar">[1]</span><span class="bx c-purple">{"sku": "B2", "qty": 1, …}</span></div>
+</div></div>
+<div class="dg-cap"><code>order["customer"]["name"]</code> = go into "customer", then into "name". <code>order["items"][1]["sku"]</code> = into "items", take position 1, then "sku" → "B2".</div>
+</div>
+
+<p>Real API data is messy: a key may be missing on some records. Chain <code>.get()</code> with an empty dict as the default so a missing level doesn't crash your pipeline:</p>
+<div class="highlight"><pre><span></span><code><span class="n">city</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"customer"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"address"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"city"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Flattening</strong> nested data into a table row is a very common data engineering task:</p>
+<div class="highlight"><pre><span></span><code><span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">order</span><span class="p">[</span><span class="s2">"items"</span><span class="p">]:</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+        <span class="s2">"order_id"</span><span class="p">:</span> <span class="n">order</span><span class="p">[</span><span class="s2">"order_id"</span><span class="p">],</span>
+        <span class="s2">"customer_name"</span><span class="p">:</span> <span class="n">order</span><span class="p">[</span><span class="s2">"customer"</span><span class="p">][</span><span class="s2">"name"</span><span class="p">],</span>
+        <span class="s2">"sku"</span><span class="p">:</span> <span class="n">item</span><span class="p">[</span><span class="s2">"sku"</span><span class="p">],</span>
+        <span class="s2">"line_total"</span><span class="p">:</span> <span class="n">item</span><span class="p">[</span><span class="s2">"qty"</span><span class="p">]</span> <span class="o">*</span> <span class="n">item</span><span class="p">[</span><span class="s2">"price"</span><span class="p">],</span>
+    <span class="p">})</span>
+<span class="c1"># 2 flat rows, ready to load into a table</span>
+</code></pre></div>
+
 <h2 id="counting-and-grouping-the-two-patterns-youll-use-forever">Counting and grouping (the two patterns you'll use forever)</h2>
 <h3 id="counting">Counting</h3>
 <div class="highlight"><pre><span></span><code><span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"spark"</span><span class="p">,</span> <span class="s2">"sql"</span><span class="p">,</span> <span class="s2">"spark"</span><span class="p">,</span> <span class="s2">"python"</span><span class="p">,</span> <span class="s2">"sql"</span><span class="p">,</span> <span class="s2">"spark"</span><span class="p">]</span>
@@ -115,6 +242,36 @@
 <span class="n">Counter</span><span class="p">(</span><span class="n">words</span><span class="p">)</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>    <span class="c1"># [('spark', 3), ('sql', 2)]</span>
 </code></pre></div>
 
+<div class="walk" data-title="Counting with a dict">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells"><span class="hl-y">spark</span><span>sql</span><span>spark</span><span>python</span><span>sql</span><span>spark</span></span></div>
+<div class="dg-row"><span class="bx c-blue">counts = { "spark": 1 }</span></div>
+</div>
+<p class="say">"spark" isn't a key yet, so <code>counts.get("spark", 0)</code> returns the default <strong>0</strong>. 0 + 1 = 1 is stored.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells"><span>spark</span><span class="hl-y">sql</span><span>spark</span><span>python</span><span>sql</span><span>spark</span></span></div>
+<div class="dg-row"><span class="bx c-blue">{ "spark": 1, "sql": 1 }</span></div>
+</div>
+<p class="say">Same for "sql": new key, starts at 1.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells"><span>spark</span><span>sql</span><span class="hl-y">spark</span><span>python</span><span>sql</span><span>spark</span></span></div>
+<div class="dg-row"><span class="bx c-blue">{ "spark": <b>2</b>, "sql": 1 }</span></div>
+</div>
+<p class="say">"spark" again: now <code>get</code> finds the existing 1, so it becomes 2.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells"><span>spark</span><span>sql</span><span>spark</span><span>python</span><span>sql</span><span class="hl-y">spark</span></span></div>
+<div class="dg-row"><span class="bx c-green">{ "spark": 3, "sql": 2, "python": 1 }</span></div>
+</div>
+<p class="say">After one pass over the list we have every count. One pass = O(n). This exact pattern solves dozens of interview problems (anagrams, first unique character, most frequent element…).</p>
+</div>
+</div>
 <h3 id="grouping">Grouping</h3>
 <div class="highlight"><pre><span></span><code><span class="n">sales</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"north"</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="p">(</span><span class="s2">"south"</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span> <span class="p">(</span><span class="s2">"north"</span><span class="p">,</span> <span class="mi">70</span><span class="p">)]</span>
 
@@ -128,6 +285,26 @@
 </code></pre></div>
 
 <p>This is the same idea as SQL <code>GROUP BY</code>.</p>
+<div class="dg">
+<div class="dg-title">Grouping = sorting rows into labelled buckets</div>
+<div class="dg-row nowrap">
+<div class="dg-col"><span class="bx c-blue">("north", 100)</span><span class="bx c-yellow">("south", 50)</span><span class="bx c-blue">("north", 70)</span></div>
+<span class="ar">by key</span>
+<div class="dg-col"><span class="bx c-blue">"north" → [100, 70]</span><span class="bx c-yellow">"south" → [50]</span></div>
+<span class="ar">sum each</span>
+<div class="dg-col"><span class="bx c-blue">"north" → 170</span><span class="bx c-yellow">"south" → 50</span></div>
+</div>
+<div class="dg-cap">Exactly what <code>SELECT region, SUM(amount) FROM sales GROUP BY region</code> does in SQL.</div>
+</div>
+
+<p><code>defaultdict(list)</code> saves you from writing "if the key is missing, create an empty list first". Without it you'd write:</p>
+<div class="highlight"><pre><span></span><code><span class="n">by_region</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">region</span><span class="p">,</span> <span class="n">amount</span> <span class="ow">in</span> <span class="n">sales</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">region</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">by_region</span><span class="p">:</span>
+        <span class="n">by_region</span><span class="p">[</span><span class="n">region</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">by_region</span><span class="p">[</span><span class="n">region</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">amount</span><span class="p">)</span>
+</code></pre></div>
+
 <h2 id="which-collection-should-i-use">Which collection should I use?</h2>
 <table>
 <thead>
@@ -254,6 +431,7 @@
 <li>Lookups in sets and dicts are O(1): this is why Two Sum is fast.</li>
 </ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/05-sets-and-dictionaries.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/04-lists-and-tuples.html">← Lists &amp; Tuples</a><a class="next" href="../01-python/06-control-flow.html">Control Flow (if, for, while) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
+<li><a href="#how-hashing-makes-lookups-instant">How hashing makes lookups instant</a></li>
 <li><a href="#sets-unique-values-no-order">Sets: unique values, no order</a></li>
 <li><a href="#dictionaries-key-value-pairs">Dictionaries: key → value pairs</a></li>
 <li><a href="#counting-and-grouping-the-two-patterns-youll-use-forever">Counting and grouping (the two patterns you'll use forever)</a></li>

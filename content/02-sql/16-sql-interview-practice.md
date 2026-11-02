@@ -13,6 +13,21 @@ time: ongoing
 3. For each problem: write the query, then ask "what if there are NULLs? ties? duplicates? no rows?"
 4. Re-solve problems you got wrong after 3 days.
 
+### How to attack any SQL question
+
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">1. Grain<small>one output row = ?</small></span><span class="ar"></span><span class="bx c-purple">2. Tables<small>which ones, how joined?</small></span><span class="ar"></span><span class="bx c-yellow">3. Filter<small>rows before / groups after</small></span><span class="ar"></span><span class="bx c-green">4. Shape<small>GROUP BY or window?</small></span><span class="ar"></span><span class="bx c-red">5. Edge cases<small>NULLs, ties, empty</small></span></div>
+<div class="dg-cap">Say these steps out loud in an interview. Interviewers grade the reasoning as much as the query.</div>
+</div>
+
+<div class="dg">
+<div class="dg-title">GROUP BY or window function?</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">GROUP BY collapses rows</span><table class="dt"><tr><th>dept</th><th>total</th></tr><tr><td>Sales</td><td>210</td></tr><tr><td>IT</td><td>180</td></tr></table><small>"One row per department"</small></div>
+<div class="dg-col"><span class="dg-label">window keeps every row</span><table class="dt"><tr><th>name</th><th>dept</th><th>dept_total</th></tr><tr><td>Asha</td><td>Sales</td><td class="hl-y">210</td></tr><tr><td>Ravi</td><td>Sales</td><td class="hl-y">210</td></tr><tr><td>Meena</td><td>IT</td><td class="hl-g">180</td></tr></table><small>"For each employee, show … of their group"</small></div>
+</div>
+</div>
+
 ## HackerRank (start here: easier, builds fluency)
 
 | Topic | Problems |
@@ -59,6 +74,11 @@ Zero rows = check passes. In a pipeline, a non-empty result would fail the job o
 <div class="q" markdown="1">
 #### 2. Keep the latest record per key <span class="tag medium">Medium</span>
 A CDC feed delivers several versions per customer. Keep only the latest by `updated_at`.
+
+<div class="dg">
+<div class="dg-row nowrap"><table class="dt"><tr><th>id</th><th>city</th><th>updated</th><th>rn</th></tr><tr class="hl-g"><td>1</td><td>Pune</td><td>03-15</td><td>1</td></tr><tr class="hl-x"><td>1</td><td>Mumbai</td><td>01-01</td><td>2</td></tr><tr class="hl-g"><td>2</td><td>Delhi</td><td>02-01</td><td>1</td></tr><tr class="hl-x"><td>2</td><td>Delhi</td><td>02-01</td><td>2</td></tr><tr class="hl-g"><td>3</td><td>Goa</td><td>01-20</td><td>1</td></tr></table><span class="ar">keep rn = 1</span></div>
+<div class="dg-cap">Number rows inside each id, newest first; keep the green ones. The most common DE interview pattern of all.</div>
+</div>
 
 <div class="sqlplay">WITH feed(customer_id, city, updated_at) AS (
     VALUES (1, 'Mumbai', '2024-01-01'), (1, 'Pune', '2024-03-15'),

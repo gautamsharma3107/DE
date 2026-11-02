@@ -8,12 +8,29 @@ time: 50 min
 
 A **linked list** is a chain of **nodes**. Each node holds a value and a pointer (`next`) to the next node. The last node points to `None`.
 
-```text
-head
- │
- ▼
-[3 | •]──▶[7 | •]──▶[9 | None]
-```
+<div class="dg">
+<div class="dg-title">A linked list: each node knows only the next one</div>
+<div class="dg-row nowrap"><span class="ntag">head</span><span class="ar"></span>
+<span class="cells"><span class="hl-b">3</span><span>next •</span></span><span class="ar"></span>
+<span class="cells"><span class="hl-b">7</span><span>next •</span></span><span class="ar"></span>
+<span class="cells"><span class="hl-b">9</span><span>next •</span></span><span class="ar"></span><span class="bx c-ghost">None</span></div>
+<div class="dg-cap">Nodes can live anywhere in memory; the arrows (pointers) hold the chain together. To reach 9 you must start at head and follow the arrows: O(n).</div>
+</div>
+
+<div class="walk" data-title="Inserting at the front: just two pointer moves" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="cells"><span class="hl-g">1</span><span>next •</span></span><span class="bx c-ghost">new node</span></div><div class="dg-row nowrap"><span class="ntag">head</span><span class="ar"></span><span class="cells"><span>3</span><span>•</span></span><span class="ar"></span><span class="cells"><span>7</span><span>•</span></span><span class="ar"></span><span class="cells"><span>9</span><span>•</span></span></div></div>
+<p class="say" markdown="1">`node = ListNode(1)` makes a new node, not yet connected.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="cells"><span class="hl-g">1</span><span>•</span></span><span class="ar hot">node.next = head</span><span class="cells"><span>3</span><span>•</span></span><span class="ar"></span><span class="cells"><span>7</span><span>•</span></span><span class="ar"></span><span class="cells"><span>9</span><span>•</span></span></div></div>
+<p class="say" markdown="1">Point the new node at the current first node.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="ntag">head</span><span class="ar hot"></span><span class="cells"><span class="hl-g">1</span><span>•</span></span><span class="ar"></span><span class="cells"><span>3</span><span>•</span></span><span class="ar"></span><span class="cells"><span>7</span><span>•</span></span><span class="ar"></span><span class="cells"><span>9</span><span>•</span></span></div></div>
+<p class="say" markdown="1">`head = node`. Done. Nothing else moved, so this is O(1) however long the list is. Compare with `list.insert(0, x)`, which shifts every item.</p>
+</div>
+</div>
 
 | | Array (list) | Linked list |
 |---|---|---|
@@ -90,6 +107,21 @@ def has_cycle(head):
             return True
     return False
 ```
+
+<div class="walk" data-title="Fast & slow pointers find the middle" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells idx"><span data-i="S F" class="hl-y">1</span><span>2</span><span>3</span><span>4</span><span>5</span></span></div></div>
+<p class="say" markdown="1">Both start at the head (S = slow, F = fast).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells idx"><span>1</span><span data-i="S" class="hl-b">2</span><span data-i="F" class="hl-r">3</span><span>4</span><span>5</span></span></div></div>
+<p class="say" markdown="1">Slow moves 1 step, fast moves 2.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells idx"><span>1</span><span>2</span><span data-i="S" class="hl-g">3</span><span>4</span><span data-i="F" class="hl-r">5</span></span></div></div>
+<p class="say" markdown="1">Fast reaches the end (its `next` is None), so the loop stops. Slow has gone exactly half as far: it's at the **middle**. One pass, no need to count the length first. On a list with a cycle, fast laps around and eventually lands on slow; that's how `has_cycle` works.</p>
+</div>
+</div>
 
 ## Doubly linked lists and deque
 

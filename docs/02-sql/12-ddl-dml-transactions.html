@@ -19,6 +19,15 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › SQL Advanced</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="02-sql/12-ddl-dml-transactions.html"><h1 id="creating-changing-data-ddl-dml-merge-transactions">Creating &amp; Changing Data: DDL, DML, MERGE, Transactions</h1>
 <p>So far we've only <strong>read</strong> data. Data engineers also <strong>build tables</strong> and <strong>load</strong> them. The playground lets you run all of this; press <strong>Reset database</strong> whenever you want the original data back.</p>
+<div class="dg">
+<div class="dg-row">
+<span class="bx c-blue"><b>DDL</b><small>shapes the container<br>CREATE · ALTER · DROP</small></span>
+<span class="bx c-green"><b>DML</b><small>changes the rows inside<br>INSERT · UPDATE · DELETE · MERGE</small></span>
+<span class="bx c-purple"><b>TCL</b><small>groups changes safely<br>BEGIN · COMMIT · ROLLBACK</small></span>
+</div>
+<div class="dg-cap">Think of a table as a filing cabinet: DDL builds or rebuilds the cabinet; DML adds, edits or removes the files inside.</div>
+</div>
+
 <h2 id="create-table-ddl">CREATE TABLE (DDL)</h2>
 <div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="k">table_name</span><span class="w"> </span><span class="p">(</span>
 <span class="w">    </span><span class="k">column_name</span><span class="w">  </span><span class="n">DATA_TYPE</span><span class="w">  </span><span class="p">[</span><span class="k">constraints</span><span class="p">],</span>
@@ -71,6 +80,12 @@ SELECT * FROM suppliers;</div>
 </tr>
 </tbody>
 </table>
+<div class="dg">
+<div class="dg-title">Constraints are bouncers at the door</div>
+<div class="dg-row nowrap"><span class="bx c-yellow">INSERT (4, 'Bad Rating Co', rating = 9)</span><span class="ar"></span><span class="bx c-green">PRIMARY KEY 4 unique? ✔</span><span class="ar"></span><span class="bx c-green">name NOT NULL? ✔</span><span class="ar"></span><span class="bx c-red">CHECK rating 1–5? ✘</span><span class="ar"></span><span class="bx c-red">rejected: nothing is written</span></div>
+<div class="dg-cap">A row must pass <b>every</b> rule to get in. Bad data is stopped at the moment it arrives, instead of being discovered weeks later in a report.</div>
+</div>
+
 <p>Constraints are your first line of <strong>data quality</strong> defence. (Note: analytics warehouses like the Fabric Warehouse, Snowflake and Databricks often <strong>don't enforce</strong> PK/FK/UNIQUE for performance; the pipeline must guarantee them. More in later sections.)</p>
 <h2 id="insert">INSERT</h2>
 <div class="sqlplay">INSERT INTO suppliers (supplier_id, name, email, rating)
@@ -162,6 +177,14 @@ SELECT status, COUNT(*) FROM orders GROUP BY status;</div>
 </tr>
 </tbody>
 </table>
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">DELETE … WHERE</span><table class="dt"><tr><th>id</th></tr><tr><td>1</td></tr><tr class="hl-x"><td>2</td></tr><tr><td>3</td></tr></table><small>chosen rows gone, table stays</small></div>
+<div class="dg-col"><span class="dg-label">TRUNCATE</span><table class="dt"><tr><th>id</th></tr><tr class="hl-x"><td>1</td></tr><tr class="hl-x"><td>2</td></tr><tr class="hl-x"><td>3</td></tr></table><small>all rows gone, empty table stays</small></div>
+<div class="dg-col"><span class="dg-label">DROP</span><span class="bx c-red">table no longer exists</span><small>structure, data, permissions: all gone</small></div>
+</div>
+</div>
+
 <h2 id="alter-table">ALTER TABLE</h2>
 <div class="highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">customers</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="n">phone</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">15</span><span class="p">);</span>
 <span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">customers</span><span class="w"> </span><span class="k">RENAME</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="n">phone</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">mobile</span><span class="p">;</span>
@@ -171,6 +194,38 @@ SELECT status, COUNT(*) FROM orders GROUP BY status;</div>
 <p>In pipelines, a source system adding/removing columns is called <strong>schema drift</strong>. Handling it is covered in the Quality &amp; Observability section.</p>
 <h2 id="upsert-and-merge-insert-or-update">UPSERT and MERGE: insert or update</h2>
 <p>Loading data incrementally means: <strong>update</strong> rows that already exist, <strong>insert</strong> new ones. This is called an <strong>upsert</strong>.</p>
+<div class="walk" data-title="MERGE: syncing a target table from today's staging data">
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap top">
+<table class="dt"><caption>target (warehouse)</caption><tr><th>id</th><th>price</th></tr><tr><td>1</td><td>500</td></tr><tr><td>2</td><td>12000</td></tr><tr><td>3</td><td>800</td></tr></table>
+<table class="dt"><caption>source (today's file)</caption><tr><th>id</th><th>price</th></tr><tr><td>1</td><td>500</td></tr><tr><td>2</td><td>11500</td></tr><tr><td>7</td><td>999</td></tr></table>
+</div>
+</div>
+<p class="say">MERGE lines up the two tables on the key (<code>id</code>), like a FULL OUTER JOIN, and then decides what to do with each pair.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap top">
+<table class="dt"><caption>target</caption><tr><th>id</th><th>price</th></tr><tr><td>1</td><td>500</td></tr><tr class="hl-y"><td>2</td><td>12000 → 11500</td></tr><tr><td>3</td><td>800</td></tr></table><span class="bx c-yellow">WHEN MATCHED AND price differs<small>→ UPDATE</small></span></div>
+</div>
+<p class="say">id 1 and 2 exist on both sides (<strong>matched</strong>). id 1 is unchanged, so nothing happens. id 2's price changed, so it is updated.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap top">
+<table class="dt"><caption>target</caption><tr><th>id</th><th>price</th></tr><tr><td>1</td><td>500</td></tr><tr><td>2</td><td>11500</td></tr><tr><td>3</td><td>800</td></tr><tr class="hl-g"><td>7</td><td>999</td></tr></table><span class="bx c-green">WHEN NOT MATCHED BY TARGET<small>→ INSERT</small></span></div>
+</div>
+<p class="say">id 7 is in the source but not in the target: a brand-new product, so it is inserted.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap top">
+<table class="dt"><caption>target</caption><tr><th>id</th><th>price</th></tr><tr><td>1</td><td>500</td></tr><tr><td>2</td><td>11500</td></tr><tr class="hl-r"><td>3</td><td>800</td></tr><tr><td>7</td><td>999</td></tr></table><span class="bx c-red">WHEN NOT MATCHED BY SOURCE<small>→ DELETE (optional!)</small></span></div>
+</div>
+<p class="say">id 3 is in the target but missing from the source. Only if the source is a <strong>complete</strong> snapshot should you delete it. If the source contains only today's changes, leave this clause out or you'll wipe history.</p>
+</div>
+</div>
 <p>SQLite / PostgreSQL syntax:</p>
 <div class="sqlplay">INSERT INTO products (product_id, product_name, category, unit_price)
 VALUES (2, 'Monitor', 'Electronics', 11500),       -- exists -> update price
@@ -196,6 +251,14 @@ SELECT * FROM products;</div>
 <p><code>MERGE</code> is the heart of incremental loads and Slowly Changing Dimensions (data modelling lesson). You'll use it again with Delta tables in Fabric.</p>
 <h2 id="transactions-all-or-nothing">Transactions: all or nothing</h2>
 <p>A <strong>transaction</strong> groups statements so they either <strong>all</strong> succeed or <strong>none</strong> do. Classic example: a money transfer must debit one account and credit another, never just one.</p>
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">✔ both succeed → COMMIT</span><div class="dg-row nowrap"><span class="bx c-green">A: 1000 → 500</span><span class="bx c-green">B: 200 → 700</span></div></div>
+<div class="dg-col"><span class="dg-label">✘ crash after step 1, no transaction</span><div class="dg-row nowrap"><span class="bx c-red">A: 1000 → 500</span><span class="bx c-grey">B: 200 (never credited)</span></div><small>₹500 vanished!</small></div>
+<div class="dg-col"><span class="dg-label">✘ crash inside a transaction → ROLLBACK</span><div class="dg-row nowrap"><span class="bx c-blue">A: 1000</span><span class="bx c-blue">B: 200</span></div><small>as if nothing happened</small></div>
+</div>
+</div>
+
 <div class="highlight"><pre><span></span><code><span class="k">BEGIN</span><span class="w"> </span><span class="k">TRANSACTION</span><span class="p">;</span>
 <span class="k">UPDATE</span><span class="w"> </span><span class="n">accounts</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
 <span class="k">UPDATE</span><span class="w"> </span><span class="n">accounts</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
@@ -249,6 +312,14 @@ GROUP BY o.order_id, o.order_date, o.status;
 SELECT * FROM v_order_revenue WHERE status = 'delivered';</div>
 
 <p>Views store no data; the query runs each time. A <strong>materialized view</strong> stores the result and refreshes it (faster reads, may be stale).</p>
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">table</span><span class="bx c-blue">stores rows on disk</span></div>
+<div class="dg-col"><span class="dg-label">view</span><span class="bx c-ghost">stores only the query<small>runs it every time you read</small></span></div>
+<div class="dg-col"><span class="dg-label">materialized view</span><span class="bx c-yellow">stores the query + a cached result<small>refreshed on a schedule</small></span></div>
+</div>
+</div>
+
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-build-a-reviews-table-medium">1. Build a reviews table <span class="tag medium">Medium</span></h4>

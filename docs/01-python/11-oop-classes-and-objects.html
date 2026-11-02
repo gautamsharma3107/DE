@@ -26,6 +26,31 @@
 <li><strong>Methods</strong> are functions that belong to the class (drive, brake).</li>
 </ul>
 <p>In data engineering you'll write classes for connectors (<code>PostgresConnector</code>), pipeline steps, config objects and API models.</p>
+<div class="dg">
+<div class="dg-title">One blueprint, many objects</div>
+<div class="dg-row nowrap">
+<span class="bx c-purple left"><b>class BankAccount</b><small>the blueprint</small><hr style="border:0;border-top:1px solid var(--border);margin:6px 0">data: <code>owner</code>, <code>balance</code><br>methods: <code>deposit()</code>, <code>withdraw()</code></span>
+<span class="ar">BankAccount(…)</span>
+<div class="dg-col">
+<span class="bx c-blue left"><span class="ntag">acc</span> object #1<small>owner = "Gautam" · balance = 1300</small></span>
+<span class="bx c-green left"><span class="ntag">acc2</span> object #2<small>owner = "Asha" · balance = 50</small></span>
+<span class="bx c-yellow left"><span class="ntag">acc3</span> object #3<small>owner = "Ravi" · balance = 0</small></span>
+</div></div>
+<div class="dg-cap">Every object has its <b>own</b> copy of the data, but they all share the <b>same</b> methods from the class.</div>
+</div>
+
+<h3 id="why-bother-a-before-and-after">Why bother? A before-and-after</h3>
+<p>Without a class, related data and functions float around separately and you have to pass everything everywhere:</p>
+<div class="highlight"><pre><span></span><code><span class="n">owner</span> <span class="o">=</span> <span class="s2">"Gautam"</span>
+<span class="n">balance</span> <span class="o">=</span> <span class="mi">1000</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">deposit</span><span class="p">(</span><span class="n">balance</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">balance</span> <span class="o">+</span> <span class="n">amount</span>
+
+<span class="n">balance</span> <span class="o">=</span> <span class="n">deposit</span><span class="p">(</span><span class="n">balance</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>    <span class="c1"># easy to mix up which balance belongs to whom</span>
+</code></pre></div>
+
+<p>With a class, the data and the functions that change it travel together, and each account looks after itself. When you have 1 account, plain variables are fine. When you have 1,000 accounts, or 20 different data sources each with its own settings, classes keep things organised.</p>
 <h2 id="your-first-class">Your first class</h2>
 <div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">BankAccount</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">balance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">):</span>
@@ -52,6 +77,33 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">acc</span><span class="p">)</span>                         <span class="c1"># BankAccount(owner='Gautam', balance=1300)</span>
 </code></pre></div>
 
+<div class="walk" data-title="What happens in BankAccount(&quot;Gautam&quot;, 1000)">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">BankAccount</span><span class="ar hot">① make an empty object</span><span class="bx c-ghost">new object<small>no attributes yet</small></span></div>
+</div>
+<p class="say">Calling the class like a function first creates a brand-new, empty object.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">__init__(<b>self</b>, "Gautam", 1000)</span><span class="ar hot">② self = the new object</span><span class="bx c-blue left">new object<small>self.owner = "Gautam"<br>self.balance = 1000</small></span></div>
+</div>
+<p class="say">Python then calls <code>__init__</code>, passing the new object in as <code>self</code> and your arguments after it. <code>self.owner = owner</code> sticks an attribute <strong>onto that object</strong>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="ntag">acc</span><span class="ar">③ the name is tied to it</span><span class="bx c-blue left">BankAccount object<small>owner = "Gautam"<br>balance = 1000</small></span></div>
+</div>
+<p class="say"><code>__init__</code> returns nothing; Python hands the finished object back and the name <code>acc</code> points at it.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-grey">acc.deposit(500)</span><span class="ar hot">is really</span><span class="bx c-yellow">BankAccount.deposit(<b>acc</b>, 500)</span><span class="ar"></span><span class="bx c-blue left">BankAccount object<small>owner = "Gautam"<br>balance = <b>1500</b></small></span></div>
+</div>
+<p class="say">Calling a method fills in <code>self</code> automatically with the object before the dot. Inside, <code>self.balance += amount</code> changes <strong>this</strong> object's balance and no other.</p>
+</div>
+</div>
+<p><strong><code>__repr__</code> vs <code>__str__</code>:</strong> <code>__repr__</code> is the "developer" view used in the REPL, logs and debuggers (aim for something that looks like the code to rebuild the object). <code>__str__</code> is the "friendly" view used by <code>print()</code>. If you only write one, write <code>__repr__</code>; <code>print</code> falls back to it.</p>
 <h3 id="what-is-self">What is <code>self</code>?</h3>
 <p><code>self</code> is the specific object the method is working on. When you write <code>acc.deposit(500)</code>, Python actually calls <code>BankAccount.deposit(acc, 500)</code>. You must list <code>self</code> as the first parameter of every normal method, but you never pass it yourself.</p>
 <h2 id="instance-vs-class-attributes">Instance vs class attributes</h2>
@@ -67,6 +119,25 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">Pipeline</span><span class="o">.</span><span class="n">pipelines_created</span><span class="p">)</span>  <span class="c1"># 2</span>
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-row nowrap top">
+<span class="bx c-purple left"><b>class Pipeline</b><small>pipelines_created = 2 ← one shared value</small></span>
+<div class="dg-col">
+<span class="bx c-blue left">a<small>name = "orders"</small></span>
+<span class="bx c-green left">b<small>name = "customers"</small></span>
+</div></div>
+<div class="dg-cap">When you read <code>a.pipelines_created</code>, Python looks on the object first, doesn't find it, and then looks on the class. But <b>assigning</b> <code>a.pipelines_created = 99</code> would create a new instance attribute on <code>a</code> only, hiding the class one. That's why the code updates <code>Pipeline.pipelines_created</code> explicitly.</div>
+</div>
+
+<div class="admonition warning">
+<p class="admonition-title">Mutable class attributes are shared</p>
+<p><code>python
+class Job:
+    tags = []                 # ONE list shared by every Job!
+    def add_tag(self, t):
+        self.tags.append(t)</code>
+Two jobs adding tags would see each other's tags. Put per-object lists in <code>__init__</code>: <code>self.tags = []</code>.</p>
+</div>
 <h2 id="encapsulation-protecting-data">Encapsulation: protecting data</h2>
 <p><strong>Encapsulation</strong> means hiding internal details and only allowing safe access. Python uses naming conventions:</p>
 <table>
@@ -111,6 +182,14 @@
 <span class="n">acc</span><span class="o">.</span><span class="n">balance</span> <span class="o">=</span> <span class="o">-</span><span class="mi">5</span>      <span class="c1"># ValueError</span>
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-title">A property is a guarded door to internal data</div>
+<div class="dg-row nowrap">
+<span class="bx c-grey">acc.balance = -5</span><span class="ar hot">goes through</span><span class="bx c-yellow">setter<small>checks value &lt; 0 → ValueError</small></span><span class="ar">only if valid</span><span class="bx c-blue">self._balance<small>the real storage</small></span>
+</div>
+<div class="dg-cap">Code outside still writes the simple <code>acc.balance</code>, but every change passes your check. You can add properties later without changing any code that uses the class.</div>
+</div>
+
 <h2 id="classmethod-and-staticmethod">classmethod and staticmethod</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
 
@@ -143,6 +222,15 @@
 <li><strong>Class method</strong> (<code>cls</code>): works on the class; usually alternative constructors.</li>
 <li><strong>Static method</strong>: a plain helper function that lives in the class for organisation.</li>
 </ul>
+<div class="dg">
+<div class="dg-row top">
+<span class="bx c-blue"><b>instance method</b><small>first argument: <code>self</code> (one object)</small><code>e.age</code></span>
+<span class="bx c-purple"><b>@classmethod</b><small>first argument: <code>cls</code> (the class)</small><code>Employee.from_csv_row(…)</code></span>
+<span class="bx c-grey"><b>@staticmethod</b><small>no automatic argument</small><code>Employee.is_valid_year(…)</code></span>
+</div>
+<div class="dg-cap">Ask "what does this method need?" One object's data → instance. Build objects in another way → classmethod. Neither → staticmethod (or just a plain function).</div>
+</div>
+
 <h2 id="a-data-engineering-example">A data engineering example</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -170,6 +258,19 @@
 </code></pre></div>
 
 <p>The object keeps its own settings (<code>path</code>, <code>delimiter</code>) and state (<code>rows_read</code>) together with its behaviour (<code>read</code>).</p>
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-blue left"><b>CsvSource</b><small>settings: path, delimiter<br>state: rows_read<br>behaviour: read()</small></span>
+<span class="ar">yields rows</span>
+<span class="bx c-yellow">transform</span><span class="ar"></span><span class="bx c-green">load to table</span>
+</div>
+<div class="dg-cap">Later you might add <code>JsonSource</code> and <code>ApiSource</code> with the same <code>read()</code> method, and the rest of the pipeline wouldn't need to change. That's polymorphism, the topic of the next lesson.</div>
+</div>
+
+<div class="admonition tip">
+<p class="admonition-title">Coming up</p>
+<p>Classes that only hold data can be written much more briefly with <code>@dataclass</code>; you'll meet it in the next lesson.</p>
+</div>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-classes-dealing-with-complex-numbers-medium">1. Classes: Dealing with Complex Numbers <span class="tag medium">Medium</span></h4>

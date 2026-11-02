@@ -17,13 +17,11 @@ A **heap** always gives you the smallest (min-heap) or largest (max-heap) item q
 
 It's stored as a list shaped like a complete binary tree where every parent ≤ its children.
 
-```text
-         1
-       /   \
-      3     2        stored as [1, 3, 2, 7, 4]
-     / \
-    7   4
-```
+<div class="dg">
+<div class="dg-title">The same heap as a tree and as a list</div>
+<div class="dg-row nowrap"><div><svg viewBox="0 0 380 194" width="380"><line x1="218" y1="34" x2="133" y2="68" class="ln"/><line x1="133" y1="92" x2="77" y2="126" class="ln"/><line x1="133" y1="92" x2="190" y2="126" class="ln"/><line x1="218" y1="34" x2="303" y2="68" class="ln"/><rect x="193" y="10" width="50" height="24" rx="8" class="f-green"/><text x="218" y="26" text-anchor="middle" style="font-size:12px">1 [0]</text><rect x="108" y="68" width="50" height="24" rx="8" class="f-blue"/><text x="133" y="84" text-anchor="middle" style="font-size:12px">3 [1]</text><rect x="52" y="126" width="50" height="24" rx="8" class="f-grey"/><text x="77" y="142" text-anchor="middle" style="font-size:12px">7 [3]</text><rect x="165" y="126" width="50" height="24" rx="8" class="f-grey"/><text x="190" y="142" text-anchor="middle" style="font-size:12px">4 [4]</text><rect x="278" y="68" width="50" height="24" rx="8" class="f-blue"/><text x="303" y="84" text-anchor="middle" style="font-size:12px">2 [2]</text></svg></div><span class="ar">stored as</span><span class="cells idx"><span data-i="0" class="hl-g">1</span><span data-i="1" class="hl-b">3</span><span data-i="2" class="hl-b">2</span><span data-i="3">7</span><span data-i="4">4</span></span></div>
+<div class="dg-cap">No pointers needed: the children of index <code>i</code> live at <code>2i + 1</code> and <code>2i + 2</code>, and its parent at <code>(i − 1) // 2</code>. The only rule: every parent ≤ its children. Siblings can be in any order, so a heap is <b>not</b> fully sorted.</div>
+</div>
 
 ## heapq: Python's min-heap
 
@@ -46,6 +44,21 @@ heapq.nlargest(2, [9, 4, 7, 1])    # [9, 7]
 ```
 
 <div class="viz" data-viz="min-heap"></div>
+
+<div class="walk" data-title="heappush(h, 0): bubble up" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells idx"><span data-i="0">1</span><span data-i="1">3</span><span data-i="2">2</span><span data-i="3">7</span><span data-i="4">4</span><span data-i="5" class="hl-y">0</span></span></div></div>
+<p class="say" markdown="1">A new item always goes at the **end** of the list (the next free spot in the bottom row). Its parent is index (5−1)//2 = 2, value 2.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells idx"><span data-i="0">1</span><span data-i="1">3</span><span data-i="2" class="hl-y">0</span><span data-i="3">7</span><span data-i="4">4</span><span data-i="5" class="hl-r">2</span></span></div></div>
+<p class="say" markdown="1">0 &lt; 2 breaks the rule, so swap them. Now 0 sits at index 2; its parent is index 0, value 1.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells idx"><span data-i="0" class="hl-g">0</span><span data-i="1">3</span><span data-i="2" class="hl-r">1</span><span data-i="3">7</span><span data-i="4">4</span><span data-i="5">2</span></span></div></div>
+<p class="say" markdown="1">0 &lt; 1, swap again. It reached the root, so stop. At most one swap per level → **O(log n)**. `heappop` does the reverse: move the last item to the root and "sift it down" by swapping with its smaller child.</p>
+</div>
+</div>
 
 ### Max-heap trick
 
@@ -84,6 +97,25 @@ def top_k(stream, k):
             heapq.heapreplace(h, x)    # pop smallest, push x
     return sorted(h, reverse=True)
 ```
+
+<div class="walk" data-title="top_k([5, 1, 9, 3, 7, 8], k=3)" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells"><span class="hl-g">5</span><span class="hl-g">1</span><span class="hl-g">9</span><span>3</span><span>7</span><span>8</span></span><span class="ar">heap (min at front)</span><span class="bx c-blue">[1, 5, 9]</span></div></div>
+<p class="say" markdown="1">Fill the heap with the first k=3 items. The heap's root (1) is the **smallest of the current top 3**: the one to beat.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells"><span>5</span><span>1</span><span>9</span><span class="hl-r">3</span><span>7</span><span>8</span></span><span class="ar">3 &gt; 1 → replace</span><span class="bx c-blue">[3, 5, 9]</span></div></div>
+<p class="say" markdown="1">3 beats 1, so 1 is kicked out and 3 comes in.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells"><span>5</span><span>1</span><span>9</span><span>3</span><span class="hl-y">7</span><span>8</span></span><span class="ar">7 &gt; 3 → replace</span><span class="bx c-blue">[5, 7, 9]</span></div></div>
+<p class="say" markdown="1">7 beats 3.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells"><span>5</span><span>1</span><span>9</span><span>3</span><span>7</span><span class="hl-y">8</span></span><span class="ar">8 &gt; 5 → replace</span><span class="bx c-green">[7, 8, 9] → top 3</span></div></div>
+<p class="say" markdown="1">8 beats 5. Done: the heap holds the 3 largest. Memory stayed at k items the whole time, even if the stream had a billion numbers.</p>
+</div>
+</div>
 
 ## Merging K sorted lists/files
 

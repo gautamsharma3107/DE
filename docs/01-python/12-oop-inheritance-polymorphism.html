@@ -60,6 +60,50 @@
 <li><code>super()</code> calls the parent's version of a method.</li>
 <li><strong>Overriding</strong> = the child defines a method with the same name.</li>
 </ul>
+<div class="dg">
+<div class="dg-title">The family tree</div>
+<svg viewBox="0 0 520 210" width="520">
+<defs><marker id="ih" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+<rect x="170" y="10" width="180" height="70" rx="10" class="f-purple"/>
+<text x="260" y="32" text-anchor="middle" font-weight="700">DataSource</text>
+<text x="260" y="52" text-anchor="middle" class="muted">name · describe()</text>
+<text x="260" y="70" text-anchor="middle" class="muted">read() → must override</text>
+<rect x="20" y="130" width="200" height="70" rx="10" class="f-blue"/>
+<text x="120" y="152" text-anchor="middle" font-weight="700">CsvSource</text>
+<text x="120" y="172" text-anchor="middle" class="muted">+ path</text>
+<text x="120" y="190" text-anchor="middle" class="muted">read() ← its own version</text>
+<rect x="300" y="130" width="200" height="70" rx="10" class="f-green"/>
+<text x="400" y="152" text-anchor="middle" font-weight="700">ApiSource</text>
+<text x="400" y="172" text-anchor="middle" class="muted">+ url</text>
+<text x="400" y="190" text-anchor="middle" class="muted">read() ← its own version</text>
+<line x1="120" y1="130" x2="230" y2="84" class="ln" marker-end="url(#ih)"/>
+<line x1="400" y1="130" x2="290" y2="84" class="ln" marker-end="url(#ih)"/>
+<text x="150" y="105" class="muted">is a</text><text x="350" y="105" class="muted">is a</text>
+</svg>
+<div class="dg-cap">Arrows point from child to parent ("CsvSource <b>is a</b> DataSource"). Children inherit <code>name</code> and <code>describe()</code> and replace <code>read()</code>.</div>
+</div>
+
+<div class="walk" data-title="How Python finds src.describe() and src.read()">
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-grey">src.read()</span><span class="ar hot">look in</span><span class="bx c-blue">CsvSource<small>read ✔ found</small></span><span class="ar"></span><span class="bx c-ghost">DataSource<small>not needed</small></span></div>
+</div>
+<p class="say">Python looks for <code>read</code> on the object's own class first. <code>CsvSource</code> defines it, so that version runs. The parent's <code>read</code> (the one that raises <code>NotImplementedError</code>) is never reached: it has been <strong>overridden</strong>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-grey">src.describe()</span><span class="ar hot">look in</span><span class="bx c-blue">CsvSource<small>describe ✘ not here</small></span><span class="ar hot">then parent</span><span class="bx c-purple">DataSource<small>describe ✔ found</small></span></div>
+</div>
+<p class="say"><code>CsvSource</code> has no <code>describe</code>, so Python climbs to the parent and finds it there. Inside, <code>self</code> is still <code>src</code>, so <code>type(self).__name__</code> gives <code>"CsvSource"</code>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-blue">CsvSource</span><span class="ar"></span><span class="bx c-purple">DataSource</span><span class="ar"></span><span class="bx c-grey">object</span></div>
+</div>
+<p class="say">This search order is the <strong>MRO</strong> (Method Resolution Order). See it with <code>CsvSource.__mro__</code>. Every class ultimately inherits from <code>object</code>, which is where default methods like <code>__repr__</code> come from.</p>
+</div>
+</div>
+<p><strong>What <code>super().__init__(name)</code> does:</strong> the child's <code>__init__</code> replaces the parent's, so the parent's setup (here <code>self.name = name</code>) would be skipped. <code>super()</code> means "the next class up in the MRO", and calling its <code>__init__</code> runs that setup before the child adds its own attributes. Forget it and you'll get <code>AttributeError: 'CsvSource' object has no attribute 'name'</code>.</p>
 <h2 id="polymorphism-same-call-different-behaviour">Polymorphism: same call, different behaviour</h2>
 <p>"Poly-morph" = many forms. Different classes respond to the <strong>same method name</strong> in their own way, so the calling code doesn't need to care which one it has:</p>
 <div class="highlight"><pre><span></span><code><span class="n">sources</span> <span class="o">=</span> <span class="p">[</span><span class="n">CsvSource</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">,</span> <span class="s2">"orders.csv"</span><span class="p">),</span> <span class="n">ApiSource</span><span class="p">(</span><span class="s2">"users"</span><span class="p">,</span> <span class="s2">"https://api.x.com/users"</span><span class="p">)]</span>
@@ -68,6 +112,19 @@
 </code></pre></div>
 
 <p>A pipeline can accept <em>any</em> <code>DataSource</code> and just call <code>.read()</code>. Adding a new source type (e.g. <code>FabricLakehouseSource</code>) needs no change to the pipeline.</p>
+<div class="dg">
+<div class="dg-title">Polymorphism: one call, many behaviours</div>
+<div class="dg-row nowrap">
+<span class="bx c-yellow">pipeline code<small><code>for s in sources:</code><br><code>&nbsp;&nbsp;rows = s.read()</code></small></span>
+<span class="ar">same call</span>
+<div class="dg-col">
+<span class="bx c-blue">CsvSource.read()<small>opens a file</small></span>
+<span class="bx c-green">ApiSource.read()<small>calls a URL</small></span>
+<span class="bx c-purple">FabricLakehouseSource.read()<small>reads a Delta table</small></span>
+</div></div>
+<div class="dg-cap">The pipeline only knows "a source has <code>.read()</code>". Which code actually runs depends on the object. Without polymorphism you'd need a growing <code>if type == "csv" … elif type == "api" …</code> chain everywhere.</div>
+</div>
+
 <h3 id="duck-typing">Duck typing</h3>
 <p>Python doesn't even require a shared parent: "if it walks like a duck and quacks like a duck, it's a duck". Any object with a <code>.read()</code> method works in that loop.</p>
 <h2 id="abstract-base-classes-enforce-the-contract">Abstract base classes (enforce the contract)</h2>
@@ -120,6 +177,21 @@
 </table>
 <h2 id="magic-dunder-methods">Magic (dunder) methods</h2>
 <p>Methods with <strong>d</strong>ouble <strong>under</strong>scores let your objects work with Python's built-in syntax.</p>
+<div class="dg">
+<div class="dg-title">You write normal Python syntax → Python calls a dunder method</div>
+<div class="dg-row">
+<table class="dt"><tr><th>You write</th><th>Python calls</th></tr>
+<tr><td><code>m1 + m2</code></td><td class="hl-y"><code>m1.__add__(m2)</code></td></tr>
+<tr><td><code>m1 == m2</code></td><td class="hl-y"><code>m1.__eq__(m2)</code></td></tr>
+<tr><td><code>m1 &lt; m2</code>, <code>sorted(…)</code></td><td class="hl-y"><code>m1.__lt__(m2)</code></td></tr>
+<tr><td><code>print(m)</code></td><td class="hl-y"><code>m.__str__()</code></td></tr>
+<tr><td><code>len(b)</code></td><td class="hl-y"><code>b.__len__()</code></td></tr>
+<tr><td><code>b[0]</code></td><td class="hl-y"><code>b.__getitem__(0)</code></td></tr>
+<tr><td><code>with x:</code></td><td class="hl-y"><code>x.__enter__()</code> … <code>x.__exit__(…)</code></td></tr></table>
+</div>
+<div class="dg-cap">This is why <code>1 + 2</code> and <code>"a" + "b"</code> both work: <code>int</code> and <code>str</code> each have their own <code>__add__</code>. Operators are polymorphism too!</div>
+</div>
+
 <div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Money</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">amount</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">currency</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"INR"</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">amount</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">currency</span> <span class="o">=</span> <span class="n">amount</span><span class="p">,</span> <span class="n">currency</span>
@@ -173,6 +245,15 @@
 </code></pre></div>
 
 <p>Used for database connections and files: setup on enter, cleanup on exit, even on errors.</p>
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-blue"><code>__enter__</code><small>setup: open connection, start timer</small></span><span class="ar"></span>
+<span class="bx c-yellow">your <code>with</code> block<small>may succeed… or raise an error</small></span><span class="ar">always</span>
+<span class="bx c-green"><code>__exit__</code><small>cleanup: close connection, print time</small></span>
+</div>
+<div class="dg-cap"><code>__exit__</code> runs even if the block crashes, and receives the error details (<code>exc_type</code>, <code>exc</code>, <code>tb</code>). Return <code>True</code> from it only if you want to swallow the error, which is rarely a good idea.</div>
+</div>
+
 <h2 id="dataclasses-less-boilerplate">dataclasses: less boilerplate</h2>
 <p>For classes that mainly hold data, <code>@dataclass</code> writes <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> for you.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
@@ -196,6 +277,14 @@
 
 <h2 id="composition-vs-inheritance">Composition vs inheritance</h2>
 <p>Inheritance means "is a" (a <code>CsvSource</code> <strong>is a</strong> <code>DataSource</code>). Composition means "has a" (a <code>Pipeline</code> <strong>has a</strong> source and a sink). Prefer composition when in doubt:</p>
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">inheritance: "is a"</span><span class="bx c-purple">DataSource</span><span class="ar ar-up"></span><span class="bx c-blue">CsvSource</span></div>
+<div class="dg-col"><span class="dg-label">composition: "has a"</span><span class="bx c-yellow left" style="padding:10px 14px"><b>Pipeline</b><span class="bx c-blue" style="display:block;margin:6px 0">source: any DataSource</span><span class="bx c-green" style="display:block">sink: any Sink</span></span></div>
+</div>
+<div class="dg-cap">Composition lets you mix and match parts (CSV → console, API → database) without creating a class for every combination.</div>
+</div>
+
 <div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Pipeline</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">DataSource</span><span class="p">,</span> <span class="n">sink</span><span class="p">:</span> <span class="n">Sink</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sink</span> <span class="o">=</span> <span class="n">source</span><span class="p">,</span> <span class="n">sink</span>

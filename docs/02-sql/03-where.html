@@ -24,6 +24,84 @@
 <span class="k">WHERE</span><span class="w"> </span><span class="n">condition</span><span class="p">;</span>
 </code></pre></div>
 
+<div class="walk" data-title="WHERE salary &gt; 160000, row by row">
+<div class="frame">
+<div class="dg">
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>first_name</th>
+<th>salary</th>
+<th>salary &gt; 160000?</th>
+</tr>
+<tr class="hl-y">
+<td>Priya</td>
+<td>250000</td>
+<td>…</td>
+</tr>
+<tr>
+<td>Rahul</td>
+<td>150000</td>
+<td></td>
+</tr>
+<tr>
+<td>Asha</td>
+<td>170000</td>
+<td></td>
+</tr>
+<tr>
+<td>Vikram</td>
+<td>120000</td>
+<td></td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">The database tests the condition against <strong>each row, one at a time</strong>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>first_name</th>
+<th>salary</th>
+<th>salary &gt; 160000?</th>
+</tr>
+<tr class="hl-g">
+<td>Priya</td>
+<td>250000</td>
+<td>TRUE ✔</td>
+</tr>
+<tr class="hl-r">
+<td>Rahul</td>
+<td>150000</td>
+<td>FALSE ✘</td>
+</tr>
+<tr class="hl-g">
+<td>Asha</td>
+<td>170000</td>
+<td>TRUE ✔</td>
+</tr>
+<tr class="hl-r">
+<td>Vikram</td>
+<td>120000</td>
+<td>FALSE ✘</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Each row gets TRUE or FALSE (or UNKNOWN, if a NULL is involved: see below).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row">
+<table class="dt"><caption>result</caption><tr><th>first_name</th><th>salary</th></tr><tr><td>Priya</td><td>250000</td></tr><tr><td>Asha</td><td>170000</td></tr></table>
+</div>
+</div>
+<p class="say">Only rows where the condition is <strong>TRUE</strong> survive. WHERE removes rows; it never changes columns. (SELECT decides columns.)</p>
+</div>
+</div>
 <h2 id="comparison-operators">Comparison operators</h2>
 <table>
 <thead>
@@ -83,6 +161,14 @@ WHERE NOT status = 'delivered';</div>
 <span class="k">WHERE</span><span class="w"> </span><span class="p">(</span><span class="n">dept_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">dept_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">salary</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100000</span><span class="w">    </span><span class="c1">-- RIGHT</span>
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">without brackets</span><span class="bx c-red">dept = 2 <b>OR</b> <span class="bx c-yellow" style="display:inline-block">dept = 3 AND salary &gt; 100k</span><small>every dept-2 person, whatever their salary ✘</small></span></div>
+<div class="dg-col"><span class="dg-label">with brackets</span><span class="bx c-green"><span class="bx c-yellow" style="display:inline-block">dept = 2 OR dept = 3</span> <b>AND</b> salary &gt; 100k<small>dept 2 or 3, and well paid ✔</small></span></div>
+</div>
+<div class="dg-cap">AND binds tighter than OR, just like × binds tighter than + in maths. Brackets make your intent explicit.</div>
+</div>
+
 <div class="sqlplay">SELECT first_name, dept_id, salary
 FROM employees
 WHERE (dept_id = 2 OR dept_id = 3)
@@ -134,6 +220,15 @@ WHERE unit_price BETWEEN 1000 AND 15000;</div>
 <p>Case sensitivity depends on the database: SQLite <code>LIKE</code> ignores case for English letters; PostgreSQL has <code>ILIKE</code> for case-insensitive; SQL Server/Fabric depends on the column's collation.</p>
 <h2 id="null-the-missing-value">NULL: the missing value</h2>
 <p><code>NULL</code> means "unknown / missing". It is <strong>not</strong> zero and <strong>not</strong> an empty string.</p>
+<div class="dg">
+<div class="dg-row">
+<span class="bx c-blue"><code>0</code><small>a known number: zero</small></span>
+<span class="bx c-yellow"><code>''</code><small>a known text: empty</small></span>
+<span class="bx c-ghost"><code>NULL</code><small>❓ we don't know</small></span>
+</div>
+<div class="dg-cap">Is an unknown salary equal to another unknown salary? We can't say, so <code>NULL = NULL</code> is not TRUE; it's UNKNOWN.</div>
+</div>
+
 <p>You <strong>cannot</strong> use <code>= NULL</code>. Use <code>IS NULL</code> / <code>IS NOT NULL</code>:</p>
 <div class="sqlplay">SELECT first_name, email
 FROM employees
@@ -176,6 +271,15 @@ WHERE email = NULL;</div>
 </tr>
 </tbody>
 </table>
+<div class="dg">
+<div class="dg-title">WHERE dept_id &lt;&gt; 1: what happens to the NULL row</div>
+<div class="dg-row"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>dept_id &lt;&gt; 1</th><th>kept?</th></tr>
+<tr class="hl-r"><td>Priya</td><td>1</td><td>FALSE</td><td>✘</td></tr>
+<tr class="hl-g"><td>Asha</td><td>2</td><td>TRUE</td><td>✔</td></tr>
+<tr class="hl-y"><td>Gautam</td><td><i>NULL</i></td><td>UNKNOWN</td><td>✘ (surprise!)</td></tr></table></div>
+<div class="dg-cap">WHERE only keeps TRUE. To include missing values, say so: <code>WHERE dept_id &lt;&gt; 1 OR dept_id IS NULL</code>.</div>
+</div>
+
 <p>Real consequence: this query <strong>skips</strong> Gautam, whose <code>dept_id</code> is NULL, even though NULL is certainly "not 1":</p>
 <div class="sqlplay">SELECT first_name, dept_id
 FROM employees

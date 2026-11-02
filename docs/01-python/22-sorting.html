@@ -91,6 +91,18 @@
 </tbody>
 </table>
 <p><strong>Stable</strong> means equal items keep their original order. This matters when sorting records by one field after another.</p>
+<div class="dg">
+<div class="dg-title">Stable vs unstable, sorting by department</div>
+<div class="dg-row nowrap">
+<table class="dt"><caption>input (already by name)</caption><tr><th>name</th><th>dept</th></tr><tr><td>Asha</td><td class="hl-b">Data</td></tr><tr><td>Ravi</td><td class="hl-y">Sales</td></tr><tr><td>Zoya</td><td class="hl-b">Data</td></tr></table>
+<span class="ar">stable sort</span>
+<table class="dt"><caption>Asha stays before Zoya ✔</caption><tr><th>name</th><th>dept</th></tr><tr><td>Asha</td><td class="hl-b">Data</td></tr><tr><td>Zoya</td><td class="hl-b">Data</td></tr><tr><td>Ravi</td><td class="hl-y">Sales</td></tr></table>
+<span class="ar">unstable sort</span>
+<table class="dt"><caption>may swap them ✘</caption><tr><th>name</th><th>dept</th></tr><tr><td class="hl-r">Zoya</td><td class="hl-b">Data</td></tr><tr><td class="hl-r">Asha</td><td class="hl-b">Data</td></tr><tr><td>Ravi</td><td class="hl-y">Sales</td></tr></table>
+</div>
+<div class="dg-cap">Python's <code>sorted()</code> is always stable, so sorting by name and <i>then</i> by department gives "by department, then by name".</div>
+</div>
+
 <h2 id="bubble-sort-swap-neighbours">Bubble sort: swap neighbours</h2>
 <p>Repeatedly swap adjacent items that are out of order; the biggest "bubbles" to the end each pass.</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bubble_sort</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
@@ -142,6 +154,41 @@
 <li>Sort each half (recursively).</li>
 <li><strong>Merge</strong> the two sorted halves.</li>
 </ol>
+<div class="dg">
+<div class="dg-title">Phase 1: split until every piece has one item</div>
+<svg viewBox="0 0 620 228" width="620"><line x1="279" y1="34" x2="124" y2="62" class="ln"/><line x1="124" y1="86" x2="61" y2="114" class="ln"/><line x1="124" y1="86" x2="186" y2="114" class="ln"/><line x1="186" y1="138" x2="144" y2="166" class="ln"/><line x1="186" y1="138" x2="227" y2="166" class="ln"/><line x1="279" y1="34" x2="434" y2="62" class="ln"/><line x1="434" y1="86" x2="351" y2="114" class="ln"/><line x1="351" y1="138" x2="310" y2="166" class="ln"/><line x1="351" y1="138" x2="393" y2="166" class="ln"/><line x1="434" y1="86" x2="517" y2="114" class="ln"/><line x1="517" y1="138" x2="476" y2="166" class="ln"/><line x1="517" y1="138" x2="559" y2="166" class="ln"/><rect x="200" y="10" width="158" height="24" rx="8" class="f-blue"/><text x="279" y="26" text-anchor="middle" style="font-size:12px">[38,27,43,3,9,82,10]</text><rect x="81" y="62" width="86" height="24" rx="8" class="f-grey"/><text x="124" y="78" text-anchor="middle" style="font-size:12px">[38,27,43]</text><rect x="40" y="114" width="43" height="24" rx="8" class="f-green"/><text x="61" y="130" text-anchor="middle" style="font-size:12px">[38]</text><rect x="154" y="114" width="64" height="24" rx="8" class="f-grey"/><text x="186" y="130" text-anchor="middle" style="font-size:12px">[27,43]</text><rect x="123" y="166" width="43" height="24" rx="8" class="f-green"/><text x="144" y="182" text-anchor="middle" style="font-size:12px">[27]</text><rect x="206" y="166" width="43" height="24" rx="8" class="f-green"/><text x="227" y="182" text-anchor="middle" style="font-size:12px">[43]</text><rect x="388" y="62" width="93" height="24" rx="8" class="f-grey"/><text x="434" y="78" text-anchor="middle" style="font-size:12px">[3,9,82,10]</text><rect x="326" y="114" width="50" height="24" rx="8" class="f-grey"/><text x="351" y="130" text-anchor="middle" style="font-size:12px">[3,9]</text><rect x="292" y="166" width="36" height="24" rx="8" class="f-green"/><text x="310" y="182" text-anchor="middle" style="font-size:12px">[3]</text><rect x="375" y="166" width="36" height="24" rx="8" class="f-green"/><text x="393" y="182" text-anchor="middle" style="font-size:12px">[9]</text><rect x="485" y="114" width="64" height="24" rx="8" class="f-grey"/><text x="517" y="130" text-anchor="middle" style="font-size:12px">[82,10]</text><rect x="454" y="166" width="43" height="24" rx="8" class="f-green"/><text x="476" y="182" text-anchor="middle" style="font-size:12px">[82]</text><rect x="537" y="166" width="43" height="24" rx="8" class="f-green"/><text x="559" y="182" text-anchor="middle" style="font-size:12px">[10]</text></svg>
+<div class="dg-cap">A single item is already sorted (green). Splitting 7 items takes 3 levels; n items take about log₂ n levels.</div>
+</div>
+
+<div class="walk" data-title="Phase 2: merging two sorted halves">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="dg-label">left</span><span class="cells"><span class="hl-y">3</span><span>27</span><span>38</span><span>43</span></span><span class="dg-label">right</span><span class="cells"><span class="hl-y">9</span><span>10</span><span>82</span></span></div>
+<div class="dg-row"><span class="dg-label">out</span><span class="cells"><span class="hl-g">3</span></span></div>
+</div>
+<p class="say">Both halves are sorted, so the smallest overall must be at the <strong>front</strong> of one of them. Compare the two fronts: 3 vs 9 → take 3.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="dg-label">left</span><span class="cells"><span class="hl-x">3</span><span class="hl-y">27</span><span>38</span><span>43</span></span><span class="dg-label">right</span><span class="cells"><span class="hl-y">9</span><span>10</span><span>82</span></span></div>
+<div class="dg-row"><span class="dg-label">out</span><span class="cells"><span>3</span><span class="hl-g">9</span></span></div>
+</div>
+<p class="say">27 vs 9 → take 9. Each comparison moves exactly one item to the output.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="dg-label">left</span><span class="cells"><span class="hl-x">3</span><span class="hl-y">27</span><span>38</span><span>43</span></span><span class="dg-label">right</span><span class="cells"><span class="hl-x">9</span><span class="hl-x">10</span><span class="hl-y">82</span></span></div>
+<div class="dg-row"><span class="dg-label">out</span><span class="cells"><span>3</span><span>9</span><span class="hl-g">10</span><span class="hl-g">27</span><span class="hl-g">38</span><span class="hl-g">43</span></span></div>
+</div>
+<p class="say">27 vs 10 → 10. Then 27, 38, 43 all beat 82.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="dg-label">out</span><span class="cells"><span>3</span><span>9</span><span>10</span><span>27</span><span>38</span><span>43</span><span class="hl-g">82</span></span></div>
+</div>
+<p class="say">Left is used up, so copy what's left of right (82). Merging two lists of total length n takes n steps. log n levels × n per level = <strong>O(n log n)</strong>.</p>
+</div>
+</div>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">merge_sort</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">a</span>
@@ -170,6 +217,14 @@
 <li>Put smaller items left, bigger items right.</li>
 <li>Quick sort each side.</li>
 </ol>
+<div class="dg">
+<div class="dg-title">One partition step around pivot 40</div>
+<div class="dg-row"><span class="cells"><span>10</span><span>80</span><span>30</span><span>90</span><span class="hl-p">40</span><span>50</span><span>70</span></span></div>
+<div class="dg-row"><span class="ar ar-down"></span></div>
+<div class="dg-row nowrap"><span class="cells"><span class="hl-b">10</span><span class="hl-b">30</span></span><span class="dg-label">&lt; 40</span><span class="cells"><span class="hl-p">40</span></span><span class="dg-label">&gt; 40</span><span class="cells"><span class="hl-y">80</span><span class="hl-y">90</span><span class="hl-y">50</span><span class="hl-y">70</span></span></div>
+<div class="dg-cap">After one partition the pivot is in its <b>final</b> position. Now repeat on the blue part and the yellow part separately. A good pivot splits the data roughly in half; a bad one (the smallest item every time) leaves one side empty, giving O(n²).</div>
+</div>
+
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">quick_sort</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">a</span>
@@ -195,6 +250,13 @@
 </code></pre></div>
 
 <p>O(n + k) where k is the value range. Great for ages, ratings, status codes.</p>
+<div class="dg">
+<div class="dg-row nowrap"><span class="cells"><span>3</span><span>1</span><span>3</span><span>0</span><span>2</span><span>3</span></span><span class="ar">tally</span>
+<table class="dt"><tr><th>value</th><th>0</th><th>1</th><th>2</th><th>3</th></tr><tr><th>count</th><td>1</td><td>1</td><td>1</td><td class="hl-y">3</td></tr></table>
+<span class="ar">write out</span><span class="cells"><span class="hl-g">0</span><span class="hl-g">1</span><span class="hl-g">2</span><span class="hl-g">3</span><span class="hl-g">3</span><span class="hl-g">3</span></span></div>
+<div class="dg-cap">No comparisons at all, which is how it beats the O(n log n) limit. The cost is memory proportional to the value range.</div>
+</div>
+
 <h2 id="sorting-in-real-python">Sorting in real Python</h2>
 <div class="highlight"><pre><span></span><code><span class="n">records</span> <span class="o">=</span> <span class="p">[</span>
     <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Asha"</span><span class="p">,</span> <span class="s2">"dept"</span><span class="p">:</span> <span class="s2">"IT"</span><span class="p">,</span> <span class="s2">"salary"</span><span class="p">:</span> <span class="mi">70000</span><span class="p">},</span>

@@ -13,6 +13,43 @@ time: 10 min
 
 Pipelines move data from sources to the lakehouse/warehouse on a schedule, retry on failure, and alert someone when things break. In Fabric this is **Data Factory**: pipelines, Copy activity, Dataflows Gen2 and notebook activities.
 
+## The big picture
+
+A **pipeline** is a recipe that runs by itself: get data from somewhere, clean it, put it somewhere useful. **Orchestration** is the kitchen manager: it decides *when* each step runs, in *what order*, retries a step that fails, and calls someone if it keeps failing.
+
+<div class="dg">
+<div class="dg-title">ETL vs ELT</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">ETL (older style)</span><div class="dg-row nowrap"><span class="bx c-blue">Extract<small>source DB</small></span><span class="ar"></span><span class="bx c-yellow">Transform<small>on a separate server</small></span><span class="ar"></span><span class="bx c-green">Load<small>warehouse</small></span></div><small>Clean before loading. The warehouse only ever sees tidy data.</small></div>
+<div class="dg-col"><span class="dg-label">ELT (modern lakehouse style)</span><div class="dg-row nowrap"><span class="bx c-blue">Extract</span><span class="ar"></span><span class="bx c-green">Load<small>raw into Bronze</small></span><span class="ar"></span><span class="bx c-yellow">Transform<small>inside Fabric (SQL/Spark)</small></span></div><small>Land raw data first, transform with the warehouse's own power. Raw copy kept for replays.</small></div>
+</div>
+</div>
+
+<div class="dg">
+<div class="dg-title">A daily pipeline as a DAG (each box waits for the arrows into it)</div>
+<div class="dg-row"><span class="bx c-grey">⏰ 02:00 trigger</span><span class="ar"></span><span class="bx c-blue">Copy orders<small>SQL DB → Bronze</small></span><span class="ar"></span><span class="bx c-purple">Notebook<small>Bronze → Silver</small></span><span class="ar"></span><span class="bx c-yellow">Stored proc<small>Silver → Gold</small></span><span class="ar"></span><span class="bx c-green">Refresh report</span></div>
+<div class="dg-row nowrap"><span class="bx c-blue">Copy customers<small>API → Bronze</small></span><span class="ar ar-up">joins in</span></div>
+<div class="dg-row nowrap"><span class="bx c-red">on failure<small>retry 3× → Teams alert</small></span></div>
+<div class="dg-cap">DAG = Directed Acyclic Graph: steps with arrows, never looping back. Airflow, Dagster, Prefect and Fabric Data Factory all draw pipelines this way.</div>
+</div>
+
+### Incremental loads: only the new rows
+
+<div class="walk" data-title="High-watermark incremental load" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-yellow">saved watermark<small>2024-03-05</small></span><table class="dt"><tr><th>order</th><th>date</th></tr><tr class="hl-x"><td>1</td><td>03-04</td></tr><tr class="hl-x"><td>2</td><td>03-05</td></tr><tr><td>3</td><td>03-06</td></tr><tr><td>4</td><td>03-07</td></tr></table></div></div>
+<p class="say" markdown="1">Last run loaded everything up to 5 March and **saved that date** (the watermark).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-yellow">WHERE date > '2024-03-05'</span><table class="dt"><tr><th>order</th><th>date</th></tr><tr class="hl-x"><td>1</td><td>03-04</td></tr><tr class="hl-x"><td>2</td><td>03-05</td></tr><tr class="hl-g"><td>3</td><td>03-06</td></tr><tr class="hl-g"><td>4</td><td>03-07</td></tr></table></div></div>
+<p class="say" markdown="1">This run copies only rows **after** the watermark: 2 rows instead of millions.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-green">new watermark<small>2024-03-07</small></span></div></div>
+<p class="say" markdown="1">Only **after** the load succeeds, save the new max date. If the run fails, the old watermark stays and the next run safely retries the same rows (that's what makes it **idempotent**).</p>
+</div>
+</div>
+
 ## What you'll learn
 
 1. ETL vs ELT, batch vs incremental, idempotent pipelines

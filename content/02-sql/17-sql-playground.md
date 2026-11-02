@@ -28,6 +28,13 @@ order_items (order_id → orders, product_id → products, quantity)   PK (order
 
 Download the script: [practice_db.sql](../assets/practice_db.sql).
 
+<div class="dg">
+<div class="dg-title">How the practice tables connect</div>
+<div class="dg-row nowrap"><span class="bx c-blue">departments<small>🔑 dept_id</small></span><span class="ar ar-left">dept_id</span><span class="bx c-blue">employees<small>🔑 emp_id · manager_id ↺</small></span></div>
+<div class="dg-row"><span class="bx c-green">customers<small>🔑 customer_id</small></span><span class="ar ar-left">customer_id</span><span class="bx c-yellow">orders<small>🔑 order_id</small></span><span class="ar ar-left">order_id</span><span class="bx c-yellow">order_items<small>🔑 (order_id, product_id)</small></span><span class="ar">product_id</span><span class="bx c-purple">products<small>🔑 product_id</small></span></div>
+<div class="dg-cap">Arrows point from the foreign key to the table it references. <code>manager_id</code> points back into employees (a self-join).</div>
+</div>
+
 ## Notes on the engine
 
 The playground runs **SQLite** in your browser. It supports joins (including RIGHT and FULL), CTEs, recursive CTEs, window functions, `EXPLAIN QUERY PLAN`, `ON CONFLICT` upserts and transactions. Things that differ in T-SQL / Microsoft Fabric are pointed out in each lesson (`TOP` vs `LIMIT`, `DATEADD` vs `DATE(…, '+1 day')`, `LEN` vs `LENGTH`).

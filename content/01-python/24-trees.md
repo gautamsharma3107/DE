@@ -8,13 +8,12 @@ time: 70 min
 
 A **tree** is a hierarchy: one **root** at the top, and each node has **children**. Nodes with no children are **leaves**. Examples: folder structures, org charts, JSON, HTML, and database indexes.
 
-```text
-          8          <- root
-        /   \
-       3     10
-      / \      \
-     1   6      14   <- leaves: 1, 6, 14 (and more)
-```
+<div class="dg">
+<div class="dg-title">Tree vocabulary</div>
+<svg viewBox="0 0 420 200" width="420"><line x1="242" y1="34" x2="147" y2="70" class="ln"/><line x1="147" y1="94" x2="83" y2="130" class="ln"/><line x1="147" y1="94" x2="210" y2="130" class="ln"/><line x1="242" y1="34" x2="337" y2="70" class="ln"/><line x1="337" y1="94" x2="337" y2="130" class="ln"/><rect x="213" y="10" width="57" height="24" rx="8" class="f-purple"/><text x="242" y="26" text-anchor="middle" style="font-size:12px">8 root</text><rect x="132" y="70" width="30" height="24" rx="8" class="f-blue"/><text x="147" y="86" text-anchor="middle" style="font-size:12px">3</text><rect x="55" y="130" width="57" height="24" rx="8" class="f-green"/><text x="83" y="146" text-anchor="middle" style="font-size:12px">1 leaf</text><rect x="181" y="130" width="57" height="24" rx="8" class="f-green"/><text x="210" y="146" text-anchor="middle" style="font-size:12px">6 leaf</text><rect x="322" y="70" width="30" height="24" rx="8" class="f-blue"/><text x="337" y="86" text-anchor="middle" style="font-size:12px">10</text><rect x="304" y="130" width="64" height="24" rx="8" class="f-green"/><text x="337" y="146" text-anchor="middle" style="font-size:12px">14 leaf</text></svg>
+<div class="dg-row"><span class="bx c-purple">root<small>the single top node</small></span><span class="bx c-blue">internal node<small>has children</small></span><span class="bx c-green">leaf<small>no children</small></span><span class="bx c-grey">height = 3 levels<small>longest root-to-leaf path</small></span></div>
+<div class="dg-cap">8 is the <b>parent</b> of 3 and 10; 3 and 10 are <b>siblings</b>; the nodes under 3 form 3's <b>subtree</b>. Every node except the root has exactly one parent.</div>
+</div>
 
 - **Binary tree**: each node has at most 2 children (left, right).
 - **Depth/height**: number of levels. A balanced tree with n nodes has height ~log n.
@@ -50,6 +49,17 @@ def postorder(node):     # left, right, root   -> delete a tree, compute sizes
 
 inorder(root)    # [1, 3, 6, 8, 10, 14]
 ```
+
+<div class="dg">
+<div class="dg-title">The three DFS orders on the same tree</div>
+<div class="dg-row">
+<table class="dt"><tr><th>order</th><th>rule</th><th>visits</th><th>memory trick</th></tr>
+<tr><td><b>pre</b>order</td><td><b>root</b>, left, right</td><td class="hl-b">8, 3, 1, 6, 10, 14</td><td>root comes <b>pre</b> (before)</td></tr>
+<tr><td><b>in</b>order</td><td>left, <b>root</b>, right</td><td class="hl-g">1, 3, 6, 8, 10, 14</td><td>root <b>in</b> the middle → sorted for a BST</td></tr>
+<tr><td><b>post</b>order</td><td>left, right, <b>root</b></td><td class="hl-y">1, 6, 3, 14, 10, 8</td><td>root comes <b>post</b> (after)</td></tr>
+<tr><td>level order (BFS)</td><td>top to bottom, left to right</td><td class="hl-p">8, 3, 10, 1, 6, 14</td><td>like reading a page</td></tr></table>
+</div>
+</div>
 
 ### Breadth-first (BFS), level by level, using a queue
 
@@ -91,9 +101,25 @@ def count_nodes(node):
     return 1 + count_nodes(node.left) + count_nodes(node.right)
 ```
 
+<div class="dg">
+<div class="dg-title">max_depth: answers flow up from the leaves</div>
+<div class="dg-row nowrap">
+<span class="bx c-green">leaves 1, 6, 14<small>1 + max(0, 0) = 1</small></span><span class="ar">up</span>
+<span class="bx c-blue">node 3: 1 + max(1, 1) = 2<br>node 10: 1 + max(0, 1) = 2</span><span class="ar">up</span>
+<span class="bx c-purple">root 8: 1 + max(2, 2) = <b>3</b></span>
+</div>
+<div class="dg-cap">Empty child (None) returns 0: that's the base case. Each node trusts its children's answers and adds itself.</div>
+</div>
+
 ## Binary Search Tree (BST)
 
 Rule: **everything in the left subtree is smaller, everything in the right is bigger.** So searching is like binary search: O(log n) when balanced.
+
+<div class="dg">
+<div class="dg-title">Searching for 6</div>
+<div class="dg-row nowrap"><span class="bx c-yellow">8<small>6 &lt; 8 → go left</small></span><span class="ar hot"></span><span class="bx c-yellow">3<small>6 &gt; 3 → go right</small></span><span class="ar hot"></span><span class="bx c-green">6<small>found ✔</small></span></div>
+<div class="dg-cap">Each step discards a whole subtree, exactly like discarding half a sorted list in binary search.</div>
+</div>
 
 ```python
 def bst_search(node, target):
@@ -114,6 +140,13 @@ def bst_insert(node, val):
 ```
 
 If you insert sorted data into a plain BST it becomes a "linked list" (O(n)). Self-balancing trees (AVL, Red-Black) fix this. Databases use **B-trees**: very wide balanced trees designed for disk.
+
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">balanced (insert 4,2,6,1,3,5,7)</span><span class="bx c-green">height 3 → ~log n steps</span></div>
+<div class="dg-col"><span class="dg-label">degenerate (insert 1,2,3,4,5,6,7)</span><span class="bx c-red left">1 → 2 → 3 → 4 → 5 → 6 → 7<small>every node has only a right child: height 7 → n steps</small></span></div>
+</div>
+</div>
 
 <div class="viz" data-viz="bst-insert"></div>
 
@@ -138,6 +171,14 @@ class Trie:
             node = node[ch]
         return True
 ```
+
+<div class="dg">
+<div class="dg-title">A trie holding "car", "cat" and "do"</div>
+<div class="dg-row nowrap"><span class="bx c-grey">root</span><span class="ar"></span>
+<div class="dg-col left"><div class="dg-row nowrap"><span class="bx c-blue">c</span><span class="ar"></span><span class="bx c-blue">a</span><span class="ar"></span><div class="dg-col"><span class="bx c-green">r $</span><span class="bx c-green">t $</span></div></div>
+<div class="dg-row nowrap"><span class="bx c-blue">d</span><span class="ar"></span><span class="bx c-green">o $</span></div></div></div>
+<div class="dg-cap">Words sharing a prefix share a path. <code>starts_with("ca")</code> follows c → a and succeeds in 2 steps, however many words are stored.</div>
+</div>
 
 ## Practice
 

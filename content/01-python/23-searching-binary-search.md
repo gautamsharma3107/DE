@@ -24,14 +24,30 @@ def linear_search(items, target):
 
 On a **sorted** list, look at the middle. If the target is smaller, throw away the right half; if bigger, throw away the left half. Repeat.
 
-```text
-Find 23 in [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
- step 1: middle = 16  -> 23 is bigger, search right half
- step 2: middle = 56  -> 23 is smaller, search left part
- step 3: middle = 23  -> found!
-```
+<div class="walk" data-title="Find 23 in a sorted list" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells idx"><span data-i="0" class="hl-b">2</span><span data-i="1" class="hl-b">5</span><span data-i="2" class="hl-b">8</span><span data-i="3" class="hl-b">12</span><span data-i="4" class="hl-y">16</span><span data-i="5" class="hl-b">23</span><span data-i="6" class="hl-b">38</span><span data-i="7" class="hl-b">56</span><span data-i="8" class="hl-b">72</span><span data-i="9" class="hl-b">91</span></span></div></div>
+<p class="say" markdown="1">Search space: all 10 items (blue). Middle = index 4 → 16. 23 &gt; 16, and the list is sorted, so 23 can't be anywhere on the left.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells idx"><span data-i="0" class="hl-x">2</span><span data-i="1" class="hl-x">5</span><span data-i="2" class="hl-x">8</span><span data-i="3" class="hl-x">12</span><span data-i="4" class="hl-x">16</span><span data-i="5" class="hl-b">23</span><span data-i="6" class="hl-b">38</span><span data-i="7" class="hl-y">56</span><span data-i="8" class="hl-b">72</span><span data-i="9" class="hl-b">91</span></span></div></div>
+<p class="say" markdown="1">Half the list is gone in one step. New middle = index 7 → 56. 23 &lt; 56, so throw away 56 and everything right of it.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells idx"><span data-i="0" class="hl-x">2</span><span data-i="1" class="hl-x">5</span><span data-i="2" class="hl-x">8</span><span data-i="3" class="hl-x">12</span><span data-i="4" class="hl-x">16</span><span data-i="5" class="hl-g">23</span><span data-i="6" class="hl-b">38</span><span data-i="7" class="hl-x">56</span><span data-i="8" class="hl-x">72</span><span data-i="9" class="hl-x">91</span></span></div></div>
+<p class="say" markdown="1">Middle of [23, 38] = index 5 → 23. Found in **3** looks instead of 6 for a linear scan. Every look halves the remaining space: 1,000,000 → 500,000 → … → 1 takes only about 20 steps.</p>
+</div>
+</div>
 
 1 million items need only ~20 steps.
+
+| Items | Linear search (worst) | Binary search (worst) |
+|---|---|---|
+| 1,000 | 1,000 | 10 |
+| 1,000,000 | 1,000,000 | 20 |
+| 1,000,000,000 | 1,000,000,000 | 30 |
+
+**Classic bugs:** using `while lo < hi` with `hi = mid - 1` (skips a value), or `lo = mid` instead of `mid + 1` (infinite loop when two items remain). Always test with lists of length 0, 1 and 2.
 
 ```python
 def binary_search(nums, target):
@@ -77,6 +93,12 @@ def first_true(lo, hi, condition):
 # Example: integer square root of 50
 first_true(0, 50, lambda x: x * x > 50) - 1    # 7
 ```
+
+<div class="dg">
+<div class="dg-row"><span class="dg-label">x</span><span class="cells"><span>0</span><span>…</span><span>5</span><span>6</span><span>7</span><span class="hl-g">8</span><span>9</span><span>…</span><span>50</span></span></div>
+<div class="dg-row"><span class="dg-label">x² &gt; 50?</span><span class="cells"><span class="hl-r">no</span><span class="hl-r">…</span><span class="hl-r">no</span><span class="hl-r">no</span><span class="hl-r">no</span><span class="hl-g">yes</span><span class="hl-g">yes</span><span class="hl-g">…</span><span class="hl-g">yes</span></span></div>
+<div class="dg-cap">The answers form one block of "no" followed by one block of "yes". Binary search finds the boundary (8), so √50 rounded down is 7. You're searching over possible <b>answers</b>, not over a list.</div>
+</div>
 
 ## Where you'll meet this in data engineering
 

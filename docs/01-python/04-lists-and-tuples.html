@@ -26,6 +26,12 @@
 <span class="n">empty</span> <span class="o">=</span> <span class="p">[]</span>
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-title">A list is a row of numbered slots</div>
+<div class="dg-row"><span class="ntag">cities</span><span class="ar"></span><span class="cells idx"><span data-i="0" class="hl-b">"Delhi"</span><span data-i="1" class="hl-b">"Mumbai"</span><span data-i="2" class="hl-b">"Pune"</span></span></div>
+<div class="dg-cap">Order is kept, duplicates are allowed, and you can reach any slot instantly by its index (that's O(1), see the Big-O lesson).</div>
+</div>
+
 <p>Indexing and slicing work exactly like strings:</p>
 <div class="highlight"><pre><span></span><code><span class="n">cities</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>      <span class="c1"># 'Delhi'</span>
 <span class="n">cities</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>     <span class="c1"># 'Pune'</span>
@@ -46,6 +52,74 @@
 <span class="n">cities</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>              <span class="c1"># empty it</span>
 </code></pre></div>
 
+<div class="walk" data-title="Watch the list change">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span data-i="0">"Delhi"</span><span data-i="1">"Mumbai"</span><span data-i="2">"Pune"</span></span></div>
+</div>
+<p class="say">Start: <code>cities = ["Delhi", "Mumbai", "Pune"]</code>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span data-i="0">"Delhi"</span><span data-i="1" class="hl-y">"Bengaluru"</span><span data-i="2">"Pune"</span></span></div>
+</div>
+<p class="say"><code>cities[1] = "Bengaluru"</code> overwrites slot 1. The list is changed <strong>in place</strong>: same list object, new contents.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span data-i="0">"Delhi"</span><span data-i="1">"Bengaluru"</span><span data-i="2">"Pune"</span><span data-i="3" class="hl-g">"Chennai"</span></span></div>
+</div>
+<p class="say"><code>append("Chennai")</code> adds to the <strong>end</strong>. This is fast (O(1)) because nothing else has to move.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span data-i="0" class="hl-g">"Jaipur"</span><span data-i="1" class="hl-y">"Delhi"</span><span data-i="2" class="hl-y">"Bengaluru"</span><span data-i="3" class="hl-y">"Pune"</span><span data-i="4" class="hl-y">"Chennai"</span></span></div>
+</div>
+<p class="say"><code>insert(0, "Jaipur")</code> adds at the <strong>front</strong>. Every other item must shift one place right (yellow), so this is slow (O(n)) on big lists. If you often add/remove at the front, use <code>collections.deque</code> instead.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span data-i="0">"Jaipur"</span><span data-i="1">"Delhi"</span><span data-i="2">"Bengaluru"</span><span data-i="3">"Pune"</span><span data-i="4" class="hl-r">"Chennai"</span></span><span class="ar">pop()</span><span class="bx c-red"><code>last = "Chennai"</code></span></div>
+</div>
+<p class="say"><code>pop()</code> removes the last item <strong>and gives it back to you</strong>. <code>pop(0)</code> would remove the first, again shifting everyone left.</p>
+</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>What it does</th>
+<th>Speed on a big list</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lst[i]</code>, <code>lst[i] = x</code></td>
+<td>read / overwrite one slot</td>
+<td>O(1) fast</td>
+</tr>
+<tr>
+<td><code>lst.append(x)</code>, <code>lst.pop()</code></td>
+<td>add / remove at the end</td>
+<td>O(1) fast</td>
+</tr>
+<tr>
+<td><code>lst.insert(0, x)</code>, <code>lst.pop(0)</code></td>
+<td>add / remove at the front</td>
+<td>O(n) slow</td>
+</tr>
+<tr>
+<td><code>x in lst</code>, <code>lst.index(x)</code>, <code>lst.remove(x)</code></td>
+<td>search for a value</td>
+<td>O(n) slow (use a set for lookups!)</td>
+</tr>
+<tr>
+<td><code>lst.sort()</code></td>
+<td>sort</td>
+<td>O(n log n)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="sorting-and-other-helpers">Sorting and other helpers</h2>
 <div class="highlight"><pre><span></span><code><span class="n">nums</span> <span class="o">=</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
 <span class="n">nums</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>                 <span class="c1"># sorts in place -&gt; [1, 2, 5, 9]</span>
@@ -62,6 +136,17 @@
 <span class="n">nums</span><span class="o">.</span><span class="n">reverse</span><span class="p">()</span>                      <span class="c1"># reverse in place</span>
 </code></pre></div>
 
+<div class="admonition warning">
+<p class="admonition-title"><code>sort()</code> returns <code>None</code></p>
+<p>A very common bug: <code>nums = nums.sort()</code> sets <code>nums</code> to <code>None</code>. <code>list.sort()</code> changes the list in place and returns nothing. Use either <code>nums.sort()</code> on its own line, or <code>nums = sorted(nums)</code>.</p>
+</div>
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">nums.sort()</span><span class="bx c-yellow">changes <b>this</b> list<small>returns None</small></span></div>
+<div class="dg-col"><span class="dg-label">sorted(nums)</span><span class="bx c-green">builds a <b>new</b> list<small>original untouched; works on any iterable (tuples, sets, dict keys…)</small></span></div>
+</div>
+</div>
+
 <h2 id="sorting-records-very-common">Sorting records (very common)</h2>
 <div class="highlight"><pre><span></span><code><span class="n">employees</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"Asha"</span><span class="p">,</span> <span class="mi">50000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Ravi"</span><span class="p">,</span> <span class="mi">72000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Meena"</span><span class="p">,</span> <span class="mi">61000</span><span class="p">)]</span>
 <span class="n">by_salary</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">employees</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="n">e</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -69,6 +154,24 @@
 </code></pre></div>
 
 <p><code>lambda e: e[1]</code> is a tiny unnamed function: "given a record, use its 2nd item to sort". More in the Functions lesson.</p>
+<div class="dg">
+<div class="dg-title">How key= works</div>
+<div class="dg-row nowrap">
+<div class="dg-col"><span class="bx">("Asha", 50000)</span><span class="bx">("Ravi", 72000)</span><span class="bx">("Meena", 61000)</span></div>
+<span class="ar">key picks e[1]</span>
+<div class="dg-col"><span class="bx c-yellow">50000</span><span class="bx c-yellow">72000</span><span class="bx c-yellow">61000</span></div>
+<span class="ar">sort keys, high→low</span>
+<div class="dg-col"><span class="bx c-green">("Ravi", 72000)</span><span class="bx c-green">("Meena", 61000)</span><span class="bx c-green">("Asha", 50000)</span></div>
+</div>
+<div class="dg-cap">Python calls the key function once per item, sorts by those results, but gives you back the <b>original</b> items.</div>
+</div>
+
+<p>Sort by two things at once by returning a tuple from the key. Tuples compare item by item, so this sorts by department, then by salary high-to-low inside each department:</p>
+<div class="highlight"><pre><span></span><code><span class="n">staff</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"Data"</span><span class="p">,</span> <span class="s2">"Asha"</span><span class="p">,</span> <span class="mi">50000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="s2">"Ravi"</span><span class="p">,</span> <span class="mi">72000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Data"</span><span class="p">,</span> <span class="s2">"Meena"</span><span class="p">,</span> <span class="mi">61000</span><span class="p">)]</span>
+<span class="nb">sorted</span><span class="p">(</span><span class="n">staff</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="p">(</span><span class="n">e</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="o">-</span><span class="n">e</span><span class="p">[</span><span class="mi">2</span><span class="p">]))</span>
+<span class="c1"># [('Data', 'Meena', 61000), ('Data', 'Asha', 50000), ('Sales', 'Ravi', 72000)]</span>
+</code></pre></div>
+
 <h2 id="copying-a-classic-trap">Copying: a classic trap</h2>
 <div class="highlight"><pre><span></span><code><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
 <span class="n">b</span> <span class="o">=</span> <span class="n">a</span>          <span class="c1"># NOT a copy: b and a are the SAME list</span>
@@ -80,6 +183,46 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>       <span class="c1"># [1, 2, 3, 4]  unchanged</span>
 </code></pre></div>
 
+<div class="walk" data-title="Why b = a is not a copy">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="ntag">a</span><span class="ar"></span><span class="cells"><span>1</span><span>2</span><span>3</span></span></div>
+</div>
+<p class="say"><code>a = [1, 2, 3]</code> creates <strong>one</strong> list object and ties the name <code>a</code> to it.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row">
+<div class="dg-col"><span class="ntag">a</span><span class="ntag">b</span></div><span class="ar hot">both</span><span class="cells"><span>1</span><span>2</span><span>3</span></span></div>
+</div>
+<p class="say"><code>b = a</code> ties a second name to the <strong>same</strong> list. No new list is made. There is still only one list in memory.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row">
+<div class="dg-col"><span class="ntag">a</span><span class="ntag">b</span></div><span class="ar hot">both</span><span class="cells"><span>1</span><span>2</span><span>3</span><span class="hl-r">4</span></span></div>
+</div>
+<p class="say"><code>b.append(4)</code> changes that one list. Since <code>a</code> points to it too, <code>print(a)</code> shows <code>[1, 2, 3, 4]</code>. Nothing "leaked"; there was only ever one list.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="ntag">a</span><span class="ar"></span><span class="cells"><span>1</span><span>2</span><span>3</span><span>4</span></span></div>
+<div class="dg-row"><span class="ntag">c</span><span class="ar hot">its own list</span><span class="cells"><span class="hl-g">1</span><span class="hl-g">2</span><span class="hl-g">3</span><span class="hl-g">4</span><span class="hl-g">5</span></span></div>
+</div>
+<p class="say"><code>c = a.copy()</code> builds a <strong>new</strong> list with the same items. Now <code>c.append(5)</code> only changes <code>c</code>. Use <code>a is c</code> to check: <code>False</code> (different objects), while <code>a == c</code> compares contents.</p>
+</div>
+</div>
+<p><strong>Shallow vs deep copy.</strong> <code>.copy()</code> copies only the outer list. If the items are themselves lists, both copies still share those inner lists:</p>
+<div class="highlight"><pre><span></span><code><span class="n">grid</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]</span>
+<span class="n">shallow</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">shallow</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">99</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>        <span class="c1"># [[99, 0], [0, 0]]  inner list was shared!</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<span class="n">deep</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>   <span class="c1"># copies everything, all the way down</span>
+</code></pre></div>
+
+<p>The same trap appears when you build a grid like this: <code>[[0] * 3] * 3</code> makes <strong>three names for one inner list</strong>. Use <code>[[0] * 3 for _ in range(3)]</code> instead.</p>
 <p>For lists inside lists, use <code>import copy; copy.deepcopy(x)</code>.</p>
 <h2 id="lists-of-lists-2d-data">Lists of lists (2D data)</h2>
 <div class="highlight"><pre><span></span><code><span class="n">table</span> <span class="o">=</span> <span class="p">[</span>
@@ -90,6 +233,16 @@
 <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">table</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
 </code></pre></div>
+
+<div class="dg">
+<div class="dg-title">table[1][1]: first pick the row, then the column</div>
+<div class="dg-row">
+<table class="dt"><tr><th></th><th>[0]</th><th>[1]</th><th>[2]</th></tr>
+<tr><th>[0]</th><td>1</td><td>"Asha"</td><td>50000</td></tr>
+<tr class="hl-y"><th>[1]</th><td>2</td><td class="hl-g">"Ravi"</td><td>72000</td></tr></table>
+</div>
+<div class="dg-cap"><code>table[1]</code> is the whole yellow row (a list). <code>[1]</code> on that row picks "Ravi". This is how CSV rows look after reading them with the <code>csv</code> module.</div>
+</div>
 
 <h2 id="tuples-an-ordered-unchangeable-collection">Tuples: an ordered, unchangeable collection</h2>
 <p>A <strong>tuple</strong> is like a list but <strong>immutable</strong>. Use it for fixed records.</p>
@@ -103,6 +256,21 @@
 <p><strong>Unpacking</strong> pulls values out into variables:</p>
 <div class="highlight"><pre><span></span><code><span class="n">name</span><span class="p">,</span> <span class="n">age</span><span class="p">,</span> <span class="n">city</span> <span class="o">=</span> <span class="n">record</span>
 <span class="n">first</span><span class="p">,</span> <span class="o">*</span><span class="n">rest</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>    <span class="c1"># first=1, rest=[2, 3, 4]</span>
+</code></pre></div>
+
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-blue">("Asha", 28, "Delhi")</span><span class="ar">unpack</span><span class="ntag">name</span>=<span class="bx">"Asha"</span><span class="ntag">age</span>=<span class="bx">28</span><span class="ntag">city</span>=<span class="bx">"Delhi"</span></div>
+<div class="dg-cap">The number of names on the left must match the number of items, unless you use <code>*</code> to collect "the rest". Otherwise you get <code>ValueError: too many values to unpack</code>.</div>
+</div>
+
+<p>Unpacking is everywhere in real code:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">salary</span> <span class="ow">in</span> <span class="n">employees</span><span class="p">:</span>          <span class="c1"># unpack each tuple in a loop</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">salary</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">city</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([</span><span class="s2">"Delhi"</span><span class="p">,</span> <span class="s2">"Pune"</span><span class="p">]):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">city</span><span class="p">)</span>
+
+<span class="n">total</span><span class="p">,</span> <span class="n">average</span> <span class="o">=</span> <span class="n">summarise</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>        <span class="c1"># a function returning two values</span>
 </code></pre></div>
 
 <p>Why use tuples?</p>

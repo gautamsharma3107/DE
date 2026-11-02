@@ -33,6 +33,62 @@
 <li><code>return</code> sends a value back. Without <code>return</code>, a function returns <code>None</code>.</li>
 <li><code>return</code> immediately exits the function.</li>
 </ul>
+<div class="dg">
+<div class="dg-title">A function is a little machine</div>
+<div class="dg-row nowrap">
+<span class="bx c-yellow">"Gautam"<small>argument (input)</small></span>
+<span class="ar">goes in as name</span>
+<span class="bx c-blue wide"><b>greet(name)</b><small>the body runs with name = "Gautam"</small></span>
+<span class="ar">return</span>
+<span class="bx c-green">"Hello, Gautam!"<small>result (output)</small></span>
+</div>
+<div class="dg-cap"><b>Parameter</b> = the name in the definition (<code>name</code>). <b>Argument</b> = the actual value you pass in (<code>"Gautam"</code>).</div>
+</div>
+
+<h3 id="what-happens-during-a-call-the-call-stack">What happens during a call: the call stack</h3>
+<p>When one function calls another, Python pauses the first one, runs the second, and comes back. It keeps track using a <strong>call stack</strong>: a pile of "frames", one per running function, each with its own local variables.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">clean</span><span class="p">(</span><span class="n">email</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">email</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span><span class="n">raw_email</span><span class="p">):</span>
+    <span class="n">email</span> <span class="o">=</span> <span class="n">clean</span><span class="p">(</span><span class="n">raw_email</span><span class="p">)</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"registered </span><span class="si">{</span><span class="n">email</span><span class="si">}</span><span class="s2">"</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">register</span><span class="p">(</span><span class="s2">"  Asha@X.com "</span><span class="p">))</span>
+</code></pre></div>
+
+<div class="walk" data-title="The call stack, frame by frame">
+<div class="frame">
+<div class="dg">
+<div class="dg-col"><span class="bx c-grey wide">main program<small>calls register("␣␣Asha@X.com␣")</small></span></div>
+</div>
+<p class="say">The program starts at the bottom of the stack. It reaches <code>register(...)</code> and has to wait for the answer.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-col"><span class="bx c-blue wide">register<small>raw_email = "␣␣Asha@X.com␣"<br>calls clean(raw_email)…</small></span><span class="bx c-grey wide">main program <small>(paused)</small></span></div>
+</div>
+<p class="say">A new frame for <code>register</code> is pushed on top. It has its own local variable <code>raw_email</code>. It calls <code>clean</code>, so it pauses too.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-col"><span class="bx c-yellow wide">clean<small>email = "␣␣Asha@X.com␣"<br>returns "asha@x.com"</small></span><span class="bx c-blue wide">register <small>(paused)</small></span><span class="bx c-grey wide">main program <small>(paused)</small></span></div>
+</div>
+<p class="say"><code>clean</code> runs on top of the stack. Its <code>email</code> variable is separate from anything in <code>register</code>. It returns <code>"asha@x.com"</code>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-col"><span class="bx c-blue wide">register<small>email = "asha@x.com"<br>returns "registered asha@x.com"</small></span><span class="bx c-grey wide">main program <small>(paused)</small></span></div>
+</div>
+<p class="say"><code>clean</code>'s frame is <strong>popped</strong> off and thrown away (its local variables are gone). <code>register</code> resumes with the returned value and returns its own result.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-col"><span class="bx c-green wide">main program<small>prints "registered asha@x.com"</small></span></div>
+</div>
+<p class="say">Back at the bottom. This is also why tracebacks list several lines: they show the call stack at the moment of the crash, oldest call at the top, the failing line at the bottom.</p>
+</div>
+</div>
 <h2 id="parameters-and-arguments">Parameters and arguments</h2>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"append"</span><span class="p">):</span>      <span class="c1"># mode has a DEFAULT value</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loading </span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2"> rows into </span><span class="si">{</span><span class="n">table</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
@@ -43,20 +99,51 @@
 <span class="n">load</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"overwrite"</span><span class="p">,</span> <span class="n">rows</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>          <span class="c1"># mix: positional first</span>
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-title">How arguments are matched to parameters</div>
+<div class="dg-row"><span class="bx c-yellow"><code>load("orders", 500)</code></span><span class="ar">by position</span><span class="bx c-blue">table = "orders"</span><span class="bx c-blue">rows = 500</span><span class="bx c-green">mode = "append"<small>default</small></span></div>
+<div class="dg-row"><span class="bx c-purple"><code>load("orders", mode="overwrite", rows=10)</code></span><span class="ar">by name</span><span class="bx c-blue">table = "orders"</span><span class="bx c-blue">rows = 10</span><span class="bx c-blue">mode = "overwrite"</span></div>
+<div class="dg-cap">Positional arguments fill parameters left to right; keyword arguments go to the parameter with that name, in any order. Positional must always come before keyword.</div>
+</div>
+
+<p>Rules for defaults: parameters with defaults must come <strong>after</strong> those without (<code>def f(a, b=1)</code> is fine, <code>def f(a=1, b)</code> is a <code>SyntaxError</code>). Keyword arguments make calls self-documenting: <code>load("orders", 500, True)</code> is a puzzle; <code>load("orders", 500, truncate=True)</code> is obvious.</p>
 <div class="admonition warning">
 <p class="admonition-title">Never use a mutable default</p>
 <p><code>python
 def add_item(item, bucket=[]):    # BAD: the same list is reused across calls!
     bucket.append(item)
-    return bucket</code>
-Use <code>None</code> instead:
-<code>python
+    return bucket</code></p>
+</div>
+<div class="walk" data-title="Why the mutable default bites">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">def add_item(item, bucket=[])</span><span class="ar">creates once</span><span class="cells"><span class="hl-y">&nbsp;&nbsp;</span></span></div>
+</div>
+<p class="say">The default <code>[]</code> is created <strong>once</strong>, when Python reads the <code>def</code> line, not each time you call the function.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx">add_item("a")</span><span class="ar"></span><span class="cells"><span class="hl-y">"a"</span></span></div>
+</div>
+<p class="say">First call: <code>bucket</code> is that shared list; "a" is appended. Returns <code>["a"]</code>. Looks fine.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx">add_item("b")</span><span class="ar"></span><span class="cells"><span class="hl-y">"a"</span><span class="hl-r">"b"</span></span></div>
+</div>
+<p class="say">Second call: you expected <code>["b"]</code> but got <code>["a", "b"]</code>. The <strong>same</strong> list was reused and still holds "a" from last time. With <code>bucket=None</code> a fresh list is made inside the body on every call.</p>
+</div>
+</div>
+<div class="highlight"><pre><span></span><code>Use `None` instead:
+```python
 def add_item(item, bucket=None):
     if bucket is None:
         bucket = []
     bucket.append(item)
-    return bucket</code></p>
-</div>
+    return bucket
+```
+</code></pre></div>
+
 <h2 id="args-and-kwargs-any-number-of-arguments">*args and **kwargs: any number of arguments</h2>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="o">*</span><span class="n">numbers</span><span class="p">):</span>              <span class="c1"># numbers is a tuple</span>
     <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>
@@ -78,6 +165,16 @@ def add_item(item, bucket=None):
 <span class="n">cfg</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"table"</span><span class="p">:</span> <span class="s2">"orders"</span><span class="p">,</span> <span class="s2">"rows"</span><span class="p">:</span> <span class="mi">5</span><span class="p">}</span>
 <span class="n">load</span><span class="p">(</span><span class="o">**</span><span class="n">cfg</span><span class="p">)</span>               <span class="c1"># same as load(table="orders", rows=5)</span>
 </code></pre></div>
+
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-grey"><code>log(</code></span><span class="bx c-yellow">"INFO"</span><span class="bx c-blue">"started"</span><span class="bx c-blue">"step 1"</span><span class="bx c-purple">job="daily_load"</span><span class="bx c-grey"><code>)</code></span>
+</div>
+<div class="dg-row"><span class="ar ar-down"></span></div>
+<div class="dg-row nowrap">
+<span class="bx c-yellow">level = "INFO"</span><span class="bx c-blue">messages = ("started", "step 1")<small>*args collects extra positional → tuple</small></span><span class="bx c-purple">extra = {"job": "daily_load"}<small>**kwargs collects extra keyword → dict</small></span>
+</div>
+</div>
 
 <h2 id="returning-multiple-values">Returning multiple values</h2>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">stats</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
@@ -107,6 +204,18 @@ def add_item(item, bucket=None):
 </code></pre></div>
 
 <p>Functions can <strong>read</strong> globals, but should not change them. Pass values in as parameters and <code>return</code> results out; it keeps code testable.</p>
+<div class="dg">
+<div class="dg-title">Where Python looks for a name: L → E → G → B</div>
+<div class="dg-col">
+<span class="bx c-grey wide" style="min-width:420px"><b>Built-in</b><small>print, len, range, …</small>
+<span class="bx c-purple" style="display:block;margin:8px 10px 2px"><b>Global</b><small>names at the top level of the file: total</small>
+<span class="bx c-blue" style="display:block;margin:8px 10px 2px"><b>Enclosing</b><small>the outer function, if functions are nested</small>
+<span class="bx c-yellow" style="display:block;margin:8px 10px 2px"><b>Local</b><small>inside add(): x, result</small></span></span></span></span>
+</div>
+<div class="dg-cap">Python searches from the innermost box outwards and uses the first match. Code outside can't see into an inner box: that's why <code>print(result)</code> fails.</div>
+</div>
+
+<p>If you really must change a global inside a function, you need the <code>global</code> keyword (<code>global total</code>). Treat that as a code smell; returning a value is almost always cleaner.</p>
 <h2 id="functions-are-values">Functions are values</h2>
 <p>You can store functions in variables, pass them to other functions, and return them.</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">to_upper</span><span class="p">(</span><span class="n">s</span><span class="p">):</span> <span class="k">return</span> <span class="n">s</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
@@ -120,6 +229,11 @@ def add_item(item, bucket=None):
 </code></pre></div>
 
 <p>This idea powers decorators (next lessons) and pipeline frameworks.</p>
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-grey">"␣␣HeLLo␣"</span><span class="ar">str.strip</span><span class="bx c-yellow">"HeLLo"</span><span class="ar">to_lower</span><span class="bx c-green">"hello"</span></div>
+<div class="dg-cap">A pipeline is just a list of functions applied one after another. Note we put <code>to_lower</code> in the list, <b>not</b> <code>to_lower()</code>: without brackets you pass the function itself; with brackets you'd call it immediately.</div>
+</div>
+
 <h2 id="lambda-tiny-anonymous-functions">lambda: tiny anonymous functions</h2>
 <div class="highlight"><pre><span></span><code><span class="n">square</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span>            <span class="c1"># same as def square(x): return x * x</span>
 <span class="nb">sorted</span><span class="p">([</span><span class="s2">"bb"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"ccc"</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>

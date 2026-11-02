@@ -29,10 +29,13 @@
 
 <h2 id="indexing-and-slicing">Indexing and slicing</h2>
 <p>Each character has a position (index) starting at <strong>0</strong>. Negative indexes count from the end.</p>
-<div class="highlight"><pre><span></span><code> text  =  P  y  t  h  o  n
- index    0  1  2  3  4  5
- neg     -6 -5 -4 -3 -2 -1
-</code></pre></div>
+<div class="dg">
+<div class="dg-title">Every character has two addresses</div>
+<div class="dg-row"><span class="dg-label" style="width:70px">index</span><span class="cells"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></span></div>
+<div class="dg-row"><span class="dg-label" style="width:70px">text</span><span class="cells"><span class="hl-b">P</span><span class="hl-b">y</span><span class="hl-b">t</span><span class="hl-b">h</span><span class="hl-b">o</span><span class="hl-b">n</span></span></div>
+<div class="dg-row"><span class="dg-label" style="width:70px">negative</span><span class="cells"><span>-6</span><span>-5</span><span>-4</span><span>-3</span><span>-2</span><span>-1</span></span></div>
+<div class="dg-cap">Count from the front starting at 0, or from the back starting at -1. <code>text[-1]</code> is always the last character, however long the string is.</div>
+</div>
 
 <div class="highlight"><pre><span></span><code><span class="n">text</span> <span class="o">=</span> <span class="s2">"Python"</span>
 <span class="n">text</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>      <span class="c1"># 'P'</span>
@@ -45,11 +48,57 @@
 </code></pre></div>
 
 <p>Slicing rule: <code>s[start:stop:step]</code> and <strong>stop is never included</strong>.</p>
+<p>The easiest way to remember this: imagine the index numbers sit on the <strong>gaps between</strong> characters. A slice cuts at two gaps and keeps what is in between.</p>
+<div class="walk" data-title="How slicing picks characters">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells"><span class="hl-y">P</span><span class="hl-y">y</span><span class="hl-y">t</span><span>h</span><span>o</span><span>n</span></span></div>
+<div class="dg-row"><span class="bx c-yellow"><code>text[0:3]</code> → <code>'Pyt'</code></span></div>
+</div>
+<p class="say"><code>text[0:3]</code>: start at index 0, stop <strong>before</strong> index 3. You get indexes 0, 1, 2. Handy fact: the length of the result is <code>stop - start</code> = 3.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells"><span>P</span><span>y</span><span class="hl-g">t</span><span class="hl-g">h</span><span class="hl-g">o</span><span class="hl-g">n</span></span></div>
+<div class="dg-row"><span class="bx c-green"><code>text[2:]</code> → <code>'thon'</code></span></div>
+</div>
+<p class="say">Leave out <code>stop</code> and the slice runs to the end. Leave out <code>start</code> (<code>text[:2]</code>) and it starts from the beginning.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells"><span class="hl-p">P</span><span>y</span><span class="hl-p">t</span><span>h</span><span class="hl-p">o</span><span>n</span></span></div>
+<div class="dg-row"><span class="bx c-purple"><code>text[::2]</code> → <code>'Pto'</code></span></div>
+</div>
+<p class="say">The third number is the <strong>step</strong>. A step of 2 takes every second character.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells"><span class="hl-r">P</span><span class="hl-r">y</span><span class="hl-r">t</span><span class="hl-r">h</span><span class="hl-r">o</span><span class="hl-r">n</span></span><span class="ar ar-left">walk backwards</span></div>
+<div class="dg-row"><span class="bx c-red"><code>text[::-1]</code> → <code>'nohtyP'</code></span></div>
+</div>
+<p class="say">A step of <strong>-1</strong> walks from the end to the start, which reverses the string. This is the classic one-liner for "is it a palindrome?" checks: <code>s == s[::-1]</code>.</p>
+</div>
+</div>
+<p>Slicing never raises an error for out-of-range numbers: <code>"abc"[1:100]</code> simply gives <code>'bc'</code>. Indexing a single position that doesn't exist (<code>"abc"[10]</code>) <strong>does</strong> raise <code>IndexError</code>.</p>
+<p>Real use: file names and dates often have fixed layouts.</p>
+<div class="highlight"><pre><span></span><code><span class="n">fname</span> <span class="o">=</span> <span class="s2">"sales_2024-03-15.csv"</span>
+<span class="n">date_part</span> <span class="o">=</span> <span class="n">fname</span><span class="p">[</span><span class="mi">6</span><span class="p">:</span><span class="mi">16</span><span class="p">]</span>       <span class="c1"># '2024-03-15'</span>
+<span class="n">ext</span> <span class="o">=</span> <span class="n">fname</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">:]</span>              <span class="c1"># 'csv'</span>
+<span class="n">year</span> <span class="o">=</span> <span class="n">date_part</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span>          <span class="c1"># '2024'</span>
+</code></pre></div>
+
 <p>Strings are <strong>immutable</strong>: you can't change one character in place.</p>
 <div class="highlight"><pre><span></span><code><span class="n">text</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"J"</span>           <span class="c1"># TypeError</span>
 <span class="n">text</span> <span class="o">=</span> <span class="s2">"J"</span> <span class="o">+</span> <span class="n">text</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>   <span class="c1"># make a new string instead: 'Jython'</span>
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-row"><span class="ntag">text</span><span class="ar"></span><span class="bx c-ghost dim">"Python"<small>old string, unchanged</small></span></div>
+<div class="dg-row"><span class="ntag">text</span><span class="ar hot">now points to</span><span class="bx c-green">"Jython"<small>a brand-new string</small></span></div>
+<div class="dg-cap">"Changing" a string always means building a new one and moving the name tag to it.</div>
+</div>
+
+<p>Why immutable? It makes strings safe to share (two names can point to the same text without one accidentally changing it for the other) and lets Python use them as dictionary keys.</p>
 <h2 id="the-string-methods-youll-use-most">The string methods you'll use most</h2>
 <div class="highlight"><pre><span></span><code><span class="n">s</span> <span class="o">=</span> <span class="s2">"  Hello, Data World  "</span>
 <span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>          <span class="c1"># 'Hello, Data World'  remove spaces at both ends</span>
@@ -70,6 +119,39 @@
 </code></pre></div>
 
 <p>Methods return a <strong>new</strong> string; they don't change the original. So write <code>s = s.strip()</code>.</p>
+<div class="walk" data-title="Chaining methods: each step makes a new string">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey"><code>"␣␣Delhi,␣INDIA␣␣"</code><small>raw value from a CSV (␣ = space)</small></span></div>
+</div>
+<p class="say">Start with messy input: extra spaces at both ends and inconsistent capitals.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey"><code>"␣␣Delhi,␣INDIA␣␣"</code></span><span class="ar hot">.strip()</span><span class="bx c-blue"><code>"Delhi,␣INDIA"</code></span></div>
+</div>
+<p class="say"><code>.strip()</code> removes whitespace (spaces, tabs, newlines) from <strong>both ends only</strong>. The space in the middle stays.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue"><code>"Delhi,␣INDIA"</code></span><span class="ar hot">.lower()</span><span class="bx c-yellow"><code>"delhi,␣india"</code></span></div>
+</div>
+<p class="say"><code>.lower()</code> makes everything lowercase, so <code>"INDIA"</code>, <code>"India"</code> and <code>"india"</code> all match later.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow"><code>"delhi,␣india"</code></span><span class="ar hot">.split(",")</span><span class="bx c-green"><code>["delhi", "␣india"]</code><small>a list</small></span></div>
+</div>
+<p class="say"><code>.split(",")</code> cuts at every comma and returns a <strong>list</strong>. Notice <code>"␣india"</code> still has a leading space; you would strip each part too. All of this can be written in one line: <code>s.strip().lower().split(",")</code>.</p>
+</div>
+</div>
+<h3 id="split-and-join-are-opposites"><code>split</code> and <code>join</code> are opposites</h3>
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow"><code>"2024-01-15"</code></span><span class="ar hot">.split("-")</span><span class="bx c-green"><code>["2024", "01", "15"]</code></span><span class="ar ar-left hot">"-".join(…)</span></div>
+<div class="dg-cap"><code>split</code> turns text into a list; <code>join</code> glues a list back into text. Note <code>join</code> is called on the <b>separator</b>, not on the list.</div>
+</div>
+
+<p><code>join</code> only works on a list of strings. <code>",".join([1, 2])</code> fails; convert first: <code>",".join(str(x) for x in [1, 2])</code>.</p>
 <h2 id="f-strings-building-text-from-values">f-strings: building text from values</h2>
 <div class="highlight"><pre><span></span><code><span class="n">name</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">secs</span> <span class="o">=</span> <span class="s2">"orders"</span><span class="p">,</span> <span class="mi">15234</span><span class="p">,</span> <span class="mf">3.14159</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loaded </span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2"> rows into </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">secs</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s"</span><span class="p">)</span>
@@ -82,9 +164,48 @@
 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rows</span><span class="si">=}</span><span class="s2">"</span>        <span class="c1"># 'rows=15234'  debug shortcut</span>
 </code></pre></div>
 
+<p>How to read a format spec: everything after the <code>:</code> describes <strong>how</strong> to show the value.</p>
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey"><code>{</code></span><span class="bx c-blue"><code>secs</code><small>the value</small></span><span class="bx c-grey"><code>:</code></span><span class="bx c-yellow"><code>.2</code><small>2 digits after the point</small></span><span class="bx c-green"><code>f</code><small>as a fixed-point number</small></span><span class="bx c-grey"><code>}</code></span></div>
+<div class="dg-cap"><code>f"{3.14159:.2f}"</code> → <code>'3.14'</code>. Other common specs: <code>,</code> (thousands), <code>%</code> (percent), <code>&gt;10</code> (right-align in 10 spaces), <code>05d</code> (pad an int with zeros to 5 digits).</div>
+</div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># Aligned log lines, like a small report</span>
+<span class="k">for</span> <span class="n">table</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"orders"</span><span class="p">,</span> <span class="mi">15234</span><span class="p">),</span> <span class="p">(</span><span class="s2">"customers"</span><span class="p">,</span> <span class="mi">812</span><span class="p">),</span> <span class="p">(</span><span class="s2">"products"</span><span class="p">,</span> <span class="mi">97</span><span class="p">)]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">table</span><span class="si">:</span><span class="s2">&lt;12</span><span class="si">}{</span><span class="n">n</span><span class="si">:</span><span class="s2">&gt;8,</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># orders        15,234</span>
+<span class="c1"># customers        812</span>
+<span class="c1"># products          97</span>
+</code></pre></div>
+
+<div class="admonition warning">
+<p class="admonition-title">Don't build SQL with f-strings from user input</p>
+<p><code>f"SELECT * FROM users WHERE name = '{name}'"</code> is dangerous: if <code>name</code> contains a quote, someone can change your query (SQL injection). Database libraries let you pass values separately, for example <code>cursor.execute("... WHERE name = ?", (name,))</code>.</p>
+</div>
 <h2 id="looping-over-a-string">Looping over a string</h2>
 <div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="s2">"abc"</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">ch</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Need the position too? Use <code>enumerate</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">ch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="s2">"abc"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">ch</span><span class="p">)</span>      <span class="c1"># 0 a / 1 b / 2 c</span>
+</code></pre></div>
+
+<p>Counting characters is a very common interview pattern:</p>
+<div class="highlight"><pre><span></span><code><span class="n">word</span> <span class="o">=</span> <span class="s2">"mississippi"</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">word</span><span class="p">:</span>
+    <span class="n">counts</span><span class="p">[</span><span class="n">ch</span><span class="p">]</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ch</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>   <span class="c1"># {'m': 1, 'i': 4, 's': 4, 'p': 2}</span>
+</code></pre></div>
+
+<h3 id="building-big-strings-efficiently">Building big strings efficiently</h3>
+<p>Because strings are immutable, <code>result += piece</code> inside a long loop creates a new string every time. For thousands of pieces, collect them in a list and <code>join</code> once at the end:</p>
+<div class="highlight"><pre><span></span><code><span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10_000</span><span class="p">):</span>
+    <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">))</span>
+<span class="n">result</span> <span class="o">=</span> <span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>      <span class="c1"># fast</span>
 </code></pre></div>
 
 <h2 id="real-data-cleaning-example">Real data-cleaning example</h2>
@@ -96,6 +217,54 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">city</span><span class="p">,</span> <span class="n">year</span><span class="p">)</span>   <span class="c1"># Gautam Sharma Delhi 2024</span>
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-title">The same cleaning, as a picture</div>
+<div class="dg-row nowrap">
+<span class="bx c-red left"><code>"␣␣GAUTAM sharma␣,␣delhi␣,␣␣2024-01-15␣␣"</code></span>
+<span class="ar">split(",")</span>
+<div class="dg-col"><span class="bx c-yellow"><code>"␣␣GAUTAM sharma␣"</code></span><span class="bx c-yellow"><code>"␣delhi␣"</code></span><span class="bx c-yellow"><code>"␣␣2024-01-15␣␣"</code></span></div>
+<span class="ar">strip + fix case</span>
+<div class="dg-col"><span class="bx c-green"><code>"Gautam Sharma"</code></span><span class="bx c-green"><code>"Delhi"</code></span><span class="bx c-green"><code>"2024-01-15"</code></span></div>
+</div>
+</div>
+
+<h3 id="common-string-mistakes">Common string mistakes</h3>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What happens</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>s.strip()</code> without assigning</td>
+<td>Nothing changes</td>
+<td><code>s = s.strip()</code></td>
+</tr>
+<tr>
+<td><code>"Total: " + 5</code></td>
+<td><code>TypeError</code></td>
+<td><code>"Total: " + str(5)</code> or an f-string</td>
+</tr>
+<tr>
+<td><code>"a,b,,c".split(",")</code> surprises you</td>
+<td>You get an empty string <code>''</code> for the empty field</td>
+<td>Filter: <code>[p for p in parts if p]</code></td>
+</tr>
+<tr>
+<td>Comparing <code>"Delhi" == "delhi"</code></td>
+<td><code>False</code> (case matters)</td>
+<td>Compare <code>.lower()</code> versions</td>
+</tr>
+<tr>
+<td>Windows paths <code>"C:\new\data"</code></td>
+<td><code>\n</code> becomes a newline!</td>
+<td>Use raw strings <code>r"C:\new\data"</code> or forward slashes</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-swap-case-easy">1. sWAP cASE <span class="tag easy">Easy</span></h4>

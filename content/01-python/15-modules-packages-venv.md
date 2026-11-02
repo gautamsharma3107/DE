@@ -28,6 +28,21 @@ from utils import clean as c           # with a nickname
 import pandas as pd                    # common convention
 ```
 
+<div class="dg">
+<div class="dg-title">What import does</div>
+<div class="dg-row nowrap">
+<span class="bx c-blue left"><b>main.py</b><small><code>import utils</code><br><code>utils.clean(…)</code></small></span>
+<span class="ar ar-left hot">① find utils.py, run it once, keep the result</span>
+<span class="bx c-yellow left"><b>utils.py</b><small><code>def clean(s): …</code><br><code>TAX_RATE = 0.18</code></small></span>
+</div>
+<div class="dg-cap">The first <code>import utils</code> runs the whole file top to bottom and stores the module. Importing again anywhere in the program reuses it; it doesn't run twice. So keep "do work" code out of the top level of modules (see the guard below).</div>
+</div>
+
+**Where does Python look for modules?** In order: the folder of the script you ran, then folders in the `PYTHONPATH` environment variable, then the standard library, then installed packages (`site-packages`). You can print the list with `import sys; print(sys.path)`.
+
+!!! warning "Don't name your file after a library"
+    If you create `json.py` or `pandas.py` in your project, `import json` will find **your** file first and everything breaks with strange errors. Rename the file (and delete any `__pycache__` folder next to it).
+
 !!! warning "Avoid `from module import *`"
     It dumps every name into your file and makes it unclear where things came from.
 
@@ -61,6 +76,14 @@ if __name__ == "__main__":
 ```
 
 Every script you write should use this guard.
+
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">python etl.py</span><span class="bx c-green"><code>__name__ == "__main__"</code><small>True → run() is called</small></span></div>
+<div class="dg-col"><span class="dg-label">import etl (from another file)</span><span class="bx c-grey"><code>__name__ == "etl"</code><small>False → nothing runs, you just get the functions</small></span></div>
+</div>
+<div class="dg-cap">Python sets <code>__name__</code> automatically. The same file can be both a runnable script and an importable library (for example, so tests can import <code>run</code> without starting the whole job).</div>
+</div>
 
 ## Packages: folders of modules
 
@@ -105,6 +128,15 @@ Packages come from [PyPI](https://pypi.org/), the Python Package Index.
 
 Project A needs `pandas 1.5`, project B needs `pandas 2.2`. If you install everything globally they clash. A **virtual environment** (venv) is a private folder of packages for one project.
 
+<div class="dg">
+<div class="dg-row top nowrap">
+<div class="dg-col"><span class="dg-label">without venvs</span><span class="bx c-red">one global Python<small>pandas 1.5 <b>or</b> 2.2? Only one can win.<br>Project A or B breaks.</small></span></div>
+<div class="dg-col"><span class="dg-label">with venvs</span>
+<div class="dg-row nowrap"><span class="bx c-green left"><b>project_a/.venv</b><small>pandas 1.5<br>requests 2.28</small></span><span class="bx c-blue left"><b>project_b/.venv</b><small>pandas 2.2<br>pyarrow 15</small></span></div></div>
+</div>
+<div class="dg-cap">A venv is just a folder containing its own copy of the <code>python</code> command and its own <code>site-packages</code>. "Activating" it only changes your terminal's PATH so that <code>python</code> and <code>pip</code> mean the ones inside the folder.</div>
+</div>
+
 ```bash
 # 1. Create (once per project), inside the project folder
 python -m venv .venv
@@ -147,6 +179,18 @@ log.error("Could not connect to database")
 ```
 
 Logs have timestamps and levels (DEBUG, INFO, WARNING, ERROR, CRITICAL), and can be sent to files or monitoring tools. Production pipelines always use logging.
+
+<div class="dg">
+<div class="dg-title">Log levels: set a threshold, everything below it is hidden</div>
+<div class="dg-row nowrap">
+<span class="bx c-grey dim">DEBUG<small>step-by-step detail</small></span>
+<span class="bx c-blue">INFO<small>normal progress</small></span>
+<span class="bx c-yellow">WARNING<small>odd, but carrying on</small></span>
+<span class="bx c-red">ERROR<small>a step failed</small></span>
+<span class="bx c-purple">CRITICAL<small>the job is dead</small></span>
+</div>
+<div class="dg-cap">With <code>level=logging.INFO</code>, DEBUG messages are skipped. In production you might run at WARNING; when debugging, switch to DEBUG without changing any other code.</div>
+</div>
 
 ## Command-line arguments
 

@@ -26,6 +26,18 @@
 <li><strong>Document</strong> everything in <code>/docs</code>.</li>
 </ol>
 <p>Pydantic is also great outside APIs: validating config files and incoming records in pipelines.</p>
+<div class="dg">
+<div class="dg-title">Pydantic is a security guard at the door</div>
+<div class="dg-row nowrap">
+<span class="bx c-yellow left">incoming JSON<small><code>{"name": "Laptop",</code><br><code>&nbsp;"price": "55000"}</code></small></span>
+<span class="ar">check + convert</span>
+<span class="bx c-purple">Item model<small>name: str ✔<br>price: float ✔ "55000" → 55000.0<br>in_stock: default True</small></span>
+<span class="ar">clean object</span>
+<span class="bx c-green">your function<small>can trust every field</small></span>
+</div>
+<div class="dg-row nowrap"><span class="bx c-red left">bad JSON <code>{"name": "Pen"}</code></span><span class="ar">rejected</span><span class="bx c-red">422 Unprocessable Entity<small>"price: Field required"</small></span></div>
+</div>
+
 <h2 id="your-first-model">Your first model</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
@@ -136,6 +148,15 @@
 
 <h2 id="response-models-control-what-goes-out">Response models: control what goes out</h2>
 <p>Never return internal fields (passwords, internal IDs) by accident. Use <strong>separate models</strong> for input and output:</p>
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-yellow left"><b>UserCreate</b> (in)<small>username · email · password</small></span><span class="ar"></span>
+<span class="bx c-grey left"><b>saved in DB</b><small>id · username · email · <b>password_hash</b></small></span><span class="ar">filtered by</span>
+<span class="bx c-green left"><b>UserPublic</b> (out)<small>id · username · email</small></span>
+</div>
+<div class="dg-cap">The response model works like a stencil: only the fields it lists make it out, so the hash can never leak even if the function returns the whole database row.</div>
+</div>
+
 <div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">UserCreate</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>          <span class="c1"># what the client sends</span>
     <span class="n">username</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">email</span><span class="p">:</span> <span class="n">EmailStr</span>
