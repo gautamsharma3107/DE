@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud interview practice · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" open><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a class="active" data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Architecture &amp; practice</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="07-cloud/18-interview-practice.html"><h1 id="cloud-interview-practice">Cloud interview practice</h1>
+<p>25 cloud questions of the kind asked in data engineering interviews, from screening to design rounds. Say each answer <strong>out loud</strong> before opening it; interviewers judge how clearly you explain. Each answer points to the lesson that covers it.</p>
+<div class="dg">
+<div class="dg-title">What interviewers check in the cloud round</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Fundamentals<small>IaaS/PaaS/SaaS, regions,<br>HA vs DR, pricing</small></span></div>
+<div class="dg-col"><span class="bx c-purple">Security<small>identities, RBAC, ACLs,<br>secrets, networking</small></span></div>
+<div class="dg-col"><span class="bx c-yellow">Operations<small>IaC, cost, monitoring,<br>Fabric capacity</small></span></div>
+<div class="dg-col"><span class="bx c-green">Design<small>architectures with<br>trade-offs, multi-cloud</small></span></div>
+</div>
+</div>
+
+<h2 id="fundamentals">Fundamentals</h2>
+<div class="q">
+<h4 id="1-explain-iaas-paas-and-saas-with-a-data-example-of-each-easy">1. Explain IaaS, PaaS and SaaS with a data example of each. <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>IaaS: you get VMs/networks and manage the OS and software, e.g. a VM hosting a self-hosted integration runtime. PaaS: the provider runs the engine, you manage data, code and configuration, e.g. Azure SQL Database or Azure Databricks. SaaS: a finished product, you manage data and permissions, e.g. Microsoft Fabric or Power BI. The further right, the less you operate and the less you can customise. <em>(Lesson 2)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-region-vs-availability-zone-how-do-you-use-them-easy">2. Region vs availability zone? How do you use them? <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>A region is a metro area with one or more data centres; availability zones are physically separate data centres within a region with independent power/cooling/network. Use zones (e.g. ZRS storage, zone-redundant services) for high availability within a region; use a second region (often the paired region, GRS/GZRS, Fabric DR) for disaster recovery. Choose regions for data residency, latency, service availability and price. <em>(Lesson 2)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-define-rpo-and-rto-easy">3. Define RPO and RTO. <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p><strong>RPO</strong> (recovery point objective): the maximum acceptable data loss, measured in time (e.g. "last 1 hour of data"). <strong>RTO</strong> (recovery time objective): the maximum acceptable downtime before service is restored (e.g. "4 hours"). Lower RPO/RTO need more replication, automation and money. <em>(Lesson 2)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-why-separate-storage-and-compute-medium">4. Why separate storage and compute? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Independent scaling and billing (store petabytes cheaply, pay for compute only when it runs), many engines reading one copy in open formats (Spark, SQL, BI on the same Delta files), workload isolation (separate compute for ETL and BI on the same data), and elasticity. Trade-offs: network latency (mitigated by columnar formats, caching, pruning), small-file and transaction costs, more identity/network wiring. <em>(Lesson 2)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-describe-the-azure-resource-hierarchy-easy">5. Describe the Azure resource hierarchy. <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Entra <strong>tenant</strong> → <strong>management groups</strong> (policy/access at scale) → <strong>subscriptions</strong> (billing and quota boundary) → <strong>resource groups</strong> (lifecycle folders) → <strong>resources</strong>. RBAC and Azure Policy assigned at a level are inherited below. Fabric capacities are Azure resources; Fabric workspaces live in the Fabric tenant and are assigned to a capacity. <em>(Lesson 3)</em></p>
+</details>
+</div>
+<h2 id="storage">Storage</h2>
+<div class="q">
+<h4 id="6-whats-the-difference-between-blob-storage-and-adls-gen2-easy">6. What's the difference between Blob Storage and ADLS Gen2? <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>ADLS Gen2 is Blob Storage with the <strong>hierarchical namespace</strong> enabled: real directories with atomic rename/delete (important for Spark and table formats), POSIX-like ACLs on folders/files, and the DFS endpoint/<code>abfss://</code> driver. Same pricing model, tiers and redundancy options. Use it for analytics. <em>(Lesson 4)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="7-lrs-zrs-grs-when-do-you-use-each-is-grs-a-backup-medium">7. LRS, ZRS, GRS: when do you use each? Is GRS a backup? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>LRS: 3 copies in one data centre, for dev/re-creatable data. ZRS: 3 copies across zones, typical for prod. GRS/GZRS: plus a copy in the paired region, for DR requirements. <strong>Not a backup:</strong> deletes and overwrites replicate too. For accidental deletion use soft delete, versioning/snapshots, immutable storage, resource locks, and Delta time travel. <em>(Lesson 4)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="8-how-do-onelake-and-adls-gen2-relate-whats-a-shortcut-medium">8. How do OneLake and ADLS Gen2 relate? What's a shortcut? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>OneLake is Fabric's tenant-wide data lake, built on ADLS Gen2 technology and compatible with its APIs (<code>onelake.dfs.fabric.microsoft.com</code>), organised by workspace and item rather than account and container, and secured with Fabric permissions. A <strong>shortcut</strong> is a pointer in a Lakehouse (or KQL database) to data elsewhere: ADLS Gen2, S3, GCS, another OneLake location. Engines read it in place, with no copy; access uses the connection's identity (e.g. workspace identity). <em>(Lessons 4, 17)</em></p>
+</details>
+</div>
+<h2 id="identity-access">Identity &amp; access</h2>
+<div class="q">
+<h4 id="9-service-principal-vs-managed-identity-vs-workspace-identity-medium">9. Service principal vs managed identity vs workspace identity? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>All are non-human Entra identities. A <strong>service principal</strong> comes from an app registration and needs a credential you manage (secret, certificate, or federated credential). A <strong>managed identity</strong> is a service principal whose credential Azure manages, attached to an Azure resource (system- or user-assigned). A <strong>workspace identity</strong> is a Fabric-managed service principal tied to a Fabric workspace, used by shortcuts, pipelines and other items, and required for trusted workspace access. Prefer managed/workspace identities; use federated SPNs for CI/CD. <em>(Lesson 6)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="10-authentication-vs-authorization-easy">10. Authentication vs authorization? <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Authentication proves identity (Entra ID sign-in, MFA, managed identity) and yields a token. Authorization decides what that identity may do (Azure RBAC, ADLS ACLs, Fabric roles, SQL grants). <em>(Lesson 6)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="11-a-user-with-owner-on-a-storage-account-gets-403-reading-a-file-why-medium">11. A user with Owner on a storage account gets 403 reading a file. Why? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Owner is a control-plane role (<code>actions</code>) without data-plane <code>dataActions</code>. With Entra auth, reading blobs needs a data role such as <strong>Storage Blob Data Reader</strong>, or ADLS ACLs (x on parent folders + r on the file). Also check network rules (a firewall 403) and wait a few minutes after new role assignments. <em>(Lesson 7)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="12-how-do-rbac-and-acls-combine-on-adls-gen2-medium">12. How do RBAC and ACLs combine on ADLS Gen2? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>RBAC is evaluated first: if a data role at an applicable scope grants the action, it's allowed and ACLs aren't checked. Otherwise ACLs are evaluated: execute on every directory in the path and read/write on the target. RBAC = coarse (account/container); ACLs = fine (folder/file), with default ACLs for inheritance by new children. <em>(Lesson 7)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="13-explain-fabrics-workspace-roles-and-how-onelake-security-fits-medium">13. Explain Fabric's workspace roles and how OneLake security fits. <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Admin (everything incl. managing admins), Member (add others, share), Contributor (create/edit items, write data), Viewer (view and query; no direct OneLake data access). OneLake security roles on an item grant Read/ReadWrite on specific tables/folders, with RLS/CLS, enforced across engines. They grant access to Viewers/item readers; Admins/Members/Contributors already have full data access, so restrict people by giving them Viewer. <em>(Lesson 7)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="14-how-do-you-handle-secrets-in-pipelines-and-notebooks-easy">14. How do you handle secrets in pipelines and notebooks? <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Avoid them with identity-based auth (managed/workspace identity). When a secret is unavoidable, store it in <strong>Key Vault</strong> (RBAC, one vault per app/env, purge protection, private endpoint), grant the workload identity <em>Key Vault Secrets User</em>, fetch at runtime (<code>notebookutils.credentials.getSecret</code>, Key Vault references, ADF linked services), never print/log it, rotate with expiry dates. <em>(Lesson 8)</em></p>
+</details>
+</div>
+<h2 id="networking">Networking</h2>
+<div class="q">
+<h4 id="15-whats-a-private-endpoint-and-why-does-dns-matter-medium">15. What's a private endpoint and why does DNS matter? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>A network interface with a private IP in your subnet that connects to one PaaS resource over Private Link, letting you disable public access. Clients still use the normal hostname, so a <strong>private DNS zone</strong> (e.g. <code>privatelink.dfs.core.windows.net</code>) linked to the VNet must resolve it to the private IP; otherwise traffic goes to the public endpoint and fails. Storage needs separate endpoints per sub-resource (blob, dfs). <em>(Lesson 9)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="16-how-does-fabric-reach-data-sources-that-arent-public-hard">16. How does Fabric reach data sources that aren't public? <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>On-premises: the <strong>on-premises data gateway</strong> (outbound-only connections). Azure VNet sources: <strong>VNet data gateway</strong> (Dataflows, semantic models, pipelines) or <strong>managed private endpoints</strong> from the workspace's managed VNet (Spark/OneLake workloads), approved by the resource owner. Firewall-enabled ADLS/Blob: <strong>trusted workspace access</strong> (workspace identity + resource instance rule + RBAC at account scope, F SKU). For inbound protection of Fabric itself: tenant/workspace <strong>Private Links</strong> or Conditional Access; for outbound control: <strong>outbound access protection</strong>. <em>(Lesson 9)</em></p>
+</details>
+</div>
+<h2 id="operations">Operations</h2>
+<div class="q">
+<h4 id="17-what-is-terraform-state-and-how-do-you-manage-it-in-a-team-medium">17. What is Terraform state and how do you manage it in a team? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>State maps configuration addresses to real resource IDs and attributes so Terraform can compute diffs. In a team: a <strong>remote backend</strong> (e.g. Azure storage container) with <strong>locking</strong>, encryption and restricted access (state can hold secrets), one state per environment/stack, never in Git. Use <code>import</code> to adopt existing resources and <code>state mv</code> for refactors; run <code>plan</code> in CI for every PR. <em>(Lesson 10)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="18-a-plan-shows-on-your-storage-account-what-do-you-do-medium">18. A plan shows <code>-/+</code> on your storage account. What do you do? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Stop: replacement destroys the account and its data. Find which argument forces replacement (name, location, HNS, etc.), revert it or plan a migration (new account, copy data, cut over). Prevent with <code>lifecycle { prevent_destroy = true }</code>, resource locks, and mandatory plan review. <em>(Lesson 10)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="19-how-do-you-keep-cloud-costs-under-control-for-a-data-platform-medium">19. How do you keep cloud costs under control for a data platform? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Visibility: tags, cost analysis, budgets with alerts, Capacity Metrics app per workspace/item. Optimisation: right-size and pause/schedule non-prod, reserve steady prod capacity, auto-terminate clusters, incremental instead of full loads, compact files and VACUUM, lifecycle tiers, keep compute and data in one region, trim log ingestion. Governance: policy-enforced tags, monthly reviews, showback per team. <em>(Lesson 11)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="20-explain-fabric-smoothing-and-throttling-hard">20. Explain Fabric smoothing and throttling. <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Operations can burst above the capacity's CUs; their cost is <strong>smoothed</strong> over future 30-second timepoints: interactive over ≥5 minutes, background over 24 hours. Usage above 100% becomes carry-forward. Throttling depends on how much future capacity is borrowed: ≤10 min none (overage protection); 10–60 min interactive requests delayed 20 s; 1–24 h interactive rejected; &gt;24 h all requests rejected. Recover by waiting, scaling up, pausing/resuming (bills the debt), moving workloads, or optimising. Size for average load using the Capacity Metrics app. <em>(Lesson 12)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="21-how-would-you-organise-fabric-workspaces-for-a-company-medium">21. How would you organise Fabric workspaces for a company? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>By <strong>domain</strong> and <strong>environment</strong> (dev/test/prod), often splitting engineering (lakehouses, pipelines) from reporting (semantic models, reports). Dev Git-connected; promotion via deployment pipelines/CI/CD; prod deployed only by a CI identity. Access through groups; consumers as Viewers plus OneLake security. Assign workspaces to capacities to isolate heavy ETL from BI. Use domains, naming conventions, contacts and endorsement for governance. <em>(Lesson 12)</em></p>
+</details>
+</div>
+<h2 id="other-clouds-governance">Other clouds &amp; governance</h2>
+<div class="q">
+<h4 id="22-map-s3-iam-roles-glue-athena-emr-and-redshift-to-azurefabric-easy">22. Map S3, IAM roles, Glue, Athena, EMR and Redshift to Azure/Fabric. <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>S3 → ADLS Gen2/OneLake; IAM roles → managed identities/service principals/workspace identity; Glue Data Catalog → Lakehouse metastore/OneLake catalog (or Unity Catalog), Glue ETL → Fabric Spark; Athena → SQL analytics endpoint; EMR → Fabric Spark/Azure Databricks; Redshift → Fabric Warehouse. <em>(Lesson 13)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="23-how-is-bigquery-billed-and-how-do-you-reduce-cost-medium">23. How is BigQuery billed and how do you reduce cost? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Storage per GB (cheaper long-term rate), compute either <strong>on-demand per TB scanned</strong> or <strong>capacity (slots/editions)</strong>. Reduce scanned bytes: partition (and require partition filters), cluster, select only needed columns, use materialized views/BI Engine, set quotas; with slots, right-size reservations and use autoscaling. <em>(Lesson 14)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="24-what-do-purview-and-unity-catalog-do-and-how-do-they-relate-to-fabric-medium">24. What do Purview and Unity Catalog do, and how do they relate to Fabric? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p><strong>Purview</strong>: enterprise governance and compliance across the estate: Data Map scanning (metadata, classification, lineage), Unified Catalog (domains, data products, glossary, quality), plus Information Protection labels, DLP and audit that work directly on Fabric items. <strong>Unity Catalog</strong>: Databricks' governance layer (metastore → catalog → schema → table), grants, row filters/column masks, lineage, Delta Sharing. Fabric has its own built-in governance (OneLake catalog, domains, endorsement, lineage), can mirror Unity Catalog tables, and is scanned by Purview. <em>(Lesson 15)</em></p>
+</details>
+</div>
+<h2 id="design">Design</h2>
+<div class="q">
+<h4 id="25-design-a-secure-cost-efficient-analytics-platform-on-azure-and-fabric-for-a-mid-size-company-hard">25. Design a secure, cost-efficient analytics platform on Azure and Fabric for a mid-size company. <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p><strong>Clarify:</strong> sources (ERP on-prem, SaaS APIs, files), freshness (daily + some hourly), users (300 Power BI viewers), compliance (PII, data residency).
+<strong>Flow:</strong> on-prem ERP via on-prem data gateway + Copy job (incremental/CDC) or Mirroring; APIs via notebooks/pipelines with keys from Key Vault; partner files via ADLS shortcuts. Medallion lakehouse in Fabric (Bronze/Silver/Gold), gold as star schema, Power BI Direct Lake.
+<strong>Security:</strong> Entra groups; workspace identities for connections; trusted workspace access to firewall-enabled ADLS; Key Vault with RBAC; OneLake security RLS/CLS for PII; sensitivity labels + DLP; prod humans as Viewers, PIM for admins.
+<strong>Operations:</strong> Terraform (capacity, workspaces, storage, roles), Git + deployment pipelines, Monitoring hub + alerts, freshness checks, Capacity Metrics.
+<strong>Cost:</strong> F64 prod (free-licence viewers), reserved; small dev capacity paused off-hours; incremental loads; budgets and tags.
+<strong>Trade-offs:</strong> Lakehouse vs Warehouse gold depending on team skills; mirroring vs Copy job depending on source support; private links only if policy requires (cost and complexity). Mention how it scales at 10× (split capacities, partitioning, more gateways). <em>(Lessons 9–17)</em></p>
+</details>
+</div>
+<h2 id="quick-fire-glossary">Quick-fire glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>One line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tenant</td>
+<td>Your organisation's Entra ID directory</td>
+</tr>
+<tr>
+<td>Subscription</td>
+<td>Azure billing + quota + access boundary</td>
+</tr>
+<tr>
+<td>Resource group</td>
+<td>Folder of resources sharing a lifecycle</td>
+</tr>
+<tr>
+<td>ARM</td>
+<td>Azure Resource Manager, the control-plane API every tool calls</td>
+</tr>
+<tr>
+<td>Control vs data plane</td>
+<td>Managing resources vs touching the data inside them</td>
+</tr>
+<tr>
+<td>HNS</td>
+<td>Hierarchical namespace: what makes Blob storage ADLS Gen2</td>
+</tr>
+<tr>
+<td><code>abfss://</code></td>
+<td>Spark URI scheme for ADLS Gen2 / OneLake</td>
+</tr>
+<tr>
+<td>RBAC role assignment</td>
+<td>Principal + role definition + scope</td>
+</tr>
+<tr>
+<td>ACL</td>
+<td>Per-folder/file r/w/x permissions in ADLS Gen2</td>
+</tr>
+<tr>
+<td>Managed identity</td>
+<td>Azure-managed credential for an Azure resource</td>
+</tr>
+<tr>
+<td>Workspace identity</td>
+<td>Fabric-managed service principal for a workspace</td>
+</tr>
+<tr>
+<td>Private endpoint</td>
+<td>Private IP in your VNet for a PaaS resource</td>
+</tr>
+<tr>
+<td>Trusted workspace access</td>
+<td>Fabric workspace through a storage firewall via a resource instance rule</td>
+</tr>
+<tr>
+<td>CU</td>
+<td>Capacity Unit: Fabric's compute currency</td>
+</tr>
+<tr>
+<td>Smoothing</td>
+<td>Spreading an operation's CU cost over future time</td>
+</tr>
+<tr>
+<td>IaC</td>
+<td>Infrastructure described in code (Terraform, Bicep)</td>
+</tr>
+<tr>
+<td>Drift</td>
+<td>Real infrastructure differs from the code</td>
+</tr>
+<tr>
+<td>FinOps</td>
+<td>Engineering ownership of cloud cost</td>
+</tr>
+<tr>
+<td>Landing zone</td>
+<td>Pre-governed Azure environment teams deploy into</td>
+</tr>
+<tr>
+<td>Data mesh</td>
+<td>Domain-owned data products with federated governance</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Next:</strong> Section 8 takes these foundations into <strong>streaming</strong>: Kafka concepts, Event Hubs and Fabric Real-Time Intelligence.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="07-cloud/18-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../07-cloud/17-project-secure-lakehouse.html">← Project: a secure ADLS + Fabric platform</a><a class="next" href="../08-streaming/01-overview.html">Overview &amp; Roadmap →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#fundamentals">Fundamentals</a></li>
+<li><a href="#storage">Storage</a></li>
+<li><a href="#identity-access">Identity &amp; access</a></li>
+<li><a href="#networking">Networking</a></li>
+<li><a href="#operations">Operations</a></li>
+<li><a href="#other-clouds-governance">Other clouds &amp; governance</a></li>
+<li><a href="#design">Design</a></li>
+<li><a href="#quick-fire-glossary">Quick-fire glossary</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

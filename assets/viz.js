@@ -898,6 +898,137 @@
     }
   };
 
+  // ---------------------------------------------------------------- warehouses: Redshift distribution
+  V["redshift-dist"] = {
+    title: "Redshift distribution styles: where do rows land, and does the join move data?", kind: "table",
+    modes: [["even", "orders EVEN, customers EVEN"], ["key", "both DISTKEY(customer_id)"], ["all", "orders EVEN, customers ALL"]],
+    legend: [["active", "row just placed"], ["done", "join is local"], ["swap", "row must move across the network"], ["cmp", "busier slice (skew)"]],
+    gen: function (_, mode) {
+      var orders = [["o1", "c1"], ["o2", "c2"], ["o3", "c1"], ["o4", "c3"], ["o5", "c2"], ["o6", "c4"], ["o7", "c1"], ["o8", "c3"]];
+      var custs = ["c1", "c2", "c3", "c4"];
+      var hash = { c1: 1, c2: 2, c3: 3, c4: 0 };          // pretend hash(customer_id) % 4
+      var S = [0, 1, 2, 3], oOn = [[], [], [], []], cOn = [[], [], [], []], f = [];
+      var head = ["slice", "orders rows", "customers rows", "join check"];
+      function rows(check) {
+        return S.map(function (s) {
+          return ["slice " + s, oOn[s].map(function (o) { return o[0] + "(" + o[1] + ")"; }).join(" ") || "–",
+            cOn[s].join(" ") || "–", check ? check[s] : ""];
+        });
+      }
+      f.push({ head: head, rows: rows(), msg: "A 4-slice cluster. We load 8 orders (o1–o8, each with a customer_id) and 4 customers, then run: orders JOIN customers ON customer_id." });
+      orders.forEach(function (o, i) {
+        var s = mode === "key" ? hash[o[1]] : i % 4;
+        oOn[s].push(o);
+      });
+      var hl = {};
+      S.forEach(function (s) { if (oOn[s].length) hl[s + ",0"] = "active"; });
+      f.push({ head: head, rows: rows(), hl: hl, msg: mode === "key"
+        ? "DISTKEY(customer_id): each order goes to slice = hash(customer_id). All of c1's orders land together on slice 1."
+        : "EVEN: orders are dealt out round-robin like playing cards, so every slice gets exactly 2 rows. Perfectly balanced." });
+      custs.forEach(function (c, i) {
+        if (mode === "all") S.forEach(function (s) { cOn[s].push(c); });
+        else cOn[mode === "key" ? hash[c] : i % 4].push(c);
+      });
+      hl = {};
+      S.forEach(function (s) { hl[s + ",1"] = "active"; });
+      f.push({ head: head, rows: rows(), hl: hl, msg: mode === "all"
+        ? "DISTSTYLE ALL: the small customers table is copied to EVERY slice (4× the storage, slower loads)."
+        : mode === "key" ? "Customers also use DISTKEY(customer_id), so customer c1 lands on slice 1, right next to c1's orders."
+        : "Customers are also spread round-robin, with no relation to where their orders went." });
+      var moved = 0, check = [];
+      S.forEach(function (s) {
+        var bad = oOn[s].filter(function (o) { return cOn[s].indexOf(o[1]) === -1; });
+        moved += bad.length;
+        check[s] = bad.length ? "✗ " + bad.map(function (o) { return o[0]; }).join(",") + " must fetch customer" : "✓ all local";
+      });
+      hl = {};
+      S.forEach(function (s) { hl[s + ",2"] = check[s][0] === "✓" ? "done" : "swap"; });
+      f.push({ head: head, rows: rows(check), hl: hl, msg: "Join time: each slice can only join rows it holds. " + (moved
+        ? moved + " of 8 orders can't find their customer locally, so Redshift must redistribute or broadcast rows across the network (DS_DIST_* / DS_BCAST_* in EXPLAIN). Slow on big tables."
+        : "Every order finds its customer on the same slice: zero network traffic (DS_DIST_NONE in EXPLAIN). This is the goal.") });
+      var last = { head: head, rows: rows(check), hl: Object.assign({}, hl) };
+      if (mode === "key") {
+        last.hl["1,0"] = "cmp";
+        last.msg = "The catch: c1 has 3 orders, so slice 1 holds 3 rows while slice 0 holds 1. With real data, a 'hot' key (one huge customer) makes one slice do most of the work. Pick a high-cardinality, evenly spread key.";
+      } else if (mode === "all") {
+        last.msg = "ALL is great for small, rarely-changing dimension tables (a few million rows at most): every join against them is local. Never use ALL for big fact tables.";
+      } else {
+        last.msg = "EVEN is the safe default for tables that are not joined on one obvious key, but joins pay a network cost. Today AUTO lets Redshift choose and change the style for you.";
+      }
+      f.push(last);
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- warehouses: BigQuery pruning
+  V["bq-pruning"] = {
+    title: "BigQuery: how partitioning and clustering cut the bytes you pay for", kind: "table",
+    modes: [["none", "No partitioning"], ["part", "PARTITION BY order_date"], ["clust", "Partition + CLUSTER BY country"]],
+    legend: [["swap", "block scanned (billed)"], ["done", "block skipped (free)"], ["active", "being checked"]],
+    gen: function (_, mode) {
+      var blocks = [["03-01", "IN"], ["03-01", "US"], ["03-02", "IN"], ["03-02", "US"], ["03-03", "IN"], ["03-03", "US"]];
+      var head = ["storage block", "order_date", "country", "size", "scanned?"];
+      var rows = blocks.map(function (b, i) { return ["block " + (i + 1), "2026-" + b[0], mode === "clust" ? b[1] : "mixed", "10 GB", ""]; });
+      var f = [], hl = {}, scanned = 0;
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), msg: "Query: SELECT SUM(amount) FROM sales WHERE order_date = '2026-03-02' AND country = 'IN'. The table is 60 GB in 6 blocks. On-demand BigQuery bills by bytes scanned." });
+      blocks.forEach(function (b, i) {
+        var skip = (mode !== "none" && b[0] !== "03-02") || (mode === "clust" && b[1] !== "IN");
+        var why = mode === "none" ? "no way to know what's inside → read it"
+          : b[0] !== "03-02" ? "wrong partition → pruned" : (mode === "clust" && b[1] !== "IN") ? "cluster range says US only → skipped" : "might match → read";
+        rows[i][4] = skip ? "skipped" : "scanned";
+        if (!skip) scanned += 10;
+        var h2 = Object.assign({}, hl); h2[i + ",3"] = "active";
+        hl[i + ",3"] = skip ? "done" : "swap";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: h2, msg: "Block " + (i + 1) + ": " + why + "." });
+      });
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl, msg: "Bytes billed: " + scanned + " GB of 60 GB. " + (mode === "none"
+        ? "Without partitioning, even a one-day query reads the whole table. (Adding LIMIT does NOT reduce bytes scanned.)"
+        : mode === "part" ? "Partition pruning dropped 4 of 6 blocks before reading anything: a 3× saving."
+        : "Partitioning dropped other days and clustering skipped the US block inside the partition: a 6× saving, and the dry run estimate shows it before you spend a cent.") });
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- warehouses: Snowflake scale up vs out
+  V["snowflake-scale"] = {
+    title: "Snowflake: scale UP (bigger warehouse) vs scale OUT (more clusters)", kind: "table",
+    modes: [["xs", "One X-Small warehouse"], ["up", "Scale up to Large"], ["out", "Multi-cluster X-Small (3 clusters)"]],
+    legend: [["active", "running"], ["cmp", "queued (waiting)"], ["done", "finished"]],
+    gen: function (_, mode) {
+      // 6 dashboard queries arrive at t=0. Each cluster runs 2 queries at once (simplified).
+      var dur = mode === "up" ? 2 : 8, clusters = mode === "out" ? 3 : 1, slots = 2 * clusters;
+      var credits = { xs: 1, up: 8, out: 1 }[mode];
+      var head = ["query", "cluster", "starts (min)", "ends (min)", "waited"];
+      var rows = [], f = [], hl = {}, end = 0;
+      for (var q = 0; q < 6; q++) {
+        var wave = Math.floor(q / slots), st = wave * dur;
+        rows.push(["Q" + (q + 1), "#" + (Math.floor((q % slots) / 2) + 1), String(st), String(st + dur), st ? st + " min" : "0"]);
+        end = Math.max(end, st + dur);
+      }
+      var blank = rows.map(function (r) { return [r[0], "", "", "", ""]; });
+      f.push({ head: head, rows: blank, msg: "Monday 09:00: 6 analysts open dashboards at the same moment, firing 6 queries. In this simplified model a cluster runs 2 queries at a time. On X-Small each query takes 8 min; a Large is 8× the compute, so ~2 min." });
+      var shown = blank.map(function (r) { return r.slice(); });
+      var waves = Math.ceil(6 / slots);
+      for (var w = 0; w < waves; w++) {
+        hl = {};
+        for (var i = 0; i < 6; i++) {
+          var wi = Math.floor(i / slots);
+          if (wi < w) { shown[i] = rows[i].slice(); hl[i + ",3"] = "done"; }
+          else if (wi === w) { shown[i] = rows[i].slice(); hl[i + ",0"] = "active"; hl[i + ",1"] = "active"; }
+          else { hl[i + ",3"] = "cmp"; shown[i] = [rows[i][0], "queued", "", "", "…"]; }
+        }
+        f.push({ head: head, rows: shown.map(function (r) { return r.slice(); }), hl: hl, msg: "t = " + (w * dur) + " min: queries " + (w * slots + 1) + "–" + Math.min(6, (w + 1) * slots) + " running" + (w * slots + slots < 6 ? "; the rest wait in the queue." : ".") });
+      }
+      hl = {}; for (var k = 0; k < 6; k++) hl[k + ",3"] = "done";
+      var cr = credits * clusters * (end / 60);
+      f.push({ head: head, rows: rows, hl: hl, msg: "All done at t = " + end + " min. Credits used ≈ " + credits * clusters + (credits * clusters === 1 ? " credit" : " credits") + "/hour × " + end + " min = " + cr.toFixed(2) + " credits. " + (mode === "xs"
+        ? "Cheapest, but the last analysts waited 16 minutes. Queuing = too little concurrency."
+        : mode === "up" ? "Everyone finished in 6 min, but you paid twice the credits. Scale UP when single queries are slow and complex."
+        : "No queue at all, same credits as one X-Small, because clusters only run while there's work. Scale OUT (multi-cluster) when MANY users run queries at the same time.") });
+      return f;
+    }
+  };
+
   // ---------------------------------------------------------------- cron
   var CRON_F = [["minute", 0, 59], ["hour", 0, 23], ["day of month", 1, 31], ["month", 1, 12], ["day of week", 0, 6]];
   var MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -1372,6 +1503,163 @@
     wrap.appendChild(table("result", ["e.name", "e.dept_id", "d.dept_id", "d.dept_name"], fr.res, fr.rhl));
     stage.appendChild(wrap);
   }
+
+  // ================================================================ CLOUD (Section 7)
+  // Fabric capacity: smoothing, carry-forward overage and throttling stages.
+  // Simplified to 1-hour time points (real Fabric uses 30-second time points).
+  V["capacity-smoothing"] = {
+    title: "Fabric capacity: smoothing, carry-forward and throttling", kind: "table",
+    modes: [["healthy", "F8: nightly Spark job, smoothed over 24 h (healthy)"],
+            ["overload", "F8: a busy day of heavy interactive work (throttling)"],
+            ["scale", "Same busy day, but the admin scales F8 → F16 at 11:00"]],
+    legend: [["done", "under 100%"], ["cmp", "over 100% (overage added)"], ["swap", "throttled"], ["active", "rejected work"]],
+    gen: function (_, mode) {
+      var cap = 8, f = [], rows = [], hl = {}, carry = 0; // carry in CU-minutes
+      var head = ["time", "interactive CU", "background CU (smoothed)", "total CU", "% of capacity", "carry-forward", "stage"];
+      var plan;
+      if (mode === "healthy") {
+        // A 64 CU-hour Spark job at 02:00 is smoothed: 64/24 ≈ 2.7 CU in each of the next 24 hours.
+        plan = [["01:00", 0.5, 0], ["02:00", 0.5, 2.7], ["03:00", 0.5, 2.7], ["09:00", 3.5, 2.7], ["11:00", 4.5, 2.7], ["14:00", 4, 2.7], ["17:00", 3, 2.7], ["22:00", 0.5, 2.7]];
+      } else {
+        plan = [["09:00", 4, 3], ["10:00", 10, 3], ["11:00", 11, 3], ["12:00", 11, 3], ["13:00", 9, 3], ["14:00", 6, 3], ["15:00", 4, 3], ["16:00", 3, 3]];
+      }
+      function stageOf(mins) {
+        if (mins <= 10) return "OK (overage protection)";
+        if (mins <= 60) return "Interactive delay (+20 s)";
+        if (mins <= 1440) return "Interactive rejection";
+        return "Background rejection";
+      }
+      function push(msg) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), aux: [{ label: "capacity", items: ["F" + cap + " = " + cap + " CU", "= " + (cap * 60) + " CU-minutes per hour"] }], msg: msg }); }
+      push(mode === "healthy"
+        ? "An F8 capacity gives 8 Capacity Units (CU) every moment. Background jobs (Spark, pipelines, refreshes) are SMOOTHED: their cost is spread evenly over the next 24 hours instead of hitting all at once."
+        : "Same F8 capacity (8 CU). Today a team runs many heavy interactive queries and reports. Interactive work is smoothed over only ~5–64 minutes, so it lands almost immediately. Watch the carry-forward column.");
+      var stage = "OK (overage protection)";
+      plan.forEach(function (p, i) {
+        if (mode === "scale" && p[0] === "11:00") { cap = 16; push("11:00: the admin resizes the capacity to F16 in the Azure portal. No restart, no data moved: the same workspaces simply get 16 CU now."); }
+        var inter = p[1], bg = p[2], note = "";
+        if (stage === "Interactive rejection" || stage === "Background rejection") { note = " (" + inter + " CU of interactive work REJECTED)"; inter = 0; }
+        var total = Math.round((inter + bg) * 10) / 10, pct = Math.round(total / cap * 100);
+        var before = carry;
+        carry = Math.max(0, carry + (total - cap) * 60);
+        var mins = Math.round(carry / cap);
+        stage = stageOf(mins);
+        rows.push([p[0], String(p[1]) + (note ? " ✗" : ""), String(bg), String(total), pct + "%", carry ? mins + " min of future capacity" : "0", stage]);
+        var r = rows.length - 1;
+        hl[r + ",3"] = pct > 100 ? "cmp" : "done";
+        if (note) hl[r + ",0"] = "active";
+        if (stage !== "OK (overage protection)") hl[r + ",5"] = "swap";
+        var msg = p[0] + ": " + total + " CU used = " + pct + "% of F" + cap + ".";
+        if (mode === "healthy" && i === 1) msg = "02:00: the nightly Spark job burns 64 CU-hours in about 20 minutes (8× more than F8 can give!). Thanks to 24-hour smoothing it only adds 64 ÷ 24 ≈ 2.7 CU to each hour. No throttling.";
+        else if (pct > 100) msg += " Over 100%: the extra " + Math.round((total - cap) * 60) + " CU-minutes are borrowed from the future (carry-forward). The carry-forward would take " + mins + " minutes of full capacity to pay back → " + stage + "." + note;
+        else if (before > 0) msg += " Under 100%: the spare " + Math.round((cap - total) * 60) + " CU-minutes BURN DOWN the carry-forward" + (carry ? ", " + mins + " min left → " + stage + "." : " to zero. Throttling stops.") + note;
+        else msg += " Comfortably under 100%.";
+        push(msg);
+      });
+      push(mode === "healthy"
+        ? "Smoothing lets you size the capacity for your AVERAGE load, not the peak. Rule of thumb: watch the 'background %' line in the Capacity Metrics app; if it sits near 100% all day, scale up or optimise jobs."
+        : mode === "overload"
+        ? "Stages: ≤10 min of borrowed capacity = no throttling; 10–60 min = new interactive work delayed 20 s; 1–24 h = new interactive work rejected; >24 h = everything rejected. Fixes: scale up, pause/resume (the debt is billed and cleared), move heavy jobs to another capacity, or optimise queries."
+        : "Scaling up mid-day turned the overage into spare room that quickly burned the carry-forward down. Many teams scale up for business hours and back down at night (by script), paying per second.");
+      return f;
+    }
+  };
+
+  // How Azure decides "allowed or denied" for a storage request (RBAC, then ADLS ACLs).
+  V["rbac-check"] = {
+    title: "Can Asha read this file? Azure RBAC + ADLS ACL check", kind: "table",
+    modes: [["reader", "Asha has 'Reader' on the subscription"],
+            ["datareader", "Asha has 'Storage Blob Data Reader' on the resource group"],
+            ["acl-miss", "No data role, ACL 'r' on the file only"],
+            ["acl-ok", "No data role, ACL 'x' on folders + 'r' on the file"]],
+    legend: [["cmp", "checking"], ["found", "grants the action"], ["swap", "doesn't grant it"], ["active", "decision"]],
+    gen: function (_, mode) {
+      var head = ["scope", "role assignments / ACLs here", "covers Asha?", "grants blob READ?"];
+      var scopes = [["Management group 'corp'", "—"], ["Subscription 'data-prod'", mode === "reader" ? "Asha: Reader" : "—"],
+                    ["Resource group 'rg-lake'", mode === "datareader" ? "Asha: Storage Blob Data Reader" : "—"], ["Storage account 'stlake'", "—"],
+                    ["Container 'raw'", mode.indexOf("acl") === 0 ? "ACL: Asha " + (mode === "acl-ok" ? "--x" : "---") : "—"],
+                    ["Folder 'sales/'", mode.indexOf("acl") === 0 ? "ACL: Asha " + (mode === "acl-ok" ? "--x" : "---") : "—"],
+                    ["File 'orders.csv'", mode.indexOf("acl") === 0 ? "ACL: Asha r--" : "—"]];
+      var rows = scopes.map(function (s) { return [s[0], s[1], "", ""]; }), hl = {}, f = [];
+      function push(msg) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), msg: msg }); }
+      push("Request: Asha's notebook calls GET https://stlake.dfs.core.windows.net/raw/sales/orders.csv. First Entra ID checks who she is and gives a token; then Azure checks what she may do.");
+      var rbacGrant = false;
+      for (var i = 0; i < 4; i++) {
+        hl[i + ",0"] = "cmp";
+        var has = scopes[i][1] !== "—";
+        rows[i][2] = has ? "yes" : "no";
+        if (has) {
+          var grants = mode === "datareader";
+          rows[i][3] = grants ? "yes (data action)" : "no (control plane only)";
+          hl[i + ",2"] = grants ? "found" : "swap";
+          if (grants) rbacGrant = true;
+          push(mode === "reader"
+            ? "Asha has 'Reader' at the subscription. It is inherited by everything below, BUT Reader is a control-plane role: it lets her SEE the storage account in the portal, not read the data inside it."
+            : "'Storage Blob Data Reader' at the resource group is inherited by every storage account, container and file in it. It contains the data action …/blobs/read. Granted!");
+        } else {
+          rows[i][3] = "—"; push("RBAC: nothing assigned to Asha at " + scopes[i][0] + ". Move down (roles assigned higher up are inherited downward).");
+        }
+        delete hl[i + ",0"];
+      }
+      if (rbacGrant) {
+        hl["6,2"] = "active"; rows[6][3] = "ALLOWED ✓";
+        push("RBAC allowed the read, so ADLS doesn't even look at ACLs. Result: 200 OK. Simple, but the role covers EVERY container in every account in the group: is that least privilege?");
+        return f;
+      }
+      push("No RBAC data role grants the read. Because this account has a hierarchical namespace (ADLS Gen2), Azure now checks POSIX-style ACLs, from the container down to the file.");
+      var ok = true;
+      for (var j = 4; j < 7; j++) {
+        hl[j + ",0"] = "cmp";
+        var need = j < 6 ? "x (execute = traverse the folder)" : "r (read the file)";
+        var good = mode === "acl-ok" || j === 6;
+        rows[j][2] = "yes"; rows[j][3] = good ? "yes: has " + need.split(" ")[0] : "no: needs " + need;
+        hl[j + ",2"] = good ? "found" : "swap";
+        if (mode === "reader") { rows[j][1] = "—"; rows[j][2] = "no"; rows[j][3] = "no ACL entry for Asha"; hl[j + ",2"] = "swap"; push("ACLs: " + scopes[j][0] + " has no ACL entry for Asha (only the owner and the 'other' entry, which grants nothing)."); ok = false; break; }
+        push(scopes[j][0] + " needs " + need + ". " + (good ? "Present." : "Missing!"));
+        if (!good) { ok = false; break; }
+        delete hl[j + ",0"];
+      }
+      hl["6,2"] = "active"; rows[6][3] = ok ? "ALLOWED ✓" : "DENIED ✗ (403)";
+      if (mode === "reader") { push("403 AuthorizationPermissionMismatch: neither RBAC nor ACLs grant a data read."); }
+      else push(ok ? "Execute on every parent folder + read on the file → 200 OK. ACLs gave access to exactly one file and nothing else: very fine-grained least privilege."
+              : "403 AuthorizationPermissionMismatch. Classic mistake: you must have EXECUTE on every parent folder to reach a file, not just read on the file. Tip: set 'default ACLs' on folders so new files inherit them.");
+      if (mode === "reader") push("Fix: add a DATA role ('Storage Blob Data Reader') at the narrowest scope that makes sense (the container), or use ACLs. 'Reader', 'Contributor' and even 'Owner' don't include data actions.");
+      return f;
+    }
+  };
+
+  // Terraform: compare code, state and the real cloud, then plan.
+  V["terraform-plan"] = {
+    title: "terraform plan: code vs state vs real Azure", kind: "table",
+    modes: [["first", "First run: nothing exists yet"], ["update", "You change the capacity SKU F2 → F8 in code"],
+            ["drift", "Someone deleted the container by hand in the portal"], ["replace", "You rename the storage account in code"]],
+    legend: [["cmp", "comparing"], ["found", "+ create / ~ update"], ["swap", "-/+ replace or - destroy"], ["done", "no change"]],
+    gen: function (_, mode) {
+      var R = [["azurerm_resource_group.lake", "rg-lake"], ["azurerm_storage_account.lake", mode === "replace" ? "stlakeprod01 (was stlake01)" : "stlake01"],
+               ["azurerm_storage_container.raw", "raw"], ["azurerm_fabric_capacity.main", mode === "update" ? "fcapdev, sku F8 (was F2)" : "fcapdev, sku F2"],
+               ["fabric_workspace.sales", "ws-sales"]];
+      var head = ["resource address", "in code (.tf)", "in state file", "in Azure now", "plan"];
+      var rows = R.map(function (r) { return [r[0], r[1], mode === "first" ? "—" : "✓", "", ""]; }), hl = {}, f = [];
+      var add = 0, chg = 0, del = 0;
+      function push(msg) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), aux: [{ label: "summary", items: [add + " to add", chg + " to change", del + " to destroy"] }], msg: msg }); }
+      push("terraform plan reads three things: your .tf code (desired), the state file (what Terraform created last time), and the real cloud (refreshed via the APIs). Then it works out the smallest set of changes.");
+      R.forEach(function (r, i) {
+        hl[i + ",0"] = "cmp";
+        var real = "exists", act = "no change", cls = "done", msg = r[0] + ": code, state and Azure agree. Nothing to do.";
+        if (mode === "first") { real = "—"; act = "+ create"; cls = "found"; add++; msg = r[0] + " is in the code but not in state or Azure → create it."; }
+        else if (mode === "update" && i === 3) { real = "sku F2"; act = "~ update in place"; cls = "found"; chg++; msg = "The capacity exists with sku F2, code says F8 → update in place (a resize; the capacity keeps its ID)."; }
+        else if (mode === "drift" && i === 2) { real = "MISSING"; act = "+ create"; cls = "found"; add++; msg = "State says the 'raw' container exists, but the refresh finds it's gone (drift: someone clicked Delete). Plan: create it again so reality matches code."; }
+        else if (mode === "replace" && i === 1) { real = "stlake01"; act = "-/+ replace"; cls = "swap"; add++; del++; msg = "A storage account's name can't be changed in place. Terraform must DESTROY stlake01 and CREATE a new one. All data in it would be lost!"; }
+        else if (mode === "replace" && i === 2) { real = "exists"; act = "-/+ replace"; cls = "swap"; add++; del++; msg = "The container lives inside the account being replaced, so it's replaced too."; }
+        rows[i][3] = real; rows[i][4] = act; hl[i + ",3"] = cls; delete hl[i + ",0"];
+        push(msg);
+      });
+      push(mode === "first" ? "Plan: 5 to add. 'terraform apply' creates them in dependency order (resource group → account → container; capacity → workspace) and writes the state file."
+        : mode === "update" ? "Plan: 1 to change. Review, then apply. The same code with a different variable file gives F2 in dev and F64 in prod."
+        : mode === "drift" ? "Plan: 1 to add. IaC heals drift, which is why teams forbid manual portal changes in prod (or lock them with Azure Policy / resource locks)."
+        : "Plan: 2 to add, 2 to destroy. ALWAYS read the plan before apply. Protect data stores with lifecycle { prevent_destroy = true } and a resource lock so a rename can't wipe your lake.");
+      return f;
+    }
+  };
 
   // ================================================================ PLAYER
   function mount(div) {
