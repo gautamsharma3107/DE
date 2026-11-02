@@ -1,78 +1,133 @@
 ---
 title: "Overview & Roadmap"
-group: Coming next
-time: 10 min
+group: Foundations
+time: 15 min
 ---
 
 # Processing at Scale: Overview & Roadmap
 
-!!! note "This section is being written"
-    The full lessons for this section are coming next. This page shows exactly what will be covered so you know where you're headed.
+**Tool focus: Spark performance on Microsoft Fabric** (Fabric Runtime 2.0 = Apache Spark 4.1 with Delta Lake). Everything here also applies to Databricks, Synapse and open-source Spark; the Fabric-only features are labelled.
 
-**Tool focus: Spark performance on Microsoft Fabric.**
+In Section 3 you learned to write PySpark that gives the **right answer**. This section is about getting that answer **fast and cheap** when the data is 500 GB instead of 5 MB. In Fabric, every second a Spark session runs consumes **capacity units (CUs)** that your company pays for, so a job that takes 40 minutes instead of 4 is not just annoying, it's 10× the bill.
 
-Making big jobs fast and cheap: how Spark actually executes work, why shuffles are expensive, and how partitioning and file layout change everything.
+The good news: slow Spark jobs are slow for a small number of reasons, and once you can *see* them, the fixes are well known.
 
 ## The big picture
 
-Most slow Spark jobs are slow for the same three reasons: **data moving across the network (shuffles)**, **one worker doing most of the work (skew)**, and **too many tiny files**. This section teaches you to see and fix each one.
-
 <div class="dg">
-<div class="dg-title">Narrow vs wide transformations</div>
+<div class="dg-title">The five things that make Spark jobs slow</div>
 <div class="dg-row top">
-<div class="dg-col"><span class="dg-label">narrow: filter, select, withColumn</span><div class="dg-row"><span class="bx c-green">P1</span><span class="ar"></span><span class="bx c-green">P1'</span></div><div class="dg-row nowrap"><span class="bx c-green">P2</span><span class="ar"></span><span class="bx c-green">P2'</span></div><small>Each partition is processed where it sits. Fast.</small></div>
-<div class="dg-col"><span class="dg-label">wide: groupBy, join, orderBy</span><div class="dg-row"><span class="bx c-blue">P1</span><span class="ar hot">shuffle</span><span class="bx c-yellow">key A</span></div><div class="dg-row nowrap"><span class="bx c-blue">P2</span><span class="ar hot">shuffle</span><span class="bx c-yellow">key B</span></div><small>Rows with the same key must travel to the same executor over the network. Expensive.</small></div>
+<div class="dg-col"><span class="bx c-red">1. Shuffles<small>data crossing the network<br>between executors</small></span><small>joins, groupBy, distinct, orderBy</small></div>
+<div class="dg-col"><span class="bx c-yellow">2. Skew<small>one task gets most<br>of the data</small></span><small>a "hot" key: one big customer</small></div>
+<div class="dg-col"><span class="bx c-purple">3. Spill / memory<small>data doesn't fit,<br>so it goes to disk</small></span><small>huge partitions, big sorts</small></div>
+<div class="dg-col"><span class="bx c-blue">4. Reading too much<small>no pruning, no<br>file skipping</small></span><small>bad table layout</small></div>
+<div class="dg-col"><span class="bx c-grey">5. Small files<small>thousands of tiny<br>Parquet files</small></span><small>frequent small appends</small></div>
+</div>
+<div class="dg-cap">Every lesson in this section explains one of these, shows you how to spot it in the Spark UI, and how to fix it.</div>
+</div>
+
+## What "at scale" actually means
+
+Here's the same question, "total revenue per store", asked of three sizes of data:
+
+| Data size | Where it runs well | What matters |
+|---|---|---|
+| 50 MB | pandas on a laptop, or a single-node Fabric pool | Nothing; anything works |
+| 50 GB | Spark, a few medium nodes | Partition count, broadcast joins |
+| 5 TB | Spark, many nodes | Shuffles, skew, file layout, spill, cost |
+
+At 50 MB a bad join takes 2 seconds instead of 1. At 5 TB the same mistake takes 3 hours, or crashes. Tuning is the skill of knowing which mistakes grow with the data.
+
+## How a query becomes work on a cluster
+
+Before you can tune anything, you need a mental picture of what happens when you press **Run**:
+
+<div class="walk" data-title="From one line of code to tasks on cores" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">orders.join(stores, "store_id")<br>.groupBy("region").sum("amount")<br>.write.saveAsTable("gold_sales")</span></div></div>
+<p class="say" markdown="1">You write *what* you want. Nothing runs yet: transformations are **lazy**. Only the `.write` (an **action**) starts work.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Catalyst optimizer</span><span class="ar">logical plan → optimised plan → physical plan</span><span class="bx c-purple">BroadcastHashJoin<br>HashAggregate<br>Exchange</span></div></div>
+<p class="say" markdown="1">The **Catalyst optimizer** rewrites your query: pushes filters down, drops unused columns, and picks a join strategy (Lesson 7).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Stage 1<small>scan + join + partial sum</small></span><span class="ar hot">shuffle</span><span class="bx c-green">Stage 2<small>final sum + write</small></span></div></div>
+<p class="say" markdown="1">The **DAG scheduler** cuts the plan into **stages** at every shuffle (Lessons 2–3).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Stage 1 = 400 tasks</span><span class="ar">scheduled on</span><span class="bx c-green">10 executors × 8 cores = 80 slots</span></div></div>
+<p class="say" markdown="1">Each stage becomes one **task per partition**. Tasks run on executor cores, 80 at a time here. How many partitions you have and how even they are decides how fast the stage runs (Lessons 4 and 10).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-red">AQE re-plans</span><span class="ar">after each shuffle</span><span class="bx c-green">merge tiny partitions · split skewed ones · switch to broadcast</span></div></div>
+<p class="say" markdown="1">While the job runs, **Adaptive Query Execution** looks at real sizes and fixes the plan (Lesson 6). Finally the result is written to Delta, where file layout decides how fast the *next* reader is (Lessons 11–12).</p>
 </div>
 </div>
+
+Press Play to feel the most important idea in this whole section: **a stage is only as fast as its slowest task**. Try all three modes.
+
+<div class="viz" data-viz="task-slots"></div>
+
+## Your learning path
 
 <div class="dg">
-<div class="dg-title">Data skew: one task holds up the whole stage</div>
-<svg viewBox="0 0 520 170" width="520">
-<text x="10" y="18" class="muted">task duration (rows per partition)</text>
-<rect x="90" y="30" width="60" height="22" class="f-green"/><text x="10" y="46">India</text>
-<rect x="90" y="60" width="70" height="22" class="f-green"/><text x="10" y="76">UK</text>
-<rect x="90" y="90" width="55" height="22" class="f-green"/><text x="10" y="106">Japan</text>
-<rect x="90" y="120" width="400" height="22" class="f-red"/><text x="10" y="136">USA</text>
-<text x="300" y="160" class="muted">everyone waits for this one</text>
-</svg>
-<div class="dg-cap">If 80% of rows share one key, one executor gets 80% of the work. Fixes: salting the key, broadcast joins, and Spark's Adaptive Query Execution (AQE).</div>
+<div class="dg-title">16 lessons in 5 groups</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">1. Spark internals<small>execution deep dive<br>shuffles · partitioning<br>joins · AQE · Catalyst</small></span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="bx c-purple">2. Memory &amp; data problems<small>memory &amp; spill<br>caching · skew<br>small files</small></span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="bx c-yellow">3. Delta &amp; Fabric<small>OPTIMIZE · Z-order · V-Order<br>liquid clustering<br>pools · NEE · profiles</small></span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="bx c-grey">4. Observe &amp; measure<small>Spark UI · query plans<br>benchmarking<br>profiling</small></span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="bx c-green">5. Practice<small>tuning playbook<br>case studies<br>interview Qs</small></span></div>
+</div>
 </div>
 
-<div class="dg">
-<div class="dg-title">Broadcast join: send the small table everywhere instead of shuffling the big one</div>
-<div class="dg-row"><span class="bx c-yellow">dim_country<small>200 rows</small></span><span class="ar">copy to every executor</span><span class="bx c-green">Executor 1<small>fact rows + full dim</small></span><span class="bx c-green">Executor 2<small>fact rows + full dim</small></span><span class="bx c-green">Executor 3<small>fact rows + full dim</small></span></div>
-<div class="dg-cap">The billion-row fact table never moves. Each executor joins locally.</div>
-</div>
+| # | Lesson | You'll be able to… |
+|---|---|---|
+| 2 | Spark execution deep dive | Explain driver, executors, DAG scheduler, jobs, stages and tasks; size a cluster |
+| 3 | Shuffles | Describe shuffle write/read, read `Exchange` in a plan, and remove needless shuffles |
+| 4 | Partitioning strategies | Pick partition counts, use repartition vs coalesce vs repartitionByRange, write layouts |
+| 5 | Join strategies | Choose broadcast, sort-merge or shuffle-hash joins and use join hints |
+| 6 | Adaptive Query Execution | Explain coalescing, skew-join splitting and runtime join switching |
+| 7 | Catalyst, Tungsten & codegen | Walk through the four plan phases and Fabric's Native Execution Engine |
+| 8 | Memory management & spill | Read executor memory layout, diagnose OOM and spill |
+| 9 | Caching & persistence | Choose a storage level and know when caching hurts |
+| 10 | Data skew | Detect skew in the Spark UI and fix it with AQE, broadcast or salting |
+| 11 | Small files & compaction | Prevent small files and fix them with optimize write, auto compaction, OPTIMIZE |
+| 12 | Delta optimization | Use OPTIMIZE, Z-order, liquid clustering, V-Order and VACUUM correctly |
+| 13 | Fabric Spark tuning | Size pools, use NEE, resource profiles, high concurrency, and understand CU cost |
+| 14 | Spark UI & query plans | Find the slow stage, read the DAG and the SQL plan |
+| 15 | Benchmarking & profiling | Measure fairly, compare runs, and prove a change helped |
+| 16 | Tuning playbook & interview practice | Diagnose real scenarios and answer interview questions |
 
-## What you'll learn
+## The one rule
 
-1. Jobs, stages, tasks; narrow vs wide transformations
-2. Shuffles and how to avoid them
-3. Partitioning: repartition vs coalesce, partitionBy on write
-4. Data skew and salting
-5. Join strategies: broadcast hash join vs sort-merge join
-6. Caching and persistence
-7. Reading the Spark UI and query plans (df.explain())
-8. Adaptive Query Execution (AQE)
-9. Small-files problem, OPTIMIZE and compaction
-10. V-Order, Z-Order and data skipping in Fabric
-11. Fabric capacity units (CUs), Spark pools and autoscale
-12. Tuning checklist and practice scenarios
+!!! tip "Measure, change one thing, measure again"
+    Tuning by guessing makes things worse as often as better. Every lesson ends with *how to see* the problem, because the fix only counts if the numbers move.
 
 ## Other tools, mapped to Microsoft Fabric
 
-Job descriptions mention many tools. The ideas transfer; this table shows the Fabric equivalent so you can speak about both in interviews.
+The concepts are Apache Spark and Delta Lake, so they transfer one-to-one. Only the knobs' names change.
 
-| You'll see in job posts | In Microsoft Fabric |
-|---|---|
-| Databricks Photon / cluster sizing | Fabric Native Execution Engine / Spark pool sizing |
-| Delta OPTIMIZE ZORDER | OPTIMIZE + V-Order in Fabric |
+| Idea | Microsoft Fabric | Databricks | Azure Synapse Spark | Open-source Spark |
+|---|---|---|---|---|
+| Faster vectorised engine | Native Execution Engine (Velox + Gluten) | Photon | n/a | Gluten (incubating) |
+| Preset configs for a workload | Resource profiles (`writeHeavy`, `readHeavyForSpark`, `readHeavyForPBI`) | Compute policies | n/a | Your own config |
+| Compact small files | `OPTIMIZE`, auto compaction, optimize write | Same + predictive optimization | `OPTIMIZE` | `OPTIMIZE` (Delta) |
+| Read-optimised file layout | **V-Order** | n/a (Z-order / liquid) | n/a | n/a |
+| Where you watch jobs | Monitoring hub, notebook Spark monitor, Spark UI, run series | Spark UI, query profile | Spark UI | Spark UI / History Server |
+| Compute you pay for | Capacity units (1 CU = 2 Spark vCores) | DBUs | vCore-hours | Your VMs |
 
-## Before you start this section
+## Before you start
 
-Make sure you're comfortable with:
+You should be comfortable with:
 
-- Python basics, functions, and working with files (Section 1).
-- SQL up to joins, GROUP BY, CTEs and window functions (Section 2).
+- PySpark DataFrames: `select`, `filter`, `groupBy`, `join`, window functions (Section 3).
+- Reading and writing Delta tables in a Fabric Lakehouse (Section 3, Lesson 16).
+- The basics of Spark architecture from Section 3, Lesson 2. This section goes much deeper.
 
-Get a free **Microsoft Fabric trial** at [app.fabric.microsoft.com](https://app.fabric.microsoft.com/) so you can follow along when the lessons arrive. Official docs: [Microsoft Fabric documentation](https://learn.microsoft.com/fabric/).
+Use a **Fabric trial** at [app.fabric.microsoft.com](https://app.fabric.microsoft.com/) and a Lakehouse to run the examples. The official reference is [Spark monitoring and performance best practices in Fabric](https://learn.microsoft.com/fabric/data-engineering/spark-monitoring-best-practices).

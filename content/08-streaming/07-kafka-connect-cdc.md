@@ -1,0 +1,190 @@
+---
+title: "Kafka Connect, connectors & CDC"
+group: Apache Kafka
+time: 55 min
+---
+
+# Kafka Connect, connectors & CDC
+
+You've written a producer and a consumer by hand. Now imagine doing that for 40 systems: Postgres, SQL Server, MongoDB, S3, Snowflake, Elasticsearch… Each needs retries, offset tracking, scaling and monitoring. **Kafka Connect** is a framework that does all of that for you: you write a small **JSON config** instead of code.
+
+## Source and sink connectors
+
+<div class="dg">
+<div class="dg-title">Kafka Connect moves data in and out of Kafka without code</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">Source systems</span><span class="bx c-grey">PostgreSQL</span><span class="bx c-grey">SQL Server</span><span class="bx c-grey">MongoDB</span><span class="bx c-grey">files / S3</span></div>
+<span class="ar">source<br>connectors</span>
+<div class="dg-col"><span class="bx c-purple">Kafka topics<small>db.public.orders<br>db.public.customers</small></span></div>
+<span class="ar">sink<br>connectors</span>
+<div class="dg-col"><span class="dg-label">Target systems</span><span class="bx c-green">ADLS / S3 (Parquet)</span><span class="bx c-green">Snowflake / BigQuery</span><span class="bx c-green">Elasticsearch</span><span class="bx c-green">another database</span></div>
+</div>
+<div class="dg-cap"><b>Source</b> connectors read from a system and produce to Kafka. <b>Sink</b> connectors consume from Kafka and write to a system. Hundreds exist (Confluent Hub, Debezium, vendors).</div>
+</div>
+
+### The moving parts
+
+| Part | What it is |
+|---|---|
+| **Worker** | A JVM process running Connect. Run several in **distributed mode** for scale and failover |
+| **Connector** | A configured instance: "copy table X from this Postgres to topic Y" |
+| **Task** | The unit of parallel work. A connector splits into `tasks.max` tasks spread over workers |
+| **Converter** | Turns records into bytes: `JsonConverter`, `AvroConverter` (uses Schema Registry), `StringConverter` |
+| **SMT** (Single Message Transform) | A tiny per-record transform: rename a field, mask a column, route to another topic |
+| **Internal topics** | Connect stores its configs, offsets and status in Kafka topics, so a crashed worker's tasks resume elsewhere |
+
+You manage connectors through a **REST API**:
+
+```bash
+curl -X POST http://connect:8083/connectors -H "Content-Type: application/json" -d @orders-sink.json
+curl http://connect:8083/connectors/orders-sink/status       # RUNNING / FAILED + stack trace
+curl -X POST http://connect:8083/connectors/orders-sink/restart
+```
+
+## Example: a sink connector with a dead-letter queue
+
+```json
+{
+  "name": "orders-to-postgres",
+  "config": {
+    "connector.class": "io.confluent.connect.jdbc.JdbcSinkConnector",
+    "topics": "orders",
+    "connection.url": "jdbc:postgresql://reporting-db:5432/shop",
+    "connection.user": "${file:/secrets/db.properties:user}",
+    "connection.password": "${file:/secrets/db.properties:password}",
+    "insert.mode": "upsert",
+    "pk.mode": "record_value",
+    "pk.fields": "order_id",
+    "auto.create": "true",
+    "tasks.max": "3",
+
+    "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "value.converter": "io.confluent.connect.avro.AvroConverter",
+    "value.converter.schema.registry.url": "http://schema-registry:8081",
+
+    "errors.tolerance": "all",
+    "errors.deadletterqueue.topic.name": "dlq.orders-to-postgres",
+    "errors.deadletterqueue.context.headers.enable": "true",
+    "errors.log.enable": "true"
+  }
+}
+```
+
+Read it top to bottom:
+
+- `insert.mode=upsert` + `pk.fields=order_id` makes the sink **idempotent**: replays update rows instead of duplicating them.
+- Secrets come from a file via a **config provider**, never inline.
+- `tasks.max=3` means up to three parallel writers (useful only if the topic has ≥ 3 partitions).
+- `errors.tolerance=all` + a **dead-letter queue** topic: a message that can't be converted is parked in `dlq.orders-to-postgres` (with the error in its headers) instead of stopping the whole connector. The default, `none`, fails the task on the first bad record.
+
+## Change Data Capture (CDC)
+
+The most valuable use of Connect for data engineers is **CDC**: streaming every insert, update and delete from an operational database, as it happens.
+
+### Why not just query the table every 5 minutes?
+
+| Polling with `WHERE updated_at > :last` | Log-based CDC |
+|---|---|
+| Misses **deletes** (the row is gone) | Captures deletes |
+| Misses changes if `updated_at` isn't maintained | Reads the database's own transaction log, so it sees every change |
+| Several updates between polls → you see only the last | Sees every intermediate change, in commit order |
+| Adds query load to the source | Very light: reads the log the DB already writes |
+| Latency = poll interval | Latency = seconds |
+
+### How log-based CDC works
+
+<div class="walk" data-title="Debezium reading a Postgres write-ahead log" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">App<small>UPDATE orders SET status='SHIPPED'<br>WHERE order_id = 48213</small></span><span class="ar"></span><span class="bx c-grey">Postgres<small>writes change to its WAL<br>(transaction log) first</small></span></div></div>
+<p class="say" markdown="1">Every database writes changes to a **transaction log** before applying them (Postgres: WAL; SQL Server: transaction log + CDC tables; MySQL: binlog). It's how databases recover from crashes.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-grey">WAL</span><span class="ar">logical replication</span><span class="bx c-purple">Debezium connector<small>remembers its log position</small></span><span class="ar"></span><span class="bx c-yellow">topic shop.public.orders</span></div></div>
+<p class="say" markdown="1">**Debezium**, the most popular CDC connector family, reads that log like a replica would and turns each row change into an event, keyed by the table's primary key.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><table class="dt"><tr><th>field</th><th>value</th></tr><tr><td>op</td><td class="hl-y">u (update)</td></tr><tr><td>before</td><td>{order_id: 48213, status: PLACED}</td></tr><tr><td>after</td><td class="hl-g">{order_id: 48213, status: SHIPPED}</td></tr><tr><td>source</td><td>{db: shop, table: orders, lsn: 2291…}</td></tr><tr><td>ts_ms</td><td>1793614503120</td></tr></table></div></div>
+<p class="say" markdown="1">Each event has `op` (`c` create, `u` update, `d` delete, `r` snapshot read), the row **before** and **after** the change, and source metadata. On first start Debezium takes a **snapshot** of existing rows (`op = r`), then streams changes.</p>
+</div>
+</div>
+
+### Applying CDC events to a lakehouse table
+
+Downstream, you usually want a table that mirrors the source. That's a **MERGE** keyed on the primary key, using the *latest* change per key in each batch:
+
+```sql
+MERGE INTO silver.orders AS t
+USING latest_changes AS s           -- one row per order_id: the newest change in this batch
+ON t.order_id = s.order_id
+WHEN MATCHED AND s.op = 'd' THEN DELETE
+WHEN MATCHED THEN UPDATE SET *
+WHEN NOT MATCHED AND s.op <> 'd' THEN INSERT *
+```
+
+Lesson 11 builds exactly this with Spark Structured Streaming and `foreachBatch`.
+
+## Kafka Connect vs Fabric
+
+In Fabric you rarely run Kafka Connect yourself. **Eventstream sources are managed connectors**:
+
+| You'd use in Kafka Connect | In Fabric |
+|---|---|
+| Debezium Postgres / SQL Server / MySQL / MongoDB | Eventstream **CDC sources**: Azure SQL Database, Azure SQL Managed Instance, SQL Server on VM, PostgreSQL, MySQL, Azure Cosmos DB, MongoDB, Oracle (preview) |
+| Turning raw Debezium JSON into clean rows | **DeltaFlow** (preview) on database CDC sources: analytics-ready rows, auto-created Eventhouse tables, schema evolution handled |
+| Kafka/MSK/Confluent → somewhere | Eventstream sources: **Apache Kafka**, **Confluent Cloud**, **Amazon MSK**, Amazon Kinesis, Google Pub/Sub, MQTT, Solace, HTTP… |
+| Sink to a data lake | Eventstream **Lakehouse** destination (Delta tables) |
+| Sink to an analytics DB | Eventstream **Eventhouse** destination |
+| Whole-database replication for analytics | **Mirroring** (near-real-time replica of SQL DB, Cosmos DB, Snowflake… into OneLake), no stream to manage |
+
+!!! tip "Mirroring vs CDC stream: which one?"
+    If you just want an up-to-date **copy** of a database in OneLake to query, use **Mirroring**. If you want to **react to individual changes** (alert when an order is cancelled, enrich and route events, keep the full history of changes), use an **Eventstream CDC source**.
+
+## Practice
+
+<div class="q" markdown="1">
+#### 1. Source or sink? <span class="tag easy">Easy</span>
+Classify: (a) Debezium MySQL connector; (b) S3 sink writing Parquet; (c) JDBC connector copying a Kafka topic into Postgres; (d) MQTT connector reading sensor messages into Kafka.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+(a) source (b) sink (c) sink (d) source. Rule: *into* Kafka = source, *out of* Kafka = sink.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. The connector that keeps dying <span class="tag medium">Medium</span>
+A sink connector task goes to `FAILED` every few hours with a `DataException: Converting byte[] to Kafka Connect data failed`. Restarting it fails again immediately. What's happening and what do you configure?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+A malformed (poison) message, e.g. one written as plain JSON into an Avro topic, can't be deserialized. With the default `errors.tolerance=none`, the task fails, and on restart it reads the same message again. Configure `errors.tolerance=all`, a `errors.deadletterqueue.topic.name`, `errors.deadletterqueue.context.headers.enable=true` and `errors.log.enable=true`. Then monitor the DLQ topic, fix the producer, and replay DLQ messages if needed.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Why CDC? <span class="tag medium">Medium</span>
+A teammate's nightly job copies `customers` with `WHERE modified_at > last_run`. Finance complains that deleted customers still show as active, and some address changes are missing. Explain both problems and the CDC fix.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+Deleted rows don't exist to be selected, so deletes are never seen. Missing changes happen when some code paths update rows without touching `modified_at` (or clocks/transactions commit out of order around the watermark). Log-based CDC reads the transaction log, so every insert, update and **delete** appears as an event (`op = d`), in commit order, with no dependency on application columns. Apply them with a MERGE that deletes on `op = 'd'`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Order matters <span class="tag hard">Hard</span>
+Your CDC MERGE processes a micro-batch containing three changes for order 48213: insert (PLACED), update (PAID), update (SHIPPED). The table ends up showing PAID. What went wrong?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+MERGE requires at most one source row per target key; with several, the result is undefined or it errors. The batch wasn't reduced to the **latest** change per key. Fix: before merging, rank changes per `order_id` by the source log position (`source.lsn` or `ts_ms` + a tiebreaker) and keep only the last one:
+
+```sql
+SELECT * FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY lsn DESC) AS rn
+  FROM batch_changes) WHERE rn = 1
+```
+
+Also make sure the topic is keyed by `order_id` so changes for one order stay ordered in one partition.
+</details>
+</div>

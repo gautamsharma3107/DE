@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streaming interview practice · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" open><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a class="active" data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="10-quality-observability/02-data-quality-dimensions.html" href="../10-quality-observability/02-data-quality-dimensions.html">Data quality dimensions</a></li><li><a data-lesson="10-quality-observability/03-observability-pillars.html" href="../10-quality-observability/03-observability-pillars.html">The five pillars of data observability</a></li><li class="nav-group">Detecting problems</li><li><a data-lesson="10-quality-observability/04-freshness-sla.html" href="../10-quality-observability/04-freshness-sla.html">Freshness checks and SLA monitoring</a></li><li><a data-lesson="10-quality-observability/05-volume-schema-changes.html" href="../10-quality-observability/05-volume-schema-changes.html">Volume checks and schema-change detection</a></li><li><a data-lesson="10-quality-observability/06-anomaly-detection.html" href="../10-quality-observability/06-anomaly-detection.html">Anomaly detection in data pipelines</a></li><li class="nav-group">Lineage</li><li><a data-lesson="10-quality-observability/07-lineage-concepts.html" href="../10-quality-observability/07-lineage-concepts.html">Data lineage: concepts</a></li><li><a data-lesson="10-quality-observability/08-lineage-fabric-purview.html" href="../10-quality-observability/08-lineage-fabric-purview.html">Lineage in Fabric and Microsoft Purview</a></li><li class="nav-group">Testing data</li><li><a data-lesson="10-quality-observability/09-data-contracts.html" href="../10-quality-observability/09-data-contracts.html">Data contracts and expectations</a></li><li><a data-lesson="10-quality-observability/10-fabric-native-checks.html" href="../10-quality-observability/10-fabric-native-checks.html">Quality checks built into Fabric</a></li><li><a data-lesson="10-quality-observability/11-great-expectations.html" href="../10-quality-observability/11-great-expectations.html">Great Expectations deep dive</a></li><li><a data-lesson="10-quality-observability/12-dbt-tests-docs.html" href="../10-quality-observability/12-dbt-tests-docs.html">dbt tests and documentation</a></li><li class="nav-group">Operating</li><li><a data-lesson="10-quality-observability/13-monitoring-dashboards-alerting.html" href="../10-quality-observability/13-monitoring-dashboards-alerting.html">Monitoring dashboards and alerting</a></li><li><a data-lesson="10-quality-observability/14-observability-platforms.html" href="../10-quality-observability/14-observability-platforms.html">Data observability platforms overview</a></li><li><a data-lesson="10-quality-observability/15-incident-response.html" href="../10-quality-observability/15-incident-response.html">Incident response for data pipelines</a></li><li class="nav-group">Practice</li><li><a data-lesson="10-quality-observability/16-project-dq-framework.html" href="../10-quality-observability/16-project-dq-framework.html">Project: build a data quality framework in Fabric</a></li><li><a data-lesson="10-quality-observability/17-interview-practice.html" href="../10-quality-observability/17-interview-practice.html">Quality and observability interview practice</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Production &amp; practice</span><span class="time">⏱ 90 min</span></div><article class="lesson" data-lesson="08-streaming/19-interview-practice.html"><h1 id="streaming-interview-practice">Streaming interview practice</h1>
+<p>25 questions in the style real data engineering interviews use, from screening questions to design rounds. <strong>Answer out loud first</strong>, then open the model answer. The answers are deliberately written the way you'd <em>say</em> them: short, structured, with a concrete example.</p>
+<div class="dg">
+<div class="dg-title">How streaming questions are usually scored</div>
+<div class="dg-row"><span class="bx c-blue">Concept<small>do you know the term?</small></span><span class="ar"></span><span class="bx c-purple">Mechanism<small>can you explain how it works?</small></span><span class="ar"></span><span class="bx c-yellow">Trade-off<small>when is it the wrong choice?</small></span><span class="ar"></span><span class="bx c-green">Experience<small>a real example / Fabric specifics</small></span></div>
+<div class="dg-cap">Strong answers touch all four. "Kafka is a message queue" stops at the first box.</div>
+</div>
+
+<h2 id="fundamentals">Fundamentals</h2>
+<div class="q">
+<h4 id="1-batch-vs-streaming-when-would-you-choose-each-easy">1. Batch vs streaming: when would you choose each? <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Batch processes a bounded dataset on a schedule; streaming processes an unbounded stream continuously, event by event or in micro-batches. I choose streaming only when the business value depends on low latency, like fraud blocking, live operations dashboards or alerts, because streaming costs more to run and operate. For a daily report I use batch. In between, I often use Spark Structured Streaming with an <code>availableNow</code> trigger on a schedule: incremental, exactly-once, but no always-on cluster."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-event-time-vs-processing-time-easy">2. Event time vs processing time? <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Event time is when something happened at the source, stored in the event. Processing time is when my system handles it. They differ because of network delays, offline devices and backlogs. I aggregate on event time so results are correct and reproducible on replay, and use a watermark to bound how long I wait for late events."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-explain-kafkas-architecture-in-two-minutes-easy">3. Explain Kafka's architecture in two minutes. <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Kafka is a distributed append-only log. Data is organised in <strong>topics</strong>, split into <strong>partitions</strong> for parallelism; each record in a partition has an increasing <strong>offset</strong>. <strong>Brokers</strong> store partitions; each partition has a <strong>leader</strong> and <strong>follower replicas</strong> on other brokers, typically replication factor 3, so a broker can fail without data loss. <strong>Producers</strong> write to partition leaders, choosing the partition by hashing the key, so order is guaranteed per key. <strong>Consumers</strong> read in <strong>consumer groups</strong>: each partition goes to one consumer in the group, and the group commits offsets so it can resume. Data is retained by time or size, not deleted on read, so it can be replayed. Modern Kafka uses KRaft instead of ZooKeeper for metadata."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-how-is-ordering-guaranteed-in-kafka-medium">4. How is ordering guaranteed in Kafka? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Only within a partition. To keep events for one entity in order I give them the same key, for example <code>account_id</code>, so they hash to the same partition. The idempotent producer keeps order across retries. Across partitions there's no global order. Pitfalls: adding partitions changes the key-to-partition mapping, and downstream processing can still see late events, so sinks should apply changes only if they're newer, using event time or a source sequence number."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-whats-a-consumer-group-and-what-limits-its-parallelism-easy">5. What's a consumer group, and what limits its parallelism? <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"A set of consumers sharing a subscription. Each partition is assigned to exactly one consumer in the group, so the maximum useful number of consumers equals the number of partitions; extra consumers sit idle. Different groups read independently, so one topic can feed fraud detection and analytics. When members join or leave, the group <strong>rebalances</strong> partitions, and the new owner resumes from the committed offset."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="6-what-is-consumer-lag-and-how-do-you-fix-growing-lag-medium">6. What is consumer lag and how do you fix growing lag? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Lag is the log-end offset minus the committed offset: messages not yet processed. I also track it in time, since that's what users feel and what must stay below retention. If it keeps growing: check whether it's one partition (hot key or stuck consumer) or all; scale consumers up to the partition count; remove per-record external calls and batch writes; fix skew by changing or salting the key; and add partitions if I need more parallelism, planning for the remapping."</p>
+</details>
+</div>
+<h2 id="guarantees-and-correctness">Guarantees and correctness</h2>
+<div class="q">
+<h4 id="7-at-most-once-at-least-once-exactly-once-explain-with-an-example-medium">7. At-most-once, at-least-once, exactly-once: explain with an example. <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"A consumer writes to a database and commits an offset. If it commits first and crashes before writing, the message is lost: at-most-once. If it writes first and crashes before committing, it reprocesses: at-least-once, so duplicates. Exactly-once means the effect happens once, achieved either by committing output and offsets atomically, like Kafka transactions or Spark checkpoints with Delta, or by making the write idempotent with a MERGE on a unique event id. In practice: at-least-once delivery plus idempotent sinks."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="8-how-do-you-de-duplicate-a-stream-medium">8. How do you de-duplicate a stream? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Every event needs a stable unique id created once at the source. Then: in Spark, <code>withWatermark</code> + <code>dropDuplicatesWithinWatermark(['event_id'])</code> for recent duplicates, plus a MERGE on <code>event_id</code> into the Silver Delta table for long-range safety; in Eventhouse, a materialized view with <code>take_any(*)</code> or <code>arg_max(…)</code> by <code>event_id</code>; in a database, a unique constraint with insert-or-ignore. Without a watermark, Spark's dedup state grows forever, so I always bound it."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="9-what-is-a-watermark-how-do-you-choose-its-value-medium">9. What is a watermark? How do you choose its value? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"A watermark is the engine's estimate of event-time progress: max event time seen minus an allowed lateness. Windows that end before the watermark are finalised and their state dropped; events for those windows are too late. I choose it from data: measure <code>ingest_time − event_time</code> and take something like the p99.9. Bigger means more complete but slower results and more state; smaller means faster but drops more. Very late events go to a side path and are reconciled by batch."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="10-tumbling-vs-hopping-vs-sliding-vs-session-windows-easy">10. Tumbling vs hopping vs sliding vs session windows. <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Tumbling: fixed, non-overlapping, each event in one window, e.g. orders per 5 minutes. Hopping: fixed size with a smaller hop, so windows overlap: 'last 10 minutes every 5'. Sliding: windows tied to events, for conditions like 'more than 3 failed logins within any 60 seconds'. Session: grouped by activity with an inactivity gap, so lengths vary, e.g. user visits. In Spark it's <code>window(ts, size, slide)</code> and <code>session_window</code>; in Eventstream SQL <code>TumblingWindow</code>, <code>HoppingWindow</code>, <code>SlidingWindow</code>, <code>SessionWindow</code>; in KQL <code>bin()</code> for tumbling."</p>
+</details>
+</div>
+<h2 id="spark-structured-streaming">Spark Structured Streaming</h2>
+<div class="q">
+<h4 id="11-how-does-structured-streaming-achieve-exactly-once-medium">11. How does Structured Streaming achieve exactly-once? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Three parts: a <strong>replayable source</strong> (Kafka/Event Hubs offsets or files), a <strong>checkpoint</strong> with a write-ahead offset log and commit log, and an <strong>idempotent sink</strong>. Before a micro-batch Spark records which offsets it will read; after writing, it records the commit. On restart it re-runs any uncommitted batch with the same offsets, and the Delta sink knows which batch ids it has already written, so output is exactly-once. <code>foreachBatch</code> is at-least-once unless I make it idempotent."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="12-output-modes-append-update-complete-medium">12. Output modes: append, update, complete? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Append writes only new final rows: for aggregations it needs a watermark, and rows appear once their window closes. Update writes rows that changed in this trigger: good with foreachBatch MERGE or dashboards. Complete rewrites the whole result each trigger: only for small aggregates. For a Gold Delta table of 5-minute windows I use append with a watermark, or update + MERGE when the business wants earlier provisional numbers."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="13-whats-in-a-checkpoint-and-when-would-you-delete-one-medium">13. What's in a checkpoint, and when would you delete one? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Offsets per batch, the commit log, query metadata, and the state store for aggregations, dedup and joins. It's how a query resumes exactly where it stopped. I'd only start a new checkpoint deliberately: when the query change is incompatible with existing state, like changing grouping keys, or when I want to reprocess. Then I plan it: choose starting offsets or replay from Bronze, and make sure the sink is idempotent. Deleting a checkpoint to 'unstick' a job without understanding why usually causes duplicates or gaps."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="14-your-streaming-jobs-state-keeps-growing-until-it-crashes-why-hard">14. Your streaming job's state keeps growing until it crashes. Why? <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Some stateful operation has no bound: an aggregation without a watermark, <code>dropDuplicates</code> without a watermark, a stream–stream join without watermarks and a time-range condition, or a key with unbounded cardinality. Fix: add watermarks, use <code>dropDuplicatesWithinWatermark</code>, add time constraints to joins, and use the RocksDB state store to keep state off the heap. Since the change usually breaks checkpoint compatibility, I start a new checkpoint and replay from Bronze into an idempotent sink."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="15-always-on-streaming-vs-availablenow-medium">15. Always-on streaming vs <code>availableNow</code>? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Always-on keeps a cluster running for latency of seconds; <code>availableNow</code> processes everything new and stops, so a pipeline can run it every 10–15 minutes with the same code and checkpoint. If the SLA is minutes, <code>availableNow</code> is much cheaper and simpler. In Fabric, always-on jobs go in a Spark job definition with a retry policy; scheduled ones can be a notebook in a pipeline."</p>
+</details>
+</div>
+<h2 id="microsoft-fabric">Microsoft Fabric</h2>
+<div class="q">
+<h4 id="16-what-are-the-components-of-fabric-real-time-intelligence-easy">16. What are the components of Fabric Real-Time Intelligence? <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Real-Time hub to discover and connect streams and Fabric/Azure events; <strong>Eventstream</strong> for ingestion, no-code or SQL transformations and routing; <strong>Eventhouse</strong> with KQL databases for storing and querying streaming data fast; <strong>KQL querysets</strong>; <strong>Real-Time Dashboards</strong> with auto-refresh; and <strong>Activator</strong> for rules that trigger alerts or actions. Plus event schema sets for schemas. They integrate with OneLake, so Eventhouse tables can be exposed as Delta."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="17-eventhouse-vs-lakehouse-vs-warehouse-medium">17. Eventhouse vs Lakehouse vs Warehouse? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Eventhouse is for high-volume time-stamped data, like telemetry and logs, ingested in seconds and queried interactively with KQL; it indexes everything and prunes by time. Lakehouse is Delta files with Spark for engineering and data science. Warehouse is T-SQL for modelled, relational analytics. I'd stream into Eventhouse for real-time dashboards and alerts, and into the Lakehouse for history and batch Gold, or turn on OneLake availability so Spark reads Eventhouse data without copying."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="18-how-do-you-get-kafka-data-into-fabric-medium">18. How do you get Kafka data into Fabric? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Several ways: an Eventstream <strong>source</strong> for Apache Kafka, Confluent Cloud or Amazon MSK, where Eventstream pulls through a managed connector; or point existing Kafka <strong>producers</strong> at an Eventstream <strong>custom endpoint</strong>, which speaks the Kafka protocol, by changing bootstrap servers and SASL settings; or read the topic directly with <strong>Spark Structured Streaming</strong> using the Kafka source. Azure Event Hubs also has a Kafka endpoint, so the same producers work there."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="19-whats-an-update-policy-and-a-materialized-view-in-kql-medium">19. What's an update policy and a materialized view in KQL? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"An update policy runs a function on each newly ingested batch of a source table and appends the result to a target table: I use it to parse raw JSON into typed Silver columns. With <code>IsTransactional</code> the ingestion fails if the transform fails, keeping tables consistent. A materialized view maintains an aggregation incrementally, like <code>arg_max(event_time, *) by order_id</code> for the latest status or 5-minute revenue, so dashboards read precomputed results. Late events simply update the view."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="20-write-kql-orders-per-store-per-5-minutes-over-the-last-hour-as-a-chart-easy">20. Write KQL: orders per store per 5 minutes over the last hour, as a chart. <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<div class="highlight"><pre><span></span><code><span class="n">Orders</span>
+<span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">event_time</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">1</span><span class="n">h</span><span class="p">)</span>
+<span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">count</span><span class="p">()</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">store</span><span class="p">,</span><span class="w"> </span><span class="n">bin</span><span class="p">(</span><span class="n">event_time</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="n">m</span><span class="p">)</span>
+<span class="p">|</span><span class="w"> </span><span class="k">render</span><span class="w"> </span><span class="n">timechart</span>
+</code></pre></div>
+
+<p>"Time filter first so the engine prunes extents; <code>make-series … default = 0</code> if I need empty buckets shown as zeros."</p>
+</details>
+</div>
+<h2 id="design-and-troubleshooting">Design and troubleshooting</h2>
+<div class="q">
+<h4 id="21-a-consumer-keeps-crashing-on-the-same-message-what-do-you-do-medium">21. A consumer keeps crashing on the same message. What do you do? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"It's a poison message: the consumer restarts from the committed offset and hits it again. Short term, skip it safely: catch the error, write the raw message plus error and offset to a dead-letter topic or quarantine table, commit and continue. Long term: validate against a schema, add DLQ handling everywhere (<code>errors.tolerance</code> and a DLQ in Kafka Connect, quarantine tables in Spark), alert on DLQ volume, and fix the producer. Then replay the DLQ into the idempotent sink."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="22-the-producer-team-wants-to-rename-a-field-how-do-you-handle-it-medium">22. The producer team wants to rename a field. How do you handle it? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Never rename in place. Add the new field as optional with a default, have producers write both, migrate consumers to the new field, then remove the old one in a later version once it's out of retention. A schema registry with BACKWARD or FULL compatibility enforces this in CI. In Fabric's schema registry compatibility isn't enforced, so I'd review versions manually, and schema-aware Eventstreams drop non-conforming events, so I watch runtime logs."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="23-design-a-real-time-fraud-alert-for-card-payments-hard">23. Design a real-time fraud alert for card payments. <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"<strong>Ingest</strong>: payment events into Event Hubs, keyed by <code>card_id</code> so each card's events are ordered; Eventstream reads it. <strong>Rules</strong>: simple rules (amount over a threshold, card used in two countries within an hour, more than 3 transactions per minute) as Eventstream SQL with sliding/hopping windows, or in Spark Structured Streaming with stateful logic and an ML model score joined from a feature table. <strong>Act</strong>: suspicious events to Activator, which calls a Power Automate flow or webhook to block the card and notifies the fraud team; latency target a few seconds. <strong>Store</strong>: all events to Eventhouse for investigation dashboards and to the Lakehouse for model retraining. <strong>Correctness</strong>: idempotent actions keyed by <code>payment_id</code> so a duplicate doesn't block twice, event-time windows with a short watermark, DLQ for malformed events, and lag/freshness alerts since a stalled stream means fraud gets through."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="24-a-real-time-dashboard-shows-a-sudden-drop-to-zero-how-do-you-investigate-hard">24. A real-time dashboard shows a sudden drop to zero. How do you investigate? <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Model answer</summary>
+<p>"Work backwards along the pipeline. 1) Dashboard: is the query's time filter or parameter wrong? Run it in a queryset. 2) Eventhouse: <code>max(ingestion_time())</code> on the table: is data still landing? <code>.show ingestion failures</code> for mapping or update-policy errors. 3) Eventstream: data insights per node: are events coming in but not out (filter, schema drop, destination error in runtime logs)? 4) Source: Event Hubs incoming messages metric: did producers stop, or credentials expire? 5) If ingestion is fine but values are zero, check for a schema change, e.g. renamed field becoming null. Then add the missing alert: a freshness rule on the table so next time we know before the business does."</p>
+</details>
+</div>
+<div class="q">
+<h4 id="25-tell-me-about-a-streaming-pipeline-you-built-hard">25. Tell me about a streaming pipeline you built. <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Model answer (based on this section's project)</summary>
+<p>"I built a real-time orders pipeline in Microsoft Fabric. A Python producer published orders through the Kafka protocol to an Eventstream custom endpoint; I deliberately injected 3% duplicates, 5% late events and 1% malformed messages to test correctness. Eventstream routed raw events to an Eventhouse, where an update policy parsed JSON into a typed table and materialized views de-duplicated by event id and kept latest order state; and to a Lakehouse Bronze table, where a scheduled Spark Structured Streaming job with an <code>availableNow</code> trigger MERGEd into Silver and quarantined bad records. A Real-Time Dashboard showed revenue per store with gap-filled time series and anomaly detection, and Activator sent Teams alerts for very large orders and emails when a store went silent for 10 minutes. I verified that duplicates were absorbed, late events landed in the correct event-time window, and that deleting the Spark checkpoint and replaying created no duplicates. If I extended it, I'd add a registered Avro schema and CI/CD with deployment pipelines."</p>
+</details>
+</div>
+<h2 id="quick-fire-round">Quick-fire round</h2>
+<p>Cover the right column and test yourself.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Max useful consumers in a group?</td>
+<td>Number of partitions</td>
+</tr>
+<tr>
+<td>Default <code>auto.offset.reset</code>?</td>
+<td><code>latest</code></td>
+</tr>
+<tr>
+<td>Producer setting for no loss?</td>
+<td><code>acks=all</code> (+ idempotence, RF 3, <code>min.insync.replicas=2</code>)</td>
+</tr>
+<tr>
+<td>What replaced ZooKeeper?</td>
+<td>KRaft</td>
+</tr>
+<tr>
+<td>Kafka cleanup policy that keeps latest value per key?</td>
+<td><code>compact</code></td>
+</tr>
+<tr>
+<td>A key with a null value in a compacted topic is a…</td>
+<td>Tombstone (delete)</td>
+</tr>
+<tr>
+<td>Spark option to cap batch size from Kafka?</td>
+<td><code>maxOffsetsPerTrigger</code></td>
+</tr>
+<tr>
+<td>Spark trigger that processes all available data then stops?</td>
+<td><code>availableNow=True</code></td>
+</tr>
+<tr>
+<td>Spark function for session windows?</td>
+<td><code>session_window()</code></td>
+</tr>
+<tr>
+<td>KQL equivalent of ROW_NUMBER = 1 per key?</td>
+<td><code>summarize arg_max(time, *) by key</code></td>
+</tr>
+<tr>
+<td>KQL tumbling window?</td>
+<td><code>bin(timestamp, 5m)</code></td>
+</tr>
+<tr>
+<td>KQL fill empty time buckets?</td>
+<td><code>make-series … default = 0</code></td>
+</tr>
+<tr>
+<td>Eventstream SQL: use event time?</td>
+<td><code>TIMESTAMP BY event_time</code></td>
+</tr>
+<tr>
+<td>Fabric item for alerts on streams?</td>
+<td>Activator</td>
+</tr>
+<tr>
+<td>Event Hubs equivalent of a Kafka topic?</td>
+<td>Event hub</td>
+</tr>
+<tr>
+<td>Event Hubs feature that writes events to files?</td>
+<td>Capture</td>
+</tr>
+</tbody>
+</table></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="08-streaming/19-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../08-streaming/18-project-real-time-orders.html">← Project: a real-time orders pipeline in Fabric</a><a class="next" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#fundamentals">Fundamentals</a></li>
+<li><a href="#guarantees-and-correctness">Guarantees and correctness</a></li>
+<li><a href="#spark-structured-streaming">Spark Structured Streaming</a></li>
+<li><a href="#microsoft-fabric">Microsoft Fabric</a></li>
+<li><a href="#design-and-troubleshooting">Design and troubleshooting</a></li>
+<li><a href="#quick-fire-round">Quick-fire round</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

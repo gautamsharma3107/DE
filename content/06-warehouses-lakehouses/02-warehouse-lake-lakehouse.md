@@ -1,0 +1,189 @@
+---
+title: "Warehouse vs lake vs lakehouse"
+group: Foundations
+time: 45 min
+---
+
+# Data warehouse vs data lake vs lakehouse
+
+These three words appear in almost every data engineering job post. They are not three products; they are three **designs** for storing analytics data. Each design was invented to fix the problems of the previous one, so the easiest way to understand them is as a story.
+
+## Step 0: why not just query the app's database?
+
+An online shop's orders database (OLTP) is tuned to do tiny things very fast: insert one order, update one row, read one customer. Analytics asks the opposite: read **millions** of rows but only **a few columns**, then aggregate.
+
+| | OLTP (operational database) | OLAP (analytical store) |
+|---|---|---|
+| Typical question | "Show order #10293" | "Revenue by region by month, last 3 years" |
+| Rows touched per query | 1–100 | Millions to billions |
+| Writes | Constant small inserts/updates | Big batch loads (or micro-batches) |
+| Storage layout | **Row**-oriented | **Column**-oriented |
+| Schema design | Normalised (3NF), many small tables | Denormalised star schema, wide tables |
+| History | Usually only current state | Years of history |
+| Examples | SQL Server, PostgreSQL, MySQL, Cosmos DB | Fabric Warehouse, Snowflake, BigQuery, Redshift |
+
+### Row storage vs column storage
+
+This is the single most important physical idea in this section. Watch how the same table is stored on disk both ways, and what a typical analytics query has to read.
+
+<div class="walk" data-title="Row store vs column store" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><table class="dt"><tr><th>order_id</th><th>customer</th><th>city</th><th>amount</th></tr><tr><td>1</td><td>Asha</td><td>Pune</td><td>250</td></tr><tr><td>2</td><td>Ben</td><td>Delhi</td><td>990</td></tr><tr><td>3</td><td>Chen</td><td>Pune</td><td>120</td></tr></table></div>
+<p class="say" markdown="1">A tiny orders table. The analytics query is `SELECT SUM(amount) FROM orders`. It needs only **one** of the four columns.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-title">Row store: rows are written one after another</div><div class="cells"><span class="hl-r">1</span><span class="hl-r">Asha</span><span class="hl-r">Pune</span><span class="hl-g">250</span><span class="hl-r">2</span><span class="hl-r">Ben</span><span class="hl-r">Delhi</span><span class="hl-g">990</span><span class="hl-r">3</span><span class="hl-r">Chen</span><span class="hl-r">Pune</span><span class="hl-g">120</span></div></div>
+<p class="say" markdown="1">On disk a **row store** keeps each row together. To get the amounts, the engine still reads every block, including names and cities it doesn't need (red). Great for "fetch order #2", wasteful for "sum all amounts".</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-title">Column store: each column is stored together</div><div class="dg-row"><div class="cells"><span class="hl-x">1</span><span class="hl-x">2</span><span class="hl-x">3</span></div><div class="cells"><span class="hl-x">Asha</span><span class="hl-x">Ben</span><span class="hl-x">Chen</span></div><div class="cells"><span class="hl-x">Pune</span><span class="hl-x">Delhi</span><span class="hl-x">Pune</span></div><div class="cells"><span class="hl-g">250</span><span class="hl-g">990</span><span class="hl-g">120</span></div></div></div>
+<p class="say" markdown="1">A **column store** (Parquet, Delta, every cloud warehouse) keeps each column in its own chunk. The query reads only the `amount` chunk. With 100 columns you read 1%, not 100%.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><div class="cells"><span class="hl-b">Pune</span><span class="hl-b">Delhi</span><span class="hl-b">Pune</span></div><span class="ar">dictionary encode</span><div class="cells"><span class="hl-y">0</span><span class="hl-y">1</span><span class="hl-y">0</span></div><span class="bx c-ghost">0=Pune, 1=Delhi</span></div></div>
+<p class="say" markdown="1">Bonus: values in one column look alike, so they **compress** extremely well (dictionary and run-length encoding). Columnar files are often 5–10× smaller than CSV, which means less to read and lower storage bills.</p>
+</div>
+</div>
+
+## Chapter 1: the data warehouse (1990s →)
+
+A **data warehouse** is a database built only for analytics. Data is extracted from source systems, cleaned (ETL), and loaded into carefully designed tables, usually a **star schema** (fact tables surrounded by dimension tables, Section 2 lesson 15).
+
+<div class="dg">
+<div class="dg-title">Classic warehouse</div>
+<div class="dg-row"><span class="bx c-grey">Sources</span><span class="ar">ETL<br>(clean first)</span><span class="bx c-blue">Warehouse<small>proprietary storage + SQL engine<br>in one product</small></span><span class="ar">SQL</span><span class="bx c-purple">BI reports</span></div>
+<div class="dg-cap">Storage and compute were sold together: to store more you bought a bigger machine, even if you didn't need more CPU.</div>
+</div>
+
+**Strengths:** fast SQL, strong schemas, transactions, security, very reliable numbers.
+**Weaknesses:** only structured tables (no images, logs, raw JSON), expensive storage, data locked in a proprietary format that only that engine can read, and data science teams wanting Python/Spark had to export data out.
+
+Modern **cloud warehouses** (Snowflake, BigQuery, Redshift RA3, Fabric Warehouse) fixed the cost problem by **separating storage from compute**: data sits in cheap cloud object storage and you rent compute only while queries run. You'll see this idea in every platform lesson.
+
+Two design schools you may hear in interviews:
+
+- **Kimball (bottom-up):** build dimensional star schemas per business process (sales, inventory) that share "conformed" dimensions. This is what almost everyone does today.
+- **Inmon (top-down):** build one normalised enterprise warehouse first, then derive data marts from it.
+
+## Chapter 2: the data lake (2010s →)
+
+Big data arrived: clickstreams, logs, IoT, images. Warehouses were too expensive and too rigid for it. So companies started dumping **files of any type** into cheap distributed storage (HDFS, then Amazon S3, Azure Data Lake Storage) and processing them with Hadoop and later Spark.
+
+<div class="dg">
+<div class="dg-title">Data lake</div>
+<div class="dg-row"><span class="bx c-grey">Sources</span><span class="ar">dump raw files</span><span class="bx c-yellow">Lake<small>CSV · JSON · Parquet · images<br>cheap object storage</small></span><span class="ar">Spark / Python</span><span class="bx c-purple">Data science</span></div>
+<div class="dg-row"><span class="ar ar-down">copy the useful bits again…</span></div>
+<div class="dg-row"><span class="bx c-blue">Warehouse<small>for BI</small></span></div>
+<div class="dg-cap">The "two-tier" architecture: a lake for raw data and data science, plus a warehouse for BI. Two copies, two security models, two bills.</div>
+</div>
+
+**Strengths:** stores everything cheaply, open formats any engine can read, schema-on-read (decide structure later), great for ML.
+**Weaknesses:** a folder of files has **no transactions**. Problems you'll meet:
+
+| Problem | What happens |
+|---|---|
+| Failed write | A job crashes halfway, leaving half the new files. Readers see partial data. |
+| Concurrent writes | Two jobs write the same folder; files overwrite each other. |
+| No updates/deletes | To fix one row (or delete a customer for GDPR) you rewrite whole files by hand. |
+| No schema enforcement | One bad file with a renamed column silently breaks every downstream query. |
+| Small files | Thousands of tiny files make every query slow. |
+| No history | Overwrite a folder and the old data is gone. |
+
+Without discipline, the lake becomes a **data swamp**: nobody knows which folder is correct.
+
+## Chapter 3: the lakehouse (2020 →)
+
+The fix was surprisingly simple: keep the open Parquet files in cheap storage, but add a **transaction log** next to them that records exactly which files make up each version of the table. That log is an **open table format**:
+
+- **Delta Lake** (created by Databricks, used by Fabric and Databricks)
+- **Apache Iceberg** (created at Netflix, used by Snowflake, AWS, Google; Fabric can read it via shortcuts)
+- **Apache Hudi** (created at Uber, less common today)
+
+<div class="dg">
+<div class="dg-title">Lakehouse = lake storage + warehouse behaviour</div>
+<div class="dg-row"><span class="bx c-purple">Spark</span><span class="bx c-purple">SQL engine</span><span class="bx c-purple">Power BI</span><span class="bx c-purple">ML</span></div>
+<div class="dg-row"><span class="ar ar-down">all engines read the same tables</span></div>
+<div class="dg-row"><span class="bx c-red">Transaction log (Delta / Iceberg)<small>ACID, schema, history, statistics</small></span></div>
+<div class="dg-row"><span class="bx c-green wide">Open Parquet files in cheap object storage (OneLake, S3, ADLS, GCS)</span></div>
+<div class="dg-cap">One copy of the data, open formats, warehouse-grade reliability. Microsoft Fabric, Databricks and (increasingly) Snowflake and BigQuery all follow this design.</div>
+</div>
+
+The lakehouse gives you:
+
+1. **ACID transactions** on files: a write either fully commits or is invisible.
+2. **UPDATE, DELETE and MERGE** on lake data.
+3. **Schema enforcement and evolution.**
+4. **Time travel** to old versions.
+5. **One copy** for BI, SQL, Spark and ML, so no exporting between a lake and a warehouse.
+
+## The three side by side
+
+| | Data warehouse | Data lake | Lakehouse |
+|---|---|---|---|
+| Data types | Structured tables | Anything | Anything (files) + structured tables |
+| Format | Proprietary | Open (CSV, JSON, Parquet) | Open (Parquet + Delta/Iceberg log) |
+| Schema | On write (strict) | On read (loose) | On write for tables, flexible for files |
+| Transactions | Yes | No | Yes |
+| Updates / deletes | Easy | Painful | Easy (MERGE, DELETE) |
+| Engines | Its own SQL engine | Spark, Python, anything | Spark, SQL, BI, ML, anything that speaks the format |
+| Cost | Higher | Lowest | Low |
+| Main users | BI analysts | Data scientists, engineers | Everyone |
+| Fabric item | Warehouse | Lakehouse **Files** section | Lakehouse **Tables** section (and the Warehouse is also Delta under the hood) |
+
+<div class="keyidea" markdown="1">
+**In Fabric the line between warehouse and lakehouse is blurry on purpose.** Both the Fabric Warehouse and the Fabric Lakehouse store their tables as Delta Parquet in OneLake. The difference is the **engine you write with** (T-SQL vs Spark), not where or how the data is stored. Lesson 8 shows how to choose.
+</div>
+
+## Other words you'll hear
+
+**MPP (Massively Parallel Processing).** Every analytical engine splits a big query across many workers that each scan a slice of the data and then combine results. Snowflake, Redshift, Synapse, BigQuery and Fabric Warehouse are all MPP engines; Spark is a distributed engine with the same idea.
+
+**Data mart.** A small, subject-specific slice of the warehouse ("the finance mart"). In Fabric this is often a Gold lakehouse or warehouse per domain.
+
+**Data mesh.** An organisational idea: each business domain owns and publishes its own data products. Fabric supports it with **domains** and workspaces per team.
+
+**Schema-on-write vs schema-on-read.** On write: the table rejects data that doesn't match its columns. On read: files are stored as-is and structure is applied when you query. Lakehouses do schema-on-read in Bronze/Files and schema-on-write in Silver/Gold tables.
+
+## Practice
+
+<div class="q" markdown="1">
+#### 1. Row or column? <span class="tag easy">Easy</span>
+A table has 200 columns and 1 billion rows. A dashboard runs `SELECT region, SUM(revenue) FROM sales GROUP BY region`. Roughly what fraction of the data does a column store read compared with a row store, and why?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+The query needs 2 of 200 columns, so a column store reads about **1%** of the data (even less after compression), while a row store must read every row in full (100%). Column stores keep each column's values together, so unneeded columns are never touched.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Name the failure <span class="tag easy">Easy</span>
+A nightly Spark job writes 400 Parquet files into `/lake/sales/`. It crashes after 250 files. The morning dashboard reads the folder. What goes wrong in a plain data lake, and what would a Delta table do instead?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+In a plain lake the dashboard reads the 250 new files plus the old ones: **partial, inconsistent data** with no error. With Delta, the files only become part of the table when the job writes a commit to `_delta_log` at the end. The crash means no commit, so readers keep seeing the previous complete version. The 250 orphan files are ignored (and later removed by VACUUM).
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Pick the design <span class="tag medium">Medium</span>
+A company has: (a) finance reports needing exact, audited numbers in SQL, (b) 5 TB/day of website logs that data scientists explore in Python, (c) product images for an ML model. They have a small team and want one platform. Which design would you recommend and why?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+A **lakehouse** (for example Fabric with OneLake). Images and raw logs live as files (lake strength), logs are refined into Delta tables for Python and SQL, and finance gets a Gold star schema with ACID guarantees (warehouse strength), all on one copy of the data with one security model. A pure warehouse can't hold images cheaply; a pure lake can't give finance reliable transactional tables; two systems would double the work for a small team.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Interview: "What is a lakehouse?" <span class="tag medium">Medium</span>
+Answer in 4–5 sentences as you would in an interview.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+"A lakehouse stores data as open columnar files, usually Parquet, in cheap object storage like a data lake, but adds a transaction log through an open table format such as Delta Lake or Iceberg. The log gives warehouse features on top of those files: ACID transactions, UPDATE/DELETE/MERGE, schema enforcement and time travel. Because it's one open copy, Spark, SQL engines and BI tools all query the same tables, so we avoid the old two-tier setup of a lake plus a separate warehouse. In Microsoft Fabric, OneLake is that storage and every Lakehouse and Warehouse table is a Delta table, which is why Power BI can read them directly with Direct Lake."
+</details>
+</div>
+
+Next: open up a Delta table and see exactly how the transaction log works.

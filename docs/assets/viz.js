@@ -1045,6 +1045,137 @@
     }
   };
 
+  // ---------------------------------------------------------------- warehouses: Redshift distribution
+  V["redshift-dist"] = {
+    title: "Redshift distribution styles: where do rows land, and does the join move data?", kind: "table",
+    modes: [["even", "orders EVEN, customers EVEN"], ["key", "both DISTKEY(customer_id)"], ["all", "orders EVEN, customers ALL"]],
+    legend: [["active", "row just placed"], ["done", "join is local"], ["swap", "row must move across the network"], ["cmp", "busier slice (skew)"]],
+    gen: function (_, mode) {
+      var orders = [["o1", "c1"], ["o2", "c2"], ["o3", "c1"], ["o4", "c3"], ["o5", "c2"], ["o6", "c4"], ["o7", "c1"], ["o8", "c3"]];
+      var custs = ["c1", "c2", "c3", "c4"];
+      var hash = { c1: 1, c2: 2, c3: 3, c4: 0 };          // pretend hash(customer_id) % 4
+      var S = [0, 1, 2, 3], oOn = [[], [], [], []], cOn = [[], [], [], []], f = [];
+      var head = ["slice", "orders rows", "customers rows", "join check"];
+      function rows(check) {
+        return S.map(function (s) {
+          return ["slice " + s, oOn[s].map(function (o) { return o[0] + "(" + o[1] + ")"; }).join(" ") || "–",
+            cOn[s].join(" ") || "–", check ? check[s] : ""];
+        });
+      }
+      f.push({ head: head, rows: rows(), msg: "A 4-slice cluster. We load 8 orders (o1–o8, each with a customer_id) and 4 customers, then run: orders JOIN customers ON customer_id." });
+      orders.forEach(function (o, i) {
+        var s = mode === "key" ? hash[o[1]] : i % 4;
+        oOn[s].push(o);
+      });
+      var hl = {};
+      S.forEach(function (s) { if (oOn[s].length) hl[s + ",0"] = "active"; });
+      f.push({ head: head, rows: rows(), hl: hl, msg: mode === "key"
+        ? "DISTKEY(customer_id): each order goes to slice = hash(customer_id). All of c1's orders land together on slice 1."
+        : "EVEN: orders are dealt out round-robin like playing cards, so every slice gets exactly 2 rows. Perfectly balanced." });
+      custs.forEach(function (c, i) {
+        if (mode === "all") S.forEach(function (s) { cOn[s].push(c); });
+        else cOn[mode === "key" ? hash[c] : i % 4].push(c);
+      });
+      hl = {};
+      S.forEach(function (s) { hl[s + ",1"] = "active"; });
+      f.push({ head: head, rows: rows(), hl: hl, msg: mode === "all"
+        ? "DISTSTYLE ALL: the small customers table is copied to EVERY slice (4× the storage, slower loads)."
+        : mode === "key" ? "Customers also use DISTKEY(customer_id), so customer c1 lands on slice 1, right next to c1's orders."
+        : "Customers are also spread round-robin, with no relation to where their orders went." });
+      var moved = 0, check = [];
+      S.forEach(function (s) {
+        var bad = oOn[s].filter(function (o) { return cOn[s].indexOf(o[1]) === -1; });
+        moved += bad.length;
+        check[s] = bad.length ? "✗ " + bad.map(function (o) { return o[0]; }).join(",") + " must fetch customer" : "✓ all local";
+      });
+      hl = {};
+      S.forEach(function (s) { hl[s + ",2"] = check[s][0] === "✓" ? "done" : "swap"; });
+      f.push({ head: head, rows: rows(check), hl: hl, msg: "Join time: each slice can only join rows it holds. " + (moved
+        ? moved + " of 8 orders can't find their customer locally, so Redshift must redistribute or broadcast rows across the network (DS_DIST_* / DS_BCAST_* in EXPLAIN). Slow on big tables."
+        : "Every order finds its customer on the same slice: zero network traffic (DS_DIST_NONE in EXPLAIN). This is the goal.") });
+      var last = { head: head, rows: rows(check), hl: Object.assign({}, hl) };
+      if (mode === "key") {
+        last.hl["1,0"] = "cmp";
+        last.msg = "The catch: c1 has 3 orders, so slice 1 holds 3 rows while slice 0 holds 1. With real data, a 'hot' key (one huge customer) makes one slice do most of the work. Pick a high-cardinality, evenly spread key.";
+      } else if (mode === "all") {
+        last.msg = "ALL is great for small, rarely-changing dimension tables (a few million rows at most): every join against them is local. Never use ALL for big fact tables.";
+      } else {
+        last.msg = "EVEN is the safe default for tables that are not joined on one obvious key, but joins pay a network cost. Today AUTO lets Redshift choose and change the style for you.";
+      }
+      f.push(last);
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- warehouses: BigQuery pruning
+  V["bq-pruning"] = {
+    title: "BigQuery: how partitioning and clustering cut the bytes you pay for", kind: "table",
+    modes: [["none", "No partitioning"], ["part", "PARTITION BY order_date"], ["clust", "Partition + CLUSTER BY country"]],
+    legend: [["swap", "block scanned (billed)"], ["done", "block skipped (free)"], ["active", "being checked"]],
+    gen: function (_, mode) {
+      var blocks = [["03-01", "IN"], ["03-01", "US"], ["03-02", "IN"], ["03-02", "US"], ["03-03", "IN"], ["03-03", "US"]];
+      var head = ["storage block", "order_date", "country", "size", "scanned?"];
+      var rows = blocks.map(function (b, i) { return ["block " + (i + 1), "2026-" + b[0], mode === "clust" ? b[1] : "mixed", "10 GB", ""]; });
+      var f = [], hl = {}, scanned = 0;
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), msg: "Query: SELECT SUM(amount) FROM sales WHERE order_date = '2026-03-02' AND country = 'IN'. The table is 60 GB in 6 blocks. On-demand BigQuery bills by bytes scanned." });
+      blocks.forEach(function (b, i) {
+        var skip = (mode !== "none" && b[0] !== "03-02") || (mode === "clust" && b[1] !== "IN");
+        var why = mode === "none" ? "no way to know what's inside → read it"
+          : b[0] !== "03-02" ? "wrong partition → pruned" : (mode === "clust" && b[1] !== "IN") ? "cluster range says US only → skipped" : "might match → read";
+        rows[i][4] = skip ? "skipped" : "scanned";
+        if (!skip) scanned += 10;
+        var h2 = Object.assign({}, hl); h2[i + ",3"] = "active";
+        hl[i + ",3"] = skip ? "done" : "swap";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: h2, msg: "Block " + (i + 1) + ": " + why + "." });
+      });
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl, msg: "Bytes billed: " + scanned + " GB of 60 GB. " + (mode === "none"
+        ? "Without partitioning, even a one-day query reads the whole table. (Adding LIMIT does NOT reduce bytes scanned.)"
+        : mode === "part" ? "Partition pruning dropped 4 of 6 blocks before reading anything: a 3× saving."
+        : "Partitioning dropped other days and clustering skipped the US block inside the partition: a 6× saving, and the dry run estimate shows it before you spend a cent.") });
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- warehouses: Snowflake scale up vs out
+  V["snowflake-scale"] = {
+    title: "Snowflake: scale UP (bigger warehouse) vs scale OUT (more clusters)", kind: "table",
+    modes: [["xs", "One X-Small warehouse"], ["up", "Scale up to Large"], ["out", "Multi-cluster X-Small (3 clusters)"]],
+    legend: [["active", "running"], ["cmp", "queued (waiting)"], ["done", "finished"]],
+    gen: function (_, mode) {
+      // 6 dashboard queries arrive at t=0. Each cluster runs 2 queries at once (simplified).
+      var dur = mode === "up" ? 2 : 8, clusters = mode === "out" ? 3 : 1, slots = 2 * clusters;
+      var credits = { xs: 1, up: 8, out: 1 }[mode];
+      var head = ["query", "cluster", "starts (min)", "ends (min)", "waited"];
+      var rows = [], f = [], hl = {}, end = 0;
+      for (var q = 0; q < 6; q++) {
+        var wave = Math.floor(q / slots), st = wave * dur;
+        rows.push(["Q" + (q + 1), "#" + (Math.floor((q % slots) / 2) + 1), String(st), String(st + dur), st ? st + " min" : "0"]);
+        end = Math.max(end, st + dur);
+      }
+      var blank = rows.map(function (r) { return [r[0], "", "", "", ""]; });
+      f.push({ head: head, rows: blank, msg: "Monday 09:00: 6 analysts open dashboards at the same moment, firing 6 queries. In this simplified model a cluster runs 2 queries at a time. On X-Small each query takes 8 min; a Large is 8× the compute, so ~2 min." });
+      var shown = blank.map(function (r) { return r.slice(); });
+      var waves = Math.ceil(6 / slots);
+      for (var w = 0; w < waves; w++) {
+        hl = {};
+        for (var i = 0; i < 6; i++) {
+          var wi = Math.floor(i / slots);
+          if (wi < w) { shown[i] = rows[i].slice(); hl[i + ",3"] = "done"; }
+          else if (wi === w) { shown[i] = rows[i].slice(); hl[i + ",0"] = "active"; hl[i + ",1"] = "active"; }
+          else { hl[i + ",3"] = "cmp"; shown[i] = [rows[i][0], "queued", "", "", "…"]; }
+        }
+        f.push({ head: head, rows: shown.map(function (r) { return r.slice(); }), hl: hl, msg: "t = " + (w * dur) + " min: queries " + (w * slots + 1) + "–" + Math.min(6, (w + 1) * slots) + " running" + (w * slots + slots < 6 ? "; the rest wait in the queue." : ".") });
+      }
+      hl = {}; for (var k = 0; k < 6; k++) hl[k + ",3"] = "done";
+      var cr = credits * clusters * (end / 60);
+      f.push({ head: head, rows: rows, hl: hl, msg: "All done at t = " + end + " min. Credits used ≈ " + credits * clusters + (credits * clusters === 1 ? " credit" : " credits") + "/hour × " + end + " min = " + cr.toFixed(2) + " credits. " + (mode === "xs"
+        ? "Cheapest, but the last analysts waited 16 minutes. Queuing = too little concurrency."
+        : mode === "up" ? "Everyone finished in 6 min, but you paid twice the credits. Scale UP when single queries are slow and complex."
+        : "No queue at all, same credits as one X-Small, because clusters only run while there's work. Scale OUT (multi-cluster) when MANY users run queries at the same time.") });
+      return f;
+    }
+  };
+
   // ---------------------------------------------------------------- cron
   var CRON_F = [["minute", 0, 59], ["hour", 0, 23], ["day of month", 1, 31], ["month", 1, 12], ["day of week", 0, 6]];
   var MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -1114,6 +1245,222 @@
       var rrows = runs.map(function (r, i) { return ["run " + (i + 1), names[r.getUTCDay()] + " " + r.getUTCFullYear() + "-" + pad(r.getUTCMonth() + 1) + "-" + pad(r.getUTCDate()), pad(r.getUTCHours()) + ":" + pad(r.getUTCMinutes())]; });
       var hl2 = {}; rrows.forEach(function (_, i) { hl2[i + ",0"] = "found"; hl2[i + ",1"] = "found"; });
       f.push({ head: ["", "date", "time"], rows: rrows.length ? rrows : [["–", "never fires in the next 2 years", ""]], hl: hl2, msg: "Starting from Monday 2 Nov 2026 00:00, the next " + rrows.length + " run times. Remember: these are in the scheduler's time zone (Airflow defaults to UTC)." });
+      return f;
+    }
+  };
+
+  // ================================================================ STREAMING / KAFKA
+  function strHash(s) { var x = 0; for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return Math.abs(x); }
+  function hhmm(m) { var hh = 10 + Math.floor(m / 60), mm = ((m % 60) + 60) % 60; return hh + ":" + (mm < 10 ? "0" : "") + mm; }
+
+  V["kafka-partitioner"] = {
+    title: "Kafka producer: which partition does each event go to?", kind: "table",
+    input: "user7, user2, user7, user9, user2, user4, user7, user1",
+    parse: function (raw) {
+      var k = (raw || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 10);
+      return k.length ? k : ["user7", "user2", "user7", "user9", "user2", "user4", "user7", "user1"];
+    },
+    modes: [["key", "Events have a key (user id)"], ["nokey", "Events have no key"]],
+    legend: [["active", "just appended"], ["cmp", "same key as the new event"]],
+    gen: function (keys, mode) {
+      var P = 3, parts = [[], [], []], f = [], rr = 0;
+      var target = keys.map(function (k, i) { return mode === "key" ? strHash(k) % P : Math.floor(i / 3) % P; });
+      var width = Math.max(4, Math.max.apply(null, [0, 1, 2].map(function (p) { return target.filter(function (t) { return t === p; }).length; })));
+      var head = ["partition"]; for (var c = 0; c < width; c++) head.push("offset " + c);
+      function rows() { return parts.map(function (p, i) { var r = ["p" + i]; for (var c = 0; c < width; c++) r.push(p[c] || ""); return r; }); }
+      f.push({ head: head, rows: rows(), msg: "Topic 'clicks' has 3 partitions (p0, p1, p2). Each partition is an append-only list. The number of a slot is its OFFSET. " + (mode === "key"
+        ? "The producer picks the partition with hash(key) % 3, so the same key always lands in the same partition."
+        : "Without a key, the producer just spreads events out (modern clients fill a batch for one partition, then move on: the 'sticky' partitioner).") });
+      keys.forEach(function (k, i) {
+        var p = target[i], hl = {};
+        parts[p].push("e" + (i + 1) + ":" + k);
+        hl[p + "," + (parts[p].length - 1)] = "active";
+        parts.forEach(function (pp, pi) { pp.forEach(function (v, ci) { if (mode === "key" && v.split(":")[1] === k && !(pi === p && ci === parts[p].length - 1)) hl[pi + "," + ci] = "cmp"; }); });
+        f.push({ head: head, rows: rows(), hl: hl, aux: [{ label: "event", items: ["e" + (i + 1), "key = " + (mode === "key" ? k : "(none)")] }],
+          msg: mode === "key"
+            ? "e" + (i + 1) + " has key '" + k + "'. hash('" + k + "') % 3 = " + p + " → appended to p" + p + " at offset " + (parts[p].length - 1) + "." + (parts[p].filter(function (v) { return v.split(":")[1] === k; }).length > 1 ? " Same key as earlier events, same partition: their ORDER is kept." : "")
+            : "e" + (i + 1) + " has no key → goes to the current 'sticky' partition p" + p + " at offset " + (parts[p].length - 1) + "." });
+      });
+      f.push({ head: head, rows: rows(), msg: mode === "key"
+        ? "Result: all events for one user sit in ONE partition, in the order they were sent. Kafka only guarantees order inside a partition, so choosing the key is choosing what stays in order. (Real Kafka uses the murmur2 hash; the idea is identical.) Try your own keys above, e.g. many events for one 'hot' key."
+        : "Result: load is spread evenly, but events for the same user are scattered over partitions, so their relative order is NOT guaranteed. Fine for logs and metrics; wrong for 'account balance' events." });
+      return f;
+    }
+  };
+
+  V["consumer-group"] = {
+    title: "Consumer group: partitions, offsets, lag and rebalancing", kind: "table",
+    modes: [["scale", "Scale out: add consumers"], ["crash", "A consumer crashes"], ["toomany", "More consumers than partitions"]],
+    legend: [["active", "partition changed owner"], ["swap", "lag is high"], ["done", "caught up"], ["cmp", "re-read after crash"]],
+    gen: function (_, mode) {
+      var N = 6, latest = [120, 98, 130, 110, 125, 105], committed = latest.map(function (x) { return x - (mode === "scale" ? 90 : 4); });
+      var owner = [], f = [], head = ["partition", "owned by", "committed offset", "latest offset", "lag"];
+      function assign(cs) { for (var i = 0; i < N; i++) owner[i] = cs[Math.floor(i * cs.length / N)] ; return cs; }
+      function rows() { return range(N).map(function (i) { return ["p" + i, owner[i] || "–", committed[i], latest[i], latest[i] - committed[i]]; }); }
+      function frame(msg, extra, cs) {
+        var hl = Object.assign({}, extra || {});
+        range(N).forEach(function (i) { var lag = latest[i] - committed[i]; if (!hl[i + ",3"]) hl[i + ",3"] = lag > 40 ? "swap" : lag === 0 ? "done" : null; if (!hl[i + ",3"]) delete hl[i + ",3"]; });
+        var items = cs.map(function (c) { var ps = range(N).filter(function (i) { return owner[i] === c; }).map(function (i) { return "p" + i; }); return c + ": " + (ps.length ? ps.join(",") : "idle"); });
+        f.push({ head: head, rows: rows(), hl: hl, aux: [{ label: "group 'fraud-check'", items: items }], msg: msg });
+      }
+      function work(cs, n) { range(N).forEach(function (i) { if (cs.indexOf(owner[i]) !== -1) committed[i] = Math.min(latest[i], committed[i] + n); }); }
+      function moved(before) { var o = {}; range(N).forEach(function (i) { if (before[i] !== owner[i]) o[i + ",0"] = "active"; }); return o; }
+      var cs, before;
+      if (mode === "scale") {
+        cs = assign(["C1"]);
+        frame("Topic 'payments' has 6 partitions. One consumer, C1, is in group 'fraud-check', so it owns ALL 6. Lag = latest offset − committed offset = messages waiting. C1 is 90 behind on every partition.", null, cs);
+        range(N).forEach(function (i) { latest[i] += 30; }); work(cs, 15);
+        frame("Traffic rises: 30 new events per partition arrive but C1 can only handle 15 per partition in that time. Lag GROWS. One consumer is not enough.", null, cs);
+        before = owner.slice(); cs = assign(["C1", "C2"]);
+        frame("We start C2 with the same group.id. Kafka triggers a REBALANCE: partitions are shared out again. C1 keeps p0–p2, C2 gets p3–p5. C2 starts reading from the COMMITTED offsets, so nothing is skipped.", moved(before), cs);
+        before = owner.slice(); cs = assign(["C1", "C2", "C3"]);
+        frame("Add C3: another rebalance. Now each consumer owns 2 partitions. Inside one group, a partition is read by exactly ONE consumer, which keeps per-partition order.", moved(before), cs);
+        range(N).forEach(function (i) { latest[i] += 30; }); work(cs, 80);
+        frame("Three consumers drain the backlog three times faster. Lag falls.", null, cs);
+        work(cs, 200);
+        frame("Caught up: lag 0 everywhere. The maximum useful number of consumers in a group = number of partitions (6 here). Partitions are the unit of parallelism.", null, cs);
+      } else if (mode === "crash") {
+        cs = assign(["C1", "C2", "C3"]);
+        frame("Three consumers, two partitions each. Each consumer reads a batch, processes it, then COMMITS the offset it reached (that's what 'committed offset' means).", null, cs);
+        var c2 = [2, 3], read = {};
+        c2.forEach(function (i) { read[i] = committed[i] + 4; });
+        frame("C2 reads 4 messages from p2 and p3 each and processes them (writes to the database)… but has NOT committed yet. Kafka still has committed = " + committed[2] + " for p2.", { "2,0": "cmp", "3,0": "cmp" }, cs);
+        before = owner.slice(); cs = ["C1", "C3"]; owner[2] = "C1"; owner[3] = "C3";
+        frame("💥 C2 crashes. It stops sending heartbeats; after the session timeout the group coordinator removes it and REBALANCES. C1 takes p2, C3 takes p3.", moved(before), cs);
+        frame("C1 and C3 resume p2 and p3 from the COMMITTED offset (" + committed[2] + ", " + committed[3] + "), not from where C2 really got to. The 4 messages C2 processed are read AGAIN → duplicates. That's 'at-least-once' delivery: no data lost, some data repeated. Your writes must be idempotent.", { "2,1": "cmp", "3,1": "cmp" }, cs);
+        work(cs, 100);
+        frame("Everyone catches up. Committing more often shrinks the duplicate window; idempotent writes (MERGE / upsert by event id) make duplicates harmless.", null, cs);
+      } else {
+        cs = assign(["C1", "C2", "C3", "C4", "C5", "C6"]);
+        frame("6 partitions, 6 consumers: one partition each. Perfect balance.", null, cs);
+        cs = ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"];
+        frame("We add C7 and C8 hoping to go faster. But a partition can only be owned by ONE consumer in a group…", null, cs);
+        frame("…so C7 and C8 sit IDLE. They only help as hot standbys if another consumer dies. To get more parallelism you must add PARTITIONS (and adding partitions changes which partition a key maps to, so plan the count up front).", null, cs);
+      }
+      return f;
+    }
+  };
+
+  V["delivery-semantics"] = {
+    title: "At-most-once vs at-least-once vs exactly-once", kind: "table",
+    modes: [["alo", "At-least-once: process, then commit"], ["amo", "At-most-once: commit, then process"], ["eo", "Exactly-once: process + commit together"]],
+    legend: [["done", "written once"], ["swap", "lost or duplicated"], ["cmp", "in progress"]],
+    gen: function (_, mode) {
+      var msgs = ["pay ₹100", "pay ₹250", "pay ₹40", "pay ₹500"], writes = [0, 0, 0, 0], committed = 0, f = [], status = ["", "", "", ""];
+      var head = ["offset", "message", "times written to DB", "status"];
+      function rows() { return msgs.map(function (m, i) { return [String(i), m, String(writes[i]), status[i]]; }); }
+      function bal() { return writes.reduce(function (s, w, i) { return s + w * [100, 250, 40, 500][i]; }, 0); }
+      function fr(msg, cur) {
+        var hl = {}; writes.forEach(function (w, i) { if (w === 1 && status[i] !== "") hl[i + ",1"] = "done"; if (w > 1) hl[i + ",1"] = "swap"; if (status[i].indexOf("LOST") === 0) hl[i + ",2"] = "swap"; });
+        if (cur !== undefined) hl[cur + ",0"] = "cmp";
+        f.push({ head: head, rows: rows(), hl: hl, aux: [{ label: "committed offset (next to read)", items: [String(committed)] }, { label: "DB total", items: ["₹" + bal() + " (correct: ₹890)"], hl: { 0: bal() === 890 ? "done" : "swap" } }], msg: msg });
+      }
+      var intro = { alo: "Rule: write to the database FIRST, commit the offset AFTER.", amo: "Rule: commit the offset FIRST, then write to the database.", eo: "Rule: the DB write and the offset are saved in ONE transaction (or the write is an idempotent upsert keyed by event id)." }[mode];
+      fr("A consumer reads payment events and adds them to a database. " + intro);
+      for (var i = 0; i < 2; i++) { writes[i]++; committed = i + 1; status[i] = "ok"; }
+      fr("Offsets 0 and 1 go through normally. Committed offset = 2: 'next time, start at 2'.");
+      if (mode === "alo") {
+        writes[2]++; status[2] = "written";
+        fr("Offset 2: the ₹40 payment is written to the DB…", 2);
+        fr("💥 …and the consumer crashes BEFORE committing. Kafka still says 'start at 2'.", 2);
+        writes[2]++; status[2] = "DUPLICATE"; committed = 3;
+        fr("After restart it reads offset 2 again and writes ₹40 a SECOND time. Nothing lost, but a duplicate: at-least-once.", 2);
+      } else if (mode === "amo") {
+        committed = 3; status[2] = "committed";
+        fr("Offset 2: the consumer commits 'start at 3' first…", 2);
+        status[2] = "LOST";
+        fr("💥 …and crashes BEFORE writing ₹40 to the DB. After restart it starts at 3. The ₹40 payment is LOST forever: at-most-once.", 2);
+      } else {
+        status[2] = "in txn";
+        fr("Offset 2: BEGIN transaction → write ₹40 AND save 'next offset = 3' in the same transaction…", 2);
+        status[2] = "rolled back";
+        fr("💥 …crash before COMMIT. The database rolls the whole transaction back: no ₹40, offset still 2. Both or neither.", 2);
+        writes[2]++; committed = 3; status[2] = "ok";
+        fr("After restart it reads offset 2 again, and this time the transaction commits. Written exactly once.", 2);
+      }
+      writes[3]++; committed = 4; status[3] = "ok";
+      fr({ alo: "Final DB total is ₹930 instead of ₹890. Fix: make the write idempotent (MERGE on payment_id / ignore duplicates). At-least-once + idempotent sink = effectively exactly-once. This is the most common real-world setup.",
+        amo: "Final DB total is ₹850 instead of ₹890. At-most-once is only OK when losing a little data is fine (e.g. sampling metrics). Never for payments.",
+        eo: "Final DB total ₹890: correct. Kafka transactions, Spark checkpoints + Delta, and Eventstream→Eventhouse all aim for this, but the guarantee only holds end to end if every hop (source, processor, sink) takes part." }[mode]);
+      return f;
+    }
+  };
+
+  var WIN_EV = [["A", 1], ["B", 3], ["C", 4], ["D", 7], ["E", 12], ["F", 13], ["G", 21]];
+  V["stream-windows"] = {
+    title: "Tumbling, hopping and session windows", kind: "table",
+    modes: [["tumble", "Tumbling: 5 min, no overlap"], ["hop", "Hopping: 10 min, every 5 min"], ["session", "Session: 5 min gap"]],
+    legend: [["active", "new event"], ["done", "window it lands in"]],
+    gen: function (_, mode) {
+      var head = ["event", "event time", "window(s)"], seen = [], f = [];
+      var wins = {}, order = [];
+      function addWin(k) { if (!wins[k]) { wins[k] = []; order.push(k); } }
+      function rows() { return seen.map(function (s) { return [s.id, hhmm(s.t), s.w.join("  +  ")]; }); }
+      function aux() { return [{ label: "window → count", items: order.map(function (k) { return k + " → " + wins[k].length + " (" + wins[k].join(",") + ")"; }) }]; }
+      var sessions = [];
+      f.push({ head: head, rows: [], aux: aux(), msg: { tumble: "Tumbling windows cut time into fixed, back-to-back buckets: [10:00,10:05), [10:05,10:10)… Every event lands in exactly ONE window.",
+        hop: "Hopping windows have a size (10 min) and a hop (5 min). A new window starts every 5 minutes and each lasts 10, so they OVERLAP: an event usually lands in TWO windows. (Spark calls this a sliding window: window(col, '10 minutes', '5 minutes').)",
+        session: "Session windows have no fixed size. A session stays open while events keep coming; a gap of 5+ minutes with no events closes it. Great for 'user visits'." }[mode] });
+      WIN_EV.forEach(function (e, idx) {
+        var t = e[1], ws = [];
+        if (mode === "tumble") { var s = Math.floor(t / 5) * 5; ws = [hhmm(s) + "–" + hhmm(s + 5)]; }
+        else if (mode === "hop") { var s2 = Math.floor(t / 5) * 5; [s2 - 5, s2].forEach(function (st) { ws.push(hhmm(st) + "–" + hhmm(st + 10)); }); }
+        if (mode !== "session") ws.forEach(function (k) { addWin(k); wins[k].push(e[0]); });
+        var note = "";
+        if (mode === "session") {
+          var last = sessions[sessions.length - 1];
+          if (last && t - last.end < 5) { last.ev.push(e[0]); last.end = t; note = " It's within 5 min of the previous event, so the session is EXTENDED."; }
+          else { sessions.push({ start: t, end: t, ev: [e[0]] }); note = last ? " Gap since previous event ≥ 5 min, so the old session CLOSED and a new one starts." : " First event starts a session."; }
+          order = []; wins = {}; sessions.forEach(function (s, i) { var k = "S" + (i + 1) + " " + hhmm(s.start) + "–" + hhmm(s.end + 5); addWin(k); wins[k] = s.ev.slice(); });
+          ws = ["S" + sessions.length];
+        }
+        seen.push({ id: e[0], t: t, w: ws });
+        var hl = {}; hl[idx + ",0"] = "active"; hl[idx + ",1"] = "done";
+        f.push({ head: head, rows: rows(), hl: hl, aux: aux(), msg: "Event " + e[0] + " happened at " + hhmm(t) + " → " + ws.join(" and ") + "." + note });
+      });
+      f.push({ head: head, rows: rows(), aux: aux(), msg: { tumble: "Each window gives one row of output, e.g. COUNT per 5 min. No double counting, because windows never overlap. Most dashboards use tumbling windows.",
+        hop: "Overlapping windows give a smoother 'last 10 minutes, updated every 5' view. The cost: each event is counted in several windows, so you can't sum the windows to get a total.",
+        session: "Three sessions with different lengths. A session's end = last event + gap. Session windows need the most state, because the processor can't know a session is over until the gap has passed." }[mode] });
+      return f;
+    }
+  };
+
+  V["watermark"] = {
+    title: "Late events and watermarks (5-minute tumbling windows)", kind: "table",
+    modes: [["w5", "Watermark delay 5 min"], ["w1", "Watermark delay 1 min"]],
+    legend: [["active", "arriving now"], ["done", "accepted"], ["swap", "dropped: too late"], ["cmp", "late, but still accepted"]],
+    gen: function (_, mode) {
+      var D = mode === "w5" ? 5 : 1;
+      var EV = [["e1", 2, 1], ["e2", 4, 3], ["e3", 6, 6], ["e4", 8, 7], ["e5", 9, 4], ["e6", 12, 11], ["e7", 13, 2], ["e8", 17, 16]];
+      var head = ["event", "arrives", "event time", "window", "result"], rows = [], hl = {}, f = [];
+      var maxT = -99, wm = -99, open = {}, emitted = [];
+      function wk(t) { var s = Math.floor(t / 5) * 5; return s; }
+      function aux() {
+        return [{ label: "max event time", items: [maxT < 0 ? "–" : hhmm(maxT)] }, { label: "watermark = max − " + D + " min", items: [wm < 0 ? "–" : hhmm(wm)] },
+          { label: "open windows", items: Object.keys(open).sort(function (a, b) { return a - b; }).map(function (s) { return hhmm(+s) + "–" + hhmm(+s + 5) + ": " + open[s]; }) },
+          { label: "emitted (final)", items: emitted.slice(), hl: emitted.map(function () { return "done"; }) }];
+      }
+      f.push({ head: head, rows: [], aux: aux(), msg: "Events arrive in a different order than they happened (phones go offline, networks lag). We count events per 5-minute window of EVENT time. Watermark = latest event time seen − " + D + " min: 'I don't expect anything older than this any more'." });
+      EV.forEach(function (e, i) {
+        var s = wk(e[2]), end = s + 5, res, cls;
+        if (end <= wm) { res = "DROPPED"; cls = "swap"; }
+        else { open[s] = (open[s] || 0) + 1; res = e[2] < maxT ? "late, accepted" : "accepted"; cls = e[2] < maxT ? "cmp" : "done"; }
+        rows.push([e[0], hhmm(e[1]), hhmm(e[2]), hhmm(s) + "–" + hhmm(end), res]);
+        Object.keys(hl).forEach(function (k) { if (hl[k] === "active") delete hl[k]; });
+        hl[i + ",0"] = "active"; hl[i + ",3"] = cls;
+        var msg = e[0] + " happened at " + hhmm(e[2]) + " but arrived at " + hhmm(e[1]) + ". ";
+        if (cls === "swap") msg += "Its window " + hhmm(s) + "–" + hhmm(end) + " ended at or before the watermark (" + hhmm(wm) + "), so it was already finalised and its state thrown away. The event is DROPPED.";
+        else if (cls === "cmp") msg += "It's out of order, but its window is still open (window end " + hhmm(end) + " > watermark), so it's counted.";
+        else msg += "Added to window " + hhmm(s) + "–" + hhmm(end) + ".";
+        var closed = [];
+        maxT = Math.max(maxT, e[2]); var nwm = maxT - D;
+        if (nwm > wm) { wm = nwm; Object.keys(open).forEach(function (st) { if (+st + 5 <= wm) { emitted.push(hhmm(+st) + "–" + hhmm(+st + 5) + " = " + open[st]); closed.push(hhmm(+st) + "–" + hhmm(+st + 5)); delete open[st]; } }); }
+        if (closed.length) msg += " Watermark moves to " + hhmm(wm) + ", which passes the end of " + closed.join(", ") + ": that window is FINAL, its count is emitted (append mode) and its state is freed.";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), aux: aux(), msg: msg });
+      });
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), aux: aux(), msg: mode === "w5"
+        ? "Delay 5 min: e5 (4 min late) was saved, only the very late e7 (11 min) was dropped. Results come out ~5 min after a window ends. Switch to 1 min to see the trade-off."
+        : "Delay 1 min: results come out sooner, but e5 AND e7 were dropped, so the 10:00 count is wrong (2 instead of 3–4). Bigger delay = more correct but slower results and more memory. Pick it from how late your data really arrives." });
       return f;
     }
   };
@@ -1303,6 +1650,441 @@
     wrap.appendChild(table("result", ["e.name", "e.dept_id", "d.dept_id", "d.dept_name"], fr.res, fr.rhl));
     stage.appendChild(wrap);
   }
+
+  // ================================================================ CLOUD (Section 7)
+  // Fabric capacity: smoothing, carry-forward overage and throttling stages.
+  // Simplified to 1-hour time points (real Fabric uses 30-second time points).
+  V["capacity-smoothing"] = {
+    title: "Fabric capacity: smoothing, carry-forward and throttling", kind: "table",
+    modes: [["healthy", "F8: nightly Spark job, smoothed over 24 h (healthy)"],
+            ["overload", "F8: a busy day of heavy interactive work (throttling)"],
+            ["scale", "Same busy day, but the admin scales F8 → F16 at 11:00"]],
+    legend: [["done", "under 100%"], ["cmp", "over 100% (overage added)"], ["swap", "throttled"], ["active", "rejected work"]],
+    gen: function (_, mode) {
+      var cap = 8, f = [], rows = [], hl = {}, carry = 0; // carry in CU-minutes
+      var head = ["time", "interactive CU", "background CU (smoothed)", "total CU", "% of capacity", "carry-forward", "stage"];
+      var plan;
+      if (mode === "healthy") {
+        // A 64 CU-hour Spark job at 02:00 is smoothed: 64/24 ≈ 2.7 CU in each of the next 24 hours.
+        plan = [["01:00", 0.5, 0], ["02:00", 0.5, 2.7], ["03:00", 0.5, 2.7], ["09:00", 3.5, 2.7], ["11:00", 4.5, 2.7], ["14:00", 4, 2.7], ["17:00", 3, 2.7], ["22:00", 0.5, 2.7]];
+      } else {
+        plan = [["09:00", 4, 3], ["10:00", 10, 3], ["11:00", 11, 3], ["12:00", 11, 3], ["13:00", 9, 3], ["14:00", 6, 3], ["15:00", 4, 3], ["16:00", 3, 3]];
+      }
+      function stageOf(mins) {
+        if (mins <= 10) return "OK (overage protection)";
+        if (mins <= 60) return "Interactive delay (+20 s)";
+        if (mins <= 1440) return "Interactive rejection";
+        return "Background rejection";
+      }
+      function push(msg) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), aux: [{ label: "capacity", items: ["F" + cap + " = " + cap + " CU", "= " + (cap * 60) + " CU-minutes per hour"] }], msg: msg }); }
+      push(mode === "healthy"
+        ? "An F8 capacity gives 8 Capacity Units (CU) every moment. Background jobs (Spark, pipelines, refreshes) are SMOOTHED: their cost is spread evenly over the next 24 hours instead of hitting all at once."
+        : "Same F8 capacity (8 CU). Today a team runs many heavy interactive queries and reports. Interactive work is smoothed over only ~5–64 minutes, so it lands almost immediately. Watch the carry-forward column.");
+      var stage = "OK (overage protection)";
+      plan.forEach(function (p, i) {
+        if (mode === "scale" && p[0] === "11:00") { cap = 16; push("11:00: the admin resizes the capacity to F16 in the Azure portal. No restart, no data moved: the same workspaces simply get 16 CU now."); }
+        var inter = p[1], bg = p[2], note = "";
+        if (stage === "Interactive rejection" || stage === "Background rejection") { note = " (" + inter + " CU of interactive work REJECTED)"; inter = 0; }
+        var total = Math.round((inter + bg) * 10) / 10, pct = Math.round(total / cap * 100);
+        var before = carry;
+        carry = Math.max(0, carry + (total - cap) * 60);
+        var mins = Math.round(carry / cap);
+        stage = stageOf(mins);
+        rows.push([p[0], String(p[1]) + (note ? " ✗" : ""), String(bg), String(total), pct + "%", carry ? mins + " min of future capacity" : "0", stage]);
+        var r = rows.length - 1;
+        hl[r + ",3"] = pct > 100 ? "cmp" : "done";
+        if (note) hl[r + ",0"] = "active";
+        if (stage !== "OK (overage protection)") hl[r + ",5"] = "swap";
+        var msg = p[0] + ": " + total + " CU used = " + pct + "% of F" + cap + ".";
+        if (mode === "healthy" && i === 1) msg = "02:00: the nightly Spark job burns 64 CU-hours in about 20 minutes (8× more than F8 can give!). Thanks to 24-hour smoothing it only adds 64 ÷ 24 ≈ 2.7 CU to each hour. No throttling.";
+        else if (pct > 100) msg += " Over 100%: the extra " + Math.round((total - cap) * 60) + " CU-minutes are borrowed from the future (carry-forward). The carry-forward would take " + mins + " minutes of full capacity to pay back → " + stage + "." + note;
+        else if (before > 0) msg += " Under 100%: the spare " + Math.round((cap - total) * 60) + " CU-minutes BURN DOWN the carry-forward" + (carry ? ", " + mins + " min left → " + stage + "." : " to zero. Throttling stops.") + note;
+        else msg += " Comfortably under 100%.";
+        push(msg);
+      });
+      push(mode === "healthy"
+        ? "Smoothing lets you size the capacity for your AVERAGE load, not the peak. Rule of thumb: watch the 'background %' line in the Capacity Metrics app; if it sits near 100% all day, scale up or optimise jobs."
+        : mode === "overload"
+        ? "Stages: ≤10 min of borrowed capacity = no throttling; 10–60 min = new interactive work delayed 20 s; 1–24 h = new interactive work rejected; >24 h = everything rejected. Fixes: scale up, pause/resume (the debt is billed and cleared), move heavy jobs to another capacity, or optimise queries."
+        : "Scaling up mid-day turned the overage into spare room that quickly burned the carry-forward down. Many teams scale up for business hours and back down at night (by script), paying per second.");
+      return f;
+    }
+  };
+
+  // How Azure decides "allowed or denied" for a storage request (RBAC, then ADLS ACLs).
+  V["rbac-check"] = {
+    title: "Can Asha read this file? Azure RBAC + ADLS ACL check", kind: "table",
+    modes: [["reader", "Asha has 'Reader' on the subscription"],
+            ["datareader", "Asha has 'Storage Blob Data Reader' on the resource group"],
+            ["acl-miss", "No data role, ACL 'r' on the file only"],
+            ["acl-ok", "No data role, ACL 'x' on folders + 'r' on the file"]],
+    legend: [["cmp", "checking"], ["found", "grants the action"], ["swap", "doesn't grant it"], ["active", "decision"]],
+    gen: function (_, mode) {
+      var head = ["scope", "role assignments / ACLs here", "covers Asha?", "grants blob READ?"];
+      var scopes = [["Management group 'corp'", "—"], ["Subscription 'data-prod'", mode === "reader" ? "Asha: Reader" : "—"],
+                    ["Resource group 'rg-lake'", mode === "datareader" ? "Asha: Storage Blob Data Reader" : "—"], ["Storage account 'stlake'", "—"],
+                    ["Container 'raw'", mode.indexOf("acl") === 0 ? "ACL: Asha " + (mode === "acl-ok" ? "--x" : "---") : "—"],
+                    ["Folder 'sales/'", mode.indexOf("acl") === 0 ? "ACL: Asha " + (mode === "acl-ok" ? "--x" : "---") : "—"],
+                    ["File 'orders.csv'", mode.indexOf("acl") === 0 ? "ACL: Asha r--" : "—"]];
+      var rows = scopes.map(function (s) { return [s[0], s[1], "", ""]; }), hl = {}, f = [];
+      function push(msg) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), msg: msg }); }
+      push("Request: Asha's notebook calls GET https://stlake.dfs.core.windows.net/raw/sales/orders.csv. First Entra ID checks who she is and gives a token; then Azure checks what she may do.");
+      var rbacGrant = false;
+      for (var i = 0; i < 4; i++) {
+        hl[i + ",0"] = "cmp";
+        var has = scopes[i][1] !== "—";
+        rows[i][2] = has ? "yes" : "no";
+        if (has) {
+          var grants = mode === "datareader";
+          rows[i][3] = grants ? "yes (data action)" : "no (control plane only)";
+          hl[i + ",2"] = grants ? "found" : "swap";
+          if (grants) rbacGrant = true;
+          push(mode === "reader"
+            ? "Asha has 'Reader' at the subscription. It is inherited by everything below, BUT Reader is a control-plane role: it lets her SEE the storage account in the portal, not read the data inside it."
+            : "'Storage Blob Data Reader' at the resource group is inherited by every storage account, container and file in it. It contains the data action …/blobs/read. Granted!");
+        } else {
+          rows[i][3] = "—"; push("RBAC: nothing assigned to Asha at " + scopes[i][0] + ". Move down (roles assigned higher up are inherited downward).");
+        }
+        delete hl[i + ",0"];
+      }
+      if (rbacGrant) {
+        hl["6,2"] = "active"; rows[6][3] = "ALLOWED ✓";
+        push("RBAC allowed the read, so ADLS doesn't even look at ACLs. Result: 200 OK. Simple, but the role covers EVERY container in every account in the group: is that least privilege?");
+        return f;
+      }
+      push("No RBAC data role grants the read. Because this account has a hierarchical namespace (ADLS Gen2), Azure now checks POSIX-style ACLs, from the container down to the file.");
+      var ok = true;
+      for (var j = 4; j < 7; j++) {
+        hl[j + ",0"] = "cmp";
+        var need = j < 6 ? "x (execute = traverse the folder)" : "r (read the file)";
+        var good = mode === "acl-ok" || j === 6;
+        rows[j][2] = "yes"; rows[j][3] = good ? "yes: has " + need.split(" ")[0] : "no: needs " + need;
+        hl[j + ",2"] = good ? "found" : "swap";
+        if (mode === "reader") { rows[j][1] = "—"; rows[j][2] = "no"; rows[j][3] = "no ACL entry for Asha"; hl[j + ",2"] = "swap"; push("ACLs: " + scopes[j][0] + " has no ACL entry for Asha (only the owner and the 'other' entry, which grants nothing)."); ok = false; break; }
+        push(scopes[j][0] + " needs " + need + ". " + (good ? "Present." : "Missing!"));
+        if (!good) { ok = false; break; }
+        delete hl[j + ",0"];
+      }
+      hl["6,2"] = "active"; rows[6][3] = ok ? "ALLOWED ✓" : "DENIED ✗ (403)";
+      if (mode === "reader") { push("403 AuthorizationPermissionMismatch: neither RBAC nor ACLs grant a data read."); }
+      else push(ok ? "Execute on every parent folder + read on the file → 200 OK. ACLs gave access to exactly one file and nothing else: very fine-grained least privilege."
+              : "403 AuthorizationPermissionMismatch. Classic mistake: you must have EXECUTE on every parent folder to reach a file, not just read on the file. Tip: set 'default ACLs' on folders so new files inherit them.");
+      if (mode === "reader") push("Fix: add a DATA role ('Storage Blob Data Reader') at the narrowest scope that makes sense (the container), or use ACLs. 'Reader', 'Contributor' and even 'Owner' don't include data actions.");
+      return f;
+    }
+  };
+
+  // Terraform: compare code, state and the real cloud, then plan.
+  V["terraform-plan"] = {
+    title: "terraform plan: code vs state vs real Azure", kind: "table",
+    modes: [["first", "First run: nothing exists yet"], ["update", "You change the capacity SKU F2 → F8 in code"],
+            ["drift", "Someone deleted the container by hand in the portal"], ["replace", "You rename the storage account in code"]],
+    legend: [["cmp", "comparing"], ["found", "+ create / ~ update"], ["swap", "-/+ replace or - destroy"], ["done", "no change"]],
+    gen: function (_, mode) {
+      var R = [["azurerm_resource_group.lake", "rg-lake"], ["azurerm_storage_account.lake", mode === "replace" ? "stlakeprod01 (was stlake01)" : "stlake01"],
+               ["azurerm_storage_container.raw", "raw"], ["azurerm_fabric_capacity.main", mode === "update" ? "fcapdev, sku F8 (was F2)" : "fcapdev, sku F2"],
+               ["fabric_workspace.sales", "ws-sales"]];
+      var head = ["resource address", "in code (.tf)", "in state file", "in Azure now", "plan"];
+      var rows = R.map(function (r) { return [r[0], r[1], mode === "first" ? "—" : "✓", "", ""]; }), hl = {}, f = [];
+      var add = 0, chg = 0, del = 0;
+      function push(msg) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), aux: [{ label: "summary", items: [add + " to add", chg + " to change", del + " to destroy"] }], msg: msg }); }
+      push("terraform plan reads three things: your .tf code (desired), the state file (what Terraform created last time), and the real cloud (refreshed via the APIs). Then it works out the smallest set of changes.");
+      R.forEach(function (r, i) {
+        hl[i + ",0"] = "cmp";
+        var real = "exists", act = "no change", cls = "done", msg = r[0] + ": code, state and Azure agree. Nothing to do.";
+        if (mode === "first") { real = "—"; act = "+ create"; cls = "found"; add++; msg = r[0] + " is in the code but not in state or Azure → create it."; }
+        else if (mode === "update" && i === 3) { real = "sku F2"; act = "~ update in place"; cls = "found"; chg++; msg = "The capacity exists with sku F2, code says F8 → update in place (a resize; the capacity keeps its ID)."; }
+        else if (mode === "drift" && i === 2) { real = "MISSING"; act = "+ create"; cls = "found"; add++; msg = "State says the 'raw' container exists, but the refresh finds it's gone (drift: someone clicked Delete). Plan: create it again so reality matches code."; }
+        else if (mode === "replace" && i === 1) { real = "stlake01"; act = "-/+ replace"; cls = "swap"; add++; del++; msg = "A storage account's name can't be changed in place. Terraform must DESTROY stlake01 and CREATE a new one. All data in it would be lost!"; }
+        else if (mode === "replace" && i === 2) { real = "exists"; act = "-/+ replace"; cls = "swap"; add++; del++; msg = "The container lives inside the account being replaced, so it's replaced too."; }
+        rows[i][3] = real; rows[i][4] = act; hl[i + ",3"] = cls; delete hl[i + ",0"];
+        push(msg);
+      });
+      push(mode === "first" ? "Plan: 5 to add. 'terraform apply' creates them in dependency order (resource group → account → container; capacity → workspace) and writes the state file."
+        : mode === "update" ? "Plan: 1 to change. Review, then apply. The same code with a different variable file gives F2 in dev and F64 in prod."
+        : mode === "drift" ? "Plan: 1 to add. IaC heals drift, which is why teams forbid manual portal changes in prod (or lock them with Azure Policy / resource locks)."
+        : "Plan: 2 to add, 2 to destroy. ALWAYS read the plan before apply. Protect data stores with lifecycle { prevent_destroy = true } and a resource lock so a rename can't wipe your lake.");
+      return f;
+    }
+  };
+
+  // ================================================================ SPARK PERFORMANCE (Section 5)
+  function bars(n, max) { var s = "", k = Math.min(n, max || 30); for (var i = 0; i < k; i++) s += "▮"; return s + (n > (max || 30) ? "…" : ""); }
+
+  V["task-slots"] = {
+    title: "Tasks running on executor cores", kind: "table",
+    modes: [["even", "8 even partitions on 4 cores"], ["few", "Only 2 big partitions on 4 cores"], ["skew", "8 partitions, one is skewed"]],
+    legend: [["active", "running"], ["done", "finished"], ["swap", "straggler (still running)"]],
+    gen: function (_, mode) {
+      var sizes = { even: [2, 2, 2, 2, 2, 2, 2, 2], few: [8, 8], skew: [2, 2, 2, 9, 2, 2, 2, 2] }[mode];
+      var CORES = 4, work = 0;
+      sizes.forEach(function (w) { work += w; });
+      var st = sizes.map(function () { return { s: "waiting", core: "", start: "", end: "" }; });
+      var head = ["task", "work (1 ▮ = 1 s)", "status", "core", "start", "end"];
+      var t = 0, next = 0, running = [], free = [1, 2, 3, 4], f = [];
+      function rows() { return sizes.map(function (w, i) { return ["task " + i, bars(w), st[i].s, st[i].core === "" ? "" : "core " + st[i].core, st[i].start === "" ? "" : "t=" + st[i].start + "s", st[i].end === "" ? "" : "t=" + st[i].end + "s"]; }); }
+      function hl() {
+        var o = {};
+        st.forEach(function (x, i) {
+          if (x.s === "running") o[i + ",0"] = (running.length < CORES && next >= sizes.length && st.some(function (y) { return y.s === "done"; })) ? "swap" : "active";
+          else if (x.s === "done") o[i + ",0"] = "done";
+        });
+        return o;
+      }
+      function fr(msg) { f.push({ head: head, rows: rows(), hl: hl(), aux: [{ label: "clock", items: ["t = " + t + " s"] }, { label: "idle cores", items: free.map(function (c) { return "core " + c; }) }], msg: msg }); }
+      fr({
+        even: "One partition = one task. 8 partitions of equal size, and the executors have 4 cores in total, so 4 tasks can run at the same time.",
+        few: "The data was read into only 2 partitions (for example, 2 big non-splittable gzip files). There are 4 cores, but only 2 tasks exist.",
+        skew: "8 partitions, but task 3 holds a 'hot key' and has 4.5× more rows than the others."
+      }[mode]);
+      while (next < sizes.length || running.length) {
+        var started = [];
+        while (free.length && next < sizes.length) {
+          var c = free.shift();
+          st[next].s = "running"; st[next].core = c; st[next].start = t; running.push(next); started.push("task " + next); next++;
+        }
+        if (started.length) fr("t=" + t + "s: start " + started.join(", ") + (free.length ? ". " + free.length + " core(s) have nothing to do." : ". All 4 cores are busy."));
+        var soon = Math.min.apply(null, running.map(function (i) { return st[i].start + sizes[i]; }));
+        t = soon;
+        var fin = [];
+        running = running.filter(function (i) {
+          if (st[i].start + sizes[i] === t) { st[i].s = "done"; st[i].end = t; free.push(st[i].core); fin.push("task " + i); return false; }
+          return true;
+        });
+        free.sort();
+        var waitingMsg = running.length && next >= sizes.length ? " Only " + running.length + " task(s) left, so " + free.length + " core(s) sit idle waiting for the stage to finish." : "";
+        fr("t=" + t + "s: " + fin.join(", ") + " finished." + waitingMsg);
+      }
+      var util = Math.round(work / (CORES * t) * 100);
+      fr("Stage done in " + t + " s. Cores were busy " + work + " of " + (CORES * t) + " core-seconds = " + util + "% utilisation. " + {
+        even: "Perfect balance: this is what good partitioning looks like.",
+        few: "Half the cluster did nothing. Fix: repartition(8) (or more) so every core gets work.",
+        skew: "One straggler held the whole stage hostage. Fix: AQE skew join, salting, or broadcasting the small side (Lesson 10)."
+      }[mode]);
+      return f;
+    }
+  };
+
+  V["shuffle-hash"] = {
+    title: "Inside a shuffle: groupBy(\"city\").sum(\"amount\")", kind: "table",
+    modes: [["plain", "Shuffle every row"], ["combine", "With map-side partial aggregation"]],
+    legend: [["cmp", "row being sent"], ["active", "partial sum"], ["done", "final result"]],
+    gen: function (_, mode) {
+      var P = [[["Pune", 100], ["Delhi", 50], ["Pune", 30], ["Pune", 20]], [["Delhi", 20], ["Mumbai", 70], ["Delhi", 10]], [["Pune", 10], ["Mumbai", 40], ["Delhi", 5], ["Mumbai", 15]]];
+      var H = { Pune: 1, Delhi: 2, Mumbai: 0 };
+      var head = ["#", "map partition", "city", "amount", "hash(city) % 3", "→ reducer"];
+      var rows = [], f = [], red = [[], [], []], sent = 0;
+      function aux() { return [0, 1, 2].map(function (r) { return { label: "reducer " + r, items: red[r].map(function (x) { return x[0] + " " + x[1]; }) }; }).concat([{ label: "rows over network", items: [String(sent)] }]); }
+      function fr(msg, hl) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl || {}, aux: aux(), msg: msg }); }
+      var src = [];
+      if (mode === "plain") {
+        P.forEach(function (p, pi) { p.forEach(function (r) { src.push([pi, r[0], r[1]]); }); });
+      } else {
+        P.forEach(function (p, pi) {
+          var m = {}, order = [];
+          p.forEach(function (r) { if (!(r[0] in m)) { m[r[0]] = 0; order.push(r[0]); } m[r[0]] += r[1]; });
+          order.forEach(function (c) { src.push([pi, c, m[c]]); });
+        });
+      }
+      src.forEach(function (s, i) { rows.push(["r" + (i + 1), "P" + s[0], s[1], s[2], "", ""]); });
+      fr(mode === "plain"
+        ? "Stage 1 (map side): 11 rows sit in 3 partitions. Rows for the same city are scattered, so no executor can compute a city's total yet."
+        : "Stage 1 (map side): before sending anything, each task sums its OWN rows per city (partial aggregation). P1's three Pune rows became one row 'Pune 150'. 11 rows shrank to " + src.length + ".",
+        mode === "combine" ? (function () { var o = {}; src.forEach(function (_, i) { o[i + ",2"] = "active"; }); return o; })() : {});
+      src.forEach(function (s, i) {
+        var r = H[s[1]];
+        rows[i][4] = String(r); rows[i][5] = "reducer " + r;
+        red[r].push([s[1], s[2]]); sent++;
+        var hl = {}; hl[i + ",1"] = "cmp"; hl[i + ",3"] = "cmp"; hl[i + ",4"] = "cmp";
+        fr("Shuffle write: hash('" + s[1] + "') % 3 = " + r + ", so this row goes to reducer " + r + ". The same city ALWAYS hashes to the same reducer, on every executor.", hl);
+      });
+      var tot = [0, 1, 2].map(function (r) { var m = {}; red[r].forEach(function (x) { m[x[0]] = (m[x[0]] || 0) + x[1]; }); return m; });
+      red = tot.map(function (m) { return Object.keys(m).map(function (k) { return [k, "= " + m[k]]; }); });
+      var hl2 = {}; rows.forEach(function (_, i) { hl2[i + ",5"] = "done"; });
+      fr("Stage 2 (reduce side): each reducer reads its rows over the network (shuffle read) and adds them up. Pune 160, Delhi 85, Mumbai 125.", hl2);
+      fr(mode === "plain"
+        ? "11 rows crossed the network. With billions of rows, this network + disk traffic is why shuffles are the most expensive thing Spark does. Switch the mode to see Spark's trick."
+        : "Only " + sent + " rows crossed the network instead of 11. In the plan this shows up as HashAggregate (partial) → Exchange → HashAggregate (final). With few distinct keys and billions of rows, partial aggregation shrinks a shuffle from GBs to KBs.", hl2);
+      return f;
+    }
+  };
+
+  V["join-strategy"] = {
+    title: "orders (500 GB) JOIN stores (2 MB): two join strategies", kind: "table",
+    modes: [["bhj", "Broadcast hash join"], ["smj", "Sort-merge join"]],
+    legend: [["active", "current step"], ["swap", "expensive step"], ["done", "cheap step"]],
+    gen: function (_, mode) {
+      var head = ["step", "what Spark does", "network traffic"];
+      var steps = mode === "bhj" ? [
+        ["1", "Read stores (2 MB) and collect it to the driver", "2 MB", "done"],
+        ["2", "Driver broadcasts stores to all 50 executors", "50 × 2 MB = 100 MB", "done"],
+        ["3", "Each executor builds an in-memory hash table: store_id → store row", "0", "done"],
+        ["4", "Each task streams its OWN orders partition and probes the hash table", "0 (orders never move)", "done"],
+        ["5", "Joined rows come out of the same task, in the same stage as the scan", "0", "done"]
+      ] : [
+        ["1", "Exchange hashpartitioning(store_id, 200) on orders: write 500 GB of shuffle files", "≈ 500 GB", "swap"],
+        ["2", "Exchange hashpartitioning(store_id, 200) on stores", "2 MB", "done"],
+        ["3", "Each reducer fetches its slice of BOTH sides over the network", "(counted above)", "swap"],
+        ["4", "Sort both sides of each partition by store_id (may spill to disk)", "0", "swap"],
+        ["5", "Walk the two sorted lists together like a zipper and emit matches", "0", "done"]
+      ];
+      var rows = [], f = [];
+      f.push({ head: head, rows: [], msg: mode === "bhj"
+        ? "Broadcast hash join: the small side is copied to every executor, so the big side can be joined where it already sits. Spark picks it automatically when one side is under spark.sql.autoBroadcastJoinThreshold (10 MB by default)."
+        : "Sort-merge join: the general-purpose join for big × big. Both sides are shuffled so equal keys meet in the same partition, then sorted and merged." });
+      steps.forEach(function (s, i) {
+        rows.push([s[0], s[1], s[2]]);
+        var hl = {}; rows.forEach(function (_, k) { hl[k + ",0"] = k === i ? "active" : steps[k][3]; hl[k + ",1"] = steps[k][3]; });
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl, msg: "Step " + s[0] + ": " + s[1] + "." });
+      });
+      var hl = {}; rows.forEach(function (_, k) { hl[k + ",1"] = steps[k][3]; });
+      f.push({ head: head, rows: rows, hl: hl, msg: mode === "bhj"
+        ? "Total network ≈ 100 MB and no sort. The plan shows BroadcastExchange → BroadcastHashJoin. Danger: if the 'small' side is actually 5 GB, every executor must hold 5 GB and you get out-of-memory errors."
+        : "Total network ≈ 500 GB plus two sorts. The plan shows Exchange → Sort → SortMergeJoin on both sides. This is the right choice when BOTH sides are big; for a 2 MB dimension it's a huge waste. Switch to broadcast to compare." });
+      return f;
+    }
+  };
+
+  V["aqe"] = {
+    title: "Adaptive Query Execution re-plans after a shuffle", kind: "table",
+    modes: [["coalesce", "Coalesce small shuffle partitions"], ["skew", "Split a skewed join partition"]],
+    legend: [["cmp", "being examined"], ["active", "merged into one task"], ["swap", "skewed"], ["done", "final task"]],
+    gen: function (_, mode) {
+      var f = [], head = ["shuffle partition", "size (MB)", "size", "AQE decision", "runs as"];
+      if (mode === "coalesce") {
+        var sz = [3, 1, 2, 40, 5, 2, 30, 1, 1, 2, 4, 50], TARGET = 64;
+        var rows = sz.map(function (s, i) { return ["p" + i, String(s), bars(Math.ceil(s / 2)), "", ""]; });
+        function fr(msg, hl, aux) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl || {}, aux: aux, msg: msg }); }
+        fr("A groupBy just shuffled data into " + sz.length + " partitions (spark.sql.shuffle.partitions). Without AQE, that's " + sz.length + " tasks, most of them tiny: scheduling overhead and, if they're written out, tiny files.");
+        fr("AQE waits until the map stage finishes, then reads the REAL size of every shuffle partition. Target size: spark.sql.adaptive.advisoryPartitionSizeInBytes = 64 MB.");
+        var group = 0, acc = 0, members = [], hlAll = {};
+        for (var i = 0; i < sz.length; i++) {
+          if (acc + sz[i] > TARGET && members.length) {
+            group++; acc = 0; members = [];
+          }
+          acc += sz[i]; members.push(i);
+          rows[i][3] = "merge → task " + group; rows[i][4] = "task " + group;
+          var hl = Object.assign({}, hlAll); hl[i + ",0"] = "cmp"; members.forEach(function (m) { hl[m + ",3"] = "active"; });
+          fr("p" + i + " (" + sz[i] + " MB): running total for task " + group + " = " + acc + " MB" + (acc <= TARGET ? " ≤ 64, keep packing neighbours together." : "."), hl, [{ label: "task " + group + " size", items: [acc + " MB"] }]);
+          members.forEach(function (m) { hlAll[m + ",3"] = "done"; });
+        }
+        fr("Result: " + sz.length + " tiny tasks became " + (group + 1) + " right-sized tasks. In the plan: AQEShuffleRead coalesced. You can now leave shuffle.partitions high and let AQE shrink it.", hlAll);
+      } else {
+        var sz2 = [60, 55, 62, 900, 58, 61];
+        var rows2 = sz2.map(function (s, i) { return ["p" + i, String(s), bars(Math.ceil(s / 30), 30), "", ""]; });
+        function fr2(msg, hl) { f.push({ head: head, rows: rows2.map(function (r) { return r.slice(); }), hl: hl || {}, msg: msg }); }
+        fr2("A sort-merge join of orders and customers. After the shuffle, partition p3 holds the hot customer_id: 900 MB while the others are about 60 MB.");
+        fr2("AQE computes the median partition size (~60 MB). A partition is skewed if it is > 5 × median (skewedPartitionFactor) AND > 256 MB (skewedPartitionThresholdInBytes).", { "3,0": "cmp" });
+        rows2.forEach(function (r, i) { r[3] = sz2[i] > 300 ? "SKEWED: split" : "normal"; });
+        fr2("p3: 900 MB > 5 × 60 MB and > 256 MB, so it's skewed. Every other partition is normal.", { "3,0": "swap", "3,2": "swap" });
+        rows2.forEach(function (r, i) { r[4] = sz2[i] > 300 ? "14 tasks × ~64 MB" : "1 task"; });
+        fr2("AQE splits p3 into ~14 chunks of about the advisory size (64 MB). The matching p3 of the OTHER side is copied to each chunk so every chunk can still join correctly.", { "3,3": "active", "3,0": "swap" });
+        fr2("Instead of one 900 MB straggler, 14 small tasks run in parallel. In the plan: SortMergeJoin(skew=true). AQE only does this for sort-merge and shuffle-hash joins, never for groupBy aggregations; there you salt (Lesson 10).", { "3,3": "done", "3,4": "done" });
+      }
+      return f;
+    }
+  };
+
+  V["memory-spill"] = {
+    title: "One task sorting data: in memory vs spilling to disk", kind: "table",
+    modes: [["fits", "Enough execution memory"], ["spill", "Too little memory: spill"]],
+    legend: [["active", "in memory"], ["swap", "spilled to disk"], ["done", "output written"]],
+    gen: function (_, mode) {
+      var CAP = mode === "fits" ? 8 : 2, N = 6;
+      var head = ["batch", "rows", "where it is now"];
+      var rows = [], mem = [], disk = [], f = [], runs = 0, spillMem = 0;
+      function aux() { var m = []; for (var i = 0; i < CAP; i++) m.push(i < mem.length ? "▮ b" + mem[i] : "·"); return [{ label: "execution memory", items: m }, { label: "local disk", items: disk.slice() }]; }
+      function hl() { var o = {}; rows.forEach(function (r, i) { o[i + ",1"] = r[2].indexOf("disk") >= 0 ? "swap" : r[2].indexOf("output") >= 0 ? "done" : "active"; }); return o; }
+      function fr(msg) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl(), aux: aux(), msg: msg }); }
+      fr("A task must sort its partition (for a sort-merge join or orderBy). Rows arrive in batches. Execution memory available to this task: " + CAP + " batches.");
+      for (var b = 1; b <= N; b++) {
+        if (mem.length === CAP) {
+          runs++; spillMem += mem.length;
+          disk.push("sorted run " + runs + " (b" + mem.join(",b") + ")");
+          rows.forEach(function (r) { if (mem.indexOf(+r[0].slice(1)) >= 0) r[2] = "disk, run " + runs; });
+          mem = [];
+          fr("Memory is full! Spark sorts what it has, serialises it and WRITES it to local disk as 'sorted run " + runs + "', then frees the memory. That's a spill.");
+        }
+        mem.push(b); rows.push(["b" + b, "100k", "memory"]);
+        fr("Batch b" + b + " arrives and is kept in memory (" + mem.length + "/" + CAP + " used).");
+      }
+      if (runs === 0) {
+        rows.forEach(function (r) { r[2] = "sorted → output"; });
+        fr("All 6 batches fit. Sort in memory once and write the output. Spark UI: Spill (Memory) = 0, Spill (Disk) = 0. Fast.");
+      } else {
+        runs++; disk.push("sorted run " + runs + " (b" + mem.join(",b") + ")");
+        rows.forEach(function (r) { if (r[2] === "memory") r[2] = "disk, run " + runs; });
+        mem = [];
+        fr("Input finished. The last batches are spilled too, so " + runs + " sorted runs now sit on disk.");
+        rows.forEach(function (r) { r[2] = "merged → output"; });
+        fr("Spark READS all " + runs + " runs back and merges them into one sorted output. Every row was written to disk and read again: extra serialisation, disk I/O and time.");
+        fr("Spark UI for this stage shows 'Spill (Memory)' (size of the data in memory before it spilled) and 'Spill (Disk)' (its compressed size on disk). Fixes: more, smaller partitions; filter/select earlier; bigger nodes; fix skew.");
+      }
+      return f;
+    }
+  };
+
+  V["data-skipping"] = {
+    title: "Data skipping with file statistics: WHERE customer_id = 4217", kind: "table",
+    modes: [["random", "Files written in arrival order"], ["zorder", "After OPTIMIZE ZORDER BY (customer_id)"]],
+    legend: [["cmp", "checking min/max"], ["swap", "must read"], ["done", "skipped"]],
+    gen: function (_, mode) {
+      var files = mode === "random"
+        ? [[3, 9998], [12, 9990], [1, 9987], [40, 9999], [7, 9950], [2, 9991], [25, 9996], [9, 9979]]
+        : [[1, 1250], [1251, 2500], [2501, 3750], [3751, 5000], [5001, 6250], [6251, 7500], [7501, 8750], [8751, 10000]];
+      var head = ["file", "rows", "min customer_id", "max customer_id", "could contain 4217?"];
+      var rows = files.map(function (x, i) { return ["part-" + i, "1M", String(x[0]), String(x[1]), ""]; });
+      var f = [], hl = {}, read = 0;
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), msg: "The Delta log stores min/max statistics for each file's columns. Before opening any file, Spark compares the filter with those stats." + (mode === "random" ? " These files were written in arrival order, so each one holds a random mix of customers." : " OPTIMIZE ZORDER rewrote the files so each covers a narrow range of customer_id.") });
+      files.forEach(function (x, i) {
+        var hit = 4217 >= x[0] && 4217 <= x[1];
+        if (hit) read++;
+        rows[i][4] = hit ? "maybe → READ" : "no → SKIP";
+        var h = Object.assign({}, hl); h[i + ",1"] = "cmp"; h[i + ",2"] = "cmp"; h[i + ",3"] = hit ? "swap" : "done";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: h, msg: "part-" + i + ": is 4217 between " + x[0] + " and " + x[1] + "? " + (hit ? "Yes, so the file MIGHT contain it: read it." : "No: skip the whole file without opening it.") });
+        hl[i + ",3"] = hit ? "swap" : "done";
+      });
+      f.push({ head: head, rows: rows, hl: hl, msg: mode === "random"
+        ? "Read " + read + " of 8 files (8 million rows) to find one customer. Statistics are useless when every file spans the whole range. Switch the mode to see Z-ordering."
+        : "Read " + read + " of 8 files: 87% of the data was never touched. Clustering the data (Z-order or liquid clustering) is what makes min/max statistics powerful." });
+      return f;
+    }
+  };
+
+  V["compaction"] = {
+    title: "OPTIMIZE: bin-packing small files into ~128 MB files", kind: "table",
+    legend: [["cmp", "small file (candidate)"], ["active", "in current bin"], ["done", "already big: left alone"], ["swap", "removed from the table"]],
+    gen: function () {
+      var sz = [12, 8, 30, 5, 64, 3, 18, 40, 7, 9, 22, 140], TARGET = 128;
+      var head = ["file", "size (MB)", "size", "status"];
+      var rows = sz.map(function (s, i) { return ["f" + (i + 1), String(s), bars(Math.ceil(s / 8), 18), "active"]; });
+      var f = [], log = [];
+      function fr(msg, hl) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl || {}, aux: [{ label: "_delta_log", items: log.slice() }], msg: msg }); }
+      fr("A table written by 12 small appends. Reading it means opening 12 files: 12 × (list + open + read footer) before any real work. Many small files = slow reads.");
+      var hl = {};
+      sz.forEach(function (s, i) { hl[i + ",0"] = s < TARGET ? "cmp" : "done"; });
+      fr("OPTIMIZE looks for files smaller than the target (here 128 MB). f12 is already 140 MB, so it's left alone.", hl);
+      var bin = 0, acc = 0, binFiles = [[]];
+      sz.forEach(function (s, i) {
+        if (s >= TARGET) return;
+        if (acc + s > TARGET) { bin++; acc = 0; binFiles.push([]); }
+        acc += s; binFiles[bin].push(i); rows[i][3] = "bin " + String.fromCharCode(65 + bin);
+        var h = Object.assign({}, hl); binFiles[bin].forEach(function (k) { h[k + ",0"] = "active"; });
+        fr("f" + (i + 1) + " (" + s + " MB) → bin " + String.fromCharCode(65 + bin) + ", now " + acc + " MB" + (acc + 1 > TARGET ? "" : " (target 128)") + ".", h);
+      });
+      binFiles.forEach(function (fs, b) {
+        var total = 0; fs.forEach(function (k) { total += sz[k]; });
+        rows.push(["new-" + String.fromCharCode(65 + b), String(total), bars(Math.ceil(total / 8), 18), "active (new)"]);
+        log.push("add new-" + String.fromCharCode(65 + b));
+        fs.forEach(function (k) { rows[k][3] = "removed (still on disk)"; hl[k + ",0"] = "swap"; });
+        log.push("remove " + fs.map(function (k) { return "f" + (k + 1); }).join(","));
+      });
+      hl[sz.length + ",0"] = "done"; hl[sz.length + 1 + ",0"] = "done";
+      fr("Spark rewrites each bin as ONE new file and commits a single transaction: 'add' the new files, 'remove' the old ones. Readers now open 3 files instead of 12. Same rows, same results.", hl);
+      fr("The old files are only logically removed. They stay on disk so time travel to the previous version still works. VACUUM (after the retention period, 7 days by default) physically deletes them.", hl);
+      return f;
+    }
+  };
 
   // ================================================================ PLAYER
   function mount(div) {

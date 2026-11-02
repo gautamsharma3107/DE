@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance tuning in Fabric Spark pools · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" open><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a class="active" data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="10-quality-observability/02-data-quality-dimensions.html" href="../10-quality-observability/02-data-quality-dimensions.html">Data quality dimensions</a></li><li><a data-lesson="10-quality-observability/03-observability-pillars.html" href="../10-quality-observability/03-observability-pillars.html">The five pillars of data observability</a></li><li class="nav-group">Detecting problems</li><li><a data-lesson="10-quality-observability/04-freshness-sla.html" href="../10-quality-observability/04-freshness-sla.html">Freshness checks and SLA monitoring</a></li><li><a data-lesson="10-quality-observability/05-volume-schema-changes.html" href="../10-quality-observability/05-volume-schema-changes.html">Volume checks and schema-change detection</a></li><li><a data-lesson="10-quality-observability/06-anomaly-detection.html" href="../10-quality-observability/06-anomaly-detection.html">Anomaly detection in data pipelines</a></li><li class="nav-group">Lineage</li><li><a data-lesson="10-quality-observability/07-lineage-concepts.html" href="../10-quality-observability/07-lineage-concepts.html">Data lineage: concepts</a></li><li><a data-lesson="10-quality-observability/08-lineage-fabric-purview.html" href="../10-quality-observability/08-lineage-fabric-purview.html">Lineage in Fabric and Microsoft Purview</a></li><li class="nav-group">Testing data</li><li><a data-lesson="10-quality-observability/09-data-contracts.html" href="../10-quality-observability/09-data-contracts.html">Data contracts and expectations</a></li><li><a data-lesson="10-quality-observability/10-fabric-native-checks.html" href="../10-quality-observability/10-fabric-native-checks.html">Quality checks built into Fabric</a></li><li><a data-lesson="10-quality-observability/11-great-expectations.html" href="../10-quality-observability/11-great-expectations.html">Great Expectations deep dive</a></li><li><a data-lesson="10-quality-observability/12-dbt-tests-docs.html" href="../10-quality-observability/12-dbt-tests-docs.html">dbt tests and documentation</a></li><li class="nav-group">Operating</li><li><a data-lesson="10-quality-observability/13-monitoring-dashboards-alerting.html" href="../10-quality-observability/13-monitoring-dashboards-alerting.html">Monitoring dashboards and alerting</a></li><li><a data-lesson="10-quality-observability/14-observability-platforms.html" href="../10-quality-observability/14-observability-platforms.html">Data observability platforms overview</a></li><li><a data-lesson="10-quality-observability/15-incident-response.html" href="../10-quality-observability/15-incident-response.html">Incident response for data pipelines</a></li><li class="nav-group">Practice</li><li><a data-lesson="10-quality-observability/16-project-dq-framework.html" href="../10-quality-observability/16-project-dq-framework.html">Project: build a data quality framework in Fabric</a></li><li><a data-lesson="10-quality-observability/17-interview-practice.html" href="../10-quality-observability/17-interview-practice.html">Quality and observability interview practice</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🚀 Processing at Scale › Delta &amp; Fabric Tuning</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html"><h1 id="performance-tuning-in-fabric-spark-pools">Performance tuning in Fabric Spark pools</h1>
+<p>Everything so far is Apache Spark. This lesson is about the <strong>Fabric</strong> layer on top: how compute is bought (capacity units), how pools and nodes are sized, and the Fabric-only switches (Native Execution Engine, resource profiles, high concurrency) that often give the biggest wins for the least effort.</p>
+<h2 id="how-fabric-spark-compute-is-billed">How Fabric Spark compute is billed</h2>
+<div class="dg">
+<div class="dg-title">From a capacity to the cores your notebook gets</div>
+<div class="dg-row"><span class="bx c-purple">Fabric capacity<small>e.g. F64 = 64 capacity units (CU)</small></span><span class="ar">1 CU = 2 Spark vCores</span><span class="bx c-blue">128 Spark vCores<small>× 3 burst = up to 384</small></span><span class="ar">shared by</span><span class="bx c-green">all notebooks, Spark job definitions<br>and lakehouse jobs in the capacity's workspaces</span></div>
+<div class="dg-cap">You pay for the capacity (or, with autoscale billing for Spark, for the vCore-time you use). Every running session consumes CUs while it's active, including idle time before it times out.</div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>What to know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1 CU = 2 Spark vCores</strong></td>
+<td>An F64 gives 128 vCores; bursting allows up to 3× (384)</td>
+</tr>
+<tr>
+<td><strong>Bursting &amp; smoothing</strong></td>
+<td>Short peaks above your capacity are allowed and smoothed over time; sustained overuse leads to throttling</td>
+</tr>
+<tr>
+<td><strong>Admission &amp; queueing</strong></td>
+<td>Jobs start only if enough cores are free. Interactive notebooks get HTTP 430 "TooManyRequestsForCapacity"; pipeline/scheduled jobs are <strong>queued</strong> (FIFO, up to 24 h)</td>
+</tr>
+<tr>
+<td><strong>Session timeout</strong></td>
+<td>Sessions stay alive (and billed) until they time out (20 minutes by default). Stop sessions you're not using</td>
+</tr>
+<tr>
+<td><strong>Job-level bursting</strong></td>
+<td>Admins can stop one job from taking all burst cores, leaving room for others</td>
+</tr>
+</tbody>
+</table>
+<p>So "performance" in Fabric means two things: <strong>faster jobs</strong> and <strong>fewer CU-seconds</strong>. They usually go together: a job that finishes in a quarter of the time on the same pool costs a quarter as much.</p>
+<h2 id="starter-pools-vs-custom-pools">Starter pools vs custom pools</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Starter pool</th>
+<th>Custom pool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start time</td>
+<td>Seconds (pre-warmed)</td>
+<td>~3 minutes (cold), or ~5 s as a custom <strong>live pool</strong></td>
+</tr>
+<tr>
+<td>Node size</td>
+<td>Medium (8 vCores, 64 GB)</td>
+<td>Small → XX-Large</td>
+</tr>
+<tr>
+<td>Configurable</td>
+<td>Max nodes, autoscale</td>
+<td>Node size/family, min/max nodes, autoscale, dynamic allocation</td>
+</tr>
+<tr>
+<td>Use for</td>
+<td>Development, most notebooks, quick jobs</td>
+<td>Heavy ETL, special sizing, private networking</td>
+</tr>
+</tbody>
+</table>
+<h3 id="node-sizes">Node sizes</h3>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th>vCores</th>
+<th>Memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Small</td>
+<td>4</td>
+<td>32 GB</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>8</td>
+<td>64 GB</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>16</td>
+<td>128 GB</td>
+</tr>
+<tr>
+<td>X-Large</td>
+<td>32</td>
+<td>256 GB</td>
+</tr>
+<tr>
+<td>XX-Large</td>
+<td>64</td>
+<td>512 GB</td>
+</tr>
+</tbody>
+</table>
+<p>In Fabric, <strong>one node = one executor</strong>, and one node is used by the driver. A pool of 1 node is <strong>single-node</strong> mode: driver and executor share the VM (great for small data, development and many small jobs).</p>
+<h3 id="picking-a-shape">Picking a shape</h3>
+<table>
+<thead>
+<tr>
+<th>Workload</th>
+<th>Guidance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Small data (&lt; a few GB), development</td>
+<td>Single node, Small/Medium</td>
+</tr>
+<tr>
+<td>Transform-heavy (big joins, shuffles)</td>
+<td><strong>Fewer, larger nodes</strong> (Large–XX-Large): more memory per task, less network shuffle</td>
+</tr>
+<tr>
+<td>Bursty or unknown</td>
+<td>Autoscale + dynamic allocation</td>
+</tr>
+<tr>
+<td>Many small parallel notebooks</td>
+<td>Small/Medium nodes, high concurrency or <code>notebookutils.notebook.runMultiple()</code></td>
+</tr>
+<tr>
+<td>Known big batch</td>
+<td>Pre-size: data volume ÷ partition size ÷ waves you can accept</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-fabric-only-switches">The Fabric-only switches</h2>
+<h3 id="1-native-execution-engine-nee">1. Native Execution Engine (NEE)</h3>
+<p>Covered in Lesson 7. It's the single biggest "free" speedup for Parquet/Delta workloads with joins and aggregations. Enable it in your Environment (Spark compute → Acceleration) and check for fallbacks in the Spark advisor.</p>
+<div class="highlight"><pre><span></span><code><span class="o">%%</span><span class="n">configure</span>
+<span class="p">{</span> <span class="s2">"conf"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"spark.native.enabled"</span><span class="p">:</span> <span class="s2">"true"</span> <span class="p">}</span> <span class="p">}</span>
+</code></pre></div>
+
+<h3 id="2-resource-profiles">2. Resource profiles</h3>
+<p>A resource profile is a preset bundle of Spark/Delta write settings. One property switches them all:</p>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>For</th>
+<th>Key settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>writeHeavy</code> (<strong>default</strong> for new workspaces)</td>
+<td>Ingestion, ETL, streaming</td>
+<td>V-Order <strong>off</strong>; optimize write for partitioned tables</td>
+</tr>
+<tr>
+<td><code>readHeavyForSpark</code></td>
+<td>Tables read often by Spark</td>
+<td>Optimize write on, 128 MB bins</td>
+</tr>
+<tr>
+<td><code>readHeavyForPBI</code></td>
+<td>Gold tables for Power BI Direct Lake</td>
+<td><strong>V-Order on</strong>, optimize write on, <strong>1 GB</strong> bins</td>
+</tr>
+<tr>
+<td><code>custom</code></td>
+<td>Your own</td>
+<td>Anything (shuffle partitions, serializer…)</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">spark</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"spark.fabric.resourceProfile"</span><span class="p">,</span> <span class="s2">"readHeavyForPBI"</span><span class="p">)</span>   <span class="c1"># for this session</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"spark.fabric.resourceProfile"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Set it in an <strong>Environment</strong> for workspace-wide defaults; a runtime <code>spark.conf.set</code> overrides it. A common setup: Bronze/Silver notebooks on <code>writeHeavy</code>, the Gold notebook switches to <code>readHeavyForPBI</code> before writing.</p>
+<h3 id="3-high-concurrency-mode">3. High concurrency mode</h3>
+<p>Normally each notebook starts its own Spark session. In <strong>high concurrency</strong> mode, several notebooks (same user, same lakehouse, same environment) <strong>share one session</strong>: no start-up wait for the second, third… notebook, and one set of executors instead of five. It's available for notebooks and for notebooks run from pipelines.</p>
+<h3 id="4-running-notebooks-in-parallel-inside-one-session">4. Running notebooks in parallel inside one session</h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># One session, several notebooks at once (a DAG with dependencies is also supported)</span>
+<span class="n">notebookutils</span><span class="o">.</span><span class="n">notebook</span><span class="o">.</span><span class="n">runMultiple</span><span class="p">([</span><span class="s2">"nb_silver_orders"</span><span class="p">,</span> <span class="s2">"nb_silver_customers"</span><span class="p">,</span> <span class="s2">"nb_silver_products"</span><span class="p">])</span>
+</code></pre></div>
+
+<h3 id="5-autotune-legacy">5. Autotune (legacy)</h3>
+<p>Fabric's <strong>autotune</strong> (<code>spark.ms.autotune.enabled</code>) uses ML to tune <code>shuffle.partitions</code>, <code>autoBroadcastJoinThreshold</code> and <code>maxPartitionBytes</code> per query, but it's only supported on <strong>Runtime 1.2</strong>. On current runtimes, rely on AQE plus your own settings.</p>
+<h2 id="the-settings-that-matter-most">The settings that matter most</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>When to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spark.native.enabled</code></td>
+<td>false</td>
+<td>Turn <strong>on</strong> for Parquet/Delta ETL; benchmark</td>
+</tr>
+<tr>
+<td><code>spark.fabric.resourceProfile</code></td>
+<td><code>writeHeavy</code></td>
+<td><code>readHeavyForPBI</code> for Gold/Direct Lake</td>
+</tr>
+<tr>
+<td><code>spark.sql.shuffle.partitions</code></td>
+<td>200</td>
+<td>Raise for big shuffles (bytes ÷ 128 MB); AQE coalesces</td>
+</tr>
+<tr>
+<td><code>spark.sql.adaptive.enabled</code></td>
+<td>true</td>
+<td>Leave on</td>
+</tr>
+<tr>
+<td><code>spark.sql.autoBroadcastJoinThreshold</code></td>
+<td>10 MB</td>
+<td>Raise (e.g. 100 MB) if dimensions are just above it</td>
+</tr>
+<tr>
+<td><code>spark.sql.files.maxPartitionBytes</code></td>
+<td>128 MB</td>
+<td>Raise for huge scans on big clusters; lower for more read parallelism</td>
+</tr>
+<tr>
+<td><code>spark.sql.parquet.vorder.default</code></td>
+<td>false</td>
+<td>On for Power BI-facing sessions</td>
+</tr>
+<tr>
+<td><code>spark.databricks.delta.optimizeWrite.enabled</code></td>
+<td>depends on profile</td>
+<td>On for read-heavy and partitioned tables</td>
+</tr>
+<tr>
+<td><code>spark.databricks.delta.autoCompact.enabled</code></td>
+<td>false</td>
+<td>On for frequent small appends</td>
+</tr>
+<tr>
+<td><code>spark.microsoft.delta.adaptiveTargetFileSize.enabled</code></td>
+<td>false</td>
+<td>On (recommended by Microsoft for most workloads)</td>
+</tr>
+<tr>
+<td><code>spark.task.cpus</code></td>
+<td>1</td>
+<td>2 for memory-hungry tasks that OOM (half as many tasks, twice the memory each)</td>
+</tr>
+<tr>
+<td><code>spark.executor.memory</code>, <code>…memoryOverhead</code></td>
+<td>per node size</td>
+<td>Via <code>%%configure</code> / Environment only</td>
+</tr>
+</tbody>
+</table>
+<h3 id="where-settings-live-and-who-wins">Where settings live, and who wins</h3>
+<div class="dg">
+<div class="dg-title">Configuration precedence (highest first)</div>
+<div class="dg-row"><span class="bx c-red">spark.conf.set() in code<small>spark.sql.* only, at run time</small></span><span class="ar ar-left"></span><span class="bx c-yellow">%%configure (first cell)<small>session-level, restarts session</small></span><span class="ar ar-left"></span><span class="bx c-blue">Environment<small>Spark properties, libraries, NEE, pool</small></span><span class="ar ar-left"></span><span class="bx c-grey">Workspace defaults</span></div>
+<div class="dg-cap">Standardise in an Environment (versioned, shared, attached to notebooks and job definitions); override in code only for a specific step.</div>
+</div>
+
+<h2 id="a-cost-aware-tuning-checklist-for-fabric">A cost-aware tuning checklist for Fabric</h2>
+<ol>
+<li><strong>Runtime</strong>: use the latest GA runtime (Runtime 2.0: Spark 4.1).</li>
+<li><strong>Engine</strong>: turn on the Native Execution Engine; check fallbacks.</li>
+<li><strong>Profile</strong>: <code>writeHeavy</code> for ingestion, <code>readHeavyForPBI</code> for Gold.</li>
+<li><strong>Pool shape</strong>: start with a starter pool; for heavy joins use fewer, larger nodes; enable autoscale.</li>
+<li><strong>Code</strong>: filter early, prune columns, broadcast dimensions, no Python UDFs, no <code>collect()</code> of big data.</li>
+<li><strong>Partitions</strong>: right-size shuffles; let AQE coalesce; fix skew.</li>
+<li><strong>Tables</strong>: compact (auto compaction / OPTIMIZE), cluster on filter columns, V-Order Gold, VACUUM.</li>
+<li><strong>Sessions</strong>: high concurrency or <code>runMultiple</code> instead of many separate sessions; stop idle sessions.</li>
+<li><strong>Measure</strong>: compare duration and CU usage before/after with the monitoring hub and run series (Lessons 14–15).</li>
+</ol>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-capacity-arithmetic-easy">1. Capacity arithmetic <span class="tag easy">Easy</span></h4>
+<p>Your workspace is on an F32. How many Spark vCores do you have, with and without burst? How many Medium nodes is that at most?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>F32 = 32 CU × 2 = <strong>64 vCores</strong>; with 3× burst up to <strong>192</strong>. Medium = 8 vCores → 8 nodes at base, up to 24 with burst (if the pool's max nodes allows it).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-why-does-my-scheduled-job-wait-medium">2. Why does my scheduled job wait? <span class="tag medium">Medium</span></h4>
+<p>A pipeline notebook sometimes starts 20 minutes late, and an interactive notebook occasionally fails with HTTP 430. Explain and suggest fixes.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>The capacity's Spark cores are all in use. Pipeline/scheduled jobs are <strong>queued</strong> until cores free up (the 20-minute delay); interactive notebooks aren't queued, so they're rejected with 430 TooManyRequestsForCapacity. Fixes: stop idle sessions (they hold cores until timeout), use high concurrency / <code>runMultiple</code> to share sessions, cap max nodes per pool so one job can't take everything (or disable job-level bursting), move heavy jobs to quieter times, make jobs faster, or scale the capacity / use autoscale billing for Spark.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-profile-per-layer-medium">3. Profile per layer <span class="tag medium">Medium</span></h4>
+<p>Your nightly pipeline has three notebooks: Bronze ingestion, Silver cleaning, Gold star schema for Power BI Direct Lake. What resource profile and Delta settings would you use for each?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Bronze: <code>writeHeavy</code>, auto compaction on, V-Order off. Silver: <code>writeHeavy</code> or <code>readHeavyForSpark</code> (if many Spark readers), optimize write or auto compaction, clustering on common filter keys. Gold: <code>readHeavyForPBI</code> (V-Order + optimize write with 1 GB bins), <code>OPTIMIZE</code> after the load, liquid clustering on the main filter columns (e.g. date).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-interview-how-would-you-speed-up-and-cut-the-cost-of-spark-jobs-in-fabric-medium">4. Interview: "How would you speed up and cut the cost of Spark jobs in Fabric?" <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Start by measuring in the monitoring hub/Spark UI. Then the Fabric levers: latest runtime, Native Execution Engine, the right resource profile per workload (writeHeavy vs readHeavyForPBI), sensible pool shape (fewer, larger nodes for shuffle-heavy jobs; single node for small data; autoscale), high concurrency / runMultiple to avoid many sessions, and stopping idle sessions since they consume CUs. Then Spark levers: filter and prune early, broadcast dimensions, right-sized shuffle partitions with AQE, skew handling, no Python UDFs. Then table layout: compaction (auto compaction / OPTIMIZE / adaptive target file size), liquid clustering or Z-order on filter columns, V-Order for Power BI tables, VACUUM. Re-measure duration and CU consumption after each change.</p>
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>1 CU = 2 Spark vCores; jobs are admitted by available cores; batch jobs queue, interactive ones get 430.</li>
+<li>Starter pools start fast (Medium nodes); custom pools let you size nodes and scaling. 1 node = 1 executor.</li>
+<li>Biggest Fabric switches: Native Execution Engine, resource profiles, high concurrency, <code>runMultiple</code>.</li>
+<li>Standardise settings in an Environment; <code>spark.sql.*</code> can be overridden in code; memory settings need <code>%%configure</code>.</li>
+<li>Faster jobs on the same pool = fewer CU-seconds = lower cost.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../05-processing-at-scale/12-delta-optimization-vorder.html">← Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a><a class="next" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#how-fabric-spark-compute-is-billed">How Fabric Spark compute is billed</a></li>
+<li><a href="#starter-pools-vs-custom-pools">Starter pools vs custom pools</a></li>
+<li><a href="#the-fabric-only-switches">The Fabric-only switches</a></li>
+<li><a href="#the-settings-that-matter-most">The settings that matter most</a></li>
+<li><a href="#a-cost-aware-tuning-checklist-for-fabric">A cost-aware tuning checklist for Fabric</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

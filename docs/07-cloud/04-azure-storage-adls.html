@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure Storage: Blob Storage and ADLS Gen2 · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" open><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a class="active" data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="10-quality-observability/02-data-quality-dimensions.html" href="../10-quality-observability/02-data-quality-dimensions.html">Data quality dimensions</a></li><li><a data-lesson="10-quality-observability/03-observability-pillars.html" href="../10-quality-observability/03-observability-pillars.html">The five pillars of data observability</a></li><li class="nav-group">Detecting problems</li><li><a data-lesson="10-quality-observability/04-freshness-sla.html" href="../10-quality-observability/04-freshness-sla.html">Freshness checks and SLA monitoring</a></li><li><a data-lesson="10-quality-observability/05-volume-schema-changes.html" href="../10-quality-observability/05-volume-schema-changes.html">Volume checks and schema-change detection</a></li><li><a data-lesson="10-quality-observability/06-anomaly-detection.html" href="../10-quality-observability/06-anomaly-detection.html">Anomaly detection in data pipelines</a></li><li class="nav-group">Lineage</li><li><a data-lesson="10-quality-observability/07-lineage-concepts.html" href="../10-quality-observability/07-lineage-concepts.html">Data lineage: concepts</a></li><li><a data-lesson="10-quality-observability/08-lineage-fabric-purview.html" href="../10-quality-observability/08-lineage-fabric-purview.html">Lineage in Fabric and Microsoft Purview</a></li><li class="nav-group">Testing data</li><li><a data-lesson="10-quality-observability/09-data-contracts.html" href="../10-quality-observability/09-data-contracts.html">Data contracts and expectations</a></li><li><a data-lesson="10-quality-observability/10-fabric-native-checks.html" href="../10-quality-observability/10-fabric-native-checks.html">Quality checks built into Fabric</a></li><li><a data-lesson="10-quality-observability/11-great-expectations.html" href="../10-quality-observability/11-great-expectations.html">Great Expectations deep dive</a></li><li><a data-lesson="10-quality-observability/12-dbt-tests-docs.html" href="../10-quality-observability/12-dbt-tests-docs.html">dbt tests and documentation</a></li><li class="nav-group">Operating</li><li><a data-lesson="10-quality-observability/13-monitoring-dashboards-alerting.html" href="../10-quality-observability/13-monitoring-dashboards-alerting.html">Monitoring dashboards and alerting</a></li><li><a data-lesson="10-quality-observability/14-observability-platforms.html" href="../10-quality-observability/14-observability-platforms.html">Data observability platforms overview</a></li><li><a data-lesson="10-quality-observability/15-incident-response.html" href="../10-quality-observability/15-incident-response.html">Incident response for data pipelines</a></li><li class="nav-group">Practice</li><li><a data-lesson="10-quality-observability/16-project-dq-framework.html" href="../10-quality-observability/16-project-dq-framework.html">Project: build a data quality framework in Fabric</a></li><li><a data-lesson="10-quality-observability/17-interview-practice.html" href="../10-quality-observability/17-interview-practice.html">Quality and observability interview practice</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Azure services</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="07-cloud/04-azure-storage-adls.html"><h1 id="azure-storage-blob-storage-and-adls-gen2">Azure Storage: Blob Storage and ADLS Gen2</h1>
+<p>Almost every data platform on Azure starts with a <strong>storage account</strong>. Raw files land there from vendors and apps, Spark reads and writes Parquet/Delta there, and Fabric's own OneLake is built on the same technology. This lesson explains how it works, how to configure it properly, and how it connects to Fabric.</p>
+<h2 id="one-storage-account-four-services">One storage account, four services</h2>
+<div class="dg">
+<div class="dg-title">What lives inside a storage account</div>
+<div class="dg-row"><span class="bx c-blue wide">Storage account "stlakeprodcin01" (region, redundancy, network rules, encryption)</span></div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-green">Blob / Data Lake<small>files of any type<br><b>← data engineering</b></small></span></div>
+<div class="dg-col"><span class="bx c-ghost">Files<small>SMB/NFS file shares</small></span></div>
+<div class="dg-col"><span class="bx c-ghost">Queues<small>simple messages</small></span></div>
+<div class="dg-col"><span class="bx c-ghost">Tables<small>key-value NoSQL</small></span></div>
+</div>
+<div class="dg-cap">For data engineering you almost always use <b>Blob storage with the hierarchical namespace turned on</b>, which is what Azure calls ADLS Gen2.</div>
+</div>
+
+<h2 id="blob-storage-vs-adls-gen2">Blob Storage vs ADLS Gen2</h2>
+<p>ADLS Gen2 isn't a separate product. It's a <strong>storage account with "hierarchical namespace" (HNS) enabled</strong>. That one checkbox changes how folders work:</p>
+<div class="split">
+<div>
+<p><strong>Flat namespace (plain Blob)</strong></p>
+<p>Folders are fake: a blob is named <code>sales/2026/03/orders.csv</code> and the "/" is just a character. Renaming the folder <code>sales/2026</code> means copying and deleting <strong>every blob</strong> with that prefix, one by one. Slow and not atomic.</p>
+</div>
+<div>
+<p><strong>Hierarchical namespace (ADLS Gen2)</strong></p>
+<p>Folders are real directories. Renaming or deleting <code>sales/2026</code> is <strong>one atomic metadata operation</strong>, however many files are inside. Plus POSIX-style <strong>ACLs</strong> on folders and files. Spark and Delta Lake rely on fast renames.</p>
+</div>
+</div>
+<div class="dg">
+<div class="dg-title">Renaming a folder with 100,000 files</div>
+<div class="dg-row"><span class="bx c-red">Flat namespace<small>100,000 copies + 100,000 deletes<br>minutes to hours, can half-fail</small></span><span class="bx c-green">Hierarchical namespace<small>1 metadata operation<br>milliseconds, all-or-nothing</small></span></div>
+</div>
+
+<div class="admonition tip">
+<p class="admonition-title">Rule of thumb</p>
+<p>Analytics data → <strong>ADLS Gen2</strong> (HNS on). Plain app blobs like images or backups → Blob is fine. HNS must be chosen when you create the account (you can upgrade an existing account, but you can't turn it off again).</p>
+</div>
+<h2 id="structure-account-container-folders-files">Structure: account → container → folders → files</h2>
+<div class="highlight"><pre><span></span><code>https://stlakeprodcin01.dfs.core.windows.net/raw/sales/2026/03/05/orders.parquet
+        └─ account ──┘                       └container┘└──── path (directories + file) ────┘
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Thing</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Account</strong></td>
+<td>Name globally unique, lowercase, 3–24 chars. Sets region, redundancy, network rules.</td>
+</tr>
+<tr>
+<td><strong>Container</strong> (a "file system" in ADLS)</td>
+<td>Top-level folder. Common: one per zone: <code>raw</code>/<code>bronze</code>, <code>curated</code>/<code>silver</code>, <code>serving</code>/<code>gold</code>. Access can be set per container.</td>
+</tr>
+<tr>
+<td><strong>Directory / file</strong></td>
+<td>Any depth. Partition folders like <code>year=2026/month=03/</code> help Spark prune.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-two-endpoints-and-the-uris-youll-type">The two endpoints and the URIs you'll type</h3>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Used by</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blob: <code>.blob.core.windows.net</code></td>
+<td>Blob APIs, older tools, AzCopy</td>
+<td><code>https://stlake.blob.core.windows.net/raw/file.csv</code></td>
+</tr>
+<tr>
+<td>DFS: <code>.dfs.core.windows.net</code></td>
+<td>ADLS Gen2 APIs, Spark, Fabric shortcuts</td>
+<td><code>https://stlake.dfs.core.windows.net/raw/file.csv</code></td>
+</tr>
+<tr>
+<td>Spark/Hadoop URI</td>
+<td>Notebooks</td>
+<td><code>abfss://raw@stlake.dfs.core.windows.net/sales/2026/</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>abfss://&lt;container&gt;@&lt;account&gt;.dfs.core.windows.net/&lt;path&gt;</code>: <strong>abfs</strong> = Azure Blob File System driver, the extra <strong>s</strong> = over TLS. OneLake uses exactly the same format:</p>
+<div class="highlight"><pre><span></span><code>abfss://&lt;workspace&gt;@onelake.dfs.fabric.microsoft.com/&lt;lakehouse&gt;.Lakehouse/Files/raw/orders.csv
+</code></pre></div>
+
+<h2 id="performance-tiers-and-access-tiers">Performance tiers and access tiers</h2>
+<p><strong>Performance tier</strong> (chosen at creation): <strong>Standard</strong> (HDD-backed, cheapest per GB, what data lakes use) or <strong>Premium</strong> (SSD, low latency, for very high transaction rates).</p>
+<p><strong>Access tiers</strong> (per account default, changeable per blob) trade storage price against access price:</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Storage price</th>
+<th>Read/access price</th>
+<th>Minimum stay</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Hot</strong></td>
+<td>highest</td>
+<td>lowest</td>
+<td>none</td>
+<td>Data read daily: bronze/silver/gold in active use</td>
+</tr>
+<tr>
+<td><strong>Cool</strong></td>
+<td>lower</td>
+<td>higher</td>
+<td>30 days</td>
+<td>Data read monthly: last quarter's raw files</td>
+</tr>
+<tr>
+<td><strong>Cold</strong></td>
+<td>lower still</td>
+<td>higher still</td>
+<td>90 days</td>
+<td>Rarely read, must be online instantly</td>
+</tr>
+<tr>
+<td><strong>Archive</strong></td>
+<td>lowest</td>
+<td>highest; <strong>offline</strong>, needs hours of "rehydration" before reading</td>
+<td>180 days</td>
+<td>Compliance copies, 7-year retention</td>
+</tr>
+</tbody>
+</table>
+<div class="dg">
+<div class="dg-title">A lifecycle management policy moves data down the tiers automatically</div>
+<div class="dg-row"><span class="bx c-red">Hot<small>day 0–30</small></span><span class="ar">30 days since<br>last modified</span><span class="bx c-blue">Cool<small>day 30–90</small></span><span class="ar">90 days</span><span class="bx c-purple">Cold<small>day 90–365</small></span><span class="ar">365 days</span><span class="bx c-ghost">Archive<small>or delete after 7 years</small></span></div>
+<div class="dg-cap">Leaving a minimum-stay tier early costs an "early deletion" fee, so only tier data that you really won't touch.</div>
+</div>
+
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"rules"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
+<span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"raw-zone-aging"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Lifecycle"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"definition"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"filters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"blobTypes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"blockBlob"</span><span class="p">],</span><span class="w"> </span><span class="nt">"prefixMatch"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"raw/"</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"actions"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"baseBlob"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"tierToCool"</span><span class="p">:</span><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"daysAfterModificationGreaterThan"</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nt">"tierToArchive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"daysAfterModificationGreaterThan"</span><span class="p">:</span><span class="w"> </span><span class="mi">365</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nt">"delete"</span><span class="p">:</span><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nt">"daysAfterModificationGreaterThan"</span><span class="p">:</span><span class="w"> </span><span class="mi">2555</span><span class="w"> </span><span class="p">}</span>
+<span class="w">      </span><span class="p">}}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="admonition warning">
+<p class="admonition-title">Don't archive Delta tables</p>
+<p>A Delta table is many Parquet files plus a <code>_delta_log</code>. Archiving some of its files breaks every query. Use lifecycle rules on raw landing files, not on live table folders. For Delta, use <code>VACUUM</code> to remove old files instead.</p>
+</div>
+<h2 id="redundancy-how-many-copies-where">Redundancy: how many copies, where</h2>
+<p>Azure always keeps several copies of your data. You choose how far apart:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Copies</th>
+<th>Survives</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LRS</strong> (locally redundant)</td>
+<td>3 in one data centre</td>
+<td>a disk/rack failure</td>
+<td>Dev, re-creatable data</td>
+</tr>
+<tr>
+<td><strong>ZRS</strong> (zone-redundant)</td>
+<td>3 across 3 availability zones</td>
+<td>a whole data centre/zone outage</td>
+<td><strong>Prod data lakes</strong> in regions with zones</td>
+</tr>
+<tr>
+<td><strong>GRS</strong> (geo-redundant)</td>
+<td>LRS here + LRS in the paired region</td>
+<td>a region outage (after failover)</td>
+<td>DR requirement</td>
+</tr>
+<tr>
+<td><strong>GZRS</strong></td>
+<td>ZRS here + LRS in paired region</td>
+<td>zone <strong>and</strong> region outages</td>
+<td>Critical data</td>
+</tr>
+<tr>
+<td><strong>RA-GRS / RA-GZRS</strong></td>
+<td>as above, plus <strong>read</strong> access to the secondary</td>
+<td>read during a regional outage</td>
+<td>Read-heavy DR</td>
+</tr>
+</tbody>
+</table>
+<p>Redundancy protects against <strong>hardware and site failures</strong>, <em>not</em> against <strong>you</strong> deleting or overwriting data: a delete is replicated to every copy instantly. For that you need data protection features:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Protects against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Soft delete</strong> (blobs and containers)</td>
+<td>Accidental delete: restore within N days</td>
+</tr>
+<tr>
+<td><strong>Versioning</strong></td>
+<td>Overwrites: keep previous versions (flat namespace accounts)</td>
+</tr>
+<tr>
+<td><strong>Point-in-time restore</strong>, <strong>snapshots</strong></td>
+<td>Rolling back a container or blob</td>
+</tr>
+<tr>
+<td><strong>Immutable storage (WORM)</strong></td>
+<td>Anyone (even admins) changing data during a retention period: compliance</td>
+</tr>
+<tr>
+<td><strong>Resource lock</strong></td>
+<td>Deleting the <em>account</em> itself</td>
+</tr>
+<tr>
+<td><strong>Delta time travel</strong></td>
+<td>Bad writes to a Delta table (<code>RESTORE TABLE … TO VERSION AS OF</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="security-settings-checklist">Security settings checklist</h2>
+<p>When you create a lake account, set these (Lessons 6–9 explain each in depth):</p>
+<ol>
+<li><strong>Disable public blob access</strong> (no anonymous reads, ever).</li>
+<li><strong>Prefer Microsoft Entra ID auth</strong>; consider <strong>disabling shared key</strong> (account key) access so the all-powerful keys can't be used.</li>
+<li>Grant access with <strong>RBAC data roles</strong> (<code>Storage Blob Data Reader/Contributor</code>) and, if needed, <strong>ACLs</strong>.</li>
+<li><strong>Minimum TLS 1.2</strong>, "secure transfer required" on.</li>
+<li><strong>Network</strong>: public access disabled or limited to selected networks; use <strong>private endpoints</strong>; allow trusted Fabric workspaces via resource instance rules.</li>
+<li><strong>Encryption</strong> is always on (Microsoft-managed keys by default; customer-managed keys in Key Vault if required).</li>
+<li>Turn on <strong>soft delete</strong> and <strong>diagnostic logs</strong> to Log Analytics.</li>
+</ol>
+<h3 id="three-ways-to-authenticate-to-storage">Three ways to authenticate to storage</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it is</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Account key</strong> (shared key)</td>
+<td>A master password for the whole account</td>
+<td>Avoid: full access to everything, hard to rotate safely</td>
+</tr>
+<tr>
+<td><strong>SAS token</strong></td>
+<td>A signed URL granting limited rights for a limited time</td>
+<td>OK for short-lived, narrow sharing (e.g. a vendor uploads to one folder for 24 h). A <em>user delegation SAS</em> (signed with Entra credentials) is safest.</td>
+</tr>
+<tr>
+<td><strong>Microsoft Entra ID</strong> (OAuth token)</td>
+<td>An identity + RBAC/ACLs</td>
+<td><strong>Best</strong>: per-identity, auditable, no secrets with managed/workspace identities</td>
+</tr>
+</tbody>
+</table>
+<h2 id="reading-and-writing-from-code">Reading and writing from code</h2>
+<p>From a Fabric or Databricks notebook (the identity of the session must have access):</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># PySpark: read raw CSVs from ADLS, write Delta to the Lakehouse</span>
+<span class="n">src</span> <span class="o">=</span> <span class="s2">"abfss://raw@stlakeprodcin01.dfs.core.windows.net/sales/2026/03/"</span>
+<span class="n">df</span> <span class="o">=</span> <span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span>
+        <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="n">src</span><span class="p">))</span>
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"delta"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"bronze_orders"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>From plain Python with the Azure SDK (<code>pip install azure-identity azure-storage-file-datalake</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">azure.identity</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultAzureCredential</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">azure.storage.filedatalake</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataLakeServiceClient</span>
+
+<span class="c1"># DefaultAzureCredential tries: env vars → managed identity → Azure CLI login → ...</span>
+<span class="n">cred</span> <span class="o">=</span> <span class="n">DefaultAzureCredential</span><span class="p">()</span>
+<span class="n">svc</span> <span class="o">=</span> <span class="n">DataLakeServiceClient</span><span class="p">(</span><span class="s2">"https://stlakeprodcin01.dfs.core.windows.net"</span><span class="p">,</span> <span class="n">credential</span><span class="o">=</span><span class="n">cred</span><span class="p">)</span>
+
+<span class="n">fs</span> <span class="o">=</span> <span class="n">svc</span><span class="o">.</span><span class="n">get_file_system_client</span><span class="p">(</span><span class="s2">"raw"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">fs</span><span class="o">.</span><span class="n">get_paths</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"sales/2026/03"</span><span class="p">,</span> <span class="n">recursive</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">content_length</span><span class="p">)</span>
+
+<span class="n">file</span> <span class="o">=</span> <span class="n">fs</span><span class="o">.</span><span class="n">get_file_client</span><span class="p">(</span><span class="s2">"sales/2026/03/05/orders.csv"</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">download_file</span><span class="p">()</span><span class="o">.</span><span class="n">readall</span><span class="p">()</span>   <span class="c1"># bytes</span>
+</code></pre></div>
+
+<p><code>DefaultAzureCredential</code> is the one line to remember: the <strong>same code</strong> uses your <code>az login</code> on your laptop and the <strong>managed identity</strong> in Azure, with no secrets in code.</p>
+<p>Bulk copies from the command line use <strong>AzCopy</strong>:</p>
+<div class="highlight"><pre><span></span><code>azcopy<span class="w"> </span>login<span class="w">                                    </span><span class="c1"># Entra ID sign-in</span>
+azcopy<span class="w"> </span>copy<span class="w"> </span><span class="s2">"./exports/*"</span><span class="w"> </span><span class="s2">"https://stlakeprodcin01.dfs.core.windows.net/raw/vendor_x/"</span><span class="w"> </span>--recursive
+</code></pre></div>
+
+<h2 id="where-onelake-fits">Where OneLake fits</h2>
+<p><strong>OneLake</strong> is the data lake that comes with Fabric: one per tenant, automatically. Under the hood it's built on ADLS Gen2 and speaks the same APIs (<code>onelake.dfs.fabric.microsoft.com</code>), so tools that work with ADLS mostly work with OneLake.</p>
+<div class="dg">
+<div class="dg-title">ADLS Gen2 vs OneLake</div>
+<table class="dt"><tr><th></th><th>ADLS Gen2</th><th>OneLake</th></tr>
+<tr><td>You create it?</td><td>Yes, an Azure resource</td><td>No, one per Fabric tenant, automatic</td></tr>
+<tr><td>Top level</td><td>account → container</td><td>workspace → item (Lakehouse, Warehouse)</td></tr>
+<tr><td>Billing</td><td>Azure storage pricing</td><td>OneLake storage on the Fabric bill</td></tr>
+<tr><td>Security</td><td>Azure RBAC, ACLs, network rules</td><td>Fabric workspace roles, item permissions, OneLake security roles</td></tr>
+<tr><td>Formats</td><td>anything</td><td>anything; tables are Delta Parquet</td></tr>
+</table>
+</div>
+
+<p><strong>Shortcuts</strong> connect the two without copying: a shortcut in a Lakehouse points at a folder in ADLS Gen2 (or S3, GCS, another workspace, Dataverse…). Spark, SQL and Power BI see it as a local folder or table, but the bytes never move.</p>
+<div class="dg">
+<div class="dg-title">A shortcut: one copy of the data, visible in Fabric</div>
+<div class="dg-row"><span class="bx c-green">Lakehouse lh_sales<small>Tables/vendor_orders 🔗</small></span><span class="ar ar-both">shortcut (reads in place)</span><span class="bx c-blue">ADLS Gen2 stlakeprodcin01<small>raw/vendor_x/orders/ (Delta)</small></span></div>
+<div class="dg-cap">The shortcut's connection uses an identity (your account, a service principal, or the workspace identity) that needs a data role on the storage account. Lesson 17 builds this end to end, through a firewall.</div>
+</div>
+
+<h2 id="same-idea-other-clouds">Same idea, other clouds</h2>
+<table>
+<thead>
+<tr>
+<th>Azure</th>
+<th>AWS</th>
+<th>Google Cloud</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage account + container</td>
+<td>S3 bucket</td>
+<td>GCS bucket</td>
+</tr>
+<tr>
+<td><code>abfss://c@acct.dfs.core.windows.net/p</code></td>
+<td><code>s3://bucket/p</code></td>
+<td><code>gs://bucket/p</code></td>
+</tr>
+<tr>
+<td>Hot / Cool / Cold / Archive</td>
+<td>S3 Standard / Standard-IA / Glacier Instant/Flexible/Deep Archive</td>
+<td>Standard / Nearline / Coldline / Archive</td>
+</tr>
+<tr>
+<td>LRS / ZRS / GRS</td>
+<td>(S3 is multi-AZ by default) / Cross-Region Replication</td>
+<td>Regional / dual-region / multi-region</td>
+</tr>
+<tr>
+<td>Lifecycle management</td>
+<td>S3 Lifecycle rules</td>
+<td>Object Lifecycle Management</td>
+</tr>
+<tr>
+<td>Hierarchical namespace</td>
+<td>(S3 Express directory buckets)</td>
+<td>Hierarchical namespace buckets</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-write-the-path-easy">1. Write the path <span class="tag easy">Easy</span></h4>
+<p>Write the Spark URI for the folder <code>orders/2026/</code> in the container <code>bronze</code> of account <code>stsalesdev01</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><code>abfss://bronze@stsalesdev01.dfs.core.windows.net/orders/2026/</code></p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-choose-redundancy-and-tier-easy">2. Choose redundancy and tier <span class="tag easy">Easy</span></h4>
+<p>(a) Prod silver/gold Delta tables read all day. (b) Raw vendor files that must be kept 7 years for audit but are almost never read. (c) A dev account with test data you can regenerate.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <strong>ZRS</strong> (or GZRS if a DR copy is required), <strong>Hot</strong>. (b) Land Hot, lifecycle → <strong>Cool</strong> after 30 days → <strong>Archive</strong> after a year, delete after 7 years; enable <strong>immutability</strong> if regulators demand it; GRS if the copy must survive a region loss. (c) <strong>LRS, Hot</strong>: cheapest; losing it is an inconvenience, not a disaster.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-why-hns-medium">3. Why HNS? <span class="tag medium">Medium</span></h4>
+<p>A team created a lake account without hierarchical namespace. Their Spark jobs that <code>overwrite</code> partitions are slow and a crash once left half-renamed folders. Explain why, and the fix.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Without HNS, a "folder rename" is copy + delete of every blob under the prefix: many operations, slow, and not atomic, so a crash leaves a mix. Spark commit protocols rename temporary output into place, so they suffer. Fix: use an account with <strong>hierarchical namespace</strong> (upgrade the account or migrate data), where a directory rename is a single atomic metadata operation. Writing Delta format also helps, because commits go through the transaction log.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-redundancy-isnt-backup-medium">4. Redundancy isn't backup <span class="tag medium">Medium</span></h4>
+<p>"We use GRS, so we're protected if someone runs <code>DROP</code> on the folder." True or false? What should they enable?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><strong>False.</strong> GRS replicates the delete to the secondary region within minutes. Enable <strong>soft delete</strong> for blobs and containers (and directories with HNS), a <strong>resource lock</strong> on the account, possibly <strong>immutable storage</strong> for compliance data, and rely on <strong>Delta time travel</strong> for table-level mistakes (within the retention window). Also limit who has write/delete rights.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-interview-give-a-vendor-access-hard">5. Interview: give a vendor access <span class="tag hard">Hard</span></h4>
+<p>"An external vendor must upload a daily file to your data lake. They have no account in your Entra tenant. How would you give them access securely?"</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Options, from good to better:</p>
+<ol>
+<li>A <strong>user delegation SAS</strong> scoped to one container/folder, <strong>write/create only</strong> (no read/list/delete), short expiry (e.g. 7 days, rotated by an automated job), HTTPS only, optionally restricted to the vendor's IP range. Never share the account key.</li>
+<li>A dedicated <strong>landing storage account</strong> (separate from the lake), so the vendor's credential can never touch curated data; a pipeline then validates and copies files into the lake.</li>
+<li><strong>SFTP</strong> on the storage account with a local user limited to a home directory, if the vendor only speaks SFTP.</li>
+<li>Invite them as an <strong>Entra B2B guest</strong> with a narrow RBAC/ACL grant if your org allows it.</li>
+</ol>
+<p>Add monitoring (diagnostic logs, alert on unexpected operations) and malware scanning for uploads (Defender for Storage).</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="07-cloud/04-azure-storage-adls.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../07-cloud/03-azure-organisation.html">← How Azure is organised: tenants to resources</a><a class="next" href="../07-cloud/05-azure-compute.html">Azure compute options for data work →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#one-storage-account-four-services">One storage account, four services</a></li>
+<li><a href="#blob-storage-vs-adls-gen2">Blob Storage vs ADLS Gen2</a></li>
+<li><a href="#structure-account-container-folders-files">Structure: account → container → folders → files</a></li>
+<li><a href="#performance-tiers-and-access-tiers">Performance tiers and access tiers</a></li>
+<li><a href="#redundancy-how-many-copies-where">Redundancy: how many copies, where</a></li>
+<li><a href="#security-settings-checklist">Security settings checklist</a></li>
+<li><a href="#reading-and-writing-from-code">Reading and writing from code</a></li>
+<li><a href="#where-onelake-fits">Where OneLake fits</a></li>
+<li><a href="#same-idea-other-clouds">Same idea, other clouds</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
