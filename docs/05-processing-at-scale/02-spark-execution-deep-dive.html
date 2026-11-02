@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spark execution deep dive: driver, executors, stages, tasks · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" open><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a class="active" data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🚀 Processing at Scale › Spark Internals</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html"><h1 id="spark-execution-deep-dive-driver-executors-stages-and-tasks">Spark execution deep dive: driver, executors, stages and tasks</h1>
+<p>Section 3 gave you the cast: a <strong>driver</strong> that plans and <strong>executors</strong> that do the work. This lesson follows a single query from the moment you press Run until the last task finishes, so you can reason about <em>why</em> a job takes the time it does.</p>
+<h2 id="the-full-cast-with-their-jobs">The full cast, with their jobs</h2>
+<div class="dg">
+<div class="dg-title">A Spark application on a Fabric Spark pool</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">Driver node (1)</span><span class="bx c-purple">Your notebook's Python process<small>calls the JVM through Py4J</small></span><span class="ar ar-down"></span><span class="bx c-purple">SparkSession / SparkContext</span><span class="ar ar-down"></span><span class="bx c-purple">Catalyst optimizer<small>builds the physical plan</small></span><span class="ar ar-down"></span><span class="bx c-purple">DAG scheduler<small>plan → stages</small></span><span class="ar ar-down"></span><span class="bx c-purple">Task scheduler<small>stages → tasks on free cores</small></span></div>
+<span class="ar">tasks</span>
+<div class="dg-col"><span class="dg-label">Worker nodes (1 executor each in Fabric)</span><span class="bx c-green">Executor 1<small>8 cores · JVM heap + overhead<br>block manager (cache, shuffle files)</small></span><span class="bx c-green">Executor 2<small>8 cores</small></span><span class="bx c-ghost">Executor 3…N<small>added by autoscale / dynamic allocation</small></span></div>
+</div>
+<div class="dg-row"><span class="bx c-yellow wide">OneLake (Lakehouse Tables/ and Files/): where input is read from and results written to</span></div>
+<div class="dg-cap">In Fabric each node is one executor (1:1). A Medium node has 8 vCores and 64 GB RAM. The driver gets its own node; single-node pools put driver and executor on one VM.</div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Lives on</th>
+<th>Responsibility</th>
+<th>Typical failure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Driver</strong></td>
+<td>Head node</td>
+<td>Runs your code, holds the SparkSession, plans, schedules, collects results</td>
+<td>Driver OOM from <code>collect()</code> / <code>toPandas()</code> / huge broadcast</td>
+</tr>
+<tr>
+<td><strong>DAG scheduler</strong></td>
+<td>Driver</td>
+<td>Splits a job into stages at shuffle boundaries; resubmits failed stages</td>
+<td>"Stage retried" after lost shuffle files</td>
+</tr>
+<tr>
+<td><strong>Task scheduler</strong></td>
+<td>Driver</td>
+<td>Hands tasks to free executor cores; prefers data locality; retries failed tasks (4 times)</td>
+<td>Tasks stuck "pending" because there are no free cores</td>
+</tr>
+<tr>
+<td><strong>Executor</strong></td>
+<td>Worker node</td>
+<td>Runs tasks in threads (one per core), stores cache blocks and shuffle files</td>
+<td>Executor OOM, exit code 137, spill</td>
+</tr>
+<tr>
+<td><strong>Block manager</strong></td>
+<td>Every executor</td>
+<td>Stores cached partitions and serves shuffle files to other executors</td>
+<td>"FetchFailed" when an executor dies</td>
+</tr>
+<tr>
+<td><strong>Cluster manager</strong></td>
+<td>Fabric (hidden)</td>
+<td>Gives the app its nodes, autoscale</td>
+<td>Session can't start: capacity full (HTTP 430)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="jobs-stages-and-tasks-precise-definitions">Jobs, stages and tasks: precise definitions</h2>
+<ul>
+<li><strong>Application</strong>: one SparkSession. In Fabric, one notebook session (or several notebooks in high-concurrency mode).</li>
+<li><strong>Job</strong>: created by every <strong>action</strong> (<code>write</code>, <code>count</code>, <code>collect</code>, <code>show</code>, <code>toPandas</code>, <code>saveAsTable</code>). Some actions make a few jobs (for example, schema inference while reading CSV, or a broadcast).</li>
+<li><strong>Stage</strong>: a chunk of the job that can run without moving data between executors. A new stage starts at every <strong>shuffle</strong> (an <code>Exchange</code> in the plan).</li>
+<li><strong>Task</strong>: the work for <strong>one partition</strong> in one stage. Tasks of the same stage run the same code on different data.</li>
+</ul>
+<div class="dg">
+<div class="dg-title">orders.filter(…).join(customers, "cid").groupBy("country").count().write…</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Stage 1<small>scan orders + filter<br>+ shuffle write by cid</small></span><div class="cells"><span class="hl-b">t</span><span class="hl-b">t</span><span class="hl-b">t</span><span class="hl-b">t</span><span class="hl-b">…</span></div><small>400 tasks (one per file split)</small></div>
+<div class="dg-col"><span class="bx c-blue">Stage 2<small>scan customers<br>+ shuffle write by cid</small></span><div class="cells"><span class="hl-b">t</span><span class="hl-b">t</span><span class="hl-b">…</span></div><small>40 tasks</small></div>
+<span class="ar hot">shuffle</span>
+<div class="dg-col"><span class="bx c-yellow">Stage 3<small>sort-merge join<br>+ partial count<br>+ shuffle write by country</small></span><div class="cells"><span class="hl-y">t</span><span class="hl-y">t</span><span class="hl-y">…</span></div><small>200 tasks (shuffle partitions)</small></div>
+<span class="ar hot">shuffle</span>
+<div class="dg-col"><span class="bx c-green">Stage 4<small>final count<br>+ write Delta</small></span><div class="cells"><span class="hl-g">t</span><span class="hl-g">…</span></div><small>AQE coalesced to 3 tasks</small></div>
+</div>
+<div class="dg-cap">Stages 1 and 2 don't depend on each other, so they can run at the same time. Stage 3 waits for both. That dependency graph is the job's DAG.</div>
+</div>
+
+<h3 id="counting-stages-from-code">Counting stages from code</h3>
+<p>A rule of thumb you can use in interviews:</p>
+<blockquote>
+<p><strong>Number of stages ≈ 1 + number of shuffles</strong> (more when several tables are read independently, fewer when a broadcast join removes a shuffle).</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Shuffle?</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filter</code>, <code>select</code>, <code>withColumn</code>, <code>cast</code>, <code>union</code></td>
+<td>No</td>
+<td>Each output row depends on one input row (narrow)</td>
+</tr>
+<tr>
+<td><code>groupBy().agg()</code></td>
+<td>Yes</td>
+<td>Rows with the same key must meet</td>
+</tr>
+<tr>
+<td><code>join</code> (sort-merge)</td>
+<td>Yes, both sides</td>
+<td>Equal keys must land in the same partition</td>
+</tr>
+<tr>
+<td><code>join</code> (broadcast)</td>
+<td>No (small side is broadcast instead)</td>
+<td>The big side stays put</td>
+</tr>
+<tr>
+<td><code>distinct</code>, <code>dropDuplicates</code></td>
+<td>Yes</td>
+<td>Same as a groupBy on all/selected columns</td>
+</tr>
+<tr>
+<td><code>orderBy</code> / <code>sort</code></td>
+<td>Yes (range partitioning)</td>
+<td>Global order needs data split into ranges</td>
+</tr>
+<tr>
+<td><code>repartition(n)</code></td>
+<td>Yes</td>
+<td>That's its whole job</td>
+</tr>
+<tr>
+<td><code>coalesce(n)</code></td>
+<td>No</td>
+<td>Merges neighbouring partitions locally</td>
+</tr>
+<tr>
+<td>Window <code>partitionBy(...)</code></td>
+<td>Yes</td>
+<td>Each window partition must be on one task</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-life-of-a-task">The life of a task</h2>
+<div class="walk" data-title="What happens inside one task">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">Task scheduler</span><span class="ar">"task 17 of stage 3, partition 17"</span><span class="bx c-green">Executor 2, core 5</span></div>
+</div>
+<p class="say">The driver serialises the task (the code for the stage plus which partition to work on) and sends it to a free core. It prefers an executor that already holds the data (<strong>data locality</strong>: <code>PROCESS_LOCAL</code> &gt; <code>NODE_LOCAL</code> &gt; <code>ANY</code>). With OneLake, input is remote anyway, so locality matters mostly for cached data.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Input</span><span class="ar"></span><span class="bx c-blue">read file split<br>or fetch shuffle blocks</span></div>
+</div>
+<p class="say">The task reads its input: a slice of Parquet files from OneLake (first stage), or <strong>shuffle blocks</strong> fetched from every executor that wrote data for partition 17 (later stages).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">rows</span><span class="ar">filter → project → join → partial agg</span><span class="bx c-blue">output rows</span></div>
+</div>
+<p class="say">All narrow operations in the stage are fused into one tight loop by <strong>whole-stage code generation</strong> (Lesson 7). One row flows through every operator without being materialised in between.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Output</span><span class="ar"></span><span class="bx c-yellow">shuffle files on local disk<br>or Parquet files in OneLake<br>or rows back to the driver</span></div>
+</div>
+<p class="say">The task writes its output and reports metrics to the driver: duration, rows, bytes read, shuffle write, spill, GC time. These metrics are what you read in the Spark UI (Lesson 14).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">Task failed?</span><span class="ar">retry up to spark.task.maxFailures = 4</span><span class="bx c-green">same partition on another core</span></div>
+</div>
+<p class="say">If a task throws, it's retried. Spark can do this because the partition can always be <strong>recomputed from its lineage</strong> (the plan). If the same task fails 4 times, the whole job fails.</p>
+</div>
+</div>
+<h2 id="parallelism-the-arithmetic-that-predicts-run-time">Parallelism: the arithmetic that predicts run time</h2>
+<p>A stage with <strong>T</strong> tasks on a cluster with <strong>C</strong> total cores runs in roughly <strong>⌈T / C⌉ waves</strong>.</p>
+<div class="dg">
+<div class="dg-title">400 tasks on 4 Medium executors (4 × 8 = 32 cores)</div>
+<div class="dg-row"><span class="bx c-blue">wave 1<small>32 tasks</small></span><span class="bx c-blue">wave 2<small>32</small></span><span class="bx c-blue">…</span><span class="bx c-blue">wave 12<small>32</small></span><span class="bx c-yellow">wave 13<small>16 tasks, 16 cores idle</small></span></div>
+<div class="dg-cap">⌈400 / 32⌉ = 13 waves. If each task takes 20 s, the stage takes ≈ 13 × 20 s ≈ 4.3 min. Double the cores → 7 waves → ≈ 2.3 min.</div>
+</div>
+
+<p>That gives you three levers, and each has a limit:</p>
+<table>
+<thead>
+<tr>
+<th>Lever</th>
+<th>Helps until…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>More cores</strong> (bigger pool, autoscale)</td>
+<td>Tasks &lt; cores: extra cores sit idle. You also pay for them.</td>
+</tr>
+<tr>
+<td><strong>More partitions</strong></td>
+<td>Tasks become tiny (&lt; ~50 MB): scheduling overhead dominates.</td>
+</tr>
+<tr>
+<td><strong>Faster tasks</strong> (less data per task, better code, NEE)</td>
+<td>You hit the I/O or network limit.</td>
+</tr>
+</tbody>
+</table>
+<p>Now play with the three situations. Watch the <strong>idle cores</strong> row.</p>
+<div class="viz" data-viz="task-slots"></div>
+
+<h2 id="seeing-it-from-code">Seeing it from code</h2>
+<div class="highlight"><pre><span></span><code><span class="n">sc</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">sparkContext</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sc</span><span class="o">.</span><span class="n">defaultParallelism</span><span class="p">)</span>                        <span class="c1"># total cores the app has right now</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"spark.sql.shuffle.partitions"</span><span class="p">))</span> <span class="c1"># 200 unless you or AQE change it</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"spark.executor.cores"</span><span class="p">),</span> <span class="n">spark</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"spark.executor.memory"</span><span class="p">))</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"silver_orders"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">rdd</span><span class="o">.</span><span class="n">getNumPartitions</span><span class="p">())</span>                    <span class="c1"># = number of tasks in the scan stage</span>
+</code></pre></div>
+
+<p>Name your jobs so they're easy to find in the Spark UI:</p>
+<div class="highlight"><pre><span></span><code><span class="n">sc</span><span class="o">.</span><span class="n">setJobDescription</span><span class="p">(</span><span class="s2">"Gold: daily revenue by store"</span><span class="p">)</span>
+<span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"silver_orders"</span><span class="p">)</span>
+      <span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"store_id"</span><span class="p">,</span> <span class="s2">"order_date"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"revenue"</span><span class="p">))</span>
+      <span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"gold_daily_revenue"</span><span class="p">))</span>
+<span class="n">sc</span><span class="o">.</span><span class="n">setJobDescription</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="dynamic-allocation-and-autoscale-in-fabric">Dynamic allocation and autoscale in Fabric</h2>
+<p>Two separate features decide how many executors you have:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>What it scales</th>
+<th>Where to set it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Autoscale</strong></td>
+<td>Number of <strong>nodes</strong> in the pool (min…max)</td>
+<td>Workspace settings → Spark settings → pool</td>
+</tr>
+<tr>
+<td><strong>Dynamic allocation</strong></td>
+<td>Number of <strong>executors</strong> your session asks for, based on pending tasks</td>
+<td>Pool / environment: "Dynamically allocate executors"</td>
+</tr>
+</tbody>
+</table>
+<p>With dynamic allocation, when many tasks are pending, Spark requests more executors; when executors are idle, it releases them. That's great for cost, with one catch: <strong>cached data and shuffle files on a released executor are lost</strong>, and cold-start for a new executor takes time. For short interactive work, a fixed small size is often smoother.</p>
+<div class="admonition note">
+<p class="admonition-title">Driver vs executor sizing</p>
+<p>The driver rarely needs to be big. It only needs memory for the plan, task metadata, broadcast variables it builds, and whatever you <code>collect()</code>. Size <strong>executors</strong> for the data; size the <strong>driver</strong> for what you bring back.</p>
+</div>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-count-the-jobs-stages-and-tasks-medium">1. Count the jobs, stages and tasks <span class="tag medium">Medium</span></h4>
+<p><code>events</code> has 120 input partitions; <code>spark.sql.shuffle.partitions = 200</code>; AQE is <strong>off</strong>. How many stages and tasks does this run?</p>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"events"</span><span class="p">)</span>
+      <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"event_type = 'click'"</span><span class="p">)</span>
+      <span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"user_id"</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+      <span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"click_counts"</span><span class="p">))</span>
+</code></pre></div>
+
+<details class="solution">
+<summary>Show solution</summary>
+<p>One job (one action). <strong>Two stages</strong>: stage 1 = scan + filter + partial count + shuffle write (<strong>120 tasks</strong>, one per input partition); stage 2 = final count + write (<strong>200 tasks</strong>, one per shuffle partition). Total 320 tasks. With AQE on, stage 2 would likely be coalesced into fewer tasks.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-waves-easy">2. Waves <span class="tag easy">Easy</span></h4>
+<p>A stage has 1,000 tasks of ~30 s each. The pool has 5 Medium nodes, one of which is the driver. Roughly how long does the stage take?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>4 executors × 8 cores = 32 cores. ⌈1000 / 32⌉ = 32 waves × 30 s ≈ <strong>16 minutes</strong>. Going to 9 nodes (8 executors, 64 cores) → 16 waves ≈ 8 minutes.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-why-are-24-of-my-32-cores-idle-medium">3. Why are 24 of my 32 cores idle? <span class="tag medium">Medium</span></h4>
+<p>The Spark UI shows the main stage has only <strong>8 tasks</strong> and takes 25 minutes. The input is 8 gzip CSV files of 6 GB each. What's going on and what do you do?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Gzip isn't splittable, so each file becomes exactly one partition → 8 tasks → only 8 cores used. Fixes: <code>repartition(96)</code> right after reading (one shuffle, then everything downstream is parallel); better, convert the files to Parquet/Delta in Bronze once, or ask the producer for splittable formats (uncompressed, bzip2, or many smaller gzip files).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-interview-what-happens-when-you-call-an-action-in-spark-medium">4. Interview: "What happens when you call an action in Spark?" <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show solution</summary>
+<p>The action creates a job on the driver. Catalyst turns the DataFrame's logical plan into an optimised physical plan. The DAG scheduler splits it into stages at shuffle boundaries and submits stages whose parents are done. The task scheduler creates one task per partition and sends tasks to free executor cores, preferring data locality. Each task reads its input (files or shuffle blocks), runs the fused stage code, and writes output (shuffle files, table files, or results to the driver). Failed tasks are retried up to 4 times; lost shuffle output causes the parent stage to be recomputed from lineage. AQE may re-optimise the remaining plan after each shuffle stage.</p>
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Driver = plans and schedules; executors = run tasks and hold cache/shuffle data. In Fabric, 1 node = 1 executor.</li>
+<li>Action → job → stages (cut at shuffles) → tasks (one per partition).</li>
+<li>Stage time ≈ waves × task time, where waves = ⌈tasks / cores⌉. A stage is as slow as its slowest task.</li>
+<li>Autoscale changes nodes; dynamic allocation changes executors. Both save money; both can lose cached data.</li>
+<li>Name jobs with <code>setJobDescription</code> so you can find them in the Spark UI.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../05-processing-at-scale/01-overview.html">← Overview &amp; Roadmap</a><a class="next" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#the-full-cast-with-their-jobs">The full cast, with their jobs</a></li>
+<li><a href="#jobs-stages-and-tasks-precise-definitions">Jobs, stages and tasks: precise definitions</a></li>
+<li><a href="#the-life-of-a-task">The life of a task</a></li>
+<li><a href="#parallelism-the-arithmetic-that-predicts-run-time">Parallelism: the arithmetic that predicts run time</a></li>
+<li><a href="#seeing-it-from-code">Seeing it from code</a></li>
+<li><a href="#dynamic-allocation-and-autoscale-in-fabric">Dynamic allocation and autoscale in Fabric</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

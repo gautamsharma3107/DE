@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive Query Execution (AQE) · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" open><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a class="active" data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🚀 Processing at Scale › Spark Internals</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="05-processing-at-scale/06-adaptive-query-execution.html"><h1 id="adaptive-query-execution-aqe">Adaptive Query Execution (AQE)</h1>
+<p>Spark's optimizer plans a query <strong>before</strong> it reads any data, using estimates. Estimates are often wrong: a filter keeps 0.1% of rows instead of 50%, a join explodes, one key is huge. <strong>Adaptive Query Execution</strong> fixes this by re-optimising the rest of the query <strong>while it runs</strong>, using the real sizes measured at each shuffle.</p>
+<p>AQE is on by default in Spark 3.2+ and in every Fabric runtime. Your job is to understand what it does, recognise it in plans, and know when it <em>can't</em> help.</p>
+<h2 id="how-aqe-works">How AQE works</h2>
+<div class="walk" data-title="Plan, run a stage, measure, re-plan">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">Initial plan<small>SortMergeJoin<br>200 shuffle partitions</small></span><span class="ar">based on estimates</span><span class="bx c-grey">isFinalPlan=false</span></div>
+</div>
+<p class="say">Catalyst produces a plan from statistics. The <code>explain()</code> output starts with <code>AdaptiveSparkPlan isFinalPlan=false</code>: this plan is provisional.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Query stage 1<small>scan + filter orders<br>shuffle write</small></span><span class="bx c-blue">Query stage 2<small>scan + filter customers<br>shuffle write</small></span></div>
+</div>
+<p class="say">AQE splits the plan at each <code>Exchange</code> into <strong>query stages</strong> and runs the leaf stages first. Each one writes shuffle files, and Spark now knows <strong>exactly</strong> how many bytes went into every shuffle partition.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Real stats<small>customers after filter: 6 MB (estimated 4 GB)<br>partition sizes: 3, 1, 2, 40 … MB</small></span></div>
+</div>
+<p class="say">The filter on customers was far more selective than estimated: 6 MB, not 4 GB. And most of the 200 shuffle partitions are tiny.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Re-optimised plan<small>BroadcastHashJoin (switched)<br>coalesced to 12 partitions</small></span><span class="ar"></span><span class="bx c-green">isFinalPlan=true</span></div>
+</div>
+<p class="say">AQE re-plans the remaining stages: switches the join to broadcast, merges tiny partitions, splits skewed ones. In the Spark UI's SQL tab the final plan shows <code>isFinalPlan=true</code>.</p>
+</div>
+</div>
+<h2 id="the-three-big-aqe-optimizations">The three big AQE optimizations</h2>
+<h3 id="1-coalescing-shuffle-partitions">1. Coalescing shuffle partitions</h3>
+<div class="viz" data-viz="aqe"></div>
+
+<p>Without AQE, <code>spark.sql.shuffle.partitions = 200</code> means 200 reduce tasks even for a 50 MB shuffle: 200 tiny tasks and, on write, 200 tiny files. AQE packs <strong>neighbouring</strong> small partitions together up to the advisory size.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spark.sql.adaptive.coalescePartitions.enabled</code></td>
+<td><code>true</code></td>
+<td>Turn coalescing on/off</td>
+</tr>
+<tr>
+<td><code>spark.sql.adaptive.advisoryPartitionSizeInBytes</code></td>
+<td>64 MB</td>
+<td>Target size of a coalesced partition</td>
+</tr>
+<tr>
+<td><code>spark.sql.adaptive.coalescePartitions.minPartitionSize</code></td>
+<td>1 MB</td>
+<td>Never make partitions smaller than this</td>
+</tr>
+<tr>
+<td><code>spark.sql.adaptive.coalescePartitions.initialPartitionNum</code></td>
+<td>(= shuffle.partitions)</td>
+<td>Starting number before coalescing</td>
+</tr>
+<tr>
+<td><code>spark.sql.adaptive.coalescePartitions.parallelismFirst</code></td>
+<td><code>true</code></td>
+<td>Prefer parallelism: may keep partitions smaller than advisory so all cores stay busy</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">The modern recipe</p>
+<p>Set the <strong>initial</strong> number of shuffle partitions generously high for your biggest shuffles, then let AQE coalesce down. Too few partitions can't be fixed by AQE (it merges, it doesn't split normal partitions); too many is fixed for free.</p>
+</div>
+<p>If you want AQE to really aim for 64 MB partitions (fewer, bigger tasks and files), turn off <code>parallelismFirst</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">spark</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"spark.sql.adaptive.coalescePartitions.parallelismFirst"</span><span class="p">,</span> <span class="s2">"false"</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="2-switching-join-strategies-at-run-time">2. Switching join strategies at run time</h3>
+<p>If a join side turns out small after its stage runs, AQE converts a planned <strong>sort-merge join</strong> into a <strong>broadcast hash join</strong> (threshold <code>spark.sql.adaptive.autoBroadcastJoinThreshold</code>, which defaults to the normal <code>autoBroadcastJoinThreshold</code>). It can also convert to a <strong>shuffled hash join</strong> when every partition is small enough (<code>spark.sql.adaptive.maxShuffledHashJoinLocalMapThreshold</code>).</p>
+<p>The shuffle that already happened isn't undone, but the <strong>sort</strong> is skipped and the join reads shuffle data locally where possible (<code>AQEShuffleRead local</code>). It's not as good as broadcasting from the start, so when you <em>know</em> a side is small, still use <code>F.broadcast()</code>.</p>
+<h3 id="3-splitting-skewed-join-partitions">3. Splitting skewed join partitions</h3>
+<p>Switch the visualisation above to "Split a skewed join partition". A partition is skewed if it's <strong>both</strong>:</p>
+<ul>
+<li>larger than <code>skewedPartitionFactor</code> (5) × the median partition size, <strong>and</strong></li>
+<li>larger than <code>skewedPartitionThresholdInBytes</code> (256 MB).</li>
+</ul>
+<p>AQE splits the skewed partition into chunks around the advisory size and <strong>duplicates</strong> the matching partition from the other side for each chunk.</p>
+<div class="highlight"><pre><span></span><code><span class="n">spark</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"spark.sql.adaptive.skewJoin.enabled"</span><span class="p">)</span>                       <span class="c1"># 'true'</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"spark.sql.adaptive.skewJoin.skewedPartitionFactor"</span><span class="p">)</span>          <span class="c1"># '5.0'</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes"</span><span class="p">)</span>  <span class="c1"># '256MB'</span>
+</code></pre></div>
+
+<h3 id="bonus-dynamic-empty-relation-propagation-and-local-reads">Bonus: dynamic empty-relation propagation and local reads</h3>
+<p>AQE also notices when a join side is <strong>empty</strong> and short-circuits the join, and reads shuffle files <strong>locally</strong> after converting to broadcast (<code>AQEShuffleRead local</code>).</p>
+<h2 id="recognising-aqe-in-plans">Recognising AQE in plans</h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AdaptiveSparkPlan isFinalPlan=false</code></td>
+<td>Plan before running (from <code>df.explain()</code>)</td>
+</tr>
+<tr>
+<td><code>AdaptiveSparkPlan isFinalPlan=true</code></td>
+<td>Final plan: <code>explain()</code> on the same DataFrame after an action, or the Spark UI → SQL / DataFrame tab</td>
+</tr>
+<tr>
+<td><code>AQEShuffleRead coalesced</code></td>
+<td>Partitions were merged</td>
+</tr>
+<tr>
+<td><code>AQEShuffleRead local</code></td>
+<td>Shuffle data read locally after a switch to broadcast</td>
+</tr>
+<tr>
+<td><code>SortMergeJoin(skew=true)</code></td>
+<td>Skew-join splitting kicked in</td>
+</tr>
+<tr>
+<td><code>BroadcastHashJoin</code> where the initial plan had <code>SortMergeJoin</code></td>
+<td>Runtime join switch</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-aqe-cant-fix">What AQE can't fix</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Why AQE can't help</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Skew in a <strong>groupBy / window</strong></td>
+<td>Skew splitting only works for joins</td>
+<td>Salting / two-phase aggregation (Lesson 10)</td>
+</tr>
+<tr>
+<td>Skew in the <strong>first</strong> stage (one huge input file)</td>
+<td>No shuffle has happened yet</td>
+<td>Repartition after reading; fix the files</td>
+</tr>
+<tr>
+<td>Too <strong>few</strong> shuffle partitions</td>
+<td>AQE merges, it doesn't split normal partitions</td>
+<td>Raise <code>shuffle.partitions</code></td>
+</tr>
+<tr>
+<td>Reading too much data</td>
+<td>AQE starts after the scan</td>
+<td>Filters, pruning, file skipping (Lesson 12)</td>
+</tr>
+<tr>
+<td>Broadcast of a side that's too big</td>
+<td>AQE only switches toward broadcast when it's small</td>
+<td>Don't hint huge sides</td>
+</tr>
+<tr>
+<td>Python UDF slowness</td>
+<td>Not a planning issue</td>
+<td>Use built-in functions</td>
+</tr>
+</tbody>
+</table>
+<h2 id="seeing-aqe-work-yourself">Seeing AQE work yourself</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">functions</span> <span class="k">as</span> <span class="n">F</span>
+
+<span class="n">orders</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20_000_000</span><span class="p">)</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+    <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">),</span> <span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span> <span class="o">%</span> <span class="mi">5_000_000</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"store_id"</span><span class="p">),</span> <span class="n">F</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">))</span>
+<span class="n">stores</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5_000_000</span><span class="p">)</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"store_id"</span><span class="p">),</span> <span class="n">F</span><span class="o">.</span><span class="n">lit</span><span class="p">(</span><span class="s2">"x"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"name"</span><span class="p">))</span>
+
+<span class="n">few_stores</span> <span class="o">=</span> <span class="n">stores</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"store_id % 5000 = 0"</span><span class="p">)</span>     <span class="c1"># 1,000 rows, but Catalyst can't know that</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">few_stores</span><span class="p">,</span> <span class="s2">"store_id"</span><span class="p">)</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+
+<span class="n">q</span><span class="o">.</span><span class="n">explain</span><span class="p">()</span>      <span class="c1"># AdaptiveSparkPlan isFinalPlan=false … SortMergeJoin (static estimate: stores is big)</span>
+<span class="n">q</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>      <span class="c1"># run it</span>
+<span class="n">q</span><span class="o">.</span><span class="n">explain</span><span class="p">()</span>      <span class="c1"># AdaptiveSparkPlan isFinalPlan=true … BroadcastHashJoin … AQEShuffleRead local</span>
+</code></pre></div>
+
+<p>Output of the second <code>explain()</code> (trimmed), which shows both plans:</p>
+<div class="highlight"><pre><span></span><code>AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   … AQEShuffleRead coalesced
+      … BroadcastHashJoin [store_id#2L], [store_id#5L], Inner, BuildRight
+         :- AQEShuffleRead local
++- == Initial Plan ==
+   … SortMergeJoin [store_id#2L], [store_id#5L], Inner
+</code></pre></div>
+
+<div class="admonition note">
+<p class="admonition-title">Why AQE sometimes refuses to switch</p>
+<p>AQE won't broadcast a side that's mostly <strong>empty partitions</strong>: if fewer than 20% of its shuffle partitions contain data (<code>spark.sql.adaptive.nonEmptyPartitionRatioForBroadcastJoin</code>), it keeps the sort-merge join. Try the demo with <code>filter("store_id &lt; 5")</code> (5 rows in 200 partitions) and you'll see the join stay a SortMergeJoin. It also uses <code>spark.sql.adaptive.autoBroadcastJoinThreshold</code>, which defaults to the normal threshold, so setting <code>autoBroadcastJoinThreshold = -1</code> turns the runtime switch off as well unless you set the adaptive one explicitly.</p>
+</div>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-true-or-false-easy">1. True or false <span class="tag easy">Easy</span></h4>
+<p>(a) AQE can split a skewed <code>groupBy</code>. (b) AQE can turn 200 small shuffle partitions into 10. (c) AQE runs before any data is read. (d) With AQE on, you never need broadcast hints.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) False: skew splitting is for sort-merge/shuffle-hash joins only. (b) True: coalescing. (c) False: it re-plans after query stages (shuffles) finish. (d) False: a runtime switch still pays for the shuffle that already happened; hinting a known-small side avoids it entirely.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-why-didnt-aqe-fix-my-skew-medium">2. Why didn't AQE fix my skew? <span class="tag medium">Medium</span></h4>
+<p>A join stage has 199 tasks of ~30 s and one of 9 minutes. The big task read 220 MB; the median read 20 MB. AQE skew join is enabled. Why wasn't it split?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>A partition counts as skewed only if it's &gt; 5 × median (100 MB here, ✓) <strong>and</strong> &gt; <code>skewedPartitionThresholdInBytes</code> (256 MB by default, ✗: 220 MB). Lower the threshold, e.g. <code>spark.conf.set("spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes", "128MB")</code>. Also check it's really the join stage (not a groupBy), and that the join type allows splitting that side (for a left outer join only the left side can be split).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-interview-what-is-aqe-and-what-does-it-do-easy">3. Interview: "What is AQE and what does it do?" <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Adaptive Query Execution re-optimises a Spark SQL/DataFrame query at run time using statistics collected when each shuffle stage completes. Its main features: coalescing small shuffle partitions into right-sized ones (so you can over-provision <code>shuffle.partitions</code>), converting sort-merge joins to broadcast or shuffled-hash joins when a side turns out small, and splitting skewed join partitions into smaller tasks. It also propagates empty relations. It's on by default in Spark 3.2+ and Fabric; you see it as <code>AdaptiveSparkPlan</code> and <code>AQEShuffleRead</code> in plans.</p>
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>AQE re-plans after each shuffle stage using real sizes. Static plan: <code>isFinalPlan=false</code>; final plan in the Spark UI.</li>
+<li>Coalesce: merges small shuffle partitions toward 64 MB. Over-provision partitions and let AQE shrink them.</li>
+<li>Join switch: SMJ → BHJ/SHJ when a side turns out small (but the shuffle already happened).</li>
+<li>Skew join: splits partitions &gt; 5× median and &gt; 256 MB; joins only.</li>
+<li>It can't fix scan-stage skew, groupBy skew, too few partitions or reading too much.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="05-processing-at-scale/06-adaptive-query-execution.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../05-processing-at-scale/05-join-strategies.html">← Join strategies: broadcast, sort-merge, shuffle hash</a><a class="next" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#how-aqe-works">How AQE works</a></li>
+<li><a href="#the-three-big-aqe-optimizations">The three big AQE optimizations</a></li>
+<li><a href="#recognising-aqe-in-plans">Recognising AQE in plans</a></li>
+<li><a href="#what-aqe-cant-fix">What AQE can't fix</a></li>
+<li><a href="#seeing-aqe-work-yourself">Seeing AQE work yourself</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

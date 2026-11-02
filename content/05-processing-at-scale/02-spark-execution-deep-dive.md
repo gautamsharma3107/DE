@@ -1,0 +1,208 @@
+---
+title: "Spark execution deep dive: driver, executors, stages, tasks"
+group: Spark Internals
+time: 60 min
+---
+
+# Spark execution deep dive: driver, executors, stages and tasks
+
+Section 3 gave you the cast: a **driver** that plans and **executors** that do the work. This lesson follows a single query from the moment you press Run until the last task finishes, so you can reason about *why* a job takes the time it does.
+
+## The full cast, with their jobs
+
+<div class="dg">
+<div class="dg-title">A Spark application on a Fabric Spark pool</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">Driver node (1)</span><span class="bx c-purple">Your notebook's Python process<small>calls the JVM through Py4J</small></span><span class="ar ar-down"></span><span class="bx c-purple">SparkSession / SparkContext</span><span class="ar ar-down"></span><span class="bx c-purple">Catalyst optimizer<small>builds the physical plan</small></span><span class="ar ar-down"></span><span class="bx c-purple">DAG scheduler<small>plan → stages</small></span><span class="ar ar-down"></span><span class="bx c-purple">Task scheduler<small>stages → tasks on free cores</small></span></div>
+<span class="ar">tasks</span>
+<div class="dg-col"><span class="dg-label">Worker nodes (1 executor each in Fabric)</span><span class="bx c-green">Executor 1<small>8 cores · JVM heap + overhead<br>block manager (cache, shuffle files)</small></span><span class="bx c-green">Executor 2<small>8 cores</small></span><span class="bx c-ghost">Executor 3…N<small>added by autoscale / dynamic allocation</small></span></div>
+</div>
+<div class="dg-row"><span class="bx c-yellow wide">OneLake (Lakehouse Tables/ and Files/): where input is read from and results written to</span></div>
+<div class="dg-cap">In Fabric each node is one executor (1:1). A Medium node has 8 vCores and 64 GB RAM. The driver gets its own node; single-node pools put driver and executor on one VM.</div>
+</div>
+
+| Component | Lives on | Responsibility | Typical failure |
+|---|---|---|---|
+| **Driver** | Head node | Runs your code, holds the SparkSession, plans, schedules, collects results | Driver OOM from `collect()` / `toPandas()` / huge broadcast |
+| **DAG scheduler** | Driver | Splits a job into stages at shuffle boundaries; resubmits failed stages | "Stage retried" after lost shuffle files |
+| **Task scheduler** | Driver | Hands tasks to free executor cores; prefers data locality; retries failed tasks (4 times) | Tasks stuck "pending" because there are no free cores |
+| **Executor** | Worker node | Runs tasks in threads (one per core), stores cache blocks and shuffle files | Executor OOM, exit code 137, spill |
+| **Block manager** | Every executor | Stores cached partitions and serves shuffle files to other executors | "FetchFailed" when an executor dies |
+| **Cluster manager** | Fabric (hidden) | Gives the app its nodes, autoscale | Session can't start: capacity full (HTTP 430) |
+
+## Jobs, stages and tasks: precise definitions
+
+- **Application**: one SparkSession. In Fabric, one notebook session (or several notebooks in high-concurrency mode).
+- **Job**: created by every **action** (`write`, `count`, `collect`, `show`, `toPandas`, `saveAsTable`). Some actions make a few jobs (for example, schema inference while reading CSV, or a broadcast).
+- **Stage**: a chunk of the job that can run without moving data between executors. A new stage starts at every **shuffle** (an `Exchange` in the plan).
+- **Task**: the work for **one partition** in one stage. Tasks of the same stage run the same code on different data.
+
+<div class="dg">
+<div class="dg-title">orders.filter(…).join(customers, "cid").groupBy("country").count().write…</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Stage 1<small>scan orders + filter<br>+ shuffle write by cid</small></span><div class="cells"><span class="hl-b">t</span><span class="hl-b">t</span><span class="hl-b">t</span><span class="hl-b">t</span><span class="hl-b">…</span></div><small>400 tasks (one per file split)</small></div>
+<div class="dg-col"><span class="bx c-blue">Stage 2<small>scan customers<br>+ shuffle write by cid</small></span><div class="cells"><span class="hl-b">t</span><span class="hl-b">t</span><span class="hl-b">…</span></div><small>40 tasks</small></div>
+<span class="ar hot">shuffle</span>
+<div class="dg-col"><span class="bx c-yellow">Stage 3<small>sort-merge join<br>+ partial count<br>+ shuffle write by country</small></span><div class="cells"><span class="hl-y">t</span><span class="hl-y">t</span><span class="hl-y">…</span></div><small>200 tasks (shuffle partitions)</small></div>
+<span class="ar hot">shuffle</span>
+<div class="dg-col"><span class="bx c-green">Stage 4<small>final count<br>+ write Delta</small></span><div class="cells"><span class="hl-g">t</span><span class="hl-g">…</span></div><small>AQE coalesced to 3 tasks</small></div>
+</div>
+<div class="dg-cap">Stages 1 and 2 don't depend on each other, so they can run at the same time. Stage 3 waits for both. That dependency graph is the job's DAG.</div>
+</div>
+
+### Counting stages from code
+
+A rule of thumb you can use in interviews:
+
+> **Number of stages ≈ 1 + number of shuffles** (more when several tables are read independently, fewer when a broadcast join removes a shuffle).
+
+| Operation | Shuffle? | Why |
+|---|---|---|
+| `filter`, `select`, `withColumn`, `cast`, `union` | No | Each output row depends on one input row (narrow) |
+| `groupBy().agg()` | Yes | Rows with the same key must meet |
+| `join` (sort-merge) | Yes, both sides | Equal keys must land in the same partition |
+| `join` (broadcast) | No (small side is broadcast instead) | The big side stays put |
+| `distinct`, `dropDuplicates` | Yes | Same as a groupBy on all/selected columns |
+| `orderBy` / `sort` | Yes (range partitioning) | Global order needs data split into ranges |
+| `repartition(n)` | Yes | That's its whole job |
+| `coalesce(n)` | No | Merges neighbouring partitions locally |
+| Window `partitionBy(...)` | Yes | Each window partition must be on one task |
+
+## The life of a task
+
+<div class="walk" data-title="What happens inside one task" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Task scheduler</span><span class="ar">"task 17 of stage 3, partition 17"</span><span class="bx c-green">Executor 2, core 5</span></div></div>
+<p class="say" markdown="1">The driver serialises the task (the code for the stage plus which partition to work on) and sends it to a free core. It prefers an executor that already holds the data (**data locality**: `PROCESS_LOCAL` > `NODE_LOCAL` > `ANY`). With OneLake, input is remote anyway, so locality matters mostly for cached data.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Input</span><span class="ar"></span><span class="bx c-blue">read file split<br>or fetch shuffle blocks</span></div></div>
+<p class="say" markdown="1">The task reads its input: a slice of Parquet files from OneLake (first stage), or **shuffle blocks** fetched from every executor that wrote data for partition 17 (later stages).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">rows</span><span class="ar">filter → project → join → partial agg</span><span class="bx c-blue">output rows</span></div></div>
+<p class="say" markdown="1">All narrow operations in the stage are fused into one tight loop by **whole-stage code generation** (Lesson 7). One row flows through every operator without being materialised in between.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Output</span><span class="ar"></span><span class="bx c-yellow">shuffle files on local disk<br>or Parquet files in OneLake<br>or rows back to the driver</span></div></div>
+<p class="say" markdown="1">The task writes its output and reports metrics to the driver: duration, rows, bytes read, shuffle write, spill, GC time. These metrics are what you read in the Spark UI (Lesson 14).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-red">Task failed?</span><span class="ar">retry up to spark.task.maxFailures = 4</span><span class="bx c-green">same partition on another core</span></div></div>
+<p class="say" markdown="1">If a task throws, it's retried. Spark can do this because the partition can always be **recomputed from its lineage** (the plan). If the same task fails 4 times, the whole job fails.</p>
+</div>
+</div>
+
+## Parallelism: the arithmetic that predicts run time
+
+A stage with **T** tasks on a cluster with **C** total cores runs in roughly **⌈T / C⌉ waves**.
+
+<div class="dg">
+<div class="dg-title">400 tasks on 4 Medium executors (4 × 8 = 32 cores)</div>
+<div class="dg-row"><span class="bx c-blue">wave 1<small>32 tasks</small></span><span class="bx c-blue">wave 2<small>32</small></span><span class="bx c-blue">…</span><span class="bx c-blue">wave 12<small>32</small></span><span class="bx c-yellow">wave 13<small>16 tasks, 16 cores idle</small></span></div>
+<div class="dg-cap">⌈400 / 32⌉ = 13 waves. If each task takes 20 s, the stage takes ≈ 13 × 20 s ≈ 4.3 min. Double the cores → 7 waves → ≈ 2.3 min.</div>
+</div>
+
+That gives you three levers, and each has a limit:
+
+| Lever | Helps until… |
+|---|---|
+| **More cores** (bigger pool, autoscale) | Tasks < cores: extra cores sit idle. You also pay for them. |
+| **More partitions** | Tasks become tiny (< ~50 MB): scheduling overhead dominates. |
+| **Faster tasks** (less data per task, better code, NEE) | You hit the I/O or network limit. |
+
+Now play with the three situations. Watch the **idle cores** row.
+
+<div class="viz" data-viz="task-slots"></div>
+
+## Seeing it from code
+
+```python
+sc = spark.sparkContext
+print(sc.defaultParallelism)                        # total cores the app has right now
+print(spark.conf.get("spark.sql.shuffle.partitions")) # 200 unless you or AQE change it
+print(spark.conf.get("spark.executor.cores"), spark.conf.get("spark.executor.memory"))
+
+df = spark.read.table("silver_orders")
+print(df.rdd.getNumPartitions())                    # = number of tasks in the scan stage
+```
+
+Name your jobs so they're easy to find in the Spark UI:
+
+```python
+sc.setJobDescription("Gold: daily revenue by store")
+(spark.read.table("silver_orders")
+      .groupBy("store_id", "order_date").agg(F.sum("amount").alias("revenue"))
+      .write.mode("overwrite").saveAsTable("gold_daily_revenue"))
+sc.setJobDescription(None)
+```
+
+## Dynamic allocation and autoscale in Fabric
+
+Two separate features decide how many executors you have:
+
+| Feature | What it scales | Where to set it |
+|---|---|---|
+| **Autoscale** | Number of **nodes** in the pool (min…max) | Workspace settings → Spark settings → pool |
+| **Dynamic allocation** | Number of **executors** your session asks for, based on pending tasks | Pool / environment: "Dynamically allocate executors" |
+
+With dynamic allocation, when many tasks are pending, Spark requests more executors; when executors are idle, it releases them. That's great for cost, with one catch: **cached data and shuffle files on a released executor are lost**, and cold-start for a new executor takes time. For short interactive work, a fixed small size is often smoother.
+
+!!! note "Driver vs executor sizing"
+    The driver rarely needs to be big. It only needs memory for the plan, task metadata, broadcast variables it builds, and whatever you `collect()`. Size **executors** for the data; size the **driver** for what you bring back.
+
+## Practice
+
+<div class="q" markdown="1">
+#### 1. Count the jobs, stages and tasks <span class="tag medium">Medium</span>
+`events` has 120 input partitions; `spark.sql.shuffle.partitions = 200`; AQE is **off**. How many stages and tasks does this run?
+
+```python
+(spark.read.table("events")
+      .filter("event_type = 'click'")
+      .groupBy("user_id").count()
+      .write.mode("overwrite").saveAsTable("click_counts"))
+```
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+One job (one action). **Two stages**: stage 1 = scan + filter + partial count + shuffle write (**120 tasks**, one per input partition); stage 2 = final count + write (**200 tasks**, one per shuffle partition). Total 320 tasks. With AQE on, stage 2 would likely be coalesced into fewer tasks.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Waves <span class="tag easy">Easy</span>
+A stage has 1,000 tasks of ~30 s each. The pool has 5 Medium nodes, one of which is the driver. Roughly how long does the stage take?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+4 executors × 8 cores = 32 cores. ⌈1000 / 32⌉ = 32 waves × 30 s ≈ **16 minutes**. Going to 9 nodes (8 executors, 64 cores) → 16 waves ≈ 8 minutes.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Why are 24 of my 32 cores idle? <span class="tag medium">Medium</span>
+The Spark UI shows the main stage has only **8 tasks** and takes 25 minutes. The input is 8 gzip CSV files of 6 GB each. What's going on and what do you do?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+Gzip isn't splittable, so each file becomes exactly one partition → 8 tasks → only 8 cores used. Fixes: `repartition(96)` right after reading (one shuffle, then everything downstream is parallel); better, convert the files to Parquet/Delta in Bronze once, or ask the producer for splittable formats (uncompressed, bzip2, or many smaller gzip files).
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Interview: "What happens when you call an action in Spark?" <span class="tag medium">Medium</span>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+The action creates a job on the driver. Catalyst turns the DataFrame's logical plan into an optimised physical plan. The DAG scheduler splits it into stages at shuffle boundaries and submits stages whose parents are done. The task scheduler creates one task per partition and sends tasks to free executor cores, preferring data locality. Each task reads its input (files or shuffle blocks), runs the fused stage code, and writes output (shuffle files, table files, or results to the driver). Failed tasks are retried up to 4 times; lost shuffle output causes the parent stage to be recomputed from lineage. AQE may re-optimise the remaining plan after each shuffle stage.
+</details>
+</div>
+
+## Recap
+
+- Driver = plans and schedules; executors = run tasks and hold cache/shuffle data. In Fabric, 1 node = 1 executor.
+- Action → job → stages (cut at shuffles) → tasks (one per partition).
+- Stage time ≈ waves × task time, where waves = ⌈tasks / cores⌉. A stage is as slow as its slowest task.
+- Autoscale changes nodes; dynamic allocation changes executors. Both save money; both can lose cached data.
+- Name jobs with `setJobDescription` so you can find them in the Spark UI.
