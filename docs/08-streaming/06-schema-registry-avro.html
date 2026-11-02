@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schema Registry, Avro &amp; JSON Schema · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" open><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a class="active" data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Apache Kafka</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="08-streaming/06-schema-registry-avro.html"><h1 id="schema-registry-avro-json-schema">Schema Registry, Avro &amp; JSON Schema</h1>
+<p>Kafka stores bytes. It has no idea whether <code>amount</code> is a number or a string, or that the field used to be called <code>total</code>. The <strong>producer team</strong> and the <strong>consumer team</strong> (often different teams, different companies even) must agree on the shape of every event. That agreement is a <strong>schema</strong>, and the service that stores and enforces schemas is a <strong>Schema Registry</strong>.</p>
+<p>Without one, this happens on a random Tuesday:</p>
+<div class="walk" data-title="How a schema change breaks production">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">producer v1<small>{"order_id": 1, "amount": 899}</small></span><span class="ar"></span><span class="bx c-purple">topic orders</span><span class="ar"></span><span class="bx c-green">consumer<small>reads event["amount"] ✓</small></span></div>
+</div>
+<p class="say">Everything works. The consumer reads <code>amount</code> as a number.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">producer v2<small>{"order_id": 2, "total": "899.00"}</small></span><span class="ar"></span><span class="bx c-purple">topic orders</span><span class="ar"></span><span class="bx c-red">consumer 💥<small>KeyError: 'amount'</small></span></div>
+</div>
+<p class="say">The producer team "cleaned up" the event: renamed <code>amount</code> to <code>total</code> and made it a string. Nobody told the consumers. Every downstream job crashes or, worse, silently writes NULLs.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">producer v2</span><span class="ar hot">register schema</span><span class="bx c-yellow">Schema Registry<small>❌ incompatible: field 'amount' removed<br>without a default</small></span></div>
+</div>
+<p class="say">With a Schema Registry and a <strong>compatibility rule</strong>, the bad change is rejected <strong>when the producer tries to register it</strong>, before any event is sent. The break is caught in CI, not in production.</p>
+</div>
+</div>
+<h2 id="serialization-formats">Serialization formats</h2>
+<p><strong>Serialization</strong> = turning an object into bytes; <strong>deserialization</strong> = bytes back to an object.</p>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Looks like</th>
+<th>Schema</th>
+<th>Size</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>JSON</strong></td>
+<td><code>{"order_id": 1, "amount": 899}</code></td>
+<td>Optional (JSON Schema)</td>
+<td>Large: field names repeated in every message</td>
+<td>Human-readable, easy to start with</td>
+</tr>
+<tr>
+<td><strong>Avro</strong></td>
+<td>binary</td>
+<td><strong>Required</strong> (written in JSON)</td>
+<td>Small: no field names in the message</td>
+<td>The Kafka ecosystem standard; great evolution rules</td>
+</tr>
+<tr>
+<td><strong>Protobuf</strong></td>
+<td>binary</td>
+<td>Required (<code>.proto</code> file)</td>
+<td>Small</td>
+<td>Popular with microservices / gRPC teams</td>
+</tr>
+<tr>
+<td><strong>CSV</strong></td>
+<td><code>1,899</code></td>
+<td>Implicit column order</td>
+<td>Small</td>
+<td>Fragile; avoid for events</td>
+</tr>
+</tbody>
+</table>
+<h3 id="an-avro-schema">An Avro schema</h3>
+<p>Avro schemas are written in JSON. Save this as <code>order_placed.avsc</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"record"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OrderPlaced"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"namespace"</span><span class="p">:</span><span class="w"> </span><span class="s2">"com.shop.orders"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"doc"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Emitted once when a customer completes checkout."</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"fields"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"event_id"</span><span class="p">,</span><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"event_time"</span><span class="p">,</span><span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"long"</span><span class="p">,</span><span class="w"> </span><span class="nt">"logicalType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"timestamp-millis"</span><span class="p">}},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"order_id"</span><span class="p">,</span><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"long"</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"customer_id"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"amount"</span><span class="p">,</span><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bytes"</span><span class="p">,</span><span class="w"> </span><span class="nt">"logicalType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"decimal"</span><span class="p">,</span><span class="w"> </span><span class="nt">"precision"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="nt">"scale"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">}},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"currency"</span><span class="p">,</span><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="s2">"INR"</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"coupon_code"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"null"</span><span class="p">,</span><span class="w"> </span><span class="s2">"string"</span><span class="p">],</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Things to notice:</p>
+<ul>
+<li><strong>Types</strong> are strict: <code>long</code>, <code>string</code>, <code>boolean</code>, <code>double</code>, records, arrays, maps, enums.</li>
+<li><strong>Logical types</strong> add meaning: timestamps, dates, decimals (never use <code>double</code> for money).</li>
+<li><strong>Optional fields</strong> are a <strong>union with <code>null</code></strong> plus <code>"default": null</code>.</li>
+<li><strong>Defaults</strong> are what make schema evolution safe (below).</li>
+</ul>
+<h3 id="the-same-idea-as-json-schema">The same idea as JSON Schema</h3>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"$schema"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://json-schema.org/draft/2020-12/schema"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OrderPlaced"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"object"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"event_id"</span><span class="p">:</span><span class="w">    </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"uuid"</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"event_time"</span><span class="p">:</span><span class="w">  </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"date-time"</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"order_id"</span><span class="p">:</span><span class="w">    </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"integer"</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"customer_id"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"amount"</span><span class="p">:</span><span class="w">      </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"number"</span><span class="p">,</span><span class="w"> </span><span class="nt">"minimum"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"coupon_code"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="s2">"null"</span><span class="p">]}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"event_id"</span><span class="p">,</span><span class="w"> </span><span class="s2">"event_time"</span><span class="p">,</span><span class="w"> </span><span class="s2">"order_id"</span><span class="p">,</span><span class="w"> </span><span class="s2">"customer_id"</span><span class="p">,</span><span class="w"> </span><span class="s2">"amount"</span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>JSON Schema is great for validation (<code>minimum</code>, <code>pattern</code>, <code>enum</code>) and keeps messages readable, but messages stay big and evolution rules are looser.</p>
+<h2 id="how-a-schema-registry-works">How a Schema Registry works</h2>
+<div class="dg">
+<div class="dg-title">The schema id travels with every message</div>
+<div class="dg-row"><span class="bx c-blue">Producer</span><span class="ar">1. register / look up schema</span><span class="bx c-yellow">Schema Registry<small>subject orders-value<br>v1 → id 7, v2 → id 12</small></span></div>
+<div class="dg-row"><span class="bx c-blue">Producer</span><span class="ar">2. send</span><span class="cells"><span class="hl-y">0</span><span class="hl-y">id=12</span><span>avro bytes…</span></span><span class="ar"></span><span class="bx c-purple">Kafka topic</span></div>
+<div class="dg-row"><span class="bx c-purple">Kafka topic</span><span class="ar">3. read</span><span class="bx c-green">Consumer</span><span class="ar">4. fetch schema 12 (cached)</span><span class="bx c-yellow">Schema Registry</span></div>
+<div class="dg-cap">In the Confluent wire format each message starts with a magic byte (0) and a 4-byte schema id. The consumer looks up that id once, caches it, and can decode any version.</div>
+</div>
+
+<p>Key terms:</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Subject</strong></td>
+<td>A named history of schema versions, usually <code>&lt;topic&gt;-value</code> and <code>&lt;topic&gt;-key</code></td>
+</tr>
+<tr>
+<td><strong>Version</strong></td>
+<td>v1, v2, v3… of a subject</td>
+</tr>
+<tr>
+<td><strong>Schema id</strong></td>
+<td>Globally unique number for one exact schema; embedded in each message</td>
+</tr>
+<tr>
+<td><strong>Compatibility mode</strong></td>
+<td>The rule a new version must pass before it's accepted</td>
+</tr>
+</tbody>
+</table>
+<h2 id="schema-evolution-and-compatibility">Schema evolution and compatibility</h2>
+<p>Schemas <em>will</em> change. The question is: <strong>who upgrades first, producers or consumers?</strong> The compatibility mode answers it.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>New schema can read data written with…</th>
+<th>Allowed changes (Avro)</th>
+<th>Upgrade order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>BACKWARD</strong> (Confluent default)</td>
+<td>the previous version</td>
+<td>Delete fields; add fields <strong>with defaults</strong></td>
+<td><strong>Consumers first</strong>, then producers</td>
+</tr>
+<tr>
+<td><strong>FORWARD</strong></td>
+<td>— old consumers can read new data</td>
+<td>Add fields; delete fields <strong>that had defaults</strong></td>
+<td><strong>Producers first</strong>, then consumers</td>
+</tr>
+<tr>
+<td><strong>FULL</strong></td>
+<td>both directions</td>
+<td>Add/delete only fields <strong>with defaults</strong></td>
+<td>Any order</td>
+</tr>
+<tr>
+<td><code>*_TRANSITIVE</code></td>
+<td>…all earlier versions, not just the last</td>
+<td>Same, checked against every version</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>NONE</strong></td>
+<td>no checks</td>
+<td>Anything (dangerous)</td>
+<td>Coordinate manually</td>
+</tr>
+</tbody>
+</table>
+<div class="walk" data-title="Safe vs unsafe changes (BACKWARD mode)">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">v1<small>order_id, amount</small></span><span class="ar">add coupon_code<br>default null</span><span class="bx c-green">v2 ✅<small>order_id, amount, coupon_code</small></span></div>
+</div>
+<p class="say"><strong>Add an optional field with a default.</strong> A v2 consumer reading an old v1 message fills <code>coupon_code = null</code> from the default. Accepted.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">v2</span><span class="ar hot">add region<br>NO default</span><span class="bx c-red">v3 ❌</span></div>
+</div>
+<p class="say"><strong>Add a required field without a default.</strong> A v3 consumer reading an old message has no value for <code>region</code> and no default. <strong>Rejected.</strong> Fix: give it a default (e.g. <code>"unknown"</code>).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">v2</span><span class="ar hot">rename amount→total<br>change long→string</span><span class="bx c-red">v3 ❌</span></div>
+</div>
+<p class="say"><strong>Rename or change a field's type.</strong> A rename is "delete one field + add another" and breaks readers. Type changes are only allowed for safe promotions (<code>int → long → float → double</code>, <code>string ↔ bytes</code>). Instead: add <code>total</code> as a new optional field, keep <code>amount</code> for a while, migrate consumers, then remove <code>amount</code> later. Avro <strong>aliases</strong> can also map an old name to a new one.</p>
+</div>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Rules of thumb that keep you out of trouble</p>
+<ol>
+<li>Every new field gets a <strong>default</strong>. 2. Never rename or retype a field in place: add a new one. 3. Never reuse a deleted field's name for something else. 4. Use <code>FULL_TRANSITIVE</code> for topics many teams depend on. 5. Check compatibility in <strong>CI</strong> before deploying a producer.</li>
+</ol>
+</div>
+<h2 id="code-producing-and-consuming-avro">Code: producing and consuming Avro</h2>
+<p>With Confluent's Schema Registry and <code>pip install "confluent-kafka[avro,schemaregistry]"</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timezone</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">confluent_kafka</span><span class="w"> </span><span class="kn">import</span> <span class="n">Producer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">confluent_kafka.schema_registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">SchemaRegistryClient</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">confluent_kafka.schema_registry.avro</span><span class="w"> </span><span class="kn">import</span> <span class="n">AvroSerializer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">confluent_kafka.serialization</span><span class="w"> </span><span class="kn">import</span> <span class="n">SerializationContext</span><span class="p">,</span> <span class="n">MessageField</span>
+
+<span class="n">sr</span> <span class="o">=</span> <span class="n">SchemaRegistryClient</span><span class="p">({</span><span class="s2">"url"</span><span class="p">:</span> <span class="s2">"http://localhost:8081"</span><span class="p">})</span>
+<span class="n">schema_str</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"order_placed.avsc"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="n">serialize</span> <span class="o">=</span> <span class="n">AvroSerializer</span><span class="p">(</span><span class="n">sr</span><span class="p">,</span> <span class="n">schema_str</span><span class="p">)</span>           <span class="c1"># registers / looks up the schema</span>
+
+<span class="n">producer</span> <span class="o">=</span> <span class="n">Producer</span><span class="p">({</span><span class="s2">"bootstrap.servers"</span><span class="p">:</span> <span class="s2">"localhost:9092"</span><span class="p">,</span> <span class="s2">"acks"</span><span class="p">:</span> <span class="s2">"all"</span><span class="p">})</span>
+<span class="n">order</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"event_id"</span><span class="p">:</span> <span class="s2">"9f1c2e7a-0b44-4c55-9d2e-3a1f8c6b7d10"</span><span class="p">,</span>
+         <span class="s2">"event_time"</span><span class="p">:</span> <span class="n">datetime</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">tzinfo</span><span class="o">=</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">),</span>  <span class="c1"># → timestamp-millis</span>
+         <span class="s2">"order_id"</span><span class="p">:</span> <span class="mi">48213</span><span class="p">,</span> <span class="s2">"customer_id"</span><span class="p">:</span> <span class="s2">"C-1007"</span><span class="p">,</span>
+         <span class="s2">"amount"</span><span class="p">:</span> <span class="n">Decimal</span><span class="p">(</span><span class="s2">"899.00"</span><span class="p">),</span>                                          <span class="c1"># → Avro decimal</span>
+         <span class="s2">"currency"</span><span class="p">:</span> <span class="s2">"INR"</span><span class="p">,</span> <span class="s2">"coupon_code"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+
+<span class="n">producer</span><span class="o">.</span><span class="n">produce</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="sa">b</span><span class="s2">"C-1007"</span><span class="p">,</span>
+                 <span class="n">value</span><span class="o">=</span><span class="n">serialize</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">SerializationContext</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">,</span> <span class="n">MessageField</span><span class="o">.</span><span class="n">VALUE</span><span class="p">)))</span>
+<span class="n">producer</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">confluent_kafka</span><span class="w"> </span><span class="kn">import</span> <span class="n">Consumer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">confluent_kafka.schema_registry.avro</span><span class="w"> </span><span class="kn">import</span> <span class="n">AvroDeserializer</span>
+
+<span class="n">deserialize</span> <span class="o">=</span> <span class="n">AvroDeserializer</span><span class="p">(</span><span class="n">sr</span><span class="p">)</span>                    <span class="c1"># finds the schema from the id in each message</span>
+<span class="n">consumer</span> <span class="o">=</span> <span class="n">Consumer</span><span class="p">({</span><span class="s2">"bootstrap.servers"</span><span class="p">:</span> <span class="s2">"localhost:9092"</span><span class="p">,</span> <span class="s2">"group.id"</span><span class="p">:</span> <span class="s2">"avro-demo"</span><span class="p">,</span>
+                     <span class="s2">"auto.offset.reset"</span><span class="p">:</span> <span class="s2">"earliest"</span><span class="p">})</span>
+<span class="n">consumer</span><span class="o">.</span><span class="n">subscribe</span><span class="p">([</span><span class="s2">"orders"</span><span class="p">])</span>
+<span class="n">msg</span> <span class="o">=</span> <span class="n">consumer</span><span class="o">.</span><span class="n">poll</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">order</span> <span class="o">=</span> <span class="n">deserialize</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">value</span><span class="p">(),</span> <span class="n">SerializationContext</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">,</span> <span class="n">MessageField</span><span class="o">.</span><span class="n">VALUE</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">[</span><span class="s2">"order_id"</span><span class="p">],</span> <span class="n">order</span><span class="p">[</span><span class="s2">"coupon_code"</span><span class="p">])</span>
+</code></pre></div>
+
+<p>The serializer converts Python <code>datetime</code> and <code>Decimal</code> values to Avro's logical types for you, and refuses to send a dict that doesn't match the schema (e.g. a missing required field), so bad events never reach the topic.</p>
+<p>In <strong>Spark</strong> you decode Avro with <code>from_avro</code> from <code>pyspark.sql.avro.functions</code>, and JSON with <code>from_json</code> and an explicit schema (Lesson 10).</p>
+<h2 id="schemas-in-microsoft-fabric">Schemas in Microsoft Fabric</h2>
+<p>Fabric Real-Time Intelligence has its own <strong>Schema Registry</strong>:</p>
+<ul>
+<li>You create an <strong>Event schema set</strong> item in a workspace and add <strong>Avro</strong> schemas to it (build visually, paste JSON, or upload <code>.avsc</code> files). The <strong>Event schema registry</strong> page in <strong>Real-Time hub</strong> lists every schema set you can access across the tenant.</li>
+<li>Saving a changed schema creates a <strong>new version</strong> (v1, v2…); you can compare versions side by side.</li>
+<li>In a <strong>schema-aware Eventstream</strong> (preview), you associate sources with registered schemas. Events that <strong>don't conform are dropped</strong> and show up in the Eventstream's runtime logs.</li>
+<li>Important difference from Confluent: Fabric currently <strong>doesn't enforce compatibility modes</strong>. Saving v2 doesn't prove it's safe. Apply the rules above yourself and review changes with consumer owners before publishing.</li>
+</ul>
+<p>Azure Event Hubs also has a built-in <strong>Schema Registry</strong> (schema groups with compatibility settings) if your producers use Event Hubs directly.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-compatible-or-not-easy">1. Compatible or not? <span class="tag easy">Easy</span></h4>
+<p>Under <strong>BACKWARD</strong> compatibility, which changes to <code>OrderPlaced</code> are accepted? (a) add <code>channel</code> string with default <code>"web"</code>; (b) delete <code>coupon_code</code>; (c) change <code>order_id</code> from <code>long</code> to <code>string</code>; (d) add <code>discount</code> double with no default.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) ✅ new field with default. (b) ✅ deleting a field is backward-compatible (new readers simply ignore it in old data). (c) ❌ <code>long → string</code> is not a valid promotion. (d) ❌ new field without default: new readers can't fill it in for old messages.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-make-it-optional-easy">2. Make it optional <span class="tag easy">Easy</span></h4>
+<p>Write the Avro field definition for an optional <code>delivery_notes</code> string.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"delivery_notes"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"null"</span><span class="p">,</span><span class="w"> </span><span class="s2">"string"</span><span class="p">],</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">}</span>
+</code></pre></div>
+
+<p><code>null</code> must be the first type in the union when the default is <code>null</code>.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-json-or-avro-medium">3. JSON or Avro? <span class="tag medium">Medium</span></h4>
+<p>A team sends 200,000 small IoT events per second, each <code>{"device_id": "...", "ts": ..., "temp_c": ..., "humidity": ...}</code>. They use JSON. Give two concrete reasons to switch to Avro and one reason they might not.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>For: (1) <strong>size</strong>: JSON repeats the four field names in every message; Avro sends only values, often 2–5× smaller, which cuts network, storage and Event Hubs throughput costs; (2) <strong>enforced contract + safe evolution</strong> with a registry, so a firmware update can't silently rename <code>temp_c</code>. Also faster parsing.
+Against: devices or partner systems may not support Avro, and JSON is easier to debug by eye. A middle ground: JSON from devices, convert to Avro/Delta at ingestion.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-plan-a-rename-hard">4. Plan a rename <span class="tag hard">Hard</span></h4>
+<p>You must rename <code>amount</code> to <code>amount_inr</code> on a topic with five consumer teams, compatibility <code>FULL</code>. Describe the steps.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<ol>
+<li><strong>v2</strong>: add <code>amount_inr</code> as an optional field with a default (null), keep <code>amount</code>. Producers write <strong>both</strong>. (FULL-compatible: added field with default.)</li>
+<li>Ask each consumer team to switch to reading <code>amount_inr</code> (falling back to <code>amount</code> if null). Track who has migrated.</li>
+<li>Before removing anything, <code>amount</code> must itself have a default for FULL compatibility; if it doesn't, add one in an intermediate version.</li>
+<li><strong>v3</strong>: remove <code>amount</code> once all consumers have migrated and old messages with only <code>amount</code> have aged out of retention (or are handled by the fallback).</li>
+<li>Announce timelines; never do it in one step.</li>
+</ol>
+</details>
+</div>
+<div class="q">
+<h4 id="5-fabric-gotcha-medium">5. Fabric gotcha <span class="tag medium">Medium</span></h4>
+<p>Your schema-aware Eventstream suddenly shows far fewer events arriving in the Eventhouse, but the producer says it's sending as usual. Where do you look first, and what's the probable cause?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Check the Eventstream <strong>runtime logs</strong> on the source node. Fabric drops events that don't conform to the associated schema. The producer probably changed the event shape (new type, renamed field) without updating the registered schema. Fix the producer or publish a new schema version and re-associate it, and add a compatibility check in the producer's CI since Fabric doesn't enforce one.</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="08-streaming/06-schema-registry-avro.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../08-streaming/05-producers-consumers-python.html">← Producers &amp; consumers in Python</a><a class="next" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#serialization-formats">Serialization formats</a></li>
+<li><a href="#how-a-schema-registry-works">How a Schema Registry works</a></li>
+<li><a href="#schema-evolution-and-compatibility">Schema evolution and compatibility</a></li>
+<li><a href="#code-producing-and-consuming-avro">Code: producing and consuming Avro</a></li>
+<li><a href="#schemas-in-microsoft-fabric">Schemas in Microsoft Fabric</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
