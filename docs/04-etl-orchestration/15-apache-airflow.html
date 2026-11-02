@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apache Airflow: DAGs, operators, sensors and XComs · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" open><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a class="active" data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Other orchestrators</span><span class="time">⏱ 70 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/15-apache-airflow.html"><h1 id="apache-airflow-dags-operators-sensors-and-xcoms">Apache Airflow: DAGs, operators, sensors and XComs</h1>
+<p><strong>Apache Airflow</strong> is the most widely used open-source orchestrator. You write pipelines as <strong>Python code</strong>, and Airflow schedules them, runs each task, retries failures and shows everything in a web UI. Even in a Fabric-first company you'll meet Airflow: in job descriptions, in interviews, in older platforms, and inside Fabric itself as the <strong>Apache Airflow job</strong> item.</p>
+<p>Everything you learned about orchestration in lessons 4 and 9–13 applies here. Only the vocabulary and the "pipelines as code" style change. All code on this page targets <strong>Airflow 3</strong> and was run with Airflow 3.3.</p>
+<div class="keyidea">
+<p><strong>Fabric pipeline vs Airflow DAG in one sentence:</strong> a Fabric pipeline is drawn on a canvas and stored as JSON; an Airflow DAG is a Python file in a folder, and the boxes and arrows are created by the code.</p>
+</div>
+<h2 id="vocabulary-map">Vocabulary map</h2>
+<table>
+<thead>
+<tr>
+<th>Fabric Data Factory</th>
+<th>Airflow</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pipeline</td>
+<td><strong>DAG</strong></td>
+<td>The workflow: tasks + dependencies</td>
+</tr>
+<tr>
+<td>Activity</td>
+<td><strong>Task</strong> (an instance of an <strong>Operator</strong>)</td>
+<td>One unit of work</td>
+</tr>
+<tr>
+<td>Activity type (Copy, Notebook…)</td>
+<td><strong>Operator</strong> class (<code>BashOperator</code>, <code>PythonOperator</code>, <code>SQLExecuteQueryOperator</code>…)</td>
+<td>Template for a kind of task</td>
+</tr>
+<tr>
+<td>Pipeline run</td>
+<td><strong>DAG run</strong></td>
+<td>One execution of the workflow</td>
+</tr>
+<tr>
+<td>Activity run</td>
+<td><strong>Task instance</strong></td>
+<td>One execution of one task in one DAG run</td>
+</tr>
+<tr>
+<td>Schedule</td>
+<td><code>schedule=</code> on the DAG</td>
+<td>When DAG runs are created</td>
+</tr>
+<tr>
+<td>Activity output <code>@activity('x').output</code></td>
+<td><strong>XCom</strong></td>
+<td>Small values passed between tasks</td>
+</tr>
+<tr>
+<td>Connection</td>
+<td><strong>Connection</strong> (<code>conn_id</code>)</td>
+<td>Stored credentials/hosts</td>
+</tr>
+<tr>
+<td>Parameters / variable library</td>
+<td><strong>Params</strong> / <strong>Variables</strong></td>
+<td>Run-time and global settings</td>
+</tr>
+<tr>
+<td>Get Metadata + Until loop</td>
+<td><strong>Sensor</strong></td>
+<td>Wait until something is true</td>
+</tr>
+<tr>
+<td>If condition</td>
+<td><strong>Branch</strong> (<code>@task.branch</code>)</td>
+<td>Choose a path</td>
+</tr>
+<tr>
+<td>ForEach</td>
+<td><strong>Dynamic task mapping</strong> (<code>.expand()</code>)</td>
+<td>One task per item</td>
+</tr>
+<tr>
+<td>Monitoring hub</td>
+<td>Airflow <strong>UI</strong> (Grid, Graph, Logs)</td>
+<td>See runs, logs, retry</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-airflow-is-built">How Airflow is built</h2>
+<div class="dg">
+<div class="dg-title">Airflow 3 components</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-grey">DAG files<small>dags/*.py<br>(in Git)</small></span></div>
+<span class="ar">parsed by</span>
+<div class="dg-col"><span class="bx c-purple">DAG processor<small>reads the Python,<br>stores the DAG structure</small></span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="bx c-yellow">Metadata DB<small>Postgres: DAG runs, task<br>states, XComs, connections</small></span></div>
+</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-red">Scheduler<small>"which task instances are<br>ready to run now?"</small></span></div>
+<span class="ar">queues</span>
+<div class="dg-col"><span class="bx c-blue">Executor + Workers<small>actually run the task code<br>(Local, Celery, Kubernetes)</small></span></div>
+<span class="ar">report state via</span>
+<div class="dg-col"><span class="bx c-green">API server<small>serves the UI and the<br>Task Execution API</small></span></div>
+</div>
+<div class="dg-row"><span class="bx c-ghost wide">Triggerer: runs the async "waiting" part of deferrable operators, so thousands of waits cost almost nothing</span></div>
+<div class="dg-cap">You only write the DAG files. In Fabric's Apache Airflow job, Microsoft runs all the other boxes for you.</div>
+</div>
+
+<h2 id="your-first-dag-classic-style">Your first DAG (classic style)</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">airflow.sdk</span><span class="w"> </span><span class="kn">import</span> <span class="n">DAG</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">airflow.providers.standard.operators.bash</span><span class="w"> </span><span class="kn">import</span> <span class="n">BashOperator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">airflow.providers.standard.operators.python</span><span class="w"> </span><span class="kn">import</span> <span class="n">PythonOperator</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check_row_count</span><span class="p">(</span><span class="o">**</span><span class="n">context</span><span class="p">):</span>
+    <span class="n">ds</span> <span class="o">=</span> <span class="n">context</span><span class="p">[</span><span class="s2">"ds"</span><span class="p">]</span>              <span class="c1"># logical date as 'YYYY-MM-DD'</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="mi">1250</span>                     <span class="c1"># pretend we queried the table</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ds</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2"> rows"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">rows</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No rows loaded!"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">rows</span>                     <span class="c1"># return value is pushed to XCom</span>
+
+
+<span class="n">default_args</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"owner"</span><span class="p">:</span> <span class="s2">"data-eng"</span><span class="p">,</span>
+    <span class="s2">"retries"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
+    <span class="s2">"retry_delay"</span><span class="p">:</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">minutes</span><span class="o">=</span><span class="mi">5</span><span class="p">),</span>
+    <span class="s2">"retry_exponential_backoff"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="k">with</span> <span class="n">DAG</span><span class="p">(</span>
+    <span class="n">dag_id</span><span class="o">=</span><span class="s2">"sales_nightly_classic"</span><span class="p">,</span>
+    <span class="n">start_date</span><span class="o">=</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+    <span class="n">schedule</span><span class="o">=</span><span class="s2">"0 2 * * *"</span><span class="p">,</span>           <span class="c1"># 02:00 every day</span>
+    <span class="n">catchup</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">default_args</span><span class="o">=</span><span class="n">default_args</span><span class="p">,</span>
+    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"sales"</span><span class="p">],</span>
+<span class="p">)</span> <span class="k">as</span> <span class="n">dag</span><span class="p">:</span>
+    <span class="n">extract</span> <span class="o">=</span> <span class="n">BashOperator</span><span class="p">(</span>
+        <span class="n">task_id</span><span class="o">=</span><span class="s2">"extract_orders"</span><span class="p">,</span>
+        <span class="n">bash_command</span><span class="o">=</span><span class="s2">"echo 'extracting orders for {{ ds }}'"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">load</span> <span class="o">=</span> <span class="n">BashOperator</span><span class="p">(</span>
+        <span class="n">task_id</span><span class="o">=</span><span class="s2">"load_orders"</span><span class="p">,</span>
+        <span class="n">bash_command</span><span class="o">=</span><span class="s2">"echo 'loading orders for {{ ds }}'"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">check</span> <span class="o">=</span> <span class="n">PythonOperator</span><span class="p">(</span>
+        <span class="n">task_id</span><span class="o">=</span><span class="s2">"check_rows"</span><span class="p">,</span>
+        <span class="n">python_callable</span><span class="o">=</span><span class="n">check_row_count</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">extract</span> <span class="o">&gt;&gt;</span> <span class="n">load</span> <span class="o">&gt;&gt;</span> <span class="n">check</span>
+</code></pre></div>
+
+<p>Read it top to bottom:</p>
+<div class="walk" data-title="What each part of the DAG file does">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">imports</span><span class="ar"></span><span class="bx c-ghost">airflow.sdk → DAG, dag, task<br>providers → operators</span></div>
+</div>
+<p class="say"><strong>Imports.</strong> In Airflow 3, DAG authoring comes from <code>airflow.sdk</code>. Operators live in <strong>provider packages</strong>: the basic ones in <code>apache-airflow-providers-standard</code>, cloud ones in <code>-microsoft-azure</code>, <code>-amazon</code>, <code>-google</code>, and so on.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">default_args</span><span class="ar"></span><span class="bx c-ghost">retries=3, retry_delay=5 min,<br>exponential backoff<br>→ applied to EVERY task</span></div>
+</div>
+<p class="say"><strong>default_args</strong> are settings every task inherits, like Fabric's per-activity retry settings but written once. A task can override any of them (<code>BashOperator(..., retries=0)</code>).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">DAG(...)</span><span class="ar"></span><span class="bx c-ghost">id · start_date · schedule ·<br>catchup · tags</span></div>
+</div>
+<p class="say"><strong>The DAG object.</strong> <code>dag_id</code> must be unique. <code>start_date</code> is the earliest date runs can exist for. <code>schedule</code> is a cron string, a preset like <code>"@daily"</code>, a timedelta, an asset list, or <code>None</code> (manual only). <code>catchup=False</code> means "don't create runs for missed past dates" (the default in Airflow 3).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">extract_orders</span><span class="bx c-blue">load_orders</span><span class="bx c-blue">check_rows</span></div>
+</div>
+<p class="say"><strong>Tasks.</strong> Each operator instance is a task with a unique <code>task_id</code>. <code>{{ ds }}</code> is a <strong>Jinja template</strong>: Airflow fills it with the run's logical date when the task runs, like <code>@pipeline().parameters.run_date</code> in Fabric.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">extract_orders</span><span class="ar"></span><span class="bx c-blue">load_orders</span><span class="ar"></span><span class="bx c-blue">check_rows</span></div>
+</div>
+<p class="say"><strong>Dependencies.</strong> <code>a &gt;&gt; b</code> means "b runs after a succeeds" (the same as a green <em>On success</em> arrow). <code>[a, b] &gt;&gt; c</code> is fan-in, <code>a &gt;&gt; [b, c]</code> is fan-out.</p>
+</div>
+</div>
+<p>Running it locally, <code>airflow dags test sales_nightly_classic 2026-11-01</code> printed:</p>
+<div class="highlight"><pre><span></span><code>extracting orders for 2026-11-01
+loading orders for 2026-11-01
+2026-11-01: 1250 rows
+</code></pre></div>
+
+<h2 id="the-taskflow-api-modern-style">The TaskFlow API (modern style)</h2>
+<p>Most new Airflow code uses <strong>decorators</strong>. A <code>@task</code> is a Python function; calling one task with another's result both passes the data (via XCom) <strong>and</strong> creates the dependency.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">airflow.sdk</span><span class="w"> </span><span class="kn">import</span> <span class="n">dag</span><span class="p">,</span> <span class="n">task</span>
+
+
+<span class="nd">@dag</span><span class="p">(</span>
+    <span class="n">start_date</span><span class="o">=</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+    <span class="n">schedule</span><span class="o">=</span><span class="s2">"@daily"</span><span class="p">,</span>
+    <span class="n">catchup</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"sales"</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">sales_taskflow</span><span class="p">():</span>
+
+    <span class="nd">@task</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">extract</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="p">{</span><span class="s2">"order_id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">:</span> <span class="mf">120.0</span><span class="p">},</span>
+            <span class="p">{</span><span class="s2">"order_id"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">:</span> <span class="mf">80.5</span><span class="p">},</span>
+            <span class="p">{</span><span class="s2">"order_id"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">:</span> <span class="o">-</span><span class="mf">5.0</span><span class="p">},</span>
+        <span class="p">]</span>
+
+    <span class="nd">@task</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">clean</span><span class="p">(</span><span class="n">orders</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">o</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">orders</span> <span class="k">if</span> <span class="n">o</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+
+    <span class="nd">@task</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="n">orders</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loading </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">orders</span><span class="p">)</span><span class="si">}</span><span class="s2"> orders"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">orders</span><span class="p">)</span>
+
+    <span class="n">load</span><span class="p">(</span><span class="n">clean</span><span class="p">(</span><span class="n">extract</span><span class="p">()))</span>      <span class="c1"># dependencies come from the data flow</span>
+
+
+<span class="n">sales_taskflow</span><span class="p">()</span>
+</code></pre></div>
+
+<p>Output of a test run: <code>extract</code> returned 3 orders, <code>clean</code> returned 2, <code>load</code> printed <code>Loading 2 orders</code>.</p>
+<h2 id="xcoms-passing-small-values-between-tasks">XComs: passing small values between tasks</h2>
+<div class="dg">
+<div class="dg-title">What happens when a task returns a value</div>
+<div class="dg-row">
+<span class="bx c-blue">extract()<small>return [...]</small></span>
+<span class="ar">push</span>
+<span class="bx c-yellow">XCom table<small>dag_id · run_id · task_id ·<br>key="return_value" · value</small></span>
+<span class="ar">pull</span>
+<span class="bx c-blue">clean(orders)</span>
+</div>
+<div class="dg-cap">XComs live in the metadata database (or a custom backend), so they are for <b>small</b> values: ids, counts, file paths, dates. Never pass a DataFrame or a million rows. Write data to storage (OneLake, S3) and pass its path instead.</div>
+</div>
+
+<p>Classic-style tasks pull explicitly:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">report</span><span class="p">(</span><span class="o">**</span><span class="n">context</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">context</span><span class="p">[</span><span class="s2">"ti"</span><span class="p">]</span><span class="o">.</span><span class="n">xcom_pull</span><span class="p">(</span><span class="n">task_ids</span><span class="o">=</span><span class="s2">"check_rows"</span><span class="p">)</span>   <span class="c1"># 1250</span>
+</code></pre></div>
+
+<p>This is exactly the Fabric idea of <code>@activity('check_rows').output...</code>, with the same rule: outputs are metadata, not data.</p>
+<h2 id="operators-youll-meet">Operators you'll meet</h2>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Does</th>
+<th>Fabric analogue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BashOperator</code></td>
+<td>Run a shell command</td>
+<td>(Script / custom)</td>
+</tr>
+<tr>
+<td><code>PythonOperator</code> / <code>@task</code></td>
+<td>Run a Python function</td>
+<td>Notebook (small)</td>
+</tr>
+<tr>
+<td><code>SQLExecuteQueryOperator</code></td>
+<td>Run SQL on any DB connection</td>
+<td>Script / Stored procedure</td>
+</tr>
+<tr>
+<td><code>EmptyOperator</code></td>
+<td>Does nothing: a join point or placeholder</td>
+<td>(no-op Wait 0s)</td>
+</tr>
+<tr>
+<td><code>TriggerDagRunOperator</code></td>
+<td>Start another DAG</td>
+<td>Invoke pipeline</td>
+</tr>
+<tr>
+<td><code>KubernetesPodOperator</code></td>
+<td>Run any container image</td>
+<td>(custom)</td>
+</tr>
+<tr>
+<td>Azure provider operators</td>
+<td>ADF pipeline run, Synapse, ADLS, Fabric item runs</td>
+<td>Native activities</td>
+</tr>
+<tr>
+<td>Email / Slack / Teams notifiers</td>
+<td>Send alerts</td>
+<td>Outlook / Teams activity</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule of thumb:</strong> Airflow is the <strong>conductor</strong>, not the orchestra. Heavy work belongs in Spark, a warehouse or a Fabric notebook; Airflow tasks should mostly <em>trigger and wait</em>.</p>
+<h2 id="sensors-waiting-for-something">Sensors: waiting for something</h2>
+<p>A <strong>sensor</strong> is a task that keeps checking a condition until it's true or a timeout hits.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">airflow.sdk</span><span class="w"> </span><span class="kn">import</span> <span class="n">dag</span><span class="p">,</span> <span class="n">task</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">airflow.providers.standard.sensors.filesystem</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileSensor</span>
+
+
+<span class="nd">@dag</span><span class="p">(</span><span class="n">start_date</span><span class="o">=</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">schedule</span><span class="o">=</span><span class="s2">"0 6 * * *"</span><span class="p">,</span> <span class="n">catchup</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">file_driven_load</span><span class="p">():</span>
+
+    <span class="n">wait_for_file</span> <span class="o">=</span> <span class="n">FileSensor</span><span class="p">(</span>
+        <span class="n">task_id</span><span class="o">=</span><span class="s2">"wait_for_file"</span><span class="p">,</span>
+        <span class="n">filepath</span><span class="o">=</span><span class="s2">"/data/landing/sales_{{ ds_nodash }}.csv"</span><span class="p">,</span>
+        <span class="n">poke_interval</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>          <span class="c1"># check every 5 minutes</span>
+        <span class="n">timeout</span><span class="o">=</span><span class="mi">60</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>        <span class="c1"># give up after 3 hours</span>
+        <span class="n">mode</span><span class="o">=</span><span class="s2">"reschedule"</span><span class="p">,</span>          <span class="c1"># free the worker slot between checks</span>
+    <span class="p">)</span>
+
+    <span class="nd">@task</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">count_rows</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">1250</span>
+
+    <span class="nd">@task</span><span class="o">.</span><span class="n">branch</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">choose_path</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"load_to_silver"</span> <span class="k">if</span> <span class="n">rows</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"alert_empty_file"</span>
+
+    <span class="nd">@task</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_to_silver</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"loading"</span><span class="p">)</span>
+
+    <span class="nd">@task</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">alert_empty_file</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"file was empty, alerting"</span><span class="p">)</span>
+
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">count_rows</span><span class="p">()</span>
+    <span class="n">wait_for_file</span> <span class="o">&gt;&gt;</span> <span class="n">rows</span>
+    <span class="n">choose_path</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">&gt;&gt;</span> <span class="p">[</span><span class="n">load_to_silver</span><span class="p">(),</span> <span class="n">alert_empty_file</span><span class="p">()]</span>
+
+
+<span class="n">file_driven_load</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="walk" data-title="Three ways a sensor can wait">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">mode="poke"</span><span class="ar"></span><span class="bx c-ghost">holds a worker slot the whole time:<br>check · sleep · check · sleep…</span></div>
+</div>
+<p class="say"><strong>Poke</strong> (default): the sensor occupies a worker for hours while mostly sleeping. Fine for waits of a minute or two; wasteful for long ones. 50 waiting sensors = 50 busy workers.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">mode="reschedule"</span><span class="ar"></span><span class="bx c-ghost">check → release slot → come back<br>in poke_interval → check…</span></div>
+</div>
+<p class="say"><strong>Reschedule</strong>: between checks the task gives back its slot (state <code>up_for_reschedule</code>). Good for long waits with intervals of minutes.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">deferrable=True</span><span class="ar"></span><span class="bx c-purple">Triggerer<small>async loop: one process<br>can watch thousands of waits</small></span><span class="ar"></span><span class="bx c-blue">resume on worker<br>when condition met</span></div>
+</div>
+<p class="say"><strong>Deferrable</strong>: the task hands the waiting to the <strong>triggerer</strong> (state <code>deferred</code>) and uses no worker at all until the event fires. This is the modern best practice for sensors and long-running remote jobs (Spark, ADF, Fabric runs).</p>
+</div>
+</div>
+<p><code>@task.branch</code> returns the <code>task_id</code> (or list of ids) to run next; the other downstream tasks are marked <strong>skipped</strong>, just like Fabric's If Condition.</p>
+<h2 id="dynamic-task-mapping-airflows-foreach">Dynamic task mapping: Airflow's ForEach</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">airflow.sdk</span><span class="w"> </span><span class="kn">import</span> <span class="n">dag</span><span class="p">,</span> <span class="n">task</span>
+
+
+<span class="nd">@dag</span><span class="p">(</span><span class="n">start_date</span><span class="o">=</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">schedule</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">catchup</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">copy_all_tables</span><span class="p">():</span>
+
+    <span class="nd">@task</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">list_tables</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+        <span class="c1"># in real life: read a config table</span>
+        <span class="k">return</span> <span class="p">[</span><span class="s2">"customers"</span><span class="p">,</span> <span class="s2">"orders"</span><span class="p">,</span> <span class="s2">"products"</span><span class="p">,</span> <span class="s2">"payments"</span><span class="p">]</span>
+
+    <span class="nd">@task</span><span class="p">(</span><span class="n">retries</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">copy_table</span><span class="p">(</span><span class="n">table</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"copying </span><span class="si">{</span><span class="n">table</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>            <span class="c1"># pretend row count</span>
+
+    <span class="nd">@task</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">summarise</span><span class="p">(</span><span class="n">row_counts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"copied </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">row_counts</span><span class="p">)</span><span class="si">}</span><span class="s2"> rows across </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">row_counts</span><span class="p">)</span><span class="si">}</span><span class="s2"> tables"</span><span class="p">)</span>
+
+    <span class="n">counts</span> <span class="o">=</span> <span class="n">copy_table</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">table</span><span class="o">=</span><span class="n">list_tables</span><span class="p">())</span>   <span class="c1"># fan-out: one task per table</span>
+    <span class="n">summarise</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>                                 <span class="c1"># fan-in</span>
+
+
+<span class="n">copy_all_tables</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="dg">
+<div class="dg-title">What .expand() creates at run time</div>
+<div class="dg-row">
+<span class="bx c-purple">list_tables<small>→ 4 names</small></span>
+<span class="ar"></span>
+<div class="dg-col"><span class="bx c-blue">copy_table[0] customers</span><span class="bx c-blue">copy_table[1] orders</span><span class="bx c-blue">copy_table[2] products</span><span class="bx c-blue">copy_table[3] payments</span></div>
+<span class="ar"></span>
+<span class="bx c-green">summarise<small>gets [900, 600, 800, 800]</small></span>
+</div>
+<div class="dg-cap">The number of mapped tasks is decided when the DAG runs, from the upstream result. Each mapped instance retries independently. Limit parallelism with <code>max_active_tis_per_dag</code> (like ForEach batch count). Test output: <code>copied 3100 rows across 4 tables</code>.</div>
+</div>
+
+<h2 id="scheduling-logical-dates-catchup-and-backfill">Scheduling, logical dates, catchup and backfill</h2>
+<p>This is the topic interviewers love, and the one that confuses everyone.</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>logical date</strong> (<code>{{ ds }}</code>, <code>{{ logical_date }}</code>)</td>
+<td>The date the DAG run "is for". Use it in your SQL so reruns are deterministic. (Called <code>execution_date</code> in Airflow 1/2.)</td>
+</tr>
+<tr>
+<td><strong>data interval</strong></td>
+<td><code>data_interval_start</code> / <code>data_interval_end</code>: the slice of time this run covers</td>
+</tr>
+<tr>
+<td><strong>catchup</strong></td>
+<td>If <code>True</code>, the scheduler creates runs for every missed interval since <code>start_date</code></td>
+</tr>
+<tr>
+<td><strong>backfill</strong></td>
+<td>Deliberately running a DAG for a past date range</td>
+</tr>
+</tbody>
+</table>
+<div class="walk" data-title="How dates work for a daily 02:00 schedule">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Airflow 3 default<small>schedule="0 2 * * *"</small></span><span class="ar"></span><span class="bx c-ghost">run fires 2026-11-02 02:00<br>logical date = 2026-11-02 02:00</span></div>
+</div>
+<p class="say"><strong>Airflow 3:</strong> a cron schedule uses <code>CronTriggerTimetable</code>. The run's logical date <strong>is the moment it fires</strong>. To load "yesterday", compute it: <code>{{ macros.ds_add(ds, -1) }}</code> gives <code>2026-11-01</code>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Airflow 2 behaviour<small>(you'll see this in older code)</small></span><span class="ar"></span><span class="bx c-ghost">interval 11-01 02:00 → 11-02 02:00<br>fires at the END: 11-02 02:00<br>logical date = 2026-11-01 02:00</span></div>
+</div>
+<p class="say"><strong>Airflow 2</strong> (and Airflow 3 with <code>create_cron_data_intervals=True</code>): each run covers an interval and starts when the interval <em>ends</em>. The logical date is the interval <em>start</em>, which is why "the run for Nov 1 happens on Nov 2" puzzled a generation of engineers.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">catchup=True<small>start_date=2026-10-01<br>deployed 2026-11-02</small></span><span class="ar"></span><span class="bx c-ghost">scheduler creates ~32 runs<br>for 10-01 … 11-01 immediately</span></div>
+</div>
+<p class="say"><strong>Catchup</strong> creates every missed run since <code>start_date</code>. Great if you <em>want</em> history loaded and your tasks are idempotent; a nasty surprise if not. Airflow 3 defaults to <code>catchup=False</code>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">backfill</span><span class="ar"></span><span class="bx c-ghost">airflow backfill create --dag-id sales_nightly_classic<br>--from-date 2026-10-01 --to-date 2026-10-07</span></div>
+</div>
+<p class="say"><strong>Backfill</strong> reruns a chosen range on purpose (in Airflow 3 the scheduler runs it, and you can also start it from the UI). Same rule as lesson 13: tasks must be idempotent and parameterised by the logical date.</p>
+</div>
+</div>
+<h3 id="assets-data-aware-scheduling">Assets: data-aware scheduling</h3>
+<p>Instead of "run at 03:00 and hope Silver is done", a DAG can run <strong>when an asset is updated</strong>. The same "trigger on data, not on time" idea as Fabric event triggers.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">airflow.sdk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Asset</span><span class="p">,</span> <span class="n">dag</span><span class="p">,</span> <span class="n">task</span>
+
+<span class="n">silver_orders</span> <span class="o">=</span> <span class="n">Asset</span><span class="p">(</span><span class="s2">"onelake://sales_lakehouse/Tables/silver_orders"</span><span class="p">)</span>
+
+
+<span class="nd">@dag</span><span class="p">(</span><span class="n">start_date</span><span class="o">=</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">schedule</span><span class="o">=</span><span class="s2">"@daily"</span><span class="p">,</span> <span class="n">catchup</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_silver</span><span class="p">():</span>
+
+    <span class="nd">@task</span><span class="p">(</span><span class="n">outlets</span><span class="o">=</span><span class="p">[</span><span class="n">silver_orders</span><span class="p">])</span>      <span class="c1"># "this task updates silver_orders"</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">write_silver</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"silver_orders refreshed"</span><span class="p">)</span>
+
+    <span class="n">write_silver</span><span class="p">()</span>
+
+
+<span class="nd">@dag</span><span class="p">(</span><span class="n">start_date</span><span class="o">=</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">schedule</span><span class="o">=</span><span class="p">[</span><span class="n">silver_orders</span><span class="p">],</span> <span class="n">catchup</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_gold</span><span class="p">():</span>                       <span class="c1"># runs whenever silver_orders is updated</span>
+
+    <span class="nd">@task</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">write_gold</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"gold built from fresh silver"</span><span class="p">)</span>
+
+    <span class="n">write_gold</span><span class="p">()</span>
+
+
+<span class="n">build_silver</span><span class="p">()</span>
+<span class="n">build_gold</span><span class="p">()</span>
+</code></pre></div>
+
+<p>(Assets were called <strong>Datasets</strong> in Airflow 2.4–2.10.)</p>
+<h2 id="task-states-and-retries">Task states and retries</h2>
+<div class="dg">
+<div class="dg-title">Life of a task instance</div>
+<div class="dg-row">
+<span class="bx c-grey">none</span><span class="ar"></span><span class="bx c-grey">scheduled</span><span class="ar"></span><span class="bx c-grey">queued</span><span class="ar"></span><span class="bx c-blue">running</span><span class="ar"></span><span class="bx c-green">success</span>
+</div>
+<div class="dg-row">
+<span class="bx c-yellow">up_for_retry<small>failed, retries left</small></span>
+<span class="bx c-yellow">up_for_reschedule<small>sensor between checks</small></span>
+<span class="bx c-purple">deferred<small>waiting in triggerer</small></span>
+<span class="bx c-red">failed</span>
+<span class="bx c-ghost">skipped</span>
+<span class="bx c-red">upstream_failed</span>
+</div>
+<div class="dg-cap"><code>upstream_failed</code> = didn't run because a parent failed (Fabric shows these as Skipped).</div>
+</div>
+
+<p><strong>Trigger rules</strong> control when a task runs, like Fabric dependency conditions:</p>
+<table>
+<thead>
+<tr>
+<th><code>trigger_rule=</code></th>
+<th>Runs when</th>
+<th>Fabric equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>all_success</code> (default)</td>
+<td>All parents succeeded</td>
+<td>All <em>On success</em> arrows (AND)</td>
+</tr>
+<tr>
+<td><code>all_failed</code></td>
+<td>All parents failed</td>
+<td><em>On fail</em></td>
+</tr>
+<tr>
+<td><code>all_done</code></td>
+<td>All parents finished, any state</td>
+<td><em>On completion</em></td>
+</tr>
+<tr>
+<td><code>one_failed</code></td>
+<td>As soon as any parent fails</td>
+<td>Fail arrow from several (alert early)</td>
+</tr>
+<tr>
+<td><code>one_success</code></td>
+<td>As soon as any parent succeeds</td>
+<td></td>
+</tr>
+<tr>
+<td><code>none_failed</code></td>
+<td>No parent failed (skips OK)</td>
+<td>Success-or-skipped join after a branch</td>
+</tr>
+</tbody>
+</table>
+<p>The last one matters: after a branch, the join task needs <code>none_failed</code> (or <code>none_failed_min_one_success</code>), otherwise it inherits the skip and never runs. The same AND-trap from lesson 11, in Airflow form.</p>
+<p><strong>Alerts:</strong> set <code>on_failure_callback</code> on the DAG or task (or use notifiers for Slack, Teams, email). For "must finish by 06:00", use Deadline Alerts (Airflow 3.1+; the old <code>sla</code> parameter was removed in Airflow 3) or a separate freshness-check DAG.</p>
+<h2 id="best-practices-and-classic-mistakes">Best practices (and classic mistakes)</h2>
+<table>
+<thead>
+<tr>
+<th>Do</th>
+<th>Don't</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep top-level DAG code light: the processor re-parses files constantly</td>
+<td>Query a database or call an API at import time</td>
+</tr>
+<tr>
+<td>Make tasks idempotent and use <code>{{ ds }}</code>/data intervals, not <code>datetime.now()</code></td>
+<td>Use "now" inside tasks (reruns load the wrong day)</td>
+</tr>
+<tr>
+<td>Pass paths/ids in XCom</td>
+<td>Pass DataFrames or big lists in XCom</td>
+</tr>
+<tr>
+<td>Store secrets in Connections or a secrets backend (Key Vault)</td>
+<td>Hard-code passwords in DAG files</td>
+</tr>
+<tr>
+<td>Use deferrable operators for long waits</td>
+<td>Use <code>mode="poke"</code> sensors that wait for hours</td>
+</tr>
+<tr>
+<td>Push heavy compute to Spark/warehouse</td>
+<td>Do big transformations inside the Airflow worker</td>
+</tr>
+<tr>
+<td>Test with <code>airflow dags test</code> and a DagBag import test in CI</td>
+<td>Deploy untested DAGs straight to production</td>
+</tr>
+</tbody>
+</table>
+<h2 id="airflow-inside-microsoft-fabric">Airflow inside Microsoft Fabric</h2>
+<p>Fabric has an <strong>Apache Airflow job</strong> item (the next generation of ADF's Workflow Orchestration Manager). You get managed Airflow inside a workspace:</p>
+<ul>
+<li>Write DAGs in the built-in editor or <strong>sync them from a Git repo</strong>.</li>
+<li><strong>Starter pool</strong>: quick to start and auto-pauses after 20 minutes idle (good for dev). <strong>Custom pool</strong>: always on, for production schedules.</li>
+<li>Install extra Python packages and provider packages (requirements).</li>
+<li>Use the Fabric/Azure provider operators to run Fabric notebooks and pipelines from a DAG.</li>
+</ul>
+<p>When would a Fabric team use it? When the orchestration logic is complex enough to want real code (heavy branching, many dynamic tasks, reuse across teams) or when the company already has Airflow DAGs to migrate. For most Fabric-native ELT, Data Factory pipelines are simpler.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-translate-a-fabric-pipeline-easy">1. Translate a Fabric pipeline <span class="tag easy">Easy</span></h4>
+<p>A Fabric pipeline runs <code>copy_orders</code> and <code>copy_customers</code> in parallel, then <code>nb_silver</code> when both succeed. Write the dependency line in Airflow.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="p">[</span><span class="n">copy_orders</span><span class="p">,</span> <span class="n">copy_customers</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">nb_silver</span>
+</code></pre></div>
+
+<p>The list on the left is fan-in: <code>nb_silver</code> uses the default <code>all_success</code> trigger rule, so it waits for both.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-spot-the-bugs-medium">2. Spot the bugs <span class="tag medium">Medium</span></h4>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">customers</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql</span><span class="p">(</span><span class="s2">"SELECT * FROM customers"</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>   <span class="c1"># top level</span>
+
+<span class="nd">@task</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">():</span>
+    <span class="n">today</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">run_sql</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DELETE FROM sales WHERE dt='</span><span class="si">{</span><span class="n">today</span><span class="si">}</span><span class="s2">'; INSERT ..."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">big_dataframe</span>
+</code></pre></div>
+
+<details class="solution">
+<summary>Show solution</summary>
+<ol>
+<li><strong>Top-level query:</strong> runs every time the file is parsed (every few seconds or minutes), hammering the database and slowing the scheduler. Move it inside a task.</li>
+<li><strong><code>datetime.now()</code>:</strong> a rerun or backfill for last Tuesday would load <em>today</em>. Use the logical date (<code>ds</code> from the context, or a templated parameter).</li>
+<li><strong>Returning a big DataFrame:</strong> it gets serialised into XCom in the metadata DB. Write it to storage and return the path.</li>
+</ol>
+</details>
+</div>
+<div class="q">
+<h4 id="3-sensor-choice-medium">3. Sensor choice <span class="tag medium">Medium</span></h4>
+<p>You have 200 DAGs that each wait up to 4 hours for a partner file. Workers keep running out of slots. What do you change?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>The sensors are in <code>poke</code> mode and each holds a worker slot for hours. Switch to a <strong>deferrable</strong> sensor (<code>deferrable=True</code>, waiting moves to the triggerer and uses no worker) or at least <code>mode="reschedule"</code> with a sensible <code>poke_interval</code> (e.g. 5–10 minutes). Also set a <code>timeout</code> so a missing file fails the DAG and alerts rather than waiting forever. Even better, if the source can emit an event, trigger the DAG from it (asset/event-driven) instead of waiting.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-catchup-surprise-medium">4. Catchup surprise <span class="tag medium">Medium</span></h4>
+<p>A teammate deploys a new daily DAG with <code>start_date=datetime(2025, 1, 1)</code> and <code>catchup=True</code> on 2 Nov 2026. What happens, and what should they have done?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>The scheduler immediately creates a run for every day from 1 Jan 2025 to now: roughly 670 runs, queued up (limited by <code>max_active_runs</code>). If the tasks aren't idempotent or the source can't take that load, it's a mess. They should set <code>catchup=False</code> (the Airflow 3 default) and, if history is needed, run a controlled <strong>backfill</strong> for a chosen range, e.g. in monthly chunks, once the DAG is verified.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-dynamic-mapping-hard">5. Dynamic mapping <span class="tag hard">Hard</span></h4>
+<p>Write a TaskFlow DAG that reads a list of three region codes, runs <code>process(region)</code> for each in parallel with at most 2 at a time, then runs <code>publish()</code> only if all succeeded.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">airflow.sdk</span><span class="w"> </span><span class="kn">import</span> <span class="n">dag</span><span class="p">,</span> <span class="n">task</span>
+
+
+<span class="nd">@dag</span><span class="p">(</span><span class="n">start_date</span><span class="o">=</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">schedule</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">catchup</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">regional</span><span class="p">():</span>
+
+    <span class="nd">@task</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">regions</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="s2">"north"</span><span class="p">,</span> <span class="s2">"south"</span><span class="p">,</span> <span class="s2">"east"</span><span class="p">]</span>
+
+    <span class="nd">@task</span><span class="p">(</span><span class="n">max_active_tis_per_dag</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>       <span class="c1"># at most 2 mapped copies at once</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">process</span><span class="p">(</span><span class="n">region</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"processing </span><span class="si">{</span><span class="n">region</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">region</span>
+
+    <span class="nd">@task</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="n">done</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"publishing </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">done</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>   <span class="c1"># mapped results arrive lazily</span>
+
+    <span class="n">publish</span><span class="p">(</span><span class="n">process</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">region</span><span class="o">=</span><span class="n">regions</span><span class="p">()))</span>
+
+
+<span class="n">regional</span><span class="p">()</span>
+</code></pre></div>
+
+<p><code>publish</code> has the default <code>all_success</code> rule, so it runs only when every mapped <code>process</code> instance succeeded.</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/15-apache-airflow.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/14-azure-data-factory.html">← Azure Data Factory, and how it maps to Fabric</a><a class="next" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#vocabulary-map">Vocabulary map</a></li>
+<li><a href="#how-airflow-is-built">How Airflow is built</a></li>
+<li><a href="#your-first-dag-classic-style">Your first DAG (classic style)</a></li>
+<li><a href="#the-taskflow-api-modern-style">The TaskFlow API (modern style)</a></li>
+<li><a href="#xcoms-passing-small-values-between-tasks">XComs: passing small values between tasks</a></li>
+<li><a href="#operators-youll-meet">Operators you'll meet</a></li>
+<li><a href="#sensors-waiting-for-something">Sensors: waiting for something</a></li>
+<li><a href="#dynamic-task-mapping-airflows-foreach">Dynamic task mapping: Airflow's ForEach</a></li>
+<li><a href="#scheduling-logical-dates-catchup-and-backfill">Scheduling, logical dates, catchup and backfill</a></li>
+<li><a href="#task-states-and-retries">Task states and retries</a></li>
+<li><a href="#best-practices-and-classic-mistakes">Best practices (and classic mistakes)</a></li>
+<li><a href="#airflow-inside-microsoft-fabric">Airflow inside Microsoft Fabric</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

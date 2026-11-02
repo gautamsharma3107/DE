@@ -213,6 +213,11 @@ details[open] > summary { margin-bottom: 8px; }
 .vsvg .v-node.v-cmp { fill: var(--v-cmp); } .vsvg .v-node.v-swap { fill: var(--v-swap); }
 .vsvg .v-node.v-done { fill: var(--v-done); } .vsvg .v-node.v-active { fill: var(--v-active); }
 .vsvg .v-node.v-queued { fill: var(--v-queued); } .vsvg .v-node.v-found { fill: var(--v-found); }
+.vsvg .v-node.v-fail { fill: var(--v-swap); } .vsvg .v-node.v-skip { opacity: .35; stroke-dasharray: 4 3; }
+.vsvg .v-edge.v-failpath { stroke: var(--v-swap); stroke-dasharray: 6 4; opacity: .7; }
+.vsvg .v-edge.v-fail { stroke: var(--v-swap); stroke-width: 3; stroke-dasharray: 6 4; }
+.viz-legend i.v-fail { background: var(--v-swap); border-color: var(--v-swap); }
+.viz-legend i.v-skip { opacity: .35; border-style: dashed; }
 
 /* ---------- SQL playground ---------- */
 .sqlplay { border: 1px solid var(--border); border-radius: 12px; background: var(--panel); padding: 10px; margin: 16px 0; }

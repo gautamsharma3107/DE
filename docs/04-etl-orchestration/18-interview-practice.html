@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETL and orchestration interview practice · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" open><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a class="active" data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Practice</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/18-interview-practice.html"><h1 id="etl-and-orchestration-interview-practice">ETL and orchestration interview practice</h1>
+<p>25 questions of the kind asked in data engineering interviews, from screening questions to design rounds. Try each one <strong>out loud</strong> before opening the answer; interviews test how clearly you explain, not just whether you know. Answers point back to the lesson that covers the topic.</p>
+<div class="dg">
+<div class="dg-title">What interviewers are really checking</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Concepts<small>ETL vs ELT, idempotency,<br>incremental loads, DAGs</small></span></div>
+<div class="dg-col"><span class="bx c-green">Tools<small>Fabric pipelines, ADF,<br>Airflow vocabulary</small></span></div>
+<div class="dg-col"><span class="bx c-yellow">Reliability<small>retries, alerts,<br>monitoring, reruns</small></span></div>
+<div class="dg-col"><span class="bx c-purple">Design<small>putting it all together<br>with trade-offs</small></span></div>
+</div>
+</div>
+
+<h2 id="concepts">Concepts</h2>
+<div class="q">
+<h4 id="1-whats-the-difference-between-etl-and-elt-and-why-has-elt-become-common-easy">1. What's the difference between ETL and ELT, and why has ELT become common? <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>ETL transforms data <em>before</em> loading it into the target, usually on a separate engine. ELT loads raw data first and transforms <em>inside</em> the target platform (lakehouse/warehouse) with SQL or Spark. ELT became common because cloud storage is cheap and compute scales, so keeping raw data (Bronze) lets you re-transform when logic changes, and the platform's engine is usually the fastest place to transform. ETL still fits when data must be masked or reduced before landing, or the target can't transform efficiently. <em>(Lesson 2)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-what-does-idempotent-pipeline-mean-give-two-ways-to-achieve-it-easy">2. What does "idempotent pipeline" mean? Give two ways to achieve it. <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Running it once or many times for the same input gives the same result: no duplicates, no double counting. Ways: (1) <strong>delete-then-insert / overwrite a partition</strong> for the run's date; (2) <strong>MERGE/upsert</strong> on a business key; (3) file-level tracking so already-loaded files are skipped; (4) writing to staging then swapping. Always parameterise by a run date rather than "now". <em>(Lesson 3)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-full-load-vs-incremental-load-when-do-you-use-each-easy">3. Full load vs incremental load: when do you use each? <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Full load: small tables, sources without a reliable change column, or when deletes must be reflected and there's no CDC; simple and self-healing. Incremental: large or fast-growing tables, using a <strong>watermark</strong> column (e.g. <code>modified_at</code>, increasing id) or <strong>CDC</strong>; much cheaper and faster, but needs state management, late-data handling and a periodic full reconciliation. <em>(Lessons 3, 6)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-walk-me-through-a-watermark-based-incremental-load-including-what-happens-if-the-run-fails-halfway-medium">4. Walk me through a watermark-based incremental load, including what happens if the run fails halfway. <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<ol>
+<li>Read the old watermark from a control table (e.g. <code>2026-11-01 23:59:58</code>). 2. Read the new max of the change column from the source <em>before</em> copying. 3. Copy rows where <code>modified_at &gt; old AND &lt;= new</code>. 4. Load into the target with MERGE. 5. <strong>Only after success</strong>, update the watermark to the new value. If it fails at step 3 or 4, the watermark wasn't updated, so the next run re-reads the same window; MERGE makes that safe. Using <code>&lt;= new</code> (captured up front) avoids missing rows written during the copy. Watch for late-arriving rows with older timestamps: use a small overlap window, or CDC. <em>(Lesson 3)</em></li>
+</ol>
+</details>
+</div>
+<div class="q">
+<h4 id="5-what-is-a-dag-and-why-must-it-be-acyclic-easy">5. What is a DAG, and why must it be acyclic? <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>A Directed Acyclic Graph: tasks are nodes, dependencies are arrows that point one way, and there are no loops. Acyclic means there's always a valid order to run things (a topological sort) and a run always finishes. A cycle (A needs B, B needs A) has no valid start. Loops in a workflow are expressed with control activities (ForEach/Until) inside a node, not as cycles. <em>(Lesson 4)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="6-why-not-just-use-cron-jobs-instead-of-an-orchestrator-medium">6. Why not just use cron jobs instead of an orchestrator? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Cron only starts things at times. It doesn't know dependencies (job B starts at 03:00 even if job A is still running or failed), has no retries, no central logs or run history, no alerting, no backfill, no parameters per run, and no view of what's late. An orchestrator adds dependencies, state, retries, monitoring, alerts and reruns, and can trigger on events instead of guessing times. <em>(Lesson 4)</em></p>
+</details>
+</div>
+<h2 id="fabric-and-adf">Fabric and ADF</h2>
+<div class="q">
+<h4 id="7-copy-activity-copy-job-dataflow-gen2-notebook-when-do-you-use-which-in-fabric-medium">7. Copy activity, Copy job, Dataflow Gen2, notebook: when do you use which in Fabric? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<ul>
+<li><strong>Copy job:</strong> simplest way to move many tables with built-in incremental (watermark/CDC) and state management; no pipeline needed.</li>
+<li><strong>Copy activity:</strong> movement as one step inside a pipeline, when you need orchestration around it (metadata-driven ForEach, logging, conditions).</li>
+<li><strong>Dataflow Gen2:</strong> low-code Power Query transformations, good for small/medium data and analysts.</li>
+<li><strong>Notebook:</strong> code-first Spark for large or complex transformations, MERGE, quality checks.</li>
+<li><strong>Mirroring</strong> if you want a near-real-time replica of a supported database without building loads. <em>(Lessons 5–8)</em></li>
+</ul>
+</details>
+</div>
+<div class="q">
+<h4 id="8-how-do-you-pass-a-value-from-a-notebook-back-to-a-pipeline-medium">8. How do you pass a value from a notebook back to a pipeline? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>End the notebook with <code>notebookutils.notebook.exit(json.dumps({...}))</code> (outside any try/except), and read it in the pipeline with <code>@json(activity('nb_silver').output.result.exitValue).rows_written</code>. Pass values <em>into</em> the notebook through base parameters that override the parameters cell. Only small values: data itself goes to tables. <em>(Lesson 8)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="9-describe-a-metadata-driven-pipeline-why-use-one-medium">9. Describe a metadata-driven pipeline. Why use one? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>A control table lists what to load (source, target, load type, watermark column, active flag). The pipeline does a <strong>Lookup</strong> on it, then a <strong>ForEach</strong> over the rows, with a parameterised Copy (and logging/watermark update) inside. Adding a new table is an INSERT into the config table, not a new pipeline. Benefits: one pattern for hundreds of tables, consistent logging and error handling, less code to maintain. Watch Lookup limits (5,000 rows) and set a sensible ForEach batch count to protect the source. <em>(Lesson 9)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="10-in-a-fabric-pipeline-an-outlook-activity-is-connected-by-on-fail-arrows-from-three-activities-but-no-email-arrives-when-the-first-one-fails-why-hard">10. In a Fabric pipeline, an Outlook activity is connected by "On fail" arrows from three activities, but no email arrives when the first one fails. Why? <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Multiple dependencies are <strong>AND</strong>: the email waits for all three to fail. When the first fails, the other two are <strong>skipped</strong>, not failed, so the condition is never met. Fix: one dependency from the last activity in the chain with conditions <strong>Failed OR Skipped</strong> (or a Try-Catch structure per activity), build the message with <code>coalesce</code> over each <code>activity('x')?.error?.message</code>, and finish with a Fail activity so the run stays red. <em>(Lesson 11)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="11-adf-vs-fabric-data-factory-name-four-differences-medium">11. ADF vs Fabric Data Factory: name four differences. <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>(1) ADF is an Azure PaaS resource; Fabric is SaaS inside a workspace. (2) ADF uses linked services <strong>and datasets</strong>; Fabric has only connections. (3) ADF has integration runtimes (Azure, self-hosted, SSIS); Fabric manages compute and uses on-premises/VNet data gateways. (4) ADF needs Debug then Publish, with ARM templates for CI/CD; Fabric saves directly and uses Git integration + deployment pipelines. Also: mapping data flows vs Dataflow Gen2, tumbling window triggers vs interval-based schedules, Copy job and Mirroring only in Fabric, billing per activity vs capacity units. <em>(Lesson 14)</em></p>
+</details>
+</div>
+<h2 id="scheduling-and-reliability">Scheduling and reliability</h2>
+<div class="q">
+<h4 id="12-read-this-cron-30-2-1-5-and-write-one-for-every-15-minutes-during-business-hours-on-weekdays-easy">12. Read this cron: <code>30 2 * * 1-5</code>. And write one for "every 15 minutes during business hours on weekdays". <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p><code>30 2 * * 1-5</code> = 02:30 Monday to Friday. Business hours: <code>*/15 9-17 * * 1-5</code> (every 15 minutes from 09:00 to 17:45, Mon–Fri). Mention the time zone the scheduler uses, since cron itself has none. <em>(Lesson 10)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="13-schedule-based-vs-event-based-triggering-pros-and-cons-medium">13. Schedule-based vs event-based triggering: pros and cons? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Schedules are simple and predictable, but you guess when data is ready: too early and you load nothing, too late and you waste time. Events (file arrived in OneLake/Blob, upstream job finished) run as soon as data is ready and never early, but need handling for duplicates/bursts, missing events (nothing arrives, nothing runs, so pair with a freshness alert) and are harder to reason about. A common mix: event-triggered loads plus a scheduled "did it arrive by 07:00?" check. <em>(Lesson 10)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="14-which-errors-should-be-retried-and-how-medium">14. Which errors should be retried, and how? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Retry <strong>transient</strong> errors: timeouts, throttling (429), temporary network or service unavailability, Spark session start failures. Don't rely on retries for <strong>permanent</strong> errors: bad credentials, missing table, schema mismatch, failed quality checks (they'll fail every time and just delay the alert). Use a few retries with <strong>increasing delay/exponential backoff</strong> (with jitter in code) so you don't hammer a struggling service, a timeout on every activity, and make sure the activity is idempotent so a retry after a partial write is safe. <em>(Lesson 11)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="15-what-makes-a-good-pipeline-alert-medium">15. What makes a good pipeline alert? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>It's <strong>actionable</strong> and <strong>rare</strong>: one alert per incident (not one per activity), sent to the right channel by severity, and it contains pipeline name, run date, run ID/link, the failing step, the actual error message, the business impact ("report shows yesterday") and a runbook link. Avoid alerting on things that self-heal via retries; do alert on silent problems like freshness and abnormal volumes. <em>(Lessons 11, 12)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="16-a-pipeline-succeeded-but-the-dashboard-shows-wrong-numbers-how-do-you-investigate-hard">16. A pipeline succeeded but the dashboard shows wrong numbers. How do you investigate? <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Work backwards through the layers. 1. Check freshness: did Gold actually update (last modified, run log)? 2. Compare row counts and totals Gold vs Silver vs Bronze vs source for the affected date: where does the number diverge? 3. Check the run log/Copy outputs: rows read vs written, zero-row loads, partial files. 4. Look for duplicates (failed idempotency), missing late data, timezone/date-boundary issues, a join that dropped or multiplied rows, or a schema change that nulled a column. 5. Check whether a notebook swallowed an exception. Then fix, backfill the affected dates, and add a check (reconciliation, volume anomaly, uniqueness) so it's caught automatically next time. <em>(Lesson 12)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="17-what-metrics-would-you-monitor-for-your-pipelines-medium">17. What metrics would you monitor for your pipelines? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Status (success/failure rate), <strong>duration</strong> (and trend vs normal), <strong>freshness</strong> (time since each key table last updated vs its SLA), <strong>volume</strong> (rows in/out vs a rolling average), data quality results (quarantine ratio, failed checks), retries count, and capacity/cost usage. Store a run log table so these are queryable, and alert on deviations, not just on failures. <em>(Lesson 12)</em></p>
+</details>
+</div>
+<h2 id="patterns-and-other-tools">Patterns and other tools</h2>
+<div class="q">
+<h4 id="18-explain-fan-out-fan-in-with-an-example-easy">18. Explain fan-out / fan-in with an example. <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Fan-out: split work into independent pieces that run in parallel, e.g. copy 30 tables or 6 regional files via ForEach (Airflow: dynamic task mapping). Fan-in: a downstream step waits for all of them, e.g. build the Gold table only after every region loaded. Control parallelism (batch count) to protect sources, and decide whether one failed piece should block the fan-in (usually yes, for correctness). <em>(Lesson 13)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="19-how-would-you-backfill-six-months-of-data-medium">19. How would you backfill six months of data? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Make sure the pipeline is parameterised by date and idempotent first. Then run it per day (or week) for the range: in Fabric a backfill pipeline with ForEach over <code>@range(0, n)</code> invoking the daily pipeline with a computed <code>run_date</code>; in Airflow <code>airflow backfill create</code>. Run in chunks with limited concurrency (sequential if each day depends on the previous watermark), outside business hours, monitor capacity, validate a sample, and only then refresh downstream reports. <em>(Lessons 13, 15)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="20-in-airflow-what-are-xcoms-and-what-shouldnt-you-put-in-them-easy">20. In Airflow, what are XComs, and what shouldn't you put in them? <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>XComs ("cross-communications") pass small values between tasks: a task's return value is pushed and a downstream task pulls it (TaskFlow does this automatically). They're stored in the metadata database, so never put large data (DataFrames, big lists) in them; write data to storage and pass the path. <em>(Lesson 15)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="21-airflow-sensors-poke-vs-reschedule-vs-deferrable-medium">21. Airflow sensors: poke vs reschedule vs deferrable? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p><strong>Poke</strong> holds a worker slot the whole time it waits. <strong>Reschedule</strong> releases the slot between checks. <strong>Deferrable</strong> hands the wait to the async triggerer and uses no worker until the event happens, the best choice for long waits at scale. Always set a timeout. <em>(Lesson 15)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="22-what-does-catchup-do-in-airflow-and-whats-the-logical-date-medium">22. What does <code>catchup</code> do in Airflow, and what's the logical date? <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p><code>catchup=True</code> makes the scheduler create runs for every missed interval between <code>start_date</code> and now; Airflow 3 defaults to <code>False</code>. The <strong>logical date</strong> is the date a run represents (exposed as <code>{{ ds }}</code>); tasks should use it rather than the current time so reruns are deterministic. In Airflow 3 cron schedules, the logical date is the trigger time; in Airflow 2 it was the start of the data interval, so the run "for" Nov 1 ran on Nov 2. <em>(Lesson 15)</em></p>
+</details>
+</div>
+<div class="q">
+<h4 id="23-airflow-vs-dagster-vs-prefect-in-one-line-each-easy">23. Airflow vs Dagster vs Prefect in one line each. <span class="tag easy">Easy</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Airflow: task-centric Python DAGs, the most mature with the largest ecosystem. Dagster: asset-centric, you declare tables and their dependencies, with built-in lineage, checks and freshness. Prefect: plain Python flows with decorators, very dynamic and light to start. <em>(Lesson 16)</em></p>
+</details>
+</div>
+<h2 id="design-rounds">Design rounds</h2>
+<div class="q">
+<h4 id="24-design-load-200-tables-from-an-on-prem-sql-server-into-fabric-nightly-then-build-gold-for-power-bi-by-0700-hard">24. Design: load 200 tables from an on-prem SQL Server into Fabric nightly, then build Gold for Power BI by 07:00. <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<ul>
+<li><strong>Connectivity:</strong> on-premises data gateway; read-only service account; Key Vault/connection secrets.</li>
+<li><strong>Ingestion:</strong> a config table (table, keys, watermark column, load type, active). Either a <strong>Copy job</strong> (incremental with watermark/CDC where enabled) or a metadata-driven pipeline: Lookup → ForEach (batch count ~10–20 to protect the source) → Copy to Bronze → log + update watermark. Mirroring if supported and near-real-time is wanted.</li>
+<li><strong>Transform:</strong> Silver notebooks (type, dedupe, MERGE, quarantine) grouped by subject area, run in parallel with a shared session; Gold star schema with reconciliation checks.</li>
+<li><strong>Orchestration:</strong> parent pipeline invoking ingestion → silver → gold → semantic model refresh, all On success; Try-Catch handler with one Teams alert and a Fail activity; per-activity retries/timeouts.</li>
+<li><strong>Schedule &amp; SLA:</strong> start ~01:00 with a measured critical path; a 06:30 freshness check alerts if Gold isn't updated.</li>
+<li><strong>Ops:</strong> run-log table, duration/volume anomaly queries, weekly OPTIMIZE, Git + deployment pipelines, a backfill pipeline. <em>(Lessons 9, 13, 17)</em></li>
+</ul>
+</details>
+</div>
+<div class="q">
+<h4 id="25-behavioural-tell-me-about-a-pipeline-failure-you-handled-hard">25. Behavioural: "Tell me about a pipeline failure you handled." <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Show answer</summary>
+<p>Use <strong>STAR</strong> (Situation, Task, Action, Result) and the project from lesson 17 if you lack work experience:</p>
+<p>"<em>Situation:</em> my daily Fabric pipeline failed at the Silver quality gate: 31% of new orders were quarantined. <em>Task:</em> find the cause without letting bad data reach the Power BI report. <em>Action:</em> because Gold and the model refresh hung off success arrows, they were skipped automatically and the report kept the previous day's correct data. The Teams alert gave me the assert message; querying <code>quarantine_orders</code> showed every bad row had <code>qty_invalid</code>, and the source file had switched quantity to a text format with units. I updated the Silver cast to strip the units, added a schema-change check in Bronze, re-ran the pipeline for that date (idempotent, so no duplicates), and confirmed the reconciliation check passed. <em>Result:</em> the report was updated by 09:30, and the new check catches format changes before Silver."</p>
+</details>
+</div>
+<h2 id="before-your-interview">Before your interview</h2>
+<ul>
+<li>[ ] Explain ETL vs ELT and medallion layers in two minutes, with a diagram on paper.</li>
+<li>[ ] Draw a pipeline with success, failure and skip paths, and explain the AND trap.</li>
+<li>[ ] Explain watermarks, idempotency and backfills with a concrete table.</li>
+<li>[ ] Describe the lesson 17 project using the interview script.</li>
+<li>[ ] Translate between Fabric, ADF and Airflow vocabulary without hesitating.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/18-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/17-project-medallion-orchestration.html">← Project: orchestrate the medallion pipeline in Fabric</a><a class="next" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#concepts">Concepts</a></li>
+<li><a href="#fabric-and-adf">Fabric and ADF</a></li>
+<li><a href="#scheduling-and-reliability">Scheduling and reliability</a></li>
+<li><a href="#patterns-and-other-tools">Patterns and other tools</a></li>
+<li><a href="#design-rounds">Design rounds</a></li>
+<li><a href="#before-your-interview">Before your interview</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

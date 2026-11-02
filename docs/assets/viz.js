@@ -780,6 +780,197 @@
     }
   };
 
+  // ================================================================ PIPELINES / ORCHESTRATION
+  var G_PIPE = {
+    directed: true,
+    nodes: { copy_orders: [62, 50], copy_custs: [62, 170], nb_silver: [195, 110], sp_gold: [300, 110], refresh_bi: [410, 50], teams_alert: [405, 175] },
+    edges: [["copy_orders", "nb_silver"], ["copy_custs", "nb_silver"], ["nb_silver", "sp_gold"], ["sp_gold", "refresh_bi"], ["nb_silver", "teams_alert"]]
+  };
+
+  V["pipeline-run"] = {
+    title: "A Fabric pipeline run: success, retry and failure paths", kind: "graph", graph: G_PIPE,
+    modes: [["happy", "Everything succeeds"], ["retry", "A copy fails once, then retries"], ["fail", "The notebook fails"]],
+    legend: [["queued", "waiting / retry wait"], ["active", "running"], ["done", "succeeded"], ["fail", "failed"], ["skip", "skipped (never ran)"]],
+    gen: function (_, mode) {
+      var f = [], cls = {}, ecls = { "nb_silver-teams_alert": "failpath" }, lab = {};
+      function fr(msg) { f.push({ cls: Object.assign({}, cls), ecls: Object.assign({}, ecls), labels: Object.assign({}, lab), msg: msg }); }
+      fr("Green arrows = 'on success'. The dashed red arrow from nb_silver = 'on failure'. Nothing runs until the trigger fires at 02:00.");
+      cls.copy_orders = "active"; cls.copy_custs = "active";
+      fr("02:00 trigger fires. Both Copy activities have no upstream dependency, so they start at the same time (in parallel).");
+      cls.copy_orders = "done"; lab.copy_orders = "✓"; ecls["copy_orders-nb_silver"] = "used";
+      if (mode === "retry") {
+        cls.copy_custs = "fail"; lab.copy_custs = "✗ 1";
+        fr("copy_orders succeeded. copy_custs FAILED: the source API answered 429 'too many requests'. That's a transient error.");
+        cls.copy_custs = "queued"; lab.copy_custs = "wait 30s";
+        fr("Its retry policy is Retry = 2, interval 30 s. The activity is not failed yet: it waits 30 seconds…");
+        cls.copy_custs = "active"; lab.copy_custs = "try 2";
+        fr("…and tries again (attempt 2 of 3).");
+        cls.copy_custs = "done"; lab.copy_custs = "✓";
+        fr("Attempt 2 succeeds. Downstream activities never knew anything went wrong. That's why every activity that talks to a network should have retries.");
+      } else {
+        cls.copy_custs = "done"; lab.copy_custs = "✓";
+        fr("Both copies succeeded. Raw data is now in Bronze.");
+      }
+      ecls["copy_custs-nb_silver"] = "used";
+      cls.nb_silver = "active";
+      fr("nb_silver has TWO 'on success' arrows coming in. It waits for BOTH (that's AND logic), and now both are green, so it starts.");
+      if (mode === "fail") {
+        cls.nb_silver = "fail"; lab.nb_silver = "✗";
+        fr("nb_silver FAILED (a bad date value broke a cast) and its retries also failed. Now only the arrows that match 'failed' can fire.");
+        cls.sp_gold = "skip"; cls.refresh_bi = "skip"; lab.sp_gold = "skip"; lab.refresh_bi = "skip";
+        fr("sp_gold hangs off nb_silver's SUCCESS path, so it is skipped. refresh_bi depends on sp_gold, so it is skipped too. Gold and the report keep yesterday's data instead of showing broken numbers.");
+        ecls["nb_silver-teams_alert"] = "fail"; cls.teams_alert = "active";
+        fr("The 'on failure' path fires: teams_alert posts the pipeline name, run ID and error message to the data team's Teams channel.");
+        cls.teams_alert = "done"; lab.teams_alert = "✓";
+        fr("Run status = FAILED. nb_silver has both a success path and a failure path, so even though the alert succeeded the pipeline is marked failed. That's what you want: monitoring shows red, and someone was told.");
+        return f;
+      }
+      cls.nb_silver = "done"; lab.nb_silver = "✓"; ecls["nb_silver-sp_gold"] = "used";
+      cls.teams_alert = "skip"; lab.teams_alert = "skip";
+      fr("nb_silver succeeded, so its success path fires and its failure path (teams_alert) is skipped. No alert needed.");
+      cls.sp_gold = "active";
+      fr("sp_gold runs a stored procedure in the Warehouse to rebuild the Gold tables.");
+      cls.sp_gold = "done"; lab.sp_gold = "✓"; ecls["sp_gold-refresh_bi"] = "used"; cls.refresh_bi = "active";
+      fr("Gold is ready. refresh_bi refreshes the Power BI semantic model.");
+      cls.refresh_bi = "done"; lab.refresh_bi = "✓";
+      fr("Run status = SUCCEEDED. Every leaf activity either succeeded or was skipped because its parent succeeded.");
+      return f;
+    }
+  };
+
+  V["foreach-batch"] = {
+    title: "ForEach: sequential vs parallel (batch count)", kind: "table",
+    modes: [["seq", "Sequential"], ["b2", "Parallel, batch count 2"], ["b4", "Parallel, batch count 4"]],
+    legend: [["active", "copying now"], ["done", "finished"]],
+    gen: function (_, mode) {
+      var T = [["customers", 2], ["orders", 5], ["products", 1], ["payments", 3], ["stores", 1], ["returns", 2]];
+      var slots = { seq: 1, b2: 2, b4: 4 }[mode];
+      var state = T.map(function () { return { st: "waiting", start: "", end: "" }; });
+      var f = [], t = 0, next = 0, running = [];
+      function rows() { return T.map(function (x, i) { return [x[0], x[1] + " min", state[i].st, state[i].start === "" ? "" : "t=" + state[i].start, state[i].end === "" ? "" : "t=" + state[i].end]; }); }
+      function hl() { var o = {}; state.forEach(function (s, i) { var c = s.st === "copying" ? "active" : s.st === "done" ? "done" : null; if (c) { o[i + ",1"] = c; } }); return o; }
+      var head = ["item", "takes", "status", "started", "finished"];
+      function fr(msg) { f.push({ head: head, rows: rows(), hl: hl(), aux: [{ label: "clock", items: ["t = " + t + " min"] }, { label: "running now", items: running.map(function (i) { return T[i][0]; }) }], msg: msg }); }
+      fr(mode === "seq" ? "Sequential = ON: one item at a time, in list order. Like a for-loop in Python."
+        : "Sequential = OFF, batch count " + slots + ": up to " + slots + " iterations run at the same time. When one finishes, the next waiting item starts.");
+      while (next < T.length || running.length) {
+        var started = [];
+        while (running.length < slots && next < T.length) { state[next].st = "copying"; state[next].start = t; running.push(next); started.push(T[next][0]); next++; }
+        if (started.length) fr("t=" + t + ": start " + started.join(", ") + ". " + running.length + " of " + slots + " slot(s) busy.");
+        var soonest = Math.min.apply(null, running.map(function (i) { return state[i].start + T[i][1]; }));
+        t = soonest;
+        var fin = [];
+        running = running.filter(function (i) { if (state[i].start + T[i][1] === t) { state[i].st = "done"; state[i].end = t; fin.push(T[i][0]); return false; } return true; });
+        fr("t=" + t + ": " + fin.join(", ") + " finished" + (next < T.length ? ", freeing a slot." : "."));
+      }
+      fr("All 6 tables done in " + t + " minutes" + (mode === "seq" ? " (the sum of all durations). Try batch count 2 or 4 to see the time drop." : ". Sequential takes 14. More parallelism is faster, but every parallel copy hits the source database at once, so pick a batch count the source can handle."));
+      return f;
+    }
+  };
+
+  V["retry-backoff"] = {
+    title: "Retry intervals: fixed vs increasing delay", kind: "table",
+    modes: [["fixed", "Fixed (30 s every time)"], ["exp", "Increasing delay (exponential back-off)"]],
+    legend: [["swap", "failed attempt"], ["done", "succeeded"], ["cmp", "waiting"]],
+    gen: function (_, mode) {
+      // The source API is down for ~3 minutes (until t=180 s). Each attempt takes 10 s.
+      var waits = mode === "fixed" ? [30, 30, 30, 30] : [22, 48, 95, 205];
+      var ranges = mode === "fixed" ? ["30", "30", "30", "30"] : ["0–30", "30–60", "60–120", "120–240"];
+      var head = ["attempt", "waited before", "allowed range", "starts at", "result"];
+      var rows = [], hl = {}, t = 0, f = [];
+      f.push({ head: head, rows: rows.slice(), msg: "A source API is down for about 3 minutes (until t = 180 s). Each attempt takes 10 s. Retry count = " + waits.length + "." + (mode === "exp" ? " Increasing delay picks a RANDOM wait inside a range that doubles each time." : " Fixed waits exactly 30 s between attempts.") });
+      function push(msg) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), msg: msg }); }
+      rows.push(["1 (first try)", "–", "–", "t=0 s", "✗ 503"]); hl["0,3"] = "swap"; t = 10;
+      push("First attempt at t=0 fails with 503 Service Unavailable.");
+      for (var k = 0; k < waits.length; k++) {
+        var start = t + waits[k], ok = start >= 180;
+        rows.push(["retry " + (k + 1), waits[k] + " s", ranges[k] + " s", "t=" + start + " s", ok ? "✓ 200" : "✗ 503"]);
+        hl[(k + 1) + ",0"] = "cmp"; hl[(k + 1) + ",3"] = ok ? "done" : "swap";
+        t = start + 10;
+        if (ok) { push("Retry " + (k + 1) + " at t=" + start + " s succeeds: the API is back. Total retries used: " + (k + 1) + "."); break; }
+        push("Wait " + waits[k] + " s, retry " + (k + 1) + " at t=" + start + " s… still down.");
+        if (k === waits.length - 1) push("Out of retries at t=" + start + " s: the activity FAILS even though the API comes back at t=180 s. Fixed 30 s gaps burned all retries during the outage.");
+      }
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), msg: mode === "fixed"
+        ? "Fixed intervals are great for blips that last seconds. For longer outages, more retries or increasing delay survive better."
+        : "Increasing delay spreads attempts out, so a few retries cover a long outage and the struggling API isn't hammered. The randomness (jitter) stops 50 pipelines retrying at the exact same second." });
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- cron
+  var CRON_F = [["minute", 0, 59], ["hour", 0, 23], ["day of month", 1, 31], ["month", 1, 12], ["day of week", 0, 6]];
+  var MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  var DOWS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+  var MACROS = { "@hourly": "0 * * * *", "@daily": "0 0 * * *", "@midnight": "0 0 * * *", "@weekly": "0 0 * * 0", "@monthly": "0 0 1 * *", "@yearly": "0 0 1 1 *", "@annually": "0 0 1 1 *" };
+  function cronField(txt, k) {
+    var lo = CRON_F[k][1], hi = CRON_F[k][2], set = {}, any = txt === "*" || txt === "?";
+    var t = txt.toUpperCase();
+    if (k === 3) MONTHS.forEach(function (m, i) { t = t.split(m).join(String(i + 1)); });
+    if (k === 4) DOWS.forEach(function (d, i) { t = t.split(d).join(String(i)); });
+    t.split(",").forEach(function (part) {
+      var step = 1, m = part.split("/");
+      if (m.length > 2) throw new Error("bad step in '" + part + "'");
+      if (m.length === 2) { step = parseInt(m[1], 10); if (!(step > 0)) throw new Error("bad step in '" + part + "'"); }
+      var a, b;
+      if (m[0] === "*" || m[0] === "?") { a = lo; b = hi; }
+      else if (m[0].indexOf("-") > 0) { var r = m[0].split("-"); a = parseInt(r[0], 10); b = parseInt(r[1], 10); }
+      else { a = parseInt(m[0], 10); b = m.length === 2 ? hi : a; }
+      if (k === 4 && b === 7) { set[0] = true; b = 6; if (a === 7) return; }   // 7 also means Sunday
+      if (isNaN(a) || isNaN(b) || a < lo || b > hi || a > b) throw new Error(CRON_F[k][0] + " must be " + lo + "–" + hi + " (got '" + part + "')");
+      for (var v = a; v <= b; v += step) set[v] = true;
+    });
+    return { any: any, set: set };
+  }
+  function cronWords(txt, k) {
+    var name = CRON_F[k][0];
+    if (txt === "*" || txt === "?") return "every " + name;
+    var m = /^\*\/(\d+)$/.exec(txt);
+    if (m) return "every " + m[1] + " " + ["minutes", "hours", "days", "months", "days of the week"][k] + " (starting from " + CRON_F[k][1] + ")";
+    var pretty = txt.toUpperCase();
+    if (k === 3) pretty = pretty.replace(/\d+/g, function (d) { return MONTHS[+d - 1] || d; });
+    if (k === 4) pretty = pretty.replace(/\d+/g, function (d) { return DOWS[+d % 7] || d; });
+    return name + " " + pretty.replace(/,/g, ", ").replace(/-/g, " to ");
+  }
+
+  V["cron"] = {
+    title: "Read a cron expression and see when it fires", kind: "table", input: "30 2 * * 1-5",
+    parse: function (raw) { return (raw || "").trim() || "30 2 * * 1-5"; },
+    legend: [["active", "field being explained"], ["found", "next run times"]],
+    gen: function (expr) {
+      var original = expr, e = MACROS[expr.toLowerCase()] || expr, parts = e.split(/\s+/);
+      if (parts.length !== 5) throw new Error("a cron expression needs 5 fields: minute hour day-of-month month day-of-week");
+      var F = parts.map(function (p, k) { return cronField(p, k); });
+      var head = ["field", "value", "meaning"], f = [];
+      var rows = CRON_F.map(function (c, k) { return [c[0] + " (" + c[1] + "–" + c[2] + ")", parts[k], ""]; });
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), msg: "'" + original + "'" + (MACROS[original.toLowerCase()] ? " is a shortcut for '" + e + "'." : "") + " Cron reads 5 fields left to right: minute, hour, day of month, month, day of week." });
+      CRON_F.forEach(function (c, k) {
+        rows[k][2] = cronWords(parts[k], k);
+        var hl = {}; hl[k + ",0"] = "active"; hl[k + ",1"] = "active";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl, msg: c[0] + " = '" + parts[k] + "' → " + rows[k][2] + "." });
+      });
+      var bothDays = !F[2].any && !F[4].any;
+      if (bothDays) f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: { "2,1": "active", "4,1": "active" }, msg: "Gotcha: when BOTH day-of-month and day-of-week are restricted, classic cron fires when EITHER matches (OR, not AND)." });
+      // find next 6 runs from Mon 2 Nov 2026 00:00 UTC
+      var d = new Date(Date.UTC(2026, 10, 2, 0, 0)), runs = [], guard = 0;
+      while (runs.length < 6 && guard < 800000) {
+        guard++;
+        var mo = d.getUTCMonth() + 1, dom = d.getUTCDate(), dow = d.getUTCDay(), hr = d.getUTCHours(), mi = d.getUTCMinutes();
+        var dayOk = bothDays ? (F[2].set[dom] || F[4].set[dow]) : (F[2].set[dom] && F[4].set[dow]);
+        if (!F[3].set[mo] || !dayOk) { d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), dom + 1, 0, 0)); continue; }
+        if (!F[1].set[hr]) { d = new Date(d.getTime() + (60 - mi) * 60000); continue; }
+        if (F[0].set[mi]) runs.push(new Date(d.getTime()));
+        d = new Date(d.getTime() + 60000);
+      }
+      var names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      var rrows = runs.map(function (r, i) { return ["run " + (i + 1), names[r.getUTCDay()] + " " + r.getUTCFullYear() + "-" + pad(r.getUTCMonth() + 1) + "-" + pad(r.getUTCDate()), pad(r.getUTCHours()) + ":" + pad(r.getUTCMinutes())]; });
+      var hl2 = {}; rrows.forEach(function (_, i) { hl2[i + ",0"] = "found"; hl2[i + ",1"] = "found"; });
+      f.push({ head: ["", "date", "time"], rows: rrows.length ? rrows : [["–", "never fires in the next 2 years", ""]], hl: hl2, msg: "Starting from Monday 2 Nov 2026 00:00, the next " + rrows.length + " run times. Remember: these are in the scheduler's time zone (Airflow defaults to UTC)." });
+      return f;
+    }
+  };
+
   // ================================================================ RENDERERS
   function renderArray(stage, fr) {
     var wrap = h("div", "va");

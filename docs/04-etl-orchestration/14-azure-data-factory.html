@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure Data Factory, and how it maps to Fabric · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" open><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a class="active" data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Other orchestrators</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/14-azure-data-factory.html"><h1 id="azure-data-factory-and-how-it-maps-to-fabric">Azure Data Factory, and how it maps to Fabric</h1>
+<p><strong>Azure Data Factory (ADF)</strong> is Microsoft's older, standalone cloud data-integration service, and it's still everywhere: thousands of companies run their pipelines on it, and job descriptions ask for it constantly. The good news: Fabric Data Factory is its successor and roughly 90% of the concepts are identical. This lesson teaches ADF <em>through</em> what you already know, so you can work on ADF projects, migrate them, and answer "ADF vs Fabric" in interviews.</p>
+<h2 id="adf-at-a-glance">ADF at a glance</h2>
+<div class="dg">
+<div class="dg-title">ADF building blocks</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-grey">Linked service<small>connection info:<br>"Azure SQL server X,<br>auth = managed identity"</small></span></div>
+<span class="ar">used by</span>
+<div class="dg-col"><span class="bx c-yellow">Dataset<small>a named pointer to data:<br>"table dbo.orders" or<br>"folder raw/sales/*.csv"</small></span></div>
+<span class="ar">used by</span>
+<div class="dg-col"><span class="bx c-blue">Activity<small>Copy, Data flow,<br>Lookup, ForEach…</small></span></div>
+<span class="ar">grouped in</span>
+<div class="dg-col"><span class="bx c-red">Pipeline<small>started by a Trigger</small></span></div>
+</div>
+<div class="dg-row"><span class="bx c-purple wide">Integration runtime (IR): the compute that runs activities. Azure IR (cloud, managed) · Self-hosted IR (installed in your network for on-prem sources) · Azure-SSIS IR (runs SSIS packages)</span></div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>ADF concept</th>
+<th>What it is</th>
+<th>Fabric equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Data factory</strong></td>
+<td>An Azure resource (in a resource group, billed via the Azure subscription)</td>
+<td>A Fabric <strong>workspace</strong> on a capacity</td>
+</tr>
+<tr>
+<td><strong>Linked service</strong></td>
+<td>Connection details for a data store/compute</td>
+<td><strong>Connection</strong></td>
+</tr>
+<tr>
+<td><strong>Dataset</strong></td>
+<td>Named reference to a table/file/folder plus its format</td>
+<td><em>None</em>: defined inline in the activity</td>
+</tr>
+<tr>
+<td><strong>Pipeline / activity</strong></td>
+<td>Same</td>
+<td>Same (some activity names differ)</td>
+</tr>
+<tr>
+<td><strong>Integration runtime</strong></td>
+<td>Compute for movement/transformation</td>
+<td>Managed by Fabric; on-prem via <strong>on-premises data gateway</strong>, VNet via <strong>VNet data gateway</strong></td>
+</tr>
+<tr>
+<td><strong>Mapping data flow</strong></td>
+<td>Visual, Spark-based transformations</td>
+<td><strong>Dataflow Gen2</strong> (Power Query, plus Mapping Data Flow transforms)</td>
+</tr>
+<tr>
+<td><strong>Triggers</strong></td>
+<td>Schedule, tumbling window, storage event, custom event</td>
+<td>Schedules (incl. interval-based), event triggers via Activator</td>
+</tr>
+<tr>
+<td><strong>Execute Pipeline</strong> activity</td>
+<td>Call a child pipeline</td>
+<td><strong>Invoke pipeline</strong> activity</td>
+</tr>
+<tr>
+<td><strong>Debug</strong> mode + <strong>Publish</strong></td>
+<td>Test in debug, then publish to make live</td>
+<td>Save and Run: no publish step</td>
+</tr>
+<tr>
+<td><strong>ARM templates</strong> for CI/CD</td>
+<td>Export/import JSON templates per environment</td>
+<td>Git integration + deployment pipelines + variable libraries</td>
+</tr>
+<tr>
+<td><strong>Monitor</strong> tab, Azure Monitor alerts</td>
+<td>Run history and metric alerts</td>
+<td>Monitoring hub, workspace monitoring, Activator</td>
+</tr>
+</tbody>
+</table>
+<h2 id="datasets-and-linked-services-the-biggest-difference">Datasets and linked services: the biggest difference</h2>
+<p>In ADF, a Copy activity doesn't point at a table directly. It points at a <strong>dataset</strong>, which points at a <strong>linked service</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Linked service: HOW to connect</span>
+<span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ls_azuresql_erp"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AzureSqlDatabase"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"typeProperties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"connectionString"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Server=tcp:erp.database.windows.net;Database=erp;"</span><span class="p">,</span>
+<span class="w">                        </span><span class="nt">"authenticationType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SystemAssignedManagedIdentity"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+
+<span class="c1">// Dataset: WHAT data (here, parameterised by table name)</span>
+<span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ds_sql_table"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AzureSqlTable"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"linkedServiceName"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"referenceName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ls_azuresql_erp"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"LinkedServiceReference"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"table_name"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"typeProperties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"schema"</span><span class="p">:</span><span class="w"> </span><span class="s2">"dbo"</span><span class="p">,</span><span class="w"> </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"@dataset().table_name"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Expression"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+
+<span class="c1">// Pipeline activity: USES the dataset, passing a value</span>
+<span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"copy_table"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Copy"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"inputs"</span><span class="p">:</span><span class="w">  </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"referenceName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ds_sql_table"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DatasetReference"</span><span class="p">,</span>
+<span class="w">                 </span><span class="nt">"parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"table_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"@item().source_table"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"referenceName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ds_adls_parquet"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DatasetReference"</span><span class="p">,</span>
+<span class="w">                 </span><span class="nt">"parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"folder"</span><span class="p">:</span><span class="w"> </span><span class="s2">"@item().source_table"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+
+<p>Three layers of indirection. Powerful for reuse, but a lot of objects. Fabric removed the dataset layer: the Copy activity's Source tab holds the connection and the table/query directly. When migrating ADF to Fabric, datasets disappear and their settings move inline.</p>
+<h2 id="triggers-in-adf">Triggers in ADF</h2>
+<table>
+<thead>
+<tr>
+<th>ADF trigger</th>
+<th>Behaviour</th>
+<th>Fabric today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Schedule trigger</strong></td>
+<td>Wall-clock recurrence</td>
+<td>Pipeline schedules</td>
+</tr>
+<tr>
+<td><strong>Tumbling window trigger</strong></td>
+<td>Fixed, non-overlapping windows with <code>windowStart</code>/<code>windowEnd</code>; supports dependencies between windows, retries and backfill of past windows</td>
+<td>Interval-based schedules (preview) with Window start/end; window-coverage run conditions</td>
+</tr>
+<tr>
+<td><strong>Storage event trigger</strong></td>
+<td>Blob created/deleted in ADLS/Blob (via Event Grid)</td>
+<td>Event triggers on Azure Blob / OneLake events</td>
+</tr>
+<tr>
+<td><strong>Custom event trigger</strong></td>
+<td>Custom Event Grid topics</td>
+<td>Activator/Real-Time hub events</td>
+</tr>
+</tbody>
+</table>
+<p>A schedule trigger in ADF JSON looks like this, and you'll see similar shapes in Fabric's schedule definitions:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tr_daily_0200"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ScheduleTrigger"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"typeProperties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"recurrence"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"frequency"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Day"</span><span class="p">,</span><span class="w"> </span><span class="nt">"interval"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"startTime"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-01-01T02:00:00"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"timeZone"</span><span class="p">:</span><span class="w"> </span><span class="s2">"India Standard Time"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"schedule"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"hours"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="nt">"minutes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"pipelines"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"pipelineReference"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"referenceName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pl_sales_nightly"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">                     </span><span class="nt">"parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"run_date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"@formatDateTime(addDays(trigger().scheduledTime, -1), 'yyyy-MM-dd')"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+
+<p>Note <code>trigger().scheduledTime</code> (ADF trigger-scope system variable) and, for tumbling windows, <code>trigger().outputs.windowStartTime</code> / <code>windowEndTime</code>.</p>
+<h2 id="integration-runtimes">Integration runtimes</h2>
+<div class="dg">
+<div class="dg-title">Where ADF actually runs your activities</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Azure IR<small>Microsoft-managed, in a region,<br>optionally in a managed VNet</small></span><small>Cloud-to-cloud copies,<br>data flows, external calls</small></div>
+<div class="dg-col"><span class="bx c-yellow">Self-hosted IR<small>software on your own VM/servers</small></span><small>On-prem SQL Server, file shares,<br>sources behind a firewall</small></div>
+<div class="dg-col"><span class="bx c-purple">Azure-SSIS IR<small>a managed cluster that runs<br>SSIS packages</small></span><small>Lift-and-shift of existing<br>SQL Server Integration Services</small></div>
+</div>
+<div class="dg-cap">In Fabric you don't pick runtimes for cloud sources. The self-hosted IR's job is done by the on-premises data gateway; there's no SSIS runtime in Fabric (yet).</div>
+</div>
+
+<h2 id="development-lifecycle-in-adf">Development lifecycle in ADF</h2>
+<p>ADF has a distinctive Git workflow you should be able to describe:</p>
+<ol>
+<li>Each developer works in a <strong>feature branch</strong> in ADF Studio (Git-integrated with Azure DevOps or GitHub). <strong>Debug</strong> runs test unsaved changes.</li>
+<li>A pull request merges into the <strong>collaboration branch</strong> (usually <code>main</code>).</li>
+<li><strong>Publish</strong> generates <strong>ARM templates</strong> into the <code>adf_publish</code> branch (or a build pipeline generates them from <code>main</code> with the npm package, the "automated publish" approach).</li>
+<li>A release pipeline deploys the ARM template to the test and prod factories, overriding parameters such as connection strings and Key Vault names per environment.</li>
+</ol>
+<p>Fabric simplifies this: workspaces sync to Git per item, and deployment pipelines promote items between stage workspaces with variable libraries for environment-specific values.</p>
+<h2 id="mapping-data-flows-in-one-paragraph">Mapping data flows in one paragraph</h2>
+<p>ADF <strong>mapping data flows</strong> are visual, Spark-based transformations: drag sources, joins, derived columns, aggregates and sinks; ADF spins up a Spark cluster to run them. They were ADF's answer to "transform without code at scale". In Fabric, the equivalents are Dataflow Gen2 (Power Query, with Mapping Data Flow transforms available for migrations) for low-code work, and notebooks for code.</p>
+<h2 id="adf-vs-fabric-data-factory">ADF vs Fabric Data Factory</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Azure Data Factory</th>
+<th>Fabric Data Factory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service model</td>
+<td>PaaS: an Azure resource you configure</td>
+<td>SaaS: an item in a Fabric workspace</td>
+</tr>
+<tr>
+<td>Authoring</td>
+<td>ADF Studio (Azure portal)</td>
+<td>Fabric portal, alongside Lakehouses, Warehouses, notebooks, Power BI</td>
+</tr>
+<tr>
+<td>Billing</td>
+<td>Pay per activity run, data movement hours, data flow cluster time</td>
+<td>Fabric capacity (CU) consumption</td>
+</tr>
+<tr>
+<td>Data objects</td>
+<td>Linked services + datasets</td>
+<td>Connections only</td>
+</tr>
+<tr>
+<td>Compute</td>
+<td>Integration runtimes you choose/manage</td>
+<td>Managed; gateways for on-prem/VNet</td>
+</tr>
+<tr>
+<td>Low-code transforms</td>
+<td>Mapping data flows</td>
+<td>Dataflow Gen2</td>
+</tr>
+<tr>
+<td>Incremental movement</td>
+<td>Build it, or CDC resources</td>
+<td>Copy job (watermark/CDC), Mirroring</td>
+</tr>
+<tr>
+<td>Code-first orchestration</td>
+<td>Workflow Orchestration Manager (managed Airflow)</td>
+<td>Apache Airflow job</td>
+</tr>
+<tr>
+<td>Notifications</td>
+<td>Azure Monitor alerts, Logic Apps</td>
+<td>Built-in Outlook and Teams activities, Activator</td>
+</tr>
+<tr>
+<td>Publish</td>
+<td>Debug → Publish</td>
+<td>Save and Run</td>
+</tr>
+<tr>
+<td>Unique to ADF today</td>
+<td>SSIS IR, managed VNet with private endpoints, very mature ecosystem</td>
+<td></td>
+</tr>
+<tr>
+<td>Unique to Fabric</td>
+<td></td>
+<td>OneLake integration, Notebook/Semantic model refresh activities, Copy job, Mirroring, Monitoring hub across workloads</td>
+</tr>
+</tbody>
+</table>
+<h3 id="when-would-a-company-still-choose-adf">When would a company still choose ADF?</h3>
+<ul>
+<li>A large existing ADF estate that works, and no Fabric capacity.</li>
+<li><strong>SSIS packages</strong> that must keep running (Azure-SSIS IR).</li>
+<li>Strict network isolation needs met by ADF's managed VNet and private endpoints today.</li>
+<li>The target isn't Fabric at all (e.g. loading Azure SQL, Databricks or Snowflake).</li>
+</ul>
+<p>Microsoft's direction is clear, though: Fabric Data Factory is "the next generation", with built-in tooling to upgrade ADF and Synapse pipelines into Fabric, and an Invoke pipeline activity that can even call existing ADF pipelines from Fabric during a gradual migration.</p>
+<h2 id="migrating-an-adf-pipeline-to-fabric-a-checklist">Migrating an ADF pipeline to Fabric: a checklist</h2>
+<ol>
+<li><strong>Inventory:</strong> pipelines, linked services, datasets, triggers, IRs, data flows, global parameters.</li>
+<li><strong>Connections:</strong> recreate each linked service as a Fabric connection; self-hosted IR → on-premises data gateway.</li>
+<li><strong>Datasets:</strong> fold their settings into each activity's source/destination.</li>
+<li><strong>Activities:</strong> Execute Pipeline → Invoke pipeline; Validation → Get Metadata + If; Synapse notebook → Fabric notebook; data flows → Dataflow Gen2 or notebooks.</li>
+<li><strong>Expressions:</strong> mostly unchanged. Replace <code>@dataset().x</code> and <code>@linkedService().x</code>, and trigger variables (<code>trigger().scheduledTime</code>) with Fabric equivalents (<code>pipeline().TriggerTime</code>, interval window parameters).</li>
+<li><strong>Triggers:</strong> schedules → Fabric schedules; tumbling window → interval-based schedules; storage events → event triggers.</li>
+<li><strong>CI/CD:</strong> ARM-template releases → Git integration + deployment pipelines + variable libraries.</li>
+<li><strong>Validate:</strong> run both side by side for a period, compare row counts and totals, then switch off ADF triggers.</li>
+</ol>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-translate-the-vocabulary-easy">1. Translate the vocabulary <span class="tag easy">Easy</span></h4>
+<p>Give the Fabric term for: linked service, self-hosted integration runtime, Execute Pipeline activity, mapping data flow, Publish.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Connection; on-premises data gateway; Invoke pipeline activity; Dataflow Gen2 (or a notebook); no equivalent: Fabric saves directly (Save and Run).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-why-three-layers-medium">2. Why three layers? <span class="tag medium">Medium</span></h4>
+<p>In ADF, why might a team create one parameterised dataset <code>ds_sql_table(table_name)</code> instead of 50 datasets?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>One dataset that takes the table name as a parameter can be reused by a metadata-driven pipeline: Lookup the config list, ForEach over it, and pass <code>@item().source_table</code> into the dataset. Fifty datasets would mean fifty objects to maintain, deploy and keep in sync. (In Fabric the same idea is simply a dynamic table name on the Copy activity.)</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-tumbling-window-medium">3. Tumbling window <span class="tag medium">Medium</span></h4>
+<p>Explain what a tumbling window trigger gives you that a schedule trigger doesn't, with a use case.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>A tumbling window trigger creates a series of fixed-size, contiguous, non-overlapping windows and passes each run its <code>windowStartTime</code>/<code>windowEndTime</code>. Each window has its own state: it can be retried, it can depend on other windows (e.g. a daily window waiting for 24 hourly ones), and windows in the past can be backfilled by setting a past start date. Use case: hourly incremental loads of event data, where every hour must be processed exactly once and failed hours re-run without affecting others. A schedule trigger only says "start at this time".</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-interview-adf-or-fabric-for-a-new-project-hard">4. Interview: "ADF or Fabric for a new project?" <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Show solution</summary>
+<p>"For a new analytics project where the destination is a lakehouse or warehouse in Fabric, I'd choose Fabric Data Factory: it's the successor, it's integrated with OneLake, notebooks and Power BI, Copy job and Mirroring cover incremental ingestion with little effort, and capacity-based billing is predictable. I'd consider ADF if we need SSIS packages, ADF-specific networking like managed VNet with private endpoints that Fabric doesn't yet match for our sources, or if the company already has a large, healthy ADF estate and no Fabric capacity. Skills transfer either way: pipelines, activities, expressions and patterns are nearly identical, and Fabric's Invoke pipeline can call ADF pipelines during a gradual migration."</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/14-azure-data-factory.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/13-orchestration-patterns.html">← Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a><a class="next" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#adf-at-a-glance">ADF at a glance</a></li>
+<li><a href="#datasets-and-linked-services-the-biggest-difference">Datasets and linked services: the biggest difference</a></li>
+<li><a href="#triggers-in-adf">Triggers in ADF</a></li>
+<li><a href="#integration-runtimes">Integration runtimes</a></li>
+<li><a href="#development-lifecycle-in-adf">Development lifecycle in ADF</a></li>
+<li><a href="#mapping-data-flows-in-one-paragraph">Mapping data flows in one paragraph</a></li>
+<li><a href="#adf-vs-fabric-data-factory">ADF vs Fabric Data Factory</a></li>
+<li><a href="#migrating-an-adf-pipeline-to-fabric-a-checklist">Migrating an ADF pipeline to Fabric: a checklist</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
