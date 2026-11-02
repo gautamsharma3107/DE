@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fabric Lakehouse · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" open><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a class="active" data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🏛️ Warehouses &amp; Lakehouses › Microsoft Fabric</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html"><h1 id="the-fabric-lakehouse">The Fabric Lakehouse</h1>
+<p>A <strong>Lakehouse</strong> is the Fabric item for Spark-first data engineering. It's a OneLake folder with two halves (<strong>Files</strong> for anything, <strong>Tables</strong> for Delta tables), plus a free, automatic <strong>SQL analytics endpoint</strong> so SQL users and Power BI can query the tables without touching Spark. You used it in Sections 3 and 4; this lesson covers how it works and how to use it well.</p>
+<h2 id="anatomy-of-a-lakehouse">Anatomy of a Lakehouse</h2>
+<div class="dg">
+<div class="dg-title">Creating lh_sales gives you three things</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-green">Lakehouse<small>lh_sales</small></span><div class="dg-row"><span class="bx c-yellow">Files/<small>raw CSV, JSON, images,<br>any folder structure</small></span><span class="bx c-blue">Tables/<small>Delta tables<br>in schemas (dbo, …)</small></span></div></div>
+<span class="ar">auto-created</span>
+<div class="dg-col"><span class="bx c-purple">SQL analytics endpoint<small>lh_sales (read-only T-SQL)<br>views, functions, permissions</small></span></div>
+</div>
+<div class="dg-cap">Spark reads and writes both halves. The SQL endpoint sees only Tables, and only reads them (no INSERT/UPDATE).</div>
+</div>
+
+<h3 id="files-vs-tables">Files vs Tables</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Files</th>
+<th>Tables</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Holds</td>
+<td>Anything: CSV, JSON, Parquet, images, PDFs</td>
+<td>Delta tables only</td>
+</tr>
+<tr>
+<td>Structure</td>
+<td>Your own folders</td>
+<td><code>Tables/&lt;schema&gt;/&lt;table&gt;/</code></td>
+</tr>
+<tr>
+<td>Visible to SQL endpoint / Power BI</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>Landing zone, raw Bronze files, exports, ML artefacts</td>
+<td>Bronze/Silver/Gold tables</td>
+</tr>
+<tr>
+<td>How you read it</td>
+<td><code>spark.read.csv("Files/landing/…")</code></td>
+<td><code>spark.read.table("dbo.orders")</code>, SQL</td>
+</tr>
+</tbody>
+</table>
+<p>A good habit: land raw files in <code>Files/landing/&lt;source&gt;/&lt;date&gt;/</code>, then load them into <code>Tables</code> as Bronze Delta tables as soon as possible. Tables are queryable, typed and versioned; files are not.</p>
+<h2 id="schemas">Schemas</h2>
+<p>New lakehouses are <strong>schema-enabled</strong>: tables live in schemas, just like a database (<code>dbo.orders</code>, <code>sales.orders</code>, <code>finance.budget</code>). You can create schemas for layers or domains and even <strong>schema shortcuts</strong> that map a whole schema to another location.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Spark SQL in a notebook attached to lh_sales</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">SCHEMA</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">silver</span><span class="p">;</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">order_id</span><span class="w">    </span><span class="nb">BIGINT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">customer_id</span><span class="w"> </span><span class="nb">BIGINT</span><span class="p">,</span>
+<span class="w">    </span><span class="n">order_ts</span><span class="w">    </span><span class="k">TIMESTAMP</span><span class="p">,</span>
+<span class="w">    </span><span class="n">amount</span><span class="w">      </span><span class="nb">DECIMAL</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="mi">2</span><span class="p">),</span>
+<span class="w">    </span><span class="n">status</span><span class="w">      </span><span class="n">STRING</span>
+<span class="p">)</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="n">DELTA</span>
+<span class="k">CLUSTER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="p">(</span><span class="n">order_ts</span><span class="p">);</span>
+
+<span class="c1">-- Four-part names reach other lakehouses in the workspace</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">lh_crm</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">customers</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="managed-vs-external-unmanaged-tables">Managed vs external (unmanaged) tables</h2>
+<div class="split">
+<div>
+<p><strong>Managed table</strong>: lives under <code>Tables/</code>. Fabric owns its files. <code>DROP TABLE</code> deletes metadata <strong>and</strong> data. This is what you want 95% of the time.</p>
+<div class="highlight"><pre><span></span><code><span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"silver.orders"</span><span class="p">)</span>
+</code></pre></div>
+
+</div>
+<div>
+<p><strong>External table</strong>: Spark metadata points at a path elsewhere (for example <code>Files/…</code>). <code>DROP TABLE</code> removes only metadata. External Delta tables created this way are <strong>not</strong> shown by the SQL endpoint; create a Table <strong>shortcut</strong> instead if SQL users need it.</p>
+<div class="highlight"><pre><span></span><code><span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"delta"</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"Files/ext/orders"</span><span class="p">)</span>
+</code></pre></div>
+
+</div>
+</div>
+<h2 id="ways-to-load-data-into-a-lakehouse">Ways to load data into a Lakehouse</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Code?</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Upload</strong> + right-click <strong>Load to Tables</strong></td>
+<td>No</td>
+<td>One-off CSV/Parquet files, demos</td>
+</tr>
+<tr>
+<td><strong>Copy job / pipeline Copy activity</strong></td>
+<td>No</td>
+<td>Scheduled ingestion from databases, files, APIs (Section 4)</td>
+</tr>
+<tr>
+<td><strong>Dataflow Gen2</strong></td>
+<td>Low-code</td>
+<td>Power Query cleaning of messy sources</td>
+</tr>
+<tr>
+<td><strong>Notebook</strong> (PySpark, or Python for small data)</td>
+<td>Yes</td>
+<td>Real transformations, MERGE, complex logic</td>
+</tr>
+<tr>
+<td><strong>Shortcut / Mirroring</strong></td>
+<td>No</td>
+<td>Data that already exists elsewhere (lesson 5)</td>
+</tr>
+<tr>
+<td><strong>Eventstream</strong></td>
+<td>No</td>
+<td>Real-time events (Section 8)</td>
+</tr>
+</tbody>
+</table>
+<p>A typical Bronze → Silver notebook cell:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">functions</span> <span class="k">as</span> <span class="n">F</span>
+
+<span class="n">raw</span> <span class="o">=</span> <span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+       <span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/landing/orders/2026-03-02/*.csv"</span><span class="p">))</span>
+
+<span class="n">bronze</span> <span class="o">=</span> <span class="p">(</span><span class="n">raw</span>
+    <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"_ingested_at"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">current_timestamp</span><span class="p">())</span>
+    <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"_source_file"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"_metadata.file_path"</span><span class="p">)))</span>
+<span class="n">bronze</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"bronze.orders"</span><span class="p">)</span>
+
+<span class="n">silver</span> <span class="o">=</span> <span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"bronze.orders"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">select</span><span class="p">(</span>
+        <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"bigint"</span><span class="p">),</span>
+        <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"bigint"</span><span class="p">),</span>
+        <span class="n">F</span><span class="o">.</span><span class="n">to_timestamp</span><span class="p">(</span><span class="s2">"order_ts"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"order_ts"</span><span class="p">),</span>
+        <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"decimal(12,2)"</span><span class="p">),</span>
+        <span class="n">F</span><span class="o">.</span><span class="n">lower</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">trim</span><span class="p">(</span><span class="s2">"status"</span><span class="p">))</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"status"</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">dropDuplicates</span><span class="p">([</span><span class="s2">"order_id"</span><span class="p">]))</span>
+<span class="n">silver</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"silver.orders"</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="the-sql-analytics-endpoint">The SQL analytics endpoint</h2>
+<p>Every Lakehouse gets a SQL analytics endpoint automatically. It's powered by the <strong>same engine as the Fabric Warehouse</strong>, and gives SQL analysts and tools (SSMS, VS Code, Power BI, Excel) a T-SQL view of the Delta tables.</p>
+<div class="walk" data-title="From a Spark write to a SQL query">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">Notebook<small>saveAsTable("silver.orders")</small></span><span class="ar"></span><span class="bx c-green">Tables/silver/orders<small>new Delta version</small></span></div>
+</div>
+<p class="say">A Spark job commits a new version of <code>silver.orders</code>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">_delta_log</span><span class="ar">metadata sync</span><span class="bx c-blue">SQL endpoint catalog<small>silver.orders (schema, files)</small></span></div>
+</div>
+<p class="say">A background <strong>metadata sync</strong> notices the new Delta version and updates the SQL endpoint's table list and schema. Usually this takes seconds, but it can lag (for example with many tables). You can trigger a refresh from the UI or API if a pipeline needs the newest data immediately.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">SELECT status, COUNT(*) FROM silver.orders GROUP BY status</span><span class="ar"></span><span class="bx c-green">result</span></div>
+</div>
+<p class="say">Analysts run T-SQL. The engine reads the same Parquet files Spark wrote. No copy, no import.</p>
+</div>
+</div>
+<p>What you <strong>can</strong> and <strong>can't</strong> do in the SQL endpoint:</p>
+<table>
+<thead>
+<tr>
+<th>✔ Can</th>
+<th>✘ Can't</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SELECT</code> across all tables, cross-database queries with other lakehouses/warehouses in the workspace</td>
+<td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>MERGE</code> on lakehouse tables (write with Spark, or use a Warehouse)</td>
+</tr>
+<tr>
+<td>Create <strong>views</strong>, inline table-valued functions, stored procedures (read logic)</td>
+<td>Create tables</td>
+</tr>
+<tr>
+<td><code>GRANT</code>/<code>DENY</code>, row-level security, column-level security, dynamic data masking</td>
+<td>Change Delta table properties</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="c1">-- In the SQL analytics endpoint of lh_sales</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">gold</span><span class="p">.</span><span class="n">v_daily_revenue</span><span class="w"> </span><span class="k">AS</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">CAST</span><span class="p">(</span><span class="n">order_ts</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">date</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">order_date</span><span class="p">,</span>
+<span class="w">       </span><span class="k">SUM</span><span class="p">(</span><span class="n">amount</span><span class="p">)</span><span class="w">            </span><span class="k">AS</span><span class="w"> </span><span class="n">revenue</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">               </span><span class="k">AS</span><span class="w"> </span><span class="n">orders</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'completed'</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">CAST</span><span class="p">(</span><span class="n">order_ts</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">date</span><span class="p">);</span>
+</code></pre></div>
+
+<h2 id="keeping-lakehouse-tables-healthy">Keeping Lakehouse tables healthy</h2>
+<p>In a Lakehouse <strong>you</strong> own table maintenance (in a Warehouse, Fabric does it for you).</p>
+<div class="dg">
+<div class="dg-title">Small files problem → maintenance</div>
+<div class="dg-row"><span class="bx c-red">96 tiny files/day<small>15-minute appends</small></span><span class="ar">OPTIMIZE</span><span class="bx c-green">2 healthy files<small>~128 MB–1 GB each</small></span><span class="ar">VACUUM (7 days)</span><span class="bx c-ghost">old files deleted</span></div>
+</div>
+
+<p>Options:</p>
+<ol>
+<li><strong>Auto compaction / optimize write</strong> (table properties or session config): merges small files as you write. Turn on for frequently written Silver/Gold tables.</li>
+<li><strong>Table maintenance</strong> in the Lakehouse UI (right-click a table → Maintenance): runs OPTIMIZE (with V-Order) and VACUUM without code.</li>
+<li><strong>Notebook or pipeline activity</strong> on a schedule:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="n">OPTIMIZE</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="p">;</span><span class="w">                         </span><span class="c1">-- compaction (+ clustering)</span>
+<span class="n">OPTIMIZE</span><span class="w"> </span><span class="n">gold</span><span class="p">.</span><span class="n">fact_sales</span><span class="w"> </span><span class="n">VORDER</span><span class="p">;</span><span class="w">                </span><span class="c1">-- force V-Order for Power BI</span>
+<span class="k">VACUUM</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="w"> </span><span class="n">RETAIN</span><span class="w"> </span><span class="mi">168</span><span class="w"> </span><span class="n">HOURS</span><span class="p">;</span><span class="w">          </span><span class="c1">-- 7 days</span>
+<span class="k">DESCRIBE</span><span class="w"> </span><span class="n">DETAIL</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="p">;</span><span class="w">                  </span><span class="c1">-- numFiles, sizeInBytes</span>
+</code></pre></div>
+
+<h2 id="python-notebooks-and-small-data">Python notebooks and small data</h2>
+<p>Not everything needs Spark. Fabric <strong>Python notebooks</strong> (single machine, no cluster start-up) with pandas, Polars or DuckDB can read and write Delta tables in the Lakehouse. For files under a few GB they start faster and use fewer CUs. Use Spark when data is large or you need distributed joins.</p>
+<h2 id="lakehouse-security-in-brief">Lakehouse security in brief</h2>
+<ul>
+<li><strong>Workspace roles</strong> give access to everything in the workspace.</li>
+<li><strong>Share</strong> the Lakehouse item with "Read all SQL data" (SQL endpoint only) or "Read all Apache Spark data" (OneLake files) for people outside the workspace.</li>
+<li><strong>OneLake security</strong> roles restrict folders/tables (and rows/columns) consistently across Spark, SQL and Power BI.</li>
+<li><strong>SQL endpoint permissions</strong> (<code>GRANT</code>, RLS, CLS, masking) apply only to queries that come through SQL.</li>
+</ul>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-files-or-tables-easy">1. Files or Tables? <span class="tag easy">Easy</span></h4>
+<p>Where should each go: (a) a daily ZIP of vendor CSVs, (b) cleaned customer records analysts query in Power BI, (c) product photos for an ML model, (d) the raw orders after loading them as Delta?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <strong>Files</strong> (landing). (b) <strong>Tables</strong> (Silver/Gold Delta, visible to SQL and Power BI). (c) <strong>Files</strong>. (d) <strong>Tables</strong> (a Bronze Delta table, for example <code>bronze.orders</code>).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-my-update-failed-easy">2. "My UPDATE failed" <span class="tag easy">Easy</span></h4>
+<p>An analyst connects SSMS to the Lakehouse's SQL analytics endpoint and runs <code>UPDATE silver.orders SET status='void' WHERE order_id=7</code>. It fails. Why, and what are two correct ways to make this change?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>The SQL analytics endpoint is <strong>read-only</strong> for lakehouse tables. Options: run the UPDATE with <strong>Spark SQL in a notebook</strong> (<code>UPDATE silver.orders SET status='void' WHERE order_id=7</code>), or, if the team wants T-SQL writes, keep that table in a <strong>Fabric Warehouse</strong> instead of the Lakehouse.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-where-did-my-table-go-medium">3. Where did my table go? <span class="tag medium">Medium</span></h4>
+<p>A notebook ran <code>df.write.format("delta").save("Files/curated/orders")</code>. Spark can read it, but the SQL endpoint and Power BI don't show any <code>orders</code> table. Explain and fix.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>The data was written as a Delta folder under <strong>Files</strong>, not as a managed table under <strong>Tables</strong>, so the SQL endpoint doesn't discover it. Fix: write with <code>saveAsTable("silver.orders")</code> (managed), or create a <strong>Table shortcut</strong> pointing to <code>Files/curated/orders</code> so it appears under Tables.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-fresh-data-stale-query-medium">4. Fresh data, stale query <span class="tag medium">Medium</span></h4>
+<p>A pipeline runs a notebook that rebuilds <code>gold.fact_sales</code>, then immediately runs a SQL script against the SQL endpoint that reads it. Occasionally the SQL step reads the previous day's data. Why, and what do you do?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>The SQL analytics endpoint learns about new Delta versions through a background <strong>metadata sync</strong>, which can lag behind the Spark commit. Fixes: trigger a metadata refresh of the SQL endpoint (UI or REST API) as a pipeline step before the SQL step, or run the downstream logic in Spark, or build Gold in a <strong>Warehouse</strong>, where T-SQL writes are visible immediately.</p>
+</details>
+</div>
+<p>Next: the Fabric Warehouse, for teams who think in T-SQL.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">← Shortcuts &amp; Mirroring</a><a class="next" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#anatomy-of-a-lakehouse">Anatomy of a Lakehouse</a></li>
+<li><a href="#schemas">Schemas</a></li>
+<li><a href="#managed-vs-external-unmanaged-tables">Managed vs external (unmanaged) tables</a></li>
+<li><a href="#ways-to-load-data-into-a-lakehouse">Ways to load data into a Lakehouse</a></li>
+<li><a href="#the-sql-analytics-endpoint">The SQL analytics endpoint</a></li>
+<li><a href="#keeping-lakehouse-tables-healthy">Keeping Lakehouse tables healthy</a></li>
+<li><a href="#python-notebooks-and-small-data">Python notebooks and small data</a></li>
+<li><a href="#lakehouse-security-in-brief">Lakehouse security in brief</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
