@@ -1,24 +1,66 @@
 ---
 title: "Overview & Roadmap"
-group: Coming next
-time: 10 min
+group: Foundations
+time: 15 min
 ---
 
 # Streaming: Overview & Roadmap
 
-!!! note "This section is being written"
-    The full lessons for this section are coming next. This page shows exactly what will be covered so you know where you're headed.
+**Tool focus: Microsoft Fabric Real-Time Intelligence (Eventstream, Eventhouse, KQL, Activator).** Apache Kafka, Spark Structured Streaming and Azure Event Hubs are covered in depth too, because almost every streaming job description mentions them and the ideas transfer one-to-one.
 
-**Tool focus: Fabric Real-Time Intelligence.**
+Everything you built in Sections 3 and 4 was **batch**: a pipeline wakes up at 02:00, processes yesterday's data, and goes back to sleep. That's perfect for a daily sales report. It's useless for a bank that must block a stolen card *before* the second purchase, a delivery app showing where your rider is *now*, or a factory that must stop a machine *the moment* its temperature spikes.
 
-Processing data the moment it arrives: clicks, IoT sensors, payments. Learn Kafka's core ideas, then build real-time flows with Fabric **Eventstreams**, **Eventhouse** (KQL) and **Activator**.
+**Streaming** means processing each piece of data (an **event**) seconds after it happens, continuously, forever. This section teaches you how that works, from the core ideas to a complete real-time pipeline in Fabric.
 
 ## The big picture
 
-**Batch** is like collecting the post once a day; **streaming** is reading each message the moment it arrives. Streaming is needed when minutes matter: fraud detection, live dashboards, sensor alarms.
+<div class="dg">
+<div class="dg-title">A real-time data platform, end to end</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">Producers</span><span class="bx c-grey">📱 mobile app<small>clicks, orders</small></span><span class="bx c-grey">🌡️ IoT sensors<small>temperature</small></span><span class="bx c-grey">🗄️ database<small>row changes (CDC)</small></span></div>
+<span class="ar">events</span>
+<div class="dg-col"><span class="dg-label">Event broker (the "log")</span><span class="bx c-blue">Kafka / Event Hubs /<br>Eventstream<small>stores events in order,<br>lets many readers replay them</small></span></div>
+<span class="ar">read</span>
+<div class="dg-col"><span class="dg-label">Stream processing</span><span class="bx c-purple">Eventstream transforms<small>filter, group by window</small></span><span class="bx c-purple">Spark Structured Streaming<small>complex logic, Delta</small></span></div>
+<span class="ar">write</span>
+<div class="dg-col"><span class="dg-label">Serve &amp; act</span><span class="bx c-green">Eventhouse (KQL)<small>live dashboards</small></span><span class="bx c-yellow">Lakehouse (Delta)<small>history, batch jobs</small></span><span class="bx c-red">Activator<small>alerts &amp; actions</small></span></div>
+</div>
+<div class="dg-cap">Producers don't talk to consumers directly. They write to a <b>broker</b>, which keeps an ordered, replayable log. Any number of processors and consumers read from it independently.</div>
+</div>
+
+## Batch vs streaming in one picture
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**📦 Batch** is like the postman: letters pile up all day and are delivered together once.
+
+- Runs on a schedule (hourly, nightly)
+- Processes a **bounded** set: "all of yesterday"
+- Latency: minutes to hours
+- Simple to reason about and re-run
+
+</div>
+<div markdown="1">
+
+**🌊 Streaming** is like a phone call: each word arrives as it's spoken.
+
+- Runs continuously
+- Processes an **unbounded** stream: it never "ends"
+- Latency: milliseconds to seconds
+- Needs new ideas: windows, watermarks, offsets, state
+
+</div>
+</div>
+
+Those "new ideas" are what make streaming feel hard at first. Each gets its own lesson with animations, so by the end they'll feel as natural as `GROUP BY`.
+
+## Kafka in one picture
+
+Apache Kafka is the most famous event broker, and Azure Event Hubs and Fabric Eventstream both speak its protocol. Here's the core idea; Lessons 3–8 unpack it.
 
 <div class="dg">
-<div class="dg-title">Kafka in one picture</div>
+<div class="dg-title">Topic "payments" with 3 partitions</div>
 <div class="dg-row nowrap top">
 <div class="dg-col"><span class="bx c-blue">Producer<small>payment app</small></span><span class="bx c-blue">Producer<small>website</small></span></div>
 <span class="ar"></span>
@@ -32,9 +74,13 @@ Processing data the moment it arrives: clicks, IoT sensors, payments. Learn Kafk
 <div class="dg-cap">A topic is an append-only log split into partitions. Each event gets an <b>offset</b> (the small number). Consumers remember the last offset they processed, so they can resume after a crash.</div>
 </div>
 
-### Windows: grouping an endless stream
+Try it: type your own keys and watch where each event lands.
 
-You can't `GROUP BY` an endless stream, so you group by **time windows**.
+<div class="viz" data-viz="kafka-partitioner"></div>
+
+## Windows: how you GROUP BY something endless
+
+You can't compute "total sales" of a stream that never ends. Instead you ask "total sales **per minute**". Those time buckets are **windows**, and they're placed by **event time** (when the thing happened), not arrival time.
 
 <div class="dg">
 <div class="dg-title">Tumbling 1-minute windows (no overlap)</div>
@@ -45,43 +91,77 @@ You can't `GROUP BY` an endless stream, so you group by **time windows**.
 <circle cx="390" cy="45" r="7" class="f-yellow"/><circle cx="430" cy="45" r="7" class="f-yellow"/><circle cx="470" cy="45" r="7" class="f-yellow"/><circle cx="500" cy="45" r="7" class="f-yellow"/>
 <text x="100" y="92" text-anchor="middle">10:00 → 3 events</text><text x="270" y="92" text-anchor="middle">10:01 → 2 events</text><text x="440" y="92" text-anchor="middle">10:02 → 4 events</text>
 </svg>
-<div class="dg-cap">Each dot is an event placed by its <b>event time</b> (when it happened), not when it arrived. A <b>watermark</b> says how long to wait for late events before closing a window.</div>
+<div class="dg-cap">Each dot is an event placed by its <b>event time</b>. A <b>watermark</b> says how long to wait for late events before a window's answer is final.</div>
 </div>
+
+## The same flow in Microsoft Fabric
 
 <div class="dg">
-<div class="dg-title">The same flow in Fabric Real-Time Intelligence</div>
-<div class="dg-row"><span class="bx c-blue">Event Hubs / IoT / Kafka</span><span class="ar"></span><span class="bx c-purple">Eventstream<small>filter, aggregate</small></span><span class="ar"></span><span class="bx c-green">Eventhouse<small>KQL database</small></span><span class="ar"></span><span class="bx c-yellow">Real-time dashboard</span></div>
-<div class="dg-row nowrap"><span class="bx c-red">Activator<small>alert when value > threshold</small></span></div>
+<div class="dg-title">Fabric Real-Time Intelligence</div>
+<div class="dg-row"><span class="bx c-blue">Event Hubs / IoT Hub /<br>Kafka / CDC / custom app</span><span class="ar"></span><span class="bx c-purple">Eventstream<small>filter, group by window, join</small></span><span class="ar"></span><span class="bx c-green">Eventhouse<small>KQL database</small></span><span class="ar"></span><span class="bx c-yellow">Real-Time Dashboard</span></div>
+<div class="dg-row"><span class="bx c-purple">Eventstream</span><span class="ar"></span><span class="bx c-yellow">Lakehouse<small>Delta table</small></span><span class="bx c-red">Activator<small>"alert me when temp &gt; 80"</small></span></div>
+<div class="dg-cap">All of this is no-code to start, with code options (SQL operator, KQL, Spark) when you need more power. The <b>Real-Time hub</b> is the catalogue that lists every stream in your organisation.</div>
 </div>
 
-## What you'll learn
+## Your learning path
 
-1. Batch vs streaming; latency vs throughput
-2. Kafka fundamentals: topics, partitions, offsets, producers, consumers, consumer groups
-3. Delivery guarantees: at-most-once, at-least-once, exactly-once
-4. Event time vs processing time, windows, late data and watermarks
-5. Azure Event Hubs (Kafka-compatible)
-6. Fabric Eventstreams: sources, transformations, destinations
-7. Eventhouse and KQL databases; KQL query basics
-8. Spark Structured Streaming into Delta tables
-9. Real-time dashboards and Activator alerts
-10. Practice: stream events, aggregate per minute, alert on anomalies
+<div class="dg">
+<div class="dg-title">19 lessons in 5 groups</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">1. Foundations<small>batch vs streaming<br>event-driven design</small></span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="bx c-purple">2. Apache Kafka<small>brokers, partitions<br>consumer groups · code<br>Schema Registry · Connect<br>delivery guarantees</small></span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="bx c-yellow">3. Stream processing<small>windows &amp; watermarks<br>Spark Structured Streaming<br>streaming in Fabric Spark</small></span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="bx c-green">4. Fabric RTI<small>Event Hubs · RTI tour<br>Eventstream · KQL<br>dashboards &amp; Activator</small></span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="bx c-red">5. Production<small>patterns &amp; errors<br>project · interview Qs</small></span></div>
+</div>
+</div>
+
+| # | Lesson | You'll be able to… |
+|---|---|---|
+| 2 | Batch vs streaming & event-driven architecture | Decide when streaming is worth it; explain events, pub/sub, queues and logs |
+| 3 | Kafka architecture | Explain brokers, topics, partitions, offsets, replication and retention |
+| 4 | Consumer groups & offsets | Scale consumers, read lag, and explain rebalancing |
+| 5 | Producers & consumers in Python | Write a producer and consumer with keys, acks, commits and error handling |
+| 6 | Schema Registry, Avro & JSON Schema | Define schemas and evolve them without breaking consumers |
+| 7 | Kafka Connect & CDC | Move data in and out of Kafka without code, including Debezium CDC |
+| 8 | Delivery guarantees | Explain at-most-once, at-least-once and exactly-once, and build idempotent sinks |
+| 9 | Event time, windows & watermarks | Pick tumbling/hopping/sliding/session windows and size a watermark |
+| 10 | Spark Structured Streaming basics | Write streaming queries with triggers, output modes and checkpoints |
+| 11 | Structured Streaming in Fabric | Stream from Event Hubs/Kafka into Delta with windows, MERGE and Spark job definitions |
+| 12 | Azure Event Hubs | Create hubs, use the Kafka endpoint, and connect them to Fabric |
+| 13 | Fabric Real-Time Intelligence tour | Know every RTI item and when to use it |
+| 14 | Eventstream in depth | Build sources → transformations → destinations, including the SQL operator |
+| 15 | KQL basics | Query Eventhouse with `where`, `project`, `summarize`, `join` and `render` |
+| 16 | KQL for real-time analytics | Time series, anomaly detection, update policies, materialized views, dashboards and Activator |
+| 17 | Streaming patterns & error handling | Dead-letter queues, retries, replay, backpressure, schema drift, Lambda vs Kappa |
+| 18 | Project | Build a full real-time orders pipeline in Fabric with an alert |
+| 19 | Interview practice | 25 interview-style questions with model answers |
 
 ## Other tools, mapped to Microsoft Fabric
 
-Job descriptions mention many tools. The ideas transfer; this table shows the Fabric equivalent so you can speak about both in interviews.
+Job descriptions name many tools. The ideas are the same; only the names change.
 
-| You'll see in job posts | In Microsoft Fabric |
-|---|---|
-| Apache Kafka / Confluent | Azure Event Hubs + Fabric Eventstreams |
-| Kafka Streams / Flink | Eventstream transformations / Spark Structured Streaming |
-| Druid / ClickHouse | Fabric Eventhouse (KQL) |
+| Idea | Fabric | Azure | Open source / other clouds |
+|---|---|---|---|
+| Event broker / log | Eventstream (Kafka-compatible custom endpoint) | Event Hubs | Apache Kafka, Confluent, Amazon Kinesis/MSK, Google Pub/Sub |
+| No-code stream processing | Eventstream transformations, SQL operator | Stream Analytics | ksqlDB, Kinesis Data Analytics |
+| Code stream processing | Spark Structured Streaming (notebooks, Spark job definitions) | Databricks, Synapse Spark | Apache Flink, Kafka Streams, Spark |
+| Real-time analytics store | Eventhouse / KQL database | Azure Data Explorer | Apache Druid, ClickHouse, Apache Pinot |
+| Alerts on streams | Activator | Azure Monitor alerts, Logic Apps | Custom consumers, PagerDuty rules |
+| Schema registry | Event schema sets (Real-Time hub) | Event Hubs Schema Registry | Confluent Schema Registry, Apicurio |
+| Connectors / CDC | Eventstream sources (incl. database CDC) | Event Hubs + Debezium | Kafka Connect, Debezium |
 
-## Before you start this section
+## Before you start
 
-Make sure you're comfortable with:
+You should be comfortable with:
 
-- Python basics, functions, and working with files (Section 1).
-- SQL up to joins, GROUP BY, CTEs and window functions (Section 2).
+- Python functions, classes, dicts and JSON (Section 1): producers and consumers are just Python programs.
+- SQL `GROUP BY`, joins and window functions (Section 2): stream processing is mostly SQL ideas plus time.
+- PySpark DataFrames and Delta tables in a Fabric Lakehouse (Section 3).
+- Idempotent pipelines, retries and alerts (Section 4): streaming leans on all three even harder.
 
-Get a free **Microsoft Fabric trial** at [app.fabric.microsoft.com](https://app.fabric.microsoft.com/) so you can follow along when the lessons arrive. Official docs: [Microsoft Fabric documentation](https://learn.microsoft.com/fabric/).
+Get a free **Microsoft Fabric trial** at [app.fabric.microsoft.com](https://app.fabric.microsoft.com/) so you can click along. Fabric includes built-in **sample streams** (bicycles, taxis, stock market), so you can build real-time pipelines without owning any devices. The official reference is the [Real-Time Intelligence documentation](https://learn.microsoft.com/fabric/real-time-intelligence/).

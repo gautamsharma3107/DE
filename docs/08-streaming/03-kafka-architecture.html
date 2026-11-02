@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kafka architecture: brokers, topics, partitions, offsets · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" open><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a class="active" data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Apache Kafka</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="08-streaming/03-kafka-architecture.html"><h1 id="kafka-architecture-brokers-topics-partitions-offsets">Kafka architecture: brokers, topics, partitions, offsets</h1>
+<p><strong>Apache Kafka</strong> is a distributed, durable, append-only <strong>log</strong> for events. It was built at LinkedIn to move trillions of events a day, and today it's the backbone of streaming at most large companies. Azure Event Hubs and Fabric Eventstream both speak the Kafka protocol, so everything in this lesson applies to them too.</p>
+<p>If you understand five words, you understand Kafka: <strong>broker, topic, partition, offset, replica</strong>.</p>
+<h2 id="the-log-kafkas-one-big-idea">The log: Kafka's one big idea</h2>
+<p>A log is the simplest data structure there is: a list you can only <strong>append to</strong> at the end, and <strong>read</strong> from any position.</p>
+<div class="dg">
+<div class="dg-title">A log: append at the end, read from anywhere</div>
+<div class="dg-row nowrap"><div class="cells idx"><span data-i="0">e0</span><span data-i="1">e1</span><span data-i="2">e2</span><span data-i="3">e3</span><span data-i="4">e4</span><span data-i="5" class="hl-g">e5</span></div><span class="ar ar-left">new events<br>appended here</span></div>
+<div class="dg-row"><span class="bx c-blue">Reader A<small>at offset 2</small></span><span class="bx c-purple">Reader B<small>at offset 5 (live)</small></span><span class="bx c-yellow">Reader C<small>replaying from 0</small></span></div>
+<div class="dg-cap">Events are never changed and not deleted when read. Each reader keeps its own position, called its <b>offset</b>. Three readers, three speeds, no interference.</div>
+</div>
+
+<p>Why this matters:</p>
+<ul>
+<li><strong>Ordering</strong>: events stay in the order they were written.</li>
+<li><strong>Replay</strong>: a new consumer, or one with a bug fix, can start from the beginning.</li>
+<li><strong>Speed</strong>: appending to the end of a file and reading sequentially is the fastest thing a disk can do. That's how Kafka handles millions of events per second.</li>
+</ul>
+<h2 id="the-vocabulary">The vocabulary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Plain English</th>
+<th>Analogy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Event / record / message</strong></td>
+<td>One fact: key, value, timestamp, optional headers</td>
+<td>A letter</td>
+</tr>
+<tr>
+<td><strong>Topic</strong></td>
+<td>A named stream of related events, e.g. <code>orders</code>, <code>payments</code></td>
+<td>A mailbox / a database table name</td>
+</tr>
+<tr>
+<td><strong>Partition</strong></td>
+<td>A topic is split into N ordered logs, so it can be spread over machines</td>
+<td>Several checkout lanes for one shop</td>
+</tr>
+<tr>
+<td><strong>Offset</strong></td>
+<td>Position of an event inside a partition (0, 1, 2…)</td>
+<td>Line number in a file</td>
+</tr>
+<tr>
+<td><strong>Broker</strong></td>
+<td>A Kafka server that stores partitions and serves reads/writes</td>
+<td>A post office</td>
+</tr>
+<tr>
+<td><strong>Cluster</strong></td>
+<td>Several brokers working together</td>
+<td>The postal network</td>
+</tr>
+<tr>
+<td><strong>Producer</strong></td>
+<td>App that writes events to a topic</td>
+<td>Someone posting letters</td>
+</tr>
+<tr>
+<td><strong>Consumer</strong></td>
+<td>App that reads events from a topic</td>
+<td>Someone reading their mail</td>
+</tr>
+<tr>
+<td><strong>Consumer group</strong></td>
+<td>Consumers sharing one subscription's work (Lesson 4)</td>
+<td>A team splitting the mail</td>
+</tr>
+<tr>
+<td><strong>Replica</strong></td>
+<td>A copy of a partition on another broker, for safety</td>
+<td>A photocopy kept at another branch</td>
+</tr>
+</tbody>
+</table>
+<h2 id="whats-inside-one-record">What's inside one record</h2>
+<div class="dg">
+<div class="dg-title">Anatomy of a Kafka record</div>
+<div class="dg-row"><span class="bx c-yellow">key<small>"C-1007"</small></span><span class="bx c-blue">value<small>{"order_id": 48213, "amount": 899}</small></span><span class="bx c-grey">timestamp<small>2026-11-02T10:15:03Z</small></span><span class="bx c-purple">headers<small>schema-id=7, source=web</small></span></div>
+<div class="dg-cap">Kafka itself treats key and value as raw <b>bytes</b>. Whether they're JSON, Avro or Protobuf is agreed between producer and consumer (Lesson 6). The <b>key</b> decides the partition.</div>
+</div>
+
+<h2 id="partitions-how-kafka-scales">Partitions: how Kafka scales</h2>
+<p>One log on one machine has limits: one disk, one network card. So a topic is split into <strong>partitions</strong>, and partitions are spread across brokers.</p>
+<div class="dg">
+<div class="dg-title">Topic "orders" with 3 partitions on 3 brokers</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Broker 1</span><div class="cells idx"><span data-i="0">a</span><span data-i="1">d</span><span data-i="2">g</span></div><small>orders-0</small></div>
+<div class="dg-col"><span class="bx c-blue">Broker 2</span><div class="cells idx"><span data-i="0">b</span><span data-i="1">e</span></div><small>orders-1</small></div>
+<div class="dg-col"><span class="bx c-blue">Broker 3</span><div class="cells idx"><span data-i="0">c</span><span data-i="1">f</span><span data-i="2">h</span><span data-i="3">i</span></div><small>orders-2</small></div>
+</div>
+<div class="dg-cap">Each partition has its own offsets starting at 0. "Offset 2" only means something together with a partition: <code>orders-0 @ 2</code> is event g, <code>orders-2 @ 2</code> is event h.</div>
+</div>
+
+<div class="admonition warning">
+<p class="admonition-title">Ordering is per partition, not per topic</p>
+<p>Kafka guarantees order <strong>within a partition</strong> only. Events a, b, c are in three different partitions, so a consumer might see c before a. If you need all events for one customer in order, give them the <strong>same key</strong> so they go to the same partition.</p>
+</div>
+<h3 id="how-the-producer-picks-a-partition">How the producer picks a partition</h3>
+<ol>
+<li><strong>Explicit partition</strong> set by the producer: used as-is (rare).</li>
+<li><strong>Key present</strong>: <code>partition = hash(key) % number_of_partitions</code>. Same key → same partition → ordered.</li>
+<li><strong>No key</strong>: modern clients use the <strong>sticky partitioner</strong>: fill a batch for one partition, then switch. Load spreads evenly; no ordering between events.</li>
+</ol>
+<p>Play with it. Add a "hot" key many times and see one partition grow faster than the others:</p>
+<div class="viz" data-viz="kafka-partitioner"></div>
+
+<h3 id="choosing-the-key-and-partition-count">Choosing the key and partition count</h3>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Good choice</th>
+<th>Watch out for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Key</strong></td>
+<td>The entity whose events must stay in order: <code>customer_id</code>, <code>device_id</code>, <code>account_id</code></td>
+<td><strong>Hot keys</strong>: one giant customer floods one partition while others idle (skew, like Spark in Section 3)</td>
+</tr>
+<tr>
+<td><strong>Partition count</strong></td>
+<td>Enough for your peak consumer parallelism, e.g. 6–12 for medium topics, more for huge ones</td>
+<td><strong>Adding partitions later</strong> changes <code>hash % N</code>, so a key may move to a new partition and lose ordering across the change. Plan ahead.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Too many partitions = more files, memory and slower recovery. Thousands per broker is a smell.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="brokers-replicas-and-leaders-how-kafka-survives-failures">Brokers, replicas and leaders: how Kafka survives failures</h2>
+<p>Each partition is copied to several brokers. The <strong>replication factor</strong> (usually <strong>3</strong>) says how many copies.</p>
+<div class="dg">
+<div class="dg-title">Replication factor 3: one leader, two followers per partition</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Broker 1</span><span class="bx c-green">orders-0 👑 leader</span><span class="bx c-grey">orders-1 follower</span><span class="bx c-grey">orders-2 follower</span></div>
+<div class="dg-col"><span class="bx c-blue">Broker 2</span><span class="bx c-grey">orders-0 follower</span><span class="bx c-green">orders-1 👑 leader</span><span class="bx c-grey">orders-2 follower</span></div>
+<div class="dg-col"><span class="bx c-blue">Broker 3</span><span class="bx c-grey">orders-0 follower</span><span class="bx c-grey">orders-1 follower</span><span class="bx c-green">orders-2 👑 leader</span></div>
+</div>
+<div class="dg-cap">Producers and consumers talk to the <b>leader</b> of each partition. Followers copy the leader. Leaders are spread out so every broker shares the work.</div>
+</div>
+
+<div class="walk" data-title="A broker dies">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">B1: orders-0 👑</span><span class="bx c-grey">B2: orders-0 copy</span><span class="bx c-grey">B3: orders-0 copy</span></div>
+</div>
+<p class="say">Normal life: producers write orders-0 to its leader on Broker 1. B2 and B3 fetch new records and stay <strong>in sync</strong>. The set of up-to-date replicas is called the <strong>ISR</strong> (in-sync replicas).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">B1 💥 down</span><span class="bx c-grey">B2: orders-0 copy</span><span class="bx c-grey">B3: orders-0 copy</span></div>
+</div>
+<p class="say">Broker 1 crashes. The cluster's <strong>controller</strong> notices within seconds.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-ghost">B1 down</span><span class="bx c-green">B2: orders-0 👑 new leader</span><span class="bx c-grey">B3: orders-0 copy</span></div>
+</div>
+<p class="say">The controller promotes an in-sync follower on B2 to leader. Clients refresh their metadata and carry on. Because B2 was in sync, <strong>no acknowledged data is lost</strong>. When B1 returns, it catches up and rejoins as a follower.</p>
+</div>
+</div>
+<p>How "safe" a write is depends on the producer's <strong><code>acks</code></strong> setting (Lesson 5) and the topic's <strong><code>min.insync.replicas</code></strong>:</p>
+<table>
+<thead>
+<tr>
+<th><code>acks</code></th>
+<th>Producer waits for…</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>nothing</td>
+<td>Fastest; data can vanish silently</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>the leader to write it</td>
+<td>Lost if the leader dies before followers copy it</td>
+</tr>
+<tr>
+<td><code>all</code> (<code>-1</code>)</td>
+<td>all in-sync replicas</td>
+<td>Safest. With <code>min.insync.replicas=2</code>, the write fails rather than being stored on only one machine</td>
+</tr>
+</tbody>
+</table>
+<p>The standard production combo is <strong>replication factor 3, <code>min.insync.replicas=2</code>, <code>acks=all</code></strong>: you can lose one broker with no data loss and no downtime.</p>
+<h3 id="zookeeper-vs-kraft">ZooKeeper vs KRaft</h3>
+<p>Older Kafka used a separate system, <strong>ZooKeeper</strong>, to store cluster metadata and elect the controller. Since Kafka 3.3, <strong>KRaft</strong> mode builds this into Kafka itself, and <strong>Kafka 4.0 removed ZooKeeper completely</strong>. If an interviewer asks, "KRaft replaced ZooKeeper; it's simpler to run and scales to more partitions."</p>
+<h2 id="retention-how-long-events-are-kept">Retention: how long events are kept</h2>
+<p>Kafka is not a queue that deletes on read. It deletes by <strong>policy</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>retention.ms</code></td>
+<td>Delete events older than this</td>
+<td><code>604800000</code> = 7 days (the default)</td>
+</tr>
+<tr>
+<td><code>retention.bytes</code></td>
+<td>Delete oldest data when a partition exceeds this size</td>
+<td><code>-1</code> = no size limit</td>
+</tr>
+<tr>
+<td><code>cleanup.policy=delete</code></td>
+<td>Normal time/size-based deletion</td>
+<td>Click streams, logs</td>
+</tr>
+<tr>
+<td><code>cleanup.policy=compact</code></td>
+<td>Keep only the <strong>latest</strong> value per key</td>
+<td>"current address per customer", CDC tables</td>
+</tr>
+</tbody>
+</table>
+<div class="walk" data-title="Log compaction keeps the latest value per key">
+<div class="frame">
+<div class="dg">
+<div class="dg-row">
+<div class="cells idx"><span data-i="0">C1:Pune</span><span data-i="1">C2:Delhi</span><span data-i="2">C1:Mumbai</span><span data-i="3">C3:Goa</span><span data-i="4">C2:Jaipur</span><span data-i="5">C1:Chennai</span></div>
+</div>
+</div>
+<p class="say">A topic of customer addresses, keyed by customer id. Customers move, so later events replace earlier ones.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row">
+<div class="cells idx"><span data-i="0" class="hl-x">C1:Pune</span><span data-i="1" class="hl-x">C2:Delhi</span><span data-i="2" class="hl-x">C1:Mumbai</span><span data-i="3" class="hl-g">C3:Goa</span><span data-i="4" class="hl-g">C2:Jaipur</span><span data-i="5" class="hl-g">C1:Chennai</span></div>
+</div>
+</div>
+<p class="say">Compaction removes older values for each key in the background. Offsets don't change (there are now gaps). A new consumer reading from the start gets a full, current snapshot: exactly one address per customer. A record with a key and a <strong>null value</strong> (a "tombstone") deletes that key.</p>
+</div>
+</div>
+<h2 id="where-kafka-fits-in-fabric">Where Kafka fits in Fabric</h2>
+<p>You usually don't run Kafka brokers yourself in a Microsoft shop:</p>
+<ul>
+<li><strong>Azure Event Hubs</strong> is a managed service with a <strong>Kafka endpoint</strong>: your Kafka producers just change the connection settings (Lesson 12).</li>
+<li><strong>Fabric Eventstream</strong> can <strong>read from</strong> Apache Kafka, Confluent Cloud and Amazon MSK as sources, and its <strong>custom endpoint</strong> accepts the Kafka protocol so Kafka producers can write straight into Fabric (Lesson 14).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Kafka idea</th>
+<th>Event Hubs</th>
+<th>Fabric Eventstream</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cluster</td>
+<td>Namespace</td>
+<td>Eventstream item (managed for you)</td>
+</tr>
+<tr>
+<td>Topic</td>
+<td>Event hub</td>
+<td>Stream (default or derived)</td>
+</tr>
+<tr>
+<td>Partition</td>
+<td>Partition</td>
+<td>Managed partitions (set by throughput level)</td>
+</tr>
+<tr>
+<td>Consumer group</td>
+<td>Consumer group</td>
+<td>Each destination / reader has its own position</td>
+</tr>
+<tr>
+<td>Retention</td>
+<td>1–90 days (tier-dependent)</td>
+<td>Configurable retention on the eventstream</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-read-the-address-easy">1. Read the address <span class="tag easy">Easy</span></h4>
+<p>Using the 3-broker diagram above, what is at <code>orders-1 @ 1</code>? Is "offset 1" unique across the whole topic?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Event <strong>e</strong>. No: every partition has its own offset 1 (orders-0 @ 1 is d, orders-2 @ 1 is f). A position is always (topic, partition, offset).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-pick-the-key-easy">2. Pick the key <span class="tag easy">Easy</span></h4>
+<p>For each topic, choose a key: (a) bank account transactions where balance must be computed in order; (b) web server log lines; (c) GPS pings from delivery bikes.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <code>account_id</code>: all transactions for an account in one partition, in order. (b) <strong>No key</strong> (or random): order across lines doesn't matter, so spread load evenly. (c) <code>bike_id</code>: each bike's route stays ordered.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-hot-key-medium">3. Hot key <span class="tag medium">Medium</span></h4>
+<p>A marketplace keys its <code>orders</code> topic by <code>seller_id</code>. One seller makes 40% of all sales. What problem appears, and two ways to fix it?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>One partition gets 40% of the traffic: its consumer falls behind (lag), while other partitions are mostly idle. Adding consumers doesn't help because one partition = one consumer.
+Fixes: (1) key by something finer that still preserves the order you need, e.g. <code>order_id</code>, if per-seller ordering isn't required; (2) <strong>salt</strong> the hot key: <code>seller_id + "-" + (order_id % 8)</code>, spreading that seller over 8 partitions, and re-combine downstream if needed; (3) give the big seller its own topic.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-durability-settings-medium">4. Durability settings <span class="tag medium">Medium</span></h4>
+<p>A topic has replication factor 3 and <code>min.insync.replicas=2</code>. The producer uses <code>acks=all</code>. Two of the three brokers go down. What happens to writes? Why is that a good thing?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Only one replica is in sync, which is fewer than <code>min.insync.replicas=2</code>, so the leader <strong>rejects</strong> writes with <code>NotEnoughReplicas</code> and the producer retries/errors. Reads still work. This is good: Kafka refuses to accept data it can't store safely on at least two machines, rather than pretending it's durable and losing it if the last broker dies.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-delete-or-compact-medium">5. Delete or compact? <span class="tag medium">Medium</span></h4>
+<p>Choose a cleanup policy: (a) clickstream events used for hourly analytics; (b) a topic holding the current price of every product; (c) CDC events from a <code>customers</code> table that new services use to build their own copy.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <strong>delete</strong> with a retention like 7 days: you want every click, and old ones can expire. (b) <strong>compact</strong>, keyed by <code>product_id</code>: only the latest price matters. (c) <strong>compact</strong>, keyed by the primary key: a new service reads from offset 0 and gets one current row per customer; deletes arrive as tombstones. (Some teams use <code>compact,delete</code> to keep latest values but also cap age.)</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="08-streaming/03-kafka-architecture.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../08-streaming/02-batch-vs-streaming.html">← Batch vs streaming &amp; event-driven architecture</a><a class="next" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#the-log-kafkas-one-big-idea">The log: Kafka's one big idea</a></li>
+<li><a href="#the-vocabulary">The vocabulary</a></li>
+<li><a href="#whats-inside-one-record">What's inside one record</a></li>
+<li><a href="#partitions-how-kafka-scales">Partitions: how Kafka scales</a></li>
+<li><a href="#brokers-replicas-and-leaders-how-kafka-survives-failures">Brokers, replicas and leaders: how Kafka survives failures</a></li>
+<li><a href="#retention-how-long-events-are-kept">Retention: how long events are kept</a></li>
+<li><a href="#where-kafka-fits-in-fabric">Where Kafka fits in Fabric</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

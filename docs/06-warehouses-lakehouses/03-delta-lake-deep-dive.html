@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta Lake format deep dive · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" open><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a class="active" data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🏛️ Warehouses &amp; Lakehouses › Foundations</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html"><h1 id="delta-lake-format-deep-dive">Delta Lake format deep dive</h1>
+<p>In Section 3 (lesson 16) you <strong>used</strong> Delta tables from PySpark: write, MERGE, time travel. This lesson opens the box. Once you understand the transaction log, every Delta feature (ACID, time travel, OPTIMIZE, VACUUM, schema enforcement, clustering) stops being magic and becomes common sense. Every table in a Fabric Lakehouse <strong>and</strong> Warehouse is a Delta table, so this is the foundation for the rest of the section.</p>
+<h2 id="the-folder-on-disk">The folder on disk</h2>
+<p>Open any Lakehouse table in OneLake (or with the OneLake file explorer) and you'll see something like this:</p>
+<div class="dg">
+<div class="dg-title">Tables/dbo/orders/</div>
+<div class="dg-row top">
+<div class="dg-col left"><span class="bx c-purple">_delta_log/<small>the transaction log</small></span><div class="cells"><span class="hl-p">00000000000000000000.json</span></div><div class="cells"><span class="hl-p">00000000000000000001.json</span></div><div class="cells"><span class="hl-p">…</span></div><div class="cells"><span class="hl-p">00000000000000000010.checkpoint.parquet</span></div><div class="cells"><span class="hl-p">_last_checkpoint</span></div></div>
+<div class="dg-col left"><span class="bx c-green">data files (Parquet)</span><div class="cells"><span class="hl-g">part-00000-3f1c….snappy.parquet</span></div><div class="cells"><span class="hl-g">part-00001-9ab2….snappy.parquet</span></div><div class="cells"><span class="hl-x">part-00000-77de….snappy.parquet</span></div><div class="cells"><span class="hl-y">deletion_vector_….bin</span></div></div>
+</div>
+<div class="dg-cap">Data files are ordinary, immutable Parquet. The log is a numbered list of commits. Version N of the table = "replay commits 0…N and see which files are still added".</div>
+</div>
+
+<p>Three rules explain everything:</p>
+<ol>
+<li><strong>Parquet files are never edited.</strong> Changes always write new files.</li>
+<li><strong>A change becomes real only when its commit file appears</strong> in <code>_delta_log</code>. Writing the commit is atomic: the file <code>…0005.json</code> either exists or it doesn't.</li>
+<li><strong>Readers build the table from the log</strong>, never by listing the folder. Files not referenced by the current version are invisible, even though they're still on disk.</li>
+</ol>
+<h2 id="whats-inside-a-commit">What's inside a commit</h2>
+<p>Each JSON commit file holds one JSON object per line, called an <strong>action</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>protocol</code></td>
+<td>Minimum reader/writer versions (or "table features") needed to read/write this table</td>
+</tr>
+<tr>
+<td><code>metaData</code></td>
+<td>Table id, schema (as JSON), partition columns, table properties</td>
+</tr>
+<tr>
+<td><code>add</code></td>
+<td>"This Parquet file is now part of the table", plus its size and <strong>column statistics</strong> (row count, min, max, null count)</td>
+</tr>
+<tr>
+<td><code>remove</code></td>
+<td>"This file is no longer part of the table" (it stays on disk until VACUUM)</td>
+</tr>
+<tr>
+<td><code>commitInfo</code></td>
+<td>Who/what did it: operation (<code>WRITE</code>, <code>MERGE</code>, <code>OPTIMIZE</code>…), timestamp, metrics</td>
+</tr>
+<tr>
+<td><code>txn</code></td>
+<td>Application id + version, used by streaming to make writes idempotent</td>
+</tr>
+</tbody>
+</table>
+<p>A simplified version 1 commit after an <code>UPDATE</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"commitInfo"</span><span class="p">:{</span><span class="nt">"timestamp"</span><span class="p">:</span><span class="mi">1767225600000</span><span class="p">,</span><span class="nt">"operation"</span><span class="p">:</span><span class="s2">"UPDATE"</span><span class="p">,</span><span class="nt">"operationMetrics"</span><span class="p">:{</span><span class="nt">"numUpdatedRows"</span><span class="p">:</span><span class="s2">"3"</span><span class="p">}}}</span>
+<span class="p">{</span><span class="nt">"remove"</span><span class="p">:{</span><span class="nt">"path"</span><span class="p">:</span><span class="s2">"part-00001-9ab2.snappy.parquet"</span><span class="p">,</span><span class="nt">"deletionTimestamp"</span><span class="p">:</span><span class="mi">1767225600000</span><span class="p">,</span><span class="nt">"dataChange"</span><span class="p">:</span><span class="kc">true</span><span class="p">}}</span>
+<span class="p">{</span><span class="nt">"add"</span><span class="p">:{</span><span class="nt">"path"</span><span class="p">:</span><span class="s2">"part-00002-c4e8.snappy.parquet"</span><span class="p">,</span><span class="nt">"size"</span><span class="p">:</span><span class="mi">18234</span><span class="p">,</span><span class="nt">"dataChange"</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"stats"</span><span class="p">:</span><span class="s2">"{\"numRecords\":500,\"minValues\":{\"order_id\":501,\"order_date\":\"2026-01-02\"},\"maxValues\":{\"order_id\":1000,\"order_date\":\"2026-01-03\"},\"nullCount\":{\"order_id\":0}}"</span><span class="p">}}</span>
+</code></pre></div>
+
+<h2 id="watch-the-log-grow">Watch the log grow</h2>
+<div class="walk" data-title="Five operations on one Delta table">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">v0 WRITE<small>add A, add B</small></span></div>
+<div class="dg-row"><span class="bx c-green">A<small>orders 1–500</small></span><span class="bx c-green">B<small>orders 501–1000</small></span></div>
+</div>
+<p class="say"><strong>v0, CREATE + INSERT.</strong> Two Parquet files, A and B. The commit also stores the schema (<code>metaData</code>) and min/max stats for each file.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">v0</span><span class="bx c-purple">v1 WRITE (append)<small>add C</small></span></div>
+<div class="dg-row"><span class="bx c-green">A</span><span class="bx c-green">B</span><span class="bx c-green">C<small>orders 1001–1200</small></span></div>
+</div>
+<p class="say"><strong>v1, APPEND.</strong> Just one new file and one <code>add</code> action. Existing files are untouched. Appends are cheap.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">v0</span><span class="bx c-purple">v1</span><span class="bx c-purple">v2 UPDATE<small>remove B, add B′</small></span></div>
+<div class="dg-row"><span class="bx c-green">A</span><span class="bx c-red dim">B<small>still on disk</small></span><span class="bx c-green">C</span><span class="bx c-green">B′<small>B with 3 rows changed</small></span></div>
+</div>
+<p class="say"><strong>v2, UPDATE 3 rows in B.</strong> Delta can't edit B, so it writes B′ (a full copy of B with the 3 rows changed) and logs <code>remove B, add B′</code>. This is called <strong>copy-on-write</strong>. (With deletion vectors, below, it can avoid rewriting B.)</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">v0–v2</span><span class="bx c-purple">v3 OPTIMIZE<small>remove A, C, B′ · add D</small></span></div>
+<div class="dg-row"><span class="bx c-red dim">A</span><span class="bx c-red dim">B</span><span class="bx c-red dim">C</span><span class="bx c-red dim">B′</span><span class="bx c-green">D<small>one big compacted file</small></span></div>
+</div>
+<p class="say"><strong>v3, OPTIMIZE.</strong> Compaction rewrites many small files into fewer big ones. The data is the same (<code>dataChange: false</code>), so streaming readers ignore it. Old files are still on disk.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">VACUUM (retain 7 days)</span><span class="ar"></span><span class="bx c-green">D</span><span class="bx c-ghost">A, B, C, B′ deleted from disk</span></div>
+</div>
+<p class="say"><strong>VACUUM</strong> physically deletes files that are no longer referenced <strong>and</strong> were removed longer ago than the retention period (default 7 days). After this you can no longer time travel to v0–v2. VACUUM is not a commit; it only cleans the folder.</p>
+</div>
+</div>
+<h3 id="checkpoints-so-readers-dont-replay-10000-json-files">Checkpoints: so readers don't replay 10,000 JSON files</h3>
+<p>After thousands of commits, reading every JSON file would be slow. So every so often (by default every 10 commits) the writer saves a <strong>checkpoint</strong>: one Parquet file holding the complete state of the table at that version. A reader opens <code>_last_checkpoint</code>, loads that checkpoint, then replays only the few JSON commits after it.</p>
+<div class="dg">
+<div class="dg-title">How a reader finds the current version</div>
+<div class="dg-row"><span class="bx c-ghost">_last_checkpoint<small>"version 20"</small></span><span class="ar"></span><span class="bx c-purple">20.checkpoint.parquet<small>full state at v20</small></span><span class="ar">+</span><span class="bx c-purple">21.json</span><span class="bx c-purple">22.json</span><span class="ar"></span><span class="bx c-green">current files list (v22)</span></div>
+</div>
+
+<h2 id="acid-explained-with-the-log">ACID, explained with the log</h2>
+<table>
+<thead>
+<tr>
+<th>Letter</th>
+<th>Meaning</th>
+<th>How Delta does it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A</strong>tomicity</td>
+<td>All or nothing</td>
+<td>Data files are written first; only the final commit file makes them visible. Crash before the commit = nothing happened.</td>
+</tr>
+<tr>
+<td><strong>C</strong>onsistency</td>
+<td>Only valid data</td>
+<td>Schema enforcement and <code>CHECK</code> / <code>NOT NULL</code> constraints reject bad writes.</td>
+</tr>
+<tr>
+<td><strong>I</strong>solation</td>
+<td>Concurrent jobs don't see each other's half-work</td>
+<td>Readers pin a version (snapshot). Writers use <strong>optimistic concurrency</strong> (below).</td>
+</tr>
+<tr>
+<td><strong>D</strong>urability</td>
+<td>Committed = permanent</td>
+<td>Files and log live in durable cloud storage (OneLake/ADLS).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="optimistic-concurrency-two-writers-at-once">Optimistic concurrency: two writers at once</h3>
+<div class="walk" data-title="Two jobs commit at the same time">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Job 1<small>read v5, append EU orders</small></span><span class="bx c-yellow">Job 2<small>read v5, append US orders</small></span></div>
+</div>
+<p class="say">Both jobs start from version 5 and write their Parquet files. Neither locks the table: they're <strong>optimistic</strong> that nobody else will interfere.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Job 1 writes 006.json ✓</span><span class="bx c-red">Job 2 tries 006.json ✗ already exists</span></div>
+</div>
+<p class="say">Job 1 wins the race to create <code>006.json</code>. The storage layer guarantees only one writer can create a given file name ("put-if-absent").</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Job 2 checks: did v6 touch what I read?</span><span class="ar"></span><span class="bx c-green">No conflict → commit as 007.json</span></div>
+</div>
+<p class="say">Job 2 reads what v6 changed. Two <strong>appends</strong> never conflict, so Job 2 retries as version 7 automatically. If both had <strong>updated the same files</strong> (two MERGEs on the same rows), Job 2 would fail with a <code>ConcurrentModificationException</code> (or a similar conflict error) and you'd retry it. That's why pipelines avoid running two MERGEs into the same table at once.</p>
+</div>
+</div>
+<h2 id="data-skipping-why-stats-matter">Data skipping: why stats matter</h2>
+<p>Each <code>add</code> action stores <strong>min/max/null counts</strong> per column (by default for the first 32 columns). A query like <code>WHERE order_date = '2026-03-02'</code> first checks those stats and skips any file whose range can't contain that date, without opening it.</p>
+<div class="dg">
+<div class="dg-title">WHERE order_date = '2026-03-02'</div>
+<div class="dg-row"><span class="bx c-red dim">file 1<small>min 03-01 · max 03-01<br>skipped</small></span><span class="bx c-green">file 2<small>min 03-01 · max 03-03<br>read</small></span><span class="bx c-red dim">file 3<small>min 03-04 · max 03-06<br>skipped</small></span><span class="bx c-green">file 4<small>min 03-02 · max 03-02<br>read</small></span></div>
+<div class="dg-cap">Skipping only works well if files have narrow, non-overlapping ranges on the columns you filter by. That's exactly what partitioning, Z-Order and liquid clustering are for.</div>
+</div>
+
+<h2 id="organising-files-partitioning-vs-z-order-vs-liquid-clustering">Organising files: partitioning vs Z-Order vs liquid clustering</h2>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>What it does</th>
+<th>Good for</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Partitioning</strong> (<code>PARTITIONED BY (year)</code>)</td>
+<td>One folder per value; whole folders skipped</td>
+<td>Low-cardinality columns on big tables (≥ ~1 TB), e.g. date by month</td>
+<td>Too many partitions = tiny files. Never partition by a high-cardinality column like <code>customer_id</code>.</td>
+</tr>
+<tr>
+<td><strong>Z-Order</strong> (<code>OPTIMIZE t ZORDER BY (col)</code>)</td>
+<td>Rewrites files so similar values sit together</td>
+<td>Older approach for 1–3 filter columns</td>
+<td>Full rewrite each time; must be re-run</td>
+</tr>
+<tr>
+<td><strong>Liquid clustering</strong> (<code>CLUSTER BY (col)</code>)</td>
+<td>Incremental clustering, keys can be changed later</td>
+<td>The modern default for new tables on Fabric Runtime 2.0+ and Databricks</td>
+<td>Data is clustered only when OPTIMIZE runs; not combined with partitioning or Z-Order</td>
+</tr>
+<tr>
+<td><strong>V-Order</strong> (Fabric only)</td>
+<td>Sorts/encodes <em>inside</em> each Parquet file for faster reads</td>
+<td>Tables read by Power BI Direct Lake and SQL</td>
+<td>Writes ~15% slower; still standard Parquet</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Spark SQL in a Fabric notebook</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">order_id</span><span class="w">     </span><span class="nb">BIGINT</span><span class="p">,</span>
+<span class="w">    </span><span class="n">customer_id</span><span class="w">  </span><span class="nb">BIGINT</span><span class="p">,</span>
+<span class="w">    </span><span class="n">order_date</span><span class="w">   </span><span class="nb">DATE</span><span class="p">,</span>
+<span class="w">    </span><span class="n">amount</span><span class="w">       </span><span class="nb">DECIMAL</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+<span class="p">)</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="n">DELTA</span>
+<span class="k">CLUSTER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="p">(</span><span class="n">order_date</span><span class="p">,</span><span class="w"> </span><span class="n">customer_id</span><span class="p">);</span>
+
+<span class="c1">-- Clustering happens when OPTIMIZE runs (schedule it, or rely on auto compaction)</span>
+<span class="n">OPTIMIZE</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="p">;</span>
+
+<span class="c1">-- Changed the clustering keys? Recluster everything once:</span>
+<span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="w"> </span><span class="k">CLUSTER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="p">(</span><span class="n">customer_id</span><span class="p">);</span>
+<span class="n">OPTIMIZE</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="w"> </span><span class="k">FULL</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="deletion-vectors-cheaper-updates-and-deletes">Deletion vectors: cheaper updates and deletes</h2>
+<p>Copy-on-write means deleting 1 row from a 1 GB file rewrites 1 GB. <strong>Deletion vectors</strong> avoid that: Delta writes a tiny bitmap saying "rows 17 and 42 of file B are deleted", and readers filter those rows out. The file is rewritten later during OPTIMIZE. This is called <strong>merge-on-read</strong>.</p>
+<div class="split">
+<div>
+<p><strong>Without deletion vectors (copy-on-write)</strong></p>
+<ul>
+<li>DELETE 1 row → rewrite the whole file</li>
+<li>Slow writes, fast reads</li>
+</ul>
+</div>
+<div>
+<p><strong>With deletion vectors (merge-on-read)</strong></p>
+<ul>
+<li>DELETE 1 row → write a few bytes</li>
+<li>Fast writes, slightly slower reads until OPTIMIZE</li>
+</ul>
+</div>
+</div>
+<h2 id="schema-enforcement-and-evolution">Schema enforcement and evolution</h2>
+<p>Delta stores the schema in the log and <strong>rejects</strong> writes that don't match (wrong type, unknown column). You choose when the schema may change:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Fails: new column "channel" isn't in the table (schema enforcement)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"silver.orders"</span><span class="p">)</span>
+
+<span class="c1"># Allowed: add the new column, old rows get NULL (schema evolution)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"mergeSchema"</span><span class="p">,</span> <span class="s2">"true"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"silver.orders"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Column <strong>renames and drops</strong> need <strong>column mapping</strong> (<code>'delta.columnMapping.mode' = 'name'</code>), because Parquet files identify columns by name; with mapping, the log maps logical names to physical ones.</p>
+<h2 id="time-travel-and-restore">Time travel and restore</h2>
+<div class="highlight"><pre><span></span><code><span class="k">DESCRIBE</span><span class="w"> </span><span class="n">HISTORY</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="p">;</span><span class="w">                         </span><span class="c1">-- every version, who/what/when</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="w"> </span><span class="k">VERSION</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">OF</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">OF</span><span class="w"> </span><span class="s1">'2026-03-01 08:00:00'</span><span class="p">;</span>
+<span class="n">RESTORE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="k">VERSION</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">OF</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span><span class="w">        </span><span class="c1">-- undo a bad load (it's a new commit)</span>
+</code></pre></div>
+
+<p>Time travel only reaches versions whose files still exist, so it's limited by VACUUM retention (default 7 days of removed files) and log retention (default 30 days of commits).</p>
+<h2 id="table-features-and-protocol-versions">Table features and protocol versions</h2>
+<p>Newer features (deletion vectors, liquid clustering, column mapping, timestamp without time zone…) are recorded as <strong>table features</strong> in the <code>protocol</code> action. A reader that doesn't support a feature the table uses must refuse to read it. In practice: if an older engine (or an external tool) can't read your table, check which features you turned on.</p>
+<h2 id="delta-vs-iceberg-vs-hudi">Delta vs Iceberg vs Hudi</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Delta Lake</th>
+<th>Apache Iceberg</th>
+<th>Apache Hudi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Created by</td>
+<td>Databricks (2019, Linux Foundation)</td>
+<td>Netflix (Apache)</td>
+<td>Uber (Apache)</td>
+</tr>
+<tr>
+<td>Metadata</td>
+<td><code>_delta_log</code> JSON + checkpoints</td>
+<td>Metadata JSON → manifest lists → manifests</td>
+<td>Timeline + metadata table</td>
+</tr>
+<tr>
+<td>Strong in</td>
+<td>Spark, Databricks, <strong>Microsoft Fabric</strong></td>
+<td>Snowflake, AWS (Athena, S3 Tables), BigQuery, Trino</td>
+<td>Streaming upserts</td>
+</tr>
+<tr>
+<td>Partitioning</td>
+<td>Folders (or liquid clustering)</td>
+<td><strong>Hidden partitioning</strong> with transforms (e.g. <code>days(ts)</code>)</td>
+<td>Folders</td>
+</tr>
+</tbody>
+</table>
+<p>The formats are converging. <strong>Delta UniForm</strong> writes Iceberg metadata alongside Delta, and Fabric can expose Iceberg tables through shortcuts (OneLake "metadata virtualisation"), so one copy of data can be read as either format.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-reconstruct-the-version-easy">1. Reconstruct the version <span class="tag easy">Easy</span></h4>
+<p>The log contains: v0 <code>add A, add B</code> · v1 <code>add C</code> · v2 <code>remove A, add D</code> · v3 <code>remove B, remove C, add E</code>. Which files make up v2? Which make up v3?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>v2 = <strong>B, C, D</strong> (A was removed in v2). v3 = <strong>D, E</strong> (B and C removed). All of A, B and C are still on disk until VACUUM deletes them after the retention period.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-why-didnt-storage-shrink-medium">2. Why didn't storage shrink? <span class="tag medium">Medium</span></h4>
+<p>A teammate deleted 80% of a 2 TB table with <code>DELETE FROM</code>, but OneLake storage didn't drop at all. Explain why, and what to run (and when).</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>DELETE only writes a new commit: either <code>remove</code> actions plus rewritten files, or deletion vectors. The old Parquet files stay on disk so time travel keeps working. Storage shrinks only after <code>VACUUM</code> deletes unreferenced files older than the retention period (default 7 days). Run <code>OPTIMIZE</code> first if deletion vectors were used (to rewrite files without the deleted rows), then <code>VACUUM</code> once the retention window has passed. Don't lower retention below 7 days casually: running queries or time-travel needs could break.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-concurrent-writers-medium">3. Concurrent writers <span class="tag medium">Medium</span></h4>
+<p>Two pipeline runs both <code>MERGE</code> yesterday's orders into <code>silver.orders</code> at the same time and one fails with a concurrent modification error. Two other jobs that only <code>append</code> never fail. Explain the difference and how you'd fix the pipeline.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Delta uses optimistic concurrency. When a commit loses the race, Delta checks whether the winning commit touched data the loser read. Two appends add new files only, so there's no conflict and the loser simply commits as the next version. Two MERGEs read and rewrite the same files, so the second one conflicts and fails. Fixes: make sure only one run can write that table at a time (pipeline concurrency = 1, or a dependency), or make the MERGE conditions touch disjoint data (for example each run merges a different date range on a table clustered by date), and add a retry.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-choose-the-layout-hard">4. Choose the layout <span class="tag hard">Hard</span></h4>
+<p>A 3 TB <code>events</code> table is filtered by <code>event_date</code> (always) and often by <code>user_id</code> (100 million distinct). It's read by Power BI Direct Lake. New data arrives every 15 minutes. Propose a layout and maintenance plan.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<ul>
+<li><strong>Liquid clustering</strong> on <code>(event_date, user_id)</code>: date gives coarse skipping, user_id fine skipping; never partition by user_id (100M partitions).</li>
+<li>15-minute appends create small files, so keep <strong>auto compaction / optimize write</strong> on, and schedule <code>OPTIMIZE</code> (for example hourly or nightly) so new data gets clustered.</li>
+<li>Enable <strong>V-Order</strong> (or the Power BI read-heavy profile) because Direct Lake benefits from it.</li>
+<li>Schedule <code>VACUUM</code> weekly with the default 7-day retention to control storage.</li>
+<li>Check <code>DESCRIBE DETAIL</code> (file count, size) to confirm files stay in a healthy size range.</li>
+</ul>
+</details>
+</div>
+<div class="q">
+<h4 id="5-interview-how-does-delta-give-acid-on-object-storage-medium">5. Interview: "How does Delta give ACID on object storage?" <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show solution</summary>
+<p>"Data files are immutable Parquet files. Every change writes new files and then an atomic commit file in <code>_delta_log</code> that lists files added and removed. A version only exists once its commit file is created, and storage guarantees only one writer can create a given commit number, so writes are all-or-nothing. Readers rebuild a consistent snapshot from the latest checkpoint plus newer commits, so they never see half-written data. Concurrent writers use optimistic concurrency: the loser of a race checks for conflicts and either retries as the next version or fails. Schema and constraints in the log provide consistency, and old files kept until VACUUM give time travel."</p>
+</details>
+</div>
+<p>Next: where these Delta tables live in Fabric, OneLake.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">← Warehouse vs lake vs lakehouse</a><a class="next" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#the-folder-on-disk">The folder on disk</a></li>
+<li><a href="#whats-inside-a-commit">What's inside a commit</a></li>
+<li><a href="#watch-the-log-grow">Watch the log grow</a></li>
+<li><a href="#acid-explained-with-the-log">ACID, explained with the log</a></li>
+<li><a href="#data-skipping-why-stats-matter">Data skipping: why stats matter</a></li>
+<li><a href="#organising-files-partitioning-vs-z-order-vs-liquid-clustering">Organising files: partitioning vs Z-Order vs liquid clustering</a></li>
+<li><a href="#deletion-vectors-cheaper-updates-and-deletes">Deletion vectors: cheaper updates and deletes</a></li>
+<li><a href="#schema-enforcement-and-evolution">Schema enforcement and evolution</a></li>
+<li><a href="#time-travel-and-restore">Time travel and restore</a></li>
+<li><a href="#table-features-and-protocol-versions">Table features and protocol versions</a></li>
+<li><a href="#delta-vs-iceberg-vs-hudi">Delta vs Iceberg vs Hudi</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

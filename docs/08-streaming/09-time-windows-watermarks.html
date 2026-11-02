@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event time, windows &amp; watermarks · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" open><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a class="active" data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Stream processing</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="08-streaming/09-time-windows-watermarks.html"><h1 id="event-time-windows-watermarks">Event time, windows &amp; watermarks</h1>
+<p>In batch you write <code>GROUP BY day</code>. In streaming, the data never ends, so "group everything" can never finish. Instead you group by <strong>windows of time</strong>. To do that correctly you need to answer two questions that batch never asks:</p>
+<ol>
+<li><strong>Which time?</strong> When the event happened, or when it reached you?</li>
+<li><strong>How long do you wait</strong> for stragglers before declaring a window's answer final?</li>
+</ol>
+<p>This lesson answers both, with animations. The ideas apply identically to Spark, Eventstream, Flink, Kafka Streams and KQL.</p>
+<h2 id="event-time-vs-processing-time">Event time vs processing time</h2>
+<div class="dg">
+<div class="dg-title">One event, three timestamps</div>
+<div class="dg-row"><span class="bx c-green">📱 event time<small>10:00:05<br>the customer tapped "Pay"</small></span><span class="ar">phone in a tunnel…</span><span class="bx c-yellow">ingestion time<small>10:04:40<br>reached Event Hubs</small></span><span class="ar"></span><span class="bx c-blue">processing time<small>10:04:42<br>Spark processed it</small></span></div>
+<div class="dg-cap"><b>Event time</b> is part of the data (a field in the event). <b>Processing time</b> is the clock on the machine doing the work. They can differ by milliseconds or by days.</div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Event time</th>
+<th>Processing time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where it comes from</td>
+<td>A field in the event, set at the source</td>
+<td>The processor's clock</td>
+</tr>
+<tr>
+<td>Results are…</td>
+<td><strong>Correct and reproducible</strong>: replaying gives the same answer</td>
+<td>Depend on when you ran it; a replay gives different answers</td>
+</tr>
+<tr>
+<td>Handles late / out-of-order data</td>
+<td>Yes, with watermarks</td>
+<td>No: late events land in the wrong bucket</td>
+</tr>
+<tr>
+<td>Use for</td>
+<td>Almost all business metrics</td>
+<td>Simple monitoring ("events/sec right now"), when there's no event time</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">Rule</p>
+<p>Always put a reliable <code>event_time</code> (UTC, ISO-8601 or epoch millis) in your events, and window on it. Processing time is only a fallback.</p>
+</div>
+<h3 id="why-events-arrive-late-and-out-of-order">Why events arrive late and out of order</h3>
+<ul>
+<li>Mobile phones offline, then syncing a burst of old events.</li>
+<li>IoT devices buffering readings during network outages.</li>
+<li>Different partitions being read at different speeds.</li>
+<li>Producer retries and batching.</li>
+<li>A consumer that was down for an hour catching up.</li>
+</ul>
+<h2 id="the-four-window-types">The four window types</h2>
+<div class="dg">
+<div class="dg-title">Same events, four ways to group them</div>
+<svg viewBox="0 0 600 270" width="600">
+<text x="10" y="18" class="muted">events</text>
+<circle cx="110" cy="14" r="6" class="f-yellow"/><circle cx="150" cy="14" r="6" class="f-yellow"/><circle cx="170" cy="14" r="6" class="f-yellow"/><circle cx="230" cy="14" r="6" class="f-yellow"/><circle cx="330" cy="14" r="6" class="f-yellow"/><circle cx="350" cy="14" r="6" class="f-yellow"/><circle cx="510" cy="14" r="6" class="f-yellow"/>
+<text x="10" y="58">tumbling</text>
+<rect x="90" y="42" width="100" height="24" class="f-blue"/><rect x="190" y="42" width="100" height="24" class="f-green"/><rect x="290" y="42" width="100" height="24" class="f-blue"/><rect x="390" y="42" width="100" height="24" class="f-green"/><rect x="490" y="42" width="100" height="24" class="f-blue"/>
+<text x="10" y="112">hopping</text>
+<rect x="90" y="84" width="200" height="18" class="f-purple"/><rect x="190" y="106" width="200" height="18" class="f-purple"/><rect x="290" y="84" width="200" height="18" class="f-purple"/><rect x="390" y="106" width="200" height="18" class="f-purple"/>
+<text x="10" y="170">sliding</text>
+<rect x="90" y="146" width="200" height="18" class="f-grey"/><rect x="150" y="168" width="200" height="18" class="f-grey"/><text x="365" y="170" class="muted">a window ending at every event</text>
+<text x="10" y="228">session</text>
+<rect x="105" y="214" width="160" height="24" class="f-red"/><rect x="325" y="214" width="60" height="24" class="f-red"/><rect x="505" y="214" width="50" height="24" class="f-red"/>
+<text x="185" y="258" text-anchor="middle" class="muted">gap ≥ timeout closes a session</text>
+</svg>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Window</th>
+<th>Defined by</th>
+<th>Each event lands in</th>
+<th>Example question</th>
+<th>Spark</th>
+<th>Eventstream / ASA SQL</th>
+<th>KQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tumbling</strong></td>
+<td>size</td>
+<td>exactly 1 window</td>
+<td>"Orders per 5 minutes"</td>
+<td><code>window(ts, "5 minutes")</code></td>
+<td><code>TumblingWindow(minute, 5)</code></td>
+<td><code>summarize … by bin(ts, 5m)</code></td>
+</tr>
+<tr>
+<td><strong>Hopping</strong></td>
+<td>size + hop (hop &lt; size)</td>
+<td>size ÷ hop windows</td>
+<td>"Last 10 minutes, updated every 5"</td>
+<td><code>window(ts, "10 minutes", "5 minutes")</code></td>
+<td><code>HoppingWindow(minute, 10, 5)</code></td>
+<td><code>make-series</code> / several bins</td>
+</tr>
+<tr>
+<td><strong>Sliding</strong></td>
+<td>size; a window per event/change</td>
+<td>many</td>
+<td>"Alert if &gt; 3 failed logins in any 1 minute"</td>
+<td>(use hopping with small hop, or stateful ops)</td>
+<td><code>SlidingWindow(minute, 1)</code></td>
+<td><code>series_*</code> functions / <code>prev()</code></td>
+</tr>
+<tr>
+<td><strong>Session</strong></td>
+<td>inactivity gap</td>
+<td>1 session (sessions vary in length)</td>
+<td>"How long was each visit?"</td>
+<td><code>session_window(ts, "30 minutes")</code></td>
+<td><code>SessionWindow(minute, 5, 60)</code></td>
+<td><code>row_window_session()</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Naming varies</p>
+<p>Spark calls hopping windows "sliding windows" in its docs (<code>window()</code> with a slide duration). Stream Analytics / Eventstream use "hopping" for fixed-hop windows and "sliding" for windows that move with each event. Learn the <em>shapes</em>; the names differ by tool.</p>
+</div>
+<p>Step through each window type. Note how many windows each event lands in:</p>
+<div class="viz" data-viz="stream-windows"></div>
+
+<h2 id="watermarks-how-long-to-wait-for-late-data">Watermarks: how long to wait for late data</h2>
+<p>Suppose you count orders per 5-minute window. The 10:00–10:05 window "ends" at 10:05. But an event that happened at 10:04 might arrive at 10:09. If you output the count at 10:05 exactly, it's wrong. If you wait forever, you never output anything and memory grows forever.</p>
+<p>A <strong>watermark</strong> is the processor's moving estimate of "event time is now at least X; I don't expect anything older".</p>
+<div class="keyidea">
+<p><strong>watermark = (latest event time seen) − (allowed lateness)</strong></p>
+<ul>
+<li>A window is <strong>finalised</strong> when the watermark passes its end. Its result can be emitted, and its state freed.</li>
+<li>An event older than the watermark (for an already-finalised window) is <strong>too late</strong> and is dropped (or routed elsewhere).</li>
+</ul>
+</div>
+<div class="viz" data-viz="watermark"></div>
+
+<h3 id="picking-the-delay-the-trade-off">Picking the delay: the trade-off</h3>
+<table>
+<thead>
+<tr>
+<th>Delay</th>
+<th>Results appear</th>
+<th>Late events dropped</th>
+<th>Memory / state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Small (e.g. 1 min)</td>
+<td>Sooner</td>
+<td>More</td>
+<td>Less</td>
+</tr>
+<tr>
+<td>Large (e.g. 1 hour)</td>
+<td>Later</td>
+<td>Fewer</td>
+<td>More</td>
+</tr>
+</tbody>
+</table>
+<p>How to choose: <strong>measure</strong> how late your data really is. Compute <code>ingestion_time − event_time</code> for a few days of history and look at the 99th or 99.9th percentile. If 99.9% of events arrive within 4 minutes, a 5–10 minute watermark is sensible.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- How late are events, really? (run on a Bronze table that stores both times)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">percentile_approx</span><span class="p">(</span><span class="n">unix_timestamp</span><span class="p">(</span><span class="n">ingest_time</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">unix_timestamp</span><span class="p">(</span><span class="n">event_time</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">5</span><span class="p">)</span><span class="w">   </span><span class="k">AS</span><span class="w"> </span><span class="n">p50_seconds</span><span class="p">,</span>
+<span class="w">       </span><span class="n">percentile_approx</span><span class="p">(</span><span class="n">unix_timestamp</span><span class="p">(</span><span class="n">ingest_time</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">unix_timestamp</span><span class="p">(</span><span class="n">event_time</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">99</span><span class="p">)</span><span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="n">p99_seconds</span><span class="p">,</span>
+<span class="w">       </span><span class="n">percentile_approx</span><span class="p">(</span><span class="n">unix_timestamp</span><span class="p">(</span><span class="n">ingest_time</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">unix_timestamp</span><span class="p">(</span><span class="n">event_time</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">999</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">p999_seconds</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">bronze</span><span class="p">.</span><span class="n">orders</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">event_date</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">date_sub</span><span class="p">(</span><span class="k">current_date</span><span class="p">(),</span><span class="w"> </span><span class="mi">7</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="what-happens-to-events-that-are-too-late">What happens to events that are <em>too</em> late?</h3>
+<p>Dropping silently is rarely acceptable for money. Options:</p>
+<ol>
+<li><strong>Route them to a side table</strong> ("late_events") and reconcile in a nightly batch.</li>
+<li><strong>Update mode</strong> outputs (Lesson 10): emit corrected results for open windows as late data arrives.</li>
+<li>Land everything in <strong>Bronze</strong> regardless of lateness (no watermark there), and let batch Gold be the "final truth" while the stream gives fast provisional numbers.</li>
+<li>In Eventstream / Stream Analytics, configure the <strong>late arrival</strong> and <strong>out-of-order</strong> tolerance; events beyond it are adjusted or dropped according to the policy.</li>
+</ol>
+<h2 id="when-are-results-emitted-triggers">When are results emitted? Triggers</h2>
+<p>Windows and watermarks decide <em>what</em> the result is; <strong>triggers / output modes</strong> decide <em>when you see it</em>:</p>
+<div class="dg">
+<div class="dg-title">Count for window 10:00–10:05 over time</div>
+<div class="dg-row"><span class="bx c-yellow">10:03<small>update: 2</small></span><span class="ar"></span><span class="bx c-yellow">10:05<small>update: 3</small></span><span class="ar"></span><span class="bx c-yellow">10:09<small>update: 4 (late event)</small></span><span class="ar"></span><span class="bx c-green">10:10 watermark passes<small>final: 4</small></span></div>
+<div class="dg-cap"><b>Update mode</b> shows every yellow box (early, changing answers). <b>Append mode</b> shows only the green one (one final answer, later).</div>
+</div>
+
+<p>A live dashboard usually wants early, updating answers. A downstream table that other jobs read usually wants final, append-only answers.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-which-window-easy">1. Which window? <span class="tag easy">Easy</span></h4>
+<p>Pick a window type: (a) total sales per hour for a report; (b) average CPU over the last 5 minutes, refreshed every minute; (c) length of each user's app visit, where 30 minutes of inactivity ends a visit; (d) alert when a card is used more than 3 times within any 60 seconds.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <strong>Tumbling</strong> 1 hour. (b) <strong>Hopping</strong>: size 5 min, hop 1 min. (c) <strong>Session</strong> with a 30-minute gap. (d) <strong>Sliding</strong> 60 s (or hopping with a small hop such as 10 s as an approximation).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-count-the-windows-easy">2. Count the windows <span class="tag easy">Easy</span></h4>
+<p>With hopping windows of size 15 minutes and hop 5 minutes, how many windows does each event belong to? What if size = hop?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>15 ÷ 5 = <strong>3</strong> windows. If size = hop, the windows don't overlap: that's just a <strong>tumbling</strong> window, and each event is in exactly 1.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-compute-the-watermark-medium">3. Compute the watermark <span class="tag medium">Medium</span></h4>
+<p>Watermark delay = 10 minutes, tumbling windows of 5 minutes. The latest event time seen is 12:18. (a) What's the watermark? (b) Which windows are final? (c) An event with event time 12:06 arrives now. Kept or dropped? (d) And one at 12:09?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) 12:18 − 10 min = <strong>12:08</strong>. (b) Every window whose end ≤ 12:08: …, 11:55–12:00, 12:00–12:05 are final. 12:05–12:10 is still open (ends 12:10 &gt; 12:08). (c) 12:06 belongs to 12:05–12:10, still open → <strong>kept</strong>, even though 12:06 &lt; watermark. (d) 12:09 → same window → kept. Note: lateness is judged by whether the event's <em>window</em> is already finalised.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-processing-time-bug-medium">4. Processing-time bug <span class="tag medium">Medium</span></h4>
+<p>A dashboard shows "orders per minute" using processing time. After a 20-minute Event Hubs consumer outage, the chart shows zero orders for 20 minutes followed by a giant spike. What's wrong and what would event-time windows show?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>With processing time, events are placed in the minute they were <em>processed</em>. During the outage nothing was processed (zeros), then the backlog was processed all at once (spike). Business reality is unchanged; the chart is wrong. Event-time windows place each order in the minute it actually happened, so after catch-up the chart shows the normal, smooth curve (provided the watermark delay allows that lateness, or the dashboard reads from a store that accepts late updates, like Eventhouse).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-choose-a-watermark-hard">5. Choose a watermark <span class="tag hard">Hard</span></h4>
+<p>You measure lateness: p50 = 3 s, p99 = 90 s, p99.9 = 14 min (devices that go offline). The business wants per-minute counts on a dashboard within 2 minutes, but the daily totals must be exact. Design it.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Two paths. <strong>Hot path</strong>: streaming aggregation with a ~2-minute watermark (covers p99), output in update mode (or to Eventhouse, which accepts late updates) so the dashboard is fast; label it provisional. About 1% of events are late beyond that; they're either dropped from the stream or routed to a late-events table. <strong>Exact path</strong>: land <em>every</em> event in Bronze without a watermark, and compute the daily totals in batch after the day closes (plus a buffer, e.g. run at 02:00 to cover the 14-minute tail). Finance uses the batch numbers. This is a common, honest design: fast-and-approximate plus slow-and-exact from the same events.</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="08-streaming/09-time-windows-watermarks.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../08-streaming/08-delivery-guarantees.html">← Delivery guarantees: at-most, at-least &amp; exactly-once</a><a class="next" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#event-time-vs-processing-time">Event time vs processing time</a></li>
+<li><a href="#the-four-window-types">The four window types</a></li>
+<li><a href="#watermarks-how-long-to-wait-for-late-data">Watermarks: how long to wait for late data</a></li>
+<li><a href="#when-are-results-emitted-triggers">When are results emitted? Triggers</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
