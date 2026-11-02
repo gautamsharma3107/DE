@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project structure and packaging · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" open><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Version control with Git</li><li><a data-lesson="09-engineering-basics/02-git-basics.html" href="../09-engineering-basics/02-git-basics.html">Git basics: commits, history and undo</a></li><li><a data-lesson="09-engineering-basics/03-git-branching-merging.html" href="../09-engineering-basics/03-git-branching-merging.html">Branching, merging and rebasing</a></li><li><a data-lesson="09-engineering-basics/04-pull-requests-workflows.html" href="../09-engineering-basics/04-pull-requests-workflows.html">Pull requests, Git Flow and Fabric Git integration</a></li><li class="nav-group">The Linux command line</li><li><a data-lesson="09-engineering-basics/05-linux-filesystem-commands.html" href="../09-engineering-basics/05-linux-filesystem-commands.html">Linux: the file system and essential commands</a></li><li><a data-lesson="09-engineering-basics/06-linux-permissions-processes.html" href="../09-engineering-basics/06-linux-permissions-processes.html">Linux: permissions, processes, environment variables and SSH</a></li><li><a data-lesson="09-engineering-basics/07-shell-scripting-cron.html" href="../09-engineering-basics/07-shell-scripting-cron.html">Shell scripting and cron</a></li><li class="nav-group">Containers with Docker</li><li><a data-lesson="09-engineering-basics/08-docker-images-containers.html" href="../09-engineering-basics/08-docker-images-containers.html">Docker: images, containers and the Dockerfile</a></li><li><a data-lesson="09-engineering-basics/09-docker-compose-volumes-networking.html" href="../09-engineering-basics/09-docker-compose-volumes-networking.html">Docker Compose, volumes and networking</a></li><li class="nav-group">CI/CD and testing</li><li><a data-lesson="09-engineering-basics/10-cicd-github-actions.html" href="../09-engineering-basics/10-cicd-github-actions.html">CI/CD concepts and GitHub Actions</a></li><li><a data-lesson="09-engineering-basics/11-azure-devops-fabric-deployment.html" href="../09-engineering-basics/11-azure-devops-fabric-deployment.html">Azure DevOps pipelines and Fabric deployment (Dev → Test → Prod)</a></li><li><a data-lesson="09-engineering-basics/12-testing-data-pipelines.html" href="../09-engineering-basics/12-testing-data-pipelines.html">Testing data pipelines with pytest</a></li><li class="nav-group">Data quality</li><li><a data-lesson="09-engineering-basics/13-data-quality-checks.html" href="../09-engineering-basics/13-data-quality-checks.html">Data quality checks and custom validations in Fabric</a></li><li><a data-lesson="09-engineering-basics/14-great-expectations-dbt-tests.html" href="../09-engineering-basics/14-great-expectations-dbt-tests.html">Great Expectations and dbt tests</a></li><li class="nav-group">Writing professional code</li><li><a data-lesson="09-engineering-basics/15-code-quality.html" href="../09-engineering-basics/15-code-quality.html">Code quality: linting, formatting, type hints and pre-commit</a></li><li><a data-lesson="09-engineering-basics/16-environment-management.html" href="../09-engineering-basics/16-environment-management.html">Environment management: venv, pip, pyenv, Poetry, uv and Fabric environments</a></li><li><a data-lesson="09-engineering-basics/17-logging-error-handling.html" href="../09-engineering-basics/17-logging-error-handling.html">Logging and error handling best practices</a></li><li><a class="active" data-lesson="09-engineering-basics/18-project-structure-packaging.html" href="../09-engineering-basics/18-project-structure-packaging.html">Project structure and packaging</a></li><li><a data-lesson="09-engineering-basics/19-documentation-standards.html" href="../09-engineering-basics/19-documentation-standards.html">Documentation standards</a></li><li class="nav-group">Practice</li><li><a data-lesson="09-engineering-basics/20-project-fabric-repo-with-ci.html" href="../09-engineering-basics/20-project-fabric-repo-with-ci.html">Project: a Fabric project under Git with CI/CD and quality checks</a></li><li><a data-lesson="09-engineering-basics/21-interview-practice.html" href="../09-engineering-basics/21-interview-practice.html">Interview practice: engineering basics</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🛠️ Engineering Basics › Writing professional code</span><span class="time">⏱ 75 min</span></div><article class="lesson" data-lesson="09-engineering-basics/18-project-structure-packaging.html"><h1 id="project-structure-and-packaging">Project structure and packaging</h1>
+<p>A data project usually starts as one notebook. Six months later it's 40 notebooks, each with its own copy of <code>clean_phone_number()</code>, three slightly different date parsers, and no tests. <strong>Structure</strong> fixes that: shared logic lives in one <strong>Python package</strong>, written once, tested once, and installed wherever it's needed: your laptop, CI, an Airflow worker, a container, or a <strong>Fabric Environment</strong>.</p>
+<h2 id="a-standard-layout">A standard layout</h2>
+<div class="highlight"><pre><span></span><code>sales-etl/
+├── README.md                    ← what it is, how to run it (Lesson 19)
+├── pyproject.toml               ← project metadata, dependencies, tool config
+├── .gitignore
+├── .pre-commit-config.yaml      ← Lesson 15
+├── .github/workflows/ci.yml     ← Lesson 10   (or azure-pipelines.yml)
+├── src/
+│   └── sales_etl/               ← the importable package
+│       ├── __init__.py
+│       ├── config.py            ← settings per environment
+│       ├── io.py                ← reading/writing (Spark, files, APIs)
+│       ├── transforms.py        ← pure DataFrame-in → DataFrame-out functions
+│       ├── quality.py           ← data quality checks (Lessons 13–14)
+│       └── cli.py               ← command-line entry point (optional)
+├── tests/
+│   ├── conftest.py              ← fixtures (Spark session…)
+│   ├── test_transforms.py
+│   └── test_quality.py
+├── workspace/                   ← Fabric items synced by Git integration
+│   ├── nb_silver_orders.Notebook/
+│   ├── pl_sales_nightly.DataPipeline/
+│   └── env_sales.Environment/
+├── sql/                         ← Warehouse DDL / views / stored procedures
+├── deploy/                      ← deployment scripts, parameter.yml (Lesson 11)
+└── docs/                        ← ADRs, data dictionary, runbooks (Lesson 19)
+</code></pre></div>
+
+<div class="dg">
+<div class="dg-title">Who imports what</div>
+<div class="dg-row"><span class="bx c-purple">Fabric notebooks<small>workspace/*.Notebook</small></span><span class="ar">import</span><span class="bx c-green">src/sales_etl<small>transforms · quality · io · config</small></span><span class="ar ar-left">import</span><span class="bx c-blue">tests/</span></div>
+<div class="dg-row"><span class="bx c-grey">CLI / Airflow / container</span><span class="ar">import</span><span class="bx c-green">src/sales_etl</span></div>
+<div class="dg-cap">Notebooks become thin orchestration: read → call package functions → write. All logic is in one tested place.</div>
+</div>
+
+<h3 id="why-the-src-layout">Why the <code>src/</code> layout?</h3>
+<p>With the package inside <code>src/</code>, Python can only import it once it's <strong>installed</strong> (<code>pip install -e .</code>). That sounds like a hassle, but it guarantees your tests run against the package exactly as users get it, and catches "works only because I'm in the repo folder" mistakes, like a module that isn't actually included in the package.</p>
+<h2 id="modules-and-packages-quickly">Modules and packages, quickly</h2>
+<ul>
+<li>A <strong>module</strong> is one <code>.py</code> file (<code>transforms.py</code>).</li>
+<li>A <strong>package</strong> is a folder of modules with an <code>__init__.py</code> (<code>sales_etl/</code>).</li>
+<li><strong>Absolute imports</strong> are clearest: <code>from sales_etl.transforms import clean_orders</code>.</li>
+<li>Code that should only run when a file is executed directly goes under <code>if __name__ == "__main__":</code>.</li>
+</ul>
+<p><strong>Separation of concerns</strong> inside the package:</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Contains</th>
+<th>Has side effects?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>transforms.py</code></td>
+<td>Pure business logic</td>
+<td>No: easy to unit-test</td>
+</tr>
+<tr>
+<td><code>quality.py</code></td>
+<td>Check definitions</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>io.py</code></td>
+<td><code>spark.read…</code>, <code>write…</code>, API calls</td>
+<td>Yes: test with integration tests or mocks</td>
+</tr>
+<tr>
+<td><code>config.py</code></td>
+<td>Table names, paths, thresholds per environment</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<h2 id="pyprojecttoml-one-file-to-describe-the-project">pyproject.toml: one file to describe the project</h2>
+<div class="highlight"><pre><span></span><code><span class="k">[build-system]</span>
+<span class="n">requires</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"hatchling"</span><span class="p">]</span>
+<span class="n">build-backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"hatchling.build"</span>
+
+<span class="k">[project]</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"sales-etl"</span>
+<span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0.3.0"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Transformations and checks for the sales lakehouse"</span>
+<span class="n">readme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"README.md"</span>
+<span class="n">requires-python</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&gt;=3.11"</span>
+<span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"requests&gt;=2.32,&lt;3"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="k">[project.optional-dependencies]</span>
+<span class="n">dev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"pytest&gt;=8"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ruff"</span><span class="p">,</span><span class="w"> </span><span class="s2">"mypy"</span><span class="p">,</span><span class="w"> </span><span class="s2">"pyspark==4.1.*"</span><span class="p">]</span>
+
+<span class="k">[project.scripts]</span>
+<span class="n">sales-etl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"sales_etl.cli:main"</span><span class="w">          </span><span class="c1"># installs a `sales-etl` command</span>
+
+<span class="k">[tool.hatch.build.targets.wheel]</span>
+<span class="n">packages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src/sales_etl"</span><span class="p">]</span>
+
+<span class="k">[tool.pytest.ini_options]</span>
+<span class="n">testpaths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"tests"</span><span class="p">]</span>
+
+<span class="k">[tool.ruff]</span>
+<span class="n">line-length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">110</span>
+</code></pre></div>
+
+<p>Notice <code>pyspark</code> is only a <strong>dev</strong> dependency: Fabric provides Spark at runtime, so your wheel must not try to install its own Spark there.</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span><span class="w">     </span><span class="c1"># editable install: code changes apply without reinstalling</span>
+pytest<span class="w">                      </span><span class="c1"># tests import sales_etl like any installed package</span>
+</code></pre></div>
+
+<h2 id="building-a-wheel">Building a wheel</h2>
+<p>A <strong>wheel</strong> (<code>.whl</code>) is the standard, ready-to-install Python package file: a zip of your package plus metadata.</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>build
+python<span class="w"> </span>-m<span class="w"> </span>build<span class="w">                 </span><span class="c1"># (or: uv build / poetry build)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>Successfully built sales_etl-0.3.0.tar.gz and sales_etl-0.3.0-py3-none-any.whl
+
+$ python -m zipfile -l dist/sales_etl-0.3.0-py3-none-any.whl
+sales_etl/__init__.py
+sales_etl/cli.py
+sales_etl/ingest.py
+sales_etl/transforms.py
+sales_etl-0.3.0.dist-info/METADATA
+sales_etl-0.3.0.dist-info/WHEEL
+sales_etl-0.3.0.dist-info/entry_points.txt
+sales_etl-0.3.0.dist-info/RECORD
+</code></pre></div>
+
+<p>The name tells you a lot: <code>sales_etl</code> (package) <code>0.3.0</code> (version) <code>py3</code> (any Python 3) <code>none</code> (no specific ABI) <code>any</code> (any platform: pure Python). Install it anywhere:</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>dist/sales_etl-0.3.0-py3-none-any.whl
+sales-etl<span class="w"> </span>silver<span class="w"> </span>--day<span class="w"> </span><span class="m">2026</span>-11-01<span class="w">        </span><span class="c1"># the console script from [project.scripts]</span>
+<span class="c1"># Running silver for 2026-11-01</span>
+</code></pre></div>
+
+<p>(That's real output from building and installing exactly this project.)</p>
+<h2 id="versioning-semantic-versions">Versioning: semantic versions</h2>
+<p>Use <strong>MAJOR.MINOR.PATCH</strong> (semantic versioning):</p>
+<div class="dg">
+<div class="dg-title">What changed → which number goes up</div>
+<div class="dg-row"><span class="bx c-red">MAJOR 1.0.0 → 2.0.0<small>breaking change:<br>renamed a function, changed output schema</small></span><span class="bx c-yellow">MINOR 1.2.0 → 1.3.0<small>new feature,<br>backwards compatible</small></span><span class="bx c-green">PATCH 1.2.3 → 1.2.4<small>bug fix only</small></span></div>
+</div>
+
+<p>Bump the version for every release, tag it in Git (<code>git tag v0.3.0</code>), and keep a <code>CHANGELOG.md</code>. Fabric Environments and pip both need a <strong>new version number</strong> to pick up new code cleanly.</p>
+<h2 id="using-your-package-in-microsoft-fabric">Using your package in Microsoft Fabric</h2>
+<div class="walk" data-title="From src/ to a Fabric notebook">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">PR merged to main</span><span class="ar"></span><span class="bx c-grey">CI: ruff, pytest ✓</span><span class="ar"></span><span class="bx c-green">python -m build<small>sales_etl-0.3.0-py3-none-any.whl</small></span></div>
+</div>
+<p class="say">CI tests the package and builds the wheel as a pipeline artifact.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">.whl</span><span class="ar">upload</span><span class="bx c-purple">Environment env_sales<small>Custom libraries: sales_etl-0.3.0…whl<br>Public: great_expectations==1.x</small></span><span class="ar">Publish</span></div>
+</div>
+<p class="say">Upload the wheel to the Fabric <strong>Environment</strong> under <strong>Custom libraries</strong> (by hand, or automated via the Environment REST API from your CD pipeline) and <strong>Publish</strong>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">env_sales</span><span class="ar">attached to</span><span class="bx c-yellow left">nb_silver_orders<small>from sales_etl.transforms import clean_orders<br>silver = clean_orders(bronze)</small></span></div>
+</div>
+<p class="say">Every notebook attached to <code>env_sales</code> can now <code>import sales_etl</code>. The Environment item itself is in Git and moves Dev → Test → Prod with deployment pipelines.</p>
+</div>
+</div>
+<p>Other ways to share code in Fabric, and when they fit:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>How</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Wheel in an Environment</strong></td>
+<td>Upload <code>.whl</code> as a custom library</td>
+<td>Tested, versioned shared logic (recommended)</td>
+</tr>
+<tr>
+<td><code>%run nb_utils</code></td>
+<td>Run another notebook inline, sharing its functions</td>
+<td>Quick sharing between notebooks; no tests, no versions</td>
+</tr>
+<tr>
+<td>Files in the lakehouse</td>
+<td>Put <code>.py</code> files in <code>Files/</code>, add to <code>sys.path</code></td>
+<td>Prototyping</td>
+</tr>
+<tr>
+<td><code>%pip install</code> from a feed</td>
+<td>Install from Azure Artifacts / private PyPI in the session</td>
+<td>Exploration; slower and harder to govern</td>
+</tr>
+</tbody>
+</table>
+<h2 id="notebook-hygiene-when-logic-must-stay-in-notebooks">Notebook hygiene (when logic must stay in notebooks)</h2>
+<ul>
+<li>First cell: a <strong>markdown header</strong>: purpose, inputs, outputs, owner.</li>
+<li>A <strong>parameters cell</strong> (toggle "parameter cell") with defaults, so pipelines can pass values (Section 4).</li>
+<li>Imports and config in the next cell; no hard-coded workspace/lakehouse IDs.</li>
+<li>One step per cell, each with a short markdown title.</li>
+<li>No leftover <code>display()</code> of huge DataFrames, no commented-out experiments.</li>
+<li>Name items consistently: <code>nb_</code> notebooks, <code>pl_</code> pipelines, <code>lh_</code> lakehouses, <code>env_</code> environments, <code>sm_</code> semantic models, layer and subject in the name: <code>nb_silver_orders</code>.</li>
+</ul>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-where-does-it-go-easy">1. Where does it go? <span class="tag easy">Easy</span></h4>
+<p>Place each in the layout: (a) <code>def mask_email(s)</code>; (b) <code>spark.read.table(...)</code> helpers; (c) a pytest fixture creating a Spark session; (d) table names per environment; (e) <code>parameter.yml</code> for fabric-cicd.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <code>src/sales_etl/transforms.py</code> (b) <code>src/sales_etl/io.py</code> (c) <code>tests/conftest.py</code> (d) <code>src/sales_etl/config.py</code> (or a Fabric variable library) (e) <code>deploy/</code> (or alongside <code>workspace/</code>, as fabric-cicd expects it in the repository directory).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-version-bump-easy">2. Version bump <span class="tag easy">Easy</span></h4>
+<p>Current version 1.4.2. What's next for: (a) fix a timezone bug; (b) add a new <code>clean_returns()</code> function; (c) rename <code>clean_orders</code> to <code>standardise_orders</code> and change its output columns?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) 1.4.3 (b) 1.5.0 (c) 2.0.0, a breaking change for every caller.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-refactor-plan-medium">3. Refactor plan <span class="tag medium">Medium</span></h4>
+<p>Ten notebooks each contain their own copy of a 30-line <code>standardise_address()</code> function, with small differences. Describe how you'd fix it, step by step.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(1) Collect the copies; write tests capturing the behaviour you want (decide on the differences with data owners). (2) Implement one <code>standardise_address()</code> in <code>src/sales_etl/transforms.py</code>, passing the tests. (3) Build and version the wheel in CI; add it to the Fabric Environment. (4) Replace each notebook's copy with an import, one PR at a time, comparing outputs on a sample before/after. (5) Delete the copies.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-why-not-just-run-medium">4. Why not just %run? <span class="tag medium">Medium</span></h4>
+<p>A teammate says "We can share functions with <code>%run nb_utils</code>, why build wheels?" Give a balanced answer.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><code>%run</code> is quick and fine for small teams or prototypes. But it has no versioning (every notebook always gets the latest, possibly broken, version), the code can't easily be unit-tested or linted in CI, it's tied to the workspace, and it can't be reused outside Fabric. A wheel gives tests, versions, controlled rollout via the Environment, and reuse in CI/Airflow/containers. A common path: start with <code>%run</code>, move to a package as the shared code grows.</p>
+</details>
+</div>
+<p><strong>Official docs:</strong> <a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">Python Packaging User Guide</a> · <a href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/">Writing pyproject.toml</a> · <a href="https://semver.org/">Semantic Versioning</a> · <a href="https://learn.microsoft.com/fabric/data-engineering/environment-manage-library">Manage libraries in Fabric environments</a></p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="09-engineering-basics/18-project-structure-packaging.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../09-engineering-basics/17-logging-error-handling.html">← Logging and error handling best practices</a><a class="next" href="../09-engineering-basics/19-documentation-standards.html">Documentation standards →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#a-standard-layout">A standard layout</a></li>
+<li><a href="#modules-and-packages-quickly">Modules and packages, quickly</a></li>
+<li><a href="#pyprojecttoml-one-file-to-describe-the-project">pyproject.toml: one file to describe the project</a></li>
+<li><a href="#building-a-wheel">Building a wheel</a></li>
+<li><a href="#versioning-semantic-versions">Versioning: semantic versions</a></li>
+<li><a href="#using-your-package-in-microsoft-fabric">Using your package in Microsoft Fabric</a></li>
+<li><a href="#notebook-hygiene-when-logic-must-stay-in-notebooks">Notebook hygiene (when logic must stay in notebooks)</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
