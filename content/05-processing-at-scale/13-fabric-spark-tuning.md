@@ -1,0 +1,188 @@
+---
+title: "Performance tuning in Fabric Spark pools"
+group: Delta & Fabric Tuning
+time: 60 min
+---
+
+# Performance tuning in Fabric Spark pools
+
+Everything so far is Apache Spark. This lesson is about the **Fabric** layer on top: how compute is bought (capacity units), how pools and nodes are sized, and the Fabric-only switches (Native Execution Engine, resource profiles, high concurrency) that often give the biggest wins for the least effort.
+
+## How Fabric Spark compute is billed
+
+<div class="dg">
+<div class="dg-title">From a capacity to the cores your notebook gets</div>
+<div class="dg-row"><span class="bx c-purple">Fabric capacity<small>e.g. F64 = 64 capacity units (CU)</small></span><span class="ar">1 CU = 2 Spark vCores</span><span class="bx c-blue">128 Spark vCores<small>× 3 burst = up to 384</small></span><span class="ar">shared by</span><span class="bx c-green">all notebooks, Spark job definitions<br>and lakehouse jobs in the capacity's workspaces</span></div>
+<div class="dg-cap">You pay for the capacity (or, with autoscale billing for Spark, for the vCore-time you use). Every running session consumes CUs while it's active, including idle time before it times out.</div>
+</div>
+
+| Concept | What to know |
+|---|---|
+| **1 CU = 2 Spark vCores** | An F64 gives 128 vCores; bursting allows up to 3× (384) |
+| **Bursting & smoothing** | Short peaks above your capacity are allowed and smoothed over time; sustained overuse leads to throttling |
+| **Admission & queueing** | Jobs start only if enough cores are free. Interactive notebooks get HTTP 430 "TooManyRequestsForCapacity"; pipeline/scheduled jobs are **queued** (FIFO, up to 24 h) |
+| **Session timeout** | Sessions stay alive (and billed) until they time out (20 minutes by default). Stop sessions you're not using |
+| **Job-level bursting** | Admins can stop one job from taking all burst cores, leaving room for others |
+
+So "performance" in Fabric means two things: **faster jobs** and **fewer CU-seconds**. They usually go together: a job that finishes in a quarter of the time on the same pool costs a quarter as much.
+
+## Starter pools vs custom pools
+
+| | Starter pool | Custom pool |
+|---|---|---|
+| Start time | Seconds (pre-warmed) | ~3 minutes (cold), or ~5 s as a custom **live pool** |
+| Node size | Medium (8 vCores, 64 GB) | Small → XX-Large |
+| Configurable | Max nodes, autoscale | Node size/family, min/max nodes, autoscale, dynamic allocation |
+| Use for | Development, most notebooks, quick jobs | Heavy ETL, special sizing, private networking |
+
+### Node sizes
+
+| Size | vCores | Memory |
+|---|---|---|
+| Small | 4 | 32 GB |
+| Medium | 8 | 64 GB |
+| Large | 16 | 128 GB |
+| X-Large | 32 | 256 GB |
+| XX-Large | 64 | 512 GB |
+
+In Fabric, **one node = one executor**, and one node is used by the driver. A pool of 1 node is **single-node** mode: driver and executor share the VM (great for small data, development and many small jobs).
+
+### Picking a shape
+
+| Workload | Guidance |
+|---|---|
+| Small data (< a few GB), development | Single node, Small/Medium |
+| Transform-heavy (big joins, shuffles) | **Fewer, larger nodes** (Large–XX-Large): more memory per task, less network shuffle |
+| Bursty or unknown | Autoscale + dynamic allocation |
+| Many small parallel notebooks | Small/Medium nodes, high concurrency or `notebookutils.notebook.runMultiple()` |
+| Known big batch | Pre-size: data volume ÷ partition size ÷ waves you can accept |
+
+## The Fabric-only switches
+
+### 1. Native Execution Engine (NEE)
+
+Covered in Lesson 7. It's the single biggest "free" speedup for Parquet/Delta workloads with joins and aggregations. Enable it in your Environment (Spark compute → Acceleration) and check for fallbacks in the Spark advisor.
+
+```python
+%%configure
+{ "conf": { "spark.native.enabled": "true" } }
+```
+
+### 2. Resource profiles
+
+A resource profile is a preset bundle of Spark/Delta write settings. One property switches them all:
+
+| Profile | For | Key settings |
+|---|---|---|
+| `writeHeavy` (**default** for new workspaces) | Ingestion, ETL, streaming | V-Order **off**; optimize write for partitioned tables |
+| `readHeavyForSpark` | Tables read often by Spark | Optimize write on, 128 MB bins |
+| `readHeavyForPBI` | Gold tables for Power BI Direct Lake | **V-Order on**, optimize write on, **1 GB** bins |
+| `custom` | Your own | Anything (shuffle partitions, serializer…) |
+
+```python
+spark.conf.set("spark.fabric.resourceProfile", "readHeavyForPBI")   # for this session
+spark.conf.get("spark.fabric.resourceProfile")
+```
+
+Set it in an **Environment** for workspace-wide defaults; a runtime `spark.conf.set` overrides it. A common setup: Bronze/Silver notebooks on `writeHeavy`, the Gold notebook switches to `readHeavyForPBI` before writing.
+
+### 3. High concurrency mode
+
+Normally each notebook starts its own Spark session. In **high concurrency** mode, several notebooks (same user, same lakehouse, same environment) **share one session**: no start-up wait for the second, third… notebook, and one set of executors instead of five. It's available for notebooks and for notebooks run from pipelines.
+
+### 4. Running notebooks in parallel inside one session
+
+```python
+# One session, several notebooks at once (a DAG with dependencies is also supported)
+notebookutils.notebook.runMultiple(["nb_silver_orders", "nb_silver_customers", "nb_silver_products"])
+```
+
+### 5. Autotune (legacy)
+
+Fabric's **autotune** (`spark.ms.autotune.enabled`) uses ML to tune `shuffle.partitions`, `autoBroadcastJoinThreshold` and `maxPartitionBytes` per query, but it's only supported on **Runtime 1.2**. On current runtimes, rely on AQE plus your own settings.
+
+## The settings that matter most
+
+| Setting | Default | When to change |
+|---|---|---|
+| `spark.native.enabled` | false | Turn **on** for Parquet/Delta ETL; benchmark |
+| `spark.fabric.resourceProfile` | `writeHeavy` | `readHeavyForPBI` for Gold/Direct Lake |
+| `spark.sql.shuffle.partitions` | 200 | Raise for big shuffles (bytes ÷ 128 MB); AQE coalesces |
+| `spark.sql.adaptive.enabled` | true | Leave on |
+| `spark.sql.autoBroadcastJoinThreshold` | 10 MB | Raise (e.g. 100 MB) if dimensions are just above it |
+| `spark.sql.files.maxPartitionBytes` | 128 MB | Raise for huge scans on big clusters; lower for more read parallelism |
+| `spark.sql.parquet.vorder.default` | false | On for Power BI-facing sessions |
+| `spark.databricks.delta.optimizeWrite.enabled` | depends on profile | On for read-heavy and partitioned tables |
+| `spark.databricks.delta.autoCompact.enabled` | false | On for frequent small appends |
+| `spark.microsoft.delta.adaptiveTargetFileSize.enabled` | false | On (recommended by Microsoft for most workloads) |
+| `spark.task.cpus` | 1 | 2 for memory-hungry tasks that OOM (half as many tasks, twice the memory each) |
+| `spark.executor.memory`, `…memoryOverhead` | per node size | Via `%%configure` / Environment only |
+
+### Where settings live, and who wins
+
+<div class="dg">
+<div class="dg-title">Configuration precedence (highest first)</div>
+<div class="dg-row"><span class="bx c-red">spark.conf.set() in code<small>spark.sql.* only, at run time</small></span><span class="ar ar-left"></span><span class="bx c-yellow">%%configure (first cell)<small>session-level, restarts session</small></span><span class="ar ar-left"></span><span class="bx c-blue">Environment<small>Spark properties, libraries, NEE, pool</small></span><span class="ar ar-left"></span><span class="bx c-grey">Workspace defaults</span></div>
+<div class="dg-cap">Standardise in an Environment (versioned, shared, attached to notebooks and job definitions); override in code only for a specific step.</div>
+</div>
+
+## A cost-aware tuning checklist for Fabric
+
+1. **Runtime**: use the latest GA runtime (Runtime 2.0: Spark 4.1).
+2. **Engine**: turn on the Native Execution Engine; check fallbacks.
+3. **Profile**: `writeHeavy` for ingestion, `readHeavyForPBI` for Gold.
+4. **Pool shape**: start with a starter pool; for heavy joins use fewer, larger nodes; enable autoscale.
+5. **Code**: filter early, prune columns, broadcast dimensions, no Python UDFs, no `collect()` of big data.
+6. **Partitions**: right-size shuffles; let AQE coalesce; fix skew.
+7. **Tables**: compact (auto compaction / OPTIMIZE), cluster on filter columns, V-Order Gold, VACUUM.
+8. **Sessions**: high concurrency or `runMultiple` instead of many separate sessions; stop idle sessions.
+9. **Measure**: compare duration and CU usage before/after with the monitoring hub and run series (Lessons 14–15).
+
+## Practice
+
+<div class="q" markdown="1">
+#### 1. Capacity arithmetic <span class="tag easy">Easy</span>
+Your workspace is on an F32. How many Spark vCores do you have, with and without burst? How many Medium nodes is that at most?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+F32 = 32 CU × 2 = **64 vCores**; with 3× burst up to **192**. Medium = 8 vCores → 8 nodes at base, up to 24 with burst (if the pool's max nodes allows it).
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Why does my scheduled job wait? <span class="tag medium">Medium</span>
+A pipeline notebook sometimes starts 20 minutes late, and an interactive notebook occasionally fails with HTTP 430. Explain and suggest fixes.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+The capacity's Spark cores are all in use. Pipeline/scheduled jobs are **queued** until cores free up (the 20-minute delay); interactive notebooks aren't queued, so they're rejected with 430 TooManyRequestsForCapacity. Fixes: stop idle sessions (they hold cores until timeout), use high concurrency / `runMultiple` to share sessions, cap max nodes per pool so one job can't take everything (or disable job-level bursting), move heavy jobs to quieter times, make jobs faster, or scale the capacity / use autoscale billing for Spark.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Profile per layer <span class="tag medium">Medium</span>
+Your nightly pipeline has three notebooks: Bronze ingestion, Silver cleaning, Gold star schema for Power BI Direct Lake. What resource profile and Delta settings would you use for each?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+Bronze: `writeHeavy`, auto compaction on, V-Order off. Silver: `writeHeavy` or `readHeavyForSpark` (if many Spark readers), optimize write or auto compaction, clustering on common filter keys. Gold: `readHeavyForPBI` (V-Order + optimize write with 1 GB bins), `OPTIMIZE` after the load, liquid clustering on the main filter columns (e.g. date).
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Interview: "How would you speed up and cut the cost of Spark jobs in Fabric?" <span class="tag medium">Medium</span>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+Start by measuring in the monitoring hub/Spark UI. Then the Fabric levers: latest runtime, Native Execution Engine, the right resource profile per workload (writeHeavy vs readHeavyForPBI), sensible pool shape (fewer, larger nodes for shuffle-heavy jobs; single node for small data; autoscale), high concurrency / runMultiple to avoid many sessions, and stopping idle sessions since they consume CUs. Then Spark levers: filter and prune early, broadcast dimensions, right-sized shuffle partitions with AQE, skew handling, no Python UDFs. Then table layout: compaction (auto compaction / OPTIMIZE / adaptive target file size), liquid clustering or Z-order on filter columns, V-Order for Power BI tables, VACUUM. Re-measure duration and CU consumption after each change.
+</details>
+</div>
+
+## Recap
+
+- 1 CU = 2 Spark vCores; jobs are admitted by available cores; batch jobs queue, interactive ones get 430.
+- Starter pools start fast (Medium nodes); custom pools let you size nodes and scaling. 1 node = 1 executor.
+- Biggest Fabric switches: Native Execution Engine, resource profiles, high concurrency, `runMultiple`.
+- Standardise settings in an Environment; `spark.sql.*` can be overridden in code; memory settings need `%%configure`.
+- Faster jobs on the same pool = fewer CU-seconds = lower cost.

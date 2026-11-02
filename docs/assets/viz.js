@@ -1661,6 +1661,284 @@
     }
   };
 
+  // ================================================================ SPARK PERFORMANCE (Section 5)
+  function bars(n, max) { var s = "", k = Math.min(n, max || 30); for (var i = 0; i < k; i++) s += "▮"; return s + (n > (max || 30) ? "…" : ""); }
+
+  V["task-slots"] = {
+    title: "Tasks running on executor cores", kind: "table",
+    modes: [["even", "8 even partitions on 4 cores"], ["few", "Only 2 big partitions on 4 cores"], ["skew", "8 partitions, one is skewed"]],
+    legend: [["active", "running"], ["done", "finished"], ["swap", "straggler (still running)"]],
+    gen: function (_, mode) {
+      var sizes = { even: [2, 2, 2, 2, 2, 2, 2, 2], few: [8, 8], skew: [2, 2, 2, 9, 2, 2, 2, 2] }[mode];
+      var CORES = 4, work = 0;
+      sizes.forEach(function (w) { work += w; });
+      var st = sizes.map(function () { return { s: "waiting", core: "", start: "", end: "" }; });
+      var head = ["task", "work (1 ▮ = 1 s)", "status", "core", "start", "end"];
+      var t = 0, next = 0, running = [], free = [1, 2, 3, 4], f = [];
+      function rows() { return sizes.map(function (w, i) { return ["task " + i, bars(w), st[i].s, st[i].core === "" ? "" : "core " + st[i].core, st[i].start === "" ? "" : "t=" + st[i].start + "s", st[i].end === "" ? "" : "t=" + st[i].end + "s"]; }); }
+      function hl() {
+        var o = {};
+        st.forEach(function (x, i) {
+          if (x.s === "running") o[i + ",0"] = (running.length < CORES && next >= sizes.length && st.some(function (y) { return y.s === "done"; })) ? "swap" : "active";
+          else if (x.s === "done") o[i + ",0"] = "done";
+        });
+        return o;
+      }
+      function fr(msg) { f.push({ head: head, rows: rows(), hl: hl(), aux: [{ label: "clock", items: ["t = " + t + " s"] }, { label: "idle cores", items: free.map(function (c) { return "core " + c; }) }], msg: msg }); }
+      fr({
+        even: "One partition = one task. 8 partitions of equal size, and the executors have 4 cores in total, so 4 tasks can run at the same time.",
+        few: "The data was read into only 2 partitions (for example, 2 big non-splittable gzip files). There are 4 cores, but only 2 tasks exist.",
+        skew: "8 partitions, but task 3 holds a 'hot key' and has 4.5× more rows than the others."
+      }[mode]);
+      while (next < sizes.length || running.length) {
+        var started = [];
+        while (free.length && next < sizes.length) {
+          var c = free.shift();
+          st[next].s = "running"; st[next].core = c; st[next].start = t; running.push(next); started.push("task " + next); next++;
+        }
+        if (started.length) fr("t=" + t + "s: start " + started.join(", ") + (free.length ? ". " + free.length + " core(s) have nothing to do." : ". All 4 cores are busy."));
+        var soon = Math.min.apply(null, running.map(function (i) { return st[i].start + sizes[i]; }));
+        t = soon;
+        var fin = [];
+        running = running.filter(function (i) {
+          if (st[i].start + sizes[i] === t) { st[i].s = "done"; st[i].end = t; free.push(st[i].core); fin.push("task " + i); return false; }
+          return true;
+        });
+        free.sort();
+        var waitingMsg = running.length && next >= sizes.length ? " Only " + running.length + " task(s) left, so " + free.length + " core(s) sit idle waiting for the stage to finish." : "";
+        fr("t=" + t + "s: " + fin.join(", ") + " finished." + waitingMsg);
+      }
+      var util = Math.round(work / (CORES * t) * 100);
+      fr("Stage done in " + t + " s. Cores were busy " + work + " of " + (CORES * t) + " core-seconds = " + util + "% utilisation. " + {
+        even: "Perfect balance: this is what good partitioning looks like.",
+        few: "Half the cluster did nothing. Fix: repartition(8) (or more) so every core gets work.",
+        skew: "One straggler held the whole stage hostage. Fix: AQE skew join, salting, or broadcasting the small side (Lesson 10)."
+      }[mode]);
+      return f;
+    }
+  };
+
+  V["shuffle-hash"] = {
+    title: "Inside a shuffle: groupBy(\"city\").sum(\"amount\")", kind: "table",
+    modes: [["plain", "Shuffle every row"], ["combine", "With map-side partial aggregation"]],
+    legend: [["cmp", "row being sent"], ["active", "partial sum"], ["done", "final result"]],
+    gen: function (_, mode) {
+      var P = [[["Pune", 100], ["Delhi", 50], ["Pune", 30], ["Pune", 20]], [["Delhi", 20], ["Mumbai", 70], ["Delhi", 10]], [["Pune", 10], ["Mumbai", 40], ["Delhi", 5], ["Mumbai", 15]]];
+      var H = { Pune: 1, Delhi: 2, Mumbai: 0 };
+      var head = ["#", "map partition", "city", "amount", "hash(city) % 3", "→ reducer"];
+      var rows = [], f = [], red = [[], [], []], sent = 0;
+      function aux() { return [0, 1, 2].map(function (r) { return { label: "reducer " + r, items: red[r].map(function (x) { return x[0] + " " + x[1]; }) }; }).concat([{ label: "rows over network", items: [String(sent)] }]); }
+      function fr(msg, hl) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl || {}, aux: aux(), msg: msg }); }
+      var src = [];
+      if (mode === "plain") {
+        P.forEach(function (p, pi) { p.forEach(function (r) { src.push([pi, r[0], r[1]]); }); });
+      } else {
+        P.forEach(function (p, pi) {
+          var m = {}, order = [];
+          p.forEach(function (r) { if (!(r[0] in m)) { m[r[0]] = 0; order.push(r[0]); } m[r[0]] += r[1]; });
+          order.forEach(function (c) { src.push([pi, c, m[c]]); });
+        });
+      }
+      src.forEach(function (s, i) { rows.push(["r" + (i + 1), "P" + s[0], s[1], s[2], "", ""]); });
+      fr(mode === "plain"
+        ? "Stage 1 (map side): 11 rows sit in 3 partitions. Rows for the same city are scattered, so no executor can compute a city's total yet."
+        : "Stage 1 (map side): before sending anything, each task sums its OWN rows per city (partial aggregation). P1's three Pune rows became one row 'Pune 150'. 11 rows shrank to " + src.length + ".",
+        mode === "combine" ? (function () { var o = {}; src.forEach(function (_, i) { o[i + ",2"] = "active"; }); return o; })() : {});
+      src.forEach(function (s, i) {
+        var r = H[s[1]];
+        rows[i][4] = String(r); rows[i][5] = "reducer " + r;
+        red[r].push([s[1], s[2]]); sent++;
+        var hl = {}; hl[i + ",1"] = "cmp"; hl[i + ",3"] = "cmp"; hl[i + ",4"] = "cmp";
+        fr("Shuffle write: hash('" + s[1] + "') % 3 = " + r + ", so this row goes to reducer " + r + ". The same city ALWAYS hashes to the same reducer, on every executor.", hl);
+      });
+      var tot = [0, 1, 2].map(function (r) { var m = {}; red[r].forEach(function (x) { m[x[0]] = (m[x[0]] || 0) + x[1]; }); return m; });
+      red = tot.map(function (m) { return Object.keys(m).map(function (k) { return [k, "= " + m[k]]; }); });
+      var hl2 = {}; rows.forEach(function (_, i) { hl2[i + ",5"] = "done"; });
+      fr("Stage 2 (reduce side): each reducer reads its rows over the network (shuffle read) and adds them up. Pune 160, Delhi 85, Mumbai 125.", hl2);
+      fr(mode === "plain"
+        ? "11 rows crossed the network. With billions of rows, this network + disk traffic is why shuffles are the most expensive thing Spark does. Switch the mode to see Spark's trick."
+        : "Only " + sent + " rows crossed the network instead of 11. In the plan this shows up as HashAggregate (partial) → Exchange → HashAggregate (final). With few distinct keys and billions of rows, partial aggregation shrinks a shuffle from GBs to KBs.", hl2);
+      return f;
+    }
+  };
+
+  V["join-strategy"] = {
+    title: "orders (500 GB) JOIN stores (2 MB): two join strategies", kind: "table",
+    modes: [["bhj", "Broadcast hash join"], ["smj", "Sort-merge join"]],
+    legend: [["active", "current step"], ["swap", "expensive step"], ["done", "cheap step"]],
+    gen: function (_, mode) {
+      var head = ["step", "what Spark does", "network traffic"];
+      var steps = mode === "bhj" ? [
+        ["1", "Read stores (2 MB) and collect it to the driver", "2 MB", "done"],
+        ["2", "Driver broadcasts stores to all 50 executors", "50 × 2 MB = 100 MB", "done"],
+        ["3", "Each executor builds an in-memory hash table: store_id → store row", "0", "done"],
+        ["4", "Each task streams its OWN orders partition and probes the hash table", "0 (orders never move)", "done"],
+        ["5", "Joined rows come out of the same task, in the same stage as the scan", "0", "done"]
+      ] : [
+        ["1", "Exchange hashpartitioning(store_id, 200) on orders: write 500 GB of shuffle files", "≈ 500 GB", "swap"],
+        ["2", "Exchange hashpartitioning(store_id, 200) on stores", "2 MB", "done"],
+        ["3", "Each reducer fetches its slice of BOTH sides over the network", "(counted above)", "swap"],
+        ["4", "Sort both sides of each partition by store_id (may spill to disk)", "0", "swap"],
+        ["5", "Walk the two sorted lists together like a zipper and emit matches", "0", "done"]
+      ];
+      var rows = [], f = [];
+      f.push({ head: head, rows: [], msg: mode === "bhj"
+        ? "Broadcast hash join: the small side is copied to every executor, so the big side can be joined where it already sits. Spark picks it automatically when one side is under spark.sql.autoBroadcastJoinThreshold (10 MB by default)."
+        : "Sort-merge join: the general-purpose join for big × big. Both sides are shuffled so equal keys meet in the same partition, then sorted and merged." });
+      steps.forEach(function (s, i) {
+        rows.push([s[0], s[1], s[2]]);
+        var hl = {}; rows.forEach(function (_, k) { hl[k + ",0"] = k === i ? "active" : steps[k][3]; hl[k + ",1"] = steps[k][3]; });
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl, msg: "Step " + s[0] + ": " + s[1] + "." });
+      });
+      var hl = {}; rows.forEach(function (_, k) { hl[k + ",1"] = steps[k][3]; });
+      f.push({ head: head, rows: rows, hl: hl, msg: mode === "bhj"
+        ? "Total network ≈ 100 MB and no sort. The plan shows BroadcastExchange → BroadcastHashJoin. Danger: if the 'small' side is actually 5 GB, every executor must hold 5 GB and you get out-of-memory errors."
+        : "Total network ≈ 500 GB plus two sorts. The plan shows Exchange → Sort → SortMergeJoin on both sides. This is the right choice when BOTH sides are big; for a 2 MB dimension it's a huge waste. Switch to broadcast to compare." });
+      return f;
+    }
+  };
+
+  V["aqe"] = {
+    title: "Adaptive Query Execution re-plans after a shuffle", kind: "table",
+    modes: [["coalesce", "Coalesce small shuffle partitions"], ["skew", "Split a skewed join partition"]],
+    legend: [["cmp", "being examined"], ["active", "merged into one task"], ["swap", "skewed"], ["done", "final task"]],
+    gen: function (_, mode) {
+      var f = [], head = ["shuffle partition", "size (MB)", "size", "AQE decision", "runs as"];
+      if (mode === "coalesce") {
+        var sz = [3, 1, 2, 40, 5, 2, 30, 1, 1, 2, 4, 50], TARGET = 64;
+        var rows = sz.map(function (s, i) { return ["p" + i, String(s), bars(Math.ceil(s / 2)), "", ""]; });
+        function fr(msg, hl, aux) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl || {}, aux: aux, msg: msg }); }
+        fr("A groupBy just shuffled data into " + sz.length + " partitions (spark.sql.shuffle.partitions). Without AQE, that's " + sz.length + " tasks, most of them tiny: scheduling overhead and, if they're written out, tiny files.");
+        fr("AQE waits until the map stage finishes, then reads the REAL size of every shuffle partition. Target size: spark.sql.adaptive.advisoryPartitionSizeInBytes = 64 MB.");
+        var group = 0, acc = 0, members = [], hlAll = {};
+        for (var i = 0; i < sz.length; i++) {
+          if (acc + sz[i] > TARGET && members.length) {
+            group++; acc = 0; members = [];
+          }
+          acc += sz[i]; members.push(i);
+          rows[i][3] = "merge → task " + group; rows[i][4] = "task " + group;
+          var hl = Object.assign({}, hlAll); hl[i + ",0"] = "cmp"; members.forEach(function (m) { hl[m + ",3"] = "active"; });
+          fr("p" + i + " (" + sz[i] + " MB): running total for task " + group + " = " + acc + " MB" + (acc <= TARGET ? " ≤ 64, keep packing neighbours together." : "."), hl, [{ label: "task " + group + " size", items: [acc + " MB"] }]);
+          members.forEach(function (m) { hlAll[m + ",3"] = "done"; });
+        }
+        fr("Result: " + sz.length + " tiny tasks became " + (group + 1) + " right-sized tasks. In the plan: AQEShuffleRead coalesced. You can now leave shuffle.partitions high and let AQE shrink it.", hlAll);
+      } else {
+        var sz2 = [60, 55, 62, 900, 58, 61];
+        var rows2 = sz2.map(function (s, i) { return ["p" + i, String(s), bars(Math.ceil(s / 30), 30), "", ""]; });
+        function fr2(msg, hl) { f.push({ head: head, rows: rows2.map(function (r) { return r.slice(); }), hl: hl || {}, msg: msg }); }
+        fr2("A sort-merge join of orders and customers. After the shuffle, partition p3 holds the hot customer_id: 900 MB while the others are about 60 MB.");
+        fr2("AQE computes the median partition size (~60 MB). A partition is skewed if it is > 5 × median (skewedPartitionFactor) AND > 256 MB (skewedPartitionThresholdInBytes).", { "3,0": "cmp" });
+        rows2.forEach(function (r, i) { r[3] = sz2[i] > 300 ? "SKEWED: split" : "normal"; });
+        fr2("p3: 900 MB > 5 × 60 MB and > 256 MB, so it's skewed. Every other partition is normal.", { "3,0": "swap", "3,2": "swap" });
+        rows2.forEach(function (r, i) { r[4] = sz2[i] > 300 ? "14 tasks × ~64 MB" : "1 task"; });
+        fr2("AQE splits p3 into ~14 chunks of about the advisory size (64 MB). The matching p3 of the OTHER side is copied to each chunk so every chunk can still join correctly.", { "3,3": "active", "3,0": "swap" });
+        fr2("Instead of one 900 MB straggler, 14 small tasks run in parallel. In the plan: SortMergeJoin(skew=true). AQE only does this for sort-merge and shuffle-hash joins, never for groupBy aggregations; there you salt (Lesson 10).", { "3,3": "done", "3,4": "done" });
+      }
+      return f;
+    }
+  };
+
+  V["memory-spill"] = {
+    title: "One task sorting data: in memory vs spilling to disk", kind: "table",
+    modes: [["fits", "Enough execution memory"], ["spill", "Too little memory: spill"]],
+    legend: [["active", "in memory"], ["swap", "spilled to disk"], ["done", "output written"]],
+    gen: function (_, mode) {
+      var CAP = mode === "fits" ? 8 : 2, N = 6;
+      var head = ["batch", "rows", "where it is now"];
+      var rows = [], mem = [], disk = [], f = [], runs = 0, spillMem = 0;
+      function aux() { var m = []; for (var i = 0; i < CAP; i++) m.push(i < mem.length ? "▮ b" + mem[i] : "·"); return [{ label: "execution memory", items: m }, { label: "local disk", items: disk.slice() }]; }
+      function hl() { var o = {}; rows.forEach(function (r, i) { o[i + ",1"] = r[2].indexOf("disk") >= 0 ? "swap" : r[2].indexOf("output") >= 0 ? "done" : "active"; }); return o; }
+      function fr(msg) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl(), aux: aux(), msg: msg }); }
+      fr("A task must sort its partition (for a sort-merge join or orderBy). Rows arrive in batches. Execution memory available to this task: " + CAP + " batches.");
+      for (var b = 1; b <= N; b++) {
+        if (mem.length === CAP) {
+          runs++; spillMem += mem.length;
+          disk.push("sorted run " + runs + " (b" + mem.join(",b") + ")");
+          rows.forEach(function (r) { if (mem.indexOf(+r[0].slice(1)) >= 0) r[2] = "disk, run " + runs; });
+          mem = [];
+          fr("Memory is full! Spark sorts what it has, serialises it and WRITES it to local disk as 'sorted run " + runs + "', then frees the memory. That's a spill.");
+        }
+        mem.push(b); rows.push(["b" + b, "100k", "memory"]);
+        fr("Batch b" + b + " arrives and is kept in memory (" + mem.length + "/" + CAP + " used).");
+      }
+      if (runs === 0) {
+        rows.forEach(function (r) { r[2] = "sorted → output"; });
+        fr("All 6 batches fit. Sort in memory once and write the output. Spark UI: Spill (Memory) = 0, Spill (Disk) = 0. Fast.");
+      } else {
+        runs++; disk.push("sorted run " + runs + " (b" + mem.join(",b") + ")");
+        rows.forEach(function (r) { if (r[2] === "memory") r[2] = "disk, run " + runs; });
+        mem = [];
+        fr("Input finished. The last batches are spilled too, so " + runs + " sorted runs now sit on disk.");
+        rows.forEach(function (r) { r[2] = "merged → output"; });
+        fr("Spark READS all " + runs + " runs back and merges them into one sorted output. Every row was written to disk and read again: extra serialisation, disk I/O and time.");
+        fr("Spark UI for this stage shows 'Spill (Memory)' (size of the data in memory before it spilled) and 'Spill (Disk)' (its compressed size on disk). Fixes: more, smaller partitions; filter/select earlier; bigger nodes; fix skew.");
+      }
+      return f;
+    }
+  };
+
+  V["data-skipping"] = {
+    title: "Data skipping with file statistics: WHERE customer_id = 4217", kind: "table",
+    modes: [["random", "Files written in arrival order"], ["zorder", "After OPTIMIZE ZORDER BY (customer_id)"]],
+    legend: [["cmp", "checking min/max"], ["swap", "must read"], ["done", "skipped"]],
+    gen: function (_, mode) {
+      var files = mode === "random"
+        ? [[3, 9998], [12, 9990], [1, 9987], [40, 9999], [7, 9950], [2, 9991], [25, 9996], [9, 9979]]
+        : [[1, 1250], [1251, 2500], [2501, 3750], [3751, 5000], [5001, 6250], [6251, 7500], [7501, 8750], [8751, 10000]];
+      var head = ["file", "rows", "min customer_id", "max customer_id", "could contain 4217?"];
+      var rows = files.map(function (x, i) { return ["part-" + i, "1M", String(x[0]), String(x[1]), ""]; });
+      var f = [], hl = {}, read = 0;
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), msg: "The Delta log stores min/max statistics for each file's columns. Before opening any file, Spark compares the filter with those stats." + (mode === "random" ? " These files were written in arrival order, so each one holds a random mix of customers." : " OPTIMIZE ZORDER rewrote the files so each covers a narrow range of customer_id.") });
+      files.forEach(function (x, i) {
+        var hit = 4217 >= x[0] && 4217 <= x[1];
+        if (hit) read++;
+        rows[i][4] = hit ? "maybe → READ" : "no → SKIP";
+        var h = Object.assign({}, hl); h[i + ",1"] = "cmp"; h[i + ",2"] = "cmp"; h[i + ",3"] = hit ? "swap" : "done";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: h, msg: "part-" + i + ": is 4217 between " + x[0] + " and " + x[1] + "? " + (hit ? "Yes, so the file MIGHT contain it: read it." : "No: skip the whole file without opening it.") });
+        hl[i + ",3"] = hit ? "swap" : "done";
+      });
+      f.push({ head: head, rows: rows, hl: hl, msg: mode === "random"
+        ? "Read " + read + " of 8 files (8 million rows) to find one customer. Statistics are useless when every file spans the whole range. Switch the mode to see Z-ordering."
+        : "Read " + read + " of 8 files: 87% of the data was never touched. Clustering the data (Z-order or liquid clustering) is what makes min/max statistics powerful." });
+      return f;
+    }
+  };
+
+  V["compaction"] = {
+    title: "OPTIMIZE: bin-packing small files into ~128 MB files", kind: "table",
+    legend: [["cmp", "small file (candidate)"], ["active", "in current bin"], ["done", "already big: left alone"], ["swap", "removed from the table"]],
+    gen: function () {
+      var sz = [12, 8, 30, 5, 64, 3, 18, 40, 7, 9, 22, 140], TARGET = 128;
+      var head = ["file", "size (MB)", "size", "status"];
+      var rows = sz.map(function (s, i) { return ["f" + (i + 1), String(s), bars(Math.ceil(s / 8), 18), "active"]; });
+      var f = [], log = [];
+      function fr(msg, hl) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl || {}, aux: [{ label: "_delta_log", items: log.slice() }], msg: msg }); }
+      fr("A table written by 12 small appends. Reading it means opening 12 files: 12 × (list + open + read footer) before any real work. Many small files = slow reads.");
+      var hl = {};
+      sz.forEach(function (s, i) { hl[i + ",0"] = s < TARGET ? "cmp" : "done"; });
+      fr("OPTIMIZE looks for files smaller than the target (here 128 MB). f12 is already 140 MB, so it's left alone.", hl);
+      var bin = 0, acc = 0, binFiles = [[]];
+      sz.forEach(function (s, i) {
+        if (s >= TARGET) return;
+        if (acc + s > TARGET) { bin++; acc = 0; binFiles.push([]); }
+        acc += s; binFiles[bin].push(i); rows[i][3] = "bin " + String.fromCharCode(65 + bin);
+        var h = Object.assign({}, hl); binFiles[bin].forEach(function (k) { h[k + ",0"] = "active"; });
+        fr("f" + (i + 1) + " (" + s + " MB) → bin " + String.fromCharCode(65 + bin) + ", now " + acc + " MB" + (acc + 1 > TARGET ? "" : " (target 128)") + ".", h);
+      });
+      binFiles.forEach(function (fs, b) {
+        var total = 0; fs.forEach(function (k) { total += sz[k]; });
+        rows.push(["new-" + String.fromCharCode(65 + b), String(total), bars(Math.ceil(total / 8), 18), "active (new)"]);
+        log.push("add new-" + String.fromCharCode(65 + b));
+        fs.forEach(function (k) { rows[k][3] = "removed (still on disk)"; hl[k + ",0"] = "swap"; });
+        log.push("remove " + fs.map(function (k) { return "f" + (k + 1); }).join(","));
+      });
+      hl[sz.length + ",0"] = "done"; hl[sz.length + 1 + ",0"] = "done";
+      fr("Spark rewrites each bin as ONE new file and commits a single transaction: 'add' the new files, 'remove' the old ones. Readers now open 3 files instead of 12. Same rows, same results.", hl);
+      fr("The old files are only logically removed. They stay on disk so time travel to the previous version still works. VACUUM (after the retention period, 7 days by default) physically deletes them.", hl);
+      return f;
+    }
+  };
+
   // ================================================================ PLAYER
   function mount(div) {
     var name = div.dataset.viz, def = V[name];
