@@ -1466,6 +1466,343 @@
   };
 
   // ================================================================ RENDERERS
+  // ================================================================ ENGINEERING BASICS (section 9)
+  // ---------------------------------------------------------------- git: three areas
+  V["git-staging"] = {
+    title: "Git's three areas: working folder → staging area → commits", kind: "table",
+    legend: [["cmp", "changed, not staged"], ["active", "staged (in the next commit)"], ["done", "committed / clean"], ["swap", "untracked"]],
+    gen: function () {
+      var files = ["etl.py", "README.md", ".env"];
+      var head = ["file", "working folder", "staging area", "last commit", "git status says"];
+      var S = {
+        "etl.py": ["v1 (new)", "–", "–", "untracked"],
+        "README.md": ["v1 (new)", "–", "–", "untracked"],
+        ".env": ["password=…", "–", "–", "ignored (.gitignore)"]
+      };
+      var f = [];
+      function fr(cmd, msg, hl) {
+        f.push({ head: head, rows: files.map(function (n) { return [n].concat(S[n]); }), hl: hl || {}, aux: [{ label: "you typed", items: [cmd] }], msg: msg });
+      }
+      fr("(create files)", "You created etl.py, README.md and a .env file with a password. Git sees the first two as UNTRACKED: it knows they exist but isn't saving them. .env is listed in .gitignore, so Git pretends it doesn't exist.", { "0,3": "swap", "1,3": "swap" });
+      S["etl.py"] = ["v1", "v1", "–", "new file (staged)"];
+      fr("git add etl.py", "git add copies the CURRENT version of etl.py into the staging area: a waiting room for the next commit.", { "0,1": "active", "0,3": "active", "1,3": "swap" });
+      S["README.md"] = ["v1", "v1", "–", "new file (staged)"];
+      fr("git add README.md", "README.md joins it. You choose exactly what goes into a commit. The .env file is never offered, which is how secrets stay out of the repo.", { "0,1": "active", "1,1": "active", "0,3": "active", "1,3": "active" });
+      S["etl.py"] = ["v1", "v1", "v1", "clean"]; S["README.md"] = ["v1", "v1", "v1", "clean"];
+      fr('git commit -m "Add ETL script"', "git commit takes a permanent snapshot of everything in the staging area, with your name, the time and the message. All three areas now match: the working tree is CLEAN.", { "0,2": "done", "1,2": "done", "0,3": "done", "1,3": "done" });
+      S["etl.py"] = ["v2", "v1", "v1", "modified (not staged)"];
+      fr("(edit etl.py)", "You fix a bug in etl.py. Only the working folder changes. git diff shows the lines that differ between the working folder and the staging area.", { "0,0": "cmp", "0,3": "cmp" });
+      S["etl.py"] = ["v2", "v2", "v1", "modified (staged)"];
+      fr("git add etl.py", "Stage the fix. git diff --staged now shows what the NEXT commit will change compared to the last one.", { "0,1": "active", "0,3": "active" });
+      S["etl.py"] = ["v3", "v2", "v1", "staged AND modified"];
+      fr("(edit etl.py again)", "Gotcha: you edited again AFTER git add. The staging area still holds v2. If you commit now, v3's changes are NOT included. Run git add again first.", { "0,0": "cmp", "0,1": "active", "0,3": "cmp" });
+      S["etl.py"] = ["v3", "v3", "v3", "clean"];
+      fr('git add etl.py && git commit -m "Fix null handling"', "Stage v3 and commit. History now has two commits; git log shows them newest first, and you can go back to either at any time.", { "0,2": "done", "0,3": "done", "1,3": "done" });
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- git: merge / rebase / squash
+  V["git-merge"] = {
+    title: "Combining branches: fast-forward, merge commit, rebase, squash", kind: "git",
+    modes: [["merge", "Merge commit (3-way merge)"], ["ff", "Fast-forward merge"], ["rebase", "Rebase, then fast-forward"], ["squash", "Squash merge"]],
+    legend: [["active", "main commits"], ["cmp", "feature commits"], ["done", "new commit made by the operation"]],
+    gen: function (_, mode) {
+      var f = [], N = {}, E = [], refs = {}, order = [];
+      function node(id, x, lane, cls) { N[id] = { id: id, x: x, lane: lane, cls: cls || "" }; order.push(id); }
+      function edge(a, b) { E.push([a, b]); }
+      function snap(cmd, msg) {
+        f.push({
+          lanes: ["main", "feature"],
+          nodes: order.map(function (k) { var n = N[k]; return { id: n.id, x: n.x, lane: n.lane, cls: n.cls, ghost: n.ghost }; }),
+          edges: E.map(function (e) { return e.slice(); }),
+          refs: JSON.parse(JSON.stringify(refs)), aux: [{ label: "command", items: [cmd] }], msg: msg
+        });
+      }
+      node("A", 0, 0, "active"); node("B", 1, 0, "active"); edge("A", "B");
+      refs = { B: ["main", "HEAD"] };
+      snap("git log --oneline", "main has two commits, A and B. Each circle is a commit; each arrow points from a commit to the next one built on it. HEAD shows where you are.");
+      refs = { B: ["main", "feature", "HEAD→feature"] };
+      snap("git switch -c feature", "Create a branch and switch to it. A branch is just a NAME pointing at a commit, so this is instant: both names point at B.");
+      node("C", 2, 1, "cmp"); edge("B", "C"); refs = { B: ["main"], C: ["feature", "HEAD"] };
+      snap('git commit -m "C: add orders cleaning"', "Commit C on feature. Only the feature label moves forward; main stays on B.");
+      node("D", 3, 1, "cmp"); edge("C", "D"); refs = { B: ["main"], D: ["feature", "HEAD"] };
+      snap('git commit -m "D: add tests"', "Commit D. Your work is safely isolated: main is untouched and still deployable.");
+      if (mode === "ff") {
+        refs = { B: ["main", "HEAD"], D: ["feature"] };
+        snap("git switch main", "Back on main. Nobody else changed main since you branched, so main is a direct ANCESTOR of feature.");
+        N.C.lane = 0; N.D.lane = 0; refs = { D: ["main", "feature", "HEAD"] };
+        snap("git merge feature", "FAST-FORWARD: Git just slides the main label forward to D. No new commit is created and history stays a straight line.");
+        snap("git branch -d feature", "Delete the branch name (the commits stay). Use git merge --no-ff if your team wants an explicit merge commit even when a fast-forward is possible.");
+        return f;
+      }
+      node("E", 3, 0, "active"); edge("B", "E"); refs = { E: ["main"], D: ["feature", "HEAD"] };
+      snap("(a teammate merges E into main)", "Meanwhile a teammate merged commit E into main. The branches have DIVERGED: each has a commit the other doesn't. A fast-forward is no longer possible.");
+      if (mode === "merge") {
+        refs = { E: ["main", "HEAD"], D: ["feature"] };
+        snap("git switch main", "Switch to the branch you want to merge INTO.");
+        node("M", 4, 0, "done"); edge("E", "M"); edge("D", "M"); refs = { M: ["main", "HEAD"], D: ["feature"] };
+        snap("git merge feature", "3-WAY MERGE: Git compares B (the common ancestor), E and D, combines both sets of changes and records MERGE COMMIT M with two parents. History shows exactly when the branch came in.");
+        snap("(done)", "Pros: true history, nothing rewritten, safe on shared branches. Cons: many merge commits make git log noisy. If E and D changed the same lines, Git stops and asks YOU to resolve a conflict before M is created.");
+      } else if (mode === "rebase") {
+        N.C.ghost = true; N.D.ghost = true;
+        node("C'", 4, 1, "cmp"); node("D'", 5, 1, "cmp"); edge("E", "C'"); edge("C'", "D'");
+        refs = { E: ["main"], "D'": ["feature", "HEAD"] };
+        snap("git rebase main", "REBASE replays your commits one by one on top of the latest main. C and D are copied as NEW commits C' and D' (new IDs). The old ones are abandoned (faded).");
+        order = order.filter(function (k) { return k !== "C" && k !== "D"; });
+        E = E.filter(function (e) { return e[0] !== "C" && e[1] !== "C" && e[1] !== "D"; });
+        N["C'"].lane = 0; N["D'"].lane = 0; refs = { "D'": ["main", "feature", "HEAD"] };
+        snap("git switch main && git merge feature", "Now main is an ancestor of feature again, so the merge is a FAST-FORWARD. Result: a perfectly straight history, as if you'd started your work after E.");
+        snap("(golden rule)", "Never rebase commits other people have already pulled: it rewrites history, and their copies no longer match. Rebase your OWN local/feature branch only; you'll need git push --force-with-lease afterwards.");
+      } else {
+        refs = { E: ["main", "HEAD"], D: ["feature"] };
+        snap("git switch main", "Switch to main.");
+        node("S", 4, 0, "done"); edge("E", "S"); refs = { S: ["main", "HEAD"], D: ["feature"] };
+        snap('git merge --squash feature && git commit -m "Add orders cleaning (#42)"', "SQUASH: all the changes from C and D are combined into ONE new commit S on main. S has only one parent, so main's history stays linear with one commit per pull request.");
+        snap("(after a squash)", "The individual commits C and D are NOT in main. That's great for a tidy log ('one PR = one commit'), but delete the feature branch afterwards: Git doesn't know it was merged.");
+      }
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- linux: chmod
+  V["chmod"] = {
+    title: "Decode Linux permissions (chmod)", kind: "table", input: "754",
+    parse: function (raw) {
+      var s = (raw || "").trim();
+      if (/^[0-7]{3}$/.test(s)) return s;
+      if (/^[-d]?[r-][w-][xs-][r-][w-][xs-][r-][w-][xt-]$/.test(s)) {
+        s = s.length === 10 ? s.slice(1) : s;
+        var out = "";
+        for (var i = 0; i < 3; i++) { var p = s.substr(i * 3, 3); out += String((p[0] === "r" ? 4 : 0) + (p[1] === "w" ? 2 : 0) + (p[2] !== "-" ? 1 : 0)); }
+        return out;
+      }
+      throw new Error("type 3 octal digits like 754, or 9 letters like rwxr-x---");
+    },
+    legend: [["active", "being explained"], ["done", "permission granted"]],
+    gen: function (oct) {
+      var who = ["owner (u)", "group (g)", "others (o)"], head = ["who", "r (4)", "w (2)", "x (1)", "sum", "letters"];
+      var rows = who.map(function (w) { return [w, "", "", "", "", ""]; }), f = [], hl = {};
+      function cp() { return rows.map(function (r) { return r.slice(); }); }
+      f.push({ head: head, rows: cp(), msg: "chmod " + oct + ": each digit is one group of people. Each digit is a SUM of read (4) + write (2) + execute (1)." });
+      var letters = "";
+      for (var i = 0; i < 3; i++) {
+        var d = +oct[i], bits = [d & 4, d & 2, d & 1], l = (bits[0] ? "r" : "-") + (bits[1] ? "w" : "-") + (bits[2] ? "x" : "-");
+        bits.forEach(function (b, j) { rows[i][j + 1] = b ? "✓ " + [4, 2, 1][j] : "✗ 0"; if (b) hl[i + "," + j] = "done"; });
+        rows[i][4] = String(d); rows[i][5] = l; letters += l;
+        var h2 = Object.assign({}, hl); h2[i + ",-1"] = "active"; h2[i + ",3"] = "active";
+        var parts = []; bits.forEach(function (b, j) { if (b) parts.push(["read", "write", "execute"][j] + " (" + [4, 2, 1][j] + ")"); });
+        f.push({ head: head, rows: cp(), hl: h2, msg: "Digit " + d + " for " + who[i].split(" ")[0] + " = " + (parts.length ? parts.join(" + ") : "nothing") + " → " + l });
+      }
+      var tips = { "755": "Typical for scripts and folders: everyone can run/enter, only you can change.", "644": "Typical for normal files: you edit, everyone reads.", "600": "Typical for secrets like ~/.ssh/id_ed25519 or .env: only you can read or write.", "700": "Private script or folder: only you.", "777": "Everyone can do everything. Almost always a mistake on a shared server!" };
+      f.push({ head: head, rows: cp(), hl: hl, msg: "ls -l shows: -" + letters + "   (first character: - = file, d = directory). " + (tips[oct] || "Try 755, 644, 600 or 777 to see common patterns.") });
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- linux: pipes
+  V["shell-pipe"] = {
+    title: "A shell pipeline, one command at a time", kind: "table",
+    legend: [["active", "lines kept by this step"], ["swap", "lines dropped"]],
+    gen: function () {
+      var log = [
+        "2026-11-02 01:00:03 INFO start_load",
+        "2026-11-02 01:00:09 ERROR db_timeout",
+        "2026-11-02 01:01:15 WARN slow_query",
+        "2026-11-02 01:02:44 ERROR api_429",
+        "2026-11-02 01:03:01 ERROR db_timeout",
+        "2026-11-02 01:04:12 INFO rows_loaded",
+        "2026-11-02 01:05:30 ERROR db_timeout",
+        "2026-11-02 01:06:02 ERROR schema_mismatch"
+      ];
+      var f = [];
+      function show(cmd, lines, msg, hl) {
+        f.push({ head: ["#", "text flowing through the pipe"], rows: lines.length ? lines.map(function (l, i) { return [String(i + 1), l]; }) : [["", "(nothing)"]], hl: hl || {}, aux: [{ label: "pipeline so far", items: [cmd] }], msg: msg });
+      }
+      show("cat app.log", log, "cat prints the file. The | (pipe) sends one command's output straight into the next command's input, with no temporary files.");
+      var hl = {}; log.forEach(function (l, i) { hl[i + ",0"] = l.indexOf("ERROR") >= 0 ? "active" : "swap"; });
+      show("cat app.log | grep ERROR", log, "grep ERROR keeps only lines containing 'ERROR' (blue) and drops the rest (red).", hl);
+      var errs = log.filter(function (l) { return l.indexOf("ERROR") >= 0; });
+      show("… | grep ERROR", errs, "5 error lines are left.");
+      var msgs = errs.map(function (l) { return l.split(" ")[3]; });
+      show("… | cut -d' ' -f4", msgs, "cut -d' ' -f4 splits each line on spaces (-d = delimiter) and keeps field 4 (-f4): the error name.");
+      var sorted = msgs.slice().sort();
+      show("… | sort", sorted, "sort puts identical lines next to each other. This matters: uniq only merges ADJACENT duplicates.");
+      var counts = {}; sorted.forEach(function (m) { counts[m] = (counts[m] || 0) + 1; });
+      var uq = Object.keys(counts).sort().map(function (k) { return "      " + counts[k] + " " + k; });
+      show("… | uniq -c", uq, "uniq -c collapses runs of identical lines and prefixes the count.");
+      var byCount = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || (a < b ? -1 : 1); }).map(function (k) { return "      " + counts[k] + " " + k; });
+      show("… | sort -rn", byCount, "sort -rn sorts numerically (-n) in reverse (-r): most frequent first.");
+      show("cat app.log | grep ERROR | cut -d' ' -f4 | sort | uniq -c | sort -rn | head -3", byCount.slice(0, 3), "head -3 keeps the top 3. One line of shell answered 'which errors happen most?'. Shorter: grep ERROR app.log | awk '{print $4}' | sort | uniq -c | sort -rn | head -3");
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- docker: layer cache
+  V["docker-layers"] = {
+    title: "Docker layer cache: why instruction order matters", kind: "table",
+    modes: [["bad", "Slow Dockerfile (COPY . . first)"], ["good", "Fast Dockerfile (requirements first)"]],
+    legend: [["done", "reused from cache"], ["swap", "rebuilt"], ["active", "checking"]],
+    gen: function (_, mode) {
+      var L = mode === "bad"
+        ? [["FROM python:3.12-slim", 0, false], ["WORKDIR /app", 0, false], ["COPY . .", 1, true], ["RUN pip install -r requirements.txt", 95, false], ['CMD ["python", "etl.py"]', 0, false]]
+        : [["FROM python:3.12-slim", 0, false], ["WORKDIR /app", 0, false], ["COPY requirements.txt .", 1, false], ["RUN pip install -r requirements.txt", 95, false], ["COPY . .", 1, true], ['CMD ["python", "etl.py"]', 0, false]];
+      var head = ["layer", "instruction", "1st build", "after editing etl.py"];
+      var rows = L.map(function (l, i) { return [String(i + 1), l[0], "", ""]; }), f = [], hl = {};
+      function cp() { return rows.map(function (r) { return r.slice(); }); }
+      f.push({ head: head, rows: cp(), msg: "Each Dockerfile instruction makes one LAYER. Docker caches layers and reuses them while nothing above has changed." });
+      var t1 = 0;
+      L.forEach(function (l, i) { rows[i][2] = "built " + l[1] + " s"; t1 += l[1]; hl[i + ",1"] = "swap"; });
+      f.push({ head: head, rows: cp(), hl: Object.assign({}, hl), msg: "First build: everything is built from scratch. pip install takes ~95 s. Total ≈ " + t1 + " s." });
+      var broken = false, t2 = 0;
+      L.forEach(function (l, i) {
+        var h2 = Object.assign({}, hl); h2[i + ",2"] = "active";
+        if (!broken && l[2]) broken = true;
+        rows[i][3] = broken ? "REBUILT " + l[1] + " s" : "cached 0 s";
+        if (broken) t2 += l[1];
+        hl[i + ",2"] = broken ? "swap" : "done";
+        f.push({ head: head, rows: cp(), hl: Object.assign({}, hl), msg: (l[2] ? "'" + l[0] + "' copies etl.py, which you edited, so its checksum changed → cache MISS. Every layer BELOW must rebuild too."
+          : broken ? "'" + l[0] + "' is below a changed layer → rebuilt even though it didn't change." : "'" + l[0] + "': inputs unchanged → reuse the cached layer.") });
+      });
+      f.push({ head: head, rows: cp(), hl: hl, msg: mode === "bad"
+        ? "Rebuild after a one-line code change ≈ " + t2 + " s, because COPY . . came before pip install. Switch to the fast Dockerfile to compare."
+        : "Rebuild ≈ " + t2 + " s! requirements.txt didn't change, so the slow pip install layer came from cache. Rule: copy what changes RARELY first, what changes OFTEN last." });
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- CI run
+  V["ci-run"] = {
+    title: "A CI/CD run: every push goes through the same checks", kind: "table",
+    modes: [["green", "Everything passes"], ["lint", "Linting fails"], ["test", "A unit test fails"]],
+    legend: [["active", "running"], ["done", "passed"], ["swap", "failed"], ["cmp", "waiting for approval"]],
+    gen: function (_, mode) {
+      var S = [["checkout code", "CI", 3], ["set up Python 3.12", "CI", 8], ["install dependencies", "CI", 25], ["ruff check + ruff format --check", "CI", 4], ["pytest (unit tests)", "CI", 30], ["data quality tests on sample data", "CI", 20], ["deploy to Dev workspace", "CD", 40], ["deploy to Test workspace", "CD", 40], ["deploy to Prod (needs approval)", "CD", 45]];
+      var failAt = mode === "lint" ? 3 : mode === "test" ? 4 : -1;
+      var head = ["#", "step", "stage", "status"], rows = S.map(function (s, i) { return [String(i + 1), s[0], s[1], "queued"]; }), hl = {}, f = [], t = 0;
+      function cp() { return rows.map(function (r) { return r.slice(); }); }
+      f.push({ head: head, rows: cp(), aux: [{ label: "trigger", items: ["git push → pull request #42"] }], msg: "You pushed a branch and opened a pull request. The CI server (a fresh, empty machine) starts the workflow." });
+      for (var i = 0; i < S.length; i++) {
+        var h2 = Object.assign({}, hl); h2[i + ",2"] = "active"; rows[i][3] = "running…";
+        f.push({ head: head, rows: cp(), hl: h2, aux: [{ label: "clock", items: [t + " s"] }], msg: "Running: " + S[i][0] + "." });
+        t += S[i][2];
+        if (i === failAt) {
+          rows[i][3] = "✗ failed"; hl[i + ",2"] = "swap";
+          for (var k = i + 1; k < S.length; k++) rows[k][3] = "skipped";
+          f.push({ head: head, rows: cp(), hl: hl, aux: [{ label: "clock", items: [t + " s"] }], msg: mode === "lint"
+            ? "ruff found 'F401 `os` imported but unused' in etl.py. The run is RED, later steps are skipped, and the PR's merge button is blocked. Fix: run ruff check --fix locally (or use pre-commit so it never reaches CI)."
+            : "pytest: test_clean_orders_drops_negative_amounts FAILED (expected 3 rows, got 4). Nothing is deployed. You fix the bug, push again, and CI reruns automatically." });
+          return f;
+        }
+        if (i === 5) {
+          rows[i][3] = "✓ passed"; hl[i + ",2"] = "done";
+          f.push({ head: head, rows: cp(), hl: hl, aux: [{ label: "clock", items: [t + " s"] }], msg: "CONTINUOUS INTEGRATION is green: the change is linted, tested and safe to merge. A reviewer approves, you merge to main, and the CD part starts." });
+          continue;
+        }
+        if (i === 8) {
+          var h3 = Object.assign({}, hl); h3[i + ",2"] = "cmp"; rows[i][3] = "⏸ waiting";
+          f.push({ head: head, rows: cp(), hl: h3, aux: [{ label: "clock", items: [t + " s"] }], msg: "Production has an approval gate: a named person must click Approve. Automated, but never unattended." });
+        }
+        rows[i][3] = "✓ passed"; hl[i + ",2"] = "done";
+      }
+      f.push({ head: head, rows: cp(), hl: hl, aux: [{ label: "clock", items: [t + " s"] }], msg: "All green: the same tested code went Dev → Test → Prod with no manual copying. That's CI/CD." });
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- data quality checks
+  V["dq-checks"] = {
+    title: "Run data quality checks on a batch", kind: "table",
+    modes: [["dirty", "Today's batch (has problems)"], ["clean", "A clean batch"]],
+    legend: [["active", "column being checked"], ["swap", "row breaks the rule"], ["done", "check passed"]],
+    gen: function (_, mode) {
+      var head = ["row", "order_id", "customer_id", "amount", "status", "order_date"];
+      var rows = mode === "dirty"
+        ? [["1", "1001", "C01", "120.00", "paid", "2026-11-01"], ["2", "1002", "C02", "35.50", "paid", "2026-11-01"], ["3", "1002", "C03", "80.00", "refunded", "2026-11-01"], ["4", "1004", "", "15.00", "paid", "2026-11-01"], ["5", "1005", "C09", "-40.00", "paid", "2026-11-01"], ["6", "1006", "C02", "60.00", "lost", "2027-03-15"]]
+        : [["1", "1001", "C01", "120.00", "paid", "2026-11-01"], ["2", "1002", "C02", "35.50", "paid", "2026-11-01"], ["3", "1003", "C03", "80.00", "refunded", "2026-11-01"], ["4", "1004", "C01", "15.00", "paid", "2026-11-01"], ["5", "1005", "C02", "40.00", "cancelled", "2026-11-01"], ["6", "1006", "C02", "60.00", "paid", "2026-11-01"]];
+      var known = { C01: 1, C02: 1, C03: 1 };
+      var checks = [
+        ["customer_id is not null", 1, function (r) { return r[2] === ""; }, "completeness"],
+        ["order_id is unique", 0, function (r, all) { return all.filter(function (x) { return x[1] === r[1]; }).length > 1; }, "uniqueness"],
+        ["amount between 0 and 10,000", 2, function (r) { return +r[3] < 0 || +r[3] > 10000; }, "validity"],
+        ["status in (paid, refunded, cancelled)", 3, function (r) { return ["paid", "refunded", "cancelled"].indexOf(r[4]) < 0; }, "validity"],
+        ["order_date not in the future", 4, function (r) { return r[5] > "2026-11-02"; }, "timeliness"],
+        ["customer_id exists in dim_customer", 1, function (r) { return r[2] !== "" && !known[r[2]]; }, "referential integrity"]
+      ];
+      var f = [], res = [], bad = {};
+      f.push({ head: head, rows: rows, aux: [{ label: "results", items: [] }], msg: "A new batch of 6 orders landed in Bronze. Before promoting it to Silver, run each check. dim_customer knows customers C01, C02, C03." });
+      checks.forEach(function (c) {
+        var hl = {}, n = 0;
+        rows.forEach(function (r, i) { hl[i + "," + c[1]] = "active"; });
+        f.push({ head: head, rows: rows, hl: hl, aux: [{ label: "results", items: res.slice() }], msg: "Check: " + c[0] + " (" + c[3] + ")." });
+        hl = {};
+        rows.forEach(function (r, i) { if (c[2](r, rows)) { hl[i + "," + c[1]] = "swap"; bad[i] = 1; n++; } else hl[i + "," + c[1]] = "done"; });
+        res.push((n ? "✗ " : "✓ ") + c[0] + (n ? " (" + n + ")" : ""));
+        f.push({ head: head, rows: rows, hl: hl, aux: [{ label: "results", items: res.slice(), hl: res.map(function (x) { return x[0] === "✗" ? "swap" : "done"; }) }], msg: n ? n + " row(s) break this rule." : "All rows pass." });
+      });
+      var nb = Object.keys(bad).length, hl2 = {};
+      Object.keys(bad).forEach(function (i) { hl2[i + ",-1"] = "swap"; });
+      f.push({ head: head, rows: rows, hl: hl2, aux: [{ label: "results", items: res, hl: res.map(function (x) { return x[0] === "✗" ? "swap" : "done"; }) }], msg: nb
+        ? nb + " of 6 rows failed at least one check. Decide per rule: BLOCK the load (critical, e.g. duplicate keys), QUARANTINE bad rows to a table for review and load the good ones, or WARN only. Log every result."
+        : "Every check passed: promote the batch to Silver and log the results so you can chart quality over time." });
+      return f;
+    }
+  };
+
+  // ---------------------------------------------------------------- logging levels
+  V["log-levels"] = {
+    title: "Which log messages are shown? (logger level)", kind: "table",
+    modes: [["INFO", "Level = INFO (typical in production)"], ["DEBUG", "Level = DEBUG (troubleshooting)"], ["WARNING", "Level = WARNING (quiet)"], ["ERROR", "Level = ERROR"]],
+    legend: [["done", "printed"], ["swap", "filtered out"], ["active", "being checked"]],
+    gen: function (_, mode) {
+      var lv = { DEBUG: 10, INFO: 20, WARNING: 30, ERROR: 40, CRITICAL: 50 }, th = lv[mode];
+      var calls = [["DEBUG", 'log.debug("Reading %s with schema %s", path, schema)'], ["INFO", 'log.info("Loaded %d rows into silver.orders", n)'], ["WARNING", 'log.warning("3 rows had a NULL customer_id, quarantined")'], ["DEBUG", 'log.debug("Watermark = %s", wm)'], ["ERROR", 'log.error("API returned 503, retrying (attempt 2/3)")'], ["CRITICAL", 'log.critical("Gold table not refreshed: disk full")']];
+      var head = ["#", "level (number)", "call", "shown?"], rows = calls.map(function (c, i) { return [String(i + 1), c[0] + " (" + lv[c[0]] + ")", c[1], ""]; }), hl = {}, f = [];
+      function cp() { return rows.map(function (r) { return r.slice(); }); }
+      f.push({ head: head, rows: cp(), msg: "The logger's level is " + mode + " (" + th + "). A message is printed only if its level number is ≥ " + th + "." });
+      calls.forEach(function (c, i) {
+        var ok = lv[c[0]] >= th; rows[i][3] = ok ? "✓ printed" : "✗ hidden";
+        var h2 = Object.assign({}, hl); h2[i + ",0"] = "active"; h2[i + ",2"] = ok ? "done" : "swap";
+        hl[i + ",2"] = ok ? "done" : "swap";
+        f.push({ head: head, rows: cp(), hl: h2, msg: c[0] + " (" + lv[c[0]] + ") " + (ok ? "≥ " : "< ") + th + " → " + (ok ? "printed." : "skipped (cheaply: the string isn't even formatted).") });
+      });
+      f.push({ head: head, rows: cp(), hl: hl, msg: "You don't delete debug lines when you ship: you change ONE setting. Run at INFO normally, switch to DEBUG when investigating, without touching the code." });
+      return f;
+    }
+  };
+
+  // ================================================================ RENDERERS
+  function renderGit(stage, fr, id) {
+    var maxX = 0; fr.nodes.forEach(function (n) { maxX = Math.max(maxX, n.x); });
+    var W = Math.max(420, 110 + (maxX + 1) * 78), H = 60 + fr.lanes.length * 80;
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vsvg" });
+    arrowMarker(svg, id);
+    function px(n) { return 100 + n.x * 78; }
+    function py(n) { return 55 + n.lane * 80; }
+    var pos = {}; fr.nodes.forEach(function (n) { pos[n.id] = n; });
+    fr.lanes.forEach(function (l, i) {
+      svg.appendChild(svgEl("text", { x: 8, y: 60 + i * 80, "class": "v-null" }, l));
+    });
+    fr.edges.forEach(function (e) {
+      var a = pos[e[0]], b = pos[e[1]]; if (!a || !b) return;
+      var x1 = px(a) + 16, y1 = py(a), x2 = px(b) - 18, y2 = py(b), d;
+      if (y1 === y2) d = "M" + x1 + "," + y1 + " L" + x2 + "," + y2;
+      else { var mx = (x1 + x2) / 2; d = "M" + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2; }
+      svg.appendChild(svgEl("path", { d: d, fill: "none", "class": "v-edge" + (a.ghost || b.ghost ? " v-ghost" : ""), "marker-end": "url(#" + id + ")" }));
+    });
+    fr.nodes.forEach(function (n) {
+      var g = svgEl("g", n.ghost ? { opacity: "0.3" } : {});
+      g.appendChild(svgEl("circle", { cx: px(n), cy: py(n), r: 16, "class": "v-node " + (n.cls ? "v-" + n.cls : "") }));
+      g.appendChild(svgEl("text", { x: px(n), y: py(n) + 5, "text-anchor": "middle", "class": "v-ntext" }, n.id));
+      svg.appendChild(g);
+      var r = (fr.refs || {})[n.id];
+      if (r) r.forEach(function (lbl, k) {
+        svg.appendChild(svgEl("text", { x: px(n), y: py(n) - 24 - k * 15, "text-anchor": "middle", "class": "v-plabel" }, lbl));
+      });
+    });
+    stage.appendChild(svg);
+  }
+
   function renderArray(stage, fr) {
     var wrap = h("div", "va");
     var arr = fr.arr || [], hl = fr.hl || {}, done = fr.done || [], mode = fr.mode || "bars";
@@ -2153,6 +2490,7 @@
       else if (def.kind === "table") renderTable(stage, fr);
       else if (def.kind === "intervals") renderIntervals(stage, fr);
       else if (def.kind === "join") renderJoin(stage, fr);
+      else if (def.kind === "git") renderGit(stage, fr, id);
       renderAux(stage, fr);
       msg.textContent = fr.msg || "";
       counter.textContent = "Step " + (i + 1) + " / " + frames.length;

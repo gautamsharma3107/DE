@@ -378,6 +378,7 @@ details[open] > summary { margin-bottom: 8px; }
 .walk-dots i.on { background: var(--accent); }
 .walk-count { color: var(--muted); font-size: 13px; margin-left: 6px; }
 .walk-title { overflow-wrap: anywhere; }
+.vsvg .v-edge.v-ghost { stroke-dasharray: 4 4; }
 .vtable .v-pivot { background: var(--v-pivot); color: #fff; }
 .vtable .v-queued { background: var(--v-queued); }
 .viz-opts select { max-width: 100%; }

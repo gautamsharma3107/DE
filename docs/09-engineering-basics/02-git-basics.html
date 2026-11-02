@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git basics: commits, history and undo · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" open><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Version control with Git</li><li><a class="active" data-lesson="09-engineering-basics/02-git-basics.html" href="../09-engineering-basics/02-git-basics.html">Git basics: commits, history and undo</a></li><li><a data-lesson="09-engineering-basics/03-git-branching-merging.html" href="../09-engineering-basics/03-git-branching-merging.html">Branching, merging and rebasing</a></li><li><a data-lesson="09-engineering-basics/04-pull-requests-workflows.html" href="../09-engineering-basics/04-pull-requests-workflows.html">Pull requests, Git Flow and Fabric Git integration</a></li><li class="nav-group">The Linux command line</li><li><a data-lesson="09-engineering-basics/05-linux-filesystem-commands.html" href="../09-engineering-basics/05-linux-filesystem-commands.html">Linux: the file system and essential commands</a></li><li><a data-lesson="09-engineering-basics/06-linux-permissions-processes.html" href="../09-engineering-basics/06-linux-permissions-processes.html">Linux: permissions, processes, environment variables and SSH</a></li><li><a data-lesson="09-engineering-basics/07-shell-scripting-cron.html" href="../09-engineering-basics/07-shell-scripting-cron.html">Shell scripting and cron</a></li><li class="nav-group">Containers with Docker</li><li><a data-lesson="09-engineering-basics/08-docker-images-containers.html" href="../09-engineering-basics/08-docker-images-containers.html">Docker: images, containers and the Dockerfile</a></li><li><a data-lesson="09-engineering-basics/09-docker-compose-volumes-networking.html" href="../09-engineering-basics/09-docker-compose-volumes-networking.html">Docker Compose, volumes and networking</a></li><li class="nav-group">CI/CD and testing</li><li><a data-lesson="09-engineering-basics/10-cicd-github-actions.html" href="../09-engineering-basics/10-cicd-github-actions.html">CI/CD concepts and GitHub Actions</a></li><li><a data-lesson="09-engineering-basics/11-azure-devops-fabric-deployment.html" href="../09-engineering-basics/11-azure-devops-fabric-deployment.html">Azure DevOps pipelines and Fabric deployment (Dev → Test → Prod)</a></li><li><a data-lesson="09-engineering-basics/12-testing-data-pipelines.html" href="../09-engineering-basics/12-testing-data-pipelines.html">Testing data pipelines with pytest</a></li><li class="nav-group">Data quality</li><li><a data-lesson="09-engineering-basics/13-data-quality-checks.html" href="../09-engineering-basics/13-data-quality-checks.html">Data quality checks and custom validations in Fabric</a></li><li><a data-lesson="09-engineering-basics/14-great-expectations-dbt-tests.html" href="../09-engineering-basics/14-great-expectations-dbt-tests.html">Great Expectations and dbt tests</a></li><li class="nav-group">Writing professional code</li><li><a data-lesson="09-engineering-basics/15-code-quality.html" href="../09-engineering-basics/15-code-quality.html">Code quality: linting, formatting, type hints and pre-commit</a></li><li><a data-lesson="09-engineering-basics/16-environment-management.html" href="../09-engineering-basics/16-environment-management.html">Environment management: venv, pip, pyenv, Poetry, uv and Fabric environments</a></li><li><a data-lesson="09-engineering-basics/17-logging-error-handling.html" href="../09-engineering-basics/17-logging-error-handling.html">Logging and error handling best practices</a></li><li><a data-lesson="09-engineering-basics/18-project-structure-packaging.html" href="../09-engineering-basics/18-project-structure-packaging.html">Project structure and packaging</a></li><li><a data-lesson="09-engineering-basics/19-documentation-standards.html" href="../09-engineering-basics/19-documentation-standards.html">Documentation standards</a></li><li class="nav-group">Practice</li><li><a data-lesson="09-engineering-basics/20-project-fabric-repo-with-ci.html" href="../09-engineering-basics/20-project-fabric-repo-with-ci.html">Project: a Fabric project under Git with CI/CD and quality checks</a></li><li><a data-lesson="09-engineering-basics/21-interview-practice.html" href="../09-engineering-basics/21-interview-practice.html">Interview practice: engineering basics</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="10-quality-observability/02-data-quality-dimensions.html" href="../10-quality-observability/02-data-quality-dimensions.html">Data quality dimensions</a></li><li><a data-lesson="10-quality-observability/03-observability-pillars.html" href="../10-quality-observability/03-observability-pillars.html">The five pillars of data observability</a></li><li class="nav-group">Detecting problems</li><li><a data-lesson="10-quality-observability/04-freshness-sla.html" href="../10-quality-observability/04-freshness-sla.html">Freshness checks and SLA monitoring</a></li><li><a data-lesson="10-quality-observability/05-volume-schema-changes.html" href="../10-quality-observability/05-volume-schema-changes.html">Volume checks and schema-change detection</a></li><li><a data-lesson="10-quality-observability/06-anomaly-detection.html" href="../10-quality-observability/06-anomaly-detection.html">Anomaly detection in data pipelines</a></li><li class="nav-group">Lineage</li><li><a data-lesson="10-quality-observability/07-lineage-concepts.html" href="../10-quality-observability/07-lineage-concepts.html">Data lineage: concepts</a></li><li><a data-lesson="10-quality-observability/08-lineage-fabric-purview.html" href="../10-quality-observability/08-lineage-fabric-purview.html">Lineage in Fabric and Microsoft Purview</a></li><li class="nav-group">Testing data</li><li><a data-lesson="10-quality-observability/09-data-contracts.html" href="../10-quality-observability/09-data-contracts.html">Data contracts and expectations</a></li><li><a data-lesson="10-quality-observability/10-fabric-native-checks.html" href="../10-quality-observability/10-fabric-native-checks.html">Quality checks built into Fabric</a></li><li><a data-lesson="10-quality-observability/11-great-expectations.html" href="../10-quality-observability/11-great-expectations.html">Great Expectations deep dive</a></li><li><a data-lesson="10-quality-observability/12-dbt-tests-docs.html" href="../10-quality-observability/12-dbt-tests-docs.html">dbt tests and documentation</a></li><li class="nav-group">Operating</li><li><a data-lesson="10-quality-observability/13-monitoring-dashboards-alerting.html" href="../10-quality-observability/13-monitoring-dashboards-alerting.html">Monitoring dashboards and alerting</a></li><li><a data-lesson="10-quality-observability/14-observability-platforms.html" href="../10-quality-observability/14-observability-platforms.html">Data observability platforms overview</a></li><li><a data-lesson="10-quality-observability/15-incident-response.html" href="../10-quality-observability/15-incident-response.html">Incident response for data pipelines</a></li><li class="nav-group">Practice</li><li><a data-lesson="10-quality-observability/16-project-dq-framework.html" href="../10-quality-observability/16-project-dq-framework.html">Project: build a data quality framework in Fabric</a></li><li><a data-lesson="10-quality-observability/17-interview-practice.html" href="../10-quality-observability/17-interview-practice.html">Quality and observability interview practice</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🛠️ Engineering Basics › Version control with Git</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="09-engineering-basics/02-git-basics.html"><h1 id="git-basics-commits-history-and-undo">Git basics: commits, history and undo</h1>
+<p><strong>Git</strong> is a tool that saves snapshots of a folder over time. Each snapshot is called a <strong>commit</strong>. With Git you can see exactly what changed, who changed it and why, go back to any earlier version, and work on several ideas at once without them interfering.</p>
+<p>Every data team uses it. Your notebooks, SQL scripts, pipeline definitions, Dockerfiles and tests all live in a Git <strong>repository</strong> ("repo"), and in Fabric you connect a whole workspace to one (Lesson 4).</p>
+<div class="admonition note">
+<p class="admonition-title">Git vs GitHub</p>
+<p><strong>Git</strong> is the program on your computer. <strong>GitHub</strong>, <strong>Azure DevOps (Azure Repos)</strong>, GitLab and Bitbucket are websites that host a copy of your repository so a team can share it, review changes and run automation. Git works perfectly offline; the websites add collaboration.</p>
+</div>
+<h2 id="the-mental-model-three-areas">The mental model: three areas</h2>
+<p>The single most useful picture in Git. Your files move through three places:</p>
+<div class="dg">
+<div class="dg-title">Where your changes live</div>
+<div class="dg-row"><span class="bx c-yellow">Working folder<small>the files you edit<br>in VS Code</small></span><span class="ar">git add</span><span class="bx c-blue">Staging area<small>"put these in the<br>next snapshot"</small></span><span class="ar">git commit</span><span class="bx c-green">Repository (.git)<small>permanent history<br>of snapshots</small></span><span class="ar">git push</span><span class="bx c-purple">Remote<small>GitHub / Azure DevOps</small></span></div>
+<div class="dg-row"><span class="bx c-ghost">git restore &lt;file&gt;<small>throw away edits</small></span><span class="ar ar-left"></span><span class="bx c-ghost">git restore --staged<small>un-stage</small></span><span class="ar ar-left"></span><span class="bx c-ghost">git switch / checkout<small>bring back a version</small></span><span class="ar ar-left">git pull</span><span class="bx c-ghost">teammates' commits</span></div>
+<div class="dg-cap">The staging area lets you choose exactly what goes into a commit: fix two bugs, commit them separately.</div>
+</div>
+
+<p>Step through it with real commands:</p>
+<div class="viz" data-viz="git-staging"></div>
+
+<h2 id="one-time-setup">One-time setup</h2>
+<p>Tell Git who you are. This name and email go into every commit you make.</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.name<span class="w"> </span><span class="s2">"Gautam Sharma"</span>
+git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.email<span class="w"> </span><span class="s2">"you@example.com"</span>
+git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>init.defaultBranch<span class="w"> </span>main<span class="w">   </span><span class="c1"># new repos start on "main"</span>
+git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>pull.rebase<span class="w"> </span><span class="nb">false</span><span class="w">         </span><span class="c1"># "git pull" merges (the beginner-friendly default)</span>
+git<span class="w"> </span>config<span class="w"> </span>--list<span class="w"> </span>--show-origin<span class="w">               </span><span class="c1"># see all settings and where they come from</span>
+</code></pre></div>
+
+<h2 id="your-first-repository">Your first repository</h2>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>sales-etl<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>sales-etl
+git<span class="w"> </span>init<span class="w">                       </span><span class="c1"># creates the hidden .git folder: this IS the repository</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"# Sales ETL"</span><span class="w"> </span>&gt;<span class="w"> </span>README.md
+git<span class="w"> </span>status<span class="w">                     </span><span class="c1"># README.md is "untracked"</span>
+git<span class="w"> </span>add<span class="w"> </span>README.md<span class="w">              </span><span class="c1"># stage it</span>
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Add README"</span><span class="w">     </span><span class="c1"># snapshot it</span>
+git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w">              </span><span class="c1"># a1b2c3d (HEAD -&gt; main) Add README</span>
+</code></pre></div>
+
+<p>Or start from an existing repository on GitHub / Azure DevOps:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/your-name/sales-etl.git
+<span class="nb">cd</span><span class="w"> </span>sales-etl
+</code></pre></div>
+
+<p><code>git clone</code> downloads the whole history, not just the latest files, and sets up a <strong>remote</strong> called <code>origin</code> pointing at the website.</p>
+<h2 id="the-daily-loop">The daily loop</h2>
+<div class="dg">
+<div class="dg-title">90% of your Git usage is this loop</div>
+<div class="dg-row"><span class="bx c-grey">git pull<small>get teammates' work</small></span><span class="ar"></span><span class="bx c-yellow">edit files</span><span class="ar"></span><span class="bx c-grey">git status<br>git diff<small>what did I change?</small></span><span class="ar"></span><span class="bx c-blue">git add</span><span class="ar"></span><span class="bx c-green">git commit</span><span class="ar"></span><span class="bx c-purple">git push</span></div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git status</code></td>
+<td>Which files are changed, staged, untracked. Run it constantly; it also tells you what to do next.</td>
+</tr>
+<tr>
+<td><code>git diff</code></td>
+<td>Line-by-line changes in the working folder that are <strong>not staged</strong> yet</td>
+</tr>
+<tr>
+<td><code>git diff --staged</code></td>
+<td>What the <strong>next commit</strong> will contain</td>
+</tr>
+<tr>
+<td><code>git add etl.py</code></td>
+<td>Stage one file. <code>git add .</code> stages everything in the current folder.</td>
+</tr>
+<tr>
+<td><code>git add -p</code></td>
+<td>Stage <em>parts</em> of a file, hunk by hunk (answer y/n). Great for splitting work into clean commits.</td>
+</tr>
+<tr>
+<td><code>git commit -m "msg"</code></td>
+<td>Save a snapshot of the staging area</td>
+</tr>
+<tr>
+<td><code>git commit -am "msg"</code></td>
+<td>Stage all <strong>already tracked</strong> modified files and commit (doesn't add new files)</td>
+</tr>
+<tr>
+<td><code>git push</code></td>
+<td>Upload your commits to the remote</td>
+</tr>
+<tr>
+<td><code>git pull</code></td>
+<td>Download and merge commits from the remote (<code>fetch</code> + <code>merge</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="reading-history">Reading history</h2>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>log<span class="w">                         </span><span class="c1"># full details, newest first (q to quit)</span>
+git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>--graph<span class="w"> </span>--all<span class="w"> </span><span class="c1"># compact, with branch lines</span>
+git<span class="w"> </span>log<span class="w"> </span>-p<span class="w"> </span>etl.py<span class="w">               </span><span class="c1"># every change ever made to etl.py, with diffs</span>
+git<span class="w"> </span>log<span class="w"> </span>--author<span class="o">=</span><span class="s2">"Gautam"</span><span class="w"> </span>--since<span class="o">=</span><span class="s2">"2 weeks ago"</span>
+git<span class="w"> </span>show<span class="w"> </span>a1b2c3d<span class="w">                </span><span class="c1"># one commit: message + diff</span>
+git<span class="w"> </span>blame<span class="w"> </span>etl.py<span class="w">                </span><span class="c1"># who last changed each line, and in which commit</span>
+</code></pre></div>
+
+<p>A commit is identified by a <strong>hash</strong>, a 40-character ID like <code>a1b2c3d4e5…</code>. You usually type just the first 7. Each commit stores a full snapshot plus a pointer to its <strong>parent</strong> (the commit before it), so history is a chain:</p>
+<div class="dg">
+<div class="dg-title">History is a chain of snapshots</div>
+<div class="dg-row"><span class="bx c-green">a1b2c3d<small>Add README</small></span><span class="ar ar-left">parent</span><span class="bx c-green">e4f5a6b<small>Add ETL script</small></span><span class="ar ar-left">parent</span><span class="bx c-green">c7d8e9f<small>Fix null handling</small></span><span class="ar ar-left"></span><span class="bx c-blue">main<small>branch label</small></span><span class="ar ar-left"></span><span class="bx c-purple">HEAD<small>"you are here"</small></span></div>
+<div class="dg-cap">Arrows point backwards: each commit knows its parent, never its children. A branch is just a movable label on a commit.</div>
+</div>
+
+<h2 id="writing-good-commit-messages">Writing good commit messages</h2>
+<p>Your future self reads these when something breaks in production at 2 a.m.</p>
+<div class="split">
+<div>
+<p><strong>❌ Bad</strong></p>
+<div class="highlight"><pre><span></span><code>fix
+wip
+changes
+updated notebook
+asdf
+</code></pre></div>
+
+</div>
+<div>
+<p><strong>✅ Good</strong></p>
+<div class="highlight"><pre><span></span><code>Fix duplicate orders in silver_orders
+
+The source API returns the same order twice when it
+is updated within one minute. Deduplicate on order_id,
+keeping the latest updated_at.
+
+Refs: #142
+</code></pre></div>
+
+</div>
+</div>
+<p>Rules that most teams follow:</p>
+<ol>
+<li><strong>Subject line ≤ ~50 characters, imperative mood</strong>: "Add", "Fix", "Remove", as if completing "This commit will…".</li>
+<li>Blank line, then a <strong>body</strong> explaining <strong>why</strong> (the diff already shows <em>what</em>).</li>
+<li><strong>One logical change per commit.</strong> "Fix bug + reformat whole file + add feature" is three commits.</li>
+<li>Many teams use <strong>Conventional Commits</strong>: <code>feat: add customer dimension</code>, <code>fix: handle null emails</code>, <code>docs: …</code>, <code>test: …</code>, <code>refactor: …</code>, <code>chore: …</code>. Tools can generate changelogs and version numbers from these.</li>
+</ol>
+<h2 id="gitignore-what-must-never-be-committed">.gitignore: what must never be committed</h2>
+<p>Some files must stay out of the repo: secrets, large data, generated junk. List patterns in a file called <code>.gitignore</code> at the repo root:</p>
+<div class="highlight"><pre><span></span><code># Secrets: NEVER commit these
+.env
+*.pem
+secrets.json
+
+# Python junk
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+
+# Data files: data belongs in OneLake/storage, not Git
+data/
+*.csv
+*.parquet
+
+# Editor/OS files
+.vscode/
+.DS_Store
+</code></pre></div>
+
+<div class="admonition danger">
+<p class="admonition-title">If you commit a secret, deleting the file is not enough</p>
+<p>The password is still in the history, and anyone who cloned the repo has it. <strong>Rotate the secret immediately</strong> (create a new password/key and revoke the old one). Then clean history with a tool like <code>git filter-repo</code> if needed. GitHub's secret scanning and push protection catch many leaks, but don't rely on it: keep secrets in <strong>Azure Key Vault</strong> and read them at runtime.</p>
+</div>
+<p>Check why a file is ignored: <code>git check-ignore -v data/orders.csv</code>.</p>
+<h2 id="undoing-things-the-most-useful-table-in-this-lesson">Undoing things (the most useful table in this lesson)</h2>
+<div class="dg">
+<div class="dg-title">Which undo do I need?</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-yellow">Edited, not staged</span><small>git restore etl.py<br>(throws edits away!)</small></div>
+<div class="dg-col"><span class="bx c-blue">Staged, not committed</span><small>git restore --staged etl.py<br>(keeps your edits)</small></div>
+<div class="dg-col"><span class="bx c-green">Committed, not pushed</span><small>git commit --amend<br>git reset --soft HEAD~1</small></div>
+<div class="dg-col"><span class="bx c-purple">Already pushed</span><small>git revert &lt;hash&gt;<br>(new commit that undoes it)</small></div>
+</div>
+<div class="dg-cap">The further right you are, the more people may already have your commit, so the gentler the undo must be.</div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Command</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Typo in the last commit message, or forgot a file</td>
+<td><code>git add forgotten.py</code> then <code>git commit --amend</code></td>
+<td>Replaces the last commit (only if not pushed!)</td>
+</tr>
+<tr>
+<td>Undo the last commit but keep the changes staged</td>
+<td><code>git reset --soft HEAD~1</code></td>
+<td>Commit gone, changes ready to recommit</td>
+</tr>
+<tr>
+<td>Undo the last commit and un-stage the changes</td>
+<td><code>git reset HEAD~1</code> (= <code>--mixed</code>)</td>
+<td>Changes stay in your files</td>
+</tr>
+<tr>
+<td>Throw away the last commit <strong>and</strong> its changes</td>
+<td><code>git reset --hard HEAD~1</code></td>
+<td>⚠️ Destroys work. Use rarely.</td>
+</tr>
+<tr>
+<td>Undo a commit that's already on the shared branch</td>
+<td><code>git revert a1b2c3d</code></td>
+<td>Adds a new commit that reverses it; history stays intact</td>
+</tr>
+<tr>
+<td>Get one file back as it was 3 commits ago</td>
+<td><code>git restore --source=HEAD~3 etl.py</code></td>
+<td>Only that file changes</td>
+</tr>
+<tr>
+<td>"I reset --hard and lost my commit!"</td>
+<td><code>git reflog</code> then <code>git reset --hard &lt;hash&gt;</code></td>
+<td>Reflog records every place HEAD has been for ~90 days</td>
+</tr>
+</tbody>
+</table>
+<p><code>HEAD~1</code> means "one commit before HEAD", <code>HEAD~3</code> three before. <code>HEAD</code> is wherever you currently are.</p>
+<div class="admonition warning">
+<p class="admonition-title">Golden rule</p>
+<p>Never rewrite commits that others already have (<code>--amend</code>, <code>reset</code>, <code>rebase</code> on pushed shared branches). Use <code>git revert</code> on shared history. Rewriting is fine on your own unpushed or personal feature branch.</p>
+</div>
+<h2 id="remotes-in-one-minute">Remotes in one minute</h2>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>remote<span class="w"> </span>-v<span class="w">                          </span><span class="c1"># list remotes: origin → https://github.com/…</span>
+git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>origin<span class="w"> </span>https://github.com/your-name/sales-etl.git
+git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>main<span class="w">                </span><span class="c1"># first push; -u remembers "main ↔ origin/main"</span>
+git<span class="w"> </span>fetch<span class="w">                              </span><span class="c1"># download new commits but DON'T change your files</span>
+git<span class="w"> </span>status<span class="w">                             </span><span class="c1"># "Your branch is behind 'origin/main' by 2 commits"</span>
+git<span class="w"> </span>pull<span class="w">                               </span><span class="c1"># fetch + merge into your branch</span>
+</code></pre></div>
+
+<p><code>git fetch</code> is always safe: it only updates your copy of <code>origin/main</code>. <code>git pull</code> also changes your working branch.</p>
+<h2 id="how-this-looks-in-fabric">How this looks in Fabric</h2>
+<p>When a Fabric workspace is connected to Git (Lesson 4), each item becomes a folder of text files in the repo, named <code>&lt;item name&gt;.&lt;ItemType&gt;</code>:</p>
+<div class="highlight"><pre><span></span><code>sales-workspace/
+├── nb_bronze_to_silver.Notebook/
+│   ├── notebook-content.py      ← your notebook, as plain Python with cell markers
+│   └── .platform                ← item metadata (type, display name, logical ID)
+├── pl_sales_nightly.DataPipeline/
+│   └── pipeline-content.json
+├── lh_sales.Lakehouse/
+└── sm_sales.SemanticModel/
+</code></pre></div>
+
+<p>Because notebooks are stored as <code>.py</code> text, <code>git diff</code> shows exactly which lines of PySpark changed, and code review works just like for any Python file. Only the item <strong>definitions</strong> go into Git, never the data in the Lakehouse tables.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-name-the-area-easy">1. Name the area <span class="tag easy">Easy</span></h4>
+<p>You edit <code>etl.py</code>, run <code>git add etl.py</code>, then edit it again. Where is each version, and what does <code>git status</code> show?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>The first edit is in the <strong>staging area</strong>; the second edit exists only in the <strong>working folder</strong>. <code>git status</code> lists <code>etl.py</code> twice: under "Changes to be committed" <em>and</em> "Changes not staged for commit". Committing now would include only the first edit. Run <code>git add etl.py</code> again to include both.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-which-undo-medium">2. Which undo? <span class="tag medium">Medium</span></h4>
+<p>For each, give the command: (a) You committed with the message "fx bug" and haven't pushed. (b) You pushed a commit to <code>main</code> that broke the nightly pipeline. (c) You staged <code>secrets.json</code> by accident (not committed). (d) You ran <code>git reset --hard HEAD~2</code> and want those commits back.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <code>git commit --amend -m "Fix null handling in orders"</code>.
+(b) <code>git revert &lt;hash&gt;</code> then push. Never reset a shared branch.
+(c) <code>git restore --staged secrets.json</code>, then add it to <code>.gitignore</code>.
+(d) <code>git reflog</code> to find the hash before the reset, then <code>git reset --hard &lt;that-hash&gt;</code>.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-write-the-gitignore-easy">3. Write the .gitignore <span class="tag easy">Easy</span></h4>
+<p>Your project folder has <code>etl.py</code>, <code>.env</code>, <code>.venv/</code>, <code>data/raw/orders.csv</code>, <code>__pycache__/</code>, <code>tests/test_etl.py</code>, <code>output.parquet</code>. Write a <code>.gitignore</code> so only code is committed.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code>.env
+.venv/
+data/
+__pycache__/
+*.parquet
+</code></pre></div>
+
+<p><code>etl.py</code> and <code>tests/test_etl.py</code> are committed. Check with <code>git status --ignored</code>.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-improve-the-messages-easy">4. Improve the messages <span class="tag easy">Easy</span></h4>
+<p>Rewrite as good commit subjects: "changes to notebook", "fixed it", "updated pipeline + added test + formatting".</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>"Add order_status filter to silver notebook"; "Fix divide-by-zero in average basket size"; the last one should be <strong>three</strong> commits: "Add retry to customers copy activity", "Add test for clean_orders", "Format notebooks with ruff".</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-interview-fetch-vs-pull-medium">5. Interview: fetch vs pull <span class="tag medium">Medium</span></h4>
+<p>Explain the difference between <code>git fetch</code> and <code>git pull</code>, and when you'd prefer fetch.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><code>fetch</code> downloads new commits from the remote and updates remote-tracking branches like <code>origin/main</code>, without touching your working branch or files. <code>pull</code> = <code>fetch</code> + <code>merge</code> (or rebase) into your current branch. Prefer <code>fetch</code> when you want to look first (<code>git log main..origin/main</code>, <code>git diff main origin/main</code>) before integrating, for example right before a release.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="6-hands-on-medium">6. Hands-on <span class="tag medium">Medium</span></h4>
+<p>In a throwaway folder: init a repo, make 3 commits to one file, then use <code>git log -p</code>, <code>git blame</code>, <code>git restore --source=HEAD~2 &lt;file&gt;</code>, and finally <code>git revert</code> the middle commit. Explain what each step did to the history.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><code>log -p</code> and <code>blame</code> only read history. <code>restore --source=HEAD~2</code> changes the working file to its first version without creating a commit (you'd see it as modified in <code>git status</code>; run <code>git restore &lt;file&gt;</code> to undo). <code>revert</code> adds a <strong>fourth</strong> commit whose diff is the opposite of commit 2; the history still contains all original commits.</p>
+</details>
+</div>
+<p><strong>Official docs:</strong> <a href="https://git-scm.com/book/en/v2">Pro Git book (free)</a> · <a href="https://learn.microsoft.com/fabric/cicd/git-integration/intro-to-git-integration">Git integration in Fabric</a></p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="09-engineering-basics/02-git-basics.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../09-engineering-basics/01-overview.html">← Overview &amp; Roadmap</a><a class="next" href="../09-engineering-basics/03-git-branching-merging.html">Branching, merging and rebasing →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#the-mental-model-three-areas">The mental model: three areas</a></li>
+<li><a href="#one-time-setup">One-time setup</a></li>
+<li><a href="#your-first-repository">Your first repository</a></li>
+<li><a href="#the-daily-loop">The daily loop</a></li>
+<li><a href="#reading-history">Reading history</a></li>
+<li><a href="#writing-good-commit-messages">Writing good commit messages</a></li>
+<li><a href="#gitignore-what-must-never-be-committed">.gitignore: what must never be committed</a></li>
+<li><a href="#undoing-things-the-most-useful-table-in-this-lesson">Undoing things (the most useful table in this lesson)</a></li>
+<li><a href="#remotes-in-one-minute">Remotes in one minute</a></li>
+<li><a href="#how-this-looks-in-fabric">How this looks in Fabric</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
