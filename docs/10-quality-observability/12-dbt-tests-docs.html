@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dbt tests and documentation · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" open><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="10-quality-observability/02-data-quality-dimensions.html" href="../10-quality-observability/02-data-quality-dimensions.html">Data quality dimensions</a></li><li><a data-lesson="10-quality-observability/03-observability-pillars.html" href="../10-quality-observability/03-observability-pillars.html">The five pillars of data observability</a></li><li class="nav-group">Detecting problems</li><li><a data-lesson="10-quality-observability/04-freshness-sla.html" href="../10-quality-observability/04-freshness-sla.html">Freshness checks and SLA monitoring</a></li><li><a data-lesson="10-quality-observability/05-volume-schema-changes.html" href="../10-quality-observability/05-volume-schema-changes.html">Volume checks and schema-change detection</a></li><li><a data-lesson="10-quality-observability/06-anomaly-detection.html" href="../10-quality-observability/06-anomaly-detection.html">Anomaly detection in data pipelines</a></li><li class="nav-group">Lineage</li><li><a data-lesson="10-quality-observability/07-lineage-concepts.html" href="../10-quality-observability/07-lineage-concepts.html">Data lineage: concepts</a></li><li><a data-lesson="10-quality-observability/08-lineage-fabric-purview.html" href="../10-quality-observability/08-lineage-fabric-purview.html">Lineage in Fabric and Microsoft Purview</a></li><li class="nav-group">Testing data</li><li><a data-lesson="10-quality-observability/09-data-contracts.html" href="../10-quality-observability/09-data-contracts.html">Data contracts and expectations</a></li><li><a data-lesson="10-quality-observability/10-fabric-native-checks.html" href="../10-quality-observability/10-fabric-native-checks.html">Quality checks built into Fabric</a></li><li><a data-lesson="10-quality-observability/11-great-expectations.html" href="../10-quality-observability/11-great-expectations.html">Great Expectations deep dive</a></li><li><a class="active" data-lesson="10-quality-observability/12-dbt-tests-docs.html" href="../10-quality-observability/12-dbt-tests-docs.html">dbt tests and documentation</a></li><li class="nav-group">Operating</li><li><a data-lesson="10-quality-observability/13-monitoring-dashboards-alerting.html" href="../10-quality-observability/13-monitoring-dashboards-alerting.html">Monitoring dashboards and alerting</a></li><li><a data-lesson="10-quality-observability/14-observability-platforms.html" href="../10-quality-observability/14-observability-platforms.html">Data observability platforms overview</a></li><li><a data-lesson="10-quality-observability/15-incident-response.html" href="../10-quality-observability/15-incident-response.html">Incident response for data pipelines</a></li><li class="nav-group">Practice</li><li><a data-lesson="10-quality-observability/16-project-dq-framework.html" href="../10-quality-observability/16-project-dq-framework.html">Project: build a data quality framework in Fabric</a></li><li><a data-lesson="10-quality-observability/17-interview-practice.html" href="../10-quality-observability/17-interview-practice.html">Quality and observability interview practice</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔍 Quality &amp; Observability › Testing data</span><span class="time">⏱ 70 min</span></div><article class="lesson" data-lesson="10-quality-observability/12-dbt-tests-docs.html"><h1 id="dbt-tests-and-documentation">dbt tests and documentation</h1>
+<p><strong>dbt</strong> (data build tool) is how many teams write SQL transformations: each model is a <code>SELECT</code> in a file, dbt works out the dependency order, builds tables and views, and, crucially for this section, <strong>tests</strong> them and <strong>documents</strong> them. If a job description says "dbt", it means you'll be expected to write tests like the ones in this lesson.</p>
+<p>In Fabric you can run dbt in two ways: the <strong>dbt job</strong> item (Data Factory → <em>New item</em> → <em>dbt job</em>, no local install, runs against a Fabric Warehouse; in preview, enabled by an admin in tenant settings), or <strong>dbt Core</strong> on your own machine or in CI with the <code>dbt-fabric</code> adapter.</p>
+<h2 id="a-2-minute-dbt-refresher">A 2-minute dbt refresher</h2>
+<div class="highlight"><pre><span></span><code>my_dbt_project/
+├── dbt_project.yml          # project settings
+├── models/
+│   ├── staging/
+│   │   ├── _sources.yml     # where raw data comes from (+ freshness)
+│   │   ├── stg_orders.sql
+│   │   └── _stg_models.yml  # tests + docs for staging models
+│   └── marts/
+│       ├── fct_sales.sql
+│       └── _marts.yml
+├── tests/                   # singular (custom SQL) tests
+├── macros/                  # reusable SQL, incl. custom generic tests
+└── seeds/                   # small CSVs (e.g. country codes)
+</code></pre></div>
+
+<p>A model is just a <code>SELECT</code>. <code>ref()</code> points at other models, and <code>source()</code> at raw tables; dbt uses them to draw the lineage graph:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- models/staging/stg_orders.sql</span>
+<span class="k">select</span>
+<span class="w">    </span><span class="k">cast</span><span class="p">(</span><span class="n">order_id</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nb">int</span><span class="p">)</span><span class="w">            </span><span class="k">as</span><span class="w"> </span><span class="n">order_id</span><span class="p">,</span>
+<span class="w">    </span><span class="n">customer_id</span><span class="p">,</span>
+<span class="w">    </span><span class="k">cast</span><span class="p">(</span><span class="n">amount</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nb">decimal</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">))</span><span class="w">   </span><span class="k">as</span><span class="w"> </span><span class="n">amount</span><span class="p">,</span>
+<span class="w">    </span><span class="k">lower</span><span class="p">(</span><span class="k">trim</span><span class="p">(</span><span class="n">status</span><span class="p">))</span><span class="w">              </span><span class="k">as</span><span class="w"> </span><span class="n">status</span><span class="p">,</span>
+<span class="w">    </span><span class="k">cast</span><span class="p">(</span><span class="n">order_date</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nb">date</span><span class="p">)</span><span class="w">         </span><span class="k">as</span><span class="w"> </span><span class="n">order_date</span><span class="p">,</span>
+<span class="w">    </span><span class="n">_loaded_at</span>
+<span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="s1">'bronze'</span><span class="p">,</span><span class="w"> </span><span class="s1">'orders'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1">-- models/marts/fct_sales.sql</span>
+<span class="k">select</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">order_id</span><span class="p">,</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">order_date</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">customer_key</span><span class="p">,</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">amount</span>
+<span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'stg_orders'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">o</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'dim_customer'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">customer_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">customer_id</span>
+<span class="k">where</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'paid'</span>
+</code></pre></div>
+
+<h2 id="how-a-dbt-test-works">How a dbt test works</h2>
+<p>Every dbt data test is a <strong>query that returns the rows that break the rule</strong>. Zero rows = pass. Any rows = fail (or warn).</p>
+<div class="walk" data-title="What `unique` on order_id really runs">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">models/staging/_stg_models.yml<small>columns:<br>&nbsp;&nbsp;- name: order_id<br>&nbsp;&nbsp;&nbsp;&nbsp;data_tests: [unique, not_null]</small></span></div>
+</div>
+<p class="say">You write one line of YAML under the column.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">compiled SQL<small>select order_id, count(*) as n_records<br>from dbo.stg_orders<br>where order_id is not null<br>group by order_id<br>having count(*) &gt; 1</small></span></div>
+</div>
+<p class="say"><code>dbt test</code> compiles it into a query that <strong>finds the duplicates</strong>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">FAIL 2 unique_stg_orders_order_id<small>Got 2 results, configured to fail if != 0</small></span></div>
+</div>
+<p class="say">Two rows came back, so the test fails, and so does <code>dbt build</code> for everything downstream of <code>stg_orders</code>.</p>
+</div>
+</div>
+<p>That one idea, "a test is a query for bad rows", makes every kind of dbt test easy to understand.</p>
+<h2 id="1-generic-tests-in-yaml">1. Generic tests (in YAML)</h2>
+<p>dbt ships four built-in generic tests. Add them under a model's columns (<code>data_tests:</code> is the current key; older projects use <code>tests:</code>, which still works):</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># models/staging/_stg_models.yml</span>
+<span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+
+<span class="nt">models</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stg_orders</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">One row per order from the ERP, typed and cleaned.</span>
+<span class="w">    </span><span class="nt">columns</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order_id</span>
+<span class="w">        </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ERP order number. Primary key.</span>
+<span class="w">        </span><span class="nt">data_tests</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unique</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">not_null</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">status</span>
+<span class="w">        </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Lifecycle state, lower-case.</span>
+<span class="w">        </span><span class="nt">data_tests</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">accepted_values</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">'paid'</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">'refunded'</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">'cancelled'</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer_id</span>
+<span class="w">        </span><span class="nt">data_tests</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">not_null</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">relationships</span><span class="p">:</span><span class="w">              </span><span class="c1"># every order's customer must exist (referential integrity)</span>
+<span class="w">              </span><span class="nt">to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ref('stg_customers')</span>
+<span class="w">              </span><span class="nt">field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer_id</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Checks</th>
+<th>Dimension</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unique</code></td>
+<td>No duplicate values</td>
+<td>Uniqueness</td>
+</tr>
+<tr>
+<td><code>not_null</code></td>
+<td>No NULLs</td>
+<td>Completeness</td>
+</tr>
+<tr>
+<td><code>accepted_values</code></td>
+<td>Every value is in the list</td>
+<td>Validity</td>
+</tr>
+<tr>
+<td><code>relationships</code></td>
+<td>Every value exists in another model's column</td>
+<td>Consistency</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Newer argument style</p>
+<p>Recent dbt versions also accept test inputs under an <code>arguments:</code> key (for example <code>accepted_values: {arguments: {values: [...]}}</code>) and may print a deprecation warning for the older style above. Both run the same test; follow whichever style your project's dbt version recommends.</p>
+</div>
+<h2 id="2-configuring-tests-severity-thresholds-filters">2. Configuring tests: severity, thresholds, filters</h2>
+<p>Not every failure should stop the build:</p>
+<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">email</span>
+<span class="w">        </span><span class="nt">data_tests</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">not_null</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">config</span><span class="p">:</span>
+<span class="w">                </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">warn</span><span class="w">                 </span><span class="c1"># report, don't fail the build</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">unique</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">config</span><span class="p">:</span>
+<span class="w">                </span><span class="nt">where</span><span class="p">:</span><span class="w"> </span><span class="s">"is_active</span><span class="nv"> </span><span class="s">=</span><span class="nv"> </span><span class="s">1"</span><span class="w">         </span><span class="c1"># only test active customers</span>
+<span class="w">                </span><span class="nt">warn_if</span><span class="p">:</span><span class="w"> </span><span class="s">"&gt;0"</span>
+<span class="w">                </span><span class="nt">error_if</span><span class="p">:</span><span class="w"> </span><span class="s">"&gt;100"</span><span class="w">               </span><span class="c1"># a few dupes warn, many dupes fail</span>
+<span class="w">                </span><span class="nt">store_failures</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">           </span><span class="c1"># save failing rows to a table for inspection</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Config</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>severity: warn</code> / <code>error</code></td>
+<td>Warn reports but doesn't fail; error (default) fails</td>
+</tr>
+<tr>
+<td><code>warn_if</code> / <code>error_if</code></td>
+<td>Thresholds on the number of failing rows, for example <code>"&gt;10"</code></td>
+</tr>
+<tr>
+<td><code>where</code></td>
+<td>Filter the model before testing (only recent rows, only active ones)</td>
+</tr>
+<tr>
+<td><code>store_failures: true</code></td>
+<td>Writes the failing rows to a table in an <code>..._dbt_test__audit</code> schema, so you can query them</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>Cap how many failing rows are returned</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-singular-tests-custom-sql-files">3. Singular tests (custom SQL files)</h2>
+<p>For one-off rules, write a SQL file in <code>tests/</code> that returns bad rows:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- tests/assert_revenue_reconciles_with_finance.sql</span>
+<span class="c1">-- Fail if any day's revenue differs from the finance ledger by more than 0.5%</span>
+<span class="k">with</span><span class="w"> </span><span class="n">dbt_rev</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">order_date</span><span class="p">,</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">revenue</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'fct_sales'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+<span class="w">    </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">order_date</span>
+<span class="p">),</span>
+<span class="n">ledger</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">ledger_date</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">order_date</span><span class="p">,</span><span class="w"> </span><span class="n">total_revenue</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="s1">'finance'</span><span class="p">,</span><span class="w"> </span><span class="s1">'daily_ledger'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+<span class="p">)</span>
+<span class="k">select</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">order_date</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">revenue</span><span class="p">,</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">total_revenue</span>
+<span class="k">from</span><span class="w"> </span><span class="n">dbt_rev</span><span class="w"> </span><span class="n">d</span>
+<span class="k">join</span><span class="w"> </span><span class="n">ledger</span><span class="w"> </span><span class="n">l</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">order_date</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">order_date</span>
+<span class="k">where</span><span class="w"> </span><span class="k">abs</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">revenue</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">total_revenue</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">005</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">total_revenue</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1">-- tests/assert_no_future_orders.sql</span>
+<span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'stg_orders'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+<span class="k">where</span><span class="w"> </span><span class="n">order_date</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="k">cast</span><span class="p">(</span><span class="n">getdate</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nb">date</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="4-custom-generic-tests-reusable">4. Custom generic tests (reusable)</h2>
+<p>When you write the same singular test for many columns, turn it into a <strong>generic test</strong> macro:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- macros/test_non_negative.sql</span>
+<span class="err">{</span><span class="o">%</span><span class="w"> </span><span class="n">test</span><span class="w"> </span><span class="n">non_negative</span><span class="p">(</span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="k">column_name</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="err">}</span>
+<span class="k">select</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">column_name</span><span class="w"> </span><span class="err">}}</span>
+<span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="err">}}</span>
+<span class="k">where</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">column_name</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span>
+<span class="err">{</span><span class="o">%</span><span class="w"> </span><span class="n">endtest</span><span class="w"> </span><span class="o">%</span><span class="err">}</span>
+</code></pre></div>
+
+<p>Now use it anywhere like a built-in:</p>
+<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">amount</span>
+<span class="w">        </span><span class="nt">data_tests</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">non_negative</span>
+</code></pre></div>
+
+<h3 id="packages-hundreds-of-ready-made-tests">Packages: hundreds of ready-made tests</h3>
+<p>Add to <code>packages.yml</code> and run <code>dbt deps</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Useful tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>dbt_utils</strong></td>
+<td><code>unique_combination_of_columns</code>, <code>expression_is_true</code>, <code>recency</code>, <code>at_least_one</code>, <code>not_empty_string</code>, <code>equal_rowcount</code></td>
+</tr>
+<tr>
+<td><strong>dbt_expectations</strong></td>
+<td>Great Expectations-style tests in dbt: <code>expect_column_values_to_be_between</code>, <code>expect_table_row_count_to_be_between</code>, <code>expect_column_values_to_match_regex</code></td>
+</tr>
+<tr>
+<td><strong>elementary</strong></td>
+<td>Anomaly tests (<code>volume_anomalies</code>, <code>freshness_anomalies</code>, <code>column_anomalies</code>, <code>schema_changes</code>) plus a results dashboard (Lesson 14)</td>
+</tr>
+</tbody>
+</table>
+<p>Check a package's supported adapters before you rely on it; most work with <code>dbt-fabric</code>, but some macros are written for other warehouses first.</p>
+<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fct_sales</span>
+<span class="w">        </span><span class="nt">data_tests</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">dbt_utils.unique_combination_of_columns</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">combination_of_columns</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">'order_id'</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">'line_no'</span><span class="p p-Indicator">]</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">dbt_utils.expression_is_true</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">expression</span><span class="p">:</span><span class="w"> </span><span class="s">"amount</span><span class="nv"> </span><span class="s">&gt;=</span><span class="nv"> </span><span class="s">0"</span>
+</code></pre></div>
+
+<h2 id="5-source-freshness">5. Source freshness</h2>
+<p>Declare how fresh raw sources must be, and <code>dbt source freshness</code> checks them (Lesson 4's idea, built in):</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># models/staging/_sources.yml</span>
+<span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+
+<span class="nt">sources</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bronze</span>
+<span class="w">    </span><span class="nt">database</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LH_Sales</span><span class="w">                 </span><span class="c1"># the lakehouse, read through its SQL analytics endpoint</span>
+<span class="w">    </span><span class="nt">schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dbo</span>
+<span class="w">    </span><span class="nt">loaded_at_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_loaded_at</span>
+<span class="w">    </span><span class="nt">freshness</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">warn_after</span><span class="p">:</span><span class="w">  </span><span class="p p-Indicator">{</span><span class="nt">count</span><span class="p">:</span><span class="w"> </span><span class="nv">25</span><span class="p p-Indicator">,</span><span class="nt"> period</span><span class="p">:</span><span class="w"> </span><span class="nv">hour</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="nt">error_after</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">count</span><span class="p">:</span><span class="w"> </span><span class="nv">26</span><span class="p p-Indicator">,</span><span class="nt"> period</span><span class="p">:</span><span class="w"> </span><span class="nv">hour</span><span class="p p-Indicator">}</span>
+<span class="w">    </span><span class="nt">tables</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customers</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vendor_feed</span>
+<span class="w">        </span><span class="nt">freshness</span><span class="p">:</span><span class="w">                     </span><span class="c1"># override for a slower feed</span>
+<span class="w">          </span><span class="nt">warn_after</span><span class="p">:</span><span class="w">  </span><span class="p p-Indicator">{</span><span class="nt">count</span><span class="p">:</span><span class="w"> </span><span class="nv">50</span><span class="p p-Indicator">,</span><span class="nt"> period</span><span class="p">:</span><span class="w"> </span><span class="nv">hour</span><span class="p p-Indicator">}</span>
+<span class="w">          </span><span class="nt">error_after</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">count</span><span class="p">:</span><span class="w"> </span><span class="nv">74</span><span class="p p-Indicator">,</span><span class="nt"> period</span><span class="p">:</span><span class="w"> </span><span class="nv">hour</span><span class="p p-Indicator">}</span>
+</code></pre></div>
+
+<h2 id="6-unit-tests-testing-your-logic-not-your-data">6. Unit tests (testing your logic, not your data)</h2>
+<p>Data tests check the <strong>data</strong>. <strong>Unit tests</strong> (dbt 1.8+) check your <strong>SQL logic</strong> with small, fixed inputs and an expected output, before the model ever runs on real data:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">unit_tests</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test_fct_sales_keeps_only_paid_orders</span>
+<span class="w">    </span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fct_sales</span>
+<span class="w">    </span><span class="nt">given</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ref('stg_orders')</span>
+<span class="w">        </span><span class="nt">rows</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="nv">1</span><span class="p p-Indicator">,</span><span class="nt"> customer_id</span><span class="p">:</span><span class="w"> </span><span class="s">'C1'</span><span class="p p-Indicator">,</span><span class="nt"> amount</span><span class="p">:</span><span class="w"> </span><span class="nv">10.00</span><span class="p p-Indicator">,</span><span class="nt"> status</span><span class="p">:</span><span class="w"> </span><span class="s">'paid'</span><span class="p p-Indicator">,</span><span class="nt">     order_date</span><span class="p">:</span><span class="w"> </span><span class="s">'2026-11-01'</span><span class="p p-Indicator">}</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="nt"> customer_id</span><span class="p">:</span><span class="w"> </span><span class="s">'C1'</span><span class="p p-Indicator">,</span><span class="nt"> amount</span><span class="p">:</span><span class="w"> </span><span class="nv">20.00</span><span class="p p-Indicator">,</span><span class="nt"> status</span><span class="p">:</span><span class="w"> </span><span class="s">'refunded'</span><span class="p p-Indicator">,</span><span class="nt"> order_date</span><span class="p">:</span><span class="w"> </span><span class="s">'2026-11-01'</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ref('dim_customer')</span>
+<span class="w">        </span><span class="nt">rows</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">customer_id</span><span class="p">:</span><span class="w"> </span><span class="s">'C1'</span><span class="p p-Indicator">,</span><span class="nt"> customer_key</span><span class="p">:</span><span class="w"> </span><span class="nv">101</span><span class="p p-Indicator">}</span>
+<span class="w">    </span><span class="nt">expect</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">rows</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="nv">1</span><span class="p p-Indicator">,</span><span class="nt"> order_date</span><span class="p">:</span><span class="w"> </span><span class="s">'2026-11-01'</span><span class="p p-Indicator">,</span><span class="nt"> customer_key</span><span class="p">:</span><span class="w"> </span><span class="nv">101</span><span class="p p-Indicator">,</span><span class="nt"> amount</span><span class="p">:</span><span class="w"> </span><span class="nv">10.00</span><span class="p p-Indicator">}</span>
+</code></pre></div>
+
+<div class="dg">
+<div class="dg-title">Unit tests vs data tests</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Unit test<small>"Is my code right?"</small></span><small>fixed fake input → expected output<br>runs in CI before deploy<br>catches logic bugs (wrong filter, bad join)</small></div>
+<div class="dg-col"><span class="bx c-green">Data test<small>"Is today's data right?"</small></span><small>runs on real data every build<br>catches bad source data<br>and surprises in production</small></div>
+</div>
+</div>
+
+<h2 id="7-model-contracts">7. Model contracts</h2>
+<p>A <strong>model contract</strong> makes dbt check that a model's output has exactly the declared columns and types <em>before</em> building it, turning your Gold model into a guaranteed interface (Lesson 9):</p>
+<div class="highlight"><pre><span></span><code><span class="nt">models</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fct_sales</span>
+<span class="w">    </span><span class="nt">config</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">contract</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">enforced</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">columns</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order_id</span>
+<span class="w">        </span><span class="nt">data_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">int</span>
+<span class="w">        </span><span class="nt">constraints</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">not_null</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order_date</span>
+<span class="w">        </span><span class="nt">data_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">date</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer_key</span>
+<span class="w">        </span><span class="nt">data_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">int</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">amount</span>
+<span class="w">        </span><span class="nt">data_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">decimal(10,2)</span>
+</code></pre></div>
+
+<p>If someone changes the SQL so <code>amount</code> becomes a float or a column disappears, the build fails with a clear error instead of silently changing what consumers receive.</p>
+<h2 id="running-tests">Running tests</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dbt test</code></td>
+<td>Runs all data and unit tests</td>
+</tr>
+<tr>
+<td><code>dbt test --select stg_orders</code></td>
+<td>Tests for one model</td>
+</tr>
+<tr>
+<td><code>dbt test --select test_type:unit</code></td>
+<td>Only unit tests</td>
+</tr>
+<tr>
+<td><code>dbt build</code></td>
+<td>Runs models, tests, seeds and snapshots <strong>in DAG order</strong>: a model's tests run right after it's built, and a failing test <strong>skips everything downstream</strong></td>
+</tr>
+<tr>
+<td><code>dbt source freshness</code></td>
+<td>Checks source freshness rules</td>
+</tr>
+</tbody>
+</table>
+<p><code>dbt build</code> is what you schedule. The skip-downstream behaviour is the same quality-gate idea as a Fabric pipeline's success arrows.</p>
+<div class="dg">
+<div class="dg-title">dbt build with a failing test</div>
+<div class="dg-row"><span class="bx c-green">stg_customers ✓<small>tests ✓</small></span><span class="ar"></span><span class="bx c-green">dim_customer ✓<small>tests ✓</small></span><span class="ar"></span><span class="bx c-ghost">fct_sales<small>SKIPPED</small></span></div>
+<div class="dg-row"><span class="bx c-red">stg_orders ✓<small>unique(order_id) ✗</small></span><span class="ar hot"></span><span class="bx c-ghost">fct_sales<small>SKIPPED</small></span></div>
+<div class="dg-cap">fct_sales is never built from duplicated orders. The previous version of the table stays in place.</div>
+</div>
+
+<h2 id="dbt-documentation">dbt documentation</h2>
+<p>The <code>description:</code> fields you've been writing are documentation. dbt also lets you write longer docs in Markdown <code>{% docs %}</code> blocks:</p>
+<div class="highlight"><pre><span></span><code>&lt;!-- models/marts/docs.md --&gt;
+{% docs amount %}
+Order total in <span class="gs">**INR**</span>, including GST, after discounts. Refunds are separate rows
+with status <span class="sb">`refunded`</span>; this model only keeps <span class="sb">`paid`</span> orders.
+{% enddocs %}
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">amount</span>
+<span class="w">        </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">'{{</span><span class="nv"> </span><span class="s">doc("amount")</span><span class="nv"> </span><span class="s">}}'</span>
+</code></pre></div>
+
+<p><code>dbt docs generate</code> produces a documentation site: every model, column, test and description, plus an interactive <strong>lineage graph</strong> (sources → staging → marts), generated from your <code>ref()</code> and <code>source()</code> calls. Column-level lineage comes from your code, not from guesswork.</p>
+<p>In Fabric's <strong>dbt job</strong>, <code>dbt docs generate</code> is supported and writes <code>index.html</code>, <code>manifest.json</code> and <code>catalog.json</code> to the run output's <code>target</code> folder in OneLake. Fabric doesn't render the site itself yet, so download the artifacts and open them with <code>dbt docs serve</code> locally or host them for your team.</p>
+<h2 id="a-dbt-job-in-fabric-end-to-end">A dbt job in Fabric, end to end</h2>
+<ol>
+<li>Workspace → <strong>New item</strong> → <strong>dbt job</strong>. Start from the sample project (Jaffle Shop) or your own repo.</li>
+<li><strong>dbt configurations</strong>: adapter <em>DataWarehouse</em>, choose the warehouse connection and schema.</li>
+<li>Write models and YAML in the built-in <strong>Explorer</strong>.</li>
+<li>Run <code>dbt build</code> from the job; read results in the <strong>Output</strong> panel.</li>
+<li><strong>Schedule</strong> the job, or call it from a <strong>pipeline</strong> after your ingestion copy activities, with failure alerts as in Section 4.</li>
+</ol>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-pick-the-test-easy">1. Pick the test <span class="tag easy">Easy</span></h4>
+<p>Which built-in dbt test for: (a) <code>product_id</code> must exist in <code>dim_product</code>; (b) <code>channel</code> must be web, app or store; (c) <code>invoice_no</code> must never repeat; (d) <code>created_at</code> must always be filled?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <code>relationships</code> (<code>to: ref('dim_product')</code>, <code>field: product_id</code>). (b) <code>accepted_values</code> (<code>values: ['web','app','store']</code>). (c) <code>unique</code>. (d) <code>not_null</code>.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-what-does-it-compile-to-easy">2. What does it compile to? <span class="tag easy">Easy</span></h4>
+<p>Write the SQL a <code>not_null</code> test on <code>stg_orders.customer_id</code> effectively runs, and say when it passes.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">select</span><span class="w"> </span><span class="n">customer_id</span>
+<span class="k">from</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">stg_orders</span>
+<span class="k">where</span><span class="w"> </span><span class="n">customer_id</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span>
+</code></pre></div>
+
+<p>It <strong>passes when the query returns zero rows</strong>.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-write-a-generic-test-medium">3. Write a generic test <span class="tag medium">Medium</span></h4>
+<p>Write a custom generic test <code>is_recent(model, column_name, max_days)</code> that fails if the newest value in the column is older than <code>max_days</code> days (T-SQL for Fabric Warehouse), and show how to use it with 2 days.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="c1">-- macros/test_is_recent.sql</span>
+<span class="err">{</span><span class="o">%</span><span class="w"> </span><span class="n">test</span><span class="w"> </span><span class="n">is_recent</span><span class="p">(</span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="k">column_name</span><span class="p">,</span><span class="w"> </span><span class="n">max_days</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="err">}</span>
+<span class="k">select</span><span class="w"> </span><span class="k">max</span><span class="p">(</span><span class="err">{{</span><span class="w"> </span><span class="k">column_name</span><span class="w"> </span><span class="err">}}</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">newest</span>
+<span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="err">}}</span>
+<span class="k">having</span><span class="w"> </span><span class="k">max</span><span class="p">(</span><span class="err">{{</span><span class="w"> </span><span class="k">column_name</span><span class="w"> </span><span class="err">}}</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">dateadd</span><span class="p">(</span><span class="k">day</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="err">{{</span><span class="w"> </span><span class="n">max_days</span><span class="w"> </span><span class="err">}}</span><span class="p">,</span><span class="w"> </span><span class="n">getdate</span><span class="p">())</span>
+<span class="w">    </span><span class="k">or</span><span class="w"> </span><span class="k">max</span><span class="p">(</span><span class="err">{{</span><span class="w"> </span><span class="k">column_name</span><span class="w"> </span><span class="err">}}</span><span class="p">)</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span>
+<span class="err">{</span><span class="o">%</span><span class="w"> </span><span class="n">endtest</span><span class="w"> </span><span class="o">%</span><span class="err">}</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_loaded_at</span>
+<span class="w">        </span><span class="nt">data_tests</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">is_recent</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">max_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+</code></pre></div>
+
+<p>It returns one row (fail) when the table is stale or empty, and nothing (pass) otherwise. <code>dbt_utils.recency</code> does the same thing out of the box.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-unit-or-data-test-medium">4. Unit or data test? <span class="tag medium">Medium</span></h4>
+<p>(a) "Refunds must be excluded from revenue." (b) "Yesterday's load must have at least 1,000 orders." (c) "Customers with no orders get <code>lifetime_value = 0</code>, not NULL." (d) "<code>order_id</code> is unique."</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <strong>Unit test</strong>: logic of the model, testable with two fake rows. (b) <strong>Data test</strong> (row count, e.g. <code>dbt_expectations.expect_table_row_count_to_be_between</code>, or a singular test). (c) <strong>Unit test</strong> for the <code>coalesce</code> logic, and optionally a <code>not_null</code> data test as a guard. (d) <strong>Data test</strong> (<code>unique</code>): it depends on what the source sends each day.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-interview-how-do-you-test-data-in-dbt-hard">5. Interview: "How do you test data in dbt?" <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Show solution</summary>
+<p>"Every model has generic tests in YAML: <code>unique</code> and <code>not_null</code> on primary keys, <code>relationships</code> from facts to dimensions, <code>accepted_values</code> on status-style columns. Business rules that don't fit become singular SQL tests, like reconciling daily revenue with the finance ledger, and anything repeated becomes a custom generic test or comes from dbt_utils or dbt_expectations. I set severities deliberately: keys and reconciliation error, nice-to-haves warn, with <code>warn_if</code>/<code>error_if</code> thresholds and <code>store_failures</code> so we can inspect bad rows. Sources have freshness rules. For logic I use unit tests with small fixed inputs, run in CI on every pull request. Gold models have enforced contracts so their schema can't drift. We schedule <code>dbt build</code>, so a failing test skips everything downstream and consumers keep the last good data. Descriptions and doc blocks feed <code>dbt docs</code>, which gives everyone the lineage graph and column definitions."</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="10-quality-observability/12-dbt-tests-docs.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../10-quality-observability/11-great-expectations.html">← Great Expectations deep dive</a><a class="next" href="../10-quality-observability/13-monitoring-dashboards-alerting.html">Monitoring dashboards and alerting →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#a-2-minute-dbt-refresher">A 2-minute dbt refresher</a></li>
+<li><a href="#how-a-dbt-test-works">How a dbt test works</a></li>
+<li><a href="#1-generic-tests-in-yaml">1. Generic tests (in YAML)</a></li>
+<li><a href="#2-configuring-tests-severity-thresholds-filters">2. Configuring tests: severity, thresholds, filters</a></li>
+<li><a href="#3-singular-tests-custom-sql-files">3. Singular tests (custom SQL files)</a></li>
+<li><a href="#4-custom-generic-tests-reusable">4. Custom generic tests (reusable)</a></li>
+<li><a href="#5-source-freshness">5. Source freshness</a></li>
+<li><a href="#6-unit-tests-testing-your-logic-not-your-data">6. Unit tests (testing your logic, not your data)</a></li>
+<li><a href="#7-model-contracts">7. Model contracts</a></li>
+<li><a href="#running-tests">Running tests</a></li>
+<li><a href="#dbt-documentation">dbt documentation</a></li>
+<li><a href="#a-dbt-job-in-fabric-end-to-end">A dbt job in Fabric, end to end</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

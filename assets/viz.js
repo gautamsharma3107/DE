@@ -28,6 +28,153 @@
 
   var LEGEND_SORT = [["cmp", "comparing"], ["swap", "swapping / writing"], ["pivot", "pivot / key"], ["done", "in final place"]];
 
+  // ================================================================ DATA QUALITY & OBSERVABILITY (section 10)
+  V["dq-scan"] = {
+    title: "Scan a table, one quality dimension at a time", kind: "table",
+    legend: [["swap", "fails this check"], ["cmp", "being checked"], ["done", "passes"]],
+    gen: function () {
+      var head = ["row", "order_id", "customer_id", "amount", "order_date", "status", "email"];
+      var rows = [
+        ["1", "101", "C1", "25.00", "2026-11-01", "paid", "ana@shop.com"],
+        ["2", "102", "C2", "NULL", "2026-11-01", "paid", "ben@shop.com"],
+        ["3", "103", "C9", "40.00", "2026-11-01", "paid", "cat@shop"],
+        ["4", "103", "C9", "40.00", "2026-11-01", "paid", "cat@shop"],
+        ["5", "105", "C3", "-12.00", "2026-11-01", "PAID", "dev@shop.com"],
+        ["6", "106", "C4", "18.00", "2027-01-15", "paid", "eli@shop.com"]
+      ];
+      var checks = [
+        ["Completeness", "Is every required value present? Rule: amount IS NOT NULL.", 2, [1], "Row 2 has no amount. 5 of 6 rows complete = 83%."],
+        ["Uniqueness", "Is each order recorded once? Rule: order_id is unique.", 0, [2, 3], "order_id 103 appears twice (an extract was retried and appended again). Revenue for it would be double-counted."],
+        ["Validity", "Does each value follow its format and range? Rules: amount ≥ 0, email matches name@domain.tld.", 2, [4], "Row 5: an order can't be −12.00. Row 3 and 4: 'cat@shop' isn't a valid email (no .com)."],
+        ["Consistency", "Do values agree with each other and with other tables? Rules: status in the agreed set, customer_id exists in dim_customer.", 4, [4], "Row 5 says 'PAID' while the rest say 'paid': the same fact spelled two ways splits GROUP BY results. Rows 3–4 point at customer C9, which isn't in dim_customer: an orphan."],
+        ["Timeliness / accuracy", "Is the value plausible for the real world and current? Rule: order_date ≤ today (2026-11-02).", 3, [5], "Row 6 is dated 2027-01-15: in the future. Probably a day/month swap at the source. A wrong-but-valid-looking value is an accuracy problem."]
+      ];
+      var extra = { "Validity": [[2, 5], [3, 5]], "Consistency": [[2, 1], [3, 1]] };
+      var f = [], bad = {};
+      f.push({ head: head, rows: rows, msg: "6 orders landed in Silver last night. The pipeline 'succeeded'. Let's check the DATA, one dimension at a time." });
+      checks.forEach(function (c) {
+        var hl = {};
+        rows.forEach(function (_, r) { hl[r + "," + c[2]] = "cmp"; });
+        f.push({ head: head, rows: rows, hl: hl, aux: [{ label: "dimension", items: [c[0]] }], msg: c[0] + ": " + c[1] });
+        var hl2 = {};
+        rows.forEach(function (_, r) { hl2[r + "," + c[2]] = c[3].indexOf(r) >= 0 ? "swap" : "done"; });
+        c[3].forEach(function (r) { bad[r] = true; });
+        (extra[c[0]] || []).forEach(function (p) { hl2[p[0] + "," + p[1]] = "swap"; bad[p[0]] = true; });
+        f.push({ head: head, rows: rows, hl: hl2, aux: [{ label: "dimension", items: [c[0]] }], msg: c[4] });
+      });
+      var hl3 = {}, n = 0;
+      rows.forEach(function (_, r) { if (bad[r]) { hl3[r + ",-1"] = "swap"; n++; } else hl3[r + ",-1"] = "done"; });
+      f.push({ head: head, rows: rows, hl: hl3, aux: [{ label: "clean rows", items: [(6 - n) + " of 6"] }],
+        msg: "Only " + (6 - n) + " of 6 rows pass every check, yet nothing 'failed'. That's why data quality checks exist: a green pipeline is not the same as correct data." });
+      return f;
+    }
+  };
+
+  V["freshness-sla"] = {
+    title: "Freshness check every few hours (max age 26 h)", kind: "table",
+    modes: [["ok", "Normal night"], ["late", "Upstream delivers late"], ["never", "Pipeline never starts"]],
+    legend: [["done", "fresh"], ["cmp", "warning (over 24 h)"], ["swap", "SLA breached (over 26 h)"]],
+    gen: function (_, mode) {
+      var loads = { ok: [2.5, 26.5], late: [2.5, 35], never: [2.5] }[mode];
+      var checks = [8, 20, 26, 28, 30, 32, 38];
+      function clock(t) { var d = t < 24 ? "Mon " : "Tue "; var h = t % 24, hh = Math.floor(h), mm = Math.round((h - hh) * 60); return d + (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm; }
+      var head = ["check at", "last load finished", "age", "status", "action"];
+      var rows = [], hl = {}, f = [], open = false, alerts = 0;
+      f.push({ head: head, rows: [], msg: "A small job checks MAX(_loaded_at) of silver_orders every few hours. Rule: data must never be more than 26 hours old (the nightly load normally lands around 02:30). Over 24 h = warning." });
+      checks.forEach(function (t, i) {
+        var last = -1; loads.forEach(function (l) { if (l <= t) last = l; });
+        var age = t - last, st, cls, act = "";
+        if (age <= 24) { st = "✓ fresh"; cls = "done"; if (open) { act = "✅ resolve incident"; open = false; } }
+        else if (age <= 26) { st = "⚠ warning"; cls = "cmp"; act = "post in team channel"; }
+        else { st = "🚨 breach"; cls = "swap"; if (!open) { act = "page on-call"; open = true; alerts++; } else act = "(already alerted)"; }
+        rows.push([clock(t), clock(last), age.toFixed(1) + " h", st, act]);
+        hl[i + ",2"] = cls;
+        var m = clock(t) + ": newest data is " + age.toFixed(1) + " h old → " + st.replace(/^\S+ /, "") + ".";
+        if (act === "page on-call") m += " One alert, with table, age and owner.";
+        if (act === "(already alerted)") m += " Still stale, but we don't spam: the incident is already open.";
+        if (act === "✅ resolve incident") m += " The late data arrived; the incident auto-resolves.";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), msg: m });
+      });
+      f.push({ head: head, rows: rows, hl: hl, msg: {
+        ok: "Every check is green. Notice the age climbs during the day and drops after each nightly load: that saw-tooth shape is what healthy freshness looks like.",
+        late: "The upstream file came 8.5 h late. The pipeline itself never failed, so no failure alert fired. Only the freshness check noticed, and it alerted once, then resolved itself.",
+        never: "Someone disabled the schedule. Nothing ran, so nothing FAILED, so the failure alert stayed silent all day. The freshness check is the only thing that caught it. This is why you monitor the data, not just the jobs."
+      }[mode] });
+      return f;
+    }
+  };
+
+  V["zscore-anomaly"] = {
+    title: "Spot unusual daily row counts with a z-score", kind: "table",
+    modes: [["simple", "Baseline = previous 7 days"], ["weekday", "Baseline = same weekday, previous 3 weeks"]],
+    legend: [["done", "normal (|z| ≤ 3)"], ["swap", "anomaly (|z| > 3)"], ["cmp", "a weekend"]],
+    gen: function (_, mode) {
+      var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      var noise = [120, -80, 200, -150, 60, -40, 90, -110, 30, 170, -60, -190, 80];
+      var v = [];
+      for (var d = 0; d < 35; d++) { var wk = d % 7 >= 5; v.push((wk ? 4000 : 10000) + noise[d % 13] * (wk ? 0.5 : 1)); }
+      v[30] = 5200; v[34] = 120;           // a Wednesday drop and a Sunday near-empty load
+      function stats(xs) { var m = xs.reduce(function (a, b) { return a + b; }, 0) / xs.length; var s = Math.sqrt(xs.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / (xs.length - 1)); return [m, s]; }
+      var head = ["day", "rows loaded", "baseline avg", "baseline std", "z-score", "verdict"];
+      var rows = [], hl = {}, f = [], flagged = [];
+      f.push({ head: head, rows: [], msg: mode === "simple"
+        ? "Weekdays load ~10,000 rows, weekends ~4,000. For each new day we compare today with the average and standard deviation of the 7 days before it. z = (today − avg) ÷ std."
+        : "Same data, smarter baseline: compare each day with the SAME weekday in the previous 3 weeks (Wed vs the last 3 Wednesdays). To avoid dividing by a tiny std, we use std = max(std, 5% of avg)." });
+      for (var day = 21; day < 35; day++) {
+        var base = mode === "simple" ? v.slice(day - 7, day) : [v[day - 7], v[day - 14], v[day - 21]];
+        var st = stats(base), sd = mode === "simple" ? st[1] : Math.max(st[1], 0.05 * st[0]);
+        var z = (v[day] - st[0]) / sd, anom = Math.abs(z) > 3, i = day - 21;
+        var label = DAYS[day % 7] + " d" + (day + 1);
+        rows.push([label, Math.round(v[day]).toLocaleString("en-US"), Math.round(st[0]).toLocaleString("en-US"), Math.round(sd).toLocaleString("en-US"), z.toFixed(1), anom ? "🚨 anomaly" : "ok"]);
+        hl[i + ",4"] = anom ? "swap" : "done";
+        if (day % 7 >= 5) hl[i + ",-1"] = "cmp";
+        if (anom) flagged.push(label);
+        var m = label + ": " + Math.round(v[day]) + " rows vs baseline " + Math.round(st[0]) + " → z = " + z.toFixed(1) + (anom ? " → ANOMALY." : " → normal.");
+        if (day === 30) m += mode === "simple" ? (anom ? "" : " Missed! The weekend days inside the window make the std huge, so a 48% drop looks normal.") : " Caught: Wednesdays are always ~10,000.";
+        if (day === 34) m += anom ? " A 120-row Sunday: clearly broken." : " Missed! Even a near-empty load hides inside the noisy baseline.";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), msg: m });
+      }
+      var caught = ["Wed d31", "Sun d35"].filter(function (x) { return flagged.indexOf(x) >= 0; });
+      f.push({ head: head, rows: rows, hl: hl, msg: "Flagged: " + (flagged.join(", ") || "nothing") + ". Real problems caught: " + caught.length + " of 2. " + (mode === "simple"
+        ? "A plain trailing window mixes weekdays with weekends, so the std is inflated and real drops slip through. Switch to the same-weekday baseline."
+        : "Comparing like with like (seasonality) gives a tight, honest baseline: both real incidents are caught and normal weekends are not flagged.") });
+      return f;
+    }
+  };
+
+  V["lineage-impact"] = {
+    title: "Walk the lineage graph", kind: "table",
+    modes: [["down", "Impact: bronze.customers is broken"], ["up", "Root cause: Exec report is wrong"]],
+    legend: [["active", "visiting now"], ["swap", "affected / suspect"], ["cmp", "waiting in queue"]],
+    gen: function (_, mode) {
+      var N = [["CRM database", "source", "Sales Ops"], ["ERP database", "source", "Finance IT"], ["bronze.customers", "Lakehouse table", "Data Eng"], ["bronze.orders", "Lakehouse table", "Data Eng"],
+        ["silver.customers", "Lakehouse table", "Data Eng"], ["silver.orders", "Lakehouse table", "Data Eng"], ["gold.dim_customer", "Warehouse table", "Data Eng"], ["gold.fact_sales", "Warehouse table", "Data Eng"],
+        ["nb_churn_model", "Notebook", "Data Science"], ["Sales semantic model", "Semantic model", "BI team"], ["Exec sales report", "Report", "CFO office"], ["Marketing report", "Report", "Marketing"]];
+      var E = [[0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [4, 8], [6, 9], [7, 9], [9, 10], [6, 11]];
+      var start = mode === "down" ? 2 : 10;
+      function next(i) { return E.filter(function (e) { return mode === "down" ? e[0] === i : e[1] === i; }).map(function (e) { return mode === "down" ? e[1] : e[0]; }); }
+      var hops = N.map(function () { return null; }), q = [start], f = [], seen = {};
+      hops[start] = 0; seen[start] = true;
+      var head = ["asset", "type", "owner", "hops away", "status"];
+      function rows() { return N.map(function (n, i) { return [n[0], n[1], n[2], hops[i] === null ? "" : String(hops[i]), hops[i] === null ? "" : (i === start ? (mode === "down" ? "💥 broken" : "❓ wrong number") : (mode === "down" ? "⚠ affected" : "🔍 suspect"))]; }); }
+      function hl(cur) { var o = {}; N.forEach(function (_, i) { if (hops[i] !== null) o[i + ",3"] = "swap"; }); q.forEach(function (i) { o[i + ",-1"] = "cmp"; }); if (cur !== undefined) o[cur + ",-1"] = "active"; return o; }
+      f.push({ head: head, rows: rows(), hl: hl(), aux: [{ label: "queue", items: q.map(function (i) { return N[i][0]; }) }],
+        msg: mode === "down" ? "The CRM team renamed a column and bronze.customers is now full of NULLs. Who will be affected? Start at the broken node and follow arrows DOWNSTREAM (breadth-first)." : "The CFO says revenue in the Exec report looks wrong. Start at the report and follow arrows UPSTREAM to list every asset that could be the cause." });
+      while (q.length) {
+        var cur = q.shift(), nx = next(cur), added = [];
+        nx.forEach(function (j) { if (!seen[j]) { seen[j] = true; hops[j] = hops[cur] + 1; q.push(j); added.push(N[j][0]); } });
+        f.push({ head: head, rows: rows(), hl: hl(cur), aux: [{ label: "queue", items: q.map(function (i) { return N[i][0]; }) }],
+          msg: "Visit " + N[cur][0] + ": " + (added.length ? (mode === "down" ? "it feeds " : "it reads from ") + added.join(", ") + ". Add to the queue." : (mode === "down" ? "nothing reads from it. Dead end." : "it has no inputs we track. Dead end.")) });
+      }
+      var hit = hops.filter(function (x) { return x !== null; }).length - 1, owners = {};
+      N.forEach(function (n, i) { if (hops[i] !== null && i !== start) owners[n[2]] = true; });
+      f.push({ head: head, rows: rows(), hl: hl(), aux: [{ label: mode === "down" ? "notify" : "check", items: Object.keys(owners) }],
+        msg: mode === "down" ? hit + " downstream assets are affected, owned by " + Object.keys(owners).length + " teams. Fabric's impact analysis does exactly this walk and can email every affected workspace's contacts. Notice ERP, orders and fact_sales are untouched: lineage tells you who NOT to worry about too."
+          : hit + " upstream assets could be the cause. Check them nearest-first (1 hop, then 2…): the semantic model, then the two Gold tables, and so on. Assets on the marketing or churn branches aren't upstream of this report, so you can ignore them." });
+      return f;
+    }
+  };
+
   // ================================================================ SORTING
   V["bubble-sort"] = {
     title: "Bubble sort", kind: "array", input: "5, 1, 4, 2, 8, 3", legend: LEGEND_SORT,
