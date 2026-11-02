@@ -1102,6 +1102,222 @@
     }
   };
 
+  // ================================================================ STREAMING / KAFKA
+  function strHash(s) { var x = 0; for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return Math.abs(x); }
+  function hhmm(m) { var hh = 10 + Math.floor(m / 60), mm = ((m % 60) + 60) % 60; return hh + ":" + (mm < 10 ? "0" : "") + mm; }
+
+  V["kafka-partitioner"] = {
+    title: "Kafka producer: which partition does each event go to?", kind: "table",
+    input: "user7, user2, user7, user9, user2, user4, user7, user1",
+    parse: function (raw) {
+      var k = (raw || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 10);
+      return k.length ? k : ["user7", "user2", "user7", "user9", "user2", "user4", "user7", "user1"];
+    },
+    modes: [["key", "Events have a key (user id)"], ["nokey", "Events have no key"]],
+    legend: [["active", "just appended"], ["cmp", "same key as the new event"]],
+    gen: function (keys, mode) {
+      var P = 3, parts = [[], [], []], f = [], rr = 0;
+      var target = keys.map(function (k, i) { return mode === "key" ? strHash(k) % P : Math.floor(i / 3) % P; });
+      var width = Math.max(4, Math.max.apply(null, [0, 1, 2].map(function (p) { return target.filter(function (t) { return t === p; }).length; })));
+      var head = ["partition"]; for (var c = 0; c < width; c++) head.push("offset " + c);
+      function rows() { return parts.map(function (p, i) { var r = ["p" + i]; for (var c = 0; c < width; c++) r.push(p[c] || ""); return r; }); }
+      f.push({ head: head, rows: rows(), msg: "Topic 'clicks' has 3 partitions (p0, p1, p2). Each partition is an append-only list. The number of a slot is its OFFSET. " + (mode === "key"
+        ? "The producer picks the partition with hash(key) % 3, so the same key always lands in the same partition."
+        : "Without a key, the producer just spreads events out (modern clients fill a batch for one partition, then move on: the 'sticky' partitioner).") });
+      keys.forEach(function (k, i) {
+        var p = target[i], hl = {};
+        parts[p].push("e" + (i + 1) + ":" + k);
+        hl[p + "," + (parts[p].length - 1)] = "active";
+        parts.forEach(function (pp, pi) { pp.forEach(function (v, ci) { if (mode === "key" && v.split(":")[1] === k && !(pi === p && ci === parts[p].length - 1)) hl[pi + "," + ci] = "cmp"; }); });
+        f.push({ head: head, rows: rows(), hl: hl, aux: [{ label: "event", items: ["e" + (i + 1), "key = " + (mode === "key" ? k : "(none)")] }],
+          msg: mode === "key"
+            ? "e" + (i + 1) + " has key '" + k + "'. hash('" + k + "') % 3 = " + p + " → appended to p" + p + " at offset " + (parts[p].length - 1) + "." + (parts[p].filter(function (v) { return v.split(":")[1] === k; }).length > 1 ? " Same key as earlier events, same partition: their ORDER is kept." : "")
+            : "e" + (i + 1) + " has no key → goes to the current 'sticky' partition p" + p + " at offset " + (parts[p].length - 1) + "." });
+      });
+      f.push({ head: head, rows: rows(), msg: mode === "key"
+        ? "Result: all events for one user sit in ONE partition, in the order they were sent. Kafka only guarantees order inside a partition, so choosing the key is choosing what stays in order. (Real Kafka uses the murmur2 hash; the idea is identical.) Try your own keys above, e.g. many events for one 'hot' key."
+        : "Result: load is spread evenly, but events for the same user are scattered over partitions, so their relative order is NOT guaranteed. Fine for logs and metrics; wrong for 'account balance' events." });
+      return f;
+    }
+  };
+
+  V["consumer-group"] = {
+    title: "Consumer group: partitions, offsets, lag and rebalancing", kind: "table",
+    modes: [["scale", "Scale out: add consumers"], ["crash", "A consumer crashes"], ["toomany", "More consumers than partitions"]],
+    legend: [["active", "partition changed owner"], ["swap", "lag is high"], ["done", "caught up"], ["cmp", "re-read after crash"]],
+    gen: function (_, mode) {
+      var N = 6, latest = [120, 98, 130, 110, 125, 105], committed = latest.map(function (x) { return x - (mode === "scale" ? 90 : 4); });
+      var owner = [], f = [], head = ["partition", "owned by", "committed offset", "latest offset", "lag"];
+      function assign(cs) { for (var i = 0; i < N; i++) owner[i] = cs[Math.floor(i * cs.length / N)] ; return cs; }
+      function rows() { return range(N).map(function (i) { return ["p" + i, owner[i] || "–", committed[i], latest[i], latest[i] - committed[i]]; }); }
+      function frame(msg, extra, cs) {
+        var hl = Object.assign({}, extra || {});
+        range(N).forEach(function (i) { var lag = latest[i] - committed[i]; if (!hl[i + ",3"]) hl[i + ",3"] = lag > 40 ? "swap" : lag === 0 ? "done" : null; if (!hl[i + ",3"]) delete hl[i + ",3"]; });
+        var items = cs.map(function (c) { var ps = range(N).filter(function (i) { return owner[i] === c; }).map(function (i) { return "p" + i; }); return c + ": " + (ps.length ? ps.join(",") : "idle"); });
+        f.push({ head: head, rows: rows(), hl: hl, aux: [{ label: "group 'fraud-check'", items: items }], msg: msg });
+      }
+      function work(cs, n) { range(N).forEach(function (i) { if (cs.indexOf(owner[i]) !== -1) committed[i] = Math.min(latest[i], committed[i] + n); }); }
+      function moved(before) { var o = {}; range(N).forEach(function (i) { if (before[i] !== owner[i]) o[i + ",0"] = "active"; }); return o; }
+      var cs, before;
+      if (mode === "scale") {
+        cs = assign(["C1"]);
+        frame("Topic 'payments' has 6 partitions. One consumer, C1, is in group 'fraud-check', so it owns ALL 6. Lag = latest offset − committed offset = messages waiting. C1 is 90 behind on every partition.", null, cs);
+        range(N).forEach(function (i) { latest[i] += 30; }); work(cs, 15);
+        frame("Traffic rises: 30 new events per partition arrive but C1 can only handle 15 per partition in that time. Lag GROWS. One consumer is not enough.", null, cs);
+        before = owner.slice(); cs = assign(["C1", "C2"]);
+        frame("We start C2 with the same group.id. Kafka triggers a REBALANCE: partitions are shared out again. C1 keeps p0–p2, C2 gets p3–p5. C2 starts reading from the COMMITTED offsets, so nothing is skipped.", moved(before), cs);
+        before = owner.slice(); cs = assign(["C1", "C2", "C3"]);
+        frame("Add C3: another rebalance. Now each consumer owns 2 partitions. Inside one group, a partition is read by exactly ONE consumer, which keeps per-partition order.", moved(before), cs);
+        range(N).forEach(function (i) { latest[i] += 30; }); work(cs, 80);
+        frame("Three consumers drain the backlog three times faster. Lag falls.", null, cs);
+        work(cs, 200);
+        frame("Caught up: lag 0 everywhere. The maximum useful number of consumers in a group = number of partitions (6 here). Partitions are the unit of parallelism.", null, cs);
+      } else if (mode === "crash") {
+        cs = assign(["C1", "C2", "C3"]);
+        frame("Three consumers, two partitions each. Each consumer reads a batch, processes it, then COMMITS the offset it reached (that's what 'committed offset' means).", null, cs);
+        var c2 = [2, 3], read = {};
+        c2.forEach(function (i) { read[i] = committed[i] + 4; });
+        frame("C2 reads 4 messages from p2 and p3 each and processes them (writes to the database)… but has NOT committed yet. Kafka still has committed = " + committed[2] + " for p2.", { "2,0": "cmp", "3,0": "cmp" }, cs);
+        before = owner.slice(); cs = ["C1", "C3"]; owner[2] = "C1"; owner[3] = "C3";
+        frame("💥 C2 crashes. It stops sending heartbeats; after the session timeout the group coordinator removes it and REBALANCES. C1 takes p2, C3 takes p3.", moved(before), cs);
+        frame("C1 and C3 resume p2 and p3 from the COMMITTED offset (" + committed[2] + ", " + committed[3] + "), not from where C2 really got to. The 4 messages C2 processed are read AGAIN → duplicates. That's 'at-least-once' delivery: no data lost, some data repeated. Your writes must be idempotent.", { "2,1": "cmp", "3,1": "cmp" }, cs);
+        work(cs, 100);
+        frame("Everyone catches up. Committing more often shrinks the duplicate window; idempotent writes (MERGE / upsert by event id) make duplicates harmless.", null, cs);
+      } else {
+        cs = assign(["C1", "C2", "C3", "C4", "C5", "C6"]);
+        frame("6 partitions, 6 consumers: one partition each. Perfect balance.", null, cs);
+        cs = ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"];
+        frame("We add C7 and C8 hoping to go faster. But a partition can only be owned by ONE consumer in a group…", null, cs);
+        frame("…so C7 and C8 sit IDLE. They only help as hot standbys if another consumer dies. To get more parallelism you must add PARTITIONS (and adding partitions changes which partition a key maps to, so plan the count up front).", null, cs);
+      }
+      return f;
+    }
+  };
+
+  V["delivery-semantics"] = {
+    title: "At-most-once vs at-least-once vs exactly-once", kind: "table",
+    modes: [["alo", "At-least-once: process, then commit"], ["amo", "At-most-once: commit, then process"], ["eo", "Exactly-once: process + commit together"]],
+    legend: [["done", "written once"], ["swap", "lost or duplicated"], ["cmp", "in progress"]],
+    gen: function (_, mode) {
+      var msgs = ["pay ₹100", "pay ₹250", "pay ₹40", "pay ₹500"], writes = [0, 0, 0, 0], committed = 0, f = [], status = ["", "", "", ""];
+      var head = ["offset", "message", "times written to DB", "status"];
+      function rows() { return msgs.map(function (m, i) { return [String(i), m, String(writes[i]), status[i]]; }); }
+      function bal() { return writes.reduce(function (s, w, i) { return s + w * [100, 250, 40, 500][i]; }, 0); }
+      function fr(msg, cur) {
+        var hl = {}; writes.forEach(function (w, i) { if (w === 1 && status[i] !== "") hl[i + ",1"] = "done"; if (w > 1) hl[i + ",1"] = "swap"; if (status[i].indexOf("LOST") === 0) hl[i + ",2"] = "swap"; });
+        if (cur !== undefined) hl[cur + ",0"] = "cmp";
+        f.push({ head: head, rows: rows(), hl: hl, aux: [{ label: "committed offset (next to read)", items: [String(committed)] }, { label: "DB total", items: ["₹" + bal() + " (correct: ₹890)"], hl: { 0: bal() === 890 ? "done" : "swap" } }], msg: msg });
+      }
+      var intro = { alo: "Rule: write to the database FIRST, commit the offset AFTER.", amo: "Rule: commit the offset FIRST, then write to the database.", eo: "Rule: the DB write and the offset are saved in ONE transaction (or the write is an idempotent upsert keyed by event id)." }[mode];
+      fr("A consumer reads payment events and adds them to a database. " + intro);
+      for (var i = 0; i < 2; i++) { writes[i]++; committed = i + 1; status[i] = "ok"; }
+      fr("Offsets 0 and 1 go through normally. Committed offset = 2: 'next time, start at 2'.");
+      if (mode === "alo") {
+        writes[2]++; status[2] = "written";
+        fr("Offset 2: the ₹40 payment is written to the DB…", 2);
+        fr("💥 …and the consumer crashes BEFORE committing. Kafka still says 'start at 2'.", 2);
+        writes[2]++; status[2] = "DUPLICATE"; committed = 3;
+        fr("After restart it reads offset 2 again and writes ₹40 a SECOND time. Nothing lost, but a duplicate: at-least-once.", 2);
+      } else if (mode === "amo") {
+        committed = 3; status[2] = "committed";
+        fr("Offset 2: the consumer commits 'start at 3' first…", 2);
+        status[2] = "LOST";
+        fr("💥 …and crashes BEFORE writing ₹40 to the DB. After restart it starts at 3. The ₹40 payment is LOST forever: at-most-once.", 2);
+      } else {
+        status[2] = "in txn";
+        fr("Offset 2: BEGIN transaction → write ₹40 AND save 'next offset = 3' in the same transaction…", 2);
+        status[2] = "rolled back";
+        fr("💥 …crash before COMMIT. The database rolls the whole transaction back: no ₹40, offset still 2. Both or neither.", 2);
+        writes[2]++; committed = 3; status[2] = "ok";
+        fr("After restart it reads offset 2 again, and this time the transaction commits. Written exactly once.", 2);
+      }
+      writes[3]++; committed = 4; status[3] = "ok";
+      fr({ alo: "Final DB total is ₹930 instead of ₹890. Fix: make the write idempotent (MERGE on payment_id / ignore duplicates). At-least-once + idempotent sink = effectively exactly-once. This is the most common real-world setup.",
+        amo: "Final DB total is ₹850 instead of ₹890. At-most-once is only OK when losing a little data is fine (e.g. sampling metrics). Never for payments.",
+        eo: "Final DB total ₹890: correct. Kafka transactions, Spark checkpoints + Delta, and Eventstream→Eventhouse all aim for this, but the guarantee only holds end to end if every hop (source, processor, sink) takes part." }[mode]);
+      return f;
+    }
+  };
+
+  var WIN_EV = [["A", 1], ["B", 3], ["C", 4], ["D", 7], ["E", 12], ["F", 13], ["G", 21]];
+  V["stream-windows"] = {
+    title: "Tumbling, hopping and session windows", kind: "table",
+    modes: [["tumble", "Tumbling: 5 min, no overlap"], ["hop", "Hopping: 10 min, every 5 min"], ["session", "Session: 5 min gap"]],
+    legend: [["active", "new event"], ["done", "window it lands in"]],
+    gen: function (_, mode) {
+      var head = ["event", "event time", "window(s)"], seen = [], f = [];
+      var wins = {}, order = [];
+      function addWin(k) { if (!wins[k]) { wins[k] = []; order.push(k); } }
+      function rows() { return seen.map(function (s) { return [s.id, hhmm(s.t), s.w.join("  +  ")]; }); }
+      function aux() { return [{ label: "window → count", items: order.map(function (k) { return k + " → " + wins[k].length + " (" + wins[k].join(",") + ")"; }) }]; }
+      var sessions = [];
+      f.push({ head: head, rows: [], aux: aux(), msg: { tumble: "Tumbling windows cut time into fixed, back-to-back buckets: [10:00,10:05), [10:05,10:10)… Every event lands in exactly ONE window.",
+        hop: "Hopping windows have a size (10 min) and a hop (5 min). A new window starts every 5 minutes and each lasts 10, so they OVERLAP: an event usually lands in TWO windows. (Spark calls this a sliding window: window(col, '10 minutes', '5 minutes').)",
+        session: "Session windows have no fixed size. A session stays open while events keep coming; a gap of 5+ minutes with no events closes it. Great for 'user visits'." }[mode] });
+      WIN_EV.forEach(function (e, idx) {
+        var t = e[1], ws = [];
+        if (mode === "tumble") { var s = Math.floor(t / 5) * 5; ws = [hhmm(s) + "–" + hhmm(s + 5)]; }
+        else if (mode === "hop") { var s2 = Math.floor(t / 5) * 5; [s2 - 5, s2].forEach(function (st) { ws.push(hhmm(st) + "–" + hhmm(st + 10)); }); }
+        if (mode !== "session") ws.forEach(function (k) { addWin(k); wins[k].push(e[0]); });
+        var note = "";
+        if (mode === "session") {
+          var last = sessions[sessions.length - 1];
+          if (last && t - last.end < 5) { last.ev.push(e[0]); last.end = t; note = " It's within 5 min of the previous event, so the session is EXTENDED."; }
+          else { sessions.push({ start: t, end: t, ev: [e[0]] }); note = last ? " Gap since previous event ≥ 5 min, so the old session CLOSED and a new one starts." : " First event starts a session."; }
+          order = []; wins = {}; sessions.forEach(function (s, i) { var k = "S" + (i + 1) + " " + hhmm(s.start) + "–" + hhmm(s.end + 5); addWin(k); wins[k] = s.ev.slice(); });
+          ws = ["S" + sessions.length];
+        }
+        seen.push({ id: e[0], t: t, w: ws });
+        var hl = {}; hl[idx + ",0"] = "active"; hl[idx + ",1"] = "done";
+        f.push({ head: head, rows: rows(), hl: hl, aux: aux(), msg: "Event " + e[0] + " happened at " + hhmm(t) + " → " + ws.join(" and ") + "." + note });
+      });
+      f.push({ head: head, rows: rows(), aux: aux(), msg: { tumble: "Each window gives one row of output, e.g. COUNT per 5 min. No double counting, because windows never overlap. Most dashboards use tumbling windows.",
+        hop: "Overlapping windows give a smoother 'last 10 minutes, updated every 5' view. The cost: each event is counted in several windows, so you can't sum the windows to get a total.",
+        session: "Three sessions with different lengths. A session's end = last event + gap. Session windows need the most state, because the processor can't know a session is over until the gap has passed." }[mode] });
+      return f;
+    }
+  };
+
+  V["watermark"] = {
+    title: "Late events and watermarks (5-minute tumbling windows)", kind: "table",
+    modes: [["w5", "Watermark delay 5 min"], ["w1", "Watermark delay 1 min"]],
+    legend: [["active", "arriving now"], ["done", "accepted"], ["swap", "dropped: too late"], ["cmp", "late, but still accepted"]],
+    gen: function (_, mode) {
+      var D = mode === "w5" ? 5 : 1;
+      var EV = [["e1", 2, 1], ["e2", 4, 3], ["e3", 6, 6], ["e4", 8, 7], ["e5", 9, 4], ["e6", 12, 11], ["e7", 13, 2], ["e8", 17, 16]];
+      var head = ["event", "arrives", "event time", "window", "result"], rows = [], hl = {}, f = [];
+      var maxT = -99, wm = -99, open = {}, emitted = [];
+      function wk(t) { var s = Math.floor(t / 5) * 5; return s; }
+      function aux() {
+        return [{ label: "max event time", items: [maxT < 0 ? "–" : hhmm(maxT)] }, { label: "watermark = max − " + D + " min", items: [wm < 0 ? "–" : hhmm(wm)] },
+          { label: "open windows", items: Object.keys(open).sort(function (a, b) { return a - b; }).map(function (s) { return hhmm(+s) + "–" + hhmm(+s + 5) + ": " + open[s]; }) },
+          { label: "emitted (final)", items: emitted.slice(), hl: emitted.map(function () { return "done"; }) }];
+      }
+      f.push({ head: head, rows: [], aux: aux(), msg: "Events arrive in a different order than they happened (phones go offline, networks lag). We count events per 5-minute window of EVENT time. Watermark = latest event time seen − " + D + " min: 'I don't expect anything older than this any more'." });
+      EV.forEach(function (e, i) {
+        var s = wk(e[2]), end = s + 5, res, cls;
+        if (end <= wm) { res = "DROPPED"; cls = "swap"; }
+        else { open[s] = (open[s] || 0) + 1; res = e[2] < maxT ? "late, accepted" : "accepted"; cls = e[2] < maxT ? "cmp" : "done"; }
+        rows.push([e[0], hhmm(e[1]), hhmm(e[2]), hhmm(s) + "–" + hhmm(end), res]);
+        Object.keys(hl).forEach(function (k) { if (hl[k] === "active") delete hl[k]; });
+        hl[i + ",0"] = "active"; hl[i + ",3"] = cls;
+        var msg = e[0] + " happened at " + hhmm(e[2]) + " but arrived at " + hhmm(e[1]) + ". ";
+        if (cls === "swap") msg += "Its window " + hhmm(s) + "–" + hhmm(end) + " ended at or before the watermark (" + hhmm(wm) + "), so it was already finalised and its state thrown away. The event is DROPPED.";
+        else if (cls === "cmp") msg += "It's out of order, but its window is still open (window end " + hhmm(end) + " > watermark), so it's counted.";
+        else msg += "Added to window " + hhmm(s) + "–" + hhmm(end) + ".";
+        var closed = [];
+        maxT = Math.max(maxT, e[2]); var nwm = maxT - D;
+        if (nwm > wm) { wm = nwm; Object.keys(open).forEach(function (st) { if (+st + 5 <= wm) { emitted.push(hhmm(+st) + "–" + hhmm(+st + 5) + " = " + open[st]); closed.push(hhmm(+st) + "–" + hhmm(+st + 5)); delete open[st]; } }); }
+        if (closed.length) msg += " Watermark moves to " + hhmm(wm) + ", which passes the end of " + closed.join(", ") + ": that window is FINAL, its count is emitted (append mode) and its state is freed.";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), aux: aux(), msg: msg });
+      });
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), aux: aux(), msg: mode === "w5"
+        ? "Delay 5 min: e5 (4 min late) was saved, only the very late e7 (11 min) was dropped. Results come out ~5 min after a window ends. Switch to 1 min to see the trade-off."
+        : "Delay 1 min: results come out sooner, but e5 AND e7 were dropped, so the 10:00 count is wrong (2 instead of 3–4). Bigger delay = more correct but slower results and more memory. Pick it from how late your data really arrives." });
+      return f;
+    }
+  };
+
   // ================================================================ RENDERERS
   function renderArray(stage, fr) {
     var wrap = h("div", "va");
