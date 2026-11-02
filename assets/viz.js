@@ -644,6 +644,55 @@
     }
   };
 
+
+  // ================================================================ SQL JOINS
+  V["sql-joins"] = {
+    title: "How SQL joins match rows", kind: "join",
+    modes: [["inner", "INNER JOIN"], ["left", "LEFT JOIN"], ["right", "RIGHT JOIN"], ["full", "FULL OUTER JOIN"]],
+    legend: [["cmp", "comparing"], ["found", "match"], ["swap", "no match"], ["active", "new result row"]],
+    gen: function (_, mode) {
+      var L = [["Asha", 10], ["Ravi", 20], ["Meena", 10], ["Gautam", null]];
+      var R = [[10, "Data"], [20, "Sales"], [30, "HR"]];
+      var f = [], res = [], usedR = {}, keepL = mode === "left" || mode === "full", keepR = mode === "right" || mode === "full";
+      function fr(msg, lh, rh, newRow) {
+        var rhl = {}; if (newRow !== undefined) rhl[newRow] = "active";
+        f.push({ L: L, R: R, lh: lh || {}, rh: rh || {}, res: res.slice(), rhl: rhl, msg: msg });
+      }
+      var sql = { inner: "INNER JOIN keeps only rows that match on both sides.",
+        left: "LEFT JOIN keeps every row of the left table; missing right values become NULL.",
+        right: "RIGHT JOIN keeps every row of the right table; missing left values become NULL.",
+        full: "FULL OUTER JOIN keeps every row from both tables." }[mode];
+      fr("employees e " + mode.toUpperCase() + " JOIN departments d ON e.dept_id = d.dept_id. " + sql);
+      L.forEach(function (l, i) {
+        var matched = false;
+        R.forEach(function (r, j) {
+          var lh = {}; lh[i] = "cmp"; var rh = {}; rh[j] = "cmp";
+          var eq = l[1] !== null && l[1] === r[0];
+          fr(l[0] + ".dept_id = " + (l[1] === null ? "NULL" : l[1]) + " vs " + r[1] + ".dept_id = " + r[0] + (eq ? " → match!" : l[1] === null ? " → NULL never equals anything." : " → no."), lh, rh);
+          if (eq) {
+            matched = true; usedR[j] = true;
+            res.push([l[0], l[1], r[0], r[1]]);
+            lh[i] = "found"; rh[j] = "found";
+            fr("Add a result row: " + l[0] + " + " + r[1] + ".", lh, rh, res.length - 1);
+          }
+        });
+        if (!matched) {
+          var lh2 = {}; lh2[i] = "swap";
+          if (keepL) { res.push([l[0], l[1], null, null]); fr(l[0] + " has no match. " + mode.toUpperCase() + " JOIN keeps it and fills the right side with NULL.", lh2, {}, res.length - 1); }
+          else fr(l[0] + " has no match, so it is dropped.", lh2, {});
+        }
+      });
+      R.forEach(function (r, j) {
+        if (usedR[j]) return;
+        var rh = {}; rh[j] = "swap";
+        if (keepR) { res.push([null, null, r[0], r[1]]); fr(r[1] + " was never matched. " + mode.toUpperCase() + " JOIN keeps it with NULL on the left.", {}, rh, res.length - 1); }
+        else fr(r[1] + " was never matched, so it is dropped.", {}, rh);
+      });
+      fr("Result: " + res.length + " rows.");
+      return f;
+    }
+  };
+
   // ================================================================ RENDERERS
   function renderArray(stage, fr) {
     var wrap = h("div", "va");
@@ -808,6 +857,28 @@
     stage.appendChild(svg);
   }
 
+
+  function renderJoin(stage, fr) {
+    function table(title, head, rows, hl) {
+      var box = h("div", "vj-box"); box.appendChild(h("div", "vj-title", title));
+      var t = h("table", "vtable"), tr = h("tr");
+      head.forEach(function (x) { tr.appendChild(h("th", "", x)); }); t.appendChild(tr);
+      rows.forEach(function (r, i) {
+        var row = h("tr");
+        if (hl[i]) row.className = "v-" + hl[i];
+        r.forEach(function (v) { row.appendChild(h("td", v === null ? "sp-null" : "", v === null ? "NULL" : String(v))); });
+        t.appendChild(row);
+      });
+      if (!rows.length) { var e = h("tr"); var td = h("td", "sp-null", "(no rows yet)"); td.colSpan = head.length; e.appendChild(td); t.appendChild(e); }
+      box.appendChild(t); return box;
+    }
+    var wrap = h("div", "vj");
+    wrap.appendChild(table("employees (left)", ["name", "dept_id"], fr.L, fr.lh));
+    wrap.appendChild(table("departments (right)", ["dept_id", "dept_name"], fr.R, fr.rh));
+    wrap.appendChild(table("result", ["e.name", "e.dept_id", "d.dept_id", "d.dept_name"], fr.res, fr.rhl));
+    stage.appendChild(wrap);
+  }
+
   // ================================================================ PLAYER
   function mount(div) {
     var name = div.dataset.viz, def = V[name];
@@ -874,6 +945,7 @@
       else if (def.kind === "graph") renderGraph(stage, fr, def, id);
       else if (def.kind === "table") renderTable(stage, fr);
       else if (def.kind === "intervals") renderIntervals(stage, fr);
+      else if (def.kind === "join") renderJoin(stage, fr);
       renderAux(stage, fr);
       msg.textContent = fr.msg || "";
       counter.textContent = "Step " + (i + 1) + " / " + frames.length;

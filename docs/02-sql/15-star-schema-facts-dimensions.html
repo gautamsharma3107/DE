@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Schema, Fact &amp; Dimension Tables, SCDs · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" open><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a class="active" data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › Data Modelling</span><span class="time">⏱ 75 min</span></div><article class="lesson" data-lesson="02-sql/15-star-schema-facts-dimensions.html"><h1 id="star-schema-fact-dimension-tables-scds">Star Schema, Fact &amp; Dimension Tables, SCDs</h1>
+<p><strong>Dimensional modelling</strong> (from Ralph Kimball) is the standard way to design analytics tables in a data warehouse or lakehouse. Power BI, and therefore Microsoft Fabric's semantic models, are built around it.</p>
+<h2 id="facts-and-dimensions">Facts and dimensions</h2>
+<p>Think of any business question: "<strong>Revenue</strong> by <strong>product category</strong> by <strong>month</strong> in <strong>Mumbai</strong>."</p>
+<ul>
+<li>The <strong>numbers</strong> you add up (revenue, quantity) are <strong>facts</strong> / <strong>measures</strong>.</li>
+<li>The <strong>"by …"</strong> words (product, date, city) are <strong>dimensions</strong>: the context you slice and filter by.</li>
+</ul>
+<h3 id="fact-tables">Fact tables</h3>
+<ul>
+<li>One row per business <strong>event</strong> (a sale, a click, a payment).</li>
+<li>Contain <strong>foreign keys</strong> to dimensions + <strong>numeric measures</strong>.</li>
+<li>Tall and narrow: often billions of rows.</li>
+</ul>
+<h3 id="dimension-tables">Dimension tables</h3>
+<ul>
+<li>One row per <strong>thing</strong> (a product, a customer, a day).</li>
+<li>Contain descriptive <strong>attributes</strong> (name, category, city, segment).</li>
+<li>Short and wide: thousands to millions of rows, many text columns.</li>
+</ul>
+<h2 id="the-star-schema">The star schema</h2>
+<p>One fact table in the middle, joined directly to each dimension, like a star:</p>
+<div class="highlight"><pre><span></span><code>                 ┌──────────────┐
+                 │   dim_date   │
+                 │ date_key PK  │
+                 │ date, month, │
+                 │ quarter, year│
+                 └──────┬───────┘
+┌──────────────┐ ┌──────┴────────────┐ ┌───────────────┐
+│ dim_customer │ │    fact_sales     │ │  dim_product  │
+│customer_key PK├─┤ date_key      FK  ├─┤ product_key PK│
+│ name, city,  │ │ customer_key  FK  │ │ name,         │
+│ segment      │ │ product_key   FK  │ │ category,     │
+└──────────────┘ │ order_id (degenerate dim)│ │ unit_price    │
+                 │ quantity, revenue │ └───────────────┘
+                 └───────────────────┘
+</code></pre></div>
+
+<p>Why analysts love it:</p>
+<ul>
+<li><strong>Simple</strong>: every question is "fact JOIN some dimensions GROUP BY attributes".</li>
+<li><strong>Fast</strong>: few joins, and dimensions are small.</li>
+<li><strong>BI-friendly</strong>: Power BI relationships map 1:1 to it.</li>
+</ul>
+<h2 id="snowflake-schema">Snowflake schema</h2>
+<p>Dimensions are normalised into sub-dimensions (e.g. <code>dim_product → dim_category → dim_department</code>). Saves a little space, costs extra joins. Star is generally preferred for BI; Power BI performs best with a star.</p>
+<h2 id="step-1-choose-the-grain">Step 1: choose the grain</h2>
+<p>The <strong>grain</strong> is what one fact row represents. Decide it first and write it down.</p>
+<ul>
+<li>"One row per <strong>order line</strong> (order × product)" ✅ most detailed: you can always roll up.</li>
+<li>"One row per order" loses product detail.</li>
+<li>"One row per day per store" is a summary (aggregate) fact.</li>
+</ul>
+<p>Mixing grains in one fact table (some rows per order, some per line) is a classic bug that double-counts.</p>
+<h2 id="types-of-facts">Types of facts</h2>
+<table>
+<thead>
+<tr>
+<th>Fact table type</th>
+<th>Grain</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Transaction</strong></td>
+<td>One row per event</td>
+<td>Each sale line</td>
+</tr>
+<tr>
+<td><strong>Periodic snapshot</strong></td>
+<td>One row per thing per period</td>
+<td>Account balance at end of each day</td>
+</tr>
+<tr>
+<td><strong>Accumulating snapshot</strong></td>
+<td>One row per process, updated as it moves</td>
+<td>Order with order/ship/deliver dates</td>
+</tr>
+<tr>
+<td><strong>Factless</strong></td>
+<td>Event with no measure</td>
+<td>Student attended class</td>
+</tr>
+</tbody>
+</table>
+<p>Measures can be <strong>additive</strong> (revenue: sum across anything), <strong>semi-additive</strong> (account balance: sum across accounts, not across days), or <strong>non-additive</strong> (ratios, percentages: recompute from parts, never sum).</p>
+<h2 id="surrogate-keys">Surrogate keys</h2>
+<p>Dimensions use a <strong>surrogate key</strong>: a meaningless integer generated by the warehouse (<code>customer_key = 1, 2, 3…</code>), separate from the source system's <strong>natural/business key</strong> (<code>customer_id = 'C-1029'</code>).</p>
+<p>Why:</p>
+<ul>
+<li>Sources change or reuse IDs; merging two systems might have the same ID twice.</li>
+<li>Needed to keep <strong>history</strong> (SCD Type 2, below): one customer can have several dimension rows.</li>
+<li>Integer joins are fast.</li>
+</ul>
+<h2 id="the-date-dimension">The date dimension</h2>
+<p>Always build one. It turns date logic into simple columns:</p>
+<table>
+<thead>
+<tr>
+<th>date_key</th>
+<th>date</th>
+<th>day_name</th>
+<th>month</th>
+<th>month_name</th>
+<th>quarter</th>
+<th>year</th>
+<th>is_weekend</th>
+<th>fiscal_year</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20240115</td>
+<td>2024-01-15</td>
+<td>Monday</td>
+<td>1</td>
+<td>January</td>
+<td>1</td>
+<td>2024</td>
+<td>0</td>
+<td>FY2024</td>
+</tr>
+</tbody>
+</table>
+<h2 id="build-a-star-schema-from-the-practice-database">Build a star schema from the practice database</h2>
+<p>Let's turn our normalised (OLTP-style) tables into a small star. Run each box in order.</p>
+<div class="sqlplay">-- Dimension: customer (with a surrogate key)
+DROP TABLE IF EXISTS dim_customer;
+CREATE TABLE dim_customer AS
+SELECT ROW_NUMBER() OVER (ORDER BY customer_id) AS customer_key,
+       customer_id,                       -- natural key
+       name, COALESCE(city, 'Unknown') AS city, segment
+FROM customers;
+-- Dimension: product
+DROP TABLE IF EXISTS dim_product;
+CREATE TABLE dim_product AS
+SELECT ROW_NUMBER() OVER (ORDER BY product_id) AS product_key,
+       product_id, product_name, category, unit_price
+FROM products;
+SELECT * FROM dim_product;</div>
+
+<div class="sqlplay">-- Dimension: date (every day in 2024 via a recursive CTE)
+DROP TABLE IF EXISTS dim_date;
+CREATE TABLE dim_date AS
+WITH RECURSIVE d(dt) AS (
+    SELECT DATE('2024-01-01') UNION ALL
+    SELECT DATE(dt, '+1 day') FROM d WHERE dt < '2024-12-31'
+)
+SELECT CAST(STRFTIME('%Y%m%d', dt) AS INTEGER)  AS date_key,
+       dt                                       AS full_date,
+       CAST(STRFTIME('%Y', dt) AS INTEGER)      AS year,
+       (CAST(STRFTIME('%m', dt) AS INTEGER) + 2) / 3 AS quarter,
+       CAST(STRFTIME('%m', dt) AS INTEGER)      AS month,
+       CASE STRFTIME('%w', dt) WHEN '0' THEN 'Sun' WHEN '1' THEN 'Mon' WHEN '2' THEN 'Tue'
+            WHEN '3' THEN 'Wed' WHEN '4' THEN 'Thu' WHEN '5' THEN 'Fri' ELSE 'Sat' END AS day_name,
+       CASE WHEN STRFTIME('%w', dt) IN ('0', '6') THEN 1 ELSE 0 END AS is_weekend
+FROM d;
+SELECT * FROM dim_date LIMIT 10;</div>
+
+<div class="sqlplay">-- Fact: one row per order line (the grain), excluding cancelled orders
+DROP TABLE IF EXISTS fact_sales;
+CREATE TABLE fact_sales AS
+SELECT CAST(STRFTIME('%Y%m%d', o.order_date) AS INTEGER) AS date_key,
+       dc.customer_key,
+       dp.product_key,
+       o.order_id,                                  -- "degenerate dimension"
+       oi.quantity,
+       oi.quantity * p.unit_price AS revenue
+FROM order_items oi
+JOIN orders o        ON o.order_id = oi.order_id
+JOIN products p      ON p.product_id = oi.product_id
+JOIN dim_customer dc ON dc.customer_id = o.customer_id
+JOIN dim_product dp  ON dp.product_id = oi.product_id
+WHERE o.status <> 'cancelled';
+SELECT * FROM fact_sales;</div>
+
+<p>Now analytics questions become simple and uniform:</p>
+<div class="sqlplay">-- Revenue by category and quarter
+SELECT d.year, d.quarter, p.category, SUM(f.revenue) AS revenue
+FROM fact_sales f
+JOIN dim_date d    ON d.date_key = f.date_key
+JOIN dim_product p ON p.product_key = f.product_key
+GROUP BY d.year, d.quarter, p.category
+ORDER BY d.quarter, revenue DESC;</div>
+
+<div class="sqlplay">-- Revenue by customer segment, weekday vs weekend
+SELECT c.segment,
+       SUM(CASE WHEN d.is_weekend = 1 THEN f.revenue ELSE 0 END) AS weekend_revenue,
+       SUM(CASE WHEN d.is_weekend = 0 THEN f.revenue ELSE 0 END) AS weekday_revenue
+FROM fact_sales f
+JOIN dim_date d     ON d.date_key = f.date_key
+JOIN dim_customer c ON c.customer_key = f.customer_key
+GROUP BY c.segment;</div>
+
+<h2 id="slowly-changing-dimensions-scd">Slowly Changing Dimensions (SCD)</h2>
+<p>Dimension attributes change: a customer moves city, a product changes category. How should history behave?</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>What happens</th>
+<th>History kept?</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Type 0</strong></td>
+<td>Never change the value</td>
+<td>Original only</td>
+<td>Birth date, original signup channel</td>
+</tr>
+<tr>
+<td><strong>Type 1</strong></td>
+<td><strong>Overwrite</strong> the old value</td>
+<td>No</td>
+<td>Fixing typos; history doesn't matter</td>
+</tr>
+<tr>
+<td><strong>Type 2</strong></td>
+<td><strong>Add a new row</strong> with validity dates; old row is closed</td>
+<td>Full</td>
+<td>Reporting must reflect the value <em>at the time</em> of each sale</td>
+</tr>
+<tr>
+<td><strong>Type 3</strong></td>
+<td>Add a <code>previous_value</code> column</td>
+<td>One step back</td>
+<td>Rarely; "before/after reorganisation"</td>
+</tr>
+</tbody>
+</table>
+<h3 id="scd-type-2-in-detail">SCD Type 2 in detail</h3>
+<p><code>dim_customer</code> with history columns:</p>
+<table>
+<thead>
+<tr>
+<th>customer_key</th>
+<th>customer_id</th>
+<th>name</th>
+<th>city</th>
+<th>valid_from</th>
+<th>valid_to</th>
+<th>is_current</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>Anil Traders</td>
+<td>Mumbai</td>
+<td>2023-01-05</td>
+<td>2024-03-14</td>
+<td>0</td>
+</tr>
+<tr>
+<td>9</td>
+<td>1</td>
+<td>Anil Traders</td>
+<td>Pune</td>
+<td>2024-03-15</td>
+<td>9999-12-31</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Sales before 15 March point to key 1 (Mumbai); later sales point to key 9 (Pune). Reports by city stay historically correct.</li>
+<li>To get today's view: <code>WHERE is_current = 1</code>.</li>
+<li>When loading facts, look up the dimension row valid on the event date.</li>
+</ul>
+<p>Try it: Anil Traders moves to Pune.</p>
+<div class="sqlplay">DROP TABLE IF EXISTS dim_customer_scd2;
+CREATE TABLE dim_customer_scd2 AS
+SELECT customer_key, customer_id, name, city, segment,
+       DATE('2023-01-01') AS valid_from, DATE('9999-12-31') AS valid_to, 1 AS is_current
+FROM dim_customer;
+-- Step 1: close the current row
+UPDATE dim_customer_scd2
+SET valid_to = '2024-03-14', is_current = 0
+WHERE customer_id = 1 AND is_current = 1;
+-- Step 2: insert the new version with a new surrogate key
+INSERT INTO dim_customer_scd2
+SELECT (SELECT MAX(customer_key) + 1 FROM dim_customer_scd2), customer_id, name, 'Pune', segment,
+       '2024-03-15', '9999-12-31', 1
+FROM dim_customer_scd2 WHERE customer_id = 1 AND valid_to = '2024-03-14';
+SELECT * FROM dim_customer_scd2 WHERE customer_id = 1;</div>
+
+<p>In production this is done with one <code>MERGE</code> (or two statements in a transaction) comparing staging data to the current dimension rows. In Fabric you'll implement it with T-SQL in a Warehouse or with Delta Lake <code>MERGE</code> in a notebook.</p>
+<h2 id="medallion-architecture-where-this-fits">Medallion architecture (where this fits)</h2>
+<p>Lakehouses (including Fabric) usually organise data in layers:</p>
+<div class="highlight"><pre><span></span><code>Bronze (raw, as received) → Silver (cleaned, conformed, deduplicated) → Gold (star schemas / aggregates for BI)
+</code></pre></div>
+
+<p>The star schema lives in <strong>Gold</strong>. You'll build this end to end in later sections.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-fact-or-dimension-easy">1. Fact or dimension? <span class="tag easy">Easy</span></h4>
+<p>Classify: <code>customer_email</code>, <code>discount_amount</code>, <code>store_region</code>, <code>units_sold</code>, <code>payment_method</code>, <code>shipping_cost</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Facts/measures: <code>discount_amount</code>, <code>units_sold</code>, <code>shipping_cost</code>. Dimension attributes: <code>customer_email</code> (dim_customer), <code>store_region</code> (dim_store), <code>payment_method</code> (dim_payment or a small "junk" dimension).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-design-a-star-schema-medium">2. Design a star schema <span class="tag medium">Medium</span></h4>
+<p>A ride-hailing company wants: trips, fare, distance and duration by driver, rider, pickup city, vehicle type and time of day. Define the grain, fact table and dimensions.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<ul>
+<li><strong>Grain</strong>: one row per completed trip.</li>
+<li><strong>fact_trip</strong>: <code>date_key</code>, <code>time_key</code>, <code>driver_key</code>, <code>rider_key</code>, <code>pickup_location_key</code>, <code>dropoff_location_key</code>, <code>vehicle_type_key</code>, <code>trip_id</code> (degenerate), measures <code>fare</code>, <code>tip</code>, <code>distance_km</code>, <code>duration_min</code>.</li>
+<li><strong>Dimensions</strong>: <code>dim_date</code>, <code>dim_time</code> (hour, part of day), <code>dim_driver</code> (SCD2 for rating tier/city), <code>dim_rider</code>, <code>dim_location</code> (role-playing: used twice for pickup and dropoff), <code>dim_vehicle_type</code>.</li>
+</ul>
+</details>
+</div>
+<div class="q">
+<h4 id="3-query-the-star-medium">3. Query the star <span class="tag medium">Medium</span></h4>
+<p>Using the star you built above, find the top product (by revenue) for each customer segment.</p>
+<div class="sqlplay">WITH </div>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">WITH</span><span class="w"> </span><span class="n">seg_prod</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">segment</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">product_name</span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="n">revenue</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">revenue</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">fact_sales</span><span class="w"> </span><span class="n">f</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">dim_customer</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">customer_key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">customer_key</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">dim_product</span><span class="w"> </span><span class="n">p</span><span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">product_key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">product_key</span>
+<span class="w">    </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">segment</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">product_name</span>
+<span class="p">),</span>
+<span class="n">ranked</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">RANK</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">segment</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">revenue</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rnk</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">seg_prod</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">segment</span><span class="p">,</span><span class="w"> </span><span class="n">product_name</span><span class="p">,</span><span class="w"> </span><span class="n">revenue</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">ranked</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">rnk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</code></pre></div>
+
+<p>(Run the star-building boxes first.)</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-which-scd-type-easy">4. Which SCD type? <span class="tag easy">Easy</span></h4>
+<p>(a) Fixing a misspelt customer name. (b) A salesperson moves region and commission reports must credit past sales to the old region. (c) A customer's date of birth.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) Type 1 (overwrite). (b) Type 2 (new row, keep history). (c) Type 0 (never changes).</p>
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Facts = measurable events (numbers); dimensions = descriptive context (by what?).</li>
+<li>Star schema: one fact table joined to denormalised dimensions. Snowflake normalises dimensions.</li>
+<li>Decide the <strong>grain</strong> first; use surrogate keys; always have a date dimension.</li>
+<li>SCD Type 1 overwrites, Type 2 adds versioned rows (<code>valid_from</code>, <code>valid_to</code>, <code>is_current</code>).</li>
+<li>Star schemas live in the Gold layer of a medallion lakehouse.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/15-star-schema-facts-dimensions.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/14-normalisation.html">← Normalisation (1NF, 2NF, 3NF, BCNF)</a><a class="next" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#facts-and-dimensions">Facts and dimensions</a></li>
+<li><a href="#the-star-schema">The star schema</a></li>
+<li><a href="#snowflake-schema">Snowflake schema</a></li>
+<li><a href="#step-1-choose-the-grain">Step 1: choose the grain</a></li>
+<li><a href="#types-of-facts">Types of facts</a></li>
+<li><a href="#surrogate-keys">Surrogate keys</a></li>
+<li><a href="#the-date-dimension">The date dimension</a></li>
+<li><a href="#build-a-star-schema-from-the-practice-database">Build a star schema from the practice database</a></li>
+<li><a href="#slowly-changing-dimensions-scd">Slowly Changing Dimensions (SCD)</a></li>
+<li><a href="#medallion-architecture-where-this-fits">Medallion architecture (where this fits)</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

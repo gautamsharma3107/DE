@@ -1,0 +1,205 @@
+---
+title: SQL Interview Practice (curated list + DE problems)
+group: Practice
+time: ongoing
+---
+
+# SQL Interview Practice
+
+## How to practise
+
+1. Do the **practice questions inside each lesson** first (they use the live editor).
+2. Then work through [LeetCode's "SQL 50" study plan](https://leetcode.com/studyplan/top-sql-50/) and the [HackerRank SQL track](https://www.hackerrank.com/domains/sql). Lists below are grouped by topic so you can match them to lessons.
+3. For each problem: write the query, then ask "what if there are NULLs? ties? duplicates? no rows?"
+4. Re-solve problems you got wrong after 3 days.
+
+## HackerRank (start here: easier, builds fluency)
+
+| Topic | Problems |
+|---|---|
+| Basic select | [Revising the Select Query I](https://www.hackerrank.com/challenges/revising-the-select-query/problem), [II](https://www.hackerrank.com/challenges/revising-the-select-query-2/problem), [Weather Observation Station 1–12](https://www.hackerrank.com/challenges/weather-observation-station-1/problem), [Employee Names](https://www.hackerrank.com/challenges/name-of-employees/problem), [Employee Salaries](https://www.hackerrank.com/challenges/salary-of-employees/problem) |
+| Advanced select | [Type of Triangle](https://www.hackerrank.com/challenges/what-type-of-triangle/problem), [The PADS](https://www.hackerrank.com/challenges/the-pads/problem), [Binary Tree Nodes](https://www.hackerrank.com/challenges/binary-search-tree-1/problem), [New Companies](https://www.hackerrank.com/challenges/the-company/problem) |
+| Aggregation | [Revising Aggregations – The Count Function](https://www.hackerrank.com/challenges/revising-aggregations-the-count-function/problem), [Average Population](https://www.hackerrank.com/challenges/average-population/problem), [The Blunder](https://www.hackerrank.com/challenges/the-blunder/problem), [Top Earners](https://www.hackerrank.com/challenges/earnings-of-employees/problem), [Weather Observation Station 13–20](https://www.hackerrank.com/challenges/weather-observation-station-13/problem) |
+| Basic join | [Population Census](https://www.hackerrank.com/challenges/asian-population/problem), [African Cities](https://www.hackerrank.com/challenges/african-cities/problem), [Average Population of Each Continent](https://www.hackerrank.com/challenges/average-population-of-each-continent/problem), [The Report](https://www.hackerrank.com/challenges/the-report/problem), [Top Competitors](https://www.hackerrank.com/challenges/full-score/problem), [Challenges](https://www.hackerrank.com/challenges/challenges/problem) |
+| Advanced join | [SQL Project Planning](https://www.hackerrank.com/challenges/sql-projects/problem), [Placements](https://www.hackerrank.com/challenges/placements/problem), [Symmetric Pairs](https://www.hackerrank.com/challenges/symmetric-pairs/problem) |
+
+## LeetCode (interview level)
+
+| Topic | Problems |
+|---|---|
+| Select & filter | [1757 Recyclable and Low Fat Products](https://leetcode.com/problems/recyclable-and-low-fat-products/), [584 Find Customer Referee](https://leetcode.com/problems/find-customer-referee/), [595 Big Countries](https://leetcode.com/problems/big-countries/), [1148 Article Views I](https://leetcode.com/problems/article-views-i/), [1683 Invalid Tweets](https://leetcode.com/problems/invalid-tweets/) |
+| Joins | [1378 Replace Employee ID](https://leetcode.com/problems/replace-employee-id-with-the-unique-identifier/), [1068 Product Sales Analysis I](https://leetcode.com/problems/product-sales-analysis-i/), [1581 Customer Who Visited but Did Not Make Any Transactions](https://leetcode.com/problems/customer-who-visited-but-did-not-make-any-transactions/), [197 Rising Temperature](https://leetcode.com/problems/rising-temperature/), [1661 Average Time of Process per Machine](https://leetcode.com/problems/average-time-of-process-per-machine/), [577 Employee Bonus](https://leetcode.com/problems/employee-bonus/), [1280 Students and Examinations](https://leetcode.com/problems/students-and-examinations/), [570 Managers with at Least 5 Direct Reports](https://leetcode.com/problems/managers-with-at-least-5-direct-reports/), [1934 Confirmation Rate](https://leetcode.com/problems/confirmation-rate/) |
+| Aggregation | [620 Not Boring Movies](https://leetcode.com/problems/not-boring-movies/), [1251 Average Selling Price](https://leetcode.com/problems/average-selling-price/), [1075 Project Employees I](https://leetcode.com/problems/project-employees-i/), [1633 Percentage of Users Attended a Contest](https://leetcode.com/problems/percentage-of-users-attended-a-contest/), [1211 Queries Quality and Percentage](https://leetcode.com/problems/queries-quality-and-percentage/), [1193 Monthly Transactions I](https://leetcode.com/problems/monthly-transactions-i/), [1174 Immediate Food Delivery II](https://leetcode.com/problems/immediate-food-delivery-ii/), [550 Game Play Analysis IV](https://leetcode.com/problems/game-play-analysis-iv/) |
+| Group by & having | [2356 Number of Unique Subjects Taught](https://leetcode.com/problems/number-of-unique-subjects-taught-by-each-teacher/), [1141 User Activity for the Past 30 Days I](https://leetcode.com/problems/user-activity-for-the-past-30-days-i/), [1070 Product Sales Analysis III](https://leetcode.com/problems/product-sales-analysis-iii/), [596 Classes More Than 5 Students](https://leetcode.com/problems/classes-more-than-5-students/), [1729 Find Followers Count](https://leetcode.com/problems/find-followers-count/), [619 Biggest Single Number](https://leetcode.com/problems/biggest-single-number/), [1045 Customers Who Bought All Products](https://leetcode.com/problems/customers-who-bought-all-products/) |
+| Subqueries | [1731 The Number of Employees Which Report to Each Employee](https://leetcode.com/problems/the-number-of-employees-which-report-to-each-employee/), [1789 Primary Department for Each Employee](https://leetcode.com/problems/primary-department-for-each-employee/), [610 Triangle Judgement](https://leetcode.com/problems/triangle-judgement/), [180 Consecutive Numbers](https://leetcode.com/problems/consecutive-numbers/), [1164 Product Price at a Given Date](https://leetcode.com/problems/product-price-at-a-given-date/), [1204 Last Person to Fit in the Bus](https://leetcode.com/problems/last-person-to-fit-in-the-bus/), [1907 Count Salary Categories](https://leetcode.com/problems/count-salary-categories/), [1978 Employees Whose Manager Left](https://leetcode.com/problems/employees-whose-manager-left-the-company/), [626 Exchange Seats](https://leetcode.com/problems/exchange-seats/), [1341 Movie Rating](https://leetcode.com/problems/movie-rating/), [1321 Restaurant Growth](https://leetcode.com/problems/restaurant-growth/), [602 Friend Requests II](https://leetcode.com/problems/friend-requests-ii-who-has-the-most-friends/), [585 Investments in 2016](https://leetcode.com/problems/investments-in-2016/), [185 Department Top Three Salaries](https://leetcode.com/problems/department-top-three-salaries/) |
+| Strings & misc | [1667 Fix Names in a Table](https://leetcode.com/problems/fix-names-in-a-table/), [1527 Patients With a Condition](https://leetcode.com/problems/patients-with-a-condition/), [196 Delete Duplicate Emails](https://leetcode.com/problems/delete-duplicate-emails/), [176 Second Highest Salary](https://leetcode.com/problems/second-highest-salary/), [1484 Group Sold Products By The Date](https://leetcode.com/problems/group-sold-products-by-the-date/), [1327 List the Products Ordered in a Period](https://leetcode.com/problems/list-the-products-ordered-in-a-period/), [1517 Find Users With Valid E-Mails](https://leetcode.com/problems/find-users-with-valid-e-mails/) |
+
+## Data engineering style problems (try in the editor)
+
+These mirror what DE interviews actually ask: deduplication, incremental logic, data quality.
+
+<div class="q" markdown="1">
+#### 1. Find duplicate business keys <span class="tag easy">Easy</span>
+A data quality check: are there any employees sharing the same `first_name` + `dept_id`? Show the key and count.
+
+<div class="sqlplay">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT first_name, dept_id, COUNT(*) AS cnt
+FROM employees
+GROUP BY first_name, dept_id
+HAVING COUNT(*) > 1;
+```
+Zero rows = check passes. In a pipeline, a non-empty result would fail the job or raise an alert.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Keep the latest record per key <span class="tag medium">Medium</span>
+A CDC feed delivers several versions per customer. Keep only the latest by `updated_at`.
+
+<div class="sqlplay">WITH feed(customer_id, city, updated_at) AS (
+    VALUES (1, 'Mumbai', '2024-01-01'), (1, 'Pune', '2024-03-15'),
+           (2, 'Delhi',  '2024-02-01'), (2, 'Delhi', '2024-02-01'),
+           (3, 'Goa',    '2024-01-20')
+)
+SELECT * FROM feed;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH feed(customer_id, city, updated_at) AS (...same as above...),
+ranked AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn
+    FROM feed
+)
+SELECT customer_id, city, updated_at FROM ranked WHERE rn = 1;
+```
+`ROW_NUMBER` (not `RANK`) guarantees exactly one row even for exact duplicates like customer 2.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Orphan check (referential integrity) <span class="tag easy">Easy</span>
+Find order_items whose `product_id` doesn't exist in `products`, and orders whose customer doesn't exist.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT oi.* FROM order_items oi
+LEFT JOIN products p ON p.product_id = oi.product_id
+WHERE p.product_id IS NULL;
+
+SELECT o.* FROM orders o
+WHERE NOT EXISTS (SELECT 1 FROM customers c WHERE c.customer_id = o.customer_id);
+```
+Both return 0 rows on our data. Warehouses often don't enforce FKs, so these checks matter.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Daily active customers with zero days <span class="tag medium">Medium</span>
+For every day from 2024-03-01 to 2024-03-10, count distinct ordering customers (0 if none).
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH RECURSIVE days(d) AS (
+    SELECT DATE('2024-03-01') UNION ALL
+    SELECT DATE(d, '+1 day') FROM days WHERE d < '2024-03-10'
+)
+SELECT days.d, COUNT(DISTINCT o.customer_id) AS active_customers
+FROM days
+LEFT JOIN orders o ON o.order_date = days.d
+GROUP BY days.d;
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Incremental load: what's new since the last run? <span class="tag medium">Medium</span>
+The last successful load processed orders up to `2024-03-05`. Select only orders after that watermark, then compute the new watermark.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+-- new rows to load
+SELECT * FROM orders WHERE order_date > '2024-03-05';
+-- new watermark to save after a successful load
+SELECT MAX(order_date) AS new_watermark FROM orders WHERE order_date > '2024-03-05';
+```
+This "high-watermark" pattern is how incremental pipelines work in Fabric Data Factory and Airflow.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Customers who bought all Electronics <span class="tag hard">Hard</span>
+Relational division: which customers have bought **every** product in the Electronics category that has been sold?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH sold_electronics AS (
+    SELECT DISTINCT p.product_id
+    FROM products p JOIN order_items oi ON oi.product_id = p.product_id
+    WHERE p.category = 'Electronics'
+)
+SELECT o.customer_id
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+WHERE oi.product_id IN (SELECT product_id FROM sold_electronics)
+GROUP BY o.customer_id
+HAVING COUNT(DISTINCT oi.product_id) = (SELECT COUNT(*) FROM sold_electronics);
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. Percentage of revenue from top customer per city <span class="tag hard">Hard</span>
+For each city, what share of that city's revenue comes from its biggest customer?
+
+<details class="hint"><summary>Hint</summary>Compute the city total with a window SUM in the same step as ROW_NUMBER, then filter.</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH cust_rev AS (
+    SELECT c.city, c.name, SUM(oi.quantity * p.unit_price) AS revenue
+    FROM customers c
+    JOIN orders o       ON o.customer_id = c.customer_id
+    JOIN order_items oi ON oi.order_id = o.order_id
+    JOIN products p     ON p.product_id = oi.product_id
+    WHERE o.status <> 'cancelled'
+    GROUP BY c.city, c.name
+),
+r AS (
+    SELECT *,
+           ROW_NUMBER() OVER (PARTITION BY city ORDER BY revenue DESC) AS rn,
+           SUM(revenue) OVER (PARTITION BY city)                       AS city_revenue
+    FROM cust_rev
+)
+SELECT city, name AS top_customer, ROUND(100.0 * revenue / city_revenue, 1) AS pct_of_city
+FROM r
+WHERE rn = 1;
+```
+
+!!! warning "The common mistake"
+    If you filter to `rn = 1` first and compute `SUM(revenue) OVER (PARTITION BY city)` afterwards, only one row per city is left, so every city shows 100%. Window functions only see rows that survived the filters of their own query level.
+</details>
+</div>
+
+## SQL interview checklist
+
+- [ ] Explain the logical order of execution.
+- [ ] INNER vs LEFT vs FULL join, and the LEFT-join-with-WHERE trap.
+- [ ] WHERE vs HAVING.
+- [ ] ROW_NUMBER vs RANK vs DENSE_RANK.
+- [ ] Dedupe with ROW_NUMBER; top N per group.
+- [ ] Running totals, moving averages, LAG/LEAD.
+- [ ] NULL behaviour: `= NULL`, `NOT IN` with NULLs, `COUNT(*)` vs `COUNT(col)`.
+- [ ] UNION vs UNION ALL.
+- [ ] Indexes, sargable predicates, reading a plan.
+- [ ] Normalisation (1NF–3NF) vs star schema; fact vs dimension; grain; SCD Type 1 vs 2.
+- [ ] MERGE / upsert for incremental loads.

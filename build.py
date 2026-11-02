@@ -136,6 +136,7 @@ def page(title: str, body: str, nav: str, prefix: str) -> str:
 <script src="{prefix}assets/search-index.js"></script>
 <script src="{prefix}assets/app.js"></script>
 <script src="{prefix}assets/viz.js"></script>
+<script src="{prefix}assets/sqlplay.js"></script>
 </body>
 </html>
 """
@@ -153,6 +154,10 @@ def build() -> None:
     for f in ASSETS.iterdir():
         shutil.copy(f, OUT / "assets" / f.name)
     (OUT / ".nojekyll").write_text("")
+    # The practice database as a JS string, so the SQL playground also works from file://
+    db_sql = (ASSETS / "practice_db.sql").read_text(encoding="utf-8")
+    (OUT / "assets" / "practice-db.js").write_text(
+        "window.PRACTICE_DB_SQL = " + json.dumps(db_sql) + ";", encoding="utf-8")
 
     flat = [les for sec in sections for les in sec["lessons"]]
     search_index = []
@@ -184,7 +189,8 @@ def build() -> None:
                     f'<label class="done-box"><input type="checkbox" id="done-check" data-lesson="{les["url"]}"> '
                     f'I have finished this lesson</label>{pager}')
             if toc:
-                body = f'<aside class="toc"><strong>On this page</strong>{toc}</aside>' + body
+                body = (f'<div class="page-grid"><div class="page-main">{body}</div>'
+                        f'<aside class="toc"><strong>On this page</strong>{toc}</aside></div>')
             nav = sidebar(sections, les["url"], prefix)
             (OUT / les["url"]).write_text(page(les["title"], body, nav, prefix), encoding="utf-8")
             search_index.append({
