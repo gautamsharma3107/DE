@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fabric notebooks &amp; Lakehouses · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" open><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a class="active" data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Spark Foundations</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html"><h1 id="fabric-notebooks-lakehouses">Fabric notebooks &amp; Lakehouses</h1>
+<p>This is your workbench for the rest of the section. By the end you'll have a workspace, a Lakehouse, a notebook attached to it, and you'll know exactly which path to use for which kind of read or write.</p>
+<h2 id="the-pieces-of-fabric-youll-touch">The pieces of Fabric you'll touch</h2>
+<div class="dg">
+<div class="dg-title">From tenant to table</div>
+<div class="dg-row"><span class="bx c-purple">OneLake<small>one data lake for your whole organisation<br>(like OneDrive, but for data)</small></span></div>
+<div class="dg-row"><span class="ar ar-down">contains</span></div>
+<div class="dg-row"><span class="bx c-blue">Workspace "DE-Learning"<small>a folder of Fabric items, with permissions</small></span></div>
+<div class="dg-row"><span class="ar ar-down">contains items</span></div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-green">Lakehouse "sales_lh"</span><div class="dg-row top"><span class="bx c-yellow">Tables/<small>Delta tables<br>dbo.orders, dbo.customers</small></span><span class="bx c-grey">Files/<small>any files<br>raw/orders.csv, landing/…</small></span></div></div>
+<span class="bx c-blue">Notebook<small>PySpark code</small></span>
+<span class="bx c-grey">Pipeline<small>schedules notebooks</small></span>
+<span class="bx c-grey">Semantic model<small>Power BI</small></span>
+</div>
+<div class="dg-cap">A Lakehouse is storage in OneLake plus a catalog of tables. A notebook is where Spark code runs. They are separate items you connect together.</div>
+</div>
+
+<h3 id="files-vs-tables-the-most-important-distinction">Files vs Tables: the most important distinction</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>Files/</code></th>
+<th><code>Tables/</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What goes here</td>
+<td>Anything: CSV, JSON, Parquet, images, zip files</td>
+<td><strong>Delta tables only</strong></td>
+</tr>
+<tr>
+<td>Organised by</td>
+<td>Folders you create</td>
+<td>Schemas (<code>dbo</code> by default) and table names</td>
+</tr>
+<tr>
+<td>Visible to SQL endpoint / Power BI</td>
+<td>❌</td>
+<td>✅ automatically</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td><strong>Landing zone</strong> for raw data (Bronze)</td>
+<td>Cleaned, query-ready data (Silver/Gold)</td>
+</tr>
+<tr>
+<td>Read with</td>
+<td><code>spark.read.csv("Files/raw/orders.csv")</code></td>
+<td><code>spark.read.table("orders")</code></td>
+</tr>
+<tr>
+<td>Write with</td>
+<td><code>df.write.parquet("Files/…")</code></td>
+<td><code>df.write.saveAsTable("orders")</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Every table is also a folder</p>
+<p>A Delta table is just Parquet data files plus a <code>_delta_log/</code> folder of JSON transaction files. <code>Tables/dbo/orders/</code> is a real folder in OneLake. You'll look inside one in Lesson 16.</p>
+</div>
+<h2 id="step-by-step-set-up-your-workbench">Step-by-step: set up your workbench</h2>
+<div class="walk" data-title="Create a workspace, Lakehouse and notebook">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">app.fabric.microsoft.com</span><span class="ar">Workspaces → + New workspace</span><span class="bx c-green">DE-Learning<small>licence mode: Trial (or your capacity)</small></span></div>
+</div>
+<p class="say">Sign in, start the free trial if asked, then create a <strong>workspace</strong>. Make sure it uses a Trial or Fabric capacity, otherwise Spark items aren't available.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">DE-Learning</span><span class="ar">+ New item → Lakehouse</span><span class="bx c-yellow">sales_lh<small>☑ Lakehouse schemas</small></span></div>
+</div>
+<p class="say">Create a <strong>Lakehouse</strong> named <code>sales_lh</code>. Keep <strong>Lakehouse schemas</strong> ticked (the default). You get an empty <code>Tables/dbo</code> and an empty <code>Files/</code>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">Files/</span><span class="ar">… → Upload → Upload files</span><span class="bx c-grey">Files/raw/orders.csv</span></div>
+</div>
+<p class="say">In the Lakehouse explorer, create a folder <code>raw</code> under <strong>Files</strong> and upload a CSV. (Any small CSV works. You'll generate data in code too.)</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">sales_lh</span><span class="ar">Open notebook → New notebook</span><span class="bx c-blue">Notebook 1<small>📌 sales_lh is the default lakehouse</small></span></div>
+</div>
+<p class="say">From the Lakehouse ribbon choose <strong>Open notebook → New notebook</strong>. The notebook opens with <code>sales_lh</code> already attached and <strong>pinned as the default lakehouse</strong>. Rename the notebook <code>01_explore</code>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Cell 1: spark.version</span><span class="ar">▶ Run</span><span class="bx c-green">Session started<small>~5–10 s on a starter pool</small></span></div>
+</div>
+<p class="say">Run a cell. The first run starts a Spark session. After that, each cell runs immediately on the same session.</p>
+</div>
+</div>
+<h2 id="the-default-lakehouse-and-paths">The default lakehouse and paths</h2>
+<p>When a notebook has a <strong>default lakehouse</strong> (the pinned one), relative paths and bare table names point at it. This is the source of most "file not found" errors, so learn these four path styles:</p>
+<div class="dg">
+<div class="dg-title">Four ways to point at the same file</div>
+<div class="dg-row"><span class="bx c-green">Spark, relative<small>"Files/raw/orders.csv"</small></span><span class="ar">use for</span><span class="bx c-ghost">Spark APIs, default lakehouse only</span></div>
+<div class="dg-row"><span class="bx c-blue">Spark, absolute (ABFS)<small>"abfss://DE-Learning@onelake.dfs.fabric.microsoft.com/<br>sales_lh.Lakehouse/Files/raw/orders.csv"</small></span><span class="ar">use for</span><span class="bx c-ghost">any lakehouse or workspace,<br>Spark job definitions, pipelines</span></div>
+<div class="dg-row"><span class="bx c-yellow">Local mount<small>"/lakehouse/default/Files/raw/orders.csv"</small></span><span class="ar">use for</span><span class="bx c-ghost">pandas, open(), plain Python<br>(default lakehouse only)</span></div>
+<div class="dg-row"><span class="bx c-purple">Table name<small>"orders" · "dbo.orders" · "sales_lh.dbo.orders"</small></span><span class="ar">use for</span><span class="bx c-ghost">tables only; a bare name means<br>the dbo schema of the default lakehouse</span></div>
+<div class="dg-cap">Tip: right-click any file in the Lakehouse explorer → <b>Copy ABFS path</b> / <b>Copy relative path for Spark</b> / <b>Copy File API path</b>. Or choose <b>Load data → Spark</b> and Fabric writes the code cell for you.</div>
+</div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 1. Spark, relative to the default lakehouse</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/orders.csv"</span><span class="p">)</span>
+
+<span class="c1"># 2. Spark, absolute path (works for ANY lakehouse you have access to)</span>
+<span class="n">path</span> <span class="o">=</span> <span class="s2">"abfss://DE-Learning@onelake.dfs.fabric.microsoft.com/sales_lh.Lakehouse/Files/raw/orders.csv"</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+
+<span class="c1"># 3. pandas via the local mount of the default lakehouse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">pdf</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"/lakehouse/default/Files/raw/orders.csv"</span><span class="p">)</span>
+
+<span class="c1"># 4. Tables by name</span>
+<span class="n">orders</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">)</span>            <span class="c1"># dbo.orders in the default lakehouse</span>
+<span class="n">orders</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"sales_lh.dbo.orders"</span><span class="p">)</span>    <span class="c1"># fully qualified</span>
+</code></pre></div>
+
+<div class="admonition warning">
+<p class="admonition-title">Changed the default lakehouse? Restart the session</p>
+<p>If you pin a different lakehouse (or rename the default one), the mount and catalog only update after <strong>Stop session</strong> and running again.</p>
+</div>
+<h2 id="notebook-essentials">Notebook essentials</h2>
+<h3 id="cells-languages-and-magics">Cells, languages and magics</h3>
+<p>A Fabric notebook's default language is <strong>PySpark (Python)</strong>. You can switch a single cell's language with a <strong>magic command</strong> on its first line:</p>
+<table>
+<thead>
+<tr>
+<th>Magic</th>
+<th>Cell runs as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(none)</em></td>
+<td>PySpark (the notebook default)</td>
+</tr>
+<tr>
+<td><code>%%sql</code></td>
+<td>Spark SQL. The result shows as a table.</td>
+</tr>
+<tr>
+<td><code>%%spark</code></td>
+<td>Scala</td>
+</tr>
+<tr>
+<td><code>%%sparkr</code></td>
+<td>R</td>
+</tr>
+<tr>
+<td><code>%%html</code> / <code>%%md</code>-style markdown cells</td>
+<td>Notes and documentation</td>
+</tr>
+<tr>
+<td><code>%pip install some-package</code></td>
+<td>Installs a library for this session only</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="o">%%</span><span class="k">sql</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">city</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">orders</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">orders</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">city</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="k">DESC</span>
+</code></pre></div>
+
+<h3 id="seeing-data-show-vs-display">Seeing data: <code>show()</code> vs <code>display()</code></h3>
+<div class="highlight"><pre><span></span><code><span class="n">df</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>                  <span class="c1"># plain text table, works everywhere (local Spark too)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">truncate</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># don't cut long strings</span>
+<span class="n">display</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>                 <span class="c1"># Fabric rich grid: sort, search, quick charts, profile</span>
+<span class="n">df</span><span class="o">.</span><span class="n">printSchema</span><span class="p">()</span>            <span class="c1"># column names and types as a tree</span>
+</code></pre></div>
+
+<p><code>display()</code> gives you a <strong>Table / Chart</strong> toggle and an <strong>Inspect</strong> pane that profiles each column (nulls, distinct values, min/max). It's the quickest way to sanity-check new data.</p>
+<h3 id="parameters-cell">Parameters cell</h3>
+<p>Mark one cell as a <strong>parameter cell</strong> (cell <code>…</code> menu → <em>Toggle parameter cell</em>). When a pipeline runs the notebook, it can override these values:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Parameters</span>
+<span class="n">run_date</span> <span class="o">=</span> <span class="s2">"2026-11-01"</span>
+<span class="n">source_folder</span> <span class="o">=</span> <span class="s2">"Files/raw"</span>
+</code></pre></div>
+
+<h3 id="notebookutils-your-toolbox">notebookutils: your toolbox</h3>
+<p>Fabric ships <code>notebookutils</code> (older code uses the alias <code>mssparkutils</code>). It's already imported in every notebook.</p>
+<div class="highlight"><pre><span></span><code><span class="n">notebookutils</span><span class="o">.</span><span class="n">fs</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="s2">"Files/raw"</span><span class="p">)</span>                      <span class="c1"># list a folder</span>
+<span class="n">notebookutils</span><span class="o">.</span><span class="n">fs</span><span class="o">.</span><span class="n">mkdirs</span><span class="p">(</span><span class="s2">"Files/landing/2026-11-01"</span><span class="p">)</span>   <span class="c1"># create folders</span>
+<span class="n">notebookutils</span><span class="o">.</span><span class="n">fs</span><span class="o">.</span><span class="n">cp</span><span class="p">(</span><span class="s2">"Files/raw/a.csv"</span><span class="p">,</span> <span class="s2">"Files/archive/a.csv"</span><span class="p">)</span>
+<span class="n">notebookutils</span><span class="o">.</span><span class="n">fs</span><span class="o">.</span><span class="n">rm</span><span class="p">(</span><span class="s2">"Files/tmp"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>                <span class="c1"># delete folder recursively</span>
+
+<span class="n">notebookutils</span><span class="o">.</span><span class="n">notebook</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"02_clean"</span><span class="p">,</span> <span class="mi">600</span><span class="p">,</span> <span class="p">{</span><span class="s2">"run_date"</span><span class="p">:</span> <span class="s2">"2026-11-01"</span><span class="p">})</span>  <span class="c1"># run another notebook</span>
+<span class="n">notebookutils</span><span class="o">.</span><span class="n">notebook</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">"rows_loaded=1520"</span><span class="p">)</span>       <span class="c1"># return a value to a pipeline</span>
+
+<span class="n">notebookutils</span><span class="o">.</span><span class="n">runtime</span><span class="o">.</span><span class="n">context</span>                          <span class="c1"># workspace id, notebook name, etc.</span>
+</code></pre></div>
+
+<h3 id="libraries-and-environments">Libraries and environments</h3>
+<ul>
+<li>Quick experiments: <code>%pip install faker</code> in a cell (session only).</li>
+<li>Real projects: create an <strong>Environment</strong> item, add libraries and Spark settings, publish it, and select it in the notebook toolbar. Every run, including scheduled ones, then gets the same setup.</li>
+</ul>
+<h2 id="your-first-end-to-end-cell">Your first end-to-end cell</h2>
+<p>Create a tiny dataset in code, save it as a table, and query it with SQL:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">Row</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">Row</span><span class="p">(</span><span class="n">order_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">customer</span><span class="o">=</span><span class="s2">"Asha"</span><span class="p">,</span>  <span class="n">city</span><span class="o">=</span><span class="s2">"Pune"</span><span class="p">,</span>   <span class="n">amount</span><span class="o">=</span><span class="mf">120.0</span><span class="p">),</span>
+    <span class="n">Row</span><span class="p">(</span><span class="n">order_id</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">customer</span><span class="o">=</span><span class="s2">"Ravi"</span><span class="p">,</span>  <span class="n">city</span><span class="o">=</span><span class="s2">"Delhi"</span><span class="p">,</span>  <span class="n">amount</span><span class="o">=</span><span class="mf">80.0</span><span class="p">),</span>
+    <span class="n">Row</span><span class="p">(</span><span class="n">order_id</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">customer</span><span class="o">=</span><span class="s2">"Meena"</span><span class="p">,</span> <span class="n">city</span><span class="o">=</span><span class="s2">"Pune"</span><span class="p">,</span>   <span class="n">amount</span><span class="o">=</span><span class="mf">50.0</span><span class="p">),</span>
+    <span class="n">Row</span><span class="p">(</span><span class="n">order_id</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">customer</span><span class="o">=</span><span class="s2">"John"</span><span class="p">,</span>  <span class="n">city</span><span class="o">=</span><span class="s2">"Mumbai"</span><span class="p">,</span> <span class="n">amount</span><span class="o">=</span><span class="mf">200.0</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"orders_demo"</span><span class="p">)</span>   <span class="c1"># -&gt; Tables/dbo/orders_demo (Delta)</span>
+
+<span class="n">spark</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">"SELECT city, SUM(amount) AS revenue FROM orders_demo GROUP BY city"</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+
+<p>Refresh the Lakehouse explorer: <code>orders_demo</code> appears under <strong>Tables → dbo</strong>. It's immediately queryable from the Lakehouse's <strong>SQL analytics endpoint</strong> (T-SQL) and usable in Power BI via <strong>Direct Lake</strong>. No extra step needed. That's the magic of Delta in Fabric: <strong>write once, every engine can read it.</strong></p>
+<div class="dg">
+<div class="dg-title">One Delta table, many readers</div>
+<div class="dg-row"><span class="bx c-blue">Notebook<small>saveAsTable("orders_demo")</small></span><span class="ar"></span><span class="bx c-yellow">Tables/dbo/orders_demo<small>Delta = Parquet + _delta_log</small></span></div>
+<div class="dg-row"><span class="ar ar-down"></span><span class="ar ar-down"></span><span class="ar ar-down"></span></div>
+<div class="dg-row"><span class="bx c-green">Spark SQL<small>%%sql</small></span><span class="bx c-green">SQL analytics endpoint<small>T-SQL, read-only</small></span><span class="bx c-green">Power BI<small>Direct Lake</small></span></div>
+</div>
+
+<h2 id="scheduling-and-running-notebooks-in-production">Scheduling and running notebooks in production</h2>
+<ul>
+<li><strong>Schedule</strong>: notebook toolbar → <em>Run → Schedule</em>. Good for simple jobs.</li>
+<li><strong>Pipeline</strong>: add a <em>Notebook</em> activity in a Data pipeline to chain steps, pass parameters, retry on failure and alert (Section 4).</li>
+<li><strong>Spark job definition</strong>: run a <code>.py</code> file as a batch job (no notebook UI); uses ABFS paths.</li>
+</ul>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-which-path-easy">1. Which path? <span class="tag easy">Easy</span></h4>
+<p>Your notebook's default lakehouse is <code>sales_lh</code>. You need to read <code>Files/raw/stores.json</code> from a <strong>different</strong> lakehouse <code>ref_lh</code> in the same workspace <code>DE-Learning</code>. Write the read.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">path</span> <span class="o">=</span> <span class="s2">"abfss://DE-Learning@onelake.dfs.fabric.microsoft.com/ref_lh.Lakehouse/Files/raw/stores.json"</span>
+<span class="n">stores</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">json</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Relative <code>Files/…</code> paths only reach the <strong>default</strong> lakehouse. (Alternatively, create a OneLake <strong>shortcut</strong> in <code>sales_lh</code> pointing at <code>ref_lh</code>'s folder.)</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-files-or-tables-easy">2. Files or Tables? <span class="tag easy">Easy</span></h4>
+<p>Where should each go? (a) zipped daily export from a vendor; (b) cleaned customer dimension used by Power BI; (c) a JSON API response saved every hour before processing.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <code>Files/</code> (raw, not tabular yet). (b) <code>Tables/</code> as a Delta table. (c) <code>Files/</code> landing area, e.g. <code>Files/landing/api/2026-11-01/10.json</code>, then processed into a table.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-hands-on-medium">3. Hands-on <span class="tag medium">Medium</span></h4>
+<p>In your Fabric notebook: (1) list <code>Files/raw</code>; (2) read your uploaded CSV with a header; (3) save it as table <code>raw_orders</code>; (4) count its rows using a <code>%%sql</code> cell.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">display</span><span class="p">(</span><span class="n">notebookutils</span><span class="o">.</span><span class="n">fs</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="s2">"Files/raw"</span><span class="p">))</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"inferSchema"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/orders.csv"</span><span class="p">)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"raw_orders"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="o">%%</span><span class="k">sql</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">raw_orders</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><strong>Workspace</strong> holds items; a <strong>Lakehouse</strong> = <code>Files/</code> (anything) + <code>Tables/</code> (Delta, organised by schemas).</li>
+<li>The <strong>default (pinned) lakehouse</strong> decides what <code>Files/…</code> and bare table names mean.</li>
+<li>Paths: relative <code>Files/…</code> (Spark), <code>abfss://…</code> (any lakehouse), <code>/lakehouse/default/…</code> (pandas), table names (tables).</li>
+<li>Use <code>display()</code>, <code>%%sql</code>, parameter cells and <code>notebookutils</code> to work productively.</li>
+<li>Tables you save are instantly available to the SQL endpoint and Power BI.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../03-pyspark/03-rdd-dataframe-dataset.html">← RDDs vs DataFrames vs Datasets</a><a class="next" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#the-pieces-of-fabric-youll-touch">The pieces of Fabric you'll touch</a></li>
+<li><a href="#step-by-step-set-up-your-workbench">Step-by-step: set up your workbench</a></li>
+<li><a href="#the-default-lakehouse-and-paths">The default lakehouse and paths</a></li>
+<li><a href="#notebook-essentials">Notebook essentials</a></li>
+<li><a href="#your-first-end-to-end-cell">Your first end-to-end cell</a></li>
+<li><a href="#scheduling-and-running-notebooks-in-production">Scheduling and running notebooks in production</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

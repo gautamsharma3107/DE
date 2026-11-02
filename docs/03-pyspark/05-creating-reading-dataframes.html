@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating &amp; reading DataFrames · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" open><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a class="active" data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › DataFrame Basics</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="03-pyspark/05-creating-reading-dataframes.html"><h1 id="creating-reading-dataframes">Creating &amp; reading DataFrames</h1>
+<p>Every pipeline starts by getting data into a DataFrame. This lesson covers building DataFrames by hand (great for testing) and reading the four formats you'll meet constantly in Fabric: <strong>CSV, JSON, Parquet and Delta</strong>.</p>
+<h2 id="creating-dataframes-by-hand">Creating DataFrames by hand</h2>
+<p>You'll do this all the time to test logic on a few rows before running it on millions.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># 1. List of tuples + column names (most common)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">(</span>
+    <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"Asha"</span><span class="p">,</span> <span class="mi">34</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"Ravi"</span><span class="p">,</span> <span class="mi">28</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s2">"Meena"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)],</span>
+    <span class="p">[</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">],</span>
+<span class="p">)</span>
+
+<span class="c1"># 2. List of tuples + a DDL schema string (you control the types)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">(</span>
+    <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"Asha"</span><span class="p">,</span> <span class="mi">34</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"Ravi"</span><span class="p">,</span> <span class="mi">28</span><span class="p">)],</span>
+    <span class="s2">"id INT, name STRING, age INT"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># 3. List of dicts (keys become column names)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Asha"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Ravi"</span><span class="p">}])</span>
+
+<span class="c1"># 4. Row objects</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">Row</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([</span><span class="n">Row</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Asha"</span><span class="p">),</span> <span class="n">Row</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Ravi"</span><span class="p">)])</span>
+
+<span class="c1"># 5. From pandas</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"id"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="s2">"name"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Asha"</span><span class="p">,</span> <span class="s2">"Ravi"</span><span class="p">]}))</span>
+
+<span class="c1"># 6. A range of numbers (handy for generating test data)</span>
+<span class="n">nums</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1_000_001</span><span class="p">)</span>          <span class="c1"># one column "id": 1..1,000,000</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="n">df</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">df</span><span class="o">.</span><span class="n">printSchema</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>+---+-----+----+
+| id| name| age|
++---+-----+----+
+|  1| Asha|  34|
+|  2| Ravi|  28|
+|  3|Meena|NULL|
++---+-----+----+
+
+root
+ |-- id: long (nullable = true)
+ |-- name: string (nullable = true)
+ |-- age: long (nullable = true)
+</code></pre></div>
+
+<p>Notice Python <code>int</code> became Spark <code>long</code> (64-bit) and <code>None</code> became <code>NULL</code>. Use a schema (option 2) when exact types matter.</p>
+<h2 id="the-reader-pattern">The reader pattern</h2>
+<p>Every file read follows the same shape:</p>
+<div class="dg">
+<div class="dg-title">spark.read . format . options . schema . load</div>
+<div class="dg-row"><span class="bx c-blue">spark.read</span><span class="ar"></span><span class="bx c-green">.format("csv")<small>csv · json · parquet · delta · text · orc</small></span><span class="ar"></span><span class="bx c-yellow">.option("header", True)<small>format-specific settings</small></span><span class="ar"></span><span class="bx c-purple">.schema(my_schema)<small>optional, recommended</small></span><span class="ar"></span><span class="bx c-grey">.load("Files/raw/…")</span></div>
+<div class="dg-cap">Shortcuts like spark.read.csv(path, header=True) do the same thing in one call.</div>
+</div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># These two lines are identical</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"csv"</span><span class="p">)</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"Files/raw/orders.csv"</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/orders.csv"</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="row-vs-columnar-formats">Row vs columnar formats</h2>
+<p>Before diving into each format, understand the key difference. It explains why Parquet and Delta are so much faster than CSV.</p>
+<div class="dg">
+<div class="dg-title">How the same 3 rows sit on disk</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-grey">CSV / JSON (row-based)</span><div class="cells"><span class="hl-b">1</span><span class="hl-b">Asha</span><span class="hl-b">Pune</span><span class="hl-b">120</span></div><div class="cells"><span class="hl-g">2</span><span class="hl-g">Ravi</span><span class="hl-g">Delhi</span><span class="hl-g">80</span></div><div class="cells"><span class="hl-y">3</span><span class="hl-y">Meena</span><span class="hl-y">Pune</span><span class="hl-y">50</span></div><small>To sum <b>amount</b>, read <b>everything</b>.<br>Plain text, no types, no compression.</small></div>
+<div class="dg-col"><span class="bx c-green">Parquet / Delta (columnar)</span><div class="cells"><span>1</span><span>2</span><span>3</span></div><div class="cells"><span>Asha</span><span>Ravi</span><span>Meena</span></div><div class="cells"><span>Pune</span><span>Delhi</span><span>Pune</span></div><div class="cells"><span class="hl-p">120</span><span class="hl-p">80</span><span class="hl-p">50</span></div><small>To sum <b>amount</b>, read <b>only that column</b>.<br>Typed, compressed, with min/max stats per block.</small></div>
+</div>
+<div class="dg-cap">Analytics queries usually touch a few columns of many rows, so columnar formats read far less data. Compression is also better because similar values sit together.</div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Schema stored?</th>
+<th>Compression</th>
+<th>Speed</th>
+<th>Typical role in Fabric</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSV</td>
+<td>❌ (header names only)</td>
+<td>❌</td>
+<td>Slow</td>
+<td>Raw files from vendors, exports (Bronze)</td>
+</tr>
+<tr>
+<td>JSON</td>
+<td>❌ (inferred)</td>
+<td>❌</td>
+<td>Slow</td>
+<td>API responses, event logs (Bronze)</td>
+</tr>
+<tr>
+<td>Parquet</td>
+<td>✅</td>
+<td>✅</td>
+<td>Fast</td>
+<td>Intermediate files, data exchange</td>
+</tr>
+<tr>
+<td><strong>Delta</strong></td>
+<td>✅ + history</td>
+<td>✅</td>
+<td>Fast + ACID</td>
+<td><strong>Every Lakehouse table</strong> (Silver/Gold)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="reading-csv">Reading CSV</h2>
+<p>CSV looks simple and is full of traps: header rows, commas inside values, quotes, different date formats, broken lines.</p>
+<div class="highlight"><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span>
+      <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>          <span class="c1"># first line is column names</span>
+      <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"inferSchema"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>     <span class="c1"># scan data to guess types (extra pass!)</span>
+      <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"sep"</span><span class="p">,</span> <span class="s2">","</span><span class="p">)</span>              <span class="c1"># delimiter: ",", ";", "|", "\t"</span>
+      <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"quote"</span><span class="p">,</span> <span class="s1">'"'</span><span class="p">)</span>            <span class="c1"># values with commas are wrapped in quotes</span>
+      <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"escape"</span><span class="p">,</span> <span class="s1">'"'</span><span class="p">)</span>           <span class="c1"># "" inside quotes means a literal quote</span>
+      <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"multiLine"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>       <span class="c1"># allow line breaks inside quoted values</span>
+      <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"dateFormat"</span><span class="p">,</span> <span class="s2">"yyyy-MM-dd"</span><span class="p">)</span>
+      <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"nullValue"</span><span class="p">,</span> <span class="s2">"NA"</span><span class="p">)</span>       <span class="c1"># treat "NA" as null</span>
+      <span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/orders.csv"</span><span class="p">))</span>
+</code></pre></div>
+
+<div class="admonition warning">
+<p class="admonition-title">inferSchema reads the data twice</p>
+<p>With <code>inferSchema=True</code>, Spark scans the file once to guess types and again to load it. On large files that doubles the cost, and the guess can be wrong (e.g. zip codes <code>"01234"</code> become the integer <code>1234</code>). In production, <strong>pass an explicit schema</strong> (next lesson).</p>
+</div>
+<h3 id="what-happens-to-bad-rows-read-modes">What happens to bad rows? Read modes</h3>
+<div class="walk" data-title="CSV read modes with one broken row">
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt"><caption>orders.csv (schema: id INT, amount DOUBLE)</caption><tr><th>id</th><th>amount</th></tr><tr><td>1</td><td>120.5</td></tr><tr class="hl-r"><td>2</td><td>abc</td></tr><tr><td>3</td><td>50.0</td></tr></table>
+</div>
+</div>
+<p class="say">Row 2 has <code>"abc"</code> where a number should be. What Spark does depends on the <strong>mode</strong> option.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top"><span class="bx c-yellow">mode = PERMISSIVE<small>(default)</small></span><span class="ar"></span><table class="dt"><tr><th>id</th><th>amount</th><th>_corrupt_record</th></tr><tr><td>1</td><td>120.5</td><td><i>NULL</i></td></tr><tr class="hl-y"><td>2</td><td><i>NULL</i></td><td>2,abc</td></tr><tr><td>3</td><td>50.0</td><td><i>NULL</i></td></tr></table></div>
+</div>
+<p class="say"><strong>PERMISSIVE</strong> keeps the row, sets unparseable fields to null, and (if your schema includes a <code>_corrupt_record</code> string column) stores the original text there so you can inspect it.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top"><span class="bx c-blue">mode = DROPMALFORMED</span><span class="ar"></span><table class="dt"><tr><th>id</th><th>amount</th></tr><tr><td>1</td><td>120.5</td></tr><tr><td>3</td><td>50.0</td></tr></table></div>
+</div>
+<p class="say"><strong>DROPMALFORMED</strong> silently drops the bad row. Convenient, but dangerous: you lose data without noticing.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top"><span class="bx c-red">mode = FAILFAST</span><span class="ar"></span><span class="bx c-red">💥 SparkException<small>Malformed records are detected in record parsing</small></span></div>
+</div>
+<p class="say"><strong>FAILFAST</strong> stops the job at the first bad row. Good when bad data must never pass. A common pattern: PERMISSIVE + <code>_corrupt_record</code>, then route bad rows to a quarantine table (Lesson 13).</p>
+</div>
+</div>
+<div class="highlight"><pre><span></span><code><span class="n">schema</span> <span class="o">=</span> <span class="s2">"id INT, amount DOUBLE, _corrupt_record STRING"</span>
+<span class="n">df</span> <span class="o">=</span> <span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">schema</span><span class="p">(</span><span class="n">schema</span><span class="p">)</span>
+      <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+      <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"mode"</span><span class="p">,</span> <span class="s2">"PERMISSIVE"</span><span class="p">)</span>
+      <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"columnNameOfCorruptRecord"</span><span class="p">,</span> <span class="s2">"_corrupt_record"</span><span class="p">)</span>
+      <span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/orders.csv"</span><span class="p">)</span>
+      <span class="o">.</span><span class="n">cache</span><span class="p">())</span>                         <span class="c1"># cache before filtering on _corrupt_record</span>
+<span class="n">bad</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"_corrupt_record IS NOT NULL"</span><span class="p">)</span>
+<span class="n">good</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"_corrupt_record IS NULL"</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"_corrupt_record"</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="reading-many-files-at-once">Reading many files at once</h2>
+<p>Real landing folders hold hundreds of files. Point Spark at the <strong>folder</strong> or use wildcards:</p>
+<div class="highlight"><pre><span></span><code><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/orders/"</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>                 <span class="c1"># every file in the folder</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/orders/2026-11-*.csv"</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>    <span class="c1"># glob pattern</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">csv</span><span class="p">([</span><span class="s2">"Files/raw/a.csv"</span><span class="p">,</span> <span class="s2">"Files/raw/b.csv"</span><span class="p">],</span> <span class="n">header</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># explicit list</span>
+
+<span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span>
+   <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"recursiveFileLookup"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>     <span class="c1"># include sub-folders</span>
+   <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"pathGlobFilter"</span><span class="p">,</span> <span class="s2">"*.csv"</span><span class="p">)</span>       <span class="c1"># only .csv files</span>
+   <span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/"</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</code></pre></div>
+
+<p>Track which file each row came from (great for debugging and lineage):</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">functions</span> <span class="k">as</span> <span class="n">F</span>
+<span class="n">df</span> <span class="o">=</span> <span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/orders/"</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"source_file"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"_metadata.file_path"</span><span class="p">))</span>
+        <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"ingested_at"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">current_timestamp</span><span class="p">()))</span>
+</code></pre></div>
+
+<h2 id="reading-json">Reading JSON</h2>
+<p>Spark expects <strong>JSON Lines</strong> by default: one complete JSON object per line.</p>
+<div class="split">
+<div>
+<p><strong>JSON Lines</strong> (default)</p>
+<div class="highlight"><pre><span></span><code>{"id": 1, "name": "Asha", "tags": ["vip"]}
+{"id": 2, "name": "Ravi", "tags": []}
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">json</span><span class="p">(</span><span class="s2">"Files/raw/users.jsonl"</span><span class="p">)</span>
+</code></pre></div>
+
+</div>
+<div>
+<p><strong>One big JSON array / pretty-printed</strong></p>
+<div class="highlight"><pre><span></span><code>[
+  {"id": 1, "name": "Asha"},
+  {"id": 2, "name": "Ravi"}
+]
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"multiLine"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">(</span><span class="s2">"Files/raw/users.json"</span><span class="p">)</span>
+</code></pre></div>
+
+</div>
+</div>
+<p>JSON can be <strong>nested</strong>. Spark keeps the nesting as <code>struct</code> and <code>array</code> columns:</p>
+<div class="highlight"><pre><span></span><code><span class="n">orders</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"multiLine"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">(</span><span class="s2">"Files/raw/api_orders.json"</span><span class="p">)</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">printSchema</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>root
+ |-- order_id: long
+ |-- customer: struct
+ |    |-- id: long
+ |    |-- city: string
+ |-- items: array
+ |    |-- element: struct
+ |    |    |-- sku: string
+ |    |    |-- qty: long
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="n">orders</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="s2">"customer.city"</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>   <span class="c1"># dot notation reaches into structs</span>
+</code></pre></div>
+
+<p>You'll flatten arrays with <code>explode</code> in the next lesson.</p>
+<h2 id="reading-parquet">Reading Parquet</h2>
+<p>Parquet files carry their own schema, so there's nothing to configure:</p>
+<div class="highlight"><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">parquet</span><span class="p">(</span><span class="s2">"Files/curated/orders_parquet/"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Folders written with <code>partitionBy</code> look like <code>country=IN/</code>, <code>country=US/</code>. Spark turns those folder names back into a column and <strong>skips folders</strong> that your filter excludes (<em>partition pruning</em>):</p>
+<div class="highlight"><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">parquet</span><span class="p">(</span><span class="s2">"Files/curated/sales/"</span><span class="p">)</span>      <span class="c1"># has country=IN/, country=US/ …</span>
+<span class="n">df</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"country = 'IN'"</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>                    <span class="c1"># only reads the country=IN folder</span>
+</code></pre></div>
+
+<h2 id="reading-delta-tables">Reading Delta tables</h2>
+<p>In Fabric, Delta is the default and the format of every Lakehouse table.</p>
+<div class="highlight"><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">)</span>                         <span class="c1"># by name (default lakehouse, dbo)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"sales_lh.dbo.orders"</span><span class="p">)</span>           <span class="c1"># fully qualified</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"delta"</span><span class="p">)</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"Tables/dbo/orders"</span><span class="p">)</span>  <span class="c1"># by path</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">"SELECT * FROM orders WHERE amount &gt; 100"</span><span class="p">)</span>
+
+<span class="c1"># Time travel: read an older version (Lesson 16 goes deeper)</span>
+<span class="n">old</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"versionAsOf"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="other-handy-readers">Other handy readers</h2>
+<div class="highlight"><pre><span></span><code><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"Files/raw/app.log"</span><span class="p">)</span>                    <span class="c1"># one column "value" per line</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"xml"</span><span class="p">)</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"rowTag"</span><span class="p">,</span> <span class="s2">"order"</span><span class="p">)</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"Files/raw/orders.xml"</span><span class="p">)</span>  <span class="c1"># built into Spark 4</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">jdbc</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="s2">"dbo.customers"</span><span class="p">,</span> <span class="n">properties</span><span class="o">=</span><span class="n">props</span><span class="p">)</span>  <span class="c1"># databases (prefer Fabric pipelines/mirroring)</span>
+</code></pre></div>
+
+<h2 id="a-first-look-at-writing">A first look at writing</h2>
+<p>You'll go deep on writing in Lesson 16, but here's the pattern so you can save results now:</p>
+<div class="highlight"><pre><span></span><code><span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"orders_clean"</span><span class="p">)</span>              <span class="c1"># Delta table in Tables/</span>
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"orders_clean"</span><span class="p">)</span>                 <span class="c1"># add rows</span>
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">parquet</span><span class="p">(</span><span class="s2">"Files/exports/orders_parquet"</span><span class="p">)</span>  <span class="c1"># Parquet files in Files/</span>
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/exports/orders_csv"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="admonition note">
+<p class="admonition-title">Spark writes folders, not single files</p>
+<p><code>df.write.csv("Files/exports/orders_csv")</code> creates a <strong>folder</strong> containing one <code>part-0000…csv</code> file per partition, plus <code>_SUCCESS</code>. That's because each executor writes its own partition in parallel. For one small file, use <code>df.coalesce(1).write…</code> (only for small data!).</p>
+</div>
+<h2 id="inspecting-what-you-loaded">Inspecting what you loaded</h2>
+<div class="highlight"><pre><span></span><code><span class="n">df</span><span class="o">.</span><span class="n">printSchema</span><span class="p">()</span>          <span class="c1"># types</span>
+<span class="n">df</span><span class="o">.</span><span class="n">columns</span>                <span class="c1"># list of names</span>
+<span class="n">df</span><span class="o">.</span><span class="n">dtypes</span>                 <span class="c1"># [(name, type), …]</span>
+<span class="n">df</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>                <span class="c1"># rows (an action: runs a job)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">truncate</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>      <span class="c1"># count, mean, stddev, min, max for numeric columns</span>
+<span class="n">df</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>       <span class="c1"># + percentiles</span>
+<span class="n">display</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>               <span class="c1"># Fabric rich grid with column profiles</span>
+</code></pre></div>
+
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-build-a-test-dataframe-easy">1. Build a test DataFrame <span class="tag easy">Easy</span></h4>
+<p>Create a DataFrame of 3 products with columns <code>sku STRING, price DOUBLE, in_stock BOOLEAN</code> using a DDL schema string. Print the schema.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">products</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">(</span>
+    <span class="p">[(</span><span class="s2">"A1"</span><span class="p">,</span> <span class="mf">9.99</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="p">(</span><span class="s2">"B2"</span><span class="p">,</span> <span class="mf">24.5</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="p">(</span><span class="s2">"C3"</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="kc">True</span><span class="p">)],</span>
+    <span class="s2">"sku STRING, price DOUBLE, in_stock BOOLEAN"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">products</span><span class="o">.</span><span class="n">printSchema</span><span class="p">()</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-semicolon-csv-with-na-easy">2. Semicolon CSV with "NA" <span class="tag easy">Easy</span></h4>
+<p>A European vendor sends <code>Files/raw/prices.csv</code> with <code>;</code> as delimiter, a header row, and <code>NA</code> for missing values. Read it.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">prices</span> <span class="o">=</span> <span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span>
+          <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+          <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"sep"</span><span class="p">,</span> <span class="s2">";"</span><span class="p">)</span>
+          <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"nullValue"</span><span class="p">,</span> <span class="s2">"NA"</span><span class="p">)</span>
+          <span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/prices.csv"</span><span class="p">))</span>
+</code></pre></div>
+
+<p>(If decimals use a comma like <code>9,99</code>, read as string and fix with <code>regexp_replace</code> before casting.)</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-only-november-files-with-lineage-medium">3. Only November files, with lineage <span class="tag medium">Medium</span></h4>
+<p>Folder <code>Files/raw/sales/</code> has daily files <code>sales_2026-10-31.csv</code>, <code>sales_2026-11-01.csv</code>, … Read only November 2026 files and add a <code>source_file</code> column.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">nov</span> <span class="o">=</span> <span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/sales/sales_2026-11-*.csv"</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"source_file"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"_metadata.file_path"</span><span class="p">)))</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-pick-the-format-medium">4. Pick the format <span class="tag medium">Medium</span></h4>
+<p>Interview question: "Why do we land data as CSV/JSON but store it as Delta?"</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>We land data <strong>as it arrives</strong> (CSV/JSON from sources) so we keep an untouched copy for replay and audit. We store processed data as <strong>Delta</strong> because it's columnar Parquet underneath (reads only needed columns, compressed, with statistics for skipping), keeps the schema, and adds a transaction log: ACID writes, MERGE/UPDATE/DELETE, schema enforcement and time travel. In Fabric, Delta tables are also instantly usable by the SQL endpoint and Power BI Direct Lake.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-catch-the-bad-rows-hard">5. Catch the bad rows <span class="tag hard">Hard</span></h4>
+<p>Read <code>Files/raw/payments.csv</code> (columns <code>payment_id INT, amount DOUBLE, paid_on DATE</code>) so that malformed rows are <strong>kept aside</strong> in a table <code>payments_rejected</code> and good rows go to <code>payments</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">schema</span> <span class="o">=</span> <span class="s2">"payment_id INT, amount DOUBLE, paid_on DATE, _corrupt_record STRING"</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">schema</span><span class="p">(</span><span class="n">schema</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"mode"</span><span class="p">,</span> <span class="s2">"PERMISSIVE"</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"columnNameOfCorruptRecord"</span><span class="p">,</span> <span class="s2">"_corrupt_record"</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/payments.csv"</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">cache</span><span class="p">())</span>
+
+<span class="n">raw</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"_corrupt_record IS NOT NULL"</span><span class="p">)</span> \
+   <span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"payments_rejected"</span><span class="p">)</span>
+<span class="n">raw</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"_corrupt_record IS NULL"</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"_corrupt_record"</span><span class="p">)</span> \
+   <span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"payments"</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>cache()</code> matters: Spark doesn't allow queries that reference <em>only</em> the corrupt-record column on a raw CSV scan, and caching also avoids reading the file twice.</p>
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>spark.createDataFrame(data, schema)</code> for test data; <code>spark.range</code> for number sequences.</li>
+<li>Reader pattern: <code>spark.read.format().option().schema().load()</code>.</li>
+<li><strong>CSV</strong>: set <code>header</code>, <code>sep</code>, <code>quote/escape</code>, <code>multiLine</code>, <code>nullValue</code>, and a read <code>mode</code>. Avoid <code>inferSchema</code> in production.</li>
+<li><strong>JSON</strong>: JSON Lines by default; <code>multiLine=True</code> for arrays/pretty JSON; nesting becomes struct/array columns.</li>
+<li><strong>Parquet/Delta</strong>: columnar, typed, fast. Delta is the Fabric table format; read by name with <code>spark.read.table</code>.</li>
+<li>Read folders and globs; capture <code>_metadata.file_path</code> for lineage.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="03-pyspark/05-creating-reading-dataframes.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">← Fabric notebooks &amp; Lakehouses</a><a class="next" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#creating-dataframes-by-hand">Creating DataFrames by hand</a></li>
+<li><a href="#the-reader-pattern">The reader pattern</a></li>
+<li><a href="#row-vs-columnar-formats">Row vs columnar formats</a></li>
+<li><a href="#reading-csv">Reading CSV</a></li>
+<li><a href="#reading-many-files-at-once">Reading many files at once</a></li>
+<li><a href="#reading-json">Reading JSON</a></li>
+<li><a href="#reading-parquet">Reading Parquet</a></li>
+<li><a href="#reading-delta-tables">Reading Delta tables</a></li>
+<li><a href="#other-handy-readers">Other handy readers</a></li>
+<li><a href="#a-first-look-at-writing">A first look at writing</a></li>
+<li><a href="#inspecting-what-you-loaded">Inspecting what you loaded</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

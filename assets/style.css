@@ -91,7 +91,7 @@ h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 16px; }
 h2 { font-size: 1.45rem; margin-top: 2.2em; padding-top: .4em; border-top: 1px solid var(--border); }
 h3 { font-size: 1.15rem; margin-top: 1.6em; }
 code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
-:not(pre) > code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+:not(pre) > code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
 pre {
   background: var(--code-bg); padding: 14px 16px; border-radius: 10px; overflow-x: auto;
   border: 1px solid var(--border); line-height: 1.5; position: relative;
@@ -371,3 +371,4 @@ details[open] > summary { margin-bottom: 8px; }
 .walk-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--border); cursor: pointer; }
 .walk-dots i.on { background: var(--accent); }
 .walk-count { color: var(--muted); font-size: 13px; margin-left: 6px; }
+.walk-title { overflow-wrap: anywhere; }

@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nulls, duplicates &amp; data cleaning · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" open><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a class="active" data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Clean &amp; Customise</span><span class="time">⏱ 65 min</span></div><article class="lesson" data-lesson="03-pyspark/13-data-cleaning.html"><h1 id="handling-nulls-duplicates-and-dirty-data">Handling nulls, duplicates and dirty data</h1>
+<p>Real data is messy: missing values, the same customer typed three ways, duplicate events from a retrying API, <code>"N/A"</code> in a number column. Turning <strong>Bronze</strong> (raw) into <strong>Silver</strong> (clean, trustworthy) is mostly the work in this lesson.</p>
+<h2 id="a-messy-sample">A messy sample</h2>
+<div class="highlight"><pre><span></span><code><span class="n">raw</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([</span>
+    <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">" Asha "</span><span class="p">,</span>  <span class="s2">"pune"</span><span class="p">,</span>      <span class="s2">"asha@x.com"</span><span class="p">,</span>  <span class="s2">"120.50"</span><span class="p">,</span> <span class="s2">"2026-01-05"</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"Ravi"</span><span class="p">,</span>    <span class="s2">"DELHI"</span><span class="p">,</span>     <span class="kc">None</span><span class="p">,</span>          <span class="s2">"80"</span><span class="p">,</span>     <span class="s2">"2026-01-07"</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"Ravi"</span><span class="p">,</span>    <span class="s2">"DELHI"</span><span class="p">,</span>     <span class="kc">None</span><span class="p">,</span>          <span class="s2">"80"</span><span class="p">,</span>     <span class="s2">"2026-01-07"</span><span class="p">),</span>   <span class="c1"># exact duplicate</span>
+    <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s2">"Meena"</span><span class="p">,</span>   <span class="s2">"Pune "</span><span class="p">,</span>     <span class="s2">""</span><span class="p">,</span>            <span class="s2">"N/A"</span><span class="p">,</span>    <span class="s2">"2026-02-15"</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span>      <span class="kc">None</span><span class="p">,</span>        <span class="s2">"john@x.com"</span><span class="p">,</span>  <span class="s2">"-5"</span><span class="p">,</span>     <span class="s2">"2026-03-01"</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"Gautam"</span><span class="p">,</span>  <span class="s2">"Bengaluru"</span><span class="p">,</span> <span class="s2">"g@x.com"</span><span class="p">,</span>     <span class="s2">"300"</span><span class="p">,</span>    <span class="kc">None</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"Gautam"</span><span class="p">,</span>  <span class="s2">"Bangalore"</span><span class="p">,</span> <span class="s2">"g@x.com"</span><span class="p">,</span>     <span class="s2">"310"</span><span class="p">,</span>    <span class="s2">"2026-03-09"</span><span class="p">),</span>   <span class="c1"># newer version</span>
+<span class="p">],</span> <span class="s2">"id INT, name STRING, city STRING, email STRING, amount STRING, order_date STRING"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Count the problems: stray spaces, inconsistent case, a city spelled two ways, an empty-string email, <code>"N/A"</code> and a negative amount, a missing date, an exact duplicate, and two versions of customer 5.</p>
+<h2 id="step-1-profile-before-you-clean">Step 1: profile before you clean</h2>
+<p>Never clean blind. Measure first so you can prove the cleaning worked.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">functions</span> <span class="k">as</span> <span class="n">F</span>
+
+<span class="n">total</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+
+<span class="c1"># Null (and empty-string) count per column, in one pass</span>
+<span class="n">profile</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">select</span><span class="p">([</span>
+    <span class="n">F</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">when</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">isNull</span><span class="p">()</span> <span class="o">|</span> <span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">trim</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">c</span><span class="p">))</span> <span class="o">==</span> <span class="s2">""</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">otherwise</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">raw</span><span class="o">.</span><span class="n">columns</span>
+<span class="p">])</span>
+<span class="n">profile</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"rows:"</span><span class="p">,</span> <span class="n">total</span><span class="p">,</span>
+      <span class="s2">"| distinct rows:"</span><span class="p">,</span> <span class="n">raw</span><span class="o">.</span><span class="n">distinct</span><span class="p">()</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span>
+      <span class="s2">"| distinct ids:"</span><span class="p">,</span> <span class="n">raw</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span><span class="o">.</span><span class="n">distinct</span><span class="p">()</span><span class="o">.</span><span class="n">count</span><span class="p">())</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>+---+----+----+-----+------+----------+
+| id|name|city|email|amount|order_date|
++---+----+----+-----+------+----------+
+|  0|   1|   1|    3|     0|         1|
++---+----+----+-----+------+----------+
+rows: 7 | distinct rows: 6 | distinct ids: 5
+</code></pre></div>
+
+<p>In Fabric, <code>display(raw)</code> → <strong>Inspect</strong> gives you the same per-column profile with a click.</p>
+<h2 id="step-2-standardise-text">Step 2: standardise text</h2>
+<p>Trim, fix case, and turn empty strings and placeholder text into real nulls, <strong>for every string column in one go</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">string_cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">raw</span><span class="o">.</span><span class="n">schema</span><span class="o">.</span><span class="n">fields</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">dataType</span><span class="o">.</span><span class="n">simpleString</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"string"</span><span class="p">]</span>
+<span class="n">NULL_TOKENS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"N/A"</span><span class="p">,</span> <span class="s2">"NA"</span><span class="p">,</span> <span class="s2">"null"</span><span class="p">,</span> <span class="s2">"NULL"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">clean_str</span><span class="p">(</span><span class="n">c</span><span class="p">):</span>
+    <span class="n">trimmed</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">trim</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">c</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">F</span><span class="o">.</span><span class="n">when</span><span class="p">(</span><span class="n">trimmed</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">NULL_TOKENS</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">otherwise</span><span class="p">(</span><span class="n">trimmed</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+
+<span class="n">step2</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">select</span><span class="p">([</span><span class="n">clean_str</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">string_cols</span> <span class="k">else</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">raw</span><span class="o">.</span><span class="n">columns</span><span class="p">])</span>
+<span class="n">step2</span> <span class="o">=</span> <span class="p">(</span><span class="n">step2</span>
+         <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">initcap</span><span class="p">(</span><span class="s2">"name"</span><span class="p">))</span>
+         <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"city"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">initcap</span><span class="p">(</span><span class="s2">"city"</span><span class="p">))</span>
+         <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"email"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">lower</span><span class="p">(</span><span class="s2">"email"</span><span class="p">)))</span>
+</code></pre></div>
+
+<h3 id="mapping-inconsistent-values">Mapping inconsistent values</h3>
+<div class="highlight"><pre><span></span><code><span class="n">city_map</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Bangalore"</span><span class="p">:</span> <span class="s2">"Bengaluru"</span><span class="p">,</span> <span class="s2">"Bombay"</span><span class="p">:</span> <span class="s2">"Mumbai"</span><span class="p">,</span> <span class="s2">"Gurgaon"</span><span class="p">:</span> <span class="s2">"Gurugram"</span><span class="p">}</span>
+<span class="n">step2</span> <span class="o">=</span> <span class="n">step2</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">city_map</span><span class="p">,</span> <span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"city"</span><span class="p">])</span>
+</code></pre></div>
+
+<p>For long mapping lists, keep them in a small Delta table and <strong>join</strong> instead of hard-coding.</p>
+<h2 id="step-3-fix-types-safely">Step 3: fix types safely</h2>
+<div class="highlight"><pre><span></span><code><span class="n">step3</span> <span class="o">=</span> <span class="p">(</span><span class="n">step2</span>
+    <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">expr</span><span class="p">(</span><span class="s2">"try_cast(amount AS DECIMAL(10,2))"</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"order_date"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">expr</span><span class="p">(</span><span class="s2">"try_cast(order_date AS DATE)"</span><span class="p">)))</span>
+</code></pre></div>
+
+<p><code>try_cast</code> turns anything unconvertible into null instead of failing the whole job (Spark 4 ANSI mode). Because we've already measured nulls in Step 1, any <strong>new</strong> nulls are values that failed to convert, and we can count them.</p>
+<h2 id="step-4-duplicates">Step 4: duplicates</h2>
+<div class="walk" data-title="Three kinds of duplicates">
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt">
+<tr>
+<th>id</th>
+<th>name</th>
+<th>amount</th>
+<th>date</th>
+</tr>
+<tr class="hl-r">
+<td>2</td>
+<td>Ravi</td>
+<td>80</td>
+<td>2026-01-07</td>
+</tr>
+<tr class="hl-r">
+<td>2</td>
+<td>Ravi</td>
+<td>80</td>
+<td>2026-01-07</td>
+</tr>
+</table><span class="ar">.distinct()</span><table class="dt"><tr><th>id</th><th>name</th><th>amount</th><th>date</th></tr><tr class="hl-g"><td>2</td><td>Ravi</td><td>80</td><td>2026-01-07</td></tr></table></div>
+</div>
+<p class="say"><strong>Exact duplicates</strong>: every column identical (an API retry, a file loaded twice). <code>distinct()</code> or <code>dropDuplicates()</code> removes them.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt">
+<tr>
+<th>id</th>
+<th>city</th>
+<th>amount</th>
+</tr>
+<tr class="hl-y">
+<td>5</td>
+<td>Bengaluru</td>
+<td>300</td>
+</tr>
+<tr class="hl-y">
+<td>5</td>
+<td>Bengaluru</td>
+<td>310</td>
+</tr>
+</table><span class="ar">.dropDuplicates(["id"])</span><table class="dt"><tr><th>id</th><th>city</th><th>amount</th></tr><tr class="hl-y"><td>5</td><td>Bengaluru</td><td>??? 300 or 310</td></tr></table></div>
+</div>
+<p class="say"><strong>Key duplicates</strong>: same business key, different values. <code>dropDuplicates(["id"])</code> keeps <strong>one arbitrary row</strong>. Which one? Not guaranteed. Fine only if you truly don't care.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row top">
+<table class="dt">
+<tr>
+<th>id</th>
+<th>amount</th>
+<th>date</th>
+<th>rn</th>
+</tr>
+<tr class="hl-g">
+<td>5</td>
+<td>310</td>
+<td>2026-03-09</td>
+<td>1</td>
+</tr>
+<tr class="hl-r">
+<td>5</td>
+<td>300</td>
+<td><i>NULL</i></td>
+<td>2</td>
+</tr>
+</table><span class="ar">filter(rn == 1)</span><table class="dt"><tr><th>id</th><th>amount</th><th>date</th></tr><tr class="hl-g"><td>5</td><td>310</td><td>2026-03-09</td></tr></table></div>
+</div>
+<p class="say"><strong>Deterministic dedup</strong>: rank versions with <code>row_number()</code> over the key, ordered by a timestamp (newest first, nulls last), and keep rank 1. This is the production-grade way (Lesson 11).</p>
+</div>
+</div>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql.window</span><span class="w"> </span><span class="kn">import</span> <span class="n">Window</span>
+
+<span class="n">step4</span> <span class="o">=</span> <span class="n">step3</span><span class="o">.</span><span class="n">dropDuplicates</span><span class="p">()</span>                       <span class="c1"># 1. exact duplicates</span>
+
+<span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"order_date"</span><span class="p">)</span><span class="o">.</span><span class="n">desc_nulls_last</span><span class="p">())</span>
+<span class="n">step4</span> <span class="o">=</span> <span class="p">(</span><span class="n">step4</span>                                       <span class="c1"># 2. latest version per id</span>
+         <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">row_number</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+         <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"rn = 1"</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">))</span>
+</code></pre></div>
+
+<p>To <strong>report</strong> duplicates (not just drop them), group by the key and keep counts above 1:</p>
+<div class="highlight"><pre><span></span><code><span class="n">dupes</span> <span class="o">=</span> <span class="n">step3</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">()</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"count &gt; 1"</span><span class="p">)</span>
+<span class="n">dupes</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>                      <span class="c1"># which keys are duplicated, and how often</span>
+</code></pre></div>
+
+<h2 id="step-5-handle-the-remaining-nulls">Step 5: handle the remaining nulls</h2>
+<p>You have three choices for each column: <strong>drop</strong> the row, <strong>fill</strong> a default, or <strong>keep</strong> the null and flag it. The right answer depends on the business meaning.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Drop rows where a REQUIRED column is null</span>
+<span class="n">step5</span> <span class="o">=</span> <span class="n">step4</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">])</span>
+
+<span class="c1"># Other dropna options</span>
+<span class="n">df</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>                      <span class="c1"># drop if ANY column is null (usually too aggressive)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">how</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span>             <span class="c1"># drop only if ALL columns are null</span>
+<span class="n">df</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">thresh</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>              <span class="c1"># keep rows with at least 4 non-null values</span>
+
+<span class="c1"># Fill defaults per column (types must match)</span>
+<span class="n">step5</span> <span class="o">=</span> <span class="n">step5</span><span class="o">.</span><span class="n">fillna</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Unknown"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Unknown"</span><span class="p">})</span>
+
+<span class="c1"># Fill from another column or computed value</span>
+<span class="n">step5</span> <span class="o">=</span> <span class="n">step5</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"email"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">coalesce</span><span class="p">(</span><span class="s2">"email"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">lit</span><span class="p">(</span><span class="s2">"no-email@unknown"</span><span class="p">)))</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Typical choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary/business key is null</td>
+<td>Drop (or quarantine) the row</td>
+</tr>
+<tr>
+<td>Descriptive text (city, segment)</td>
+<td>Fill <code>"Unknown"</code> so groupBy has a clean bucket</td>
+</tr>
+<tr>
+<td>Measure (amount) unknown</td>
+<td>Keep null, <em>don't</em> fill 0 (0 would distort averages)</td>
+</tr>
+<tr>
+<td>Missing date</td>
+<td>Keep null or quarantine; never invent a date silently</td>
+</tr>
+<tr>
+<td>Boolean flag</td>
+<td>Fill <code>False</code> only if "missing" really means "no"</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-6-validate-with-rules-and-quarantine">Step 6: validate with rules and quarantine</h2>
+<p>Instead of silently dropping bad rows, <strong>split</strong> the data: good rows continue, bad rows go to a quarantine table with the reason. Analysts can then fix the source.</p>
+<div class="dg">
+<div class="dg-title">The quarantine pattern</div>
+<div class="dg-row"><span class="bx c-grey">Cleaned DataFrame</span><span class="ar"></span><span class="bx c-purple">Add a "dq_errors" array<small>one entry per failed rule</small></span></div>
+<div class="dg-row"><span class="ar ar-down">size(dq_errors) = 0</span><span class="ar ar-down">size(dq_errors) &gt; 0</span></div>
+<div class="dg-row"><span class="bx c-green">silver.orders<small>trusted rows</small></span><span class="bx c-red">quarantine.orders<small>bad rows + reasons + load time</small></span></div>
+</div>
+
+<div class="highlight"><pre><span></span><code><span class="n">rules</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"amount_missing"</span><span class="p">:</span>   <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span><span class="o">.</span><span class="n">isNull</span><span class="p">(),</span>
+    <span class="s2">"amount_negative"</span><span class="p">:</span>  <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="s2">"date_missing"</span><span class="p">:</span>     <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"order_date"</span><span class="p">)</span><span class="o">.</span><span class="n">isNull</span><span class="p">(),</span>
+    <span class="s2">"date_in_future"</span><span class="p">:</span>   <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"order_date"</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">F</span><span class="o">.</span><span class="n">current_date</span><span class="p">(),</span>
+    <span class="s2">"email_invalid"</span><span class="p">:</span>    <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"email"</span><span class="p">)</span><span class="o">.</span><span class="n">isNotNull</span><span class="p">()</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"email"</span><span class="p">)</span><span class="o">.</span><span class="n">rlike</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^[^@\s]+@[^@\s]+\.[^@\s]+$"</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="c1"># array of the names of failed rules (nulls removed)</span>
+<span class="n">errors</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+    <span class="n">F</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="o">*</span><span class="p">[</span><span class="n">F</span><span class="o">.</span><span class="n">when</span><span class="p">(</span><span class="n">cond</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">lit</span><span class="p">(</span><span class="n">name</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">cond</span> <span class="ow">in</span> <span class="n">rules</span><span class="o">.</span><span class="n">items</span><span class="p">()]),</span>
+    <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">isNotNull</span><span class="p">(),</span>
+<span class="p">)</span>
+<span class="n">checked</span> <span class="o">=</span> <span class="n">step4</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"dq_errors"</span><span class="p">,</span> <span class="n">errors</span><span class="p">)</span>
+
+<span class="n">good</span> <span class="o">=</span> <span class="n">checked</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="s2">"dq_errors"</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"dq_errors"</span><span class="p">)</span>
+<span class="n">bad</span>  <span class="o">=</span> <span class="n">checked</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="s2">"dq_errors"</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"quarantined_at"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">current_timestamp</span><span class="p">())</span>
+
+<span class="n">good</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">bad</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">,</span> <span class="s2">"order_date"</span><span class="p">,</span> <span class="s2">"dq_errors"</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">truncate</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>+---+------+----------+-----------------+
+|id |amount|order_date|dq_errors        |
++---+------+----------+-----------------+
+|3  |NULL  |2026-02-15|[amount_missing] |
+|4  |-5.00 |2026-03-01|[amount_negative]|
++---+------+----------+-----------------+
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="n">good</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"silver_orders"</span><span class="p">)</span>
+<span class="n">bad</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"quarantine_orders"</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="step-7-assert-so-pipelines-fail-loudly">Step 7: assert, so pipelines fail loudly</h2>
+<p>A pipeline that "succeeds" with garbage is worse than one that fails. Add a few hard checks at the end:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">assert_unique</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+    <span class="n">dupes</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">()</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"count &gt; 1"</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">dupes</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dupes</span><span class="si">}</span><span class="s2"> duplicate values of </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">assert_not_null</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">col</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">col</span><span class="p">)</span><span class="o">.</span><span class="n">isNull</span><span class="p">())</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> nulls in </span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2">"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">assert_bad_ratio</span><span class="p">(</span><span class="n">bad_count</span><span class="p">,</span> <span class="n">total</span><span class="p">,</span> <span class="n">max_ratio</span><span class="o">=</span><span class="mf">0.05</span><span class="p">):</span>
+    <span class="n">ratio</span> <span class="o">=</span> <span class="n">bad_count</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">ratio</span> <span class="o">&lt;=</span> <span class="n">max_ratio</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ratio</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> rows quarantined (limit </span><span class="si">{</span><span class="n">max_ratio</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">)"</span>
+
+<span class="n">assert_unique</span><span class="p">(</span><span class="n">good</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">)</span>
+<span class="n">assert_not_null</span><span class="p">(</span><span class="n">good</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">)</span>
+<span class="n">assert_bad_ratio</span><span class="p">(</span><span class="n">bad</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span> <span class="n">raw</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span> <span class="n">max_ratio</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+</code></pre></div>
+
+<p>In Fabric, a failed <code>assert</code> fails the notebook run, so the pipeline's retry/alert logic (Section 4) kicks in. Section 10 covers data-quality tools in depth.</p>
+<h2 id="the-whole-thing-as-one-reusable-function">The whole thing as one reusable function</h2>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">clean_orders</span><span class="p">(</span><span class="n">raw_df</span><span class="p">):</span>
+    <span class="n">string_cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">raw_df</span><span class="o">.</span><span class="n">schema</span><span class="o">.</span><span class="n">fields</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">dataType</span><span class="o">.</span><span class="n">simpleString</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"string"</span><span class="p">]</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">raw_df</span><span class="o">.</span><span class="n">select</span><span class="p">([</span><span class="n">clean_str</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">string_cols</span> <span class="k">else</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">raw_df</span><span class="o">.</span><span class="n">columns</span><span class="p">])</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">initcap</span><span class="p">(</span><span class="s2">"name"</span><span class="p">))</span>
+            <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"city"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">initcap</span><span class="p">(</span><span class="s2">"city"</span><span class="p">))</span>
+            <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"email"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">lower</span><span class="p">(</span><span class="s2">"email"</span><span class="p">))</span>
+            <span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">city_map</span><span class="p">,</span> <span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"city"</span><span class="p">])</span>
+            <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">expr</span><span class="p">(</span><span class="s2">"try_cast(amount AS DECIMAL(10,2))"</span><span class="p">))</span>
+            <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"order_date"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">expr</span><span class="p">(</span><span class="s2">"try_cast(order_date AS DATE)"</span><span class="p">))</span>
+            <span class="o">.</span><span class="n">dropDuplicates</span><span class="p">())</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"order_date"</span><span class="p">)</span><span class="o">.</span><span class="n">desc_nulls_last</span><span class="p">())</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">row_number</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"rn = 1"</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">fillna</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Unknown"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Unknown"</span><span class="p">})</span>
+
+<span class="n">silver</span> <span class="o">=</span> <span class="n">clean_orders</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Small, pure functions like this (DataFrame in, DataFrame out) are easy to test with a 5-row DataFrame, which is exactly what Section 9 (CI/CD) will do.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-duplicate-emails-easy">1. Duplicate Emails <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/duplicate-emails/">LeetCode 182</a>. Report all duplicate emails in <code>Person(id, email)</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">person</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"email"</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">()</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"count &gt; 1"</span><span class="p">)</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"email"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"Email"</span><span class="p">))</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-delete-duplicate-emails-easy">2. Delete Duplicate Emails <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/delete-duplicate-emails/">LeetCode 196</a>. Keep only the row with the <strong>smallest id</strong> for each email.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"email"</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span>
+<span class="n">person</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">row_number</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"rn = 1"</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">)</span>
+<span class="c1"># or: person.groupBy("email").agg(F.min("id").alias("id"))</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-null-report-medium">3. Null report <span class="tag medium">Medium</span></h4>
+<p>Write a function <code>null_report(df)</code> returning a DataFrame with columns <code>column, nulls, pct_null</code> (one row per column), sorted by <code>pct_null</code> desc.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">null_report</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">select</span><span class="p">([</span><span class="n">F</span><span class="o">.</span><span class="n">count_if</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">isNull</span><span class="p">())</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">])</span><span class="o">.</span><span class="n">first</span><span class="p">()</span><span class="o">.</span><span class="n">asDict</span><span class="p">()</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[(</span><span class="n">c</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">n</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+    <span class="k">return</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"column STRING, nulls LONG, pct_null DOUBLE"</span><span class="p">)</span> \
+                <span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">desc</span><span class="p">(</span><span class="s2">"pct_null"</span><span class="p">))</span>
+
+<span class="n">null_report</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+
+<p>One Spark job computes all the counts; the small result is reshaped in Python.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-phone-number-cleanup-medium">4. Phone number cleanup <span class="tag medium">Medium</span></h4>
+<p>Column <code>phone</code> contains values like <code>+91 98765-43210</code>, <code>09876543210</code>, <code>98765 43210</code>, <code>12345</code>. Produce <code>phone_clean</code> = the last 10 digits if there are at least 10 digits, else null, plus <code>phone_valid</code> boolean.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">digits</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">regexp_replace</span><span class="p">(</span><span class="s2">"phone"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"\D"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"phone_clean"</span><span class="p">,</span>
+                    <span class="n">F</span><span class="o">.</span><span class="n">when</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">length</span><span class="p">(</span><span class="n">digits</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">10</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">substring</span><span class="p">(</span><span class="n">digits</span><span class="p">,</span> <span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">)))</span>
+        <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"phone_valid"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"phone_clean"</span><span class="p">)</span><span class="o">.</span><span class="n">isNotNull</span><span class="p">()))</span>
+</code></pre></div>
+
+<p><code>substring(col, -10, 10)</code> takes 10 characters starting 10 from the end.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-design-question-medium">5. Design question <span class="tag medium">Medium</span></h4>
+<p>"Your daily load received the same file twice and revenue doubled on the dashboard. How do you make the pipeline safe against this?"</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Make the load <strong>idempotent</strong>: (1) dedupe within the batch on the business key (<code>order_id</code>) keeping the latest version; (2) instead of blind <code>append</code>, <code>MERGE</code> into the Silver Delta table on <code>order_id</code> so re-loading the same rows updates instead of inserting (Lesson 16); (3) record processed file names (<code>_metadata.file_path</code>) in a control table and skip files already loaded; (4) add an <code>assert_unique(order_id)</code> check so the run fails before bad numbers reach Gold.</p>
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><strong>Profile first</strong>: nulls per column, distinct counts, duplicates.</li>
+<li><strong>Standardise</strong> strings in one <code>select</code> over all string columns; map variants with <code>replace</code> or a lookup table.</li>
+<li><strong>Cast with <code>try_cast</code></strong>, then count the new nulls.</li>
+<li><strong>Dedup</strong>: <code>distinct</code> for exact copies; <code>row_number</code> + filter for "latest per key".</li>
+<li><strong>Nulls</strong>: drop required, fill descriptive, keep unknown measures as null.</li>
+<li><strong>Quarantine</strong> failing rows with reasons, and <strong>assert</strong> key rules so bad data fails loudly.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="03-pyspark/13-data-cleaning.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../03-pyspark/12-spark-sql-temp-views.html">← Spark SQL &amp; temp views</a><a class="next" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#a-messy-sample">A messy sample</a></li>
+<li><a href="#step-1-profile-before-you-clean">Step 1: profile before you clean</a></li>
+<li><a href="#step-2-standardise-text">Step 2: standardise text</a></li>
+<li><a href="#step-3-fix-types-safely">Step 3: fix types safely</a></li>
+<li><a href="#step-4-duplicates">Step 4: duplicates</a></li>
+<li><a href="#step-5-handle-the-remaining-nulls">Step 5: handle the remaining nulls</a></li>
+<li><a href="#step-6-validate-with-rules-and-quarantine">Step 6: validate with rules and quarantine</a></li>
+<li><a href="#step-7-assert-so-pipelines-fail-loudly">Step 7: assert, so pipelines fail loudly</a></li>
+<li><a href="#the-whole-thing-as-one-reusable-function">The whole thing as one reusable function</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
