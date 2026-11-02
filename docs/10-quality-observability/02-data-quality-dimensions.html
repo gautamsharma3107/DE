@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data quality dimensions · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" open><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li><li><a class="active" data-lesson="10-quality-observability/02-data-quality-dimensions.html" href="../10-quality-observability/02-data-quality-dimensions.html">Data quality dimensions</a></li><li><a data-lesson="10-quality-observability/03-observability-pillars.html" href="../10-quality-observability/03-observability-pillars.html">The five pillars of data observability</a></li><li class="nav-group">Detecting problems</li><li><a data-lesson="10-quality-observability/04-freshness-sla.html" href="../10-quality-observability/04-freshness-sla.html">Freshness checks and SLA monitoring</a></li><li><a data-lesson="10-quality-observability/05-volume-schema-changes.html" href="../10-quality-observability/05-volume-schema-changes.html">Volume checks and schema-change detection</a></li><li><a data-lesson="10-quality-observability/06-anomaly-detection.html" href="../10-quality-observability/06-anomaly-detection.html">Anomaly detection in data pipelines</a></li><li class="nav-group">Lineage</li><li><a data-lesson="10-quality-observability/07-lineage-concepts.html" href="../10-quality-observability/07-lineage-concepts.html">Data lineage: concepts</a></li><li><a data-lesson="10-quality-observability/08-lineage-fabric-purview.html" href="../10-quality-observability/08-lineage-fabric-purview.html">Lineage in Fabric and Microsoft Purview</a></li><li class="nav-group">Testing data</li><li><a data-lesson="10-quality-observability/09-data-contracts.html" href="../10-quality-observability/09-data-contracts.html">Data contracts and expectations</a></li><li><a data-lesson="10-quality-observability/10-fabric-native-checks.html" href="../10-quality-observability/10-fabric-native-checks.html">Quality checks built into Fabric</a></li><li><a data-lesson="10-quality-observability/11-great-expectations.html" href="../10-quality-observability/11-great-expectations.html">Great Expectations deep dive</a></li><li><a data-lesson="10-quality-observability/12-dbt-tests-docs.html" href="../10-quality-observability/12-dbt-tests-docs.html">dbt tests and documentation</a></li><li class="nav-group">Operating</li><li><a data-lesson="10-quality-observability/13-monitoring-dashboards-alerting.html" href="../10-quality-observability/13-monitoring-dashboards-alerting.html">Monitoring dashboards and alerting</a></li><li><a data-lesson="10-quality-observability/14-observability-platforms.html" href="../10-quality-observability/14-observability-platforms.html">Data observability platforms overview</a></li><li><a data-lesson="10-quality-observability/15-incident-response.html" href="../10-quality-observability/15-incident-response.html">Incident response for data pipelines</a></li><li class="nav-group">Practice</li><li><a data-lesson="10-quality-observability/16-project-dq-framework.html" href="../10-quality-observability/16-project-dq-framework.html">Project: build a data quality framework in Fabric</a></li><li><a data-lesson="10-quality-observability/17-interview-practice.html" href="../10-quality-observability/17-interview-practice.html">Quality and observability interview practice</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔍 Quality &amp; Observability › Foundations</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="10-quality-observability/02-data-quality-dimensions.html"><h1 id="data-quality-dimensions">Data quality dimensions</h1>
+<p>"The data is bad" isn't something anyone can fix. <em>"4% of orders since Tuesday have no customer_id"</em> is. <strong>Data quality dimensions</strong> are the vocabulary that turns a vague complaint into a precise, measurable rule. Every data quality tool you'll ever use (Great Expectations, dbt tests, Purview, Soda, Monte Carlo) is organised around them.</p>
+<h2 id="what-good-data-means">What "good data" means</h2>
+<p>Good data is data that is <strong>fit for its purpose</strong>. The same table can be good enough for one use and not for another: a marketing dashboard can live with 1% missing emails, but a billing job that emails invoices can't. So quality is always measured <strong>against a rule that someone needs</strong>, never in the abstract.</p>
+<div class="dg">
+<div class="dg-title">The six dimensions you'll hear about most</div>
+<div class="dg-row">
+<span class="bx c-blue">🎯 Accuracy<small>matches the real world</small></span>
+<span class="bx c-green">🧩 Completeness<small>nothing missing</small></span>
+<span class="bx c-purple">🔁 Consistency<small>agrees everywhere</small></span>
+</div>
+<div class="dg-row">
+<span class="bx c-yellow">⏱ Timeliness<small>available when needed</small></span>
+<span class="bx c-red">📏 Validity<small>follows the rules/format</small></span>
+<span class="bx c-grey">☝️ Uniqueness<small>recorded once</small></span>
+</div>
+<div class="dg-cap">The coordinator's list has four (accuracy, completeness, consistency, timeliness). Most teams add validity and uniqueness, because they're the easiest to test automatically.</div>
+</div>
+
+<p>Watch all six find problems in one small table:</p>
+<div class="viz" data-viz="dq-scan"></div>
+
+<p>Let's take each one properly, with a definition, examples, how to measure it, and the SQL.</p>
+<p>We'll use this Silver table throughout:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- silver.orders</span>
+<span class="n">order_id</span><span class="w">     </span><span class="nb">INT</span>
+<span class="n">customer_id</span><span class="w">  </span><span class="n">STRING</span>
+<span class="n">amount</span><span class="w">       </span><span class="nb">DECIMAL</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">currency</span><span class="w">     </span><span class="n">STRING</span>
+<span class="n">order_date</span><span class="w">   </span><span class="nb">DATE</span>
+<span class="n">status</span><span class="w">       </span><span class="n">STRING</span><span class="w">      </span><span class="c1">-- 'paid', 'refunded', 'cancelled'</span>
+<span class="n">email</span><span class="w">        </span><span class="n">STRING</span>
+<span class="n">_loaded_at</span><span class="w">   </span><span class="k">TIMESTAMP</span><span class="w">   </span><span class="c1">-- when our pipeline wrote the row</span>
+</code></pre></div>
+
+<h2 id="1-completeness-is-anything-missing">1. Completeness: is anything missing?</h2>
+<p><strong>Definition:</strong> the required data is present. Two levels:</p>
+<ul>
+<li><strong>Column completeness:</strong> required values aren't <code>NULL</code> or blank.</li>
+<li><strong>Record completeness:</strong> all the rows that should exist do exist (no missing day, no missing store).</li>
+</ul>
+<div class="dg">
+<div class="dg-title">Two kinds of "missing"</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">Missing values</span><table class="dt"><tr><th>order_id</th><th>customer_id</th></tr><tr><td>1</td><td>C1</td></tr><tr class="hl-r"><td>2</td><td>NULL</td></tr><tr><td>3</td><td>C3</td></tr></table></div>
+<div class="dg-col"><span class="dg-label">Missing rows</span><table class="dt"><tr><th>store</th><th>sales_date</th></tr><tr><td>Delhi</td><td>11-01</td></tr><tr><td>Mumbai</td><td>11-01</td></tr><tr class="hl-r"><td>Pune</td><td>(no row!)</td></tr></table></div>
+</div>
+<div class="dg-cap">Missing values are easy to spot with a NULL count. Missing rows are sneakier: you have to compare with a list of what should be there.</div>
+</div>
+
+<div class="highlight"><pre><span></span><code><span class="c1">-- Column completeness: % of rows with a value, per required column</span>
+<span class="k">SELECT</span>
+<span class="w">  </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">                                            </span><span class="k">AS</span><span class="w"> </span><span class="n">total_rows</span><span class="p">,</span>
+<span class="w">  </span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">customer_id</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">               </span><span class="k">AS</span><span class="w"> </span><span class="n">customer_id_pct</span><span class="p">,</span><span class="w">   </span><span class="c1">-- COUNT(col) skips NULLs</span>
+<span class="w">  </span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="k">TRIM</span><span class="p">(</span><span class="n">email</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">email_pct</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">order_date</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">DATE</span><span class="w"> </span><span class="s1">'2026-11-01'</span><span class="p">;</span>
+
+<span class="c1">-- Record completeness: which stores sent nothing yesterday?</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">store_id</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">gold</span><span class="p">.</span><span class="n">dim_store</span><span class="w"> </span><span class="n">s</span>
+<span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">sales</span><span class="w"> </span><span class="n">x</span>
+<span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">store_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">store_id</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">sales_date</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">DATE</span><span class="w"> </span><span class="s1">'2026-11-01'</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">store_id</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">is_active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="admonition tip">
+<p class="admonition-title">Blank is the new NULL</p>
+<p>Source systems love sending <code>''</code>, <code>'N/A'</code>, <code>'-'</code> or <code>'null'</code> (the text). Treat them as missing in your checks, or better, convert them to real <code>NULL</code> in Silver.</p>
+</div>
+<h2 id="2-uniqueness-is-each-thing-recorded-once">2. Uniqueness: is each thing recorded once?</h2>
+<p><strong>Definition:</strong> no entity appears more than once where it should be unique. The most common cause in pipelines is a <strong>non-idempotent retry</strong> that appends the same batch twice (Section 4, Lesson 3).</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Duplicate keys</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">order_id</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">copies</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">order_id</span>
+<span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+
+<span class="c1">-- Uniqueness % in one number</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="n">order_id</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">uniqueness_pct</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Duplicates matter because every <code>SUM</code> downstream double-counts them, silently.</p>
+<h2 id="3-validity-does-it-follow-the-rules">3. Validity: does it follow the rules?</h2>
+<p><strong>Definition:</strong> values conform to the agreed <strong>type, format, range or set</strong>. Validity is checked against rules, not against the real world.</p>
+<table>
+<thead>
+<tr>
+<th>Rule type</th>
+<th>Example</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type</td>
+<td><code>amount</code> is a number</td>
+<td><code>try_cast(amount AS DECIMAL(10,2)) IS NOT NULL</code></td>
+</tr>
+<tr>
+<td>Range</td>
+<td><code>amount</code> between 0 and 100,000</td>
+<td><code>amount BETWEEN 0 AND 100000</code></td>
+</tr>
+<tr>
+<td>Set (domain)</td>
+<td><code>status</code> in a known list</td>
+<td><code>status IN ('paid','refunded','cancelled')</code></td>
+</tr>
+<tr>
+<td>Format / pattern</td>
+<td>email looks like an email</td>
+<td><code>email RLIKE '^[^@\\s]+@[^@\\s]+\\.[a-z]{2,}$'</code></td>
+</tr>
+<tr>
+<td>Cross-field</td>
+<td><code>ship_date</code> ≥ <code>order_date</code></td>
+<td><code>ship_date &gt;= order_date</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="c1">-- One query, one row of validity scores</span>
+<span class="k">SELECT</span>
+<span class="w">  </span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w">                                 </span><span class="k">AS</span><span class="w"> </span><span class="n">amount_valid_pct</span><span class="p">,</span>
+<span class="w">  </span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'paid'</span><span class="p">,</span><span class="s1">'refunded'</span><span class="p">,</span><span class="s1">'cancelled'</span><span class="p">)</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w">     </span><span class="k">AS</span><span class="w"> </span><span class="n">status_valid_pct</span><span class="p">,</span>
+<span class="w">  </span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">email</span><span class="w"> </span><span class="n">RLIKE</span><span class="w"> </span><span class="s1">'^[^@\\s]+@[^@\\s]+\\.[a-z]{2,}$'</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">email_valid_pct</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="4-accuracy-does-it-match-reality">4. Accuracy: does it match reality?</h2>
+<p><strong>Definition:</strong> the value is <strong>correct</strong>: it matches the real-world thing it describes. This is the hardest dimension, because a value can be perfectly <em>valid</em> and still <em>wrong</em>.</p>
+<div class="split">
+<div>
+<p><strong>Valid but inaccurate</strong></p>
+<ul>
+<li>Birth date <code>1990-04-07</code> when the person was born on <code>1990-07-04</code> (day/month swapped).</li>
+<li>Price <code>19.99</code> when the real price is <code>199.90</code>.</li>
+<li>Country <code>US</code> for a customer in Australia.</li>
+</ul>
+<p>Every rule passes. The data is still wrong.</p>
+</div>
+<div>
+<p><strong>How to check accuracy</strong></p>
+<ul>
+<li><strong>Reconcile</strong> with a trusted source: our total revenue for October vs the finance ledger.</li>
+<li><strong>Sample and verify</strong> a few rows by hand against the source app.</li>
+<li><strong>Plausibility rules:</strong> order date not in the future, age between 0 and 120.</li>
+<li><strong>Cross-check</strong> two systems that should agree.</li>
+</ul>
+</div>
+</div>
+<p>Reconciliation is the workhorse of accuracy checks in pipelines:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Does Gold still add up to what the source system reported?</span>
+<span class="k">WITH</span><span class="w"> </span><span class="n">src</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">order_date</span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">src_total</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">src_rows</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">bronze</span><span class="p">.</span><span class="n">orders_source_snapshot</span><span class="w">          </span><span class="c1">-- what the source said</span>
+<span class="w">  </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">order_date</span>
+<span class="p">),</span><span class="w"> </span><span class="n">gold</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">order_date</span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">revenue</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">gold_total</span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">order_count</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">gold_rows</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">gold</span><span class="p">.</span><span class="n">fact_daily_sales</span>
+<span class="w">  </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">order_date</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">order_date</span><span class="p">,</span><span class="w"> </span><span class="n">src_total</span><span class="p">,</span><span class="w"> </span><span class="n">gold_total</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">gold_total</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">src_total</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">src_total</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">diff_pct</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">src</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">gold</span><span class="w"> </span><span class="k">g</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="p">(</span><span class="n">order_date</span><span class="p">)</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="k">ABS</span><span class="p">(</span><span class="n">gold_total</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">src_total</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">005</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">src_total</span><span class="p">;</span><span class="w">   </span><span class="c1">-- flag &gt;0.5% difference</span>
+</code></pre></div>
+
+<h2 id="5-consistency-does-it-agree-everywhere">5. Consistency: does it agree everywhere?</h2>
+<p><strong>Definition:</strong> the same fact is represented the <strong>same way</strong>, and related data <strong>agrees</strong>, across rows, columns, tables and systems.</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Inconsistent example</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Format</td>
+<td><code>'PAID'</code>, <code>'paid'</code>, <code>'Paid '</code></td>
+<td><code>SELECT DISTINCT status</code>, then standardise in Silver</td>
+</tr>
+<tr>
+<td>Referential</td>
+<td>order points to customer <code>C9</code>, who doesn't exist</td>
+<td>anti-join fact → dimension</td>
+</tr>
+<tr>
+<td>Cross-system</td>
+<td>CRM says 1,204 active customers, warehouse says 1,190</td>
+<td>reconcile counts</td>
+</tr>
+<tr>
+<td>Internal</td>
+<td><code>total</code> ≠ <code>quantity × unit_price</code></td>
+<td>row-level rule</td>
+</tr>
+<tr>
+<td>Over time</td>
+<td><code>country</code> changes from <code>IN</code> to <code>India</code> on 3 March</td>
+<td>compare distinct values day over day</td>
+</tr>
+</tbody>
+</table>
+<p>The referential check (orphans) is the most important one in a star schema:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Facts whose customer isn't in the dimension ("orphans")</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">customer_id</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">orphan_rows</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">gold</span><span class="p">.</span><span class="n">fact_sales</span><span class="w"> </span><span class="n">f</span>
+<span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">gold</span><span class="p">.</span><span class="n">dim_customer</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">customer_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">customer_id</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">customer_id</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">customer_id</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Orphans disappear from any report that joins fact to dimension with an inner join, so revenue silently drops.</p>
+<h2 id="6-timeliness-is-it-there-when-needed">6. Timeliness: is it there when needed?</h2>
+<p><strong>Definition:</strong> data is <strong>available and up to date</strong> when people need it. Two related measures:</p>
+<ul>
+<li><strong>Freshness (age):</strong> how old is the newest data? <code>now() − MAX(_loaded_at)</code>.</li>
+<li><strong>Latency (delay):</strong> how long between the event happening and the data being usable? <code>_loaded_at − event_time</code>.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span>
+<span class="w">  </span><span class="k">MAX</span><span class="p">(</span><span class="n">_loaded_at</span><span class="p">)</span><span class="w">                                                </span><span class="k">AS</span><span class="w"> </span><span class="n">newest_load</span><span class="p">,</span>
+<span class="w">  </span><span class="p">(</span><span class="n">unix_timestamp</span><span class="p">(</span><span class="k">current_timestamp</span><span class="p">())</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">unix_timestamp</span><span class="p">(</span><span class="k">MAX</span><span class="p">(</span><span class="n">_loaded_at</span><span class="p">)))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">3600</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">hours_since_load</span><span class="p">,</span>
+<span class="w">  </span><span class="n">PERCENTILE</span><span class="p">(</span><span class="n">unix_timestamp</span><span class="p">(</span><span class="n">_loaded_at</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">unix_timestamp</span><span class="p">(</span><span class="k">CAST</span><span class="p">(</span><span class="n">order_date</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="p">)),</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">95</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">3600</span><span class="p">.</span><span class="mi">0</span>
+<span class="w">                                                                 </span><span class="k">AS</span><span class="w"> </span><span class="n">p95_latency_hours</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">orders</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Timeliness gets a whole lesson (Lesson 4), because it's the dimension that breaks most often and is noticed fastest.</p>
+<h2 id="turning-dimensions-into-scores">Turning dimensions into scores</h2>
+<p>A useful habit: compute one <strong>score per dimension per table per day</strong>, store it, and chart it. It turns quality from a feeling into a trend line.</p>
+<div class="dg">
+<div class="dg-title">A data quality scorecard for silver.orders (2026-11-01)</div>
+<div class="dg-row"><table class="dt"><tr><th>dimension</th><th>rule</th><th>score</th><th>target</th><th>status</th></tr>
+<tr><td>Completeness</td><td>customer_id not null</td><td>99.6%</td><td>≥ 99.5%</td><td class="hl-g">✓</td></tr>
+<tr><td>Uniqueness</td><td>order_id unique</td><td>100%</td><td>100%</td><td class="hl-g">✓</td></tr>
+<tr><td>Validity</td><td>amount ≥ 0</td><td>99.98%</td><td>≥ 99.9%</td><td class="hl-g">✓</td></tr>
+<tr><td>Consistency</td><td>customer exists in dim</td><td>97.1%</td><td>≥ 99.9%</td><td class="hl-r">✗</td></tr>
+<tr><td>Accuracy</td><td>revenue vs ledger ±0.5%</td><td>−0.1%</td><td>±0.5%</td><td class="hl-g">✓</td></tr>
+<tr><td>Timeliness</td><td>loaded by 06:00</td><td>04:12</td><td>06:00</td><td class="hl-g">✓</td></tr>
+</table></div>
+<div class="dg-cap">A target per rule is what turns a measurement into a pass/fail. Lesson 16 builds this exact table automatically for every table in a Fabric Lakehouse.</div>
+</div>
+
+<p>The scores are usually computed as <code>passing rows ÷ checked rows</code>. That's exactly what tools like Purview data quality and Great Expectations' <code>mostly=</code> parameter do.</p>
+<h2 id="not-every-failure-is-equal-severity">Not every failure is equal: severity</h2>
+<p>Decide up front what each rule should <strong>do</strong> when it fails:</p>
+<table>
+<thead>
+<tr>
+<th>Severity</th>
+<th>Meaning</th>
+<th>Action</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Critical / blocking</strong></td>
+<td>Data would mislead decisions</td>
+<td>Stop the pipeline; Gold is not refreshed</td>
+<td>duplicate <code>order_id</code>, negative revenue total</td>
+</tr>
+<tr>
+<td><strong>Warning</strong></td>
+<td>Worth a look, not worth stopping</td>
+<td>Load the data, alert the owner</td>
+<td>0.3% of emails invalid</td>
+</tr>
+<tr>
+<td><strong>Info</strong></td>
+<td>Tracked for trends only</td>
+<td>Store the metric, no alert</td>
+<td>% of orders with a promo code</td>
+</tr>
+</tbody>
+</table>
+<p>Fabric materialized lake views, Great Expectations and dbt all support exactly this split (<code>FAIL</code>/<code>DROP</code>, <code>severity: warn</code>, and so on). You'll see them in Lessons 10 to 12.</p>
+<h2 id="where-problems-come-from">Where problems come from</h2>
+<div class="dg">
+<div class="dg-title">Root causes, and which dimension they usually break</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Source systems<small>manual entry typos<br>app bugs, new versions<br>→ accuracy, validity</small></span></div>
+<div class="dg-col"><span class="bx c-purple">Upstream changes<small>renamed/dropped columns<br>new codes in a list<br>→ completeness, consistency</small></span></div>
+<div class="dg-col"><span class="bx c-yellow">Pipelines (us!)<small>non-idempotent retries<br>wrong joins, bad filters<br>→ uniqueness, completeness</small></span></div>
+<div class="dg-col"><span class="bx c-red">Timing<small>late files, outages<br>disabled schedules<br>→ timeliness</small></span></div>
+</div>
+</div>
+
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-name-the-dimension-easy">1. Name the dimension <span class="tag easy">Easy</span></h4>
+<p>Which dimension does each problem break? (a) 312 orders appear twice. (b) <code>country</code> contains both <code>'IN'</code> and <code>'India'</code>. (c) The nightly load landed at 11:00 instead of 03:00. (d) <code>postcode</code> is <code>NULL</code> for 8% of customers. (e) A product's weight is <code>5</code> when it actually weighs <code>0.5</code>. (f) <code>status = 'shiped'</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) Uniqueness. (b) Consistency (same fact, two representations). (c) Timeliness. (d) Completeness. (e) Accuracy: <code>5</code> is a valid weight, it's just wrong. (f) Validity: not in the allowed set (it's also a consistency issue once both spellings exist).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-valid-or-accurate-easy">2. Valid or accurate? <span class="tag easy">Easy</span></h4>
+<p>Explain the difference between validity and accuracy with your own example, and say which one can be fully automated.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Validity = conforms to rules (type, range, format, allowed values). Accuracy = matches reality. Example: a phone number <code>+91 98765 43210</code> is valid (right format) but inaccurate if it belongs to someone else. Validity can be fully automated with rules. Accuracy can only be <em>approximated</em> automatically (reconciliation with a trusted source, plausibility checks); fully verifying it needs a trusted reference or a human.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-write-the-scorecard-query-medium">3. Write the scorecard query <span class="tag medium">Medium</span></h4>
+<p>For <code>silver.customers(customer_id, email, country, signup_date)</code>, write one query returning: total rows, % with non-blank email, % of <code>customer_id</code> that are unique, % of <code>country</code> in <code>('IN','US','GB','DE')</code>, and % of <code>signup_date</code> not in the future.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span>
+<span class="w">  </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">                                                                    </span><span class="k">AS</span><span class="w"> </span><span class="n">total_rows</span><span class="p">,</span>
+<span class="w">  </span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">email</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">TRIM</span><span class="p">(</span><span class="n">email</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">email_complete_pct</span><span class="p">,</span>
+<span class="w">  </span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="n">customer_id</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">                              </span><span class="k">AS</span><span class="w"> </span><span class="n">customer_id_unique_pct</span><span class="p">,</span>
+<span class="w">  </span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">country</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'IN'</span><span class="p">,</span><span class="s1">'US'</span><span class="p">,</span><span class="s1">'GB'</span><span class="p">,</span><span class="s1">'DE'</span><span class="p">)</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w">   </span><span class="k">AS</span><span class="w"> </span><span class="n">country_valid_pct</span><span class="p">,</span>
+<span class="w">  </span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">signup_date</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="k">current_date</span><span class="p">()</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w">      </span><span class="k">AS</span><span class="w"> </span><span class="n">signup_plausible_pct</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">silver</span><span class="p">.</span><span class="n">customers</span><span class="p">;</span>
+</code></pre></div>
+
+<p><code>AVG(CASE WHEN rule THEN 1 ELSE 0 END)</code> is the standard trick: the average of 1s and 0s is the share of rows that pass.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-choose-severities-medium">4. Choose severities <span class="tag medium">Medium</span></h4>
+<p>For a Gold <code>fact_sales</code> table feeding the CFO's dashboard, classify each rule as blocking, warning or info: (a) <code>sale_id</code> unique; (b) <code>discount_pct</code> ≤ 50%; (c) every <code>product_id</code> exists in <code>dim_product</code>; (d) 2% of rows have a <code>NULL</code> <code>promo_code</code>; (e) total revenue within ±1% of the finance ledger.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <strong>Blocking</strong>: duplicates double revenue. (b) <strong>Warning</strong>: unusual discounts happen; a human should look but it shouldn't stop the CFO's numbers. (c) <strong>Blocking</strong> if orphans are more than a tiny share (inner joins drop them and revenue shrinks); some teams warn under 0.1% and block above. (d) <strong>Info</strong>: promo codes are optional. (e) <strong>Blocking</strong>: reconciliation is the last line of defence for the most important number.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-interview-how-do-you-define-data-quality-medium">5. Interview: "How do you define data quality?" <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show solution</summary>
+<p>"Data quality means the data is fit for the purpose it's used for, so I always start from who uses it and what would hurt them. I break it into measurable dimensions: completeness, uniqueness, validity, consistency, accuracy and timeliness. For each important table I write rules per dimension, for example 'order_id is unique', 'every fact has a customer', 'loaded by 06:00', 'revenue reconciles with the ledger within 0.5%', give each a target and a severity, and measure a score every run. Blocking rules stop the pipeline before Gold; warnings alert the owner. I store the scores so we can see trends instead of reacting to complaints."</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="10-quality-observability/02-data-quality-dimensions.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../10-quality-observability/01-overview.html">← Overview &amp; Roadmap</a><a class="next" href="../10-quality-observability/03-observability-pillars.html">The five pillars of data observability →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#what-good-data-means">What "good data" means</a></li>
+<li><a href="#1-completeness-is-anything-missing">1. Completeness: is anything missing?</a></li>
+<li><a href="#2-uniqueness-is-each-thing-recorded-once">2. Uniqueness: is each thing recorded once?</a></li>
+<li><a href="#3-validity-does-it-follow-the-rules">3. Validity: does it follow the rules?</a></li>
+<li><a href="#4-accuracy-does-it-match-reality">4. Accuracy: does it match reality?</a></li>
+<li><a href="#5-consistency-does-it-agree-everywhere">5. Consistency: does it agree everywhere?</a></li>
+<li><a href="#6-timeliness-is-it-there-when-needed">6. Timeliness: is it there when needed?</a></li>
+<li><a href="#turning-dimensions-into-scores">Turning dimensions into scores</a></li>
+<li><a href="#not-every-failure-is-equal-severity">Not every failure is equal: severity</a></li>
+<li><a href="#where-problems-come-from">Where problems come from</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data contracts and expectations · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" open><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="10-quality-observability/02-data-quality-dimensions.html" href="../10-quality-observability/02-data-quality-dimensions.html">Data quality dimensions</a></li><li><a data-lesson="10-quality-observability/03-observability-pillars.html" href="../10-quality-observability/03-observability-pillars.html">The five pillars of data observability</a></li><li class="nav-group">Detecting problems</li><li><a data-lesson="10-quality-observability/04-freshness-sla.html" href="../10-quality-observability/04-freshness-sla.html">Freshness checks and SLA monitoring</a></li><li><a data-lesson="10-quality-observability/05-volume-schema-changes.html" href="../10-quality-observability/05-volume-schema-changes.html">Volume checks and schema-change detection</a></li><li><a data-lesson="10-quality-observability/06-anomaly-detection.html" href="../10-quality-observability/06-anomaly-detection.html">Anomaly detection in data pipelines</a></li><li class="nav-group">Lineage</li><li><a data-lesson="10-quality-observability/07-lineage-concepts.html" href="../10-quality-observability/07-lineage-concepts.html">Data lineage: concepts</a></li><li><a data-lesson="10-quality-observability/08-lineage-fabric-purview.html" href="../10-quality-observability/08-lineage-fabric-purview.html">Lineage in Fabric and Microsoft Purview</a></li><li class="nav-group">Testing data</li><li><a class="active" data-lesson="10-quality-observability/09-data-contracts.html" href="../10-quality-observability/09-data-contracts.html">Data contracts and expectations</a></li><li><a data-lesson="10-quality-observability/10-fabric-native-checks.html" href="../10-quality-observability/10-fabric-native-checks.html">Quality checks built into Fabric</a></li><li><a data-lesson="10-quality-observability/11-great-expectations.html" href="../10-quality-observability/11-great-expectations.html">Great Expectations deep dive</a></li><li><a data-lesson="10-quality-observability/12-dbt-tests-docs.html" href="../10-quality-observability/12-dbt-tests-docs.html">dbt tests and documentation</a></li><li class="nav-group">Operating</li><li><a data-lesson="10-quality-observability/13-monitoring-dashboards-alerting.html" href="../10-quality-observability/13-monitoring-dashboards-alerting.html">Monitoring dashboards and alerting</a></li><li><a data-lesson="10-quality-observability/14-observability-platforms.html" href="../10-quality-observability/14-observability-platforms.html">Data observability platforms overview</a></li><li><a data-lesson="10-quality-observability/15-incident-response.html" href="../10-quality-observability/15-incident-response.html">Incident response for data pipelines</a></li><li class="nav-group">Practice</li><li><a data-lesson="10-quality-observability/16-project-dq-framework.html" href="../10-quality-observability/16-project-dq-framework.html">Project: build a data quality framework in Fabric</a></li><li><a data-lesson="10-quality-observability/17-interview-practice.html" href="../10-quality-observability/17-interview-practice.html">Quality and observability interview practice</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔍 Quality &amp; Observability › Testing data</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="10-quality-observability/09-data-contracts.html"><h1 id="data-contracts-and-expectations">Data contracts and expectations</h1>
+<p>Most data incidents start with someone upstream changing something in good faith: a developer renames a column, a team adds a new status code, an app starts sending amounts in paise. They didn't know anyone depended on it. A <strong>data contract</strong> fixes that by writing the dependency down, as an agreement between the <strong>producer</strong> of a dataset and its <strong>consumers</strong>, and then checking it automatically.</p>
+<h2 id="the-idea-in-one-picture">The idea in one picture</h2>
+<div class="dg">
+<div class="dg-title">A contract sits between producer and consumer</div>
+<div class="dg-row"><span class="bx c-blue">Producer<small>CRM app team<br>owns the source</small></span><span class="ar">publishes</span><span class="bx c-yellow wide">📜 Data contract: crm.customers v2<small>schema · meaning of each field · quality rules<br>freshness SLA · owner · how changes are announced</small></span><span class="ar">relies on</span><span class="bx c-green">Consumers<small>data eng (Bronze/Silver),<br>BI, data science</small></span></div>
+<div class="dg-row"><span class="bx c-red wide">Enforced in code: the producer's CI rejects a breaking change, and the consumer's pipeline validates every load against the contract</span></div>
+<div class="dg-cap">Without enforcement a contract is just documentation. With enforcement it's an API for data.</div>
+</div>
+
+<p>Think of it like an <strong>API contract</strong>. A backend team can't change a REST API's response shape without versioning it, because apps would crash. Data contracts give datasets the same discipline.</p>
+<h2 id="what-goes-in-a-contract">What goes in a contract</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Question it answers</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Identity</strong></td>
+<td>What is this, and which version?</td>
+<td><code>crm.customers</code>, version <code>2.1.0</code></td>
+</tr>
+<tr>
+<td><strong>Ownership</strong></td>
+<td>Who to call?</td>
+<td>team <code>crm-platform</code>, on-call <code>#crm-oncall</code></td>
+</tr>
+<tr>
+<td><strong>Schema</strong></td>
+<td>Which columns, types, nullability, keys?</td>
+<td><code>customer_id STRING NOT NULL PRIMARY KEY</code></td>
+</tr>
+<tr>
+<td><strong>Semantics</strong></td>
+<td>What does each field <em>mean</em>?</td>
+<td>"<code>amount</code>: order total in INR including GST, 2 decimals"</td>
+</tr>
+<tr>
+<td><strong>Quality rules</strong></td>
+<td>What must always be true?</td>
+<td><code>email</code> valid for ≥ 99%; <code>status</code> in an allowed set</td>
+</tr>
+<tr>
+<td><strong>Service levels</strong></td>
+<td>How fresh, how available?</td>
+<td>"Updated hourly; data at most 2 h old; 99.5% monthly"</td>
+</tr>
+<tr>
+<td><strong>Change policy</strong></td>
+<td>How are changes made?</td>
+<td>"Breaking changes: new major version, 30 days' notice, old version kept 60 days"</td>
+</tr>
+<tr>
+<td><strong>Access &amp; sensitivity</strong></td>
+<td>Who may use it, what's personal?</td>
+<td><code>email</code>, <code>phone</code> are PII; masked for non-HR roles</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-contract-in-yaml">A contract in YAML</h2>
+<p>Contracts are usually YAML files kept in Git, next to the code that produces the data. This one follows the style of the open <strong>Open Data Contract Standard (ODCS)</strong>, simplified for learning:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># contracts/crm_customers.yaml</span>
+<span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">crm.customers</span>
+<span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.1.0</span>
+<span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">active</span>
+<span class="nt">owner</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">team</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">crm-platform</span>
+<span class="w">  </span><span class="nt">contact</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">crm-oncall@example.com</span>
+<span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">One row per registered customer, as of the latest CRM sync.</span>
+
+<span class="nt">schema</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer_id</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">string</span>
+<span class="w">    </span><span class="nt">required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">unique</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Stable CRM identifier, format C followed by digits.</span>
+<span class="w">    </span><span class="nt">pattern</span><span class="p">:</span><span class="w"> </span><span class="s">'^C[0-9]+$'</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">email</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">string</span>
+<span class="w">    </span><span class="nt">required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">    </span><span class="nt">pii</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Primary email, lower-case.</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">country</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">string</span>
+<span class="w">    </span><span class="nt">required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">allowed_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">IN</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">US</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">GB</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">DE</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">AE</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lifetime_value</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">decimal(12,2)</span>
+<span class="w">    </span><span class="nt">required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Total paid orders in INR, excluding refunds.</span>
+<span class="w">    </span><span class="nt">min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">updated_at</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">timestamp</span>
+<span class="w">    </span><span class="nt">required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+
+<span class="nt">quality</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">rule</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">row_count_min</span>
+<span class="w">    </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
+<span class="w">    </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">error</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">rule</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">valid_email_pct</span>
+<span class="w">    </span><span class="nt">column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">email</span>
+<span class="w">    </span><span class="nt">min_pct</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">99</span>
+<span class="w">    </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">warn</span>
+
+<span class="nt">sla</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">freshness_max_hours</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">update_frequency</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hourly</span>
+
+<span class="nt">change_policy</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">breaking_change_notice_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
+<span class="w">  </span><span class="nt">deprecation_period_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
+</code></pre></div>
+
+<h3 id="what-counts-as-breaking">What counts as breaking?</h3>
+<p>Contracts use <strong>semantic versioning</strong>: <code>MAJOR.MINOR.PATCH</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Breaking?</th>
+<th>Version bump</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add an optional column</td>
+<td>No</td>
+<td>Minor: 2.1.0 → 2.2.0</td>
+</tr>
+<tr>
+<td>Fix a description, tighten a doc</td>
+<td>No</td>
+<td>Patch: 2.1.0 → 2.1.1</td>
+</tr>
+<tr>
+<td>Add a value to <code>allowed_values</code></td>
+<td><strong>Yes</strong> for strict consumers (their <code>CASE</code> misses it)</td>
+<td>Usually major, or announce as minor with notice</td>
+</tr>
+<tr>
+<td>Remove or rename a column</td>
+<td><strong>Yes</strong></td>
+<td>Major: 2.x → 3.0.0</td>
+</tr>
+<tr>
+<td>Change a type (<code>decimal</code> → <code>string</code>)</td>
+<td><strong>Yes</strong></td>
+<td>Major</td>
+</tr>
+<tr>
+<td>Change meaning (INR → paise)</td>
+<td><strong>Yes</strong>, the worst kind</td>
+<td>Major</td>
+</tr>
+<tr>
+<td>Make a required column optional</td>
+<td><strong>Yes</strong></td>
+<td>Major</td>
+</tr>
+</tbody>
+</table>
+<p>For a breaking change, the producer publishes <strong>v3 alongside v2</strong> (for example <code>crm.customers_v3</code>), consumers migrate during the deprecation period, then v2 is retired.</p>
+<h2 id="enforcing-the-contract">Enforcing the contract</h2>
+<div class="dg">
+<div class="dg-title">Two enforcement points</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">1. Producer side (shift left)<small>in the producer's CI/CD</small></span><small>• a PR that changes the schema runs a<br>&nbsp;&nbsp;contract check<br>• breaking change without a major<br>&nbsp;&nbsp;version → the build fails<br>• catches problems <b>before</b> they ship</small></div>
+<div class="dg-col"><span class="bx c-green">2. Consumer side (the safety net)<small>in our ingestion pipeline</small></span><small>• every load is validated against<br>&nbsp;&nbsp;the contract before Bronze → Silver<br>• violations stop the load or<br>&nbsp;&nbsp;quarantine rows, and alert<br>&nbsp;&nbsp;the <b>producer's</b> owner</small></div>
+</div>
+<div class="dg-cap">You usually control only the consumer side, so build that first. Then share the contract and the failures with the producer: once they see the check, adding it to their CI is an easy next step.</div>
+</div>
+
+<h3 id="a-contract-validator-in-a-fabric-notebook">A contract validator in a Fabric notebook</h3>
+<p>This reads the YAML contract and checks a Spark DataFrame against it: schema, required, unique, allowed values, pattern, min, and row count. Store the contract in the lakehouse <code>Files/contracts/</code> folder (or a Git-synced environment resource).</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">functions</span> <span class="k">as</span> <span class="n">F</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">load_contract</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="c1"># Files in the default lakehouse are mounted under /lakehouse/default/Files in Fabric notebooks</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">fh</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">validate_against_contract</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">contract</span><span class="p">):</span>
+    <span class="n">errors</span><span class="p">,</span> <span class="n">warnings</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">dataType</span><span class="o">.</span><span class="n">simpleString</span><span class="p">()</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">schema</span><span class="o">.</span><span class="n">fields</span><span class="p">}</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">contract</span><span class="p">[</span><span class="s2">"schema"</span><span class="p">]:</span>
+        <span class="n">name</span><span class="p">,</span> <span class="n">want</span> <span class="o">=</span> <span class="n">col</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">col</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">actual</span><span class="p">:</span>
+            <span class="p">(</span><span class="n">errors</span> <span class="k">if</span> <span class="n">col</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"required"</span><span class="p">)</span> <span class="k">else</span> <span class="n">warnings</span><span class="p">)</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"missing column </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">actual</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">!=</span> <span class="n">want</span><span class="p">:</span>
+            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: type </span><span class="si">{</span><span class="n">actual</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="si">}</span><span class="s2">, contract says </span><span class="si">{</span><span class="n">want</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">col</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"required"</span><span class="p">):</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">isNull</span><span class="p">())</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">n</span><span class="p">:</span> <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> NULLs but required"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">col</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unique"</span><span class="p">):</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">total</span> <span class="o">-</span> <span class="n">df</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">distinct</span><span class="p">()</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">d</span><span class="p">:</span> <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2"> duplicate values but must be unique"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"allowed_values"</span> <span class="ow">in</span> <span class="n">col</span><span class="p">:</span>
+            <span class="n">bad</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">isNotNull</span><span class="p">()</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">c</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">col</span><span class="p">[</span><span class="s2">"allowed_values"</span><span class="p">]))</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">distinct</span><span class="p">()</span><span class="o">.</span><span class="n">limit</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">bad</span><span class="p">:</span> <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: values not in contract: </span><span class="si">{</span><span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">bad</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"pattern"</span> <span class="ow">in</span> <span class="n">col</span><span class="p">:</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">isNotNull</span><span class="p">()</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">c</span><span class="o">.</span><span class="n">rlike</span><span class="p">(</span><span class="n">col</span><span class="p">[</span><span class="s2">"pattern"</span><span class="p">]))</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">n</span><span class="p">:</span> <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> values don't match </span><span class="si">{</span><span class="n">col</span><span class="p">[</span><span class="s1">'pattern'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"min"</span> <span class="ow">in</span> <span class="n">col</span><span class="p">:</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">c</span> <span class="o">&lt;</span> <span class="n">col</span><span class="p">[</span><span class="s2">"min"</span><span class="p">])</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">n</span><span class="p">:</span> <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> values below </span><span class="si">{</span><span class="n">col</span><span class="p">[</span><span class="s1">'min'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">extra</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span><span class="n">c</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">contract</span><span class="p">[</span><span class="s2">"schema"</span><span class="p">]}</span>
+    <span class="k">if</span> <span class="n">extra</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"columns not in contract (ignored): </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">extra</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">contract</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"quality"</span><span class="p">,</span> <span class="p">[]):</span>
+        <span class="k">if</span> <span class="n">q</span><span class="p">[</span><span class="s2">"rule"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"row_count_min"</span> <span class="ow">and</span> <span class="n">total</span> <span class="o">&lt;</span> <span class="n">q</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]:</span>
+            <span class="p">(</span><span class="n">errors</span> <span class="k">if</span> <span class="n">q</span><span class="p">[</span><span class="s2">"severity"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"error"</span> <span class="k">else</span> <span class="n">warnings</span><span class="p">)</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"only </span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2"> rows, contract minimum </span><span class="si">{</span><span class="n">q</span><span class="p">[</span><span class="s1">'value'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">q</span><span class="p">[</span><span class="s2">"rule"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"valid_email_pct"</span><span class="p">:</span>
+            <span class="n">col</span> <span class="o">=</span> <span class="n">q</span><span class="p">[</span><span class="s2">"column"</span><span class="p">]</span>
+            <span class="n">ok</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">col</span><span class="p">)</span><span class="o">.</span><span class="n">rlike</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^[^@\s]+@[^@\s]+\.[a-z]{2,}$"</span><span class="p">))</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+            <span class="n">pct</span> <span class="o">=</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="n">ok</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">col</span><span class="p">)</span><span class="o">.</span><span class="n">isNotNull</span><span class="p">())</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">pct</span> <span class="o">&lt;</span> <span class="n">q</span><span class="p">[</span><span class="s2">"min_pct"</span><span class="p">]:</span>
+                <span class="p">(</span><span class="n">errors</span> <span class="k">if</span> <span class="n">q</span><span class="p">[</span><span class="s2">"severity"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"error"</span> <span class="k">else</span> <span class="n">warnings</span><span class="p">)</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">pct</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% valid, contract minimum </span><span class="si">{</span><span class="n">q</span><span class="p">[</span><span class="s1">'min_pct'</span><span class="p">]</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">errors</span><span class="p">,</span> <span class="n">warnings</span>
+
+<span class="n">contract</span> <span class="o">=</span> <span class="n">load_contract</span><span class="p">(</span><span class="s2">"/lakehouse/default/Files/contracts/crm_customers.yaml"</span><span class="p">)</span>
+<span class="n">incoming</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">parquet</span><span class="p">(</span><span class="s2">"Files/landing/crm/customers/2026-11-02/"</span><span class="p">)</span>
+<span class="n">errors</span><span class="p">,</span> <span class="n">warnings</span> <span class="o">=</span> <span class="n">validate_against_contract</span><span class="p">(</span><span class="n">incoming</span><span class="p">,</span> <span class="n">contract</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">warnings</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"WARN "</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">errors</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Contract </span><span class="si">{</span><span class="n">contract</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2"> v</span><span class="si">{</span><span class="n">contract</span><span class="p">[</span><span class="s1">'version'</span><span class="p">]</span><span class="si">}</span><span class="s2"> violated: "</span> <span class="o">+</span> <span class="s2">" | "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">errors</span><span class="p">))</span>
+</code></pre></div>
+
+<p>When it fails, the alert should go to <strong>the producer</strong> as well as your team, with the contract version and the exact violation. That's the culture shift: the producer owns the quality of what they publish.</p>
+<h3 id="contracts-inside-your-own-platform">Contracts inside your own platform</h3>
+<p>You're also a producer: your Gold tables are consumed by BI and data science. Two ways to enforce contracts on your own outputs:</p>
+<ul>
+<li><strong>dbt model contracts:</strong> set <code>contract: {enforced: true}</code> on a model and declare every column's <code>data_type</code>. dbt refuses to build the model if the SQL's output doesn't match (Lesson 12).</li>
+<li><strong>Delta constraints:</strong> <code>NOT NULL</code> and <code>CHECK</code> constraints on Gold tables make the storage layer reject writes that break the rules (Lesson 10).</li>
+</ul>
+<h2 id="expectations-the-building-blocks">Expectations: the building blocks</h2>
+<p>The individual rules inside a contract ("<code>customer_id</code> is unique", "<code>amount</code> ≥ 0") are often called <strong>expectations</strong> or <strong>assertions</strong>. The name comes from <strong>Great Expectations</strong>, but every tool has the same idea with different names:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Name for one rule</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Great Expectations</td>
+<td>Expectation</td>
+<td><code>ExpectColumnValuesToBeUnique(column="customer_id")</code></td>
+</tr>
+<tr>
+<td>dbt</td>
+<td>Data test</td>
+<td><code>- unique</code> under a column</td>
+</tr>
+<tr>
+<td>Fabric materialized lake views</td>
+<td>Constraint</td>
+<td><code>CONSTRAINT pk CHECK (customer_id IS NOT NULL)</code></td>
+</tr>
+<tr>
+<td>Delta Lake</td>
+<td>Constraint</td>
+<td><code>ALTER TABLE ... ADD CONSTRAINT ... CHECK (...)</code></td>
+</tr>
+<tr>
+<td>Soda</td>
+<td>Check</td>
+<td><code>duplicate_count(customer_id) = 0</code></td>
+</tr>
+<tr>
+<td>Purview data quality</td>
+<td>Rule</td>
+<td>"Unique values" rule on <code>customer_id</code></td>
+</tr>
+<tr>
+<td>Deequ / PyDeequ</td>
+<td>Constraint</td>
+<td><code>.isUnique("customer_id")</code></td>
+</tr>
+</tbody>
+</table>
+<p>Learn the categories once and you can write them in any tool:</p>
+<div class="dg">
+<div class="dg-title">The expectation families</div>
+<div class="dg-row">
+<span class="bx c-blue">Schema<small>columns exist,<br>types match</small></span>
+<span class="bx c-green">Nulls<small>not null,<br>% non-null ≥ x</small></span>
+<span class="bx c-purple">Uniqueness<small>unique key,<br>compound unique</small></span>
+<span class="bx c-yellow">Values<small>in set, between,<br>matches regex</small></span>
+<span class="bx c-red">Relationships<small>FK exists in<br>parent table</small></span>
+<span class="bx c-grey">Table-level<small>row count, freshness,<br>sums reconcile</small></span>
+</div>
+</div>
+
+<h2 id="making-contracts-work-in-real-life">Making contracts work in real life</h2>
+<ul>
+<li><strong>Start with your most painful source.</strong> One contract that prevents the incident everyone remembers is worth more than fifty that nobody reads.</li>
+<li><strong>Write it together.</strong> A contract the producer didn't agree to is just your wish list.</li>
+<li><strong>Keep it in Git, reviewed like code.</strong> Changes go through pull requests, so both sides see them.</li>
+<li><strong>Make violations visible.</strong> A dashboard of contract health per producer (Lesson 13) does more than any policy document.</li>
+<li><strong>Don't over-specify.</strong> Only contract what consumers actually rely on. Every rule is a promise someone has to keep.</li>
+</ul>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-version-bump-easy">1. Version bump <span class="tag easy">Easy</span></h4>
+<p>Contract <code>orders</code> is at <code>1.4.2</code>. What's the next version for: (a) adding optional <code>promo_code</code>; (b) renaming <code>amt</code> to <code>amount</code>; (c) fixing a typo in a description; (d) <code>amount</code> now includes tax when it didn't before?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <code>1.5.0</code> (minor, additive). (b) <code>2.0.0</code> (major, breaking). (c) <code>1.4.3</code> (patch). (d) <code>2.0.0</code>: no schema change, but the <strong>meaning</strong> changed, which breaks every consumer's revenue numbers. The most dangerous kind of breaking change.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-write-the-contract-entry-easy">2. Write the contract entry <span class="tag easy">Easy</span></h4>
+<p>Write the YAML schema entry for <code>order_status</code>: required string, one of <code>placed</code>, <code>shipped</code>, <code>delivered</code>, <code>cancelled</code>, <code>returned</code>, with a description.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order_status</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">string</span>
+<span class="w">    </span><span class="nt">required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">allowed_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">placed</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">shipped</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">delivered</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">cancelled</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">returned</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Current lifecycle state of the order. Lower-case. Updated within 15 minutes of a change.</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-extend-the-validator-medium">3. Extend the validator <span class="tag medium">Medium</span></h4>
+<p>Add a <code>max</code> rule to <code>validate_against_contract</code>, and a table-level <code>freshness_max_hours</code> check using the <code>updated_at</code> column.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code>        <span class="k">if</span> <span class="s2">"max"</span> <span class="ow">in</span> <span class="n">col</span><span class="p">:</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">c</span> <span class="o">&gt;</span> <span class="n">col</span><span class="p">[</span><span class="s2">"max"</span><span class="p">])</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">n</span><span class="p">:</span> <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> values above </span><span class="si">{</span><span class="n">col</span><span class="p">[</span><span class="s1">'max'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>And after the column loop (with <code>from datetime import datetime, timezone</code> at the top):</p>
+<div class="highlight"><pre><span></span><code>    <span class="n">max_age</span> <span class="o">=</span> <span class="n">contract</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sla"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"freshness_max_hours"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">max_age</span> <span class="ow">and</span> <span class="s2">"updated_at"</span> <span class="ow">in</span> <span class="n">actual</span><span class="p">:</span>
+        <span class="n">newest</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="s2">"updated_at"</span><span class="p">))</span><span class="o">.</span><span class="n">collect</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">now</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tzinfo</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>   <span class="c1"># Fabric Spark sessions run in UTC</span>
+        <span class="k">if</span> <span class="n">newest</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="n">now</span> <span class="o">-</span> <span class="n">newest</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">/</span> <span class="mi">3600</span> <span class="o">&gt;</span> <span class="n">max_age</span><span class="p">:</span>
+            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"data is older than the </span><span class="si">{</span><span class="n">max_age</span><span class="si">}</span><span class="s2"> h freshness SLA (newest </span><span class="si">{</span><span class="n">newest</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-interview-what-is-a-data-contract-and-how-would-you-introduce-one-hard">4. Interview: "What is a data contract and how would you introduce one?" <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Show solution</summary>
+<p>"A data contract is an agreement between a data producer and its consumers that defines the dataset's schema, the meaning of its fields, quality rules, freshness SLAs, ownership and how changes are made, written as code, versioned with semantic versioning and enforced automatically. I'd introduce it by picking the source that has caused the most incidents, drafting the contract with the producing team from what consumers actually rely on, and storing it in Git. First enforcement is on our side: every load is validated against the contract before it enters Silver, and violations alert both teams with the exact rule broken. Once that's useful, we add the same check to the producer's CI so breaking changes are caught before release, and agree that breaking changes need a new major version with a notice and deprecation period. Our own Gold tables get contracts too, with dbt model contracts or Delta constraints."</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="10-quality-observability/09-data-contracts.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../10-quality-observability/08-lineage-fabric-purview.html">← Lineage in Fabric and Microsoft Purview</a><a class="next" href="../10-quality-observability/10-fabric-native-checks.html">Quality checks built into Fabric →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#the-idea-in-one-picture">The idea in one picture</a></li>
+<li><a href="#what-goes-in-a-contract">What goes in a contract</a></li>
+<li><a href="#a-contract-in-yaml">A contract in YAML</a></li>
+<li><a href="#enforcing-the-contract">Enforcing the contract</a></li>
+<li><a href="#expectations-the-building-blocks">Expectations: the building blocks</a></li>
+<li><a href="#making-contracts-work-in-real-life">Making contracts work in real life</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

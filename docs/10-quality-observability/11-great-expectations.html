@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Great Expectations deep dive · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" open><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="10-quality-observability/02-data-quality-dimensions.html" href="../10-quality-observability/02-data-quality-dimensions.html">Data quality dimensions</a></li><li><a data-lesson="10-quality-observability/03-observability-pillars.html" href="../10-quality-observability/03-observability-pillars.html">The five pillars of data observability</a></li><li class="nav-group">Detecting problems</li><li><a data-lesson="10-quality-observability/04-freshness-sla.html" href="../10-quality-observability/04-freshness-sla.html">Freshness checks and SLA monitoring</a></li><li><a data-lesson="10-quality-observability/05-volume-schema-changes.html" href="../10-quality-observability/05-volume-schema-changes.html">Volume checks and schema-change detection</a></li><li><a data-lesson="10-quality-observability/06-anomaly-detection.html" href="../10-quality-observability/06-anomaly-detection.html">Anomaly detection in data pipelines</a></li><li class="nav-group">Lineage</li><li><a data-lesson="10-quality-observability/07-lineage-concepts.html" href="../10-quality-observability/07-lineage-concepts.html">Data lineage: concepts</a></li><li><a data-lesson="10-quality-observability/08-lineage-fabric-purview.html" href="../10-quality-observability/08-lineage-fabric-purview.html">Lineage in Fabric and Microsoft Purview</a></li><li class="nav-group">Testing data</li><li><a data-lesson="10-quality-observability/09-data-contracts.html" href="../10-quality-observability/09-data-contracts.html">Data contracts and expectations</a></li><li><a data-lesson="10-quality-observability/10-fabric-native-checks.html" href="../10-quality-observability/10-fabric-native-checks.html">Quality checks built into Fabric</a></li><li><a class="active" data-lesson="10-quality-observability/11-great-expectations.html" href="../10-quality-observability/11-great-expectations.html">Great Expectations deep dive</a></li><li><a data-lesson="10-quality-observability/12-dbt-tests-docs.html" href="../10-quality-observability/12-dbt-tests-docs.html">dbt tests and documentation</a></li><li class="nav-group">Operating</li><li><a data-lesson="10-quality-observability/13-monitoring-dashboards-alerting.html" href="../10-quality-observability/13-monitoring-dashboards-alerting.html">Monitoring dashboards and alerting</a></li><li><a data-lesson="10-quality-observability/14-observability-platforms.html" href="../10-quality-observability/14-observability-platforms.html">Data observability platforms overview</a></li><li><a data-lesson="10-quality-observability/15-incident-response.html" href="../10-quality-observability/15-incident-response.html">Incident response for data pipelines</a></li><li class="nav-group">Practice</li><li><a data-lesson="10-quality-observability/16-project-dq-framework.html" href="../10-quality-observability/16-project-dq-framework.html">Project: build a data quality framework in Fabric</a></li><li><a data-lesson="10-quality-observability/17-interview-practice.html" href="../10-quality-observability/17-interview-practice.html">Quality and observability interview practice</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔍 Quality &amp; Observability › Testing data</span><span class="time">⏱ 75 min</span></div><article class="lesson" data-lesson="10-quality-observability/11-great-expectations.html"><h1 id="great-expectations-deep-dive">Great Expectations deep dive</h1>
+<p><strong>Great Expectations (GX)</strong> is the most widely used open-source Python library for testing data. You describe what your data should look like as <strong>expectations</strong>, group them into <strong>suites</strong>, run them against a batch of data, and get a detailed pass/fail report, plus HTML <strong>Data Docs</strong> that double as documentation. It runs anywhere Python runs: in a Fabric notebook on a Spark DataFrame, on pandas, or against SQL databases.</p>
+<p>This lesson uses <strong>GX Core 1.x</strong> (the current major version). Many blog posts still show the old 0.x API (<code>ge.from_pandas</code>, <code>validator.expect_...</code>, <code>context.sources</code>), which no longer works; if you see those, translate them with the table at the end.</p>
+<h2 id="the-building-blocks">The building blocks</h2>
+<div class="dg">
+<div class="dg-title">How GX's pieces fit together</div>
+<div class="dg-row"><span class="bx c-grey">Data Context<small>the project: holds everything,<br>ephemeral or saved to files</small></span></div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">Data Source<small>pandas, Spark, SQL…</small></span><span class="ar ar-down"></span><span class="bx c-blue">Data Asset<small>one table / DataFrame</small></span><span class="ar ar-down"></span><span class="bx c-blue">Batch Definition<small>which rows: whole table,<br>one day, one partition</small></span></div>
+<div class="dg-col"><span class="bx c-purple">Expectation Suite<small>a named list of expectations</small></span><span class="ar ar-down"></span><span class="bx c-purple">Expectations<small>ExpectColumnValuesToBeUnique<br>ExpectColumnValuesToBeBetween…</small></span></div>
+</div>
+<div class="dg-row"><span class="bx c-yellow">Validation Definition<small>= this batch + this suite</small></span><span class="ar"></span><span class="bx c-red">Checkpoint<small>runs one or more validations,<br>then actions (Data Docs, Teams…)</small></span><span class="ar"></span><span class="bx c-green">Results<small>success, stats, failing values</small></span></div>
+<div class="dg-cap">Data on the left, rules on the right, joined by a Validation Definition and executed by a Checkpoint.</div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Plain English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Data Context</strong></td>
+<td>Your GX project. <code>mode="ephemeral"</code> lives in memory; <code>mode="file"</code> saves config to a folder</td>
+</tr>
+<tr>
+<td><strong>Data Source</strong></td>
+<td>How GX connects: pandas, Spark, or a SQL database</td>
+</tr>
+<tr>
+<td><strong>Data Asset</strong></td>
+<td>One dataset in that source (a table, or "a DataFrame I'll pass in")</td>
+</tr>
+<tr>
+<td><strong>Batch Definition</strong></td>
+<td>Which slice to validate: the whole thing, or for example one day</td>
+</tr>
+<tr>
+<td><strong>Expectation</strong></td>
+<td>One rule: "values in <code>amount</code> are between 0 and 100,000"</td>
+</tr>
+<tr>
+<td><strong>Expectation Suite</strong></td>
+<td>A named collection of expectations, for example <code>orders_silver_suite</code></td>
+</tr>
+<tr>
+<td><strong>Validation Definition</strong></td>
+<td>Pairs a Batch Definition with a Suite</td>
+</tr>
+<tr>
+<td><strong>Checkpoint</strong></td>
+<td>Runs Validation Definitions and then <strong>actions</strong>: update Data Docs, send to Teams/Slack/email</td>
+</tr>
+</tbody>
+</table>
+<h2 id="installing-in-fabric">Installing in Fabric</h2>
+<p>In a notebook cell (session-scoped) or, better for production, add <code>great_expectations</code> to a <strong>Fabric environment</strong> attached to your notebooks so every run uses the same version:</p>
+<div class="highlight"><pre><span></span><code><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="n">great_expectations</span><span class="o">==</span><span class="mf">1.</span><span class="o">*</span>
+</code></pre></div>
+
+<div class="admonition tip">
+<p class="admonition-title">Pin the version</p>
+<p>GX moves fast and its API changed completely between 0.x and 1.x. Pin a version in your environment so a library upgrade can't break your nightly checks.</p>
+</div>
+<h2 id="your-first-suite-step-by-step">Your first suite, step by step</h2>
+<p>We'll validate a Spark DataFrame of orders in a Fabric notebook.</p>
+<h3 id="step-1-context-data-source-asset-batch-definition">Step 1: context, data source, asset, batch definition</h3>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">great_expectations</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gx</span>
+
+<span class="n">context</span> <span class="o">=</span> <span class="n">gx</span><span class="o">.</span><span class="n">get_context</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"ephemeral"</span><span class="p">)</span>          <span class="c1"># in-memory; fine for pipelines</span>
+
+<span class="n">source</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">data_sources</span><span class="o">.</span><span class="n">add_spark</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"lakehouse_spark"</span><span class="p">)</span>
+<span class="n">asset</span>  <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">add_dataframe_asset</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"silver_orders"</span><span class="p">)</span>
+<span class="n">batch_def</span> <span class="o">=</span> <span class="n">asset</span><span class="o">.</span><span class="n">add_batch_definition_whole_dataframe</span><span class="p">(</span><span class="s2">"whole_df"</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"silver.orders"</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="s2">"order_date = '2026-11-01'"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>A <strong>dataframe asset</strong> means "I'll hand you the DataFrame when I run". That's the most natural fit in Fabric: you already have the data in Spark, and you can filter it to just today's partition first.</p>
+<h3 id="step-2-the-suite-and-its-expectations">Step 2: the suite and its expectations</h3>
+<div class="highlight"><pre><span></span><code><span class="n">suite</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">suites</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">gx</span><span class="o">.</span><span class="n">ExpectationSuite</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"silver_orders_suite"</span><span class="p">))</span>
+
+<span class="n">E</span> <span class="o">=</span> <span class="n">gx</span><span class="o">.</span><span class="n">expectations</span>
+<span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectTableColumnsToMatchSet</span><span class="p">(</span>
+    <span class="n">column_set</span><span class="o">=</span><span class="p">[</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="s2">"customer_id"</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">,</span> <span class="s2">"currency"</span><span class="p">,</span> <span class="s2">"order_date"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">,</span> <span class="s2">"_loaded_at"</span><span class="p">],</span>
+    <span class="n">exact_match</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>                                        <span class="c1"># these must exist; extras allowed</span>
+<span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectTableRowCountToBeBetween</span><span class="p">(</span><span class="n">min_value</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">max_value</span><span class="o">=</span><span class="mi">200000</span><span class="p">))</span>
+<span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectColumnValuesToNotBeNull</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"order_id"</span><span class="p">))</span>
+<span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectColumnValuesToBeUnique</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"order_id"</span><span class="p">))</span>
+<span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectColumnValuesToNotBeNull</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"customer_id"</span><span class="p">,</span> <span class="n">mostly</span><span class="o">=</span><span class="mf">0.995</span><span class="p">))</span>
+<span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectColumnValuesToBeBetween</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"amount"</span><span class="p">,</span> <span class="n">min_value</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">max_value</span><span class="o">=</span><span class="mi">500000</span><span class="p">))</span>
+<span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectColumnValuesToBeInSet</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"status"</span><span class="p">,</span> <span class="n">value_set</span><span class="o">=</span><span class="p">[</span><span class="s2">"paid"</span><span class="p">,</span> <span class="s2">"refunded"</span><span class="p">,</span> <span class="s2">"cancelled"</span><span class="p">]))</span>
+<span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectColumnValuesToMatchRegex</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"customer_id"</span><span class="p">,</span> <span class="n">regex</span><span class="o">=</span><span class="sa">r</span><span class="s2">"^C[0-9]+$"</span><span class="p">))</span>
+</code></pre></div>
+
+<h3 id="step-3-validate">Step 3: validate</h3>
+<div class="highlight"><pre><span></span><code><span class="n">vd</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">validation_definitions</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+    <span class="n">gx</span><span class="o">.</span><span class="n">ValidationDefinition</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"silver_orders_daily"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">batch_def</span><span class="p">,</span> <span class="n">suite</span><span class="o">=</span><span class="n">suite</span><span class="p">))</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">vd</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">batch_parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"dataframe"</span><span class="p">:</span> <span class="n">df</span><span class="p">})</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"passed:"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">success</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">statistics</span><span class="p">)</span>        <span class="c1"># {'evaluated_expectations': 8, 'successful_expectations': 6, ...}</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">results</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">r</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">expectation_config</span><span class="o">.</span><span class="n">type</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">expectation_config</span><span class="o">.</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"column"</span><span class="p">),</span>
+              <span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unexpected_count"</span><span class="p">),</span> <span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"partial_unexpected_list"</span><span class="p">))</span>
+</code></pre></div>
+
+<p>Example output for a bad day:</p>
+<div class="highlight"><pre><span></span><code>passed: False
+{'evaluated_expectations': 8, 'successful_expectations': 6, 'unsuccessful_expectations': 2, 'success_percent': 75.0}
+expect_column_values_to_be_unique order_id 2 [103, 103]
+expect_column_values_to_be_in_set status 14 ['PAID', 'PAID', 'lost', ...]
+</code></pre></div>
+
+<p>Watch one validation run, expectation by expectation:</p>
+<div class="walk" data-title="What happens inside vd.run()">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">batch: silver.orders, 2026-11-01<small>10,240 rows</small></span><span class="ar">+</span><span class="bx c-purple">silver_orders_suite<small>8 expectations</small></span></div>
+</div>
+<p class="say">GX takes the batch (your DataFrame) and the suite. It works out which <strong>metrics</strong> it needs (row count, null counts, distinct counts, min/max…) and computes them in as few Spark passes as it can.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>expectation</th>
+<th>observed</th>
+<th>result</th>
+</tr>
+<tr>
+<td>columns match set</td>
+<td>all present</td>
+<td class="hl-g">✓</td>
+</tr>
+<tr>
+<td>row count 1k–200k</td>
+<td>10,240</td>
+<td class="hl-g">✓</td>
+</tr>
+<tr>
+<td>order_id not null</td>
+<td>0 nulls</td>
+<td class="hl-g">✓</td>
+</tr>
+<tr>
+<td>order_id unique</td>
+<td>2 dupes</td>
+<td class="hl-r">✗</td>
+</tr>
+<tr>
+<td>customer_id not null (mostly 99.5%)</td>
+<td>99.8%</td>
+<td class="hl-g">✓</td>
+</tr>
+<tr>
+<td>amount 0–500k</td>
+<td>all in range</td>
+<td class="hl-g">✓</td>
+</tr>
+<tr>
+<td>status in set</td>
+<td>14 unexpected</td>
+<td class="hl-r">✗</td>
+</tr>
+<tr>
+<td>customer_id regex</td>
+<td>all match</td>
+<td class="hl-g">✓</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Each expectation is evaluated against those metrics. <code>mostly=0.995</code> lets <code>customer_id</code> pass with 0.2% nulls. Failing expectations include <strong>examples</strong> of the unexpected values.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">success: False · 6 / 8 passed (75%)</span><span class="ar"></span><span class="bx c-yellow">your code decides:<small>raise → pipeline failure path<br>or warn and continue</small></span></div>
+</div>
+<p class="say">The suite fails if <strong>any</strong> expectation fails. GX itself doesn't stop your pipeline: your notebook reads <code>result.success</code> and decides what to do.</p>
+</div>
+</div>
+<h2 id="the-expectations-youll-use-90-of-the-time">The expectations you'll use 90% of the time</h2>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Expectation</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Table</strong></td>
+<td><code>ExpectTableRowCountToBeBetween</code></td>
+<td><code>min_value=1000, max_value=200000</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>ExpectTableColumnsToMatchSet</code> / <code>…OrderedList</code></td>
+<td>schema check</td>
+</tr>
+<tr>
+<td></td>
+<td><code>ExpectTableRowCountToEqualOtherTable</code></td>
+<td>Bronze vs Silver reconciliation (SQL sources)</td>
+</tr>
+<tr>
+<td><strong>Nulls</strong></td>
+<td><code>ExpectColumnValuesToNotBeNull</code></td>
+<td><code>column="order_id"</code>, optional <code>mostly=0.99</code></td>
+</tr>
+<tr>
+<td><strong>Uniqueness</strong></td>
+<td><code>ExpectColumnValuesToBeUnique</code></td>
+<td>primary keys</td>
+</tr>
+<tr>
+<td></td>
+<td><code>ExpectCompoundColumnsToBeUnique</code></td>
+<td><code>column_list=["order_id", "line_no"]</code></td>
+</tr>
+<tr>
+<td><strong>Ranges</strong></td>
+<td><code>ExpectColumnValuesToBeBetween</code></td>
+<td><code>min_value=0, max_value=500000</code></td>
+</tr>
+<tr>
+<td><strong>Sets</strong></td>
+<td><code>ExpectColumnValuesToBeInSet</code> / <code>…NotBeInSet</code></td>
+<td>allowed status codes</td>
+</tr>
+<tr>
+<td><strong>Patterns</strong></td>
+<td><code>ExpectColumnValuesToMatchRegex</code></td>
+<td>IDs, emails, phone formats</td>
+</tr>
+<tr>
+<td><strong>Types</strong></td>
+<td><code>ExpectColumnValuesToBeOfType</code></td>
+<td><code>type_="IntegerType"</code> on Spark</td>
+</tr>
+<tr>
+<td><strong>Pairs</strong></td>
+<td><code>ExpectColumnPairValuesAToBeGreaterThanB</code></td>
+<td><code>ship_date</code> ≥ <code>order_date</code> (<code>or_equal=True</code>)</td>
+</tr>
+<tr>
+<td><strong>Statistics</strong></td>
+<td><code>ExpectColumnMeanToBeBetween</code>, <code>ExpectColumnMaxToBeBetween</code>, <code>ExpectColumnProportionOfUniqueValuesToBeBetween</code></td>
+<td>distribution checks</td>
+</tr>
+<tr>
+<td><strong>Freshness</strong></td>
+<td><code>ExpectColumnMaxToBeBetween</code> on <code>_loaded_at</code></td>
+<td><code>min_value</code> = now − 26 h</td>
+</tr>
+</tbody>
+</table>
+<h3 id="useful-parameters">Useful parameters</h3>
+<ul>
+<li><strong><code>mostly</code></strong>: a fraction between 0 and 1. The expectation passes if at least that share of rows pass. <code>mostly=0.99</code> = "at least 99%". Perfect for warnings on messy columns.</li>
+<li><strong><code>result_format</code></strong>: how much detail to return: <code>"BOOLEAN_ONLY"</code>, <code>"BASIC"</code> (default, counts + a few examples), <code>"SUMMARY"</code>, <code>"COMPLETE"</code> (every failing value, can be large).</li>
+<li><strong><code>row_condition</code></strong>: apply the expectation only to some rows (for example, <code>amount &gt; 0</code> only where <code>status = 'paid'</code>).</li>
+<li><strong><code>meta</code></strong> / <strong><code>notes</code></strong>: attach an owner, a severity, a link to a runbook. They show up in Data Docs and in results.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectColumnValuesToBeBetween</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="s2">"amount"</span><span class="p">,</span> <span class="n">min_value</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">mostly</span><span class="o">=</span><span class="mf">0.999</span><span class="p">,</span>
+    <span class="n">meta</span><span class="o">=</span><span class="p">{</span><span class="s2">"severity"</span><span class="p">:</span> <span class="s2">"warn"</span><span class="p">,</span> <span class="s2">"owner"</span><span class="p">:</span> <span class="s2">"sales-data"</span><span class="p">,</span> <span class="s2">"runbook"</span><span class="p">:</span> <span class="s2">"https://wiki.example.com/dq/amount"</span><span class="p">}))</span>
+</code></pre></div>
+
+<h2 id="severity-blocking-vs-warning">Severity: blocking vs warning</h2>
+<p>GX gives one <code>success</code> for the whole suite. A common pattern is <strong>two suites per table</strong>: a <em>critical</em> suite that stops the pipeline and a <em>warning</em> suite that only alerts.</p>
+<div class="highlight"><pre><span></span><code><span class="n">critical</span> <span class="o">=</span> <span class="n">vd_critical</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">batch_parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"dataframe"</span><span class="p">:</span> <span class="n">df</span><span class="p">})</span>
+<span class="n">warning</span>  <span class="o">=</span> <span class="n">vd_warning</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">batch_parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"dataframe"</span><span class="p">:</span> <span class="n">df</span><span class="p">})</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="n">warning</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"⚠ warnings:"</span><span class="p">,</span> <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">expectation_config</span><span class="o">.</span><span class="n">type</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">warning</span><span class="o">.</span><span class="n">results</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">r</span><span class="o">.</span><span class="n">success</span><span class="p">])</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">critical</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+    <span class="n">failed</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">expectation_config</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">expectation_config</span><span class="o">.</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'column'</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span>
+              <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">critical</span><span class="o">.</span><span class="n">results</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">r</span><span class="o">.</span><span class="n">success</span><span class="p">]</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Critical data quality checks failed for silver.orders: </span><span class="si">{</span><span class="n">failed</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="checkpoints-and-actions">Checkpoints and actions</h2>
+<p>A <strong>Checkpoint</strong> runs one or more Validation Definitions and then <strong>actions</strong>. Actions are how GX tells people:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">great_expectations.checkpoint</span><span class="w"> </span><span class="kn">import</span> <span class="n">UpdateDataDocsAction</span><span class="p">,</span> <span class="n">MicrosoftTeamsNotificationAction</span>
+
+<span class="n">checkpoint</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">checkpoints</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">gx</span><span class="o">.</span><span class="n">Checkpoint</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"nightly_orders_checkpoint"</span><span class="p">,</span>
+    <span class="n">validation_definitions</span><span class="o">=</span><span class="p">[</span><span class="n">vd</span><span class="p">],</span>
+    <span class="n">actions</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">UpdateDataDocsAction</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"update_docs"</span><span class="p">),</span>
+        <span class="n">MicrosoftTeamsNotificationAction</span><span class="p">(</span>
+            <span class="n">name</span><span class="o">=</span><span class="s2">"teams_on_failure"</span><span class="p">,</span>
+            <span class="n">teams_webhook</span><span class="o">=</span><span class="s2">"$</span><span class="si">{TEAMS_WEBHOOK_URL}</span><span class="s2">"</span><span class="p">,</span>   <span class="c1"># from an environment variable / Key Vault, never hard-coded</span>
+            <span class="n">notify_on</span><span class="o">=</span><span class="s2">"failure"</span><span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">result_format</span><span class="o">=</span><span class="p">{</span><span class="s2">"result_format"</span><span class="p">:</span> <span class="s2">"SUMMARY"</span><span class="p">},</span>
+<span class="p">))</span>
+
+<span class="n">cp_result</span> <span class="o">=</span> <span class="n">checkpoint</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">batch_parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"dataframe"</span><span class="p">:</span> <span class="n">df</span><span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cp_result</span><span class="o">.</span><span class="n">success</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Other built-in actions include Slack, email, PagerDuty and Opsgenie notifications.</p>
+<h2 id="data-docs-test-results-as-a-website">Data Docs: test results as a website</h2>
+<p><strong>Data Docs</strong> are HTML pages GX builds from your suites and results: every expectation in plain English ("values must be unique"), and for each run, what passed and the failing values. They're great for showing analysts what "good data" means.</p>
+<p>To keep them, use a <strong>file context</strong> stored in the lakehouse instead of an ephemeral one:</p>
+<div class="highlight"><pre><span></span><code><span class="n">context</span> <span class="o">=</span> <span class="n">gx</span><span class="o">.</span><span class="n">get_context</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"file"</span><span class="p">,</span> <span class="n">project_root_dir</span><span class="o">=</span><span class="s2">"/lakehouse/default/Files/gx"</span><span class="p">)</span>
+<span class="c1"># suites, validation definitions and checkpoints are saved under Files/gx/gx/</span>
+<span class="c1"># Data Docs are written under Files/gx/gx/uncommitted/data_docs/local_site/index.html</span>
+</code></pre></div>
+
+<p>The folder lives in OneLake, so you can download it or serve it from a storage location your team can open. With a file context, suites are also <strong>files you can commit to Git</strong> and review in pull requests.</p>
+<h2 id="storing-results-for-dashboards">Storing results for dashboards</h2>
+<p>Turn each run into rows in a Delta table, so you can chart quality over time (Lesson 13):</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timezone</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">results</span><span class="p">:</span>
+    <span class="n">cfg</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">expectation_config</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span>
+        <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tzinfo</span><span class="o">=</span><span class="kc">None</span><span class="p">),</span> <span class="s2">"silver.orders"</span><span class="p">,</span> <span class="s2">"silver_orders_suite"</span><span class="p">,</span>
+        <span class="n">cfg</span><span class="o">.</span><span class="n">type</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"column"</span><span class="p">),</span> <span class="nb">bool</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">success</span><span class="p">),</span>
+        <span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"element_count"</span><span class="p">),</span> <span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unexpected_count"</span><span class="p">),</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unexpected_percent"</span><span class="p">)</span> <span class="ow">or</span> <span class="mf">0.0</span><span class="p">),</span>
+        <span class="nb">str</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"partial_unexpected_list"</span><span class="p">,</span> <span class="p">[]))[:</span><span class="mi">500</span><span class="p">],</span>
+    <span class="p">))</span>
+
+<span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span>
+    <span class="s2">"run_at timestamp, table_name string, suite string, expectation string, column_name string, "</span>
+    <span class="s2">"success boolean, element_count long, unexpected_count long, unexpected_pct double, examples string"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"ops.dq_results"</span><span class="p">))</span>
+</code></pre></div>
+
+<h2 id="putting-it-in-a-fabric-pipeline">Putting it in a Fabric pipeline</h2>
+<div class="dg">
+<div class="dg-title">GX as a quality gate between Silver and Gold</div>
+<div class="dg-row"><span class="bx c-blue">nb_bronze_to_silver</span><span class="ar">✓</span><span class="bx c-purple">nb_gx_validate_silver<small>critical suite raises on failure<br>writes ops.dq_results</small></span><span class="ar">✓</span><span class="bx c-yellow">nb_silver_to_gold</span><span class="ar">✓</span><span class="bx c-green">refresh semantic model</span></div>
+<div class="dg-row"><span class="bx c-purple">nb_gx_validate_silver</span><span class="ar hot">✗</span><span class="bx c-red">Teams alert + Fail activity<small>Gold is skipped: dashboards keep yesterday's correct data</small></span></div>
+</div>
+
+<p>Pass the run date and table name as <strong>notebook parameters</strong> so one validation notebook serves every table, with the suite chosen by table name.</p>
+<h2 id="gx-vs-the-alternatives">GX vs the alternatives</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Great Expectations</th>
+<th>dbt tests</th>
+<th>Fabric MLV constraints / Deequ</th>
+<th>Soda Core</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language</td>
+<td>Python</td>
+<td>SQL + YAML</td>
+<td>SQL / Python (Deequ)</td>
+<td>YAML (SodaCL)</td>
+</tr>
+<tr>
+<td>Runs on</td>
+<td>pandas, Spark, SQL</td>
+<td>the warehouse</td>
+<td>Fabric Spark</td>
+<td>SQL, Spark</td>
+</tr>
+<tr>
+<td>Best when</td>
+<td>Python/Spark pipelines, rich docs</td>
+<td>your transforms are dbt models</td>
+<td>Silver/Gold built as MLVs</td>
+<td>simple YAML checks, many sources</td>
+</tr>
+<tr>
+<td>Docs</td>
+<td>Data Docs (HTML)</td>
+<td>dbt docs</td>
+<td>Lineage + DQ report</td>
+<td>Soda Cloud (paid)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="old-0x-vs-new-1x-api">Old (0.x) vs new (1.x) API</h3>
+<table>
+<thead>
+<tr>
+<th>You'll see in old tutorials</th>
+<th>GX 1.x</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ge.from_pandas(df)</code> / <code>ge.dataset.SparkDFDataset(df)</code></td>
+<td>data source → asset → batch definition, then <code>batch_parameters={"dataframe": df}</code></td>
+</tr>
+<tr>
+<td><code>context.sources.add_spark(...)</code></td>
+<td><code>context.data_sources.add_spark(...)</code></td>
+</tr>
+<tr>
+<td><code>validator.expect_column_values_to_be_unique("id")</code></td>
+<td><code>suite.add_expectation(gx.expectations.ExpectColumnValuesToBeUnique(column="id"))</code></td>
+</tr>
+<tr>
+<td><code>context.add_or_update_expectation_suite(...)</code></td>
+<td><code>context.suites.add(gx.ExpectationSuite(name=...))</code></td>
+</tr>
+<tr>
+<td><code>checkpoint.run()</code> with <code>batch_request</code></td>
+<td><code>ValidationDefinition</code> + <code>Checkpoint(validation_definitions=[...])</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-pick-the-expectation-easy">1. Pick the expectation <span class="tag easy">Easy</span></h4>
+<p>Which GX expectation for: (a) <code>email</code> must be present for at least 98% of customers; (b) <code>(order_id, line_no)</code> must be unique; (c) <code>delivered_at</code> must not be before <code>ordered_at</code>; (d) between 500 and 50,000 rows?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <code>ExpectColumnValuesToNotBeNull(column="email", mostly=0.98)</code>. (b) <code>ExpectCompoundColumnsToBeUnique(column_list=["order_id", "line_no"])</code>. (c) <code>ExpectColumnPairValuesAToBeGreaterThanB(column_A="delivered_at", column_B="ordered_at", or_equal=True)</code>. (d) <code>ExpectTableRowCountToBeBetween(min_value=500, max_value=50000)</code>.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-understand-mostly-easy">2. Understand <code>mostly</code> <span class="tag easy">Easy</span></h4>
+<p><code>ExpectColumnValuesToBeBetween(column="age", min_value=0, max_value=120, mostly=0.95)</code> runs on 1,000 rows where 30 are out of range and 50 are <code>NULL</code>. Does it pass?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Column-value expectations ignore NULLs by default (that's what <code>ExpectColumnValuesToNotBeNull</code> is for). So 950 non-null values are checked, 30 fail: 920 / 950 = <strong>96.8% ≥ 95%</strong>, so it <strong>passes</strong>. If NULL ages matter, add a separate not-null expectation.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-write-a-suite-medium">3. Write a suite <span class="tag medium">Medium</span></h4>
+<p>Write GX 1.x code for a suite <code>dim_customer_suite</code> on a Spark DataFrame <code>dim</code> with: <code>customer_key</code> not null and unique; <code>country</code> in IN, US, GB, DE; <code>signup_date</code> max not later than today; between 10,000 and 5,000,000 rows. Run it and raise if it fails.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">great_expectations</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gx</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+
+<span class="n">ctx</span> <span class="o">=</span> <span class="n">gx</span><span class="o">.</span><span class="n">get_context</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"ephemeral"</span><span class="p">)</span>
+<span class="n">bd</span> <span class="o">=</span> <span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">data_sources</span><span class="o">.</span><span class="n">add_spark</span><span class="p">(</span><span class="s2">"spark"</span><span class="p">)</span><span class="o">.</span><span class="n">add_dataframe_asset</span><span class="p">(</span><span class="s2">"dim_customer"</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">add_batch_definition_whole_dataframe</span><span class="p">(</span><span class="s2">"all"</span><span class="p">))</span>
+<span class="n">E</span> <span class="o">=</span> <span class="n">gx</span><span class="o">.</span><span class="n">expectations</span>
+<span class="n">suite</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">suites</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">gx</span><span class="o">.</span><span class="n">ExpectationSuite</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"dim_customer_suite"</span><span class="p">))</span>
+<span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectColumnValuesToNotBeNull</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"customer_key"</span><span class="p">))</span>
+<span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectColumnValuesToBeUnique</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"customer_key"</span><span class="p">))</span>
+<span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectColumnValuesToBeInSet</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"country"</span><span class="p">,</span> <span class="n">value_set</span><span class="o">=</span><span class="p">[</span><span class="s2">"IN"</span><span class="p">,</span> <span class="s2">"US"</span><span class="p">,</span> <span class="s2">"GB"</span><span class="p">,</span> <span class="s2">"DE"</span><span class="p">]))</span>
+<span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectColumnMaxToBeBetween</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"signup_date"</span><span class="p">,</span> <span class="n">max_value</span><span class="o">=</span><span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()))</span>
+<span class="n">suite</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">ExpectTableRowCountToBeBetween</span><span class="p">(</span><span class="n">min_value</span><span class="o">=</span><span class="mi">10_000</span><span class="p">,</span> <span class="n">max_value</span><span class="o">=</span><span class="mi">5_000_000</span><span class="p">))</span>
+
+<span class="n">vd</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">validation_definitions</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">gx</span><span class="o">.</span><span class="n">ValidationDefinition</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"dim_customer_vd"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">bd</span><span class="p">,</span> <span class="n">suite</span><span class="o">=</span><span class="n">suite</span><span class="p">))</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">vd</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">batch_parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"dataframe"</span><span class="p">:</span> <span class="n">dim</span><span class="p">})</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">res</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+    <span class="n">bad</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">expectation_config</span><span class="o">.</span><span class="n">type</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">res</span><span class="o">.</span><span class="n">results</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">r</span><span class="o">.</span><span class="n">success</span><span class="p">]</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dim_customer failed: </span><span class="si">{</span><span class="n">bad</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-interview-how-have-you-used-great-expectations-medium">4. Interview: "How have you used Great Expectations?" <span class="tag medium">Medium</span></h4>
+<details class="solution">
+<summary>Show solution</summary>
+<p>"I used GX Core 1.x inside Fabric notebooks as a quality gate between Silver and Gold. Each table has a critical suite (schema, row-count range, key not-null and unique, allowed values) and a warning suite (<code>mostly</code>-based completeness and range checks). The validation notebook takes the table name and run date as parameters, filters to that day's partition, and runs both through a Spark dataframe asset. Results go to a Delta table for a quality dashboard; failures on the critical suite raise, so the pipeline's failure path alerts Teams and skips Gold. Suites live in a file context in Git so changes are reviewed, and Data Docs give analysts a readable description of every rule."</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="10-quality-observability/11-great-expectations.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../10-quality-observability/10-fabric-native-checks.html">← Quality checks built into Fabric</a><a class="next" href="../10-quality-observability/12-dbt-tests-docs.html">dbt tests and documentation →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#the-building-blocks">The building blocks</a></li>
+<li><a href="#installing-in-fabric">Installing in Fabric</a></li>
+<li><a href="#your-first-suite-step-by-step">Your first suite, step by step</a></li>
+<li><a href="#the-expectations-youll-use-90-of-the-time">The expectations you'll use 90% of the time</a></li>
+<li><a href="#severity-blocking-vs-warning">Severity: blocking vs warning</a></li>
+<li><a href="#checkpoints-and-actions">Checkpoints and actions</a></li>
+<li><a href="#data-docs-test-results-as-a-website">Data Docs: test results as a website</a></li>
+<li><a href="#storing-results-for-dashboards">Storing results for dashboards</a></li>
+<li><a href="#putting-it-in-a-fabric-pipeline">Putting it in a Fabric pipeline</a></li>
+<li><a href="#gx-vs-the-alternatives">GX vs the alternatives</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
