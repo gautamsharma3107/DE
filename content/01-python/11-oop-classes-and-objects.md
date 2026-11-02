@@ -15,6 +15,35 @@ time: 60 min
 
 In data engineering you'll write classes for connectors (`PostgresConnector`), pipeline steps, config objects and API models.
 
+<div class="dg">
+<div class="dg-title">One blueprint, many objects</div>
+<div class="dg-row nowrap">
+<span class="bx c-purple left"><b>class BankAccount</b><small>the blueprint</small><hr style="border:0;border-top:1px solid var(--border);margin:6px 0">data: <code>owner</code>, <code>balance</code><br>methods: <code>deposit()</code>, <code>withdraw()</code></span>
+<span class="ar">BankAccount(…)</span>
+<div class="dg-col">
+<span class="bx c-blue left"><span class="ntag">acc</span> object #1<small>owner = "Gautam" · balance = 1300</small></span>
+<span class="bx c-green left"><span class="ntag">acc2</span> object #2<small>owner = "Asha" · balance = 50</small></span>
+<span class="bx c-yellow left"><span class="ntag">acc3</span> object #3<small>owner = "Ravi" · balance = 0</small></span>
+</div></div>
+<div class="dg-cap">Every object has its <b>own</b> copy of the data, but they all share the <b>same</b> methods from the class.</div>
+</div>
+
+### Why bother? A before-and-after
+
+Without a class, related data and functions float around separately and you have to pass everything everywhere:
+
+```python
+owner = "Gautam"
+balance = 1000
+
+def deposit(balance, amount):
+    return balance + amount
+
+balance = deposit(balance, 500)    # easy to mix up which balance belongs to whom
+```
+
+With a class, the data and the functions that change it travel together, and each account looks after itself. When you have 1 account, plain variables are fine. When you have 1,000 accounts, or 20 different data sources each with its own settings, classes keep things organised.
+
 ## Your first class
 
 ```python
@@ -43,6 +72,27 @@ print(acc.balance)                 # 1300
 print(acc)                         # BankAccount(owner='Gautam', balance=1300)
 ```
 
+<div class="walk" data-title="What happens in BankAccount(&quot;Gautam&quot;, 1000)" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">BankAccount</span><span class="ar hot">① make an empty object</span><span class="bx c-ghost">new object<small>no attributes yet</small></span></div></div>
+<p class="say" markdown="1">Calling the class like a function first creates a brand-new, empty object.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-grey">__init__(<b>self</b>, "Gautam", 1000)</span><span class="ar hot">② self = the new object</span><span class="bx c-blue left">new object<small>self.owner = "Gautam"<br>self.balance = 1000</small></span></div></div>
+<p class="say" markdown="1">Python then calls `__init__`, passing the new object in as `self` and your arguments after it. `self.owner = owner` sticks an attribute **onto that object**.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="ntag">acc</span><span class="ar">③ the name is tied to it</span><span class="bx c-blue left">BankAccount object<small>owner = "Gautam"<br>balance = 1000</small></span></div></div>
+<p class="say" markdown="1">`__init__` returns nothing; Python hands the finished object back and the name `acc` points at it.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-grey">acc.deposit(500)</span><span class="ar hot">is really</span><span class="bx c-yellow">BankAccount.deposit(<b>acc</b>, 500)</span><span class="ar"></span><span class="bx c-blue left">BankAccount object<small>owner = "Gautam"<br>balance = <b>1500</b></small></span></div></div>
+<p class="say" markdown="1">Calling a method fills in `self` automatically with the object before the dot. Inside, `self.balance += amount` changes **this** object's balance and no other.</p>
+</div>
+</div>
+
+**`__repr__` vs `__str__`:** `__repr__` is the "developer" view used in the REPL, logs and debuggers (aim for something that looks like the code to rebuild the object). `__str__` is the "friendly" view used by `print()`. If you only write one, write `__repr__`; `print` falls back to it.
+
 ### What is `self`?
 
 `self` is the specific object the method is working on. When you write `acc.deposit(500)`, Python actually calls `BankAccount.deposit(acc, 500)`. You must list `self` as the first parameter of every normal method, but you never pass it yourself.
@@ -61,6 +111,25 @@ a = Pipeline("orders")
 b = Pipeline("customers")
 print(Pipeline.pipelines_created)  # 2
 ```
+
+<div class="dg">
+<div class="dg-row nowrap top">
+<span class="bx c-purple left"><b>class Pipeline</b><small>pipelines_created = 2 ← one shared value</small></span>
+<div class="dg-col">
+<span class="bx c-blue left">a<small>name = "orders"</small></span>
+<span class="bx c-green left">b<small>name = "customers"</small></span>
+</div></div>
+<div class="dg-cap">When you read <code>a.pipelines_created</code>, Python looks on the object first, doesn't find it, and then looks on the class. But <b>assigning</b> <code>a.pipelines_created = 99</code> would create a new instance attribute on <code>a</code> only, hiding the class one. That's why the code updates <code>Pipeline.pipelines_created</code> explicitly.</div>
+</div>
+
+!!! warning "Mutable class attributes are shared"
+    ```python
+    class Job:
+        tags = []                 # ONE list shared by every Job!
+        def add_tag(self, t):
+            self.tags.append(t)
+    ```
+    Two jobs adding tags would see each other's tags. Put per-object lists in `__init__`: `self.tags = []`.
 
 ## Encapsulation: protecting data
 
@@ -93,6 +162,14 @@ acc = Account(100)
 acc.balance = 50      # OK
 acc.balance = -5      # ValueError
 ```
+
+<div class="dg">
+<div class="dg-title">A property is a guarded door to internal data</div>
+<div class="dg-row nowrap">
+<span class="bx c-grey">acc.balance = -5</span><span class="ar hot">goes through</span><span class="bx c-yellow">setter<small>checks value &lt; 0 → ValueError</small></span><span class="ar">only if valid</span><span class="bx c-blue">self._balance<small>the real storage</small></span>
+</div>
+<div class="dg-cap">Code outside still writes the simple <code>acc.balance</code>, but every change passes your check. You can add properties later without changing any code that uses the class.</div>
+</div>
 
 ## classmethod and staticmethod
 
@@ -127,6 +204,15 @@ Employee.is_valid_year(1800)   # False
 - **Class method** (`cls`): works on the class; usually alternative constructors.
 - **Static method**: a plain helper function that lives in the class for organisation.
 
+<div class="dg">
+<div class="dg-row top">
+<span class="bx c-blue"><b>instance method</b><small>first argument: <code>self</code> (one object)</small><code>e.age</code></span>
+<span class="bx c-purple"><b>@classmethod</b><small>first argument: <code>cls</code> (the class)</small><code>Employee.from_csv_row(…)</code></span>
+<span class="bx c-grey"><b>@staticmethod</b><small>no automatic argument</small><code>Employee.is_valid_year(…)</code></span>
+</div>
+<div class="dg-cap">Ask "what does this method need?" One object's data → instance. Build objects in another way → classmethod. Neither → staticmethod (or just a plain function).</div>
+</div>
+
 ## A data engineering example
 
 ```python
@@ -156,6 +242,18 @@ class CsvSource:
 ```
 
 The object keeps its own settings (`path`, `delimiter`) and state (`rows_read`) together with its behaviour (`read`).
+
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-blue left"><b>CsvSource</b><small>settings: path, delimiter<br>state: rows_read<br>behaviour: read()</small></span>
+<span class="ar">yields rows</span>
+<span class="bx c-yellow">transform</span><span class="ar"></span><span class="bx c-green">load to table</span>
+</div>
+<div class="dg-cap">Later you might add <code>JsonSource</code> and <code>ApiSource</code> with the same <code>read()</code> method, and the rest of the pipeline wouldn't need to change. That's polymorphism, the topic of the next lesson.</div>
+</div>
+
+!!! tip "Coming up"
+    Classes that only hold data can be written much more briefly with `@dataclass`; you'll meet it in the next lesson.
 
 ## Practice
 

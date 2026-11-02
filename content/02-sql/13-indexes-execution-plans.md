@@ -10,16 +10,34 @@ You write **what** you want; the database's **query optimizer** decides **how** 
 
 ## How a query is executed
 
-```text
-SQL text → Parser (syntax ok?) → Binder (tables/columns exist?) → Optimizer (pick the cheapest plan,
-using table statistics) → Execution engine (runs the plan) → results
-```
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-grey">SQL text</span><span class="ar"></span>
+<span class="bx c-purple">Parser<small>grammar OK?</small></span><span class="ar"></span>
+<span class="bx c-blue">Binder<small>do tables &amp; columns exist?</small></span><span class="ar"></span>
+<span class="bx c-yellow">Optimizer<small>try many plans, estimate cost<br>using <b>statistics</b>, pick cheapest</small></span><span class="ar"></span>
+<span class="bx c-green">Execution engine<small>runs the plan</small></span><span class="ar"></span>
+<span class="bx c-grey">rows</span>
+</div>
+<div class="dg-cap">Like a sat-nav: you give the destination (your query), it looks at the map and traffic (statistics) and picks a route (the plan). Out-of-date traffic info = a bad route.</div>
+</div>
 
 The optimizer estimates the cost of different plans: which table to read first, which join algorithm, whether to use an index. It relies on **statistics** (row counts, value distributions). Stale statistics → bad plans.
 
 ## Indexes: the book's index
 
 Without an index, finding `WHERE email = 'x'` means reading **every row**: a **full table scan**, O(n). An **index** is a separate sorted structure (usually a **B-tree**) that maps values to row locations, so the lookup takes O(log n), like using the index at the back of a book.
+
+<div class="walk" data-title="Table scan vs index seek: WHERE city = 'Pune'" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><table class="dt"><caption>customers (heap: stored in arrival order)</caption><tr><th>row</th><th>name</th><th>city</th></tr><tr class="hl-y"><td>1</td><td>Acme</td><td>Delhi</td></tr><tr class="hl-y"><td>2</td><td>Zen</td><td>Pune</td></tr><tr class="hl-y"><td>3</td><td>Orbit</td><td>Mumbai</td></tr><tr class="hl-y"><td>4</td><td>Kite</td><td>Pune</td></tr><tr class="hl-y"><td>5</td><td>Nova</td><td>Delhi</td></tr><tr class="hl-y"><td>…</td><td>…</td><td>…</td></tr><tr class="hl-y"><td>1,000,000</td><td>Vela</td><td>Goa</td></tr></table></div></div>
+<p class="say" markdown="1">**Without an index**: Pune rows could be anywhere, so the database must read **every** row and test it (yellow). That's a full table **scan**: 1,000,000 checks to find a handful of rows.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><table class="dt"><caption>idx_customers_city (sorted)</caption><tr><th>city</th><th>→ row</th></tr><tr><td>Delhi</td><td>1</td></tr><tr><td>Delhi</td><td>5</td></tr><tr><td>Goa</td><td>1,000,000</td></tr><tr><td>Mumbai</td><td>3</td></tr><tr class="hl-g"><td>Pune</td><td>2</td></tr><tr class="hl-g"><td>Pune</td><td>4</td></tr></table><span class="ar hot">jump to rows 2 and 4</span><span class="bx c-green">Zen · Kite</span></div></div>
+<p class="say" markdown="1">**With an index** on city: a separate, sorted list of (city → row location). The database binary-searches it straight to "Pune" (~20 steps for a million entries), reads the matching entries, then fetches just those rows. That's an index **seek**.</p>
+</div>
+</div>
 
 <div class="sqlplay">EXPLAIN QUERY PLAN
 SELECT * FROM customers WHERE city = 'Delhi';</div>
@@ -31,6 +49,12 @@ EXPLAIN QUERY PLAN
 SELECT * FROM customers WHERE city = 'Delhi';</div>
 
 `SEARCH customers USING INDEX idx_customers_city (city=?)` = jumping straight to matching rows.
+
+<div class="dg">
+<div class="dg-title">Inside a B-tree index</div>
+<svg viewBox="0 0 640 206" width="640"><line x1="320" y1="34" x2="170" y2="72" class="ln"/><line x1="170" y1="96" x2="70" y2="134" class="ln"/><line x1="170" y1="96" x2="170" y2="134" class="ln"/><line x1="170" y1="96" x2="270" y2="134" class="ln"/><line x1="320" y1="34" x2="470" y2="72" class="ln"/><line x1="470" y1="96" x2="370" y2="134" class="ln"/><line x1="470" y1="96" x2="470" y2="134" class="ln"/><line x1="470" y1="96" x2="570" y2="134" class="ln"/><rect x="295" y="10" width="50" height="24" rx="8" class="f-purple"/><text x="320" y="26" text-anchor="middle" style="font-size:12px">[ M ]</text><rect x="131" y="72" width="79" height="24" rx="8" class="f-blue"/><text x="170" y="88" text-anchor="middle" style="font-size:12px">[ D | G ]</text><rect x="2" y="134" width="136" height="24" rx="8" class="f-green"/><text x="70" y="150" text-anchor="middle" style="font-size:12px">Ahmedabad…Chennai</text><rect x="131" y="134" width="79" height="24" rx="8" class="f-green"/><text x="170" y="150" text-anchor="middle" style="font-size:12px">Delhi…Goa</text><rect x="209" y="134" width="122" height="24" rx="8" class="f-green"/><text x="270" y="150" text-anchor="middle" style="font-size:12px">Hyderabad…Kochi</text><rect x="431" y="72" width="79" height="24" rx="8" class="f-blue"/><text x="470" y="88" text-anchor="middle" style="font-size:12px">[ P | T ]</text><rect x="316" y="134" width="108" height="24" rx="8" class="f-green"/><text x="370" y="150" text-anchor="middle" style="font-size:12px">Mumbai…Nagpur</text><rect x="427" y="134" width="86" height="24" rx="8" class="f-yellow"/><text x="470" y="150" text-anchor="middle" style="font-size:12px">Pune…Surat</text><rect x="523" y="134" width="93" height="24" rx="8" class="f-green"/><text x="570" y="150" text-anchor="middle" style="font-size:12px">Thane…Vizag</text></svg>
+<div class="dg-cap">To find "Pune": at the root, P ≥ M → go right; then P is between P and T → middle leaf. Real B-trees have hundreds of keys per node, so even a billion rows need only 3–4 hops. Leaves are linked left-to-right, so range queries (<code>BETWEEN</code>) just walk along them.</div>
+</div>
 
 ### Index types
 
@@ -50,6 +74,14 @@ An index on `(customer_id, order_date)` is like a phone book sorted by last name
 - ✅ `WHERE customer_id = 1`
 - ✅ `WHERE customer_id = 1 AND order_date >= '2024-01-01'`
 - ❌ `WHERE order_date >= '2024-01-01'` alone (can't use the sort order; like finding everyone named "Rahul" in a phone book)
+
+<div class="dg">
+<div class="dg-row"><table class="dt"><caption>index on (customer_id, order_date)</caption><tr><th>customer_id</th><th>order_date</th></tr>
+<tr><td>1</td><td>2024-01-05</td></tr><tr class="hl-g"><td>1</td><td>2024-02-11</td></tr><tr class="hl-g"><td>1</td><td>2024-03-02</td></tr>
+<tr><td>2</td><td class="hl-y">2024-01-20</td></tr><tr><td>2</td><td class="hl-y">2024-02-14</td></tr>
+<tr><td>3</td><td class="hl-y">2024-02-01</td></tr></table></div>
+<div class="dg-cap">Green: <code>customer_id = 1 AND order_date ≥ Feb</code> is one contiguous slice: fast. Yellow: <code>order_date ≥ Feb</code> alone is scattered across every customer, because dates are only sorted <b>within</b> each customer.</div>
+</div>
 
 <div class="sqlplay">CREATE INDEX IF NOT EXISTS idx_orders_cust_date ON orders(customer_id, order_date);
 EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1 AND order_date >= '2024-02-01';</div>
@@ -87,6 +119,12 @@ GROUP BY c.name;</div>
 
 Plans are trees; read them **from the innermost/bottom operation up**. What to look for:
 
+<div class="dg">
+<div class="dg-title">A plan is a tree; data flows upward</div>
+<svg viewBox="0 0 520 212" width="520"><line x1="260" y1="34" x2="260" y2="74" class="ln"/><line x1="260" y1="98" x2="140" y2="138" class="ln"/><line x1="260" y1="98" x2="380" y2="138" class="ln"/><rect x="167" y="10" width="187" height="24" rx="8" class="f-purple"/><text x="260" y="26" text-anchor="middle" style="font-size:12px">④ Sort / GROUP BY c.name</text><rect x="159" y="74" width="201" height="24" rx="8" class="f-blue"/><text x="260" y="90" text-anchor="middle" style="font-size:12px">③ Hash Join on customer_id</text><rect x="29" y="138" width="223" height="24" rx="8" class="f-yellow"/><text x="140" y="154" text-anchor="middle" style="font-size:12px">① Scan orders · filter status</text><rect x="294" y="138" width="172" height="24" rx="8" class="f-green"/><text x="380" y="154" text-anchor="middle" style="font-size:12px">② Index Seek customers</text></svg>
+<div class="dg-cap">Start at the leaves: ① read and filter orders, ② look up customers, ③ join them, ④ group the result. Each box reports estimated rows and cost; the expensive box is where to focus.</div>
+</div>
+
 | Operator | Meaning | Worry when… |
 |---|---|---|
 | Table Scan / Seq Scan / SCAN | Reads every row | The table is big and the filter is selective |
@@ -119,6 +157,14 @@ WHERE email = 'a@x.com'            -- store emails lower-cased instead
 WHERE amount > 1000 / 1.18
 ```
 
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">non-sargable</span><span class="bx c-red left"><code>WHERE YEAR(order_date) = 2024</code><small>must compute YEAR() for every row, then compare → scan</small></span></div>
+<div class="dg-col"><span class="dg-label">sargable</span><span class="bx c-green left"><code>WHERE order_date &gt;= '2024-01-01'</code><br><code>&nbsp;&nbsp;AND order_date &lt; '2025-01-01'</code><small>a range on the sorted index → seek</small></span></div>
+</div>
+<div class="dg-cap">The index is sorted by <code>order_date</code>, not by <code>YEAR(order_date)</code>. Wrapping the column in a function hides the sort order from the optimizer.</div>
+</div>
+
 Also avoid leading wildcards (`LIKE '%abc'`) and implicit type conversions (comparing a VARCHAR column to a number).
 
 **3. Join smartly**
@@ -146,6 +192,17 @@ Columnar warehouses (Fabric Warehouse, Snowflake, BigQuery, Redshift, Databricks
 - **Partition pruning / data skipping**: each file stores min/max values per column; files that can't match the filter are skipped.
 - **Clustering / Z-ordering / V-Order** (Fabric): sort data so related rows live in the same files, making skipping effective.
 - **Distribution**: how data is spread across compute nodes; joins on the distribution key avoid shuffling data over the network.
+
+<div class="dg">
+<div class="dg-title">File skipping with min/max statistics: WHERE order_date = '2024-03-10'</div>
+<div class="dg-row">
+<span class="bx c-grey dim">file 1<small>Jan 1 – Jan 31</small></span>
+<span class="bx c-grey dim">file 2<small>Feb 1 – Feb 29</small></span>
+<span class="bx c-green">file 3<small>Mar 1 – Mar 31 ✔ read</small></span>
+<span class="bx c-grey dim">file 4<small>Apr 1 – Apr 30</small></span>
+</div>
+<div class="dg-cap">The engine reads each file's tiny footer (min and max date) and skips any file whose range can't contain the value. 75% of the data is never touched. Sorting/clustering data by common filter columns makes these ranges tight and skipping effective.</div>
+</div>
 
 These are covered in Processing at Scale and Warehouses & Lakehouses.
 

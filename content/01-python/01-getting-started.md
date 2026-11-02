@@ -17,6 +17,20 @@ Python is the most-used language in data engineering. You will use it to:
 
 Python reads almost like English, which makes it a great first language.
 
+<div class="dg">
+<div class="dg-title">Where Python sits in a data pipeline</div>
+<div class="dg-row nowrap">
+<div class="dg-col"><span class="bx c-grey">🌐 API</span><span class="bx c-grey">📄 Files</span><span class="bx c-grey">🗄️ Database</span></div>
+<span class="ar">extract</span>
+<span class="bx c-yellow wide">🐍 <b>Python</b><small>read · clean · reshape · validate</small></span>
+<span class="ar">load</span>
+<div class="dg-col"><span class="bx c-blue">🏛️ Warehouse</span><span class="bx c-green">📊 Dashboards</span></div>
+</div>
+<div class="dg-cap">Python is the "glue": it pulls data out of sources, fixes it, and pushes it into the place analysts use.</div>
+</div>
+
+A **data engineer** builds and looks after these pipelines. A typical day might include: writing a Python script that downloads yesterday's orders from an API, cleaning the dates and currencies, and loading them into a table; then adding a check that alerts the team if fewer rows arrived than usual. Every one of those steps is Python.
+
 ## Installing Python
 
 1. Download Python 3.11 or newer from [python.org/downloads](https://www.python.org/downloads/).
@@ -69,6 +83,30 @@ This is how real programs and data pipelines run.
 
 Jupyter / Colab / **Microsoft Fabric notebooks** let you run code in small "cells" and see output under each one. You will use notebooks a lot later with PySpark in Fabric.
 
+
+### What actually happens when you press Run?
+
+Python is an **interpreted** language: a program called the *interpreter* reads your file and carries out the instructions one line at a time, top to bottom. You don't have to "compile" anything first.
+
+<div class="walk" data-title="Running hello.py" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">📄 hello.py<small>your text file</small></span><span class="ar"></span><span class="bx c-ghost">interpreter</span><span class="ar"></span><span class="bx c-ghost">output</span></div></div>
+<p class="say" markdown="1">You write plain text in a file ending in `.py`. To the computer it is just text until something reads it.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">📄 hello.py</span><span class="ar hot">reads</span><span class="bx c-blue">🐍 python.exe<small>the interpreter</small></span><span class="ar"></span><span class="bx c-ghost">output</span></div></div>
+<p class="say" markdown="1">Typing `python hello.py` starts the interpreter and hands it your file. It checks the grammar (syntax) first. A typo like a missing `)` stops everything here with a `SyntaxError`.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">🐍 interpreter</span><span class="ar hot">line 1</span><span class="bx c-green"><code>print("Hello, data engineer!")</code></span></div></div>
+<p class="say" markdown="1">It then runs the lines **in order, top to bottom**. Each line is finished before the next one starts.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">🐍 interpreter</span><span class="ar hot"></span><span class="bx c-green">🖥️ terminal shows:<br><code>Hello, data engineer!</code></span></div></div>
+<p class="say" markdown="1">`print()` sends text to the terminal. When the last line finishes, the program ends and you get your prompt back.</p>
+</div>
+</div>
+
 ## Your first program
 
 ```python
@@ -99,6 +137,18 @@ print("Done")             # no spaces: outside the if, always runs
 
 Use **4 spaces** per level. VS Code does this for you when you press Tab.
 
+<div class="dg">
+<div class="dg-title">How indentation groups code into blocks</div>
+<div class="dg-col left" style="max-width:520px;margin:0 auto">
+<span class="bx c-grey left"><code>age = 20</code></span>
+<span class="bx c-blue left"><code>if age &gt;= 18:</code> <small>the colon opens a block</small>
+<span class="bx c-green left" style="display:block;margin:6px 0 0 28px"><code>print("Adult")</code><br><code>print("Can vote")</code><small>4 spaces in = inside the if (only runs when the condition is True)</small></span></span>
+<span class="bx c-grey left"><code>print("Done")</code> <small>back at the left edge = outside, always runs</small></span>
+</div>
+</div>
+
+Mixing tabs and spaces, or using 3 spaces on one line and 4 on the next, gives an `IndentationError`. Let your editor insert spaces for you.
+
 ## Setting up VS Code
 
 1. Install [VS Code](https://code.visualstudio.com/).
@@ -117,6 +167,17 @@ NameError: name 'nme' is not defined
 ```
 
 This says: on line 2 you used `nme`, but Python has never heard of it (typo for `name`).
+
+<div class="dg">
+<div class="dg-title">Anatomy of a traceback: read it bottom-up</div>
+<div class="dg-col left" style="max-width:560px;margin:0 auto">
+<span class="bx c-grey left"><code>Traceback (most recent call last):</code><small>③ "here is the trail of calls that led to the crash"</small></span>
+<span class="bx c-yellow left"><code>File "hello.py", line 2, in &lt;module&gt;</code><br><code>&nbsp;&nbsp;print(nme)</code><small>② WHERE: the file, the line number, and the exact line of code</small></span>
+<span class="bx c-red left"><code>NameError: name 'nme' is not defined</code><small>① WHAT: the error type and a plain-English message. Start here!</small></span>
+</div>
+</div>
+
+A good habit: copy the last line of any error into a search engine. Thousands of people have hit the same error before you, and the fix is usually the first result.
 
 | Error | Usually means |
 |---|---|

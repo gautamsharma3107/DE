@@ -10,13 +10,18 @@ Window functions are the most important "advanced" SQL topic for data engineers 
 
 **The key idea:** `GROUP BY` collapses rows into one per group. A **window function** computes across a group of rows **but keeps every row**.
 
-```text
-GROUP BY dept:                       Window AVG(salary) OVER (PARTITION BY dept):
-dept | avg                           name   | dept | salary | dept_avg
-1    | 200000                        Priya  | 1    | 250000 | 200000
-2    | 136667                        Rahul  | 1    | 150000 | 200000
-...                                  Asha   | 2    | 170000 | 136667   ...every row kept
-```
+<div class="dg">
+<div class="dg-row top nowrap">
+<div class="dg-col"><span class="dg-label">GROUP BY dept: rows collapse</span><table class="dt"><tr><th>dept</th><th>avg</th></tr><tr class="hl-b"><td>1</td><td>200000</td></tr><tr class="hl-y"><td>2</td><td>140000</td></tr></table><small>names are gone</small></div>
+<div class="dg-col"><span class="dg-label">AVG(salary) OVER (PARTITION BY dept): rows stay</span><table class="dt"><tr><th>name</th><th>dept</th><th>salary</th><th>dept_avg</th></tr><tr class="hl-b"><td>Priya</td><td>1</td><td>250000</td><td>200000</td></tr><tr class="hl-b"><td>Rahul</td><td>1</td><td>150000</td><td>200000</td></tr><tr class="hl-y"><td>Asha</td><td>2</td><td>170000</td><td>140000</td></tr><tr class="hl-y"><td>Neha</td><td>2</td><td>130000</td><td>140000</td></tr><tr class="hl-y"><td>Vikram</td><td>2</td><td>120000</td><td>140000</td></tr></table><small>every row kept, group value added alongside</small></div>
+</div>
+</div>
+
+Think of a window as a **frame you hold up next to each row**: "for this row, which other rows should I look at?" The function is calculated over the rows inside that frame, and the answer is written next to the current row only.
+
+<div class="viz" data-viz="sql-window"></div>
+
+Use the drop-down to switch between six common window functions and step through each one.
 
 ## Syntax
 
@@ -38,6 +43,16 @@ FROM employees
 ORDER BY dept_id;</div>
 
 `OVER ()` with nothing inside = the whole result is one window.
+
+<div class="dg">
+<div class="dg-title">The three knobs inside OVER ( … )</div>
+<div class="dg-row nowrap">
+<span class="bx c-blue">PARTITION BY<small>split rows into separate windows<br>(like GROUP BY, but nothing collapses)</small></span>
+<span class="bx c-yellow">ORDER BY<small>line rows up inside each window<br>(needed for ranks, running totals, LAG)</small></span>
+<span class="bx c-purple">ROWS BETWEEN …<small>how far the frame reaches<br>around the current row</small></span>
+</div>
+<div class="dg-cap">All three are optional. Window functions are calculated after WHERE, GROUP BY and HAVING, right at the SELECT step. That's why you can't filter on them in WHERE.</div>
+</div>
 
 ## Ranking functions
 
@@ -109,12 +124,14 @@ FROM daily;</div>
 
 ### Frames: which rows are in the window
 
-```text
-ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW   -- start to here (running total)
-ROWS BETWEEN 2 PRECEDING AND CURRENT ROW           -- last 3 rows (moving average)
-ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING           -- previous, current, next
-ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING   -- here to the end
-```
+<div class="dg">
+<div class="dg-title">Frames, pictured (current row = ★ day 4)</div>
+<div class="dg-row nowrap"><span class="dg-label" style="width:290px;text-align:right">UNBOUNDED PRECEDING AND CURRENT ROW</span><span class="cells"><span class="hl-y">d1</span><span class="hl-y">d2</span><span class="hl-y">d3</span><span class="hl-b">★d4</span><span>d5</span><span>d6</span></span><small>running total</small></div>
+<div class="dg-row nowrap"><span class="dg-label" style="width:290px;text-align:right">2 PRECEDING AND CURRENT ROW</span><span class="cells"><span>d1</span><span class="hl-y">d2</span><span class="hl-y">d3</span><span class="hl-b">★d4</span><span>d5</span><span>d6</span></span><small>3-row moving avg</small></div>
+<div class="dg-row nowrap"><span class="dg-label" style="width:290px;text-align:right">1 PRECEDING AND 1 FOLLOWING</span><span class="cells"><span>d1</span><span>d2</span><span class="hl-y">d3</span><span class="hl-b">★d4</span><span class="hl-y">d5</span><span>d6</span></span><small>centred smoothing</small></div>
+<div class="dg-row nowrap"><span class="dg-label" style="width:290px;text-align:right">CURRENT ROW AND UNBOUNDED FOLLOWING</span><span class="cells"><span>d1</span><span>d2</span><span>d3</span><span class="hl-b">★d4</span><span class="hl-y">d5</span><span class="hl-y">d6</span></span><small>"remaining" total</small></div>
+<div class="dg-cap">As the current row moves down, the frame slides with it.</div>
+</div>
 
 !!! warning "ROWS vs RANGE default"
     With `ORDER BY` and no frame, the default is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, which treats rows with the **same** ORDER BY value as one block. If dates repeat, a running total jumps by the whole day at once. Write `ROWS BETWEEN …` explicitly when you want row-by-row behaviour.
@@ -160,6 +177,15 @@ FROM grp
 GROUP BY user_id, island;</div>
 
 Used for login streaks, consecutive failed pipeline runs, and uptime periods.
+
+<div class="dg">
+<div class="dg-title">Why day − ROW_NUMBER() finds streaks</div>
+<div class="dg-row"><table class="dt"><tr><th>day</th><th>ROW_NUMBER</th><th>day − rn</th></tr>
+<tr class="hl-b"><td>1</td><td>1</td><td>0</td></tr><tr class="hl-b"><td>2</td><td>2</td><td>0</td></tr><tr class="hl-b"><td>3</td><td>3</td><td>0</td></tr>
+<tr class="hl-y"><td>5</td><td>4</td><td>1</td></tr><tr class="hl-y"><td>6</td><td>5</td><td>1</td></tr>
+<tr class="hl-g"><td>9</td><td>6</td><td>3</td></tr></table></div>
+<div class="dg-cap">Inside a run of consecutive days, both day and row number go up by 1 each step, so their difference stays the same. A gap in the days makes the difference jump. Group by that difference and each group is one streak: 1–3, 5–6, 9.</div>
+</div>
 
 ## Where window functions run
 

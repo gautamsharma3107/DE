@@ -24,8 +24,24 @@ def make_change(amount, notes=(2000, 500, 200, 100, 50, 20, 10, 5, 2, 1)):
 make_change(780)   # [500, 200, 50, 20, 10]
 ```
 
+<div class="dg">
+<div class="dg-title">make_change(780): always grab the biggest note that still fits</div>
+<div class="dg-row nowrap">
+<span class="bx c-grey">780</span><span class="ar">−500</span><span class="bx c-grey">280</span><span class="ar">−200</span><span class="bx c-grey">80</span><span class="ar">−50</span><span class="bx c-grey">30</span><span class="ar">−20</span><span class="bx c-grey">10</span><span class="ar">−10</span><span class="bx c-green">0 ✔</span>
+</div>
+<div class="dg-cap">5 notes. Each step makes a choice and never reconsiders it. It's correct here because every Indian note is "big enough" compared with the smaller ones (a "canonical" coin system).</div>
+</div>
+
 !!! warning "Greedy isn't always right"
     With coins `[1, 3, 4]` and amount 6, greedy picks `4+1+1` (3 coins) but the best is `3+3` (2 coins). That needs dynamic programming (next lesson).
+
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">greedy</span><div class="dg-row nowrap"><span class="bx c-yellow round">4</span><span class="bx c-red round">1</span><span class="bx c-red round">1</span></div><small>grabbed 4 first, then stuck with 1s → 3 coins</small></div>
+<div class="dg-col"><span class="dg-label">optimal</span><div class="dg-row nowrap"><span class="bx c-green round">3</span><span class="bx c-green round">3</span></div><small>2 coins</small></div>
+</div>
+<div class="dg-cap">One tiny counter-example is enough to prove a greedy idea wrong. Always try a few small cases before trusting it.</div>
+</div>
 
 ## How to tell if greedy works
 
@@ -49,6 +65,15 @@ def max_meetings(intervals):
 
 max_meetings([(1, 3), (2, 4), (3, 5), (6, 7)])   # 3
 ```
+
+<div class="dg">
+<div class="dg-title">Why "earliest end time" is the right greedy choice</div>
+<div class="dg-row top">
+<span class="bx c-red left">Pick the <b>shortest</b> meeting?<small>a short meeting in the middle can block two longer ones</small></span>
+<span class="bx c-red left">Pick the <b>earliest start</b>?<small>one all-day meeting starting at 8:00 blocks everything</small></span>
+<span class="bx c-green left">Pick the <b>earliest end</b> ✔<small>it frees the room as soon as possible, leaving the most time for everything else</small></span>
+</div>
+</div>
 
 Data engineering link: scheduling jobs in limited time windows / worker slots.
 

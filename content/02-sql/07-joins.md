@@ -14,6 +14,19 @@ FROM table_a a
 JOIN table_b b ON a.key = b.key;
 ```
 
+## The join family at a glance
+
+<div class="dg">
+<div class="dg-row">
+<div class="dg-col"><svg viewBox="0 0 170 120" width="170"><defs><clipPath id="jvi"><circle cx="65" cy="58" r="42"/></clipPath></defs><circle cx="105" cy="58" r="42" class="f-accent" clip-path="url(#jvi)"/><circle cx="65" cy="58" r="42" class="ln"/><circle cx="105" cy="58" r="42" class="ln"/><text x="45" y="62" text-anchor="middle" class="muted">L</text><text x="125" y="62" text-anchor="middle" class="muted">R</text><text x="85" y="115" text-anchor="middle" style="font-weight:700">INNER</text></svg><small>only matches</small></div>
+<div class="dg-col"><svg viewBox="0 0 170 120" width="170"><defs><clipPath id="jvl"><circle cx="65" cy="58" r="42"/></clipPath></defs><circle cx="65" cy="58" r="42" class="f-accent"/><circle cx="105" cy="58" r="42" class="f-accent" clip-path="url(#jvl)"/><circle cx="65" cy="58" r="42" class="ln"/><circle cx="105" cy="58" r="42" class="ln"/><text x="45" y="62" text-anchor="middle" class="muted">L</text><text x="125" y="62" text-anchor="middle" class="muted">R</text><text x="85" y="115" text-anchor="middle" style="font-weight:700">LEFT</text></svg><small>all left + matches</small></div>
+<div class="dg-col"><svg viewBox="0 0 170 120" width="170"><defs><clipPath id="jvr"><circle cx="65" cy="58" r="42"/></clipPath></defs><circle cx="105" cy="58" r="42" class="f-accent"/><circle cx="105" cy="58" r="42" class="f-accent" clip-path="url(#jvr)"/><circle cx="65" cy="58" r="42" class="ln"/><circle cx="105" cy="58" r="42" class="ln"/><text x="45" y="62" text-anchor="middle" class="muted">L</text><text x="125" y="62" text-anchor="middle" class="muted">R</text><text x="85" y="115" text-anchor="middle" style="font-weight:700">RIGHT</text></svg><small>all right + matches</small></div>
+<div class="dg-col"><svg viewBox="0 0 170 120" width="170"><defs><clipPath id="jvf"><circle cx="65" cy="58" r="42"/></clipPath></defs><circle cx="65" cy="58" r="42" class="f-accent"/><circle cx="105" cy="58" r="42" class="f-accent"/><circle cx="65" cy="58" r="42" class="ln"/><circle cx="105" cy="58" r="42" class="ln"/><text x="45" y="62" text-anchor="middle" class="muted">L</text><text x="125" y="62" text-anchor="middle" class="muted">R</text><text x="85" y="115" text-anchor="middle" style="font-weight:700">FULL OUTER</text></svg><small>everything</small></div>
+<div class="dg-col"><svg viewBox="0 0 170 120" width="170"><defs><clipPath id="jva"><circle cx="65" cy="58" r="42"/></clipPath></defs><circle cx="65" cy="58" r="42" class="f-accent"/><circle cx="105" cy="58" r="42" fill="var(--panel)" clip-path="url(#jva)"/><circle cx="65" cy="58" r="42" class="ln"/><circle cx="105" cy="58" r="42" class="ln"/><text x="45" y="62" text-anchor="middle" class="muted">L</text><text x="125" y="62" text-anchor="middle" class="muted">R</text><text x="85" y="115" text-anchor="middle" style="font-weight:700">LEFT ANTI</text></svg><small>left with no match</small></div>
+</div>
+<div class="dg-cap">L = the left table (after FROM), R = the right table (after JOIN). The overlap = rows whose keys match. Venn diagrams are a memory aid; the step-through below shows what really happens row by row.</div>
+</div>
+
 ## See it first
 
 Two tiny tables. Watch which rows survive each join type:
@@ -30,6 +43,16 @@ INNER JOIN departments d ON e.dept_id = d.dept_id;</div>
 
 Gautam (no department) and Marketing (no employees) are both missing: they have no match.
 
+<div class="dg">
+<div class="dg-row nowrap top">
+<table class="dt"><caption>employees</caption><tr><th>name</th><th>dept_id</th></tr><tr class="hl-g"><td>Priya</td><td>1</td></tr><tr class="hl-g"><td>Asha</td><td>2</td></tr><tr class="hl-r"><td>Gautam</td><td><i>NULL</i></td></tr></table>
+<table class="dt"><caption>departments</caption><tr><th>dept_id</th><th>dept_name</th></tr><tr class="hl-g"><td>1</td><td>Engineering</td></tr><tr class="hl-g"><td>2</td><td>Data</td></tr><tr class="hl-r"><td>5</td><td>Marketing</td></tr></table>
+<span class="ar">INNER JOIN</span>
+<table class="dt"><caption>result</caption><tr><th>name</th><th>dept_name</th></tr><tr class="hl-g"><td>Priya</td><td>Engineering</td></tr><tr class="hl-g"><td>Asha</td><td>Data</td></tr></table>
+</div>
+<div class="dg-cap">Green rows found a partner and are glued together side by side. Red rows found none and are dropped.</div>
+</div>
+
 ## LEFT JOIN: keep everything from the left
 
 All rows from the **left** table, plus matching rows from the right. No match → right side columns are **NULL**.
@@ -39,6 +62,15 @@ FROM employees e
 LEFT JOIN departments d ON e.dept_id = d.dept_id;</div>
 
 Now Gautam appears with `dept_name = NULL`.
+
+<div class="dg">
+<div class="dg-row nowrap top">
+<table class="dt"><caption>employees (LEFT)</caption><tr><th>name</th><th>dept_id</th></tr><tr class="hl-g"><td>Priya</td><td>1</td></tr><tr class="hl-g"><td>Asha</td><td>2</td></tr><tr class="hl-y"><td>Gautam</td><td><i>NULL</i></td></tr></table>
+<span class="ar">LEFT JOIN</span>
+<table class="dt"><caption>result</caption><tr><th>name</th><th>dept_name</th></tr><tr class="hl-g"><td>Priya</td><td>Engineering</td></tr><tr class="hl-g"><td>Asha</td><td>Data</td></tr><tr class="hl-y"><td>Gautam</td><td><i>NULL</i></td></tr></table>
+</div>
+<div class="dg-cap">Every left row is guaranteed to appear at least once. Where there's no partner, the right-hand columns are filled with NULL (yellow).</div>
+</div>
 
 `LEFT JOIN` is the most used join in data engineering: "keep all my orders, and add customer info **if** we have it".
 
@@ -86,6 +118,16 @@ CROSS JOIN (SELECT DISTINCT status FROM orders) s;</div>
 
 Useful for generating combinations (every date × every product), dangerous by accident: 1M × 1M rows = 1 trillion.
 
+<div class="dg">
+<div class="dg-row nowrap">
+<table class="dt"><tr><th>size</th></tr><tr><td>S</td></tr><tr><td>M</td></tr><tr><td>L</td></tr></table>
+<span class="bx c-grey">×</span>
+<table class="dt"><tr><th>colour</th></tr><tr><td>red</td></tr><tr><td>blue</td></tr></table>
+<span class="ar">3 × 2 = 6 rows</span>
+<table class="dt"><tr><th></th><th>red</th><th>blue</th></tr><tr><th>S</th><td class="hl-b">S-red</td><td class="hl-b">S-blue</td></tr><tr><th>M</th><td class="hl-b">M-red</td><td class="hl-b">M-blue</td></tr><tr><th>L</th><td class="hl-b">L-red</td><td class="hl-b">L-blue</td></tr></table>
+</div>
+</div>
+
 ## SELF JOIN: a table joined to itself
 
 `employees.manager_id` points to another row in `employees`. Join the table to itself with two aliases:
@@ -94,6 +136,15 @@ Useful for generating combinations (every date × every product), dangerous by a
        m.first_name AS manager
 FROM employees e
 LEFT JOIN employees m ON e.manager_id = m.emp_id;</div>
+
+<div class="dg">
+<div class="dg-row nowrap">
+<table class="dt"><caption>employees AS e (the worker)</caption><tr><th>emp_id</th><th>first_name</th><th class="hl-y">manager_id</th></tr><tr><td>2</td><td>Rahul</td><td class="hl-y">1</td></tr><tr><td>4</td><td>Vikram</td><td class="hl-y">3</td></tr></table>
+<span class="ar">e.manager_id = m.emp_id</span>
+<table class="dt"><caption>employees AS m (the boss)</caption><tr><th class="hl-y">emp_id</th><th>first_name</th></tr><tr><td class="hl-y">1</td><td>Priya</td></tr><tr><td class="hl-y">3</td><td>Asha</td></tr></table>
+</div>
+<div class="dg-cap">It's one table, but we pretend there are two copies with different aliases. Result: Rahul → Priya, Vikram → Asha. Use LEFT JOIN so the top boss (manager_id NULL) is not lost.</div>
+</div>
 
 ## Joining many tables
 
@@ -143,9 +194,29 @@ LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'delivered';
 FROM customers c
 LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'delivered';</div>
 
+<div class="dg">
+<div class="dg-title">Why the WHERE version loses customers</div>
+<div class="dg-row nowrap top">
+<div class="dg-col"><span class="dg-label">after LEFT JOIN</span><table class="dt"><tr><th>name</th><th>status</th></tr><tr><td>Acme</td><td>delivered</td></tr><tr><td>Acme</td><td>cancelled</td></tr><tr><td>Zen Ltd</td><td><i>NULL</i></td></tr></table></div>
+<span class="ar">WHERE status = 'delivered'</span>
+<div class="dg-col"><span class="dg-label">A: filter after</span><table class="dt"><tr class="hl-g"><td>Acme</td><td>delivered</td></tr><tr class="hl-x"><td>Acme</td><td>cancelled</td></tr><tr class="hl-r"><td>Zen Ltd</td><td>NULL ✘ gone!</td></tr></table></div>
+<div class="dg-col"><span class="dg-label">B: condition in ON</span><table class="dt"><tr class="hl-g"><td>Acme</td><td>delivered</td></tr><tr class="hl-y"><td>Zen Ltd</td><td><i>NULL</i> ✔ kept</td></tr></table></div>
+</div>
+<div class="dg-cap">WHERE runs <b>after</b> the join and throws away the NULL rows the LEFT JOIN worked to keep. A condition in ON only decides which right-side rows are allowed to match.</div>
+</div>
+
 ## Duplicates from joins ("fan-out")
 
 If the key isn't unique on one side, rows multiply. Joining `orders` to `order_items` gives one row **per item**, so `COUNT(*)` no longer counts orders. That's why the revenue query above used `COUNT(DISTINCT o.order_id)`.
+
+<div class="dg">
+<div class="dg-row nowrap">
+<table class="dt"><caption>orders (1 row)</caption><tr><th>order_id</th><th>shipping</th></tr><tr class="hl-b"><td>101</td><td>50</td></tr></table>
+<span class="ar">JOIN order_items</span>
+<table class="dt"><caption>result (3 rows!)</caption><tr><th>order_id</th><th>shipping</th><th>item</th></tr><tr class="hl-b"><td>101</td><td class="hl-r">50</td><td>pen</td></tr><tr class="hl-b"><td>101</td><td class="hl-r">50</td><td>book</td></tr><tr class="hl-b"><td>101</td><td class="hl-r">50</td><td>bag</td></tr></table>
+</div>
+<div class="dg-cap"><code>SUM(shipping)</code> would now say 150 instead of 50. The order-level value got copied onto every item row. Aggregate at the right grain <b>before</b> joining, or use DISTINCT carefully.</div>
+</div>
 
 !!! tip "Before every join, ask: what is the grain?"
     "One row per order" or "one row per order item"? If both sides can have duplicates for a key, you get a many-to-many explosion. Check with `SELECT key, COUNT(*) FROM t GROUP BY key HAVING COUNT(*) > 1`.
@@ -166,6 +237,21 @@ SELECT * FROM a, b WHERE a.id = b.a_id;              -- old style (implicit inne
 | **Merge join** | Sort both sides by the key, walk them together | Both already sorted/indexed |
 
 In Spark (Step 3) you'll meet the same ideas as **broadcast hash join** and **sort-merge join**.
+
+<div class="walk" data-title="How a hash join works" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><table class="dt"><caption>departments (small)</caption><tr><td>1</td><td>Engineering</td></tr><tr><td>2</td><td>Data</td></tr></table><span class="ar hot">build</span><span class="bx c-blue left">hash table<small>1 → Engineering<br>2 → Data</small></span></div></div>
+<p class="say" markdown="1">**Build phase:** read the smaller table once and put it in an in-memory hash table keyed on the join column (exactly like a Python dict).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><table class="dt"><caption>employees (big)</caption><tr class="hl-y"><td>Priya</td><td>1</td></tr><tr><td>Asha</td><td>2</td></tr><tr><td>Rahul</td><td>1</td></tr></table><span class="ar hot">probe key 1</span><span class="bx c-blue left">hash table<small><b>1 → Engineering ✔</b><br>2 → Data</small></span><span class="ar"></span><span class="bx c-green">Priya · Engineering</span></div></div>
+<p class="say" markdown="1">**Probe phase:** stream through the big table. For each row, look its key up in the hash table: O(1). Match → output a joined row.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-green left">Priya · Engineering<br>Asha · Data<br>Rahul · Engineering</span></div></div>
+<p class="say" markdown="1">Each table is read only **once**: O(n + m) instead of the O(n × m) of comparing every pair. This is the Python "set lookup instead of inner loop" trick from the Big-O lesson, inside the database.</p>
+</div>
+</div>
 
 ## Practice
 

@@ -19,6 +19,14 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › APIs &amp; FastAPI</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="01-python/36-fastapi-testing-project.html"><h1 id="fastapi-5-testing-project-structure-deployment">FastAPI 5: Testing, Project Structure &amp; Deployment</h1>
 <h2 id="testing-with-testclient">Testing with TestClient</h2>
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-yellow">pytest test<small><code>client.get("/products/1")</code></small></span><span class="ar hot">fake HTTP, in memory</span>
+<span class="bx c-purple">your FastAPI app<small>same routes, same validation</small></span><span class="ar ar-left hot">response</span>
+</div>
+<div class="dg-cap">No server needs to be running and no network is used, so tests are fast and reliable. You check <code>response.status_code</code> and <code>response.json()</code> just like a real client would.</div>
+</div>
+
 <p>FastAPI's <code>TestClient</code> calls your app directly, without starting a server.</p>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>pytest<span class="w"> </span>httpx
 </code></pre></div>
@@ -147,6 +155,17 @@ fastapi<span class="w"> </span>run<span class="w"> </span>app/main.py<span class
 <p>On Azure, common hosts are <strong>Azure App Service</strong>, <strong>Azure Container Apps</strong> and <strong>Azure Functions</strong>. Fabric itself also offers <strong>User Data Functions</strong> and a <strong>GraphQL API</strong> over lakehouse/warehouse data, covered in later sections.</p>
 <h2 id="capstone-project-data-pipeline-status-api">Capstone project: Data Pipeline Status API</h2>
 <p>Build this to tie the whole Python section together. Put it on GitHub; it's a great portfolio piece.</p>
+<div class="dg">
+<div class="dg-title">Capstone architecture</div>
+<div class="dg-row nowrap">
+<span class="bx c-blue">client / pipeline<small>curl, requests, Swagger</small></span><span class="ar"></span>
+<div class="dg-col"><span class="bx c-purple">middleware<small>request id + timing log</small></span><span class="bx c-yellow">API-key dependency<small>on write routes</small></span></div><span class="ar"></span>
+<div class="dg-col"><span class="bx c-green">routers/pipelines.py</span><span class="bx c-green">routers/runs.py</span></div><span class="ar"></span>
+<span class="bx c-grey">SQLite<small>Pipeline 1 — * Run</small></span>
+</div>
+<div class="dg-cap">One pipeline has many runs (a one-to-many relationship, which you'll model properly in the SQL section).</div>
+</div>
+
 <p><strong>Requirements</strong></p>
 <ol>
 <li>Models: <code>Pipeline</code> (<code>id</code>, <code>name</code> unique, <code>schedule</code> cron string, <code>owner</code>) and <code>Run</code> (<code>id</code>, <code>pipeline_id</code>, <code>status</code> in <code>queued|running|success|failed</code>, <code>started_at</code>, <code>finished_at</code>, <code>rows_loaded</code>).</li>

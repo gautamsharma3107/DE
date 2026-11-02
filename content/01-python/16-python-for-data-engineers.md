@@ -36,8 +36,30 @@ dt.year, dt.month, dt.day, dt.weekday()    # weekday: Monday=0
 
 Common format codes: `%Y` year, `%m` month, `%d` day, `%H` hour (24h), `%M` minute, `%S` second, `%b` month name.
 
+<div class="dg">
+<div class="dg-title">strptime = string → datetime (parse), strftime = datetime → string (format)</div>
+<div class="dg-row nowrap">
+<span class="bx c-yellow">"2024-01-15 08:30"<small>text</small></span>
+<span class="ar hot">strptime(…, "%Y-%m-%d %H:%M")</span>
+<span class="bx c-blue">datetime(2024, 1, 15, 8, 30)<small>a real date you can do maths on</small></span>
+<span class="ar hot">strftime("%d %b %Y")</span>
+<span class="bx c-green">"15 Jan 2024"</span>
+</div>
+<div class="dg-row nowrap"><span class="bx c-grey"><code>2024</code><small>%Y</small></span><span class="bx c-grey"><code>-</code></span><span class="bx c-grey"><code>01</code><small>%m</small></span><span class="bx c-grey"><code>-</code></span><span class="bx c-grey"><code>15</code><small>%d</small></span><span class="bx c-grey"><code>␣</code></span><span class="bx c-grey"><code>08</code><small>%H</small></span><span class="bx c-grey"><code>:</code></span><span class="bx c-grey"><code>30</code><small>%M</small></span></div>
+<div class="dg-cap">Memory trick: strp<b>p</b> = <b>p</b>arse, strf<b>f</b> = <b>f</b>ormat. The format string must describe the text exactly, separators included.</div>
+</div>
+
 !!! tip "Store UTC, display local"
     Pipelines run across regions and daylight-saving changes. Store timestamps in UTC; convert only for reports.
+
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-blue">2024-01-15 <b>03:00</b> UTC<small>stored in the table</small></span>
+<span class="ar">display for India</span><span class="bx c-green">08:30 IST (+05:30)</span>
+<span class="ar">display for London</span><span class="bx c-yellow">03:00 GMT (+00:00)</span>
+</div>
+<div class="dg-cap">One moment in time, many local clocks. A datetime <b>without</b> a timezone ("naive") is ambiguous: 08:30 where? Prefer timezone-aware datetimes everywhere.</div>
+</div>
 
 ### Generating a date range (backfills)
 
@@ -78,6 +100,23 @@ bool(re.fullmatch(r"\d{6}", "110001"))             # True: valid 6-digit PIN
 
 Test patterns at [regex101.com](https://regex101.com/).
 
+<div class="walk" data-title="Reading a regex piece by piece: [\w.]+@[\w.]+" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-blue"><code>[\w.]+</code></span><span class="bx c-ghost"><code>@</code></span><span class="bx c-ghost"><code>[\w.]+</code></span></div><div class="dg-row"><span class="cells"><span class="hl-b">a</span><span class="hl-b">s</span><span class="hl-b">h</span><span class="hl-b">a</span><span>@</span><span>x</span><span>.</span><span>c</span><span>o</span><span>m</span></span></div></div>
+<p class="say" markdown="1">`[\w.]` = one character that is a letter/digit/underscore **or** a dot. `+` = one or more of them, as many as possible. It grabs `asha` and stops at `@` (not in the set).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-ghost"><code>[\w.]+</code></span><span class="bx c-yellow"><code>@</code></span><span class="bx c-ghost"><code>[\w.]+</code></span></div><div class="dg-row"><span class="cells"><span class="hl-b">a</span><span class="hl-b">s</span><span class="hl-b">h</span><span class="hl-b">a</span><span class="hl-y">@</span><span>x</span><span>.</span><span>c</span><span>o</span><span>m</span></span></div></div>
+<p class="say" markdown="1">A plain `@` matches exactly the character `@`.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-ghost"><code>[\w.]+</code></span><span class="bx c-ghost"><code>@</code></span><span class="bx c-green"><code>[\w.]+</code></span></div><div class="dg-row"><span class="cells"><span class="hl-b">a</span><span class="hl-b">s</span><span class="hl-b">h</span><span class="hl-b">a</span><span class="hl-y">@</span><span class="hl-g">x</span><span class="hl-g">.</span><span class="hl-g">c</span><span class="hl-g">o</span><span class="hl-g">m</span></span></div></div>
+<p class="say" markdown="1">Then one or more letters/dots again: `x.com`. It stops at the space after it. Match found: `asha@x.com`. `findall` then keeps scanning for more matches.</p>
+</div>
+</div>
+
+**Capture groups** `( )` let you pull out just a part of a match. `re.findall(r"#(\d+)", text)` matches `#1234` but returns only what's inside the brackets: `'1234'`.
+
 ## Calling REST APIs with `requests`
 
 ```bash
@@ -107,6 +146,17 @@ print(new.status_code)             # 201
 
 How APIs work (methods, status codes) is explained fully in the APIs part of this section.
 
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-blue">your script<small>requests.get(url, params, timeout)</small></span>
+<span class="ar hot">HTTP request</span>
+<span class="bx c-purple">API server</span>
+<span class="ar ar-left hot">response: status 200 + JSON body</span>
+</div>
+<div class="dg-row"><span class="bx c-yellow"><code>resp.raise_for_status()</code><small>4xx/5xx → exception</small></span><span class="ar"></span><span class="bx c-green"><code>resp.json()</code><small>JSON text → Python list/dict</small></span></div>
+<div class="dg-cap">Without <code>timeout=</code>, a server that never answers can hang your pipeline forever.</div>
+</div>
+
 ## Talking to databases
 
 The built-in `sqlite3` module is perfect for practice:
@@ -129,6 +179,16 @@ conn.close()
     `f"... WHERE name = '{user_input}'"` allows **SQL injection**. Placeholders make the driver escape values safely.
 
 For other databases the pattern is the same with a different driver: `psycopg` (PostgreSQL), `pyodbc` (SQL Server / Fabric Warehouse), or **SQLAlchemy** which works with all of them.
+
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-blue">connect()<small>open a session</small></span><span class="ar"></span>
+<span class="bx c-yellow">cursor.execute(sql, params)<small>send SQL + values separately</small></span><span class="ar"></span>
+<span class="bx c-purple">commit()<small>make changes permanent</small></span><span class="ar"></span>
+<span class="bx c-green">close()<small>release the connection</small></span>
+</div>
+<div class="dg-cap">Forget <code>commit()</code> and your inserts vanish when the connection closes. Transactions are covered in the SQL section.</div>
+</div>
 
 ## pandas in 10 minutes
 
@@ -158,6 +218,29 @@ merged = df.merge(pd.DataFrame({"region": ["north"], "manager": ["Asha"]}),
 
 pandas works on one machine. When data is too big, you switch to **PySpark**, whose DataFrame API looks very similar (Step 3).
 
+<div class="dg">
+<div class="dg-title">A DataFrame is a table with labelled columns</div>
+<div class="dg-row nowrap">
+<table class="dt"><caption>df</caption><tr><th>index</th><th>region</th><th>product</th><th>amount</th></tr>
+<tr><th>0</th><td>north</td><td>A</td><td class="hl-y">100</td></tr>
+<tr><th>1</th><td>south</td><td>B</td><td>50</td></tr>
+<tr><th>2</th><td>north</td><td>A</td><td class="hl-y">70</td></tr>
+<tr><th>3</th><td>east</td><td>C</td><td class="hl-r">NaN → 0</td></tr></table>
+<span class="ar">groupby("region")["amount"].sum()</span>
+<table class="dt"><tr><th>region</th><th>amount</th></tr><tr><td>east</td><td>0</td></tr><tr><td>north</td><td class="hl-y">170</td></tr><tr><td>south</td><td>50</td></tr></table>
+</div>
+<div class="dg-cap">Each column is a <b>Series</b> of one type. Operations like <code>df["amount"] * 1.18</code> work on the whole column at once (vectorised), which is far faster than a Python loop.</div>
+</div>
+
+| SQL | pandas |
+|---|---|
+| `SELECT region, amount` | `df[["region", "amount"]]` |
+| `WHERE amount > 60` | `df[df["amount"] > 60]` |
+| `GROUP BY region` + `SUM` | `df.groupby("region")["amount"].sum()` |
+| `ORDER BY amount DESC` | `df.sort_values("amount", ascending=False)` |
+| `LEFT JOIN … ON region` | `df.merge(other, on="region", how="left")` |
+| `COALESCE(amount, 0)` | `df["amount"].fillna(0)` |
+
 ## Testing with pytest
 
 ```bash
@@ -181,6 +264,17 @@ pytest          # finds test_*.py files and runs test_* functions
 ```
 
 Tests catch broken transformations before they corrupt production data. CI/CD (Step 9) runs them automatically.
+
+<div class="dg">
+<div class="dg-title">Arrange → Act → Assert</div>
+<div class="dg-row nowrap">
+<span class="bx c-grey">Arrange<small>prepare input: <code>"  ASHA@X.COM "</code></small></span><span class="ar"></span>
+<span class="bx c-blue">Act<small>call the function</small></span><span class="ar"></span>
+<span class="bx c-green">Assert<small>result == <code>"asha@x.com"</code>? ✔ pass / ✘ fail</small></span>
+</div>
+</div>
+
+Good tests for data code cover the **edge cases**: empty input, `None` values, weird spacing, duplicates, the first and last day of the month, and a leap day.
 
 ## Practice
 

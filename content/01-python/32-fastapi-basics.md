@@ -50,6 +50,25 @@ Open:
 - `@app.get("/")` is a **decorator** (remember that lesson?) that registers the function for `GET` requests to `/`.
 - Whatever you `return` (dict, list, Pydantic model) is converted to JSON automatically.
 
+<div class="walk" data-title="What FastAPI does with GET /users/7?verbose=true" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-blue">browser / client</span><span class="ar hot">GET /users/7?verbose=true</span><span class="bx c-purple">uvicorn<small>the web server: receives raw HTTP</small></span></div></div>
+<p class="say" markdown="1">**Uvicorn** is the server program listening on port 8000. It receives the raw HTTP request and hands it to your FastAPI `app`.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-purple">FastAPI router</span><span class="ar hot">match method + path</span><div class="dg-col left"><span class="bx c-ghost">GET /items</span><span class="bx c-green">GET /users/{user_id} ✔</span><span class="bx c-ghost">POST /users</span></div></div></div>
+<p class="say" markdown="1">FastAPI looks through the routes you registered with decorators and finds the one whose **method and path pattern** match. No match → automatic `404`; right path but wrong method → `405`.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-yellow left">"7" from the path<br>"true" from the query</span><span class="ar hot">type hints: int, bool</span><span class="bx c-green left">user_id = 7<br>verbose = True</span></div></div>
+<p class="say" markdown="1">Everything in a URL is text. FastAPI reads your **type hints** and converts: `"7"` → `7`, `"true"` → `True`. If conversion fails (`/users/abc`), it stops here and returns **422** with a helpful message; your function never runs.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-blue">get_user(7, True)</span><span class="ar hot">returns</span><span class="bx c-yellow">{"id": 7, "name": "Asha"}<small>a Python dict</small></span><span class="ar hot">to JSON</span><span class="bx c-green">200 OK<small>Content-Type: application/json</small></span></div></div>
+<p class="say" markdown="1">Your function runs with clean Python values. FastAPI converts whatever you return into JSON, sets the status code (200 by default) and sends the response back through uvicorn.</p>
+</div>
+</div>
+
 ## Routing: one decorator per method
 
 ```python
@@ -68,6 +87,14 @@ def update_item(item_id: int): ...
 @app.delete("/items/{item_id}")   # delete
 def delete_item(item_id: int): ...
 ```
+
+<div class="dg">
+<div class="dg-title">Where each piece of a request ends up</div>
+<div class="dg-row nowrap"><span class="bx c-grey"><code>GET</code></span><span class="bx c-purple"><code>/items/</code><b><code>42</code></b><small>path parameter</small></span><span class="bx c-blue"><code>?</code><b><code>q=laptop&amp;limit=5</code></b><small>query parameters</small></span><span class="bx c-green">JSON body<small>(POST/PUT/PATCH)</small></span></div>
+<div class="dg-row nowrap"><span class="ar ar-down"></span></div>
+<div class="dg-row nowrap"><span class="bx c-grey left"><code>def read_item(</code><span class="bx c-purple" style="display:inline-block;margin:0 4px"><code>item_id: int</code></span><span class="bx c-blue" style="display:inline-block;margin:0 4px"><code>q: str | None = None, limit: int = 10</code></span><span class="bx c-green" style="display:inline-block;margin:0 4px"><code>item: Item</code></span><code>)</code></span></div>
+<div class="dg-cap">FastAPI decides by looking at your function: a name that appears in the path pattern → path; a simple type not in the path → query; a Pydantic model → body.</div>
+</div>
 
 ## Path parameters
 
@@ -165,6 +192,11 @@ def get_user(user_id: int):
 
 Response for `/users/99`: status 404, body `{"detail": "User 99 not found"}`.
 
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-grey">GET /users/99</span><span class="ar"></span><span class="bx c-yellow">99 not in FAKE_DB</span><span class="ar hot">raise HTTPException</span><span class="bx c-red">404<small>{"detail": "User 99 not found"}</small></span></div>
+<div class="dg-cap"><code>raise</code> stops the function immediately (like any exception), and FastAPI turns it into a proper HTTP error response instead of crashing.</div>
+</div>
+
 ## async def vs def
 
 ```python
@@ -180,6 +212,15 @@ def normal():
 ```
 
 Beginner rule: use plain `def` unless you're using a library that needs `await`.
+
+<div class="dg">
+<div class="dg-title">Why async helps with waiting</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">one worker, blocking</span><div class="dg-row nowrap"><span class="bx c-blue">req A: wait for DB 💤💤💤</span><span class="bx c-yellow">req B: wait 💤💤💤</span></div><small>B can't start until A finishes</small></div>
+<div class="dg-col"><span class="dg-label">one worker, async</span><div class="dg-col left"><span class="bx c-blue">req A: send query… <code>await</code> 💤</span><span class="bx c-yellow" style="margin-left:40px">req B: send query… <code>await</code> 💤</span><span class="bx c-green" style="margin-left:80px">both answers come back</span></div><small>while A waits, B gets started</small></div>
+</div>
+<div class="dg-cap"><code>await</code> means "I'm waiting on the network; go and do something else meanwhile". It speeds up I/O-heavy APIs. It does nothing for CPU-heavy work like big calculations.</div>
+</div>
 
 ## Practice
 

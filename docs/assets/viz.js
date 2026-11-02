@@ -693,6 +693,93 @@
     }
   };
 
+  // ================================================================ SQL WINDOW FUNCTIONS
+  V["sql-window"] = {
+    title: "How window functions see rows", kind: "table",
+    modes: [["pavg", "AVG(salary) OVER (PARTITION BY dept)"], ["rownum", "ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC)"],
+            ["rank", "RANK() vs DENSE_RANK() OVER (ORDER BY salary DESC)"], ["running", "SUM(revenue) OVER (ORDER BY day)"],
+            ["moving", "AVG(revenue) OVER (ORDER BY day ROWS 2 PRECEDING)"], ["lag", "LAG(revenue) OVER (ORDER BY day)"]],
+    legend: [["cmp", "rows inside the window"], ["active", "current row's result"], ["done", "already computed"]],
+    gen: function (_, mode) {
+      var f = [];
+      function hlRows(rows, cols, cls, o) { o = o || {}; rows.forEach(function (r) { cols.forEach(function (c) { o[r + "," + c] = cls; }); }); return o; }
+      if (mode === "pavg" || mode === "rownum") {
+        var E = [["Priya", 1, 250], ["Rahul", 1, 150], ["Asha", 2, 170], ["Neha", 2, 130], ["Vikram", 2, 120], ["Kiran", 3, 140]];
+        var parts = { 1: [0, 1], 2: [2, 3, 4], 3: [5] }, res = E.map(function () { return ""; });
+        var col = mode === "pavg" ? "dept_avg" : "rn";
+        var head = ["name", "dept", "salary (k)", col];
+        function rows() { return E.map(function (e, i) { return [e[0], e[1], e[2], res[i]]; }); }
+        f.push({ head: head, rows: rows(), msg: mode === "pavg" ? "PARTITION BY dept splits the rows into windows, one per department. Unlike GROUP BY, no rows are removed." : "ROW_NUMBER numbers the rows 1, 2, 3… inside each partition, in the ORDER BY order (highest salary first)." });
+        var done = [];
+        E.forEach(function (e, i) {
+          var w = parts[e[1]], hl = hlRows(w, [0, 1], "cmp", hlRows(done, [2], "done"));
+          var val, msg;
+          if (mode === "pavg") {
+            var sum = 0; w.forEach(function (k) { sum += E[k][2]; });
+            val = Math.round(sum / w.length); msg = e[0] + " is in dept " + e[1] + ". Its window = the " + w.length + " row(s) of dept " + e[1] + ". AVG = " + w.map(function (k) { return E[k][2]; }).join(" + ") + " / " + w.length + " = " + val + ".";
+          } else {
+            val = w.indexOf(i) + 1; msg = e[0] + " is row " + val + " in dept " + e[1] + "'s window (sorted by salary DESC). The numbering restarts at 1 for every partition.";
+          }
+          res[i] = val; hl[i + ",2"] = "active";
+          f.push({ head: head, rows: rows(), hl: hl, msg: msg });
+          done.push(i);
+        });
+        f.push({ head: head, rows: rows(), hl: hlRows(done, [2], "done"), msg: mode === "pavg" ? "Every row keeps its own details AND gets its group's average next to it. Now salary − dept_avg is easy to compute." : "Filter WHERE rn = 1 (in an outer query/CTE) to keep the top earner per department: the classic \"top N per group\" and de-duplication pattern." });
+        return f;
+      }
+      if (mode === "rank") {
+        var S = [["Priya", 250], ["Asha", 170], ["Vikram", 120], ["Meena", 120], ["Gautam", 90]];
+        var rk = [], dr = [], rn = [], head2 = ["name", "salary (k)", "ROW_NUMBER", "RANK", "DENSE_RANK"];
+        function rows2() { return S.map(function (s, i) { return [s[0], s[1], rn[i] || "", rk[i] || "", dr[i] || ""]; }); }
+        f.push({ head: head2, rows: rows2(), msg: "Rows are sorted by salary DESC. Watch what each function does when Vikram and Meena tie on 120." });
+        var dense = 0;
+        S.forEach(function (s, i) {
+          rn[i] = i + 1;
+          if (i > 0 && s[1] === S[i - 1][1]) { rk[i] = rk[i - 1]; dr[i] = dr[i - 1]; }
+          else { rk[i] = i + 1; dense++; dr[i] = dense; }
+          var hl = {}; hl[i + ",1"] = "active"; hl[i + ",2"] = "active"; hl[i + ",3"] = "active";
+          var tie = i > 0 && s[1] === S[i - 1][1];
+          var after = i > 0 && !tie && S[i - 1][1] === (S[i - 2] || [])[1];
+          var msg = tie ? s[0] + " ties with " + S[i - 1][0] + ": ROW_NUMBER still gives a new number (" + rn[i] + "), RANK and DENSE_RANK repeat " + rk[i] + "."
+            : after ? s[0] + " comes after a tie: RANK skips to " + rk[i] + " (a gap, because 4 rows are above), DENSE_RANK just goes to " + dr[i] + "."
+            : s[0] + ": row " + rn[i] + ", rank " + rk[i] + ", dense rank " + dr[i] + ".";
+          if (tie) { hl[(i - 1) + ",0"] = "cmp"; hl[(i - 1) + ",1"] = "cmp"; hl[(i - 1) + ",2"] = "cmp"; hl[(i - 1) + ",3"] = "cmp"; }
+          f.push({ head: head2, rows: rows2(), hl: hl, msg: msg });
+        });
+        f.push({ head: head2, rows: rows2(), msg: "ROW_NUMBER: always unique. RANK: ties share, then a gap (1,2,3,3,5). DENSE_RANK: ties share, no gap (1,2,3,3,4)." });
+        return f;
+      }
+      var D = [["Mon", 100], ["Tue", 80], ["Wed", 120], ["Thu", 60], ["Fri", 90], ["Sat", 150]];
+      var out = D.map(function () { return ""; }), extra = D.map(function () { return ""; });
+      var colname = { running: "running_total", moving: "moving_avg_3", lag: "prev_day" }[mode];
+      var head3 = mode === "lag" ? ["day", "revenue", "prev_day", "change"] : ["day", "revenue", colname];
+      function rows3() { return D.map(function (d, i) { return mode === "lag" ? [d[0], d[1], out[i], extra[i]] : [d[0], d[1], out[i]]; }); }
+      f.push({ head: head3, rows: rows3(), msg: { running: "ORDER BY day makes the window grow: for each row it covers the first row up to the current one.", moving: "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW: a window of at most 3 rows that slides down with the current row.", lag: "LAG looks back exactly one row (in ORDER BY order) and copies that row's value. LEAD looks forward." }[mode] });
+      var done3 = [];
+      D.forEach(function (d, i) {
+        var lo = mode === "running" ? 0 : mode === "moving" ? Math.max(0, i - 2) : i - 1, win = [];
+        for (var k = Math.max(0, lo); k <= (mode === "lag" ? i - 1 : i); k++) win.push(k);
+        var hl = hlRows(win, [0], "cmp", hlRows(done3, [1], "done"));
+        var msg;
+        if (mode === "lag") {
+          out[i] = i === 0 ? "NULL" : D[i - 1][1];
+          extra[i] = i === 0 ? "NULL" : (d[1] - D[i - 1][1] > 0 ? "+" : "") + (d[1] - D[i - 1][1]);
+          hl[i + ",1"] = "active"; hl[i + ",2"] = "active";
+          msg = i === 0 ? "Mon has no previous row, so LAG gives NULL (or a default: LAG(revenue, 1, 0))." : d[0] + ": previous row is " + D[i - 1][0] + " (" + D[i - 1][1] + "). change = " + d[1] + " − " + D[i - 1][1] + " = " + extra[i] + ". Day-over-day growth without a self-join!";
+        } else {
+          var sum = 0; win.forEach(function (k) { sum += D[k][1]; });
+          out[i] = mode === "running" ? sum : Math.round(sum / win.length * 10) / 10;
+          hl[i + ",1"] = "active";
+          msg = d[0] + ": window = " + win.map(function (k) { return D[k][0]; }).join(", ") + ". " + (mode === "running" ? "SUM = " + win.map(function (k) { return D[k][1]; }).join(" + ") + " = " + sum + "." : "AVG = " + sum + " / " + win.length + " = " + out[i] + (win.length < 3 ? " (fewer than 3 rows exist yet)." : "."));
+        }
+        f.push({ head: head3, rows: rows3(), hl: hl, msg: msg });
+        done3.push(i);
+      });
+      f.push({ head: head3, rows: rows3(), hl: hlRows(done3, [1], "done"), msg: "Done. Add PARTITION BY (e.g. by store) and the window would restart for each store." });
+      return f;
+    }
+  };
+
   // ================================================================ RENDERERS
   function renderArray(stage, fr) {
     var wrap = h("div", "va");

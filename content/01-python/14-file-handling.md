@@ -21,6 +21,18 @@ with open("notes.txt", "r", encoding="utf-8") as f:    # r = read
 
 `with` closes the file automatically, even if an error happens. Always use it.
 
+<div class="dg">
+<div class="dg-title">The life of a file handle</div>
+<div class="dg-row nowrap">
+<span class="bx c-blue">open()<small>OS gives you a handle</small></span><span class="ar"></span>
+<span class="bx c-yellow">read / write<small>through the handle; writes may sit in a buffer</small></span><span class="ar"></span>
+<span class="bx c-green">close()<small>buffer flushed to disk, handle released</small></span>
+</div>
+<div class="dg-cap">Forget to close and your last writes may never reach the disk, and on Windows other programs can't touch the file. <code>with</code> calls <code>close()</code> for you at the end of the block, even after an error.</div>
+</div>
+
+**Always pass `encoding="utf-8"`.** Without it, Python uses your operating system's default, which on Windows is often not UTF-8. A file with "₹" or "é" in it will then fail with `UnicodeDecodeError` on one machine and work on another.
+
 | Mode | Meaning |
 |---|---|
 | `"r"` | Read (default). Error if missing |
@@ -28,6 +40,15 @@ with open("notes.txt", "r", encoding="utf-8") as f:    # r = read
 | `"a"` | Append to the end |
 | `"x"` | Create; error if it exists |
 | `"rb"` / `"wb"` | Binary (images, parquet, zip) |
+
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">"w" write</span><span class="cells"><span class="hl-x">old</span><span class="hl-x">old</span></span><span class="ar ar-down"></span><span class="cells"><span class="hl-g">new</span></span></div>
+<div class="dg-col"><span class="dg-label">"a" append</span><span class="cells"><span>old</span><span>old</span></span><span class="ar ar-down"></span><span class="cells"><span>old</span><span>old</span><span class="hl-g">new</span></span></div>
+<div class="dg-col"><span class="dg-label">"x" exclusive create</span><span class="bx c-red">file exists → FileExistsError</span><span class="bx c-green">no file → create it</span></div>
+</div>
+<div class="dg-cap">"w" wipes the file the moment it opens, before you write anything. Double-check the mode before running on real data!</div>
+</div>
 
 ## Reading line by line (memory-friendly)
 
@@ -63,6 +84,24 @@ for p in data_dir.rglob("*.csv"):          # find all CSVs recursively
     print(p, p.stat().st_size, "bytes")
 ```
 
+<div class="dg">
+<div class="dg-title">Parts of a Path</div>
+<div class="dg-row nowrap">
+<span class="bx c-grey"><code>data/raw/</code><small>.parent</small></span><span class="bx c-blue"><code>orders</code><small>.stem</small></span><span class="bx c-yellow"><code>.csv</code><small>.suffix</small></span>
+</div>
+<div class="dg-row"><span class="bx c-green"><code>orders.csv</code><small>.name = stem + suffix</small></span></div>
+<div class="dg-cap"><code>Path("data") / "raw" / "orders.csv"</code> builds <code>data/raw/orders.csv</code> on Mac/Linux and <code>data\raw\orders.csv</code> on Windows, automatically.</div>
+</div>
+
+A common data lake folder layout uses dates in the path, which pathlib makes easy:
+
+```python
+from datetime import date
+run_date = date(2024, 3, 15)
+out = Path("lake") / "orders" / f"year={run_date.year}" / f"month={run_date.month:02d}" / "part-0001.parquet"
+# lake/orders/year=2024/month=03/part-0001.parquet   <- "Hive-style" partition folders
+```
+
 ## CSV files
 
 ```python
@@ -84,6 +123,18 @@ with open("orders.csv", newline="", encoding="utf-8") as f:
     for row in csv.DictReader(f):
         print(row["name"], float(row["amount"]))
 ```
+
+<div class="dg">
+<div class="dg-title">csv.DictReader turns lines into dicts using the header</div>
+<div class="dg-row nowrap">
+<div class="dg-col left"><span class="bx c-purple left"><code>id,name,amount</code><small>header line</small></span><span class="bx left"><code>1,Asha,100.5</code></span><span class="bx left"><code>2,Ravi,250.0</code></span></div>
+<span class="ar">DictReader</span>
+<div class="dg-col left"><span class="bx c-blue left"><code>{"id": "1", "name": "Asha", "amount": "100.5"}</code></span><span class="bx c-blue left"><code>{"id": "2", "name": "Ravi", "amount": "250.0"}</code></span></div>
+</div>
+<div class="dg-cap">Look closely: <code>"1"</code> and <code>"100.5"</code> are <b>strings</b>. CSV has no types; converting is your job.</div>
+</div>
+
+**Why not just `line.split(",")`?** Real CSVs contain quoted fields with commas inside, like `3,"Sharma, Gautam",99`. A naive split breaks that into 4 pieces; the `csv` module understands quoting and gives you 3.
 
 !!! tip "Why `newline=\"\"`?"
     It stops blank lines appearing between rows on Windows. Always pass it when using the `csv` module.
@@ -116,6 +167,16 @@ back = json.loads(text)                     # string -> Python
 | `true`/`false` | `True`/`False` |
 | `null` | `None` |
 
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-blue">Python dict / list</span>
+<span class="ar">json.dump → file<br>json.dumps → string</span>
+<span class="bx c-yellow">JSON text</span>
+<span class="ar ar-left">json.load ← file<br>json.loads ← string</span>
+</div>
+<div class="dg-cap">Memory trick: the <b>s</b> in <code>dumps</code>/<code>loads</code> means <b>s</b>tring.</div>
+</div>
+
 ### JSON Lines (one JSON object per line)
 
 Very common for logs and streaming data:
@@ -146,6 +207,30 @@ df.to_json("orders.json", orient="records", lines=True)
 ```
 
 **Parquet** is the standard file format in data lakes (and in Microsoft Fabric's OneLake via Delta tables). It stores data by column, keeps data types, and compresses well. You'll use it heavily from Step 3 onward.
+
+<div class="dg">
+<div class="dg-title">Row storage (CSV) vs column storage (Parquet)</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">CSV: one row after another</span>
+<span class="cells"><span class="hl-b">1</span><span class="hl-y">Asha</span><span class="hl-g">100.5</span></span>
+<span class="cells"><span class="hl-b">2</span><span class="hl-y">Ravi</span><span class="hl-g">250.0</span></span>
+<span class="cells"><span class="hl-b">3</span><span class="hl-y">Meena</span><span class="hl-g">75.0</span></span></div>
+<div class="dg-col"><span class="dg-label">Parquet: one column after another</span>
+<span class="cells"><span class="hl-b">1</span><span class="hl-b">2</span><span class="hl-b">3</span></span>
+<span class="cells"><span class="hl-y">Asha</span><span class="hl-y">Ravi</span><span class="hl-y">Meena</span></span>
+<span class="cells"><span class="hl-g">100.5</span><span class="hl-g">250.0</span><span class="hl-g">75.0</span></span></div>
+</div>
+<div class="dg-cap"><code>SELECT SUM(amount)</code> on Parquet reads only the green column and skips the rest. Similar values side by side also compress much better. That's why analytics systems love columnar formats.</div>
+</div>
+
+| | CSV | JSON / JSONL | Parquet |
+|---|---|---|---|
+| Human-readable | Yes | Yes | No (binary) |
+| Keeps data types | No, all text | Partly (numbers, bools) | Yes (int, date, decimal…) |
+| Nested data | No | Yes | Yes |
+| Size | Large | Larger | Small (compressed) |
+| Read a few columns fast | No | No | Yes |
+| Typical use | Exports, small hand-offs | APIs, logs, events | Data lakes, warehouses, Spark |
 
 ## Other handy modules
 

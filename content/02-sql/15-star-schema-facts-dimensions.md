@@ -15,6 +15,11 @@ Think of any business question: "**Revenue** by **product category** by **month*
 - The **numbers** you add up (revenue, quantity) are **facts** / **measures**.
 - The **"by …"** words (product, date, city) are **dimensions**: the context you slice and filter by.
 
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">"</span><span class="bx c-yellow"><b>Revenue</b><small>fact (a number to add up)</small></span><span class="bx c-grey">by</span><span class="bx c-purple">product category<small>dimension</small></span><span class="bx c-grey">by</span><span class="bx c-blue">month<small>dimension</small></span><span class="bx c-grey">in</span><span class="bx c-red">Mumbai<small>dimension (filter)</small></span><span class="bx c-grey">"</span></div>
+<div class="dg-cap">Nouns you <b>measure</b> → facts. Nouns you <b>group or filter by</b> → dimensions.</div>
+</div>
+
 ### Fact tables
 
 - One row per business **event** (a sale, a click, a payment).
@@ -31,22 +36,20 @@ Think of any business question: "**Revenue** by **product category** by **month*
 
 One fact table in the middle, joined directly to each dimension, like a star:
 
-```text
-                 ┌──────────────┐
-                 │   dim_date   │
-                 │ date_key PK  │
-                 │ date, month, │
-                 │ quarter, year│
-                 └──────┬───────┘
-┌──────────────┐ ┌──────┴────────────┐ ┌───────────────┐
-│ dim_customer │ │    fact_sales     │ │  dim_product  │
-│customer_key PK├─┤ date_key      FK  ├─┤ product_key PK│
-│ name, city,  │ │ customer_key  FK  │ │ name,         │
-│ segment      │ │ product_key   FK  │ │ category,     │
-└──────────────┘ │ order_id (degenerate dim)│ │ unit_price    │
-                 │ quantity, revenue │ └───────────────┘
-                 └───────────────────┘
-```
+<div class="dg">
+<div class="dg-title">A star schema: one fact table in the centre, dimensions around it</div>
+<svg viewBox="0 0 680 400" width="680">
+<line x1="340" y1="200" x2="340" y2="95" class="ln"/><line x1="340" y1="200" x2="140" y2="200" class="ln"/><line x1="340" y1="200" x2="540" y2="200" class="ln"/><line x1="340" y1="200" x2="340" y2="310" class="ln"/>
+<rect x="250" y="140" width="180" height="125" rx="10" class="f-yellow"/>
+<text x="340" y="162" text-anchor="middle" font-weight="700">fact_sales</text>
+<text x="262" y="184">🔗 date_key</text><text x="262" y="201">🔗 customer_key</text><text x="262" y="218">🔗 product_key</text><text x="262" y="235">order_id</text><text x="262" y="254" font-weight="700">📏 quantity, revenue</text>
+<rect x="260" y="10" width="160" height="85" rx="10" class="f-blue"/><text x="340" y="31" text-anchor="middle" font-weight="700">dim_date</text><text x="272" y="52">🔑 date_key</text><text x="272" y="70" class="muted">date, month, quarter,</text><text x="272" y="86" class="muted">year, is_weekend</text>
+<rect x="10" y="155" width="135" height="90" rx="10" class="f-green"/><text x="77" y="176" text-anchor="middle" font-weight="700">dim_customer</text><text x="20" y="197">🔑 customer_key</text><text x="20" y="215" class="muted">name, city,</text><text x="20" y="232" class="muted">segment</text>
+<rect x="535" y="155" width="135" height="90" rx="10" class="f-purple"/><text x="602" y="176" text-anchor="middle" font-weight="700">dim_product</text><text x="545" y="197">🔑 product_key</text><text x="545" y="215" class="muted">name, category,</text><text x="545" y="232" class="muted">unit_price</text>
+<rect x="270" y="310" width="140" height="75" rx="10" class="f-red"/><text x="340" y="331" text-anchor="middle" font-weight="700">dim_store</text><text x="282" y="352">🔑 store_key</text><text x="282" y="370" class="muted">city, region</text>
+</svg>
+<div class="dg-cap">Yellow = facts: tall (millions of rows), narrow, mostly numbers and keys. Around it = dimensions: short, wide, descriptive text. Every dimension is <b>one</b> join away from the fact. Questions read naturally: "SUM(revenue) <b>by</b> category <b>by</b> month <b>by</b> region".</div>
+</div>
 
 Why analysts love it:
 
@@ -58,6 +61,13 @@ Why analysts love it:
 
 Dimensions are normalised into sub-dimensions (e.g. `dim_product → dim_category → dim_department`). Saves a little space, costs extra joins. Star is generally preferred for BI; Power BI performs best with a star.
 
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">star</span><div class="dg-row nowrap"><span class="bx c-yellow">fact_sales</span><span class="ar"></span><span class="bx c-purple">dim_product<small>name, category, department</small></span></div><small>1 join to reach "department"</small></div>
+<div class="dg-col"><span class="dg-label">snowflake</span><div class="dg-row"><span class="bx c-yellow">fact_sales</span><span class="ar"></span><span class="bx c-purple">dim_product</span><span class="ar"></span><span class="bx c-purple">dim_category</span><span class="ar"></span><span class="bx c-purple">dim_department</span></div><small>3 joins to reach "department"</small></div>
+</div>
+</div>
+
 ## Step 1: choose the grain
 
 The **grain** is what one fact row represents. Decide it first and write it down.
@@ -67,6 +77,18 @@ The **grain** is what one fact row represents. Decide it first and write it down
 - "One row per day per store" is a summary (aggregate) fact.
 
 Mixing grains in one fact table (some rows per order, some per line) is a classic bug that double-counts.
+
+<div class="dg">
+<div class="dg-title">Same data, three grains</div>
+<div class="dg-row nowrap top">
+<table class="dt"><caption>order line (finest) ✅</caption><tr><th>order</th><th>product</th><th>revenue</th></tr><tr><td>101</td><td>Laptop</td><td>55000</td></tr><tr><td>101</td><td>Mouse</td><td>1400</td></tr><tr><td>102</td><td>Keyboard</td><td>1500</td></tr></table>
+<span class="ar">roll up</span>
+<table class="dt"><caption>order</caption><tr><th>order</th><th>revenue</th></tr><tr><td>101</td><td>56400</td></tr><tr><td>102</td><td>1500</td></tr></table>
+<span class="ar">roll up</span>
+<table class="dt"><caption>day</caption><tr><th>day</th><th>revenue</th></tr><tr><td>Jan 3</td><td>57900</td></tr></table>
+</div>
+<div class="dg-cap">You can always go right (summarise) but never back left (the product detail is lost). That's why you store the finest grain you can afford.</div>
+</div>
 
 ## Types of facts
 
@@ -88,6 +110,11 @@ Why:
 - Sources change or reuse IDs; merging two systems might have the same ID twice.
 - Needed to keep **history** (SCD Type 2, below): one customer can have several dimension rows.
 - Integer joins are fast.
+
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-blue">CRM system<small>customer_id = 'C-1029'</small></span><span class="bx c-green">Billing system<small>customer_id = 1029</small></span><span class="ar">both mapped to</span><span class="bx c-yellow">dim_customer<small><b>customer_key = 57</b> (surrogate)<br>source_ids: 'C-1029', 1029</small></span></div>
+<div class="dg-cap">The surrogate key belongs to the warehouse. Source systems can change their IDs; your facts never notice.</div>
+</div>
 
 ## The date dimension
 
@@ -181,6 +208,15 @@ Dimension attributes change: a customer moves city, a product changes category. 
 | **Type 2** | **Add a new row** with validity dates; old row is closed | Full | Reporting must reflect the value *at the time* of each sale |
 | **Type 3** | Add a `previous_value` column | One step back | Rarely; "before/after reorganisation" |
 
+<div class="dg">
+<div class="dg-title">Anil Traders moves from Mumbai to Pune on 15 March</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">Type 1: overwrite</span><table class="dt"><tr><th>key</th><th>city</th></tr><tr><td>1</td><td class="hl-y">Pune</td></tr></table><small>January sales now show "Pune" too ✘ history rewritten</small></div>
+<div class="dg-col"><span class="dg-label">Type 2: new row</span><table class="dt"><tr><th>key</th><th>city</th><th>valid_to</th><th>current</th></tr><tr class="hl-y"><td>1</td><td>Mumbai</td><td>2024-03-14</td><td>0</td></tr><tr class="hl-g"><td>9</td><td>Pune</td><td>9999-12-31</td><td>1</td></tr></table><small>January sales keep key 1 → Mumbai ✔</small></div>
+<div class="dg-col"><span class="dg-label">Type 3: extra column</span><table class="dt"><tr><th>key</th><th>city</th><th>prev_city</th></tr><tr><td>1</td><td class="hl-y">Pune</td><td>Mumbai</td></tr></table><small>only one step of history</small></div>
+</div>
+</div>
+
 ### SCD Type 2 in detail
 
 `dim_customer` with history columns:
@@ -195,6 +231,21 @@ Dimension attributes change: a customer moves city, a product changes category. 
 - When loading facts, look up the dimension row valid on the event date.
 
 Try it: Anil Traders moves to Pune.
+
+<div class="walk" data-title="SCD Type 2 load, step by step" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-yellow">staging: customer 1, city = Pune</span><span class="ar">compare with current row</span><table class="dt"><tr><th>key</th><th>city</th><th>valid_to</th><th>current</th></tr><tr><td>1</td><td class="hl-r">Mumbai</td><td>9999-12-31</td><td>1</td></tr></table></div></div>
+<p class="say" markdown="1">Today's source data says customer 1 lives in Pune. The current dimension row says Mumbai: a tracked attribute changed.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><table class="dt"><tr><th>key</th><th>city</th><th>valid_to</th><th>current</th></tr><tr class="hl-y"><td>1</td><td>Mumbai</td><td>2024-03-14</td><td>0</td></tr></table></div></div>
+<p class="say" markdown="1">Step 1: **close** the old row. Set its `valid_to` to the day before the change and `is_current = 0`. The row stays; old facts still point to it.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><table class="dt"><tr><th>key</th><th>city</th><th>valid_from</th><th>valid_to</th><th>current</th></tr><tr><td>1</td><td>Mumbai</td><td>2023-01-01</td><td>2024-03-14</td><td>0</td></tr><tr class="hl-g"><td>9</td><td>Pune</td><td>2024-03-15</td><td>9999-12-31</td><td>1</td></tr></table></div></div>
+<p class="say" markdown="1">Step 2: **insert** a new version with a new surrogate key, valid from today "forever" (9999-12-31). New facts loaded from now on get key 9.</p>
+</div>
+</div>
 
 <div class="sqlplay">DROP TABLE IF EXISTS dim_customer_scd2;
 CREATE TABLE dim_customer_scd2 AS
@@ -218,9 +269,15 @@ In production this is done with one `MERGE` (or two statements in a transaction)
 
 Lakehouses (including Fabric) usually organise data in layers:
 
-```text
-Bronze (raw, as received) → Silver (cleaned, conformed, deduplicated) → Gold (star schemas / aggregates for BI)
-```
+<div class="dg">
+<div class="dg-row">
+<span class="bx c-grey">sources<small>apps, APIs, files</small></span><span class="ar"></span>
+<span class="bx" style="background:#f3e3d3;border-color:#b07a4a;color:#222">🥉 Bronze<small style="color:#555">raw, exactly as received</small></span><span class="ar">clean</span>
+<span class="bx" style="background:#eceff3;border-color:#8c96a5;color:#222">🥈 Silver<small style="color:#555">typed, deduplicated, conformed</small></span><span class="ar">model</span>
+<span class="bx" style="background:#fbf0c9;border-color:#c9a227;color:#222">🥇 Gold<small style="color:#555">star schemas &amp; aggregates</small></span><span class="ar"></span>
+<span class="bx c-green">Power BI</span>
+</div>
+</div>
 
 The star schema lives in **Gold**. You'll build this end to end in later sections.
 

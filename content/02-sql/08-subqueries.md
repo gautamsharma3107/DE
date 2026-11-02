@@ -18,6 +18,21 @@ WHERE salary > (SELECT AVG(salary) FROM employees);</div>
 
 The inner query runs first and produces a single number, which the outer query uses like a constant.
 
+<div class="walk" data-title="Inside out: how the scalar subquery is evaluated" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-grey left">SELECT first_name, salary FROM employees<br>WHERE salary &gt; <span class="bx c-yellow" style="display:inline-block">(SELECT AVG(salary) FROM employees)</span></span></div></div>
+<p class="say" markdown="1">The query in brackets doesn't depend on anything outside it, so it can be run first, on its own.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-yellow">(SELECT AVG(salary) FROM employees)</span><span class="ar hot">runs once</span><span class="bx c-green">152000</span></div></div>
+<p class="say" markdown="1">It returns exactly **one row and one column**: a single value. That's what "scalar" means.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-grey left">SELECT first_name, salary FROM employees<br>WHERE salary &gt; <span class="bx c-green" style="display:inline-block">152000</span></span></div></div>
+<p class="say" markdown="1">The value is dropped into the outer query as if you'd typed it, and the outer query runs as a normal filter. If a "scalar" subquery ever returns 2+ rows, you get an error.</p>
+</div>
+</div>
+
 Scalar subqueries can also appear in `SELECT`:
 
 <div class="sqlplay">SELECT first_name,
@@ -65,9 +80,23 @@ WHERE e.salary > (
 
 Conceptually it re-runs for every outer row, so it can be slow on large tables. Window functions or a join to a grouped derived table are often faster.
 
+<div class="dg">
+<div class="dg-title">A correlated subquery is a loop in disguise</div>
+<div class="dg-row"><table class="dt"><tr><th>outer row</th><th>inner query runs with…</th><th>dept avg</th><th>keep?</th></tr>
+<tr class="hl-g"><td>Priya, dept 1, 250000</td><td><code>e2.dept_id = 1</code></td><td>200000</td><td>✔</td></tr>
+<tr class="hl-r"><td>Rahul, dept 1, 150000</td><td><code>e2.dept_id = 1</code> (again!)</td><td>200000</td><td>✘</td></tr>
+<tr class="hl-g"><td>Asha, dept 2, 170000</td><td><code>e2.dept_id = 2</code></td><td>140000</td><td>✔</td></tr></table></div>
+<div class="dg-cap">The inner query can't run alone; it needs a value (<code>e.dept_id</code>) from the current outer row. So, conceptually, it runs once per outer row, like a nested loop in Python. Good optimizers can rewrite it into a join, but don't count on it.</div>
+</div>
+
 ## 5. EXISTS / NOT EXISTS
 
 `EXISTS (subquery)` is TRUE if the subquery returns at least one row. It stops at the first match.
+
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-blue">customer Acme</span><span class="ar">any delivered order?</span><span class="cells"><span class="hl-r">cancelled</span><span class="hl-g">delivered ✔ stop</span><span class="hl-x">shipped</span><span class="hl-x">delivered</span></span><span class="ar"></span><span class="bx c-green">EXISTS = TRUE</span></div>
+<div class="dg-cap">EXISTS only asks "is there at least one?", so it stops looking at the first hit. That's why we write <code>SELECT 1</code> inside: the selected value doesn't matter at all.</div>
+</div>
 
 <div class="sqlplay">-- Customers with at least one delivered order
 SELECT c.name
@@ -87,6 +116,11 @@ WHERE NOT EXISTS (
 
 !!! tip "Prefer NOT EXISTS over NOT IN"
     If the subquery could return a NULL, `NOT IN` returns nothing at all (the NULL trap from the WHERE lesson). `NOT EXISTS` handles NULLs correctly.
+
+<div class="dg">
+<div class="dg-title">Why <code>5 NOT IN (1, 2, NULL)</code> isn't TRUE</div>
+<div class="dg-row nowrap"><span class="bx c-grey">5 NOT IN (1, 2, NULL)</span><span class="ar">means</span><span class="bx c-green">5 ≠ 1<small>TRUE</small></span><span class="bx c-grey">AND</span><span class="bx c-green">5 ≠ 2<small>TRUE</small></span><span class="bx c-grey">AND</span><span class="bx c-yellow">5 ≠ NULL<small>UNKNOWN</small></span><span class="ar"></span><span class="bx c-red">UNKNOWN → row dropped</span></div>
+</div>
 
 ## Subquery vs JOIN vs CTE
 

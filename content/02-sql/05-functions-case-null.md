@@ -94,6 +94,17 @@ ORDER BY salary DESC;</div>
 
 The first matching `WHEN` wins. Without `ELSE`, unmatched rows get NULL.
 
+<div class="dg">
+<div class="dg-title">CASE is a sorting machine for each row</div>
+<div class="dg-row nowrap">
+<span class="bx c-grey">salary = 150000</span><span class="ar"></span>
+<span class="bx c-red">≥ 200000?<small>no</small></span><span class="ar"></span>
+<span class="bx c-green">≥ 110000?<small>yes → 'Mid'</small></span><span class="ar">stop</span>
+<span class="bx c-ghost">ELSE 'Junior'<small>not reached</small></span>
+</div>
+<div class="dg-cap">Checks run top to bottom and stop at the first TRUE, exactly like Python's if / elif / else. So put the narrowest condition first.</div>
+</div>
+
 Short form when comparing one column to values:
 
 <div class="sqlplay">SELECT order_id,
@@ -117,6 +128,11 @@ FROM orders;</div>
 FROM employees;</div>
 
 `COALESCE(a, b, c)` returns `a` if not NULL, else `b`, else `c`. T-SQL also has `ISNULL(a, b)` (two arguments only).
+
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-grey">COALESCE(</span><span class="bx c-ghost">mobile<small>NULL → skip</small></span><span class="bx c-green">home_phone<small>'011-2345' ✔ take it</small></span><span class="bx c-grey dim">'n/a'<small>not needed</small></span><span class="bx c-grey">)</span></div>
+<div class="dg-cap">Walk left to right and return the first value that isn't NULL. A typical use: "best available contact number".</div>
+</div>
 
 ### NULLIF: turn a value into NULL
 

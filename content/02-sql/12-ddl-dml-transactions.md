@@ -8,6 +8,15 @@ time: 60 min
 
 So far we've only **read** data. Data engineers also **build tables** and **load** them. The playground lets you run all of this; press **Reset database** whenever you want the original data back.
 
+<div class="dg">
+<div class="dg-row">
+<span class="bx c-blue"><b>DDL</b><small>shapes the container<br>CREATE · ALTER · DROP</small></span>
+<span class="bx c-green"><b>DML</b><small>changes the rows inside<br>INSERT · UPDATE · DELETE · MERGE</small></span>
+<span class="bx c-purple"><b>TCL</b><small>groups changes safely<br>BEGIN · COMMIT · ROLLBACK</small></span>
+</div>
+<div class="dg-cap">Think of a table as a filing cabinet: DDL builds or rebuilds the cabinet; DML adds, edits or removes the files inside.</div>
+</div>
+
 ## CREATE TABLE (DDL)
 
 ```sql
@@ -37,6 +46,12 @@ SELECT * FROM suppliers;</div>
 | `UNIQUE` | No duplicates |
 | `CHECK (condition)` | Value must satisfy a rule |
 | `DEFAULT value` | Used when no value is given |
+
+<div class="dg">
+<div class="dg-title">Constraints are bouncers at the door</div>
+<div class="dg-row nowrap"><span class="bx c-yellow">INSERT (4, 'Bad Rating Co', rating = 9)</span><span class="ar"></span><span class="bx c-green">PRIMARY KEY 4 unique? ✔</span><span class="ar"></span><span class="bx c-green">name NOT NULL? ✔</span><span class="ar"></span><span class="bx c-red">CHECK rating 1–5? ✘</span><span class="ar"></span><span class="bx c-red">rejected: nothing is written</span></div>
+<div class="dg-cap">A row must pass <b>every</b> rule to get in. Bad data is stopped at the moment it arrives, instead of being discovered weeks later in a report.</div>
+</div>
 
 Constraints are your first line of **data quality** defence. (Note: analytics warehouses like the Fabric Warehouse, Snowflake and Databricks often **don't enforce** PK/FK/UNIQUE for performance; the pipeline must guarantee them. More in later sections.)
 
@@ -111,6 +126,14 @@ SELECT status, COUNT(*) FROM orders GROUP BY status;</div>
 | `TRUNCATE TABLE t` | All rows, keeps the table | No | Very fast | Depends on database |
 | `DROP TABLE t` | The whole table and its data | No | Fast | Rarely |
 
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">DELETE … WHERE</span><table class="dt"><tr><th>id</th></tr><tr><td>1</td></tr><tr class="hl-x"><td>2</td></tr><tr><td>3</td></tr></table><small>chosen rows gone, table stays</small></div>
+<div class="dg-col"><span class="dg-label">TRUNCATE</span><table class="dt"><tr><th>id</th></tr><tr class="hl-x"><td>1</td></tr><tr class="hl-x"><td>2</td></tr><tr class="hl-x"><td>3</td></tr></table><small>all rows gone, empty table stays</small></div>
+<div class="dg-col"><span class="dg-label">DROP</span><span class="bx c-red">table no longer exists</span><small>structure, data, permissions: all gone</small></div>
+</div>
+</div>
+
 ## ALTER TABLE
 
 ```sql
@@ -124,6 +147,25 @@ In pipelines, a source system adding/removing columns is called **schema drift**
 ## UPSERT and MERGE: insert or update
 
 Loading data incrementally means: **update** rows that already exist, **insert** new ones. This is called an **upsert**.
+
+<div class="walk" data-title="MERGE: syncing a target table from today's staging data" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap top"><table class="dt"><caption>target (warehouse)</caption><tr><th>id</th><th>price</th></tr><tr><td>1</td><td>500</td></tr><tr><td>2</td><td>12000</td></tr><tr><td>3</td><td>800</td></tr></table><table class="dt"><caption>source (today's file)</caption><tr><th>id</th><th>price</th></tr><tr><td>1</td><td>500</td></tr><tr><td>2</td><td>11500</td></tr><tr><td>7</td><td>999</td></tr></table></div></div>
+<p class="say" markdown="1">MERGE lines up the two tables on the key (`id`), like a FULL OUTER JOIN, and then decides what to do with each pair.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap top"><table class="dt"><caption>target</caption><tr><th>id</th><th>price</th></tr><tr><td>1</td><td>500</td></tr><tr class="hl-y"><td>2</td><td>12000 → 11500</td></tr><tr><td>3</td><td>800</td></tr></table><span class="bx c-yellow">WHEN MATCHED AND price differs<small>→ UPDATE</small></span></div></div>
+<p class="say" markdown="1">id 1 and 2 exist on both sides (**matched**). id 1 is unchanged, so nothing happens. id 2's price changed, so it is updated.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap top"><table class="dt"><caption>target</caption><tr><th>id</th><th>price</th></tr><tr><td>1</td><td>500</td></tr><tr><td>2</td><td>11500</td></tr><tr><td>3</td><td>800</td></tr><tr class="hl-g"><td>7</td><td>999</td></tr></table><span class="bx c-green">WHEN NOT MATCHED BY TARGET<small>→ INSERT</small></span></div></div>
+<p class="say" markdown="1">id 7 is in the source but not in the target: a brand-new product, so it is inserted.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap top"><table class="dt"><caption>target</caption><tr><th>id</th><th>price</th></tr><tr><td>1</td><td>500</td></tr><tr><td>2</td><td>11500</td></tr><tr class="hl-r"><td>3</td><td>800</td></tr><tr><td>7</td><td>999</td></tr></table><span class="bx c-red">WHEN NOT MATCHED BY SOURCE<small>→ DELETE (optional!)</small></span></div></div>
+<p class="say" markdown="1">id 3 is in the target but missing from the source. Only if the source is a **complete** snapshot should you delete it. If the source contains only today's changes, leave this clause out or you'll wipe history.</p>
+</div>
+</div>
 
 SQLite / PostgreSQL syntax:
 
@@ -155,6 +197,14 @@ WHEN NOT MATCHED BY SOURCE THEN          -- in target but not in source (T-SQL)
 ## Transactions: all or nothing
 
 A **transaction** groups statements so they either **all** succeed or **none** do. Classic example: a money transfer must debit one account and credit another, never just one.
+
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">✔ both succeed → COMMIT</span><div class="dg-row nowrap"><span class="bx c-green">A: 1000 → 500</span><span class="bx c-green">B: 200 → 700</span></div></div>
+<div class="dg-col"><span class="dg-label">✘ crash after step 1, no transaction</span><div class="dg-row nowrap"><span class="bx c-red">A: 1000 → 500</span><span class="bx c-grey">B: 200 (never credited)</span></div><small>₹500 vanished!</small></div>
+<div class="dg-col"><span class="dg-label">✘ crash inside a transaction → ROLLBACK</span><div class="dg-row nowrap"><span class="bx c-blue">A: 1000</span><span class="bx c-blue">B: 200</span></div><small>as if nothing happened</small></div>
+</div>
+</div>
 
 ```sql
 BEGIN TRANSACTION;
@@ -195,6 +245,14 @@ GROUP BY o.order_id, o.order_date, o.status;
 SELECT * FROM v_order_revenue WHERE status = 'delivered';</div>
 
 Views store no data; the query runs each time. A **materialized view** stores the result and refreshes it (faster reads, may be stale).
+
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">table</span><span class="bx c-blue">stores rows on disk</span></div>
+<div class="dg-col"><span class="dg-label">view</span><span class="bx c-ghost">stores only the query<small>runs it every time you read</small></span></div>
+<div class="dg-col"><span class="dg-label">materialized view</span><span class="bx c-yellow">stores the query + a cached result<small>refreshed on a schedule</small></span></div>
+</div>
+</div>
 
 ## Practice
 

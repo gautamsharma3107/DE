@@ -13,6 +13,16 @@ A **graph** is a set of **nodes** (vertices) connected by **edges**.
 - **Weighted**: edges have a cost (distance, time).
 - **DAG**: Directed Acyclic Graph, a directed graph with no cycles.
 
+<div class="dg">
+<div class="dg-title">Four kinds of graph</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">undirected</span><svg viewBox="0 0 140 100" width="140"><line x1="30" y1="25" x2="110" y2="25" class="ln"/><line x1="30" y1="25" x2="70" y2="80" class="ln"/><line x1="110" y1="25" x2="70" y2="80" class="ln"/><circle cx="30" cy="25" r="14" class="f-blue"/><circle cx="110" cy="25" r="14" class="f-blue"/><circle cx="70" cy="80" r="14" class="f-blue"/><text x="30" y="30" text-anchor="middle">A</text><text x="110" y="30" text-anchor="middle">B</text><text x="70" y="85" text-anchor="middle">C</text></svg><small>friends, roads</small></div>
+<div class="dg-col"><span class="dg-label">directed</span><svg viewBox="0 0 140 100" width="140"><defs><marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="44" y1="25" x2="94" y2="25" class="ln" marker-end="url(#ga)"/><line x1="102" y1="38" x2="80" y2="67" class="ln" marker-end="url(#ga)"/><line x1="62" y1="68" x2="38" y2="38" class="ln" marker-end="url(#ga)"/><circle cx="30" cy="25" r="14" class="f-yellow"/><circle cx="110" cy="25" r="14" class="f-yellow"/><circle cx="70" cy="80" r="14" class="f-yellow"/><text x="30" y="30" text-anchor="middle">A</text><text x="110" y="30" text-anchor="middle">B</text><text x="70" y="85" text-anchor="middle">C</text></svg><small>has a cycle A→B→C→A</small></div>
+<div class="dg-col"><span class="dg-label">weighted</span><svg viewBox="0 0 140 100" width="140"><line x1="30" y1="25" x2="110" y2="25" class="ln"/><line x1="30" y1="25" x2="70" y2="80" class="ln"/><line x1="110" y1="25" x2="70" y2="80" class="ln"/><text x="70" y="18" text-anchor="middle" class="muted">4</text><text x="38" y="62" class="muted">1</text><text x="96" y="62" class="muted">2</text><circle cx="30" cy="25" r="14" class="f-purple"/><circle cx="110" cy="25" r="14" class="f-purple"/><circle cx="70" cy="80" r="14" class="f-purple"/><text x="30" y="30" text-anchor="middle">A</text><text x="110" y="30" text-anchor="middle">B</text><text x="70" y="85" text-anchor="middle">C</text></svg><small>A→C→B (3) beats A→B (4)</small></div>
+<div class="dg-col"><span class="dg-label">DAG</span><svg viewBox="0 0 140 100" width="140"><line x1="44" y1="25" x2="94" y2="25" class="ln" marker-end="url(#ga)"/><line x1="38" y1="38" x2="62" y2="68" class="ln" marker-end="url(#ga)"/><line x1="102" y1="38" x2="80" y2="67" class="ln" marker-end="url(#ga)"/><circle cx="30" cy="25" r="14" class="f-green"/><circle cx="110" cy="25" r="14" class="f-green"/><circle cx="70" cy="80" r="14" class="f-green"/><text x="30" y="30" text-anchor="middle">A</text><text x="110" y="30" text-anchor="middle">B</text><text x="70" y="85" text-anchor="middle">C</text></svg><small>no way back to the start</small></div>
+</div>
+</div>
+
 !!! note "Graphs are everywhere in data engineering"
     Every Airflow DAG, Fabric pipeline, dbt project and data lineage diagram is a **DAG**. The scheduler uses topological sort to decide which task runs first.
 
@@ -28,6 +38,16 @@ for a, b in edges:
     # graph[b].append(a)        # add this line for undirected
 # {'extract': ['clean', 'audit'], 'clean': ['load']}
 ```
+
+<div class="dg">
+<div class="dg-row nowrap">
+<div class="dg-col"><span class="dg-label">the picture</span>
+<div class="dg-row nowrap"><span class="bx c-blue">extract</span><div class="dg-col"><span class="ar"></span><span class="ar"></span></div><div class="dg-col"><span class="bx c-yellow">clean</span><span class="bx c-yellow">audit</span></div><span class="ar"></span><span class="bx c-green">load</span></div></div>
+<span class="ar">stored as</span>
+<table class="dt"><caption>adjacency list</caption><tr><th>node</th><th>points to</th></tr><tr><td>extract</td><td>[clean, audit]</td></tr><tr><td>clean</td><td>[load]</td></tr><tr><td>audit</td><td>[ ]</td></tr><tr><td>load</td><td>[ ]</td></tr></table>
+</div>
+<div class="dg-cap">Each node keeps a list of its neighbours. Memory is proportional to nodes + edges, and "who are X's neighbours?" is one dict lookup.</div>
+</div>
 
 ## Breadth-First Search (BFS)
 
@@ -49,6 +69,17 @@ def bfs_shortest(graph, start, goal):
                 q.append((nxt, dist + 1))
     return -1
 ```
+
+<div class="dg">
+<div class="dg-title">BFS spreads out in rings, like a ripple in water</div>
+<div class="dg-row nowrap">
+<span class="bx c-purple round">start<small>distance 0</small></span><span class="ar"></span>
+<div class="dg-col"><span class="bx c-blue round">neighbour</span><span class="bx c-blue round">neighbour</span><small>distance 1</small></div><span class="ar"></span>
+<div class="dg-col"><span class="bx c-yellow round">…</span><span class="bx c-yellow round">…</span><span class="bx c-yellow round">…</span><small>distance 2</small></div><span class="ar"></span>
+<div class="dg-col"><span class="bx c-green round">goal</span><small>distance 3</small></div>
+</div>
+<div class="dg-cap">Because every node at distance 1 is visited before any node at distance 2, the first time BFS reaches the goal is guaranteed to be by a shortest path. The <code>seen</code> set stops it from walking in circles.</div>
+</div>
 
 <div class="viz" data-viz="graph-bfs"></div>
 
@@ -128,6 +159,20 @@ topo_sort(
 ```
 
 Tasks in the queue at the same time have no dependency on each other, so a scheduler can **run them in parallel**.
+
+<div class="dg">
+<div class="dg-title">A real pipeline DAG and the order a scheduler might run it</div>
+<div class="dg-row nowrap">
+<span class="bx c-blue">extract_orders<small>in-degree 0</small></span>
+<span class="ar"></span>
+<div class="dg-col"><span class="bx c-yellow">clean_orders</span><span class="bx c-yellow">audit_counts</span><small>run in parallel</small></div>
+<span class="ar"></span>
+<span class="bx c-purple">load_warehouse<small>waits for both</small></span>
+<span class="ar"></span>
+<span class="bx c-green">refresh_report</span>
+</div>
+<div class="dg-cap">Wave 1: extract · Wave 2: clean + audit (side by side) · Wave 3: load · Wave 4: report. This is exactly what Airflow and Fabric pipelines do with your task dependencies.</div>
+</div>
 
 <div class="viz" data-viz="topo-sort"></div>
 

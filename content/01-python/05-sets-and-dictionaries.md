@@ -8,6 +8,40 @@ time: 50 min
 
 These two are the most important tools for fast lookups. Both use **hashing** under the hood, so checking "is X in here?" is instant even with millions of items.
 
+## How hashing makes lookups instant
+
+Imagine finding a name in a list of 10 million customers. A list has to check items one by one (up to 10 million checks). A set or dict jumps straight to the right place. Here is the trick:
+
+<div class="walk" data-title="How a set finds 'Ravi' without searching" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">"Ravi"</span><span class="ar hot">hash()</span><span class="bx c-purple">8471926305…<small>a big number</small></span></div></div>
+<p class="say" markdown="1">Python runs the value through a **hash function**. It turns any immutable value into a big whole number. The same value always gives the same number.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">8471926305…</span><span class="ar hot">% 8 buckets</span><span class="bx c-blue">bucket 5</span></div></div>
+<p class="say" markdown="1">The number is squeezed down to a slot (a "bucket") in an internal table, for example with `% 8` when there are 8 slots.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells idx"><span data-i="0">—</span><span data-i="1">"Asha"</span><span data-i="2">—</span><span data-i="3">"Meena"</span><span data-i="4">—</span><span data-i="5" class="hl-g">"Ravi"</span><span data-i="6">—</span><span data-i="7">—</span></span></div></div>
+<p class="say" markdown="1">When you **add** "Ravi", it is stored in bucket 5. When you later ask `"Ravi" in names`, Python repeats the same maths, goes straight to bucket 5, and finds it. One step, no matter how big the set is. That's **O(1)**.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">"Zara"</span><span class="ar hot">hash → bucket 2</span><span class="cells idx"><span data-i="0">—</span><span data-i="1">"Asha"</span><span data-i="2" class="hl-r">—</span><span data-i="3">"Meena"</span><span data-i="4">—</span><span data-i="5">"Ravi"</span><span data-i="6">—</span><span data-i="7">—</span></span></div></div>
+<p class="say" markdown="1">Looking for "Zara"? Its bucket (2) is empty, so the answer is `False` immediately. (If two values ever land in the same bucket, Python just checks the next free slot; this is called a *collision* and is handled for you.)</p>
+</div>
+</div>
+
+**Why keys must be immutable:** if you could change a key after storing it, its hash would change and Python would look in the wrong bucket. That's why `str`, `int` and `tuple` can be keys or set members, but `list` and `dict` cannot (`TypeError: unhashable type: 'list'`).
+
+```python
+import time
+big_list = list(range(10_000_000))
+big_set = set(big_list)
+
+t = time.time(); 9_999_999 in big_list; print(time.time() - t)   # ~0.1 s
+t = time.time(); 9_999_999 in big_set;  print(time.time() - t)   # ~0.000001 s
+```
+
 ## Sets: unique values, no order
 
 ```python
@@ -29,6 +63,11 @@ unique = list(set(emails))           # order not kept
 unique_ordered = list(dict.fromkeys(emails))   # keeps first-seen order
 ```
 
+<div class="dg">
+<div class="dg-row"><span class="cells"><span>a@x</span><span>b@x</span><span class="hl-r">a@x</span><span>c@x</span><span class="hl-r">b@x</span></span><span class="ar hot">set(…)</span><span class="bx c-green round">{ a@x, b@x, c@x }</span></div>
+<div class="dg-cap">A set keeps one copy of each value. Sets have no positions, so <code>ids[0]</code> doesn't work.</div>
+</div>
+
 ### Set maths (great for comparing datasets)
 
 ```python
@@ -42,11 +81,68 @@ yesterday - today     # {'A'}                             lost
 today ^ yesterday     # symmetric difference: {'A','D'} in one only
 ```
 
+<div class="walk" data-title="Set maths as Venn diagrams" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><svg viewBox="0 0 360 190" width="360"><defs><clipPath id="vua"><circle cx="140" cy="90" r="70"/></clipPath><clipPath id="vub"><circle cx="220" cy="90" r="70"/></clipPath></defs>
+<circle cx="140" cy="90" r="70" class="f-accent"/><circle cx="220" cy="90" r="70" class="f-accent"/>
+
+
+<circle cx="140" cy="90" r="70" class="ln"/><circle cx="220" cy="90" r="70" class="ln"/>
+<text x="95" y="95">A</text><text x="180" y="95">B C</text><text x="255" y="95">D</text>
+<text x="100" y="20" class="muted">yesterday</text><text x="215" y="20" class="muted">today</text>
+<text x="180" y="182" text-anchor="middle">union: {A, B, C, D}</text></svg></div>
+<p class="say" markdown="1">**Union** `|`: everything in either set. "All customers we have seen across both days."</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><svg viewBox="0 0 360 190" width="360"><defs><clipPath id="via"><circle cx="140" cy="90" r="70"/></clipPath><clipPath id="vib"><circle cx="220" cy="90" r="70"/></clipPath></defs>
+
+<circle cx="220" cy="90" r="70" class="f-accent" clip-path="url(#via)"/>
+
+<circle cx="140" cy="90" r="70" class="ln"/><circle cx="220" cy="90" r="70" class="ln"/>
+<text x="95" y="95">A</text><text x="180" y="95">B C</text><text x="255" y="95">D</text>
+<text x="100" y="20" class="muted">yesterday</text><text x="215" y="20" class="muted">today</text>
+<text x="180" y="182" text-anchor="middle">intersection: {B, C}</text></svg></div>
+<p class="say" markdown="1">**Intersection** `&`: only what is in **both**. "Customers who came back."</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><svg viewBox="0 0 360 190" width="360"><defs><clipPath id="vda"><circle cx="140" cy="90" r="70"/></clipPath><clipPath id="vdb"><circle cx="220" cy="90" r="70"/></clipPath></defs>
+<circle cx="220" cy="90" r="70" class="f-accent"/>
+
+<circle cx="220" cy="90" r="70" fill="var(--panel)" clip-path="url(#vda)"/>
+<circle cx="140" cy="90" r="70" class="ln"/><circle cx="220" cy="90" r="70" class="ln"/>
+<text x="95" y="95">A</text><text x="180" y="95">B C</text><text x="255" y="95">D</text>
+<text x="100" y="20" class="muted">yesterday</text><text x="215" y="20" class="muted">today</text>
+<text x="180" y="182" text-anchor="middle">difference: {D}</text></svg></div>
+<p class="say" markdown="1">**Difference** `today - yesterday`: in today but **not** yesterday. "New customers." Order matters: `yesterday - today` gives `{A}`, the customers we lost.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><svg viewBox="0 0 360 190" width="360"><defs><clipPath id="vsa"><circle cx="140" cy="90" r="70"/></clipPath><clipPath id="vsb"><circle cx="220" cy="90" r="70"/></clipPath></defs>
+<circle cx="140" cy="90" r="70" class="f-accent"/><circle cx="220" cy="90" r="70" class="f-accent"/>
+
+<circle cx="220" cy="90" r="70" fill="var(--panel)" clip-path="url(#vsa)"/>
+<circle cx="140" cy="90" r="70" class="ln"/><circle cx="220" cy="90" r="70" class="ln"/>
+<text x="95" y="95">A</text><text x="180" y="95">B C</text><text x="255" y="95">D</text>
+<text x="100" y="20" class="muted">yesterday</text><text x="215" y="20" class="muted">today</text>
+<text x="180" y="182" text-anchor="middle">symmetric difference: {A, D}</text></svg></div>
+<p class="say" markdown="1">**Symmetric difference** `^`: in exactly one of the two, not both. "Customers whose status changed."</p>
+</div>
+</div>
+
 Real use: "which IDs exist in the source but not in the target table?" is `source_ids - target_ids`.
 
 ## Dictionaries: key → value pairs
 
 A **dict** maps keys to values, like a JSON object or a row with column names.
+
+<div class="dg">
+<div class="dg-row nowrap"><span class="ntag">user</span><span class="ar"></span>
+<div class="dg-col left">
+<div class="dg-row nowrap"><span class="bx c-yellow">"id"</span><span class="ar"></span><span class="bx c-blue">7</span></div>
+<div class="dg-row nowrap"><span class="bx c-yellow">"name"</span><span class="ar"></span><span class="bx c-blue">"Asha"</span></div>
+<div class="dg-row nowrap"><span class="bx c-yellow">"city"</span><span class="ar"></span><span class="bx c-blue">"Delhi"</span></div>
+</div></div>
+<div class="dg-cap">Yellow = keys (unique, like column names). Blue = values. You look things up by key, not by position.</div>
+</div>
 
 ```python
 user = {
@@ -108,6 +204,39 @@ total = sum(i["qty"] * i["price"] for i in order["items"])   # 450
 
 API responses look exactly like this. Getting comfortable with nested dicts is essential.
 
+<div class="dg">
+<div class="dg-title">The order as a tree: follow the path of keys and indexes</div>
+<div class="dg-row nowrap top">
+<span class="bx c-purple">order</span><span class="ar"></span>
+<div class="dg-col left">
+<div class="dg-row nowrap"><span class="bx c-yellow">"order_id"</span><span class="ar"></span><span class="bx">5001</span></div>
+<div class="dg-row nowrap"><span class="bx c-yellow">"customer"</span><span class="ar"></span><span class="bx c-purple">dict</span><span class="ar"></span><span class="bx c-yellow">"name"</span><span class="ar"></span><span class="bx c-green">"Asha"</span></div>
+<div class="dg-row nowrap"><span class="bx c-yellow">"items"</span><span class="ar"></span><span class="bx c-blue">list</span><span class="ar">[0]</span><span class="bx c-purple">{"sku": "A1", "qty": 2, …}</span></div>
+<div class="dg-row nowrap"><span class="bx c-ghost">&nbsp;</span><span class="ar" style="visibility:hidden"></span><span class="bx c-ghost">&nbsp;</span><span class="ar">[1]</span><span class="bx c-purple">{"sku": "B2", "qty": 1, …}</span></div>
+</div></div>
+<div class="dg-cap"><code>order["customer"]["name"]</code> = go into "customer", then into "name". <code>order["items"][1]["sku"]</code> = into "items", take position 1, then "sku" → "B2".</div>
+</div>
+
+Real API data is messy: a key may be missing on some records. Chain `.get()` with an empty dict as the default so a missing level doesn't crash your pipeline:
+
+```python
+city = order.get("customer", {}).get("address", {}).get("city", "unknown")
+```
+
+**Flattening** nested data into a table row is a very common data engineering task:
+
+```python
+rows = []
+for item in order["items"]:
+    rows.append({
+        "order_id": order["order_id"],
+        "customer_name": order["customer"]["name"],
+        "sku": item["sku"],
+        "line_total": item["qty"] * item["price"],
+    })
+# 2 flat rows, ready to load into a table
+```
+
 ## Counting and grouping (the two patterns you'll use forever)
 
 ### Counting
@@ -125,6 +254,25 @@ Counter(words)                   # same, in one line
 Counter(words).most_common(2)    # [('spark', 3), ('sql', 2)]
 ```
 
+<div class="walk" data-title="Counting with a dict" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells"><span class="hl-y">spark</span><span>sql</span><span>spark</span><span>python</span><span>sql</span><span>spark</span></span></div><div class="dg-row"><span class="bx c-blue">counts = { "spark": 1 }</span></div></div>
+<p class="say" markdown="1">"spark" isn't a key yet, so `counts.get("spark", 0)` returns the default **0**. 0 + 1 = 1 is stored.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells"><span>spark</span><span class="hl-y">sql</span><span>spark</span><span>python</span><span>sql</span><span>spark</span></span></div><div class="dg-row"><span class="bx c-blue">{ "spark": 1, "sql": 1 }</span></div></div>
+<p class="say" markdown="1">Same for "sql": new key, starts at 1.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells"><span>spark</span><span>sql</span><span class="hl-y">spark</span><span>python</span><span>sql</span><span>spark</span></span></div><div class="dg-row"><span class="bx c-blue">{ "spark": <b>2</b>, "sql": 1 }</span></div></div>
+<p class="say" markdown="1">"spark" again: now `get` finds the existing 1, so it becomes 2.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells"><span>spark</span><span>sql</span><span>spark</span><span>python</span><span>sql</span><span class="hl-y">spark</span></span></div><div class="dg-row"><span class="bx c-green">{ "spark": 3, "sql": 2, "python": 1 }</span></div></div>
+<p class="say" markdown="1">After one pass over the list we have every count. One pass = O(n). This exact pattern solves dozens of interview problems (anagrams, first unique character, most frequent element…).</p>
+</div>
+</div>
+
 ### Grouping
 
 ```python
@@ -140,6 +288,28 @@ totals = {r: sum(v) for r, v in by_region.items()}   # {'north': 170, 'south': 5
 ```
 
 This is the same idea as SQL `GROUP BY`.
+
+<div class="dg">
+<div class="dg-title">Grouping = sorting rows into labelled buckets</div>
+<div class="dg-row nowrap">
+<div class="dg-col"><span class="bx c-blue">("north", 100)</span><span class="bx c-yellow">("south", 50)</span><span class="bx c-blue">("north", 70)</span></div>
+<span class="ar">by key</span>
+<div class="dg-col"><span class="bx c-blue">"north" → [100, 70]</span><span class="bx c-yellow">"south" → [50]</span></div>
+<span class="ar">sum each</span>
+<div class="dg-col"><span class="bx c-blue">"north" → 170</span><span class="bx c-yellow">"south" → 50</span></div>
+</div>
+<div class="dg-cap">Exactly what <code>SELECT region, SUM(amount) FROM sales GROUP BY region</code> does in SQL.</div>
+</div>
+
+`defaultdict(list)` saves you from writing "if the key is missing, create an empty list first". Without it you'd write:
+
+```python
+by_region = {}
+for region, amount in sales:
+    if region not in by_region:
+        by_region[region] = []
+    by_region[region].append(amount)
+```
 
 ## Which collection should I use?
 

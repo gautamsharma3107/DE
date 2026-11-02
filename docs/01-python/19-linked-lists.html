@@ -19,12 +19,36 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Data Structures &amp; Algorithms</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="01-python/19-linked-lists.html"><h1 id="linked-lists">Linked Lists</h1>
 <p>A <strong>linked list</strong> is a chain of <strong>nodes</strong>. Each node holds a value and a pointer (<code>next</code>) to the next node. The last node points to <code>None</code>.</p>
-<div class="highlight"><pre><span></span><code>head
- │
- ▼
-[3 | •]──▶[7 | •]──▶[9 | None]
-</code></pre></div>
+<div class="dg">
+<div class="dg-title">A linked list: each node knows only the next one</div>
+<div class="dg-row nowrap"><span class="ntag">head</span><span class="ar"></span>
+<span class="cells"><span class="hl-b">3</span><span>next •</span></span><span class="ar"></span>
+<span class="cells"><span class="hl-b">7</span><span>next •</span></span><span class="ar"></span>
+<span class="cells"><span class="hl-b">9</span><span>next •</span></span><span class="ar"></span><span class="bx c-ghost">None</span></div>
+<div class="dg-cap">Nodes can live anywhere in memory; the arrows (pointers) hold the chain together. To reach 9 you must start at head and follow the arrows: O(n).</div>
+</div>
 
+<div class="walk" data-title="Inserting at the front: just two pointer moves">
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="cells"><span class="hl-g">1</span><span>next •</span></span><span class="bx c-ghost">new node</span></div>
+<div class="dg-row nowrap"><span class="ntag">head</span><span class="ar"></span><span class="cells"><span>3</span><span>•</span></span><span class="ar"></span><span class="cells"><span>7</span><span>•</span></span><span class="ar"></span><span class="cells"><span>9</span><span>•</span></span></div>
+</div>
+<p class="say"><code>node = ListNode(1)</code> makes a new node, not yet connected.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="cells"><span class="hl-g">1</span><span>•</span></span><span class="ar hot">node.next = head</span><span class="cells"><span>3</span><span>•</span></span><span class="ar"></span><span class="cells"><span>7</span><span>•</span></span><span class="ar"></span><span class="cells"><span>9</span><span>•</span></span></div>
+</div>
+<p class="say">Point the new node at the current first node.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="ntag">head</span><span class="ar hot"></span><span class="cells"><span class="hl-g">1</span><span>•</span></span><span class="ar"></span><span class="cells"><span>3</span><span>•</span></span><span class="ar"></span><span class="cells"><span>7</span><span>•</span></span><span class="ar"></span><span class="cells"><span>9</span><span>•</span></span></div>
+</div>
+<p class="say"><code>head = node</code>. Done. Nothing else moved, so this is O(1) however long the list is. Compare with <code>list.insert(0, x)</code>, which shifts every item.</p>
+</div>
+</div>
 <table>
 <thead>
 <tr>
@@ -117,6 +141,26 @@
     <span class="k">return</span> <span class="kc">False</span>
 </code></pre></div>
 
+<div class="walk" data-title="Fast &amp; slow pointers find the middle">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span data-i="S F" class="hl-y">1</span><span>2</span><span>3</span><span>4</span><span>5</span></span></div>
+</div>
+<p class="say">Both start at the head (S = slow, F = fast).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span>1</span><span data-i="S" class="hl-b">2</span><span data-i="F" class="hl-r">3</span><span>4</span><span>5</span></span></div>
+</div>
+<p class="say">Slow moves 1 step, fast moves 2.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells idx"><span>1</span><span>2</span><span data-i="S" class="hl-g">3</span><span>4</span><span data-i="F" class="hl-r">5</span></span></div>
+</div>
+<p class="say">Fast reaches the end (its <code>next</code> is None), so the loop stops. Slow has gone exactly half as far: it's at the <strong>middle</strong>. One pass, no need to count the length first. On a list with a cycle, fast laps around and eventually lands on slow; that's how <code>has_cycle</code> works.</p>
+</div>
+</div>
 <h2 id="doubly-linked-lists-and-deque">Doubly linked lists and deque</h2>
 <p>A <strong>doubly linked list</strong> has <code>next</code> and <code>prev</code> pointers. Python's <code>collections.deque</code> is built on this idea: O(1) add/remove at <strong>both</strong> ends.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>

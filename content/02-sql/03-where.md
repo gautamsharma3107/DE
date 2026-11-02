@@ -14,6 +14,21 @@ FROM table
 WHERE condition;
 ```
 
+<div class="walk" data-title="WHERE salary > 160000, row by row" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><table class="dt"><tr><th>first_name</th><th>salary</th><th>salary &gt; 160000?</th></tr><tr class="hl-y"><td>Priya</td><td>250000</td><td>…</td></tr><tr><td>Rahul</td><td>150000</td><td></td></tr><tr><td>Asha</td><td>170000</td><td></td></tr><tr><td>Vikram</td><td>120000</td><td></td></tr></table></div></div>
+<p class="say" markdown="1">The database tests the condition against **each row, one at a time**.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><table class="dt"><tr><th>first_name</th><th>salary</th><th>salary &gt; 160000?</th></tr><tr class="hl-g"><td>Priya</td><td>250000</td><td>TRUE ✔</td></tr><tr class="hl-r"><td>Rahul</td><td>150000</td><td>FALSE ✘</td></tr><tr class="hl-g"><td>Asha</td><td>170000</td><td>TRUE ✔</td></tr><tr class="hl-r"><td>Vikram</td><td>120000</td><td>FALSE ✘</td></tr></table></div></div>
+<p class="say" markdown="1">Each row gets TRUE or FALSE (or UNKNOWN, if a NULL is involved: see below).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><table class="dt"><caption>result</caption><tr><th>first_name</th><th>salary</th></tr><tr><td>Priya</td><td>250000</td></tr><tr><td>Asha</td><td>170000</td></tr></table></div></div>
+<p class="say" markdown="1">Only rows where the condition is **TRUE** survive. WHERE removes rows; it never changes columns. (SELECT decides columns.)</p>
+</div>
+</div>
+
 ## Comparison operators
 
 | Operator | Meaning |
@@ -64,6 +79,14 @@ WHERE dept_id = 2 OR dept_id = 3 AND salary > 100000      -- WRONG: means 2 OR (
 WHERE (dept_id = 2 OR dept_id = 3) AND salary > 100000    -- RIGHT
 ```
 
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">without brackets</span><span class="bx c-red">dept = 2 <b>OR</b> <span class="bx c-yellow" style="display:inline-block">dept = 3 AND salary &gt; 100k</span><small>every dept-2 person, whatever their salary ✘</small></span></div>
+<div class="dg-col"><span class="dg-label">with brackets</span><span class="bx c-green"><span class="bx c-yellow" style="display:inline-block">dept = 2 OR dept = 3</span> <b>AND</b> salary &gt; 100k<small>dept 2 or 3, and well paid ✔</small></span></div>
+</div>
+<div class="dg-cap">AND binds tighter than OR, just like × binds tighter than + in maths. Brackets make your intent explicit.</div>
+</div>
+
 <div class="sqlplay">SELECT first_name, dept_id, salary
 FROM employees
 WHERE (dept_id = 2 OR dept_id = 3)
@@ -110,6 +133,15 @@ Case sensitivity depends on the database: SQLite `LIKE` ignores case for English
 
 `NULL` means "unknown / missing". It is **not** zero and **not** an empty string.
 
+<div class="dg">
+<div class="dg-row">
+<span class="bx c-blue"><code>0</code><small>a known number: zero</small></span>
+<span class="bx c-yellow"><code>''</code><small>a known text: empty</small></span>
+<span class="bx c-ghost"><code>NULL</code><small>❓ we don't know</small></span>
+</div>
+<div class="dg-cap">Is an unknown salary equal to another unknown salary? We can't say, so <code>NULL = NULL</code> is not TRUE; it's UNKNOWN.</div>
+</div>
+
 You **cannot** use `= NULL`. Use `IS NULL` / `IS NOT NULL`:
 
 <div class="sqlplay">SELECT first_name, email
@@ -132,6 +164,15 @@ Any comparison with `NULL` gives **UNKNOWN**, and `WHERE` only keeps rows that a
 | `NULL <> 5` | UNKNOWN |
 | `TRUE AND UNKNOWN` | UNKNOWN |
 | `TRUE OR UNKNOWN` | TRUE |
+
+<div class="dg">
+<div class="dg-title">WHERE dept_id &lt;&gt; 1: what happens to the NULL row</div>
+<div class="dg-row"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>dept_id &lt;&gt; 1</th><th>kept?</th></tr>
+<tr class="hl-r"><td>Priya</td><td>1</td><td>FALSE</td><td>✘</td></tr>
+<tr class="hl-g"><td>Asha</td><td>2</td><td>TRUE</td><td>✔</td></tr>
+<tr class="hl-y"><td>Gautam</td><td><i>NULL</i></td><td>UNKNOWN</td><td>✘ (surprise!)</td></tr></table></div>
+<div class="dg-cap">WHERE only keeps TRUE. To include missing values, say so: <code>WHERE dept_id &lt;&gt; 1 OR dept_id IS NULL</code>.</div>
+</div>
 
 Real consequence: this query **skips** Gautam, whose `dept_id` is NULL, even though NULL is certainly "not 1":
 

@@ -36,6 +36,21 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>                    <span class="c1"># common convention</span>
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-title">What import does</div>
+<div class="dg-row nowrap">
+<span class="bx c-blue left"><b>main.py</b><small><code>import utils</code><br><code>utils.clean(…)</code></small></span>
+<span class="ar ar-left hot">① find utils.py, run it once, keep the result</span>
+<span class="bx c-yellow left"><b>utils.py</b><small><code>def clean(s): …</code><br><code>TAX_RATE = 0.18</code></small></span>
+</div>
+<div class="dg-cap">The first <code>import utils</code> runs the whole file top to bottom and stores the module. Importing again anywhere in the program reuses it; it doesn't run twice. So keep "do work" code out of the top level of modules (see the guard below).</div>
+</div>
+
+<p><strong>Where does Python look for modules?</strong> In order: the folder of the script you ran, then folders in the <code>PYTHONPATH</code> environment variable, then the standard library, then installed packages (<code>site-packages</code>). You can print the list with <code>import sys; print(sys.path)</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Don't name your file after a library</p>
+<p>If you create <code>json.py</code> or <code>pandas.py</code> in your project, <code>import json</code> will find <strong>your</strong> file first and everything breaks with strange errors. Rename the file (and delete any <code>__pycache__</code> folder next to it).</p>
+</div>
 <div class="admonition warning">
 <p class="admonition-title">Avoid <code>from module import *</code></p>
 <p>It dumps every name into your file and makes it unclear where things came from.</p>
@@ -106,6 +121,14 @@
 </code></pre></div>
 
 <p>Every script you write should use this guard.</p>
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">python etl.py</span><span class="bx c-green"><code>__name__ == "__main__"</code><small>True → run() is called</small></span></div>
+<div class="dg-col"><span class="dg-label">import etl (from another file)</span><span class="bx c-grey"><code>__name__ == "etl"</code><small>False → nothing runs, you just get the functions</small></span></div>
+</div>
+<div class="dg-cap">Python sets <code>__name__</code> automatically. The same file can be both a runnable script and an importable library (for example, so tests can import <code>run</code> without starting the whole job).</div>
+</div>
+
 <h2 id="packages-folders-of-modules">Packages: folders of modules</h2>
 <p>A <strong>package</strong> is a folder of modules. A typical project:</p>
 <div class="highlight"><pre><span></span><code>my_pipeline/
@@ -139,6 +162,15 @@ pip<span class="w"> </span>uninstall<span class="w"> </span>requests
 <p>Packages come from <a href="https://pypi.org/">PyPI</a>, the Python Package Index.</p>
 <h2 id="virtual-environments-one-box-per-project">Virtual environments: one box per project</h2>
 <p>Project A needs <code>pandas 1.5</code>, project B needs <code>pandas 2.2</code>. If you install everything globally they clash. A <strong>virtual environment</strong> (venv) is a private folder of packages for one project.</p>
+<div class="dg">
+<div class="dg-row top nowrap">
+<div class="dg-col"><span class="dg-label">without venvs</span><span class="bx c-red">one global Python<small>pandas 1.5 <b>or</b> 2.2? Only one can win.<br>Project A or B breaks.</small></span></div>
+<div class="dg-col"><span class="dg-label">with venvs</span>
+<div class="dg-row nowrap"><span class="bx c-green left"><b>project_a/.venv</b><small>pandas 1.5<br>requests 2.28</small></span><span class="bx c-blue left"><b>project_b/.venv</b><small>pandas 2.2<br>pyarrow 15</small></span></div></div>
+</div>
+<div class="dg-cap">A venv is just a folder containing its own copy of the <code>python</code> command and its own <code>site-packages</code>. "Activating" it only changes your terminal's PATH so that <code>python</code> and <code>pip</code> mean the ones inside the folder.</div>
+</div>
+
 <div class="highlight"><pre><span></span><code><span class="c1"># 1. Create (once per project), inside the project folder</span>
 python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
 
@@ -180,6 +212,18 @@ deactivate
 </code></pre></div>
 
 <p>Logs have timestamps and levels (DEBUG, INFO, WARNING, ERROR, CRITICAL), and can be sent to files or monitoring tools. Production pipelines always use logging.</p>
+<div class="dg">
+<div class="dg-title">Log levels: set a threshold, everything below it is hidden</div>
+<div class="dg-row nowrap">
+<span class="bx c-grey dim">DEBUG<small>step-by-step detail</small></span>
+<span class="bx c-blue">INFO<small>normal progress</small></span>
+<span class="bx c-yellow">WARNING<small>odd, but carrying on</small></span>
+<span class="bx c-red">ERROR<small>a step failed</small></span>
+<span class="bx c-purple">CRITICAL<small>the job is dead</small></span>
+</div>
+<div class="dg-cap">With <code>level=logging.INFO</code>, DEBUG messages are skipped. In production you might run at WARNING; when debugging, switch to DEBUG without changing any other code.</div>
+</div>
+
 <h2 id="command-line-arguments">Command-line arguments</h2>
 <div class="highlight"><pre><span></span><code><span class="c1"># file: load.py   -&gt;   python load.py --date 2024-01-15 --dry-run</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>

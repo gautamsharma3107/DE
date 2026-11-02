@@ -12,6 +12,44 @@ An **array** stores items next to each other in memory, so reading `arr[i]` is O
 
 Key costs: index O(1), append O(1), insert/delete in the middle O(n) (everything after must shift), search O(n).
 
+<div class="dg">
+<div class="dg-title">Why arr[i] is instant: address arithmetic</div>
+<div class="dg-row"><span class="cells idx"><span data-i="0">12</span><span data-i="1">40</span><span data-i="2">7</span><span data-i="3" class="hl-g">33</span><span data-i="4">5</span><span data-i="5">18</span></span></div>
+<div class="dg-row"><span class="bx c-grey">memory address of arr[3] = start + 3 × slot size</span></div>
+<div class="dg-cap">Slots sit side by side, so the computer calculates where item 3 lives and jumps there. No searching. But inserting at index 1 means shifting items 1–5 one slot right: that's the O(n).</div>
+</div>
+
+**How does a dynamic array grow?** Python reserves some spare slots. When they run out, it allocates a bigger block (roughly 1.125× plus a bit) and copies everything across. Copying is O(n), but it happens so rarely that `append` is O(1) *on average* ("amortised O(1)").
+
+### The most famous interview problem: Two Sum
+
+"Given `nums` and a `target`, return the indexes of two numbers that add up to target." The brute force checks every pair, O(n²). With a dict you do it in one pass: for each number, ask "have I already seen the number that completes it?"
+
+```python
+def two_sum(nums, target):
+    seen = {}                        # value -> index
+    for i, x in enumerate(nums):
+        need = target - x
+        if need in seen:
+            return seen[need], i
+        seen[x] = i
+```
+
+<div class="walk" data-title="two_sum([2, 11, 7, 15], target=9)" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells idx"><span data-i="0" class="hl-y">2</span><span data-i="1">11</span><span data-i="2">7</span><span data-i="3">15</span></span><span class="ar">need 9−2 = 7</span><span class="bx c-blue">seen = { 2: 0 }</span></div></div>
+<p class="say" markdown="1">i=0, x=2: is 7 in `seen`? No (it's empty). Remember "2 is at index 0".</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells idx"><span data-i="0">2</span><span data-i="1" class="hl-y">11</span><span data-i="2">7</span><span data-i="3">15</span></span><span class="ar">need 9−11 = −2</span><span class="bx c-blue">seen = { 2: 0, 11: 1 }</span></div></div>
+<p class="say" markdown="1">i=1, x=11: is −2 in `seen`? No. Remember 11.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells idx"><span data-i="0" class="hl-g">2</span><span data-i="1">11</span><span data-i="2" class="hl-g">7</span><span data-i="3">15</span></span><span class="ar hot">need 9−7 = 2</span><span class="bx c-green">2 is in seen at index 0 ✔ → (0, 2)</span></div></div>
+<p class="say" markdown="1">i=2, x=7: is 2 in `seen`? **Yes**, at index 0. Answer `(0, 2)`. One pass, O(n) time, O(n) extra space. We never even looked at 15.</p>
+</div>
+</div>
+
 ## Hash tables (Python dict and set)
 
 A **hash table** turns a key into a number (its *hash*) and uses it to jump straight to a slot. That's why `key in dict` is O(1) on average.
@@ -39,6 +77,13 @@ def range_sum(i, j):                   # sum of nums[i..j]
 range_sum(1, 3)                        # 1 + 4 + 1 = 6
 ```
 
+<div class="dg">
+<div class="dg-title">range_sum(1, 3) = prefix[4] − prefix[1]</div>
+<div class="dg-row"><span class="dg-label" style="width:60px">nums</span><span class="cells idx"><span data-i="0">3</span><span data-i="1" class="hl-y">1</span><span data-i="2" class="hl-y">4</span><span data-i="3" class="hl-y">1</span><span data-i="4">5</span></span></div>
+<div class="dg-row"><span class="dg-label" style="width:60px">prefix</span><span class="cells idx"><span data-i="0">0</span><span data-i="1" class="hl-r">3</span><span data-i="2">4</span><span data-i="3">8</span><span data-i="4" class="hl-g">9</span><span data-i="5">14</span></span></div>
+<div class="dg-cap"><code>prefix[k]</code> = sum of the first k numbers. Sum of everything up to index 3 (9) minus the sum before index 1 (3) = 6. Any range in O(1) after one O(n) pass. SQL running totals (<code>SUM() OVER (ORDER BY …)</code>) are exactly a prefix sum.</div>
+</div>
+
 ## Pattern 2: Two pointers
 
 Two indexes moving through the array, usually from both ends of a **sorted** array.
@@ -58,6 +103,8 @@ def pair_with_sum(sorted_nums, target):
 ```
 
 O(n) time, O(1) space.
+
+**Why is it safe to move a pointer?** Because the array is sorted. If `left + right` is too small, pairing `left` with anything smaller than `right` would be even smaller, so `left` can never be part of the answer: discard it and move right. The same logic rules out `right` when the sum is too big. Each step throws away one candidate, so at most n steps.
 
 <div class="viz" data-viz="two-pointers"></div>
 

@@ -29,9 +29,28 @@ WHERE e.salary > d.avg_salary;</div>
 
 Compare with the correlated subquery version in the last lesson: same answer, much easier to read.
 
+<div class="dg">
+<div class="dg-row top nowrap">
+<div class="dg-col"><span class="dg-label">nested subqueries: read inside-out</span><span class="bx c-red" style="padding:10px"><span class="bx c-yellow" style="display:block;padding:8px"><span class="bx c-blue" style="display:block">step 1</span><small>step 2 wraps it</small></span><small>step 3 wraps that</small></span></div>
+<div class="dg-col"><span class="dg-label">CTEs: read top to bottom</span><span class="bx c-blue wide">WITH step_1 AS (…)</span><span class="ar ar-down"></span><span class="bx c-yellow wide">, step_2 AS (… FROM step_1)</span><span class="ar ar-down"></span><span class="bx c-green wide">SELECT … FROM step_2</span></div>
+</div>
+<div class="dg-cap">Same logic, but CTEs read like a recipe: each step has a name and builds on the one above.</div>
+</div>
+
 ## Several CTEs: a mini pipeline
 
 Separate CTEs with commas. Each can use the ones before it:
+
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-grey">order_items<br>+ products</span><span class="ar"></span>
+<span class="bx c-blue">order_lines<small>grain: one row per item<br>line_total</small></span><span class="ar">SUM per order</span>
+<span class="bx c-yellow">order_totals<small>grain: one row per order</small></span><span class="ar">per customer</span>
+<span class="bx c-purple">customer_stats<small>grain: one row per customer</small></span><span class="ar">+ names</span>
+<span class="bx c-green">final result</span>
+</div>
+<div class="dg-cap">Each CTE changes the <b>grain</b> (what one row means). Writing the grain next to each step is a great habit that prevents fan-out bugs.</div>
+</div>
 
 <div class="sqlplay">WITH order_lines AS (            -- step 1: line revenue
     SELECT oi.order_id, oi.quantity * p.unit_price AS line_total
@@ -77,6 +96,25 @@ A **recursive CTE** refers to itself. It has two parts joined by `UNION ALL`:
 1. **Anchor**: the starting rows.
 2. **Recursive part**: rows built from the previous step; repeats until it returns nothing.
 
+<div class="walk" data-title="How WITH RECURSIVE builds rows, round by round" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-blue">anchor: SELECT 1</span><span class="ar"></span><span class="cells"><span class="hl-b">1</span></span></div></div>
+<p class="say" markdown="1">Round 0: the **anchor** runs once and gives the starting row(s).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-yellow">n + 1 from last round, WHERE n &lt; 10</span><span class="ar"></span><span class="cells"><span>1</span><span class="hl-y">2</span></span></div></div>
+<p class="say" markdown="1">Round 1: the recursive part runs on **only the rows produced in the previous round** (just `1`) and adds `2`.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-yellow">round 2, 3, …</span><span class="ar"></span><span class="cells"><span>1</span><span>2</span><span class="hl-y">3</span><span class="hl-y">…</span><span class="hl-y">10</span></span></div></div>
+<p class="say" markdown="1">Each round feeds the next. When n reaches 10, `WHERE n < 10` lets nothing through.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-red">round 10 returns 0 rows</span><span class="ar">stop</span><span class="bx c-green">result: all rows from all rounds, UNION ALL-ed</span></div></div>
+<p class="say" markdown="1">A round that produces no new rows ends the recursion. For an org chart, each round = one more level down the hierarchy.</p>
+</div>
+</div>
+
 ### Generate a sequence of numbers / dates
 
 <div class="sqlplay">WITH RECURSIVE nums AS (
@@ -116,6 +154,11 @@ Who reports (directly or indirectly) to Priya, and at what level?
 SELECT level, first_name, path
 FROM org
 ORDER BY path;</div>
+
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-purple">level 0<small>anchor: CEO (manager_id NULL)</small></span><span class="ar">round 1</span><div class="dg-col"><span class="bx c-blue">level 1<small>reports to the CEO</small></span><span class="bx c-blue">level 1</span></div><span class="ar">round 2</span><div class="dg-col"><span class="bx c-yellow">level 2</span><span class="bx c-yellow">level 2</span><span class="bx c-yellow">level 2</span></div></div>
+<div class="dg-cap">The recursive join <code>e.manager_id = org.emp_id</code> means "find people whose boss was found in the previous round".</div>
+</div>
 
 In T-SQL (Fabric/SQL Server) write `WITH org AS (...)` without the word `RECURSIVE`; the rest is the same.
 

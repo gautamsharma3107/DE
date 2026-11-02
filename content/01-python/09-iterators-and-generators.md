@@ -24,6 +24,33 @@ next(it)    # StopIteration: no more items
 
 A `for` loop does exactly this behind the scenes and stops at `StopIteration`.
 
+<div class="walk" data-title="An iterator is a bookmark that only moves forward" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells"><span>10</span><span>20</span><span>30</span></span></div><div class="dg-row"><span class="ntag">it</span><span class="ar ar-up" style="margin-left:-160px">bookmark</span></div></div>
+<p class="say" markdown="1">`it = iter(nums)` creates an iterator: a bookmark placed **before** the first item. The list itself is untouched.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells"><span class="hl-g">10</span><span>20</span><span>30</span></span><span class="ar">next(it)</span><span class="bx c-green">10</span></div></div>
+<p class="say" markdown="1">`next(it)` hands out the item under the bookmark and moves the bookmark forward by one.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells"><span class="hl-x">10</span><span class="hl-g">20</span><span>30</span></span><span class="ar">next(it)</span><span class="bx c-green">20</span></div></div>
+<p class="say" markdown="1">Again. There's no way to go back: an iterator is **one-way**.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="cells"><span class="hl-x">10</span><span class="hl-x">20</span><span class="hl-x">30</span></span><span class="ar">next(it)</span><span class="bx c-red">StopIteration</span></div></div>
+<p class="say" markdown="1">After the last item, `next` raises `StopIteration`. A `for` loop catches this quietly and ends. An exhausted iterator stays empty: loop over it again and you get nothing.</p>
+</div>
+</div>
+
+!!! warning "Iterators get used up"
+    ```python
+    squares = (x * x for x in range(3))
+    print(list(squares))   # [0, 1, 4]
+    print(list(squares))   # []   <- already exhausted!
+    ```
+    If you need the data twice, store it in a list, or create the generator again.
+
 ## Generators: functions that `yield`
 
 A **generator function** uses `yield` instead of `return`. Each `yield` hands back one value and **pauses** the function until the next value is requested.
@@ -44,6 +71,35 @@ next(gen)  # 2
 next(gen)  # StopIteration
 ```
 
+<div class="walk" data-title="yield pauses the function; next() resumes it" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">gen = count_up_to(3)</span><span class="ar"></span><span class="bx c-ghost">generator object<small>body has NOT started yet</small></span></div></div>
+<p class="say" markdown="1">Calling a generator function runs **none** of its code. It just builds a generator object, ready to go.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-grey">next(gen)</span><span class="ar hot">run until yield</span><span class="bx c-yellow left"><code>i = 1</code><br><code>yield i</code> ⏸</span><span class="ar">gives</span><span class="bx c-green">1</span></div></div>
+<p class="say" markdown="1">The first `next` runs the body from the top until it hits `yield i`. It hands back 1 and **freezes**, remembering every local variable (i is still 1).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-grey">next(gen)</span><span class="ar hot">resume</span><span class="bx c-yellow left"><code>i += 1</code> → 2<br><code>yield i</code> ⏸</span><span class="ar">gives</span><span class="bx c-green">2</span></div></div>
+<p class="say" markdown="1">The next `next` continues from **exactly where it paused**: the line after the yield. i becomes 2, the loop goes round, and it yields 2.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-grey">next(gen)</span><span class="ar hot">resume</span><span class="bx c-yellow left"><code>i += 1</code> → 3<br><code>yield i</code> ⏸</span><span class="ar">gives</span><span class="bx c-green">3</span></div></div>
+<p class="say" markdown="1">Same again: 3.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-grey">next(gen)</span><span class="ar hot">resume</span><span class="bx c-yellow left"><code>i += 1</code> → 4<br><code>while 4 &lt;= 3</code> ✘<br>function ends</span><span class="ar"></span><span class="bx c-red">StopIteration</span></div></div>
+<p class="say" markdown="1">i becomes 4, the `while` test fails, and the function reaches its end. Reaching the end of a generator = `StopIteration`.</p>
+</div>
+</div>
+
+| | `return` | `yield` |
+|---|---|---|
+| How many values | One, then the function is finished | Many, one per `next()` |
+| Local variables after | Thrown away | Kept, ready to resume |
+| Calling the function | Runs the body immediately | Runs nothing until you iterate |
+
 ### Why this matters: memory
 
 ```python
@@ -58,6 +114,13 @@ import sys
 sys.getsizeof(read_big_list(1_000_000))   # ~8,000,000 bytes
 sys.getsizeof(read_big_gen(1_000_000))    # ~200 bytes
 ```
+
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">list: everything at once</span><span class="cells"><span class="hl-r">0</span><span class="hl-r">1</span><span class="hl-r">2</span><span class="hl-r">3</span><span class="hl-r">…</span><span class="hl-r">999,999</span></span><span class="bx c-red">8 MB in memory</span></div>
+<div class="dg-col"><span class="dg-label">generator: one at a time</span><span class="cells"><span class="hl-g">current</span></span><span class="bx c-green">~200 bytes, whatever n is</span></div>
+</div>
+</div>
 
 ## Streaming a huge file
 
@@ -84,6 +147,21 @@ def only_big(rows, threshold=1000):
 
 This "chain of generators" is the same idea as a Spark job: a lazy plan that runs when you ask for results.
 
+<div class="walk" data-title="One row travels through the whole chain before the next is read" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-grey">payments.csv</span><span class="ar"></span><span class="bx c-ghost">read_lines</span><span class="ar"></span><span class="bx c-ghost">parse</span><span class="ar"></span><span class="bx c-ghost">only_big</span><span class="ar"></span><span class="bx c-ghost">for loop</span></div></div>
+<p class="say" markdown="1">Building the chain `only_big(parse(read_lines(...)))` reads **nothing**. Three paused generators are just waiting.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-grey">payments.csv</span><span class="ar hot">line 1</span><span class="bx c-yellow">read_lines<small>"u1,250"</small></span><span class="ar hot"></span><span class="bx c-yellow">parse<small>{u1, 250.0}</small></span><span class="ar hot"></span><span class="bx c-red">only_big<small>250 &lt; 1000 ✘ drop</small></span><span class="ar"></span><span class="bx c-ghost">for loop</span></div></div>
+<p class="say" markdown="1">The `for` loop asks `only_big` for a row. `only_big` asks `parse`, which asks `read_lines`, which reads **one** line. It flows through and gets filtered out.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row nowrap"><span class="bx c-grey">payments.csv</span><span class="ar hot">line 2</span><span class="bx c-yellow">read_lines<small>"u2,4800"</small></span><span class="ar hot"></span><span class="bx c-yellow">parse<small>{u2, 4800.0}</small></span><span class="ar hot"></span><span class="bx c-green">only_big<small>4800 ✔ yield</small></span><span class="ar hot"></span><span class="bx c-green">print(row)</span></div></div>
+<p class="say" markdown="1">`only_big` still needs a row to give back, so it pulls again. Line 2 passes the filter and reaches your loop. At any moment only **one line** is in memory, so the file can be 50 GB.</p>
+</div>
+</div>
+
 ## Processing in batches (chunks)
 
 Databases and APIs prefer batches (e.g. insert 1,000 rows at a time).
@@ -102,6 +180,11 @@ for chunk in batched(range(10), 4):
 # [4, 5, 6, 7]
 # [8, 9]
 ```
+
+<div class="dg">
+<div class="dg-row"><span class="cells"><span class="hl-b">0</span><span class="hl-b">1</span><span class="hl-b">2</span><span class="hl-b">3</span><span class="hl-y">4</span><span class="hl-y">5</span><span class="hl-y">6</span><span class="hl-y">7</span><span class="hl-g">8</span><span class="hl-g">9</span></span><span class="ar">batched(…, 4)</span><span class="bx c-blue">[0,1,2,3]</span><span class="bx c-yellow">[4,5,6,7]</span><span class="bx c-green">[8,9]</span></div>
+<div class="dg-cap">The last batch is just whatever is left. Inserting 1,000 rows per database call instead of 1 row per call is often 100× faster.</div>
+</div>
 
 (Python 3.12 adds `itertools.batched` built in.)
 

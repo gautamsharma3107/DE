@@ -33,6 +33,41 @@
 </code></pre></div>
 
 <p>A <code>for</code> loop does exactly this behind the scenes and stops at <code>StopIteration</code>.</p>
+<div class="walk" data-title="An iterator is a bookmark that only moves forward">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells"><span>10</span><span>20</span><span>30</span></span></div>
+<div class="dg-row"><span class="ntag">it</span><span class="ar ar-up" style="margin-left:-160px">bookmark</span></div>
+</div>
+<p class="say"><code>it = iter(nums)</code> creates an iterator: a bookmark placed <strong>before</strong> the first item. The list itself is untouched.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells"><span class="hl-g">10</span><span>20</span><span>30</span></span><span class="ar">next(it)</span><span class="bx c-green">10</span></div>
+</div>
+<p class="say"><code>next(it)</code> hands out the item under the bookmark and moves the bookmark forward by one.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells"><span class="hl-x">10</span><span class="hl-g">20</span><span>30</span></span><span class="ar">next(it)</span><span class="bx c-green">20</span></div>
+</div>
+<p class="say">Again. There's no way to go back: an iterator is <strong>one-way</strong>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="cells"><span class="hl-x">10</span><span class="hl-x">20</span><span class="hl-x">30</span></span><span class="ar">next(it)</span><span class="bx c-red">StopIteration</span></div>
+</div>
+<p class="say">After the last item, <code>next</code> raises <code>StopIteration</code>. A <code>for</code> loop catches this quietly and ends. An exhausted iterator stays empty: loop over it again and you get nothing.</p>
+</div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Iterators get used up</p>
+<p><code>python
+squares = (x * x for x in range(3))
+print(list(squares))   # [0, 1, 4]
+print(list(squares))   # []   &lt;- already exhausted!</code>
+If you need the data twice, store it in a list, or create the generator again.</p>
+</div>
 <h2 id="generators-functions-that-yield">Generators: functions that <code>yield</code></h2>
 <p>A <strong>generator function</strong> uses <code>yield</code> instead of <code>return</code>. Each <code>yield</code> hands back one value and <strong>pauses</strong> the function until the next value is requested.</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">count_up_to</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
@@ -50,6 +85,64 @@
 <span class="nb">next</span><span class="p">(</span><span class="n">gen</span><span class="p">)</span>  <span class="c1"># StopIteration</span>
 </code></pre></div>
 
+<div class="walk" data-title="yield pauses the function; next() resumes it">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">gen = count_up_to(3)</span><span class="ar"></span><span class="bx c-ghost">generator object<small>body has NOT started yet</small></span></div>
+</div>
+<p class="say">Calling a generator function runs <strong>none</strong> of its code. It just builds a generator object, ready to go.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">next(gen)</span><span class="ar hot">run until yield</span><span class="bx c-yellow left"><code>i = 1</code><br><code>yield i</code> ⏸</span><span class="ar">gives</span><span class="bx c-green">1</span></div>
+</div>
+<p class="say">The first <code>next</code> runs the body from the top until it hits <code>yield i</code>. It hands back 1 and <strong>freezes</strong>, remembering every local variable (i is still 1).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">next(gen)</span><span class="ar hot">resume</span><span class="bx c-yellow left"><code>i += 1</code> → 2<br><code>yield i</code> ⏸</span><span class="ar">gives</span><span class="bx c-green">2</span></div>
+</div>
+<p class="say">The next <code>next</code> continues from <strong>exactly where it paused</strong>: the line after the yield. i becomes 2, the loop goes round, and it yields 2.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">next(gen)</span><span class="ar hot">resume</span><span class="bx c-yellow left"><code>i += 1</code> → 3<br><code>yield i</code> ⏸</span><span class="ar">gives</span><span class="bx c-green">3</span></div>
+</div>
+<p class="say">Same again: 3.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-grey">next(gen)</span><span class="ar hot">resume</span><span class="bx c-yellow left"><code>i += 1</code> → 4<br><code>while 4 &lt;= 3</code> ✘<br>function ends</span><span class="ar"></span><span class="bx c-red">StopIteration</span></div>
+</div>
+<p class="say">i becomes 4, the <code>while</code> test fails, and the function reaches its end. Reaching the end of a generator = <code>StopIteration</code>.</p>
+</div>
+</div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>return</code></th>
+<th><code>yield</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How many values</td>
+<td>One, then the function is finished</td>
+<td>Many, one per <code>next()</code></td>
+</tr>
+<tr>
+<td>Local variables after</td>
+<td>Thrown away</td>
+<td>Kept, ready to resume</td>
+</tr>
+<tr>
+<td>Calling the function</td>
+<td>Runs the body immediately</td>
+<td>Runs nothing until you iterate</td>
+</tr>
+</tbody>
+</table>
 <h3 id="why-this-matters-memory">Why this matters: memory</h3>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_big_list</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>       <span class="c1"># builds ALL n items in memory</span>
@@ -62,6 +155,13 @@
 <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">read_big_list</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">))</span>   <span class="c1"># ~8,000,000 bytes</span>
 <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">read_big_gen</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">))</span>    <span class="c1"># ~200 bytes</span>
 </code></pre></div>
+
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">list: everything at once</span><span class="cells"><span class="hl-r">0</span><span class="hl-r">1</span><span class="hl-r">2</span><span class="hl-r">3</span><span class="hl-r">…</span><span class="hl-r">999,999</span></span><span class="bx c-red">8 MB in memory</span></div>
+<div class="dg-col"><span class="dg-label">generator: one at a time</span><span class="cells"><span class="hl-g">current</span></span><span class="bx c-green">~200 bytes, whatever n is</span></div>
+</div>
+</div>
 
 <h2 id="streaming-a-huge-file">Streaming a huge file</h2>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_lines</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
@@ -85,6 +185,26 @@
 </code></pre></div>
 
 <p>This "chain of generators" is the same idea as a Spark job: a lazy plan that runs when you ask for results.</p>
+<div class="walk" data-title="One row travels through the whole chain before the next is read">
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-grey">payments.csv</span><span class="ar"></span><span class="bx c-ghost">read_lines</span><span class="ar"></span><span class="bx c-ghost">parse</span><span class="ar"></span><span class="bx c-ghost">only_big</span><span class="ar"></span><span class="bx c-ghost">for loop</span></div>
+</div>
+<p class="say">Building the chain <code>only_big(parse(read_lines(...)))</code> reads <strong>nothing</strong>. Three paused generators are just waiting.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-grey">payments.csv</span><span class="ar hot">line 1</span><span class="bx c-yellow">read_lines<small>"u1,250"</small></span><span class="ar hot"></span><span class="bx c-yellow">parse<small>{u1, 250.0}</small></span><span class="ar hot"></span><span class="bx c-red">only_big<small>250 &lt; 1000 ✘ drop</small></span><span class="ar"></span><span class="bx c-ghost">for loop</span></div>
+</div>
+<p class="say">The <code>for</code> loop asks <code>only_big</code> for a row. <code>only_big</code> asks <code>parse</code>, which asks <code>read_lines</code>, which reads <strong>one</strong> line. It flows through and gets filtered out.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-grey">payments.csv</span><span class="ar hot">line 2</span><span class="bx c-yellow">read_lines<small>"u2,4800"</small></span><span class="ar hot"></span><span class="bx c-yellow">parse<small>{u2, 4800.0}</small></span><span class="ar hot"></span><span class="bx c-green">only_big<small>4800 ✔ yield</small></span><span class="ar hot"></span><span class="bx c-green">print(row)</span></div>
+</div>
+<p class="say"><code>only_big</code> still needs a row to give back, so it pulls again. Line 2 passes the filter and reaches your loop. At any moment only <strong>one line</strong> is in memory, so the file can be 50 GB.</p>
+</div>
+</div>
 <h2 id="processing-in-batches-chunks">Processing in batches (chunks)</h2>
 <p>Databases and APIs prefer batches (e.g. insert 1,000 rows at a time).</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">islice</span>
@@ -100,6 +220,11 @@
 <span class="c1"># [4, 5, 6, 7]</span>
 <span class="c1"># [8, 9]</span>
 </code></pre></div>
+
+<div class="dg">
+<div class="dg-row"><span class="cells"><span class="hl-b">0</span><span class="hl-b">1</span><span class="hl-b">2</span><span class="hl-b">3</span><span class="hl-y">4</span><span class="hl-y">5</span><span class="hl-y">6</span><span class="hl-y">7</span><span class="hl-g">8</span><span class="hl-g">9</span></span><span class="ar">batched(…, 4)</span><span class="bx c-blue">[0,1,2,3]</span><span class="bx c-yellow">[4,5,6,7]</span><span class="bx c-green">[8,9]</span></div>
+<div class="dg-cap">The last batch is just whatever is left. Inserting 1,000 rows per database call instead of 1 row per call is often 100× faster.</div>
+</div>
 
 <p>(Python 3.12 adds <code>itertools.batched</code> built in.)</p>
 <h2 id="yield-from">yield from</h2>

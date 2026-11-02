@@ -13,6 +13,31 @@ time: 10 min
 
 Fabric is a SaaS product, but it sits on Azure. You still need cloud basics: storage, compute, networking and especially identity and access (IAM).
 
+## The big picture
+
+"The cloud" is renting someone else's computers by the minute. The three things every data engineer needs from it are **storage** (where files live), **compute** (machines that process them) and **identity** (who is allowed to do what).
+
+<div class="dg">
+<div class="dg-title">IaaS vs PaaS vs SaaS: who manages what</div>
+<table class="dt"><tr><th></th><th>On-premises</th><th>IaaS (VM)</th><th>PaaS (Azure SQL)</th><th>SaaS (Fabric)</th></tr>
+<tr><td>Your data &amp; code</td><td class="hl-b">you</td><td class="hl-b">you</td><td class="hl-b">you</td><td class="hl-b">you</td></tr>
+<tr><td>Runtime / database engine</td><td class="hl-b">you</td><td class="hl-b">you</td><td class="hl-g">Microsoft</td><td class="hl-g">Microsoft</td></tr>
+<tr><td>Operating system</td><td class="hl-b">you</td><td class="hl-b">you</td><td class="hl-g">Microsoft</td><td class="hl-g">Microsoft</td></tr>
+<tr><td>Hardware &amp; network</td><td class="hl-b">you</td><td class="hl-g">Microsoft</td><td class="hl-g">Microsoft</td><td class="hl-g">Microsoft</td></tr></table>
+<div class="dg-cap">Blue = your job, green = the provider's job. Fabric is SaaS: you only manage data, code and permissions.</div>
+</div>
+
+<div class="dg">
+<div class="dg-title">How Azure is organised</div>
+<div class="dg-row"><span class="bx c-purple">Tenant<small>your organisation in Entra ID</small></span><span class="ar"></span><span class="bx c-blue">Subscription<small>billing boundary</small></span><span class="ar"></span><span class="bx c-green">Resource group<small>a folder for related things</small></span><span class="ar"></span><span class="bx c-yellow">Resources<small>storage account, Key Vault, Fabric capacity</small></span></div>
+</div>
+
+<div class="dg">
+<div class="dg-title">A pipeline reading a secret, without any password in code</div>
+<div class="dg-row"><span class="bx c-blue">Fabric pipeline<small>has a managed identity</small></span><span class="ar">1. who am I?</span><span class="bx c-purple">Entra ID<small>issues a token</small></span><span class="ar">2. token</span><span class="bx c-yellow">Key Vault<small>checks RBAC, returns secret</small></span><span class="ar">3. connect</span><span class="bx c-green">Source DB</span></div>
+<div class="dg-cap">Identity (Entra ID) + permissions (RBAC) + secrets (Key Vault) is the pattern interviewers love to ask about.</div>
+</div>
+
 ## What you'll learn
 
 1. Cloud concepts: IaaS, PaaS, SaaS; regions; pricing

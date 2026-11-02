@@ -39,6 +39,15 @@
     <span class="k">return</span> <span class="p">{</span><span class="s2">"page"</span><span class="p">:</span> <span class="n">page</span><span class="p">}</span>
 </code></pre></div>
 
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-grey">GET /orders?skip=40</span><span class="ar"></span>
+<span class="bx c-yellow">pagination()<small>dependency runs first<br>returns {skip: 40, limit: 20}</small></span><span class="ar">injected as page</span>
+<span class="bx c-green">list_orders(page)</span>
+</div>
+<div class="dg-cap">"Dependency injection" just means: you declare what your function needs, and FastAPI works out how to build it and passes it in. Dependencies can depend on other dependencies (e.g. <code>get_current_user</code> depends on <code>get_token</code>).</div>
+</div>
+
 <p>Dependencies with <code>yield</code> run cleanup after the response (like the DB session in the last lesson):</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_db</span><span class="p">():</span>
     <span class="n">db</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
@@ -71,9 +80,12 @@
     <span class="k">return</span> <span class="n">response</span>
 </code></pre></div>
 
-<div class="highlight"><pre><span></span><code>Request  ──▶ middleware (before) ──▶ dependencies ──▶ endpoint
-Response ◀── middleware (after)  ◀──────────────────────┘
-</code></pre></div>
+<div class="dg">
+<div class="dg-title">The journey of every request</div>
+<div class="dg-row nowrap"><span class="bx c-grey">request</span><span class="ar hot"></span><span class="bx c-purple">middleware<small>before: start timer, request id</small></span><span class="ar hot"></span><span class="bx c-yellow">dependencies<small>auth, db session, paging</small></span><span class="ar hot"></span><span class="bx c-blue">endpoint<small>your function</small></span></div>
+<div class="dg-row nowrap"><span class="bx c-green">response</span><span class="ar ar-left hot"></span><span class="bx c-purple">middleware<small>after: add headers, log time</small></span><span class="ar ar-left hot"></span><span class="bx c-yellow">yield-cleanup<small>close db session</small></span><span class="ar ar-left hot"></span><span class="bx c-blue">return value</span></div>
+<div class="dg-cap">Middleware is just like a decorator around the whole app: it sees every request on the way in and every response on the way out.</div>
+</div>
 
 <h3 id="cors-needed-when-a-browser-app-calls-your-api">CORS (needed when a browser app calls your API)</h3>
 <p>Browsers block a web page on <code>site-a.com</code> from calling an API on <code>api.site-b.com</code> unless the API allows it.</p>
@@ -93,6 +105,19 @@ Response ◀── middleware (after)  ◀────────────�
 <li><strong>Authentication</strong>: <em>who are you?</em> (login, token check) → failure = <strong>401 Unauthorized</strong>.</li>
 <li><strong>Authorization</strong>: <em>what are you allowed to do?</em> (roles, permissions) → failure = <strong>403 Forbidden</strong>.</li>
 </ul>
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-grey">request</span><span class="ar"></span>
+<span class="bx c-blue">🪪 who are you?<small>valid token?</small></span><span class="ar">no</span><span class="bx c-red">401</span>
+</div>
+<div class="dg-row nowrap">
+<span class="bx c-blue">🪪 known user</span><span class="ar">yes</span>
+<span class="bx c-yellow">🔑 allowed to do this?<small>role = admin?</small></span><span class="ar">no</span><span class="bx c-red">403</span>
+<span class="ar">yes</span><span class="bx c-green">200 ✔</span>
+</div>
+<div class="dg-cap">At an office: the security desk checks your ID badge (authentication, 401 if you don't have one); the server room door checks whether your badge opens <i>that</i> door (authorization, 403).</div>
+</div>
+
 <h2 id="level-1-api-key-authentication">Level 1: API key authentication</h2>
 <p>Simple and common for internal/service-to-service APIs.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
@@ -134,6 +159,31 @@ curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"X-API-Ke
 <li>Server verifies the signature and expiry, and knows who the user is, without a DB lookup for the session.</li>
 </ol>
 <p>A JWT has three base64 parts, <code>header.payload.signature</code>. The payload (e.g. <code>{"sub": "gautam", "exp": 1735689600}</code>) is <strong>readable by anyone</strong>, so never put secrets in it. The signature proves the server created it.</p>
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-red"><code>eyJhbGciOi…</code><small>header: algorithm</small></span><span class="bx c-grey">.</span><span class="bx c-purple"><code>eyJzdWIiOi…</code><small>payload: who + expiry</small></span><span class="bx c-grey">.</span><span class="bx c-blue"><code>SflKxwRJSM…</code><small>signature: made with the server's secret key</small></span></div>
+<div class="dg-cap">Change one letter of the payload and the signature no longer matches, so the server rejects it. That's how a token can be trusted without a database lookup.</div>
+</div>
+
+<div class="walk" data-title="Logging in and using a token">
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-blue">client</span><span class="ar hot">POST /token · username + password</span><span class="bx c-purple">API<small>checks password hash ✔</small></span></div>
+</div>
+<p class="say">The password is sent <strong>once</strong>, over HTTPS, to the token endpoint. The server compares it with the stored hash.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-blue">client<small>stores the token</small></span><span class="ar ar-left hot">{"access_token": "eyJ…", "token_type": "bearer"}</span><span class="bx c-purple">API<small>signs a JWT, expires in 30 min</small></span></div>
+</div>
+<p class="say">The server returns a signed token that expires. No session is stored on the server.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row nowrap"><span class="bx c-blue">client</span><span class="ar hot">GET /me · Authorization: Bearer eyJ…</span><span class="bx c-purple">API<small>verify signature + expiry ✔<br>user = "gautam"</small></span><span class="ar"></span><span class="bx c-green">200</span></div>
+</div>
+<p class="say">Every later request carries the token. The server checks the signature and expiry, reads the username from the payload, and serves the request. When the token expires, the client logs in again (or uses a refresh token).</p>
+</div>
+</div>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>pyjwt<span class="w"> </span><span class="s2">"pwdlib[argon2]"</span>
 </code></pre></div>
 

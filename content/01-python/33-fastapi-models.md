@@ -15,6 +15,18 @@ time: 50 min
 
 Pydantic is also great outside APIs: validating config files and incoming records in pipelines.
 
+<div class="dg">
+<div class="dg-title">Pydantic is a security guard at the door</div>
+<div class="dg-row nowrap">
+<span class="bx c-yellow left">incoming JSON<small><code>{"name": "Laptop",</code><br><code>&nbsp;"price": "55000"}</code></small></span>
+<span class="ar">check + convert</span>
+<span class="bx c-purple">Item model<small>name: str ✔<br>price: float ✔ "55000" → 55000.0<br>in_stock: default True</small></span>
+<span class="ar">clean object</span>
+<span class="bx c-green">your function<small>can trust every field</small></span>
+</div>
+<div class="dg-row nowrap"><span class="bx c-red left">bad JSON <code>{"name": "Pen"}</code></span><span class="ar">rejected</span><span class="bx c-red">422 Unprocessable Entity<small>"price: Field required"</small></span></div>
+</div>
+
 ## Your first model
 
 ```python
@@ -147,6 +159,15 @@ Valid body:
 ## Response models: control what goes out
 
 Never return internal fields (passwords, internal IDs) by accident. Use **separate models** for input and output:
+
+<div class="dg">
+<div class="dg-row nowrap">
+<span class="bx c-yellow left"><b>UserCreate</b> (in)<small>username · email · password</small></span><span class="ar"></span>
+<span class="bx c-grey left"><b>saved in DB</b><small>id · username · email · <b>password_hash</b></small></span><span class="ar">filtered by</span>
+<span class="bx c-green left"><b>UserPublic</b> (out)<small>id · username · email</small></span>
+</div>
+<div class="dg-cap">The response model works like a stencil: only the fields it lists make it out, so the hash can never leak even if the function returns the whole database row.</div>
+</div>
 
 ```python
 class UserCreate(BaseModel):          # what the client sends

@@ -8,11 +8,12 @@ time: 25 min
 
 Joins put tables **side by side** (more columns). Set operations stack results **on top of each other** (more rows).
 
-```text
-JOIN:   A | B        UNION:  A
-                             ─
-                             B
-```
+<div class="dg">
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">JOIN: side by side (more columns)</span><div class="dg-row nowrap"><table class="dt"><tr><th>A.id</th><th>A.name</th></tr><tr class="hl-b"><td>1</td><td>x</td></tr></table><table class="dt"><tr><th>B.city</th></tr><tr class="hl-y"><td>Pune</td></tr></table></div></div>
+<div class="dg-col"><span class="dg-label">UNION: stacked (more rows)</span><table class="dt"><tr><th>city</th></tr><tr class="hl-b"><td>Delhi</td></tr><tr class="hl-b"><td>Pune</td></tr><tr class="hl-y"><td>Pune</td></tr><tr class="hl-y"><td>Mumbai</td></tr></table></div>
+</div>
+</div>
 
 Rules: both queries must have the **same number of columns** with compatible types. Column names come from the first query.
 
@@ -28,6 +29,24 @@ SELECT location FROM departments;</div>
 
 !!! tip "Default to UNION ALL"
     In pipelines you usually append data from several sources (e.g. orders from 3 regions). Use `UNION ALL` unless you truly need de-duplication; `UNION` silently drops legitimately repeated rows and is slower.
+
+<div class="dg">
+<div class="dg-row nowrap">
+<div class="dg-col"><span class="cells"><span class="hl-b">Delhi</span><span class="hl-b">Pune</span></span><span class="cells"><span class="hl-y">Pune</span><span class="hl-y">Mumbai</span></span></div>
+<span class="ar">UNION ALL</span><span class="cells"><span class="hl-b">Delhi</span><span class="hl-b">Pune</span><span class="hl-y">Pune</span><span class="hl-y">Mumbai</span></span>
+<span class="ar">UNION</span><span class="cells"><span>Delhi</span><span>Pune</span><span>Mumbai</span></span>
+</div>
+</div>
+
+<div class="dg">
+<div class="dg-title">UNION, INTERSECT and EXCEPT</div>
+<div class="dg-row">
+<div class="dg-col"><svg viewBox="0 0 170 110" width="170"><circle cx="65" cy="55" r="40" class="f-accent"/><circle cx="105" cy="55" r="40" class="f-accent"/><circle cx="65" cy="55" r="40" class="ln"/><circle cx="105" cy="55" r="40" class="ln"/></svg><b>UNION</b><small>in either</small></div>
+<div class="dg-col"><svg viewBox="0 0 170 110" width="170"><defs><clipPath id="si"><circle cx="65" cy="55" r="40"/></clipPath></defs><circle cx="105" cy="55" r="40" class="f-accent" clip-path="url(#si)"/><circle cx="65" cy="55" r="40" class="ln"/><circle cx="105" cy="55" r="40" class="ln"/></svg><b>INTERSECT</b><small>in both</small></div>
+<div class="dg-col"><svg viewBox="0 0 170 110" width="170"><defs><clipPath id="se"><circle cx="65" cy="55" r="40"/></clipPath></defs><circle cx="65" cy="55" r="40" class="f-accent"/><circle cx="105" cy="55" r="40" fill="var(--panel)" clip-path="url(#se)"/><circle cx="65" cy="55" r="40" class="ln"/><circle cx="105" cy="55" r="40" class="ln"/></svg><b>EXCEPT</b><small>in the first only</small></div>
+</div>
+<div class="dg-cap">Same shapes as Python's set operators <code>|</code>, <code>&amp;</code> and <code>-</code>, but on whole rows. Unlike JOINs, set operations treat two NULLs as equal.</div>
+</div>
 
 ### Combining sources with a label
 
