@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost management and monitoring · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" open><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a class="active" data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Version control with Git</li><li><a data-lesson="09-engineering-basics/02-git-basics.html" href="../09-engineering-basics/02-git-basics.html">Git basics: commits, history and undo</a></li><li><a data-lesson="09-engineering-basics/03-git-branching-merging.html" href="../09-engineering-basics/03-git-branching-merging.html">Branching, merging and rebasing</a></li><li><a data-lesson="09-engineering-basics/04-pull-requests-workflows.html" href="../09-engineering-basics/04-pull-requests-workflows.html">Pull requests, Git Flow and Fabric Git integration</a></li><li class="nav-group">The Linux command line</li><li><a data-lesson="09-engineering-basics/05-linux-filesystem-commands.html" href="../09-engineering-basics/05-linux-filesystem-commands.html">Linux: the file system and essential commands</a></li><li><a data-lesson="09-engineering-basics/06-linux-permissions-processes.html" href="../09-engineering-basics/06-linux-permissions-processes.html">Linux: permissions, processes, environment variables and SSH</a></li><li><a data-lesson="09-engineering-basics/07-shell-scripting-cron.html" href="../09-engineering-basics/07-shell-scripting-cron.html">Shell scripting and cron</a></li><li class="nav-group">Containers with Docker</li><li><a data-lesson="09-engineering-basics/08-docker-images-containers.html" href="../09-engineering-basics/08-docker-images-containers.html">Docker: images, containers and the Dockerfile</a></li><li><a data-lesson="09-engineering-basics/09-docker-compose-volumes-networking.html" href="../09-engineering-basics/09-docker-compose-volumes-networking.html">Docker Compose, volumes and networking</a></li><li class="nav-group">CI/CD and testing</li><li><a data-lesson="09-engineering-basics/10-cicd-github-actions.html" href="../09-engineering-basics/10-cicd-github-actions.html">CI/CD concepts and GitHub Actions</a></li><li><a data-lesson="09-engineering-basics/11-azure-devops-fabric-deployment.html" href="../09-engineering-basics/11-azure-devops-fabric-deployment.html">Azure DevOps pipelines and Fabric deployment (Dev → Test → Prod)</a></li><li><a data-lesson="09-engineering-basics/12-testing-data-pipelines.html" href="../09-engineering-basics/12-testing-data-pipelines.html">Testing data pipelines with pytest</a></li><li class="nav-group">Data quality</li><li><a data-lesson="09-engineering-basics/13-data-quality-checks.html" href="../09-engineering-basics/13-data-quality-checks.html">Data quality checks and custom validations in Fabric</a></li><li><a data-lesson="09-engineering-basics/14-great-expectations-dbt-tests.html" href="../09-engineering-basics/14-great-expectations-dbt-tests.html">Great Expectations and dbt tests</a></li><li class="nav-group">Writing professional code</li><li><a data-lesson="09-engineering-basics/15-code-quality.html" href="../09-engineering-basics/15-code-quality.html">Code quality: linting, formatting, type hints and pre-commit</a></li><li><a data-lesson="09-engineering-basics/16-environment-management.html" href="../09-engineering-basics/16-environment-management.html">Environment management: venv, pip, pyenv, Poetry, uv and Fabric environments</a></li><li><a data-lesson="09-engineering-basics/17-logging-error-handling.html" href="../09-engineering-basics/17-logging-error-handling.html">Logging and error handling best practices</a></li><li><a data-lesson="09-engineering-basics/18-project-structure-packaging.html" href="../09-engineering-basics/18-project-structure-packaging.html">Project structure and packaging</a></li><li><a data-lesson="09-engineering-basics/19-documentation-standards.html" href="../09-engineering-basics/19-documentation-standards.html">Documentation standards</a></li><li class="nav-group">Practice</li><li><a data-lesson="09-engineering-basics/20-project-fabric-repo-with-ci.html" href="../09-engineering-basics/20-project-fabric-repo-with-ci.html">Project: a Fabric project under Git with CI/CD and quality checks</a></li><li><a data-lesson="09-engineering-basics/21-interview-practice.html" href="../09-engineering-basics/21-interview-practice.html">Interview practice: engineering basics</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="10-quality-observability/02-data-quality-dimensions.html" href="../10-quality-observability/02-data-quality-dimensions.html">Data quality dimensions</a></li><li><a data-lesson="10-quality-observability/03-observability-pillars.html" href="../10-quality-observability/03-observability-pillars.html">The five pillars of data observability</a></li><li class="nav-group">Detecting problems</li><li><a data-lesson="10-quality-observability/04-freshness-sla.html" href="../10-quality-observability/04-freshness-sla.html">Freshness checks and SLA monitoring</a></li><li><a data-lesson="10-quality-observability/05-volume-schema-changes.html" href="../10-quality-observability/05-volume-schema-changes.html">Volume checks and schema-change detection</a></li><li><a data-lesson="10-quality-observability/06-anomaly-detection.html" href="../10-quality-observability/06-anomaly-detection.html">Anomaly detection in data pipelines</a></li><li class="nav-group">Lineage</li><li><a data-lesson="10-quality-observability/07-lineage-concepts.html" href="../10-quality-observability/07-lineage-concepts.html">Data lineage: concepts</a></li><li><a data-lesson="10-quality-observability/08-lineage-fabric-purview.html" href="../10-quality-observability/08-lineage-fabric-purview.html">Lineage in Fabric and Microsoft Purview</a></li><li class="nav-group">Testing data</li><li><a data-lesson="10-quality-observability/09-data-contracts.html" href="../10-quality-observability/09-data-contracts.html">Data contracts and expectations</a></li><li><a data-lesson="10-quality-observability/10-fabric-native-checks.html" href="../10-quality-observability/10-fabric-native-checks.html">Quality checks built into Fabric</a></li><li><a data-lesson="10-quality-observability/11-great-expectations.html" href="../10-quality-observability/11-great-expectations.html">Great Expectations deep dive</a></li><li><a data-lesson="10-quality-observability/12-dbt-tests-docs.html" href="../10-quality-observability/12-dbt-tests-docs.html">dbt tests and documentation</a></li><li class="nav-group">Operating</li><li><a data-lesson="10-quality-observability/13-monitoring-dashboards-alerting.html" href="../10-quality-observability/13-monitoring-dashboards-alerting.html">Monitoring dashboards and alerting</a></li><li><a data-lesson="10-quality-observability/14-observability-platforms.html" href="../10-quality-observability/14-observability-platforms.html">Data observability platforms overview</a></li><li><a data-lesson="10-quality-observability/15-incident-response.html" href="../10-quality-observability/15-incident-response.html">Incident response for data pipelines</a></li><li class="nav-group">Practice</li><li><a data-lesson="10-quality-observability/16-project-dq-framework.html" href="../10-quality-observability/16-project-dq-framework.html">Project: build a data quality framework in Fabric</a></li><li><a data-lesson="10-quality-observability/17-interview-practice.html" href="../10-quality-observability/17-interview-practice.html">Quality and observability interview practice</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Operations</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="07-cloud/11-cost-monitoring.html"><h1 id="cost-management-and-monitoring">Cost management and monitoring</h1>
+<p>Two questions every data platform owner gets asked: <strong>"Why is the bill so high?"</strong> and <strong>"Is everything healthy right now?"</strong> This lesson gives you the Azure tools and habits to answer both, plus the cost drivers specific to data work.</p>
+<h2 id="part-1-understanding-cloud-cost">Part 1: Understanding cloud cost</h2>
+<h3 id="where-the-money-goes-in-a-data-platform">Where the money goes in a data platform</h3>
+<div class="dg">
+<div class="dg-title">A typical monthly bill, roughly</div>
+<svg viewBox="0 0 520 60" style="max-width:520px;width:100%">
+<rect x="0" y="10" width="300" height="30" class="f-yellow"/><text x="8" y="30" font-size="12" fill="currentColor">Compute ~55–70% (capacity, clusters)</text>
+<rect x="300" y="10" width="90" height="30" class="f-blue"/><text x="305" y="30" font-size="11" fill="currentColor">Storage</text>
+<rect x="390" y="10" width="60" height="30" class="f-purple"/><text x="393" y="30" font-size="10" fill="currentColor">Network</text>
+<rect x="450" y="10" width="70" height="30" class="f-green"/><text x="453" y="30" font-size="10" fill="currentColor">Other</text>
+</svg>
+<div class="dg-cap">Proportions vary, but compute is almost always the biggest lever. Storage is cheap per GB but grows forever; logs and network are the classic surprises.</div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Cost driver</th>
+<th>What makes it grow</th>
+<th>How to cut it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fabric capacity</strong></td>
+<td>Size × hours running</td>
+<td>Right-size with the Capacity Metrics app; pause dev/test when idle; reserve prod; split noisy workloads</td>
+</tr>
+<tr>
+<td><strong>Spark / Databricks clusters</strong></td>
+<td>Idle clusters, oversized nodes</td>
+<td>Auto-terminate, autoscale, job clusters, spot workers</td>
+</tr>
+<tr>
+<td><strong>Storage GB-month</strong></td>
+<td>Never deleting anything; many copies</td>
+<td>Lifecycle tiers, <code>VACUUM</code> old Delta files, delete temp/staging, shortcuts instead of copies</td>
+</tr>
+<tr>
+<td><strong>Storage transactions</strong></td>
+<td>Millions of tiny files, frequent listings</td>
+<td>Compact small files (<code>OPTIMIZE</code>), batch writes</td>
+</tr>
+<tr>
+<td><strong>Egress / data transfer</strong></td>
+<td>Cross-region reads, downloads to on-prem/other clouds</td>
+<td>Co-locate compute and data; avoid cross-region pipelines</td>
+</tr>
+<tr>
+<td><strong>Log Analytics</strong></td>
+<td>Ingesting verbose diagnostic logs</td>
+<td>Send only needed categories, use basic/auxiliary logs tiers, set retention</td>
+</tr>
+<tr>
+<td><strong>Private endpoints, NAT, firewalls</strong></td>
+<td>Per hour + per GB processed</td>
+<td>Share endpoints where sensible; remove unused</td>
+</tr>
+<tr>
+<td><strong>Idle leftovers</strong></td>
+<td>Forgotten VMs, public IPs, disks, test capacities</td>
+<td>Tags, budgets, regular clean-up, IaC (<code>destroy</code> dev stacks)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="azure-cost-management">Azure Cost Management</h3>
+<p><strong>Cost Management + Billing</strong> in the portal shows actual and forecast spend.</p>
+<ul>
+<li><strong>Cost analysis</strong>: slice cost by subscription, resource group, service, location, <strong>tag</strong>; daily or monthly; actual vs <strong>amortized</strong> (spreads reservation purchases over their term).</li>
+<li><strong>Budgets</strong>: an amount per month/quarter/year on a scope, with <strong>alerts</strong> at thresholds (e.g. 50%, 80%, 100% actual, 110% forecast) by email or to an <strong>action group</strong> (which can trigger automation, e.g. pause a dev capacity).</li>
+<li><strong>Exports</strong>: daily cost data as CSV/Parquet into a storage account, so you can build your own Power BI cost report (FinOps teams love this; it's a great portfolio project).</li>
+<li><strong>Advisor</strong>: recommendations like "this VM is underused", "buy a reservation".</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="c1"># Budget of ₹50,000/month on the dev subscription with alerts</span>
+az<span class="w"> </span>consumption<span class="w"> </span>budget<span class="w"> </span>create<span class="w"> </span>--budget-name<span class="w"> </span>dev-monthly<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--amount<span class="w"> </span><span class="m">50000</span><span class="w"> </span>--category<span class="w"> </span>cost<span class="w"> </span>--time-grain<span class="w"> </span>monthly<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--start-date<span class="w"> </span><span class="m">2026</span>-11-01<span class="w"> </span>--end-date<span class="w"> </span><span class="m">2027</span>-10-31
+<span class="c1"># (Notification thresholds/emails are easiest to add in the portal or via Bicep/Terraform: azurerm_consumption_budget_subscription)</span>
+</code></pre></div>
+
+<h3 id="tags-the-key-to-who-spent-this">Tags: the key to "who spent this?"</h3>
+<p>Without tags, the bill says "Fabric capacity: ₹3,00,000". With tags it says "Sales team, prod, cost centre CC-104". Enforce tags with <strong>Azure Policy</strong> ("require tag <code>costcenter</code> on resource groups", "inherit tag from resource group").</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>env</code></td>
+<td>dev / test / prod</td>
+</tr>
+<tr>
+<td><code>owner</code></td>
+<td>data-platform@contoso.com</td>
+</tr>
+<tr>
+<td><code>costcenter</code></td>
+<td>CC-104</td>
+</tr>
+<tr>
+<td><code>workload</code></td>
+<td>sales-lakehouse</td>
+</tr>
+<tr>
+<td><code>managed_by</code></td>
+<td>terraform</td>
+</tr>
+</tbody>
+</table>
+<p>For <strong>Fabric</strong>, one capacity is shared by many workspaces, so Azure tags only reach the capacity. To charge back per workspace or team, use the <strong>Capacity Metrics app</strong> (CU usage by workspace/item) or give big teams their own capacities.</p>
+<h3 id="finops-in-one-paragraph">FinOps in one paragraph</h3>
+<p><strong>FinOps</strong> is the practice of making engineering teams responsible for cloud spend: visibility (tags, dashboards), optimisation (right-sizing, scheduling, reservations), and governance (budgets, policies). As a data engineer: know what your pipelines cost per run, design for incremental loads (Section 4) instead of full reloads, and turn off what you don't use.</p>
+<h3 id="worked-example-cost-of-a-pipeline-run">Worked example: cost of a pipeline run</h3>
+<p>To find what one nightly Spark job costs on an F64, open the <strong>Capacity Metrics app</strong>, which shows each operation's <strong>CU(s)</strong> (CU-seconds). Say the job used <strong>360,000 CU(s)</strong> = 100 CU-hours. An F64 provides 64 CU × 24 h = <strong>1,536 CU-hours per day</strong>. So the job uses about <strong>6.5%</strong> of the day's capacity. If the capacity costs C per day, the job "costs" ~0.065 × C. That's how you compare "optimise this job" against "buy a bigger capacity".</p>
+<h2 id="part-2-monitoring">Part 2: Monitoring</h2>
+<h3 id="the-azure-monitoring-stack">The Azure monitoring stack</h3>
+<div class="dg">
+<div class="dg-title">Azure Monitor: collect → store → analyse → act</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">Sources</span><span class="bx c-ghost">Activity log<small>who changed what (control plane)</small></span><span class="bx c-ghost">Metrics<small>numbers every minute: CPU, capacity used</small></span><span class="bx c-ghost">Resource logs<small>diagnostic settings: storage reads, KV access, ADF runs</small></span><span class="bx c-ghost">Your app logs<small>Application Insights</small></span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="dg-label">Store &amp; query</span><span class="bx c-blue">Log Analytics workspace<small>query with KQL</small></span><span class="bx c-blue">Metrics database</span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="dg-label">Act</span><span class="bx c-red">Alerts → action groups<small>email, SMS, Teams, webhook, runbook</small></span><span class="bx c-green">Dashboards / Workbooks / Grafana</span></div>
+</div>
+</div>
+
+<ul>
+<li><strong>Metrics</strong> are cheap, near real time, kept ~93 days: great for alerts ("storage availability &lt; 99%").</li>
+<li><strong>Logs</strong> are detailed events in a <strong>Log Analytics workspace</strong>, queried with <strong>KQL</strong> (Kusto Query Language, the same language as Fabric Real-Time Intelligence).</li>
+<li><strong>Diagnostic settings</strong> must be turned on per resource to send resource logs somewhere (Log Analytics, a storage account, or Event Hubs). Do it in IaC so it's never forgotten.</li>
+</ul>
+<h3 id="kql-in-five-minutes">KQL in five minutes</h3>
+<p>KQL reads top to bottom with pipes, like a pipeline of DataFrame operations:</p>
+<div class="highlight"><pre><span></span><code><span class="c">// Storage requests that failed in the last 24 hours, by caller and error</span>
+<span class="n">StorageBlobLogs</span>
+<span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">24</span><span class="n">h</span><span class="p">)</span>
+<span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">StatusCode</span><span class="w"> </span><span class="p">&gt;=</span><span class="w"> </span><span class="mi">400</span>
+<span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">failures</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">count</span><span class="p">()</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CallerIpAddress</span><span class="p">,</span><span class="w"> </span><span class="n">StatusText</span><span class="p">,</span><span class="w"> </span><span class="n">AuthenticationType</span>
+<span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">failures</span><span class="w"> </span><span class="n">desc</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c">// Azure Data Factory pipeline runs that failed this week</span>
+<span class="n">ADFPipelineRun</span>
+<span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">7</span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">Status</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"Failed"</span>
+<span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">PipelineName</span><span class="p">,</span><span class="w"> </span><span class="n">RunId</span><span class="p">,</span><span class="w"> </span><span class="n">FailureType</span>
+<span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="n">desc</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c">// Who read secrets from Key Vault, and how often</span>
+<span class="n">AzureDiagnostics</span>
+<span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ResourceProvider</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"MICROSOFT.KEYVAULT"</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">OperationName</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s">"SecretGet"</span>
+<span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">reads</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">count</span><span class="p">()</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">identity_claim_appid_g</span><span class="p">,</span><span class="w"> </span><span class="n">bin</span><span class="p">(</span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="n">h</span><span class="p">)</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>SQL</th>
+<th>KQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SELECT a, b</code></td>
+<td><code>| project a, b</code></td>
+</tr>
+<tr>
+<td><code>WHERE x &gt; 5</code></td>
+<td><code>| where x &gt; 5</code></td>
+</tr>
+<tr>
+<td><code>GROUP BY k</code> with <code>COUNT(*)</code></td>
+<td><code>| summarize count() by k</code></td>
+</tr>
+<tr>
+<td><code>ORDER BY n DESC LIMIT 10</code></td>
+<td><code>| top 10 by n desc</code></td>
+</tr>
+<tr>
+<td><code>JOIN</code></td>
+<td><code>| join kind=inner (T2) on key</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="alerts-that-matter-for-data-platforms">Alerts that matter for data platforms</h3>
+<table>
+<thead>
+<tr>
+<th>Alert</th>
+<th>Signal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pipeline failed / ran too long</td>
+<td>Fabric: pipeline failure notifications, Activator, Monitoring hub; ADF: metrics/logs alert</td>
+</tr>
+<tr>
+<td>Capacity near throttling</td>
+<td>Capacity Metrics app; Fabric capacity notifications (admin portal) at e.g. 80% / 100%</td>
+</tr>
+<tr>
+<td>Budget threshold</td>
+<td>Cost Management budget alert</td>
+</tr>
+<tr>
+<td>Unusual access</td>
+<td>Many 403s on storage, secret reads from a new app ID, sign-ins from new countries (Defender for Cloud)</td>
+</tr>
+<tr>
+<td>Data freshness</td>
+<td>Table not updated by 06:00 (Section 10)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="monitoring-fabric-specifically">Monitoring Fabric specifically</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Monitoring hub</strong></td>
+<td>Every pipeline, notebook, Spark job, dataflow and refresh run in workspaces you can access, with status and duration</td>
+</tr>
+<tr>
+<td><strong>Capacity Metrics app</strong></td>
+<td>CU usage, smoothing, throttling, top items by consumption, per workspace (Lesson 12)</td>
+</tr>
+<tr>
+<td><strong>Workspace monitoring</strong></td>
+<td>A per-workspace Eventhouse with detailed logs/metrics you can query with KQL</td>
+</tr>
+<tr>
+<td><strong>Admin monitoring workspace</strong></td>
+<td>Tenant-wide usage and adoption reports for admins</td>
+</tr>
+<tr>
+<td><strong>Audit logs</strong></td>
+<td>Every user activity, in Microsoft Purview audit</td>
+</tr>
+<tr>
+<td><strong>Spark UI / Spark monitoring</strong></td>
+<td>Stages, tasks, skew for a notebook run (Section 5)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="same-idea-other-clouds">Same idea, other clouds</h2>
+<table>
+<thead>
+<tr>
+<th>Azure</th>
+<th>AWS</th>
+<th>Google Cloud</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cost Management, budgets</td>
+<td>Cost Explorer, AWS Budgets, Cost and Usage Report</td>
+<td>Cloud Billing reports, budgets, billing export to BigQuery</td>
+</tr>
+<tr>
+<td>Advisor</td>
+<td>Trusted Advisor, Compute Optimizer</td>
+<td>Recommender</td>
+</tr>
+<tr>
+<td>Azure Monitor metrics/logs</td>
+<td>CloudWatch metrics/logs</td>
+<td>Cloud Monitoring / Cloud Logging</td>
+</tr>
+<tr>
+<td>Activity log</td>
+<td>CloudTrail</td>
+<td>Cloud Audit Logs</td>
+</tr>
+<tr>
+<td>KQL</td>
+<td>CloudWatch Logs Insights query language</td>
+<td>Logging query language / BigQuery SQL</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-find-the-leak-easy">1. Find the leak <span class="tag easy">Easy</span></h4>
+<p>The dev subscription bill jumped from ₹20k to ₹90k this month. What are your first three clicks?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<ol>
+<li><strong>Cost analysis</strong> grouped by <strong>resource</strong> (or service), daily granularity: which resource and which day it started.</li>
+<li>Group by <strong>tag</strong> <code>owner</code> / resource group to find the team.</li>
+<li>Open the resource's <strong>Activity log</strong> to see who created/resized it and when. Then fix (stop/delete/resize) and add a <strong>budget alert</strong> so it's caught in days, not at month end.</li>
+</ol>
+</details>
+</div>
+<div class="q">
+<h4 id="2-write-kql-medium">2. Write KQL <span class="tag medium">Medium</span></h4>
+<p>Using <code>StorageBlobLogs</code>, count requests per hour per <code>OperationName</code> for the last 6 hours, only for status 403.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">StorageBlobLogs</span>
+<span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">6</span><span class="n">h</span><span class="p">)</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">StatusCode</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="mi">403</span>
+<span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">requests</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">count</span><span class="p">()</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">OperationName</span><span class="p">,</span><span class="w"> </span><span class="n">bin</span><span class="p">(</span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="n">h</span><span class="p">)</span>
+<span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="n">asc</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-storage-bill-keeps-growing-medium">3. Storage bill keeps growing <span class="tag medium">Medium</span></h4>
+<p>A Lakehouse's storage grows 15% a month though the business data grows 2%. Tables are overwritten daily. What's happening and how do you fix it?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Delta keeps old Parquet files for <strong>time travel</strong>; daily overwrites leave a full copy behind each day. Run <strong><code>VACUUM</code></strong> with an appropriate retention (e.g. 7 days) via table maintenance, switch from full overwrite to <strong>incremental MERGE</strong> where possible, and <code>OPTIMIZE</code> to compact small files. Also check for forgotten staging/temp folders and duplicate copies that could be <strong>shortcuts</strong>.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-interview-reduce-cost-by-30-hard">4. Interview: reduce cost by 30% <span class="tag hard">Hard</span></h4>
+<p>"Leadership asks you to cut the data platform's cloud bill by 30% without hurting SLAs. How do you approach it?"</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><strong>Measure first:</strong> cost analysis by service/tag, Capacity Metrics app by workspace/item, top 10 most expensive jobs. <strong>Quick wins:</strong> delete idle/orphaned resources; pause or schedule dev/test capacities and clusters; auto-terminate clusters; lifecycle tiers and VACUUM; trim log ingestion. <strong>Engineering:</strong> make full reloads incremental; fix the heaviest jobs (partitioning, skew, small files, caching: Section 5); move BI-heavy and ETL-heavy workloads to right-sized separate capacities so one isn't over-provisioned for the other's peak. <strong>Commercial:</strong> reservations for steady prod capacity (often the biggest single saving), savings plans for VMs. <strong>Govern:</strong> budgets and alerts, tag policy, monthly cost review with owners, showback per team. Present it as a ranked list with estimated savings and risk, and verify SLAs with monitoring after each change.</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="07-cloud/11-cost-monitoring.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../07-cloud/10-infrastructure-as-code.html">← Infrastructure as Code: ARM, Bicep and Terraform</a><a class="next" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#part-1-understanding-cloud-cost">Part 1: Understanding cloud cost</a></li>
+<li><a href="#part-2-monitoring">Part 2: Monitoring</a></li>
+<li><a href="#same-idea-other-clouds">Same idea, other clouds</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

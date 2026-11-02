@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident response for data pipelines · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Version control with Git</li><li><a data-lesson="09-engineering-basics/02-git-basics.html" href="../09-engineering-basics/02-git-basics.html">Git basics: commits, history and undo</a></li><li><a data-lesson="09-engineering-basics/03-git-branching-merging.html" href="../09-engineering-basics/03-git-branching-merging.html">Branching, merging and rebasing</a></li><li><a data-lesson="09-engineering-basics/04-pull-requests-workflows.html" href="../09-engineering-basics/04-pull-requests-workflows.html">Pull requests, Git Flow and Fabric Git integration</a></li><li class="nav-group">The Linux command line</li><li><a data-lesson="09-engineering-basics/05-linux-filesystem-commands.html" href="../09-engineering-basics/05-linux-filesystem-commands.html">Linux: the file system and essential commands</a></li><li><a data-lesson="09-engineering-basics/06-linux-permissions-processes.html" href="../09-engineering-basics/06-linux-permissions-processes.html">Linux: permissions, processes, environment variables and SSH</a></li><li><a data-lesson="09-engineering-basics/07-shell-scripting-cron.html" href="../09-engineering-basics/07-shell-scripting-cron.html">Shell scripting and cron</a></li><li class="nav-group">Containers with Docker</li><li><a data-lesson="09-engineering-basics/08-docker-images-containers.html" href="../09-engineering-basics/08-docker-images-containers.html">Docker: images, containers and the Dockerfile</a></li><li><a data-lesson="09-engineering-basics/09-docker-compose-volumes-networking.html" href="../09-engineering-basics/09-docker-compose-volumes-networking.html">Docker Compose, volumes and networking</a></li><li class="nav-group">CI/CD and testing</li><li><a data-lesson="09-engineering-basics/10-cicd-github-actions.html" href="../09-engineering-basics/10-cicd-github-actions.html">CI/CD concepts and GitHub Actions</a></li><li><a data-lesson="09-engineering-basics/11-azure-devops-fabric-deployment.html" href="../09-engineering-basics/11-azure-devops-fabric-deployment.html">Azure DevOps pipelines and Fabric deployment (Dev → Test → Prod)</a></li><li><a data-lesson="09-engineering-basics/12-testing-data-pipelines.html" href="../09-engineering-basics/12-testing-data-pipelines.html">Testing data pipelines with pytest</a></li><li class="nav-group">Data quality</li><li><a data-lesson="09-engineering-basics/13-data-quality-checks.html" href="../09-engineering-basics/13-data-quality-checks.html">Data quality checks and custom validations in Fabric</a></li><li><a data-lesson="09-engineering-basics/14-great-expectations-dbt-tests.html" href="../09-engineering-basics/14-great-expectations-dbt-tests.html">Great Expectations and dbt tests</a></li><li class="nav-group">Writing professional code</li><li><a data-lesson="09-engineering-basics/15-code-quality.html" href="../09-engineering-basics/15-code-quality.html">Code quality: linting, formatting, type hints and pre-commit</a></li><li><a data-lesson="09-engineering-basics/16-environment-management.html" href="../09-engineering-basics/16-environment-management.html">Environment management: venv, pip, pyenv, Poetry, uv and Fabric environments</a></li><li><a data-lesson="09-engineering-basics/17-logging-error-handling.html" href="../09-engineering-basics/17-logging-error-handling.html">Logging and error handling best practices</a></li><li><a data-lesson="09-engineering-basics/18-project-structure-packaging.html" href="../09-engineering-basics/18-project-structure-packaging.html">Project structure and packaging</a></li><li><a data-lesson="09-engineering-basics/19-documentation-standards.html" href="../09-engineering-basics/19-documentation-standards.html">Documentation standards</a></li><li class="nav-group">Practice</li><li><a data-lesson="09-engineering-basics/20-project-fabric-repo-with-ci.html" href="../09-engineering-basics/20-project-fabric-repo-with-ci.html">Project: a Fabric project under Git with CI/CD and quality checks</a></li><li><a data-lesson="09-engineering-basics/21-interview-practice.html" href="../09-engineering-basics/21-interview-practice.html">Interview practice: engineering basics</a></li></ul></details><details class="nav-section" open><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="10-quality-observability/02-data-quality-dimensions.html" href="../10-quality-observability/02-data-quality-dimensions.html">Data quality dimensions</a></li><li><a data-lesson="10-quality-observability/03-observability-pillars.html" href="../10-quality-observability/03-observability-pillars.html">The five pillars of data observability</a></li><li class="nav-group">Detecting problems</li><li><a data-lesson="10-quality-observability/04-freshness-sla.html" href="../10-quality-observability/04-freshness-sla.html">Freshness checks and SLA monitoring</a></li><li><a data-lesson="10-quality-observability/05-volume-schema-changes.html" href="../10-quality-observability/05-volume-schema-changes.html">Volume checks and schema-change detection</a></li><li><a data-lesson="10-quality-observability/06-anomaly-detection.html" href="../10-quality-observability/06-anomaly-detection.html">Anomaly detection in data pipelines</a></li><li class="nav-group">Lineage</li><li><a data-lesson="10-quality-observability/07-lineage-concepts.html" href="../10-quality-observability/07-lineage-concepts.html">Data lineage: concepts</a></li><li><a data-lesson="10-quality-observability/08-lineage-fabric-purview.html" href="../10-quality-observability/08-lineage-fabric-purview.html">Lineage in Fabric and Microsoft Purview</a></li><li class="nav-group">Testing data</li><li><a data-lesson="10-quality-observability/09-data-contracts.html" href="../10-quality-observability/09-data-contracts.html">Data contracts and expectations</a></li><li><a data-lesson="10-quality-observability/10-fabric-native-checks.html" href="../10-quality-observability/10-fabric-native-checks.html">Quality checks built into Fabric</a></li><li><a data-lesson="10-quality-observability/11-great-expectations.html" href="../10-quality-observability/11-great-expectations.html">Great Expectations deep dive</a></li><li><a data-lesson="10-quality-observability/12-dbt-tests-docs.html" href="../10-quality-observability/12-dbt-tests-docs.html">dbt tests and documentation</a></li><li class="nav-group">Operating</li><li><a data-lesson="10-quality-observability/13-monitoring-dashboards-alerting.html" href="../10-quality-observability/13-monitoring-dashboards-alerting.html">Monitoring dashboards and alerting</a></li><li><a data-lesson="10-quality-observability/14-observability-platforms.html" href="../10-quality-observability/14-observability-platforms.html">Data observability platforms overview</a></li><li><a class="active" data-lesson="10-quality-observability/15-incident-response.html" href="../10-quality-observability/15-incident-response.html">Incident response for data pipelines</a></li><li class="nav-group">Practice</li><li><a data-lesson="10-quality-observability/16-project-dq-framework.html" href="../10-quality-observability/16-project-dq-framework.html">Project: build a data quality framework in Fabric</a></li><li><a data-lesson="10-quality-observability/17-interview-practice.html" href="../10-quality-observability/17-interview-practice.html">Quality and observability interview practice</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔍 Quality &amp; Observability › Operating</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="10-quality-observability/15-incident-response.html"><h1 id="incident-response-for-data-pipelines">Incident response for data pipelines</h1>
+<p>Monitoring tells you something is wrong. <strong>Incident response</strong> is what you do next, calmly and in the right order, so that the damage stays small, people are kept informed, the data is repaired, and the same thing doesn't happen again. Good incident response is a big part of what makes a data engineer "senior".</p>
+<h2 id="what-counts-as-a-data-incident">What counts as a data incident?</h2>
+<p>A <strong>data incident</strong> is any time data that people rely on is <strong>wrong, missing, late or exposed</strong>:</p>
+<ul>
+<li>The sales dashboard shows yesterday's numbers at 10:00 (late).</li>
+<li>Revenue is double-counted since Tuesday (wrong).</li>
+<li>30% of customers have no region (missing).</li>
+<li>A table with phone numbers was shared with the wrong group (exposed: also a security incident).</li>
+</ul>
+<p>The time from when data goes bad until it's fixed is <strong>data downtime</strong>. Your goal is to shrink it.</p>
+<div class="dg">
+<div class="dg-title">Data downtime = time to detect + time to resolve</div>
+<div class="dg-row"><span class="bx c-red">💥 data goes bad<small>Tue 02:41</small></span><span class="ar">TTD</span><span class="bx c-yellow">🔔 detected<small>Tue 02:45 (monitor)<br>or Wed 11:00 (CFO email)</small></span><span class="ar">TTR</span><span class="bx c-green">✅ resolved<small>correct data back</small></span></div>
+<div class="dg-cap">Monitoring shrinks TTD (time to detect) from days to minutes. Runbooks, lineage and practice shrink TTR (time to resolve). Track both averages (MTTD, MTTR) over time.</div>
+</div>
+
+<h2 id="the-incident-lifecycle">The incident lifecycle</h2>
+<div class="dg">
+<div class="dg-title">Seven steps, in order</div>
+<div class="dg-row"><span class="bx c-blue">1. Detect</span><span class="ar"></span><span class="bx c-yellow">2. Triage</span><span class="ar"></span><span class="bx c-purple">3. Communicate</span><span class="ar"></span><span class="bx c-red">4. Contain</span></div>
+<div class="dg-row"><span class="bx c-red">4. Contain</span><span class="ar"></span><span class="bx c-blue">5. Fix &amp; recover</span><span class="ar"></span><span class="bx c-green">6. Verify &amp; close</span><span class="ar"></span><span class="bx c-grey">7. Learn (postmortem)</span></div>
+<div class="dg-cap">The most common mistake is jumping straight to step 5 and forgetting 3 and 4: consumers keep using bad data while you debug.</div>
+</div>
+
+<h3 id="1-detect">1. Detect</h3>
+<p>From a monitor (ideal), a failed job, or a human report. Whatever the source, <strong>open an incident</strong> right away: a row in <code>ops.incidents</code>, a ticket, or a thread in the incident channel. It gives everyone one place to look.</p>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">ops</span><span class="p">.</span><span class="n">incidents</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="n">incident_id</span><span class="w">   </span><span class="n">STRING</span><span class="p">,</span>
+<span class="w">  </span><span class="n">opened_at</span><span class="w">     </span><span class="k">TIMESTAMP</span><span class="p">,</span>
+<span class="w">  </span><span class="n">severity</span><span class="w">      </span><span class="n">STRING</span><span class="p">,</span><span class="w">      </span><span class="c1">-- SEV1..SEV4</span>
+<span class="w">  </span><span class="n">title</span><span class="w">         </span><span class="n">STRING</span><span class="p">,</span>
+<span class="w">  </span><span class="n">affected</span><span class="w">      </span><span class="n">STRING</span><span class="p">,</span><span class="w">      </span><span class="c1">-- tables / reports</span>
+<span class="w">  </span><span class="n">detected_by</span><span class="w">   </span><span class="n">STRING</span><span class="p">,</span><span class="w">      </span><span class="c1">-- monitor name or person</span>
+<span class="w">  </span><span class="k">owner</span><span class="w">         </span><span class="n">STRING</span><span class="p">,</span><span class="w">      </span><span class="c1">-- incident lead</span>
+<span class="w">  </span><span class="n">status</span><span class="w">        </span><span class="n">STRING</span><span class="p">,</span><span class="w">      </span><span class="c1">-- open, mitigated, resolved</span>
+<span class="w">  </span><span class="n">mitigated_at</span><span class="w">  </span><span class="k">TIMESTAMP</span><span class="p">,</span>
+<span class="w">  </span><span class="n">resolved_at</span><span class="w">   </span><span class="k">TIMESTAMP</span><span class="p">,</span>
+<span class="w">  </span><span class="n">root_cause</span><span class="w">    </span><span class="n">STRING</span><span class="p">,</span>
+<span class="w">  </span><span class="n">postmortem_url</span><span class="w"> </span><span class="n">STRING</span>
+<span class="p">);</span>
+</code></pre></div>
+
+<h3 id="2-triage-how-bad-is-it">2. Triage: how bad is it?</h3>
+<p>Decide severity quickly from <strong>impact</strong>, not from how interesting the bug is:</p>
+<table>
+<thead>
+<tr>
+<th>Severity</th>
+<th>Impact</th>
+<th>Example</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SEV1</strong></td>
+<td>Critical decisions or customers affected now; regulatory/financial risk</td>
+<td>Exec revenue wrong before board meeting; customer invoices wrong</td>
+<td>Drop everything, incident lead + comms, updates every 30 min</td>
+</tr>
+<tr>
+<td><strong>SEV2</strong></td>
+<td>Important data wrong or late; SLA breached</td>
+<td>Sales dashboard 6 h late; one region missing in Gold</td>
+<td>Owner works on it now, updates every 1–2 h</td>
+</tr>
+<tr>
+<td><strong>SEV3</strong></td>
+<td>Limited impact, workaround exists</td>
+<td>A non-critical table late; warning check failing</td>
+<td>Fix within the day / sprint</td>
+</tr>
+<tr>
+<td><strong>SEV4</strong></td>
+<td>No user impact yet</td>
+<td>Dev pipeline broken; a flaky test</td>
+<td>Normal backlog</td>
+</tr>
+</tbody>
+</table>
+<p>Use <strong>lineage</strong> (Lessons 7–8) to answer triage questions fast: <em>what's downstream? who uses it? which reports have already refreshed with bad data?</em></p>
+<h3 id="3-communicate-early">3. Communicate early</h3>
+<p>Tell affected users <strong>before they notice</strong>, even if you don't know the cause yet. A short, honest message builds trust; silence destroys it.</p>
+<div class="highlight"><pre><span></span><code>🔴 [SEV2] Sales dashboard: today's numbers are incomplete
+What: Orders from the Pune and Nagpur stores are missing from today's refresh (about 8% of revenue).
+Since: today's 02:00 load.
+Impact: Sales Overview and Regional Performance reports. Other reports are fine.
+What we're doing: data held at yesterday's version while we fix it.
+Next update: 11:30 IST, or sooner if fixed.
+Contact: #data-incidents · incident lead: Priya (data-eng)
+</code></pre></div>
+
+<p>Then update on schedule ("still investigating" is a valid update) and send a final "resolved" message with what happened in one sentence.</p>
+<h3 id="4-contain-stop-the-damage-spreading">4. Contain: stop the damage spreading</h3>
+<p>Before fixing the root cause, stop bad data reaching more people:</p>
+<table>
+<thead>
+<tr>
+<th>Containment</th>
+<th>How in Fabric</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pause downstream refreshes</strong></td>
+<td>Disable the Gold pipeline schedule or the semantic model refresh; dbt/MLV failures already skip downstream</td>
+</tr>
+<tr>
+<td><strong>Roll back a bad table</strong></td>
+<td>Delta time travel: <code>RESTORE TABLE gold.fact_sales TO VERSION AS OF 41</code></td>
+</tr>
+<tr>
+<td><strong>Hide or flag</strong></td>
+<td>Add a banner to the report ("Data delayed, last good: Mon"); endorse/un-certify</td>
+</tr>
+<tr>
+<td><strong>Quarantine</strong></td>
+<td>Move bad rows to a quarantine table (Lesson 10)</td>
+</tr>
+<tr>
+<td><strong>Stop the source</strong></td>
+<td>Pause ingestion if the source keeps sending bad data</td>
+</tr>
+</tbody>
+</table>
+<p>Delta's history makes rollback quick and safe:</p>
+<div class="highlight"><pre><span></span><code><span class="k">DESCRIBE</span><span class="w"> </span><span class="n">HISTORY</span><span class="w"> </span><span class="n">gold</span><span class="p">.</span><span class="n">fact_sales</span><span class="p">;</span><span class="w">                          </span><span class="c1">-- find the last good version</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">),</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">revenue</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">gold</span><span class="p">.</span><span class="n">fact_sales</span><span class="w"> </span><span class="k">VERSION</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">OF</span><span class="w"> </span><span class="mi">41</span><span class="p">;</span><span class="w">   </span><span class="c1">-- check it</span>
+<span class="n">RESTORE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">gold</span><span class="p">.</span><span class="n">fact_sales</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="k">VERSION</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">OF</span><span class="w"> </span><span class="mi">41</span><span class="p">;</span><span class="w">         </span><span class="c1">-- roll back (itself a new commit, so reversible)</span>
+</code></pre></div>
+
+<h3 id="5-fix-and-recover">5. Fix and recover</h3>
+<p>Two separate things, and both are needed:</p>
+<ul>
+<li><strong>Fix the cause:</strong> correct the mapping, fix the bug, get the source to resend.</li>
+<li><strong>Recover the data:</strong> <strong>backfill</strong> every affected day, so history is right, not just tomorrow.</li>
+</ul>
+<p>Because your pipelines are idempotent and parameterised by date (Section 4), a backfill is just re-running for each affected date:</p>
+<div class="dg">
+<div class="dg-title">pl_backfill_sales (parameters: start_date, end_date)</div>
+<div class="dg-row"><span class="bx c-grey">Set variable<small>dates = range(start, end)</small></span><span class="ar"></span><span class="bx c-purple">ForEach date<small>sequential, or batch of 3</small></span><span class="ar"></span><span class="bx c-blue">Invoke pl_sales_daily<small>run_date = @item()</small></span><span class="ar"></span><span class="bx c-green">Run DQ checks<small>per date</small></span></div>
+<div class="dg-cap">Re-running the normal daily pipeline per date (overwriting each date's partition) is safer than writing special one-off fix scripts.</div>
+</div>
+
+<h3 id="6-verify-and-close">6. Verify and close</h3>
+<p>Don't trust "the job succeeded" (that's how this started). Verify the <strong>data</strong>:</p>
+<ul>
+<li>Re-run the checks that should have caught it; they pass now.</li>
+<li>Reconcile totals with the source for affected days.</li>
+<li>Ask a stakeholder to confirm the report looks right.</li>
+<li>Re-enable schedules, remove banners, send the "resolved" message, update <code>ops.incidents</code>.</li>
+</ul>
+<h3 id="7-learn-the-blameless-postmortem">7. Learn: the blameless postmortem</h3>
+<p>For every SEV1/SEV2, write a short <strong>postmortem</strong> within a few days. <strong>Blameless</strong> means you look for what in the <em>system</em> allowed the mistake, not who made it. People who fear blame hide problems; people who don't, report them early.</p>
+<div class="walk" data-title="Five whys: from symptom to systemic fix">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">Why was revenue doubled on Tuesday?</span><span class="ar"></span><span class="bx c-yellow">Orders were loaded twice into Silver.</span></div>
+</div>
+<p class="say">Start from the symptom and keep asking "why?".</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">Why twice?</span><span class="ar"></span><span class="bx c-yellow">The copy timed out and retried; the notebook appended both attempts.</span></div>
+<div class="dg-row"><span class="bx c-red">Why did it append?</span><span class="ar"></span><span class="bx c-yellow">Silver used append mode instead of MERGE on order_id.</span></div>
+</div>
+<p class="say">Now we're at a design issue: the load isn't idempotent.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">Why wasn't it caught?</span><span class="ar"></span><span class="bx c-yellow">No uniqueness check on silver.orders.order_id.</span></div>
+<div class="dg-row"><span class="bx c-red">Why no check?</span><span class="ar"></span><span class="bx c-yellow">No standard requiring key checks on new tables.</span></div>
+</div>
+<p class="say">The real fixes are systemic: <strong>(1)</strong> make the load a MERGE, <strong>(2)</strong> add a unique test on every primary key, <strong>(3)</strong> add "key checks" to the definition of done for new tables. Nobody is blamed; three things get better.</p>
+</div>
+</div>
+<p>A postmortem template:</p>
+<div class="highlight"><pre><span></span><code><span class="gh"># Postmortem: Duplicate orders in Gold (2026-11-03) · SEV1</span>
+
+<span class="gu">## Summary</span>
+One or two sentences: what happened, impact, duration.
+
+<span class="gu">## Impact</span>
+Who and what was affected, for how long, with numbers (e.g. revenue overstated by 41% for 1 day,
+seen by 23 report users, exec meeting delayed 1 hour).
+
+<span class="gu">## Timeline (IST)</span>
+02:41 copy_orders times out and retries · 02:58 nb_silver appends both attempts
+09:40 CFO reports revenue looks high · 09:52 incident opened (SEV1) · 10:05 Gold rolled back to v41
+11:30 Silver rebuilt with MERGE · 12:10 Gold rebuilt, reconciled with ledger · 12:20 resolved
+
+<span class="gu">## Root cause</span>
+The Silver load appended instead of merging, so a retry duplicated the batch. No uniqueness test existed.
+
+<span class="gu">## What went well / what went badly</span>
++ Delta RESTORE let us roll back in minutes. − Detected by a human, 7 hours after the bad load.
+
+<span class="gu">## Action items (each with an owner and a date)</span>
+<span class="k">1.</span> Change nb_silver_orders to MERGE on order_id — Priya — 2026-11-07
+<span class="k">2.</span> Add unique + not_null checks on all Silver/Gold primary keys — Arjun — 2026-11-14
+<span class="k">3.</span> Add volume anomaly alert on silver.orders — Priya — 2026-11-10
+</code></pre></div>
+
+<h2 id="runbooks-decide-the-steps-before-the-incident">Runbooks: decide the steps before the incident</h2>
+<p>A <strong>runbook</strong> is a short page per common alert: what it means, how to check, how to fix. Link it in every alert. At 03:00, nobody should have to think from scratch.</p>
+<div class="highlight"><pre><span></span><code><span class="gh"># Runbook: FRESHNESS ERROR on bronze.vendor_feed</span>
+
+<span class="gs">**Meaning:**</span> no new vendor file loaded for 74+ hours (expected daily on business days).
+<span class="gs">**Impact:**</span> silver.vendor_prices and the Pricing report go stale (see lineage).
+
+<span class="gu">## Check</span>
+<span class="k">1.</span> Is the file in the landing folder? (OneLake › LH_Raw › Files/landing/vendor/&lt;date&gt;/)
+<span class="k">2.</span> Did pl_ingest_vendor run? (Monitoring hub, filter by name, last 3 days)
+<span class="k">3.</span> Did the run fail, or succeed with 0 rows? (ops.etl_run_log)
+
+<span class="gu">## Fix</span>
+<span class="k">-</span><span class="w"> </span>File missing → email vendor-support@vendor.example (template in /runbooks/templates), set incident SEV3.
+<span class="k">-</span><span class="w"> </span>Run failed → read the error; credentials expired? rotate in the connection, re-run.
+<span class="k">-</span><span class="w"> </span>Run succeeded, 0 rows → file empty or schema changed; check ops.schema_snapshots.
+
+<span class="gu">## After</span>
+Backfill missing dates with pl_backfill_vendor (start_date, end_date). Close the incident.
+</code></pre></div>
+
+<h2 id="roles-in-a-bigger-incident">Roles in a bigger incident</h2>
+<p>For SEV1s with several people involved, split the work:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Does</th>
+<th>Doesn't</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Incident lead</strong> (commander)</td>
+<td>Coordinates, decides, keeps the timeline</td>
+<td>Debug code themselves</td>
+</tr>
+<tr>
+<td><strong>Investigators</strong></td>
+<td>Find cause, fix, backfill</td>
+<td>Talk to stakeholders</td>
+</tr>
+<tr>
+<td><strong>Communicator</strong></td>
+<td>Status updates on schedule, answers questions</td>
+<td>Promise ETAs without asking the lead</td>
+</tr>
+</tbody>
+</table>
+<p>In a small team one person may wear two hats, but separating "fixing" from "communicating" is what keeps updates regular when the fix is hard.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-pick-the-severity-easy">1. Pick the severity <span class="tag easy">Easy</span></h4>
+<p>(a) A dev workspace pipeline fails. (b) Customer invoices are generated from a table with wrong tax rates. (c) The marketing dashboard is 3 hours late; marketing says it's fine by noon. (d) The CEO's daily revenue email shows ₹0.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) SEV4. (b) SEV1: customers and money are affected. (c) SEV3: limited impact with an acceptable workaround. (d) SEV1 or SEV2 depending on your scale; visible to leadership and obviously wrong, so communicate immediately even if the fix is simple.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-order-the-steps-easy">2. Order the steps <span class="tag easy">Easy</span></h4>
+<p>You discover Gold has duplicated rows since yesterday. Put these in order: backfill affected days; message report users; fix the load to use MERGE; roll Gold back to the last good version; write the postmortem; verify totals against the source.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<ol>
+<li>Message report users (communicate). 2. Roll Gold back to the last good version (contain). 3. Fix the load to use MERGE (fix cause). 4. Backfill affected days (recover). 5. Verify totals against the source (verify, then close). 6. Write the postmortem (learn).</li>
+</ol>
+</details>
+</div>
+<div class="q">
+<h4 id="3-make-it-blameless-medium">3. Make it blameless <span class="tag medium">Medium</span></h4>
+<p>Rewrite this postmortem root cause blamelessly: <em>"Rahul forgot to add the country filter and deployed on Friday without testing."</em></p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>"A change to <code>nb_gold_sales</code> removed the country filter. Our deployment process doesn't require tests for notebook changes, and there was no data test on the country split in <code>gold.fact_sales</code>, so the change reached production unnoticed. Friday deployments also meant the issue went unobserved over the weekend." Action items follow from the system gaps: unit/data tests required in CI, a distribution check on country share, and a deployment-window policy.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="4-mttd-and-mttr-medium">4. MTTD and MTTR <span class="tag medium">Medium</span></h4>
+<p>Write a query on <code>ops.incidents</code> that returns, per month, the number of SEV1/SEV2 incidents and the average hours from <code>opened_at</code> to <code>resolved_at</code>. What would you add to measure detection time?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">date_trunc</span><span class="p">(</span><span class="s1">'MONTH'</span><span class="p">,</span><span class="w"> </span><span class="n">opened_at</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">month</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">incidents</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">((</span><span class="n">unix_timestamp</span><span class="p">(</span><span class="n">resolved_at</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">unix_timestamp</span><span class="p">(</span><span class="n">opened_at</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">3600</span><span class="p">.</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">avg_hours_to_resolve</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">ops</span><span class="p">.</span><span class="n">incidents</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">severity</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'SEV1'</span><span class="p">,</span><span class="w"> </span><span class="s1">'SEV2'</span><span class="p">)</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">resolved_at</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">date_trunc</span><span class="p">(</span><span class="s1">'MONTH'</span><span class="p">,</span><span class="w"> </span><span class="n">opened_at</span><span class="p">)</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">month</span><span class="p">;</span>
+</code></pre></div>
+
+<p>For time to <strong>detect</strong>, add a column <code>started_at</code> (when the data actually went bad, filled in during the postmortem) and average <code>opened_at − started_at</code>. Also track <code>detected_by</code> to see what share of incidents monitors find versus humans: a rising monitor share means observability is working.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-interview-tell-me-about-a-data-incident-you-handled-hard">5. Interview: "Tell me about a data incident you handled." <span class="tag hard">Hard</span></h4>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Use the <strong>STAR</strong> shape (Situation, Task, Action, Result) and the lifecycle:</p>
+<p>"<strong>Situation:</strong> our nightly Fabric pipeline loaded orders twice after a copy retry, so Gold revenue was 40% too high, and the CFO noticed before we did. <strong>Task:</strong> I led the response. <strong>Action:</strong> I opened an incident as SEV1 and posted in the sales channel within 10 minutes with impact and next update time. I used lineage to list affected reports, paused the semantic model refresh and restored the Gold table to the last good Delta version, so people saw correct (one-day-old) numbers. Then we found the Silver step appended instead of merging, changed it to a MERGE on order_id, backfilled the two affected days with our date-parameterised pipeline, and reconciled totals with the source before closing. <strong>Result:</strong> correct numbers by noon. In the blameless postmortem we added uniqueness tests on every primary key and a volume anomaly alert; the same failure mode would now be caught within minutes, before Gold."</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="10-quality-observability/15-incident-response.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../10-quality-observability/14-observability-platforms.html">← Data observability platforms overview</a><a class="next" href="../10-quality-observability/16-project-dq-framework.html">Project: build a data quality framework in Fabric →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#what-counts-as-a-data-incident">What counts as a data incident?</a></li>
+<li><a href="#the-incident-lifecycle">The incident lifecycle</a></li>
+<li><a href="#runbooks-decide-the-steps-before-the-incident">Runbooks: decide the steps before the incident</a></li>
+<li><a href="#roles-in-a-bigger-incident">Roles in a bigger incident</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
