@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" open><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a class="active" data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Other clouds</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="07-cloud/14-gcp-for-data-engineers.html"><h1 id="google-cloud-for-data-engineers-gcs-bigquery-dataflow-dataproc">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</h1>
+<p>Google Cloud (GCP) is famous in data circles for <strong>BigQuery</strong>, a serverless warehouse many companies adopt even if the rest of their stack is elsewhere. This lesson covers the core GCP data services and how they map to Azure and Fabric.</p>
+<h2 id="the-gcp-data-stack-at-a-glance">The GCP data stack at a glance</h2>
+<div class="dg">
+<div class="dg-title">A typical GCP analytics platform</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">Ingest</span><span class="bx c-ghost">Pub/Sub<small>streaming messages</small></span><span class="bx c-ghost">Datastream<small>database CDC</small></span><span class="bx c-ghost">Storage Transfer<small>bulk files</small></span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="dg-label">Store</span><span class="bx c-blue">Cloud Storage (GCS)<small>files, data lake</small></span><span class="bx c-green">BigQuery storage<small>managed tables</small></span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="dg-label">Process</span><span class="bx c-yellow">Dataflow<small>Apache Beam: batch + stream</small></span><span class="bx c-yellow">Dataproc<small>Spark / Hadoop</small></span><span class="bx c-green">BigQuery SQL<small>ELT inside the warehouse</small></span></div>
+<span class="ar"></span>
+<div class="dg-col"><span class="dg-label">Serve</span><span class="bx c-purple">Looker / Looker Studio</span><span class="bx c-purple">Vertex AI</span></div>
+</div>
+<div class="dg-row"><span class="bx c-red wide">IAM &amp; service accounts · orchestration: Cloud Composer (managed Airflow), Workflows · governance: Dataplex · ops: Cloud Monitoring, Cloud Logging</span></div>
+</div>
+
+<h2 id="organisation-organization-folders-projects">Organisation: organization → folders → projects</h2>
+<div class="dg">
+<div class="dg-title">The resource hierarchy</div>
+<div class="dg-row"><span class="bx c-purple">Organization<small>acme.com</small></span><span class="ar"></span><span class="bx c-purple">Folders<small>data / prod</small></span><span class="ar"></span><span class="bx c-blue">Projects<small>acme-data-prod</small></span><span class="ar"></span><span class="bx c-yellow">Resources<small>buckets, datasets, jobs</small></span></div>
+<div class="dg-cap">A <b>project</b> is GCP's main unit: billing, APIs, quotas and IAM all attach to it (like an Azure subscription + resource group combined). IAM policies are inherited down the tree.</div>
+</div>
+
+<p>Every project has a <strong>project ID</strong> (globally unique, e.g. <code>acme-data-prod</code>) you'll type everywhere, and you must <strong>enable each API</strong> (BigQuery, Dataflow…) before using it.</p>
+<h2 id="cloud-storage-gcs">Cloud Storage (GCS)</h2>
+<p>Objects in <strong>buckets</strong> (globally unique names), very similar to S3 and Blob.</p>
+<div class="highlight"><pre><span></span><code>gs://acme-lake-prod-raw/sales/dt=2026-03-05/orders.parquet
+</code></pre></div>
+
+<ul>
+<li><strong>Location types:</strong> <em>region</em> (one region), <em>dual-region</em>, <em>multi-region</em> (e.g. <code>US</code>, <code>EU</code>): higher availability, data replicated geographically.</li>
+<li><strong>Storage classes:</strong> Standard, Nearline (≥30 days), Coldline (≥90), Archive (≥365); <strong>Autoclass</strong> moves objects automatically. <strong>Lifecycle rules</strong> transition/delete.</li>
+<li><strong>Uniform bucket-level access</strong> (IAM only, no per-object ACLs): turn it on. <strong>Public access prevention</strong>: on.</li>
+<li>Optional <strong>hierarchical namespace</strong> buckets give real folders and atomic renames (helpful for Spark).</li>
+</ul>
+<div class="highlight"><pre><span></span><code>gcloud<span class="w"> </span>storage<span class="w"> </span>buckets<span class="w"> </span>create<span class="w"> </span>gs://acme-lake-dev-raw<span class="w"> </span>--location<span class="o">=</span>asia-south1<span class="w"> </span>--uniform-bucket-level-access
+gcloud<span class="w"> </span>storage<span class="w"> </span>cp<span class="w"> </span>orders.csv<span class="w"> </span>gs://acme-lake-dev-raw/sales/2026/03/
+gcloud<span class="w"> </span>storage<span class="w"> </span>ls<span class="w"> </span>gs://acme-lake-dev-raw/sales/<span class="w"> </span>--recursive
+</code></pre></div>
+
+<p><strong>From Fabric:</strong> <strong>Google Cloud Storage shortcuts</strong> in a Lakehouse (via HMAC keys / service account) let you read GCS data without copying.</p>
+<h2 id="iam-and-service-accounts">IAM and service accounts</h2>
+<p>GCP IAM binds <strong>principals</strong> to <strong>roles</strong> on a <strong>resource</strong> (organization, folder, project, bucket, dataset…). The binding is the analogue of an Azure role assignment.</p>
+<table>
+<thead>
+<tr>
+<th>Principal</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google account (user)</td>
+<td><code>asha@acme.com</code></td>
+</tr>
+<tr>
+<td>Google group</td>
+<td><code>data-engineers@acme.com</code></td>
+</tr>
+<tr>
+<td><strong>Service account</strong></td>
+<td><code>etl-runner@acme-data-prod.iam.gserviceaccount.com</code></td>
+</tr>
+<tr>
+<td>Workload identity (federated)</td>
+<td>A GitHub Actions workflow, an AWS role, an Entra identity</td>
+</tr>
+</tbody>
+</table>
+<p>Roles come in three kinds: <strong>basic</strong> (Owner/Editor/Viewer: too broad, avoid), <strong>predefined</strong> (e.g. <code>roles/bigquery.dataViewer</code>, <code>roles/storage.objectAdmin</code>) and <strong>custom</strong>.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Let the ETL service account read one bucket and run BigQuery jobs in the project</span>
+gcloud<span class="w"> </span>storage<span class="w"> </span>buckets<span class="w"> </span>add-iam-policy-binding<span class="w"> </span>gs://acme-lake-prod-raw<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--member<span class="o">=</span><span class="s2">"serviceAccount:etl-runner@acme-data-prod.iam.gserviceaccount.com"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--role<span class="o">=</span><span class="s2">"roles/storage.objectViewer"</span>
+
+gcloud<span class="w"> </span>projects<span class="w"> </span>add-iam-policy-binding<span class="w"> </span>acme-data-prod<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--member<span class="o">=</span><span class="s2">"serviceAccount:etl-runner@acme-data-prod.iam.gserviceaccount.com"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--role<span class="o">=</span><span class="s2">"roles/bigquery.jobUser"</span>
+</code></pre></div>
+
+<p>Service account <strong>keys</strong> (JSON files) are the GCP equivalent of client secrets: avoid them. Attach the service account to the compute (Dataflow, Dataproc, Cloud Run), or use <strong>Workload Identity Federation</strong> for outside callers.</p>
+<h2 id="bigquery">BigQuery</h2>
+<p><strong>BigQuery</strong> is a serverless, columnar, massively parallel data warehouse. You don't size servers; you load or point at data and query it with SQL.</p>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Project → dataset → table</strong></td>
+<td>Dataset = schema (with a location, e.g. <code>asia-south1</code>)</td>
+</tr>
+<tr>
+<td><strong>Storage</strong></td>
+<td>Managed columnar storage (billed per GB; long-term rate after 90 days untouched)</td>
+</tr>
+<tr>
+<td><strong>Compute</strong></td>
+<td><strong>On-demand</strong>: pay per TB scanned. <strong>Capacity (editions)</strong>: buy <strong>slots</strong> (virtual CPUs), autoscaling</td>
+</tr>
+<tr>
+<td><strong>Partitioning</strong></td>
+<td>By date/timestamp column, ingestion time, or integer range: prunes data scanned</td>
+</tr>
+<tr>
+<td><strong>Clustering</strong></td>
+<td>Sorts data within partitions by up to 4 columns: faster filters on those columns</td>
+</tr>
+<tr>
+<td><strong>External / BigLake tables</strong></td>
+<td>Query files in GCS (Parquet, Iceberg…) with governance</td>
+</tr>
+<tr>
+<td><strong>Materialized views, BI Engine, search indexes</strong></td>
+<td>Performance features</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Partitioned + clustered table, then a query that scans only what it needs</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">sales</span><span class="p">.</span><span class="n">orders</span>
+<span class="p">(</span>
+<span class="w">  </span><span class="n">order_id</span><span class="w"> </span><span class="n">STRING</span><span class="p">,</span><span class="w"> </span><span class="n">customer_id</span><span class="w"> </span><span class="n">STRING</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="nb">NUMERIC</span><span class="p">,</span><span class="w"> </span><span class="n">order_ts</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="p">,</span><span class="w"> </span><span class="n">country</span><span class="w"> </span><span class="n">STRING</span>
+<span class="p">)</span>
+<span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="nb">DATE</span><span class="p">(</span><span class="n">order_ts</span><span class="p">)</span>
+<span class="k">CLUSTER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">country</span><span class="p">,</span><span class="w"> </span><span class="n">customer_id</span><span class="p">;</span>
+
+<span class="k">SELECT</span><span class="w"> </span><span class="n">country</span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">revenue</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">sales</span><span class="p">.</span><span class="n">orders</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="nb">DATE</span><span class="p">(</span><span class="n">order_ts</span><span class="p">)</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="s1">'2026-03-01'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="s1">'2026-03-31'</span><span class="w">   </span><span class="c1">-- partition pruning</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">country</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'IN'</span><span class="w">                                         </span><span class="c1">-- clustering helps</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">country</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">google.cloud</span><span class="w"> </span><span class="kn">import</span> <span class="n">bigquery</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">bigquery</span><span class="o">.</span><span class="n">Client</span><span class="p">(</span><span class="n">project</span><span class="o">=</span><span class="s2">"acme-data-prod"</span><span class="p">)</span>      <span class="c1"># uses Application Default Credentials</span>
+<span class="n">job</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"SELECT COUNT(*) AS n FROM sales.orders WHERE DATE(order_ts) = CURRENT_DATE()"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">job</span><span class="o">.</span><span class="n">result</span><span class="p">())[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="s2">"bytes processed:"</span><span class="p">,</span> <span class="n">job</span><span class="o">.</span><span class="n">total_bytes_processed</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Cost habits: never <code>SELECT *</code> on big tables (columnar: you pay per column scanned), always filter on the partition column (you can <strong>require</strong> a partition filter), use the query validator's "bytes processed" estimate, set <strong>custom quotas</strong> per user/project.</p>
+<p>Fabric analogue: <strong>Fabric Warehouse</strong> / SQL analytics endpoint (and Fabric can <strong>mirror</strong> BigQuery or connect to it via pipelines/Dataflows).</p>
+<h2 id="dataflow-apache-beam">Dataflow (Apache Beam)</h2>
+<p><strong>Dataflow</strong> runs <strong>Apache Beam</strong> pipelines, a single programming model for <strong>batch and streaming</strong>, fully managed with autoscaling. You write a pipeline of transforms; Dataflow distributes it.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">apache_beam</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">beam</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.options.pipeline_options</span><span class="w"> </span><span class="kn">import</span> <span class="n">PipelineOptions</span>
+
+<span class="n">opts</span> <span class="o">=</span> <span class="n">PipelineOptions</span><span class="p">(</span><span class="n">runner</span><span class="o">=</span><span class="s2">"DataflowRunner"</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="s2">"acme-data-prod"</span><span class="p">,</span>
+                       <span class="n">region</span><span class="o">=</span><span class="s2">"asia-south1"</span><span class="p">,</span> <span class="n">temp_location</span><span class="o">=</span><span class="s2">"gs://acme-tmp/beam"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">beam</span><span class="o">.</span><span class="n">Pipeline</span><span class="p">(</span><span class="n">options</span><span class="o">=</span><span class="n">opts</span><span class="p">)</span> <span class="k">as</span> <span class="n">p</span><span class="p">:</span>
+    <span class="p">(</span><span class="n">p</span>
+     <span class="o">|</span> <span class="s2">"Read"</span>   <span class="o">&gt;&gt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">ReadFromText</span><span class="p">(</span><span class="s2">"gs://acme-lake-prod-raw/clicks/*.json"</span><span class="p">)</span>
+     <span class="o">|</span> <span class="s2">"Parse"</span>  <span class="o">&gt;&gt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">Map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">line</span><span class="p">:</span> <span class="nb">__import__</span><span class="p">(</span><span class="s2">"json"</span><span class="p">)</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+     <span class="o">|</span> <span class="s2">"Valid"</span>  <span class="o">&gt;&gt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">Filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"user_id"</span><span class="p">))</span>
+     <span class="o">|</span> <span class="s2">"KV"</span>     <span class="o">&gt;&gt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">Map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="p">(</span><span class="n">e</span><span class="p">[</span><span class="s2">"page"</span><span class="p">],</span> <span class="mi">1</span><span class="p">))</span>
+     <span class="o">|</span> <span class="s2">"Count"</span>  <span class="o">&gt;&gt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">CombinePerKey</span><span class="p">(</span><span class="nb">sum</span><span class="p">)</span>
+     <span class="o">|</span> <span class="s2">"Format"</span> <span class="o">&gt;&gt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">Map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">kv</span><span class="p">:</span> <span class="p">{</span><span class="s2">"page"</span><span class="p">:</span> <span class="n">kv</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"views"</span><span class="p">:</span> <span class="n">kv</span><span class="p">[</span><span class="mi">1</span><span class="p">]})</span>
+     <span class="o">|</span> <span class="s2">"Write"</span>  <span class="o">&gt;&gt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">WriteToBigQuery</span><span class="p">(</span><span class="s2">"acme-data-prod:web.page_views"</span><span class="p">,</span>
+                    <span class="n">schema</span><span class="o">=</span><span class="s2">"page:STRING,views:INTEGER"</span><span class="p">,</span>
+                    <span class="n">write_disposition</span><span class="o">=</span><span class="n">beam</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">BigQueryDisposition</span><span class="o">.</span><span class="n">WRITE_TRUNCATE</span><span class="p">))</span>
+</code></pre></div>
+
+<p>Streaming version: read from <strong>Pub/Sub</strong>, apply <strong>windows</strong> (fixed, sliding, session) and <strong>watermarks</strong> for late data (Section 8 explains these). Analogues: Fabric Eventstream / Spark Structured Streaming, Azure Stream Analytics.</p>
+<h2 id="dataproc">Dataproc</h2>
+<p>Managed <strong>Spark and Hadoop</strong> clusters that start in about 90 seconds, plus <strong>Dataproc Serverless</strong> for Spark batches without clusters. Use it to lift existing Spark jobs to GCP, with <strong>preemptible/spot</strong> workers to save money. Analogue: Fabric Spark, Azure Databricks, AWS EMR.</p>
+<div class="highlight"><pre><span></span><code>gcloud<span class="w"> </span>dataproc<span class="w"> </span>batches<span class="w"> </span>submit<span class="w"> </span>pyspark<span class="w"> </span>gs://acme-code/jobs/clean_orders.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--region<span class="o">=</span>asia-south1<span class="w"> </span>--deps-bucket<span class="o">=</span>gs://acme-tmp<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--<span class="w"> </span>--input<span class="w"> </span>gs://acme-lake-prod-raw/orders/<span class="w"> </span>--output<span class="w"> </span>gs://acme-lake-prod-curated/orders/
+</code></pre></div>
+
+<h2 id="other-gcp-services-youll-see">Other GCP services you'll see</h2>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>One line</th>
+<th>Azure / Fabric analogue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pub/Sub</strong></td>
+<td>Global messaging for streaming</td>
+<td>Event Hubs / Eventstream</td>
+</tr>
+<tr>
+<td><strong>Cloud Composer</strong></td>
+<td>Managed Apache Airflow</td>
+<td>Fabric Apache Airflow job, ADF</td>
+</tr>
+<tr>
+<td><strong>Datastream</strong></td>
+<td>Serverless CDC from databases</td>
+<td>Fabric Mirroring / Copy job CDC</td>
+</tr>
+<tr>
+<td><strong>Dataplex</strong></td>
+<td>Data governance, catalog, data quality</td>
+<td>Purview, OneLake catalog</td>
+</tr>
+<tr>
+<td><strong>Cloud Run / Functions</strong></td>
+<td>Serverless containers / functions</td>
+<td>Container Apps / Functions</td>
+</tr>
+<tr>
+<td><strong>Looker</strong></td>
+<td>BI &amp; semantic layer</td>
+<td>Power BI</td>
+</tr>
+<tr>
+<td><strong>Secret Manager, Cloud KMS</strong></td>
+<td>Secrets / keys</td>
+<td>Key Vault</td>
+</tr>
+</tbody>
+</table>
+<h2 id="three-clouds-one-table">Three clouds, one table</h2>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Azure / Fabric</th>
+<th>AWS</th>
+<th>GCP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lake storage</td>
+<td>ADLS Gen2 / OneLake</td>
+<td>S3</td>
+<td>GCS</td>
+</tr>
+<tr>
+<td>Path</td>
+<td><code>abfss://c@a.dfs.core.windows.net/p</code></td>
+<td><code>s3://b/p</code></td>
+<td><code>gs://b/p</code></td>
+</tr>
+<tr>
+<td>Billing/security unit</td>
+<td>Subscription</td>
+<td>Account</td>
+<td>Project</td>
+</tr>
+<tr>
+<td>Workload identity</td>
+<td>Managed identity / SPN</td>
+<td>IAM role</td>
+<td>Service account</td>
+</tr>
+<tr>
+<td>Spark</td>
+<td>Fabric Spark / Databricks</td>
+<td>EMR / Glue</td>
+<td>Dataproc</td>
+</tr>
+<tr>
+<td>SQL over files</td>
+<td>SQL analytics endpoint</td>
+<td>Athena</td>
+<td>BigQuery external tables</td>
+</tr>
+<tr>
+<td>Warehouse</td>
+<td>Fabric Warehouse</td>
+<td>Redshift</td>
+<td>BigQuery</td>
+</tr>
+<tr>
+<td>Batch + stream unified</td>
+<td>Spark Structured Streaming / Eventstream</td>
+<td>Kinesis + Flink</td>
+<td>Dataflow (Beam)</td>
+</tr>
+<tr>
+<td>Messaging</td>
+<td>Event Hubs</td>
+<td>Kinesis / MSK</td>
+<td>Pub/Sub</td>
+</tr>
+<tr>
+<td>Managed Airflow</td>
+<td>Fabric Airflow job</td>
+<td>MWAA</td>
+<td>Cloud Composer</td>
+</tr>
+<tr>
+<td>Catalog / governance</td>
+<td>Purview / OneLake catalog</td>
+<td>Glue Catalog / Lake Formation</td>
+<td>Dataplex</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-map-it-easy">1. Map it <span class="tag easy">Easy</span></h4>
+<p>A GCP job description mentions "Pub/Sub → Dataflow → BigQuery, orchestrated with Composer". Describe the equivalent in Fabric.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><strong>Eventstream</strong> (or Event Hubs) for ingestion → <strong>Spark Structured Streaming</strong> or Eventstream transformations for processing → <strong>Lakehouse/Warehouse</strong> (or Eventhouse for real-time analytics) for storage and SQL → orchestrated with <strong>Fabric pipelines</strong> (or the Fabric Apache Airflow job).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-why-is-this-bigquery-query-expensive-medium">2. Why is this BigQuery query expensive? <span class="tag medium">Medium</span></h4>
+<p><code>SELECT * FROM logs.events WHERE user_id = 'u1' LIMIT 10</code> scans 4 TB. The table is partitioned by <code>event_date</code>. Why, and how do you fix it?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><code>LIMIT</code> doesn't reduce bytes scanned; <code>SELECT *</code> reads every column; there's no filter on <code>event_date</code>, so every partition is read. Fix: select only needed columns, add a date range on <code>event_date</code>, and <strong>cluster</strong> the table by <code>user_id</code> so filters on it skip blocks. Consider requiring partition filters on the table.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-interview-bigquery-vs-fabric-warehouse-hard">3. Interview: BigQuery vs Fabric Warehouse <span class="tag hard">Hard</span></h4>
+<p>"How does BigQuery's compute model differ from a Fabric capacity, and how does that change how you control cost?"</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>BigQuery on-demand charges <strong>per byte scanned</strong> per query, so cost control is about <strong>scanning less</strong>: partitioning, clustering, column selection, quotas, materialized views; idle time costs nothing. BigQuery editions/slots and Fabric capacity are both <strong>reserved compute pools</strong>: you pay for the pool whether used or not, and heavy queries compete for it (BigQuery queues on slot contention; Fabric smooths and throttles). With a pool, cost control is about <strong>sizing the pool</strong> to the average load, scheduling, isolating workloads, and optimising so more work fits in the same pool. In both, efficient SQL and data layout (partitioning/clustering vs V-Order, partitioning and file sizes in Delta) is what keeps cost down.</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="07-cloud/14-gcp-for-data-engineers.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../07-cloud/13-aws-for-data-engineers.html">← AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a><a class="next" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#the-gcp-data-stack-at-a-glance">The GCP data stack at a glance</a></li>
+<li><a href="#organisation-organization-folders-projects">Organisation: organization → folders → projects</a></li>
+<li><a href="#cloud-storage-gcs">Cloud Storage (GCS)</a></li>
+<li><a href="#iam-and-service-accounts">IAM and service accounts</a></li>
+<li><a href="#bigquery">BigQuery</a></li>
+<li><a href="#dataflow-apache-beam">Dataflow (Apache Beam)</a></li>
+<li><a href="#dataproc">Dataproc</a></li>
+<li><a href="#other-gcp-services-youll-see">Other GCP services you'll see</a></li>
+<li><a href="#three-clouds-one-table">Three clouds, one table</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

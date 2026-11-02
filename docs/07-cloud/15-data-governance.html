@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data governance in the cloud: Purview, OneLake catalog and Unity Catalog · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" open><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a class="active" data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Other clouds</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="07-cloud/15-data-governance.html"><h1 id="data-governance-in-the-cloud-purview-onelake-catalog-and-unity-catalog">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</h1>
+<p>When a company has 5 tables, everyone knows what they mean. With 5,000 tables across three platforms, nobody knows which <code>customers</code> table is right, who owns it, whether it holds personal data, or what breaks if it changes. <strong>Data governance</strong> is the set of tools and habits that answer those questions.</p>
+<h2 id="what-governance-covers">What governance covers</h2>
+<div class="dg">
+<div class="dg-title">The governance questions, and the feature that answers each</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">What data do we have?<small>catalog, search, glossary</small></span><span class="bx c-blue">Can I trust it?<small>endorsement, quality scores, owners</small></span></div>
+<div class="dg-col"><span class="bx c-purple">Where did it come from?<small>lineage</small></span><span class="bx c-purple">What breaks if I change it?<small>impact analysis</small></span></div>
+<div class="dg-col"><span class="bx c-red">Is it sensitive?<small>classification, sensitivity labels</small></span><span class="bx c-red">Who may see it?<small>access policies, RLS/CLS</small></span></div>
+<div class="dg-col"><span class="bx c-green">Are we compliant?<small>audit logs, DLP, retention</small></span></div>
+</div>
+</div>
+
+<h2 id="governance-inside-microsoft-fabric">Governance inside Microsoft Fabric</h2>
+<p>Fabric has many governance features built in, with no extra licence:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OneLake catalog</strong></td>
+<td>Search and browse every item you can access across the tenant; filter by domain, workspace, type, endorsement, tags. The <strong>Govern</strong> tab shows governance insights and recommended actions for data you own.</td>
+</tr>
+<tr>
+<td><strong>Domains</strong></td>
+<td>Group workspaces by business area; delegate settings to domain admins</td>
+</tr>
+<tr>
+<td><strong>Endorsement</strong></td>
+<td><strong>Promoted</strong> (owner says "this is good") and <strong>Certified</strong> (an authorised reviewer says "this is the official version"); <strong>Master data</strong> endorsement for core reference data</td>
+</tr>
+<tr>
+<td><strong>Tags</strong></td>
+<td>Your own taxonomy (project codes, cost centres) on items</td>
+</tr>
+<tr>
+<td><strong>Lineage view</strong></td>
+<td>Diagram of how items connect: source → pipeline → lakehouse → semantic model → report</td>
+</tr>
+<tr>
+<td><strong>Impact analysis</strong></td>
+<td>Before changing an item, see every downstream item and its owners (and notify them)</td>
+</tr>
+<tr>
+<td><strong>Workspace/item permissions, OneLake security</strong></td>
+<td>Who can access what (Lesson 7)</td>
+</tr>
+<tr>
+<td><strong>Audit logs</strong></td>
+<td>Every user activity, available through Microsoft Purview Audit</td>
+</tr>
+</tbody>
+</table>
+<div class="dg">
+<div class="dg-title">Lineage in Fabric: what the lineage view shows</div>
+<div class="dg-row nowrap"><span class="bx c-ghost">Azure SQL<small>source</small></span><span class="ar"></span><span class="bx c-blue">pl_ingest_sales<small>pipeline</small></span><span class="ar"></span><span class="bx c-yellow">lh_sales<small>lakehouse</small></span><span class="ar"></span><span class="bx c-yellow">nb_gold<small>notebook</small></span><span class="ar"></span><span class="bx c-purple">sm_sales<small>semantic model ✔ certified</small></span><span class="ar"></span><span class="bx c-green">Sales report</span></div>
+<div class="dg-cap">Impact analysis on lh_sales would list nb_gold, sm_sales and the report, with their owners, before you rename a table.</div>
+</div>
+
+<h2 id="microsoft-purview">Microsoft Purview</h2>
+<p><strong>Microsoft Purview</strong> is Microsoft's family of governance, risk and compliance services. It reaches beyond Fabric to Azure, on-premises, other clouds and Microsoft 365. Two halves matter to data engineers:</p>
+<h3 id="1-data-security-and-compliance-works-directly-with-fabric">1. Data security and compliance (works directly with Fabric)</h3>
+<table>
+<thead>
+<tr>
+<th>Purview capability</th>
+<th>In Fabric</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Information Protection: sensitivity labels</strong></td>
+<td>Label items <em>Public / General / Confidential / Highly Confidential</em>. Labels can be applied by default, <strong>inherited</strong> downstream (lakehouse → semantic model → report → exported Excel/PDF), and set programmatically. Data stays protected when exported through supported paths.</td>
+</tr>
+<tr>
+<td><strong>Protection policies</strong></td>
+<td>Restrict access to items based on their sensitivity label (e.g. only HR group can open "Highly Confidential – HR")</td>
+</tr>
+<tr>
+<td><strong>Data Loss Prevention (DLP)</strong></td>
+<td>Detect sensitive info types (e.g. PAN numbers, Aadhaar, credit cards) in lakehouses, warehouses, semantic models; show policy tips, alert admins, restrict access</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>All Fabric activities are logged and searchable</td>
+</tr>
+<tr>
+<td><strong>Insider Risk Management</strong></td>
+<td>Indicators for risky Fabric/Power BI activity (e.g. mass downloads)</td>
+</tr>
+</tbody>
+</table>
+<p>These require Purview licensing (e.g. Microsoft 365 E5 or add-ons) in addition to Fabric.</p>
+<h3 id="2-data-governance-data-map-and-unified-catalog">2. Data governance: Data Map and Unified Catalog</h3>
+<ul>
+<li><strong>Data Map</strong>: Purview <strong>scans</strong> sources (Azure SQL, ADLS, Synapse, Databricks, Snowflake, S3, on-prem SQL Server via a self-hosted runtime, <strong>your Fabric tenant</strong>…) to collect metadata, schemas, <strong>classifications</strong> (auto-detected sensitive data) and lineage.</li>
+<li><strong>Unified Catalog</strong>: a business-friendly layer on top: <strong>governance domains</strong>, <strong>data products</strong> (curated bundles of assets with owners, terms of use, and access requests), a <strong>business glossary</strong>, critical data elements, <strong>data quality</strong> rules and scores, and health reports.</li>
+</ul>
+<div class="dg">
+<div class="dg-title">Purview across the estate</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">Sources (scanned)</span><span class="bx c-ghost">Fabric tenant</span><span class="bx c-ghost">ADLS Gen2, Azure SQL</span><span class="bx c-ghost">Databricks Unity Catalog</span><span class="bx c-ghost">Amazon S3, Snowflake</span><span class="bx c-ghost">On-prem SQL Server</span></div>
+<span class="ar">scan</span>
+<div class="dg-col"><span class="bx c-purple">Purview Data Map<small>metadata · classifications · lineage</small></span><span class="ar ar-down"></span><span class="bx c-blue">Unified Catalog<small>domains · data products · glossary · quality · access requests</small></span></div>
+</div>
+<div class="dg-cap">Fabric's OneLake catalog is the primary governance experience <i>inside</i> Fabric; Purview is the enterprise-wide layer across all platforms, plus labels, DLP and audit.</div>
+</div>
+
+<h2 id="databricks-unity-catalog">Databricks Unity Catalog</h2>
+<p>Many companies run Databricks alongside Fabric, so you should know <strong>Unity Catalog (UC)</strong>, Databricks' governance layer.</p>
+<div class="dg">
+<div class="dg-title">Unity Catalog's three-level namespace</div>
+<div class="dg-row"><span class="bx c-purple">Metastore<small>one per region,<br>attached to workspaces</small></span><span class="ar"></span><span class="bx c-blue">Catalog<small>sales_prod</small></span><span class="ar"></span><span class="bx c-green">Schema<small>gold</small></span><span class="ar"></span><span class="bx c-yellow">Table / view / volume / model / function<small>orders</small></span></div>
+<div class="dg-cap">Queries use <code>catalog.schema.table</code>, e.g. <code>SELECT * FROM sales_prod.gold.orders</code>.</div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>UC concept</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Managed vs external tables</strong></td>
+<td>Managed: UC controls the storage location/lifecycle. External: data at a path you manage.</td>
+</tr>
+<tr>
+<td><strong>Storage credentials &amp; external locations</strong></td>
+<td>A managed identity (via an Azure Databricks <em>access connector</em>) + an approved ADLS path. Users never handle storage keys.</td>
+</tr>
+<tr>
+<td><strong>Volumes</strong></td>
+<td>Governed folders for non-tabular files</td>
+</tr>
+<tr>
+<td><strong>Privileges</strong></td>
+<td>SQL <code>GRANT</code>s, inherited down the hierarchy</td>
+</tr>
+<tr>
+<td><strong>Row filters &amp; column masks</strong></td>
+<td>Functions that filter rows / mask columns per user/group</td>
+</tr>
+<tr>
+<td><strong>Lineage</strong></td>
+<td>Automatic table- and column-level lineage from queries/jobs</td>
+</tr>
+<tr>
+<td><strong>Delta Sharing</strong></td>
+<td>Open protocol to share tables with other organisations or platforms</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Unity Catalog permissions</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="n">USE</span><span class="w"> </span><span class="k">CATALOG</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">CATALOG</span><span class="w"> </span><span class="n">sales_prod</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="o">`</span><span class="n">analysts</span><span class="o">`</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="n">USE</span><span class="w"> </span><span class="k">SCHEMA</span><span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="k">SCHEMA</span><span class="w">  </span><span class="n">sales_prod</span><span class="p">.</span><span class="n">gold</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="o">`</span><span class="n">analysts</span><span class="o">`</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="w">      </span><span class="k">ON</span><span class="w"> </span><span class="k">TABLE</span><span class="w">   </span><span class="n">sales_prod</span><span class="p">.</span><span class="n">gold</span><span class="p">.</span><span class="n">orders</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="o">`</span><span class="n">analysts</span><span class="o">`</span><span class="p">;</span>
+
+<span class="c1">-- Mask phone numbers for everyone except the support group</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">FUNCTION</span><span class="w"> </span><span class="n">sales_prod</span><span class="p">.</span><span class="n">gold</span><span class="p">.</span><span class="n">mask_phone</span><span class="p">(</span><span class="n">phone</span><span class="w"> </span><span class="n">STRING</span><span class="p">)</span>
+<span class="w">  </span><span class="k">RETURN</span><span class="w"> </span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">is_account_group_member</span><span class="p">(</span><span class="s1">'support'</span><span class="p">)</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">phone</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="s1">'*****'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">RIGHT</span><span class="p">(</span><span class="n">phone</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="k">END</span><span class="p">;</span>
+<span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">sales_prod</span><span class="p">.</span><span class="n">gold</span><span class="p">.</span><span class="n">customers</span><span class="w"> </span><span class="k">ALTER</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="n">phone</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">MASK</span><span class="w"> </span><span class="n">sales_prod</span><span class="p">.</span><span class="n">gold</span><span class="p">.</span><span class="n">mask_phone</span><span class="p">;</span>
+</code></pre></div>
+
+<p><strong>Fabric + Unity Catalog:</strong> Fabric can create a <strong>mirrored Azure Databricks catalog</strong>, which exposes UC tables in Fabric through shortcuts (no copy), and Purview can scan Unity Catalog. OneLake security can apply to the mirrored catalog.</p>
+<h2 id="comparing-the-governance-tools">Comparing the governance tools</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Fabric built-in (OneLake catalog)</th>
+<th>Microsoft Purview</th>
+<th>Unity Catalog</th>
+<th>AWS Lake Formation</th>
+<th>GCP Dataplex</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scope</td>
+<td>Fabric tenant</td>
+<td>Whole estate + M365</td>
+<td>Databricks (+ open APIs)</td>
+<td>AWS data lake</td>
+<td>GCP data</td>
+</tr>
+<tr>
+<td>Catalog &amp; search</td>
+<td>✅</td>
+<td>✅ (Unified Catalog)</td>
+<td>✅</td>
+<td>Glue Catalog</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Lineage</td>
+<td>item-level</td>
+<td>cross-source</td>
+<td>table/column</td>
+<td>limited</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Fine-grained access</td>
+<td>OneLake security</td>
+<td>(via protection policies)</td>
+<td>GRANTs, row filters, masks</td>
+<td>✅ row/column/cell</td>
+<td>BigQuery policy tags</td>
+</tr>
+<tr>
+<td>Sensitivity labels / DLP</td>
+<td>via Purview</td>
+<td>✅</td>
+<td>tags</td>
+<td>tags</td>
+<td>✅ (Sensitive Data Protection)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-governance-checklist-for-a-new-data-product">A governance checklist for a new data product</h2>
+<ol>
+<li><strong>Owner</strong> and contact set; description written.</li>
+<li>In the right <strong>domain</strong>; tagged.</li>
+<li><strong>Sensitivity label</strong> applied (and inherited downstream).</li>
+<li>Access through <strong>groups</strong>, least privilege; RLS/CLS where needed.</li>
+<li><strong>Endorsed</strong> (promoted, then certified after review).</li>
+<li><strong>Lineage</strong> visible end to end; documented upstream sources.</li>
+<li><strong>Data quality</strong> checks and freshness monitoring (Section 10).</li>
+<li>Retention and deletion rules (GDPR "right to be forgotten", DPDP Act in India).</li>
+</ol>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-which-feature-easy">1. Which feature? <span class="tag easy">Easy</span></h4>
+<p>Match: (a) "Which report uses this table?"; (b) "Mark this semantic model as the official revenue source"; (c) "Stop people exporting customer PII to Excel"; (d) "Find all tables containing PAN numbers across Azure SQL and S3".</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>(a) <strong>Lineage / impact analysis</strong>. (b) <strong>Certified endorsement</strong>. (c) <strong>Sensitivity labels</strong> + <strong>DLP / protection policies</strong> (Purview). (d) <strong>Purview Data Map scans</strong> with classifications.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-unity-catalog-grants-medium">2. Unity Catalog grants <span class="tag medium">Medium</span></h4>
+<p><code>analysts</code> has <code>SELECT</code> on <code>finance.gold.revenue</code> but gets "permission denied". What's missing?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><strong><code>USE CATALOG</code></strong> on <code>finance</code> and <strong><code>USE SCHEMA</code></strong> on <code>finance.gold</code>. In Unity Catalog you need usage privileges on every parent container plus <code>SELECT</code> on the table (similar to needing <code>x</code> on every parent folder for ADLS ACLs).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-interview-governance-strategy-hard">3. Interview: governance strategy <span class="tag hard">Hard</span></h4>
+<p>"Your company has Fabric, Azure Databricks and some data in S3. Leadership wants one place to find data and to control PII. What do you propose?"</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p><strong>Catalog layer:</strong> Microsoft Purview <strong>Data Map</strong> scanning the Fabric tenant, Databricks Unity Catalog, ADLS and S3, with <strong>Unified Catalog</strong> governance domains and data products as the single "find data" place for the business; inside Fabric, people also use the OneLake catalog. <strong>Platform-native enforcement:</strong> keep fine-grained access where data is queried: OneLake security in Fabric, Unity Catalog grants/masks in Databricks, IAM/Lake Formation in AWS. <strong>PII:</strong> auto-classification in Purview, <strong>sensitivity labels</strong> (inherited across Fabric), DLP policies, CLS/masking for PII columns, private networking for sensitive stores. <strong>Reduce copies:</strong> use Fabric's mirrored Databricks catalog and S3 shortcuts so the same data isn't duplicated and governed twice. <strong>Operating model:</strong> domain owners and data stewards, certification process, quality rules, quarterly access reviews and audit-log monitoring.</p>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="07-cloud/15-data-governance.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../07-cloud/14-gcp-for-data-engineers.html">← Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a><a class="next" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#what-governance-covers">What governance covers</a></li>
+<li><a href="#governance-inside-microsoft-fabric">Governance inside Microsoft Fabric</a></li>
+<li><a href="#microsoft-purview">Microsoft Purview</a></li>
+<li><a href="#databricks-unity-catalog">Databricks Unity Catalog</a></li>
+<li><a href="#comparing-the-governance-tools">Comparing the governance tools</a></li>
+<li><a href="#a-governance-checklist-for-a-new-data-product">A governance checklist for a new data product</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
