@@ -1157,6 +1157,163 @@
     stage.appendChild(wrap);
   }
 
+  // ================================================================ CLOUD (Section 7)
+  // Fabric capacity: smoothing, carry-forward overage and throttling stages.
+  // Simplified to 1-hour time points (real Fabric uses 30-second time points).
+  V["capacity-smoothing"] = {
+    title: "Fabric capacity: smoothing, carry-forward and throttling", kind: "table",
+    modes: [["healthy", "F8: nightly Spark job, smoothed over 24 h (healthy)"],
+            ["overload", "F8: a busy day of heavy interactive work (throttling)"],
+            ["scale", "Same busy day, but the admin scales F8 → F16 at 11:00"]],
+    legend: [["done", "under 100%"], ["cmp", "over 100% (overage added)"], ["swap", "throttled"], ["active", "rejected work"]],
+    gen: function (_, mode) {
+      var cap = 8, f = [], rows = [], hl = {}, carry = 0; // carry in CU-minutes
+      var head = ["time", "interactive CU", "background CU (smoothed)", "total CU", "% of capacity", "carry-forward", "stage"];
+      var plan;
+      if (mode === "healthy") {
+        // A 64 CU-hour Spark job at 02:00 is smoothed: 64/24 ≈ 2.7 CU in each of the next 24 hours.
+        plan = [["01:00", 0.5, 0], ["02:00", 0.5, 2.7], ["03:00", 0.5, 2.7], ["09:00", 3.5, 2.7], ["11:00", 4.5, 2.7], ["14:00", 4, 2.7], ["17:00", 3, 2.7], ["22:00", 0.5, 2.7]];
+      } else {
+        plan = [["09:00", 4, 3], ["10:00", 10, 3], ["11:00", 11, 3], ["12:00", 11, 3], ["13:00", 9, 3], ["14:00", 6, 3], ["15:00", 4, 3], ["16:00", 3, 3]];
+      }
+      function stageOf(mins) {
+        if (mins <= 10) return "OK (overage protection)";
+        if (mins <= 60) return "Interactive delay (+20 s)";
+        if (mins <= 1440) return "Interactive rejection";
+        return "Background rejection";
+      }
+      function push(msg) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), aux: [{ label: "capacity", items: ["F" + cap + " = " + cap + " CU", "= " + (cap * 60) + " CU-minutes per hour"] }], msg: msg }); }
+      push(mode === "healthy"
+        ? "An F8 capacity gives 8 Capacity Units (CU) every moment. Background jobs (Spark, pipelines, refreshes) are SMOOTHED: their cost is spread evenly over the next 24 hours instead of hitting all at once."
+        : "Same F8 capacity (8 CU). Today a team runs many heavy interactive queries and reports. Interactive work is smoothed over only ~5–64 minutes, so it lands almost immediately. Watch the carry-forward column.");
+      var stage = "OK (overage protection)";
+      plan.forEach(function (p, i) {
+        if (mode === "scale" && p[0] === "11:00") { cap = 16; push("11:00: the admin resizes the capacity to F16 in the Azure portal. No restart, no data moved: the same workspaces simply get 16 CU now."); }
+        var inter = p[1], bg = p[2], note = "";
+        if (stage === "Interactive rejection" || stage === "Background rejection") { note = " (" + inter + " CU of interactive work REJECTED)"; inter = 0; }
+        var total = Math.round((inter + bg) * 10) / 10, pct = Math.round(total / cap * 100);
+        var before = carry;
+        carry = Math.max(0, carry + (total - cap) * 60);
+        var mins = Math.round(carry / cap);
+        stage = stageOf(mins);
+        rows.push([p[0], String(p[1]) + (note ? " ✗" : ""), String(bg), String(total), pct + "%", carry ? mins + " min of future capacity" : "0", stage]);
+        var r = rows.length - 1;
+        hl[r + ",3"] = pct > 100 ? "cmp" : "done";
+        if (note) hl[r + ",0"] = "active";
+        if (stage !== "OK (overage protection)") hl[r + ",5"] = "swap";
+        var msg = p[0] + ": " + total + " CU used = " + pct + "% of F" + cap + ".";
+        if (mode === "healthy" && i === 1) msg = "02:00: the nightly Spark job burns 64 CU-hours in about 20 minutes (8× more than F8 can give!). Thanks to 24-hour smoothing it only adds 64 ÷ 24 ≈ 2.7 CU to each hour. No throttling.";
+        else if (pct > 100) msg += " Over 100%: the extra " + Math.round((total - cap) * 60) + " CU-minutes are borrowed from the future (carry-forward). The carry-forward would take " + mins + " minutes of full capacity to pay back → " + stage + "." + note;
+        else if (before > 0) msg += " Under 100%: the spare " + Math.round((cap - total) * 60) + " CU-minutes BURN DOWN the carry-forward" + (carry ? ", " + mins + " min left → " + stage + "." : " to zero. Throttling stops.") + note;
+        else msg += " Comfortably under 100%.";
+        push(msg);
+      });
+      push(mode === "healthy"
+        ? "Smoothing lets you size the capacity for your AVERAGE load, not the peak. Rule of thumb: watch the 'background %' line in the Capacity Metrics app; if it sits near 100% all day, scale up or optimise jobs."
+        : mode === "overload"
+        ? "Stages: ≤10 min of borrowed capacity = no throttling; 10–60 min = new interactive work delayed 20 s; 1–24 h = new interactive work rejected; >24 h = everything rejected. Fixes: scale up, pause/resume (the debt is billed and cleared), move heavy jobs to another capacity, or optimise queries."
+        : "Scaling up mid-day turned the overage into spare room that quickly burned the carry-forward down. Many teams scale up for business hours and back down at night (by script), paying per second.");
+      return f;
+    }
+  };
+
+  // How Azure decides "allowed or denied" for a storage request (RBAC, then ADLS ACLs).
+  V["rbac-check"] = {
+    title: "Can Asha read this file? Azure RBAC + ADLS ACL check", kind: "table",
+    modes: [["reader", "Asha has 'Reader' on the subscription"],
+            ["datareader", "Asha has 'Storage Blob Data Reader' on the resource group"],
+            ["acl-miss", "No data role, ACL 'r' on the file only"],
+            ["acl-ok", "No data role, ACL 'x' on folders + 'r' on the file"]],
+    legend: [["cmp", "checking"], ["found", "grants the action"], ["swap", "doesn't grant it"], ["active", "decision"]],
+    gen: function (_, mode) {
+      var head = ["scope", "role assignments / ACLs here", "covers Asha?", "grants blob READ?"];
+      var scopes = [["Management group 'corp'", "—"], ["Subscription 'data-prod'", mode === "reader" ? "Asha: Reader" : "—"],
+                    ["Resource group 'rg-lake'", mode === "datareader" ? "Asha: Storage Blob Data Reader" : "—"], ["Storage account 'stlake'", "—"],
+                    ["Container 'raw'", mode.indexOf("acl") === 0 ? "ACL: Asha " + (mode === "acl-ok" ? "--x" : "---") : "—"],
+                    ["Folder 'sales/'", mode.indexOf("acl") === 0 ? "ACL: Asha " + (mode === "acl-ok" ? "--x" : "---") : "—"],
+                    ["File 'orders.csv'", mode.indexOf("acl") === 0 ? "ACL: Asha r--" : "—"]];
+      var rows = scopes.map(function (s) { return [s[0], s[1], "", ""]; }), hl = {}, f = [];
+      function push(msg) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), msg: msg }); }
+      push("Request: Asha's notebook calls GET https://stlake.dfs.core.windows.net/raw/sales/orders.csv. First Entra ID checks who she is and gives a token; then Azure checks what she may do.");
+      var rbacGrant = false;
+      for (var i = 0; i < 4; i++) {
+        hl[i + ",0"] = "cmp";
+        var has = scopes[i][1] !== "—";
+        rows[i][2] = has ? "yes" : "no";
+        if (has) {
+          var grants = mode === "datareader";
+          rows[i][3] = grants ? "yes (data action)" : "no (control plane only)";
+          hl[i + ",2"] = grants ? "found" : "swap";
+          if (grants) rbacGrant = true;
+          push(mode === "reader"
+            ? "Asha has 'Reader' at the subscription. It is inherited by everything below, BUT Reader is a control-plane role: it lets her SEE the storage account in the portal, not read the data inside it."
+            : "'Storage Blob Data Reader' at the resource group is inherited by every storage account, container and file in it. It contains the data action …/blobs/read. Granted!");
+        } else {
+          rows[i][3] = "—"; push("RBAC: nothing assigned to Asha at " + scopes[i][0] + ". Move down (roles assigned higher up are inherited downward).");
+        }
+        delete hl[i + ",0"];
+      }
+      if (rbacGrant) {
+        hl["6,2"] = "active"; rows[6][3] = "ALLOWED ✓";
+        push("RBAC allowed the read, so ADLS doesn't even look at ACLs. Result: 200 OK. Simple, but the role covers EVERY container in every account in the group: is that least privilege?");
+        return f;
+      }
+      push("No RBAC data role grants the read. Because this account has a hierarchical namespace (ADLS Gen2), Azure now checks POSIX-style ACLs, from the container down to the file.");
+      var ok = true;
+      for (var j = 4; j < 7; j++) {
+        hl[j + ",0"] = "cmp";
+        var need = j < 6 ? "x (execute = traverse the folder)" : "r (read the file)";
+        var good = mode === "acl-ok" || j === 6;
+        rows[j][2] = "yes"; rows[j][3] = good ? "yes: has " + need.split(" ")[0] : "no: needs " + need;
+        hl[j + ",2"] = good ? "found" : "swap";
+        if (mode === "reader") { rows[j][1] = "—"; rows[j][2] = "no"; rows[j][3] = "no ACL entry for Asha"; hl[j + ",2"] = "swap"; push("ACLs: " + scopes[j][0] + " has no ACL entry for Asha (only the owner and the 'other' entry, which grants nothing)."); ok = false; break; }
+        push(scopes[j][0] + " needs " + need + ". " + (good ? "Present." : "Missing!"));
+        if (!good) { ok = false; break; }
+        delete hl[j + ",0"];
+      }
+      hl["6,2"] = "active"; rows[6][3] = ok ? "ALLOWED ✓" : "DENIED ✗ (403)";
+      if (mode === "reader") { push("403 AuthorizationPermissionMismatch: neither RBAC nor ACLs grant a data read."); }
+      else push(ok ? "Execute on every parent folder + read on the file → 200 OK. ACLs gave access to exactly one file and nothing else: very fine-grained least privilege."
+              : "403 AuthorizationPermissionMismatch. Classic mistake: you must have EXECUTE on every parent folder to reach a file, not just read on the file. Tip: set 'default ACLs' on folders so new files inherit them.");
+      if (mode === "reader") push("Fix: add a DATA role ('Storage Blob Data Reader') at the narrowest scope that makes sense (the container), or use ACLs. 'Reader', 'Contributor' and even 'Owner' don't include data actions.");
+      return f;
+    }
+  };
+
+  // Terraform: compare code, state and the real cloud, then plan.
+  V["terraform-plan"] = {
+    title: "terraform plan: code vs state vs real Azure", kind: "table",
+    modes: [["first", "First run: nothing exists yet"], ["update", "You change the capacity SKU F2 → F8 in code"],
+            ["drift", "Someone deleted the container by hand in the portal"], ["replace", "You rename the storage account in code"]],
+    legend: [["cmp", "comparing"], ["found", "+ create / ~ update"], ["swap", "-/+ replace or - destroy"], ["done", "no change"]],
+    gen: function (_, mode) {
+      var R = [["azurerm_resource_group.lake", "rg-lake"], ["azurerm_storage_account.lake", mode === "replace" ? "stlakeprod01 (was stlake01)" : "stlake01"],
+               ["azurerm_storage_container.raw", "raw"], ["azurerm_fabric_capacity.main", mode === "update" ? "fcapdev, sku F8 (was F2)" : "fcapdev, sku F2"],
+               ["fabric_workspace.sales", "ws-sales"]];
+      var head = ["resource address", "in code (.tf)", "in state file", "in Azure now", "plan"];
+      var rows = R.map(function (r) { return [r[0], r[1], mode === "first" ? "—" : "✓", "", ""]; }), hl = {}, f = [];
+      var add = 0, chg = 0, del = 0;
+      function push(msg) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), aux: [{ label: "summary", items: [add + " to add", chg + " to change", del + " to destroy"] }], msg: msg }); }
+      push("terraform plan reads three things: your .tf code (desired), the state file (what Terraform created last time), and the real cloud (refreshed via the APIs). Then it works out the smallest set of changes.");
+      R.forEach(function (r, i) {
+        hl[i + ",0"] = "cmp";
+        var real = "exists", act = "no change", cls = "done", msg = r[0] + ": code, state and Azure agree. Nothing to do.";
+        if (mode === "first") { real = "—"; act = "+ create"; cls = "found"; add++; msg = r[0] + " is in the code but not in state or Azure → create it."; }
+        else if (mode === "update" && i === 3) { real = "sku F2"; act = "~ update in place"; cls = "found"; chg++; msg = "The capacity exists with sku F2, code says F8 → update in place (a resize; the capacity keeps its ID)."; }
+        else if (mode === "drift" && i === 2) { real = "MISSING"; act = "+ create"; cls = "found"; add++; msg = "State says the 'raw' container exists, but the refresh finds it's gone (drift: someone clicked Delete). Plan: create it again so reality matches code."; }
+        else if (mode === "replace" && i === 1) { real = "stlake01"; act = "-/+ replace"; cls = "swap"; add++; del++; msg = "A storage account's name can't be changed in place. Terraform must DESTROY stlake01 and CREATE a new one. All data in it would be lost!"; }
+        else if (mode === "replace" && i === 2) { real = "exists"; act = "-/+ replace"; cls = "swap"; add++; del++; msg = "The container lives inside the account being replaced, so it's replaced too."; }
+        rows[i][3] = real; rows[i][4] = act; hl[i + ",3"] = cls; delete hl[i + ",0"];
+        push(msg);
+      });
+      push(mode === "first" ? "Plan: 5 to add. 'terraform apply' creates them in dependency order (resource group → account → container; capacity → workspace) and writes the state file."
+        : mode === "update" ? "Plan: 1 to change. Review, then apply. The same code with a different variable file gives F2 in dev and F64 in prod."
+        : mode === "drift" ? "Plan: 1 to add. IaC heals drift, which is why teams forbid manual portal changes in prod (or lock them with Azure Policy / resource locks)."
+        : "Plan: 2 to add, 2 to destroy. ALWAYS read the plan before apply. Protect data stores with lifecycle { prevent_destroy = true } and a resource lock so a rename can't wipe your lake.");
+      return f;
+    }
+  };
+
   // ================================================================ PLAYER
   function mount(div) {
     var name = div.dataset.viz, def = V[name];

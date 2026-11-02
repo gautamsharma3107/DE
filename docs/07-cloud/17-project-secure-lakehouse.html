@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project: a secure ADLS + Fabric platform · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" open><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a class="active" data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Architecture &amp; practice</span><span class="time">⏱ 120 min</span></div><article class="lesson" data-lesson="07-cloud/17-project-secure-lakehouse.html"><h1 id="project-a-secure-adls-fabric-platform">Project: a secure ADLS + Fabric platform</h1>
+<p>Time to put the whole section together. You'll build a small but <strong>production-shaped</strong> platform: a locked-down ADLS Gen2 account, a Key Vault, a Fabric workspace with its own identity, a shortcut that reads through the storage firewall, and a notebook that uses a secret, all described in Terraform. This is a great project to describe in interviews.</p>
+<h2 id="what-youll-build">What you'll build</h2>
+<div class="dg">
+<div class="dg-title">Target architecture</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">Azure: rg-dataproj-dev</span><span class="bx c-blue">stdataprojdev01 (ADLS Gen2)<small>containers: raw · curated<br>shared keys OFF · public access: selected networks only<br>resource instance rule → ws-dataproj-dev</small></span><span class="bx c-yellow">kv-dataproj-dev<small>secret: weather-api-key<br>RBAC · purge protection</small></span><span class="bx c-yellow">Fabric capacity F2<small>paused when idle</small></span><span class="bx c-ghost">Budget ₹2,000/month + alerts</span></div>
+<span class="ar ar-both">trusted workspace<br>access</span>
+<div class="dg-col"><span class="dg-label">Fabric: ws-dataproj-dev</span><span class="bx c-green">Workspace identity<small>Storage Blob Data Reader on raw<br>Key Vault Secrets User</small></span><span class="bx c-green">lh_dataproj<small>shortcut: Files/raw_vendor → ADLS raw/vendor</small></span><span class="bx c-green">nb_ingest_weather<small>reads secret · calls API · writes bronze</small></span></div>
+</div>
+</div>
+
+<div class="admonition warning">
+<p class="admonition-title">Costs and SKU</p>
+<p>Trusted workspace access needs a <strong>paid F SKU</strong> (not the trial). An <strong>F2</strong> costs little per hour; <strong>pause it</strong> whenever you stop working, and set the budget first. Delete everything at the end with <code>terraform destroy</code>. If you only have the trial, do steps 1–3 and 6 and use a public-network storage account for the shortcut.</p>
+</div>
+<h2 id="step-0-prerequisites">Step 0: Prerequisites</h2>
+<ul>
+<li>An Azure subscription where you can create resource groups and <strong>assign roles</strong> (Owner, or Contributor + Role Based Access Control Administrator).</li>
+<li>Azure CLI and Terraform installed (or use <strong>Cloud Shell</strong>, which has both).</li>
+<li>A Fabric tenant where you can create workspaces; the tenant setting for workspace identities and (for API automation) service principals enabled by your admin.</li>
+</ul>
+<div class="highlight"><pre><span></span><code>az<span class="w"> </span>login
+az<span class="w"> </span>account<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--subscription<span class="w"> </span><span class="s2">"&lt;your-subscription&gt;"</span>
+az<span class="w"> </span>account<span class="w"> </span>show<span class="w"> </span>--query<span class="w"> </span><span class="s2">"{sub:id, tenant:tenantId, me:user.name}"</span><span class="w"> </span>-o<span class="w"> </span>table
+</code></pre></div>
+
+<h2 id="step-1-budget-first">Step 1: Budget first</h2>
+<p>In the portal: <strong>Cost Management → Budgets → Add</strong>, scope = your subscription or the resource group, ₹2,000 monthly, alerts at 50%, 80%, 100% to your email. (Or add an <code>azurerm_consumption_budget_resource_group</code> to the Terraform below.)</p>
+<h2 id="step-2-terraform-for-the-azure-side">Step 2: Terraform for the Azure side</h2>
+<p>Create a folder <code>dataproj/</code> with these files.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># providers.tf</span>
+<span class="nb">terraform</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nb">required_providers</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">azurerm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"hashicorp/azurerm", version = "~&gt; 4.0"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="nb">fabric</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"microsoft/fabric",  version = "~&gt; 1.0"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="kr">provider</span><span class="w"> </span><span class="nv">"azurerm"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nb">features</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">key_vault</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">purge_soft_delete_on_destroy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">false</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="na">subscription_id</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="nv">var.subscription_id</span>
+<span class="w">  </span><span class="na">storage_use_azuread</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span><span class="c1">     # needed because shared keys are disabled</span>
+<span class="p">}</span>
+<span class="kr">provider</span><span class="w"> </span><span class="nv">"fabric"</span><span class="w"> </span><span class="p">{}</span><span class="c1">             # uses your az login</span>
+<span class="kr">data</span><span class="w"> </span><span class="nc">"azurerm_client_config"</span><span class="w"> </span><span class="nv">"me"</span><span class="w"> </span><span class="p">{}</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># variables.tf</span>
+<span class="kr">variable</span><span class="w"> </span><span class="nv">"subscription_id"</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">}</span>
+<span class="kr">variable</span><span class="w"> </span><span class="nv">"location"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">type</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">  </span><span class="na">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"centralindia"</span>
+<span class="p">}</span>
+<span class="kr">variable</span><span class="w"> </span><span class="nv">"my_upn"</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">}</span><span class="c1">          # you@contoso.com, becomes capacity admin</span>
+<span class="kr">variable</span><span class="w"> </span><span class="nv">"suffix"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">type</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">  </span><span class="na">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"dev01"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># azure.tf</span>
+<span class="nb">locals</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"dev", project = "dataproj", managed_by = "terraform"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_resource_group"</span><span class="w"> </span><span class="nv">"rg"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">name</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"rg-dataproj-dev"</span>
+<span class="w">  </span><span class="na">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.location</span>
+<span class="w">  </span><span class="na">tags</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="nv">local.tags</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_storage_account"</span><span class="w"> </span><span class="nv">"lake"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">name</span><span class="w">                            </span><span class="o">=</span><span class="w"> </span><span class="s2">"stdataproj${var.suffix}"</span>
+<span class="w">  </span><span class="na">resource_group_name</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_resource_group.rg.name</span>
+<span class="w">  </span><span class="na">location</span><span class="w">                        </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_resource_group.rg.location</span>
+<span class="w">  </span><span class="na">account_tier</span><span class="w">                    </span><span class="o">=</span><span class="w"> </span><span class="s2">"Standard"</span>
+<span class="w">  </span><span class="na">account_replication_type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"LRS"</span>
+<span class="w">  </span><span class="na">is_hns_enabled</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<span class="w">  </span><span class="na">shared_access_key_enabled</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="no">false</span>
+<span class="w">  </span><span class="na">allow_nested_items_to_be_public</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">false</span>
+<span class="w">  </span><span class="na">min_tls_version</span><span class="w">                 </span><span class="o">=</span><span class="w"> </span><span class="s2">"TLS1_2"</span>
+<span class="w">  </span><span class="na">tags</span><span class="w">                            </span><span class="o">=</span><span class="w"> </span><span class="nv">local.tags</span>
+
+<span class="w">  </span><span class="nb">blob_properties</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">delete_retention_policy</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">days</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">7</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="nb">container_delete_retention_policy</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">days</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">7</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="c1">  # Network rules are added in step 5, after the workspace exists.</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_storage_container"</span><span class="w"> </span><span class="nv">"zones"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">for_each</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="nf">toset</span><span class="p">([</span><span class="s2">"raw", "curated"</span><span class="p">])</span>
+<span class="w">  </span><span class="na">name</span><span class="w">               </span><span class="o">=</span><span class="w"> </span><span class="nv">each.key</span>
+<span class="w">  </span><span class="na">storage_account_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_storage_account.lake.id</span>
+<span class="p">}</span>
+
+<span class="c1"># You (the human) can upload test files</span>
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_role_assignment"</span><span class="w"> </span><span class="nv">"me_lake"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">scope</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_storage_account.lake.id</span>
+<span class="w">  </span><span class="na">role_definition_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Storage Blob Data Contributor"</span>
+<span class="w">  </span><span class="na">principal_id</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="nv">data.azurerm_client_config.me.object_id</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_key_vault"</span><span class="w"> </span><span class="nv">"kv"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">name</span><span class="w">                       </span><span class="o">=</span><span class="w"> </span><span class="s2">"kv-dataproj-${var.suffix}"</span>
+<span class="w">  </span><span class="na">resource_group_name</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_resource_group.rg.name</span>
+<span class="w">  </span><span class="na">location</span><span class="w">                   </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_resource_group.rg.location</span>
+<span class="w">  </span><span class="na">tenant_id</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="nv">data.azurerm_client_config.me.tenant_id</span>
+<span class="w">  </span><span class="na">sku_name</span><span class="w">                   </span><span class="o">=</span><span class="w"> </span><span class="s2">"standard"</span>
+<span class="w">  </span><span class="na">rbac_authorization_enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span><span class="c1">    # azurerm 4.x name; older versions: enable_rbac_authorization</span>
+<span class="w">  </span><span class="na">purge_protection_enabled</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<span class="w">  </span><span class="na">soft_delete_retention_days</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">7</span>
+<span class="w">  </span><span class="na">tags</span><span class="w">                       </span><span class="o">=</span><span class="w"> </span><span class="nv">local.tags</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_role_assignment"</span><span class="w"> </span><span class="nv">"me_kv"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">scope</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_key_vault.kv.id</span>
+<span class="w">  </span><span class="na">role_definition_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Key Vault Secrets Officer"</span>
+<span class="w">  </span><span class="na">principal_id</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="nv">data.azurerm_client_config.me.object_id</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_fabric_capacity"</span><span class="w"> </span><span class="nv">"cap"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">name</span><span class="w">                   </span><span class="o">=</span><span class="w"> </span><span class="s2">"fcapdataproj${var.suffix}"</span>
+<span class="w">  </span><span class="na">resource_group_name</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_resource_group.rg.name</span>
+<span class="w">  </span><span class="na">location</span><span class="w">               </span><span class="o">=</span><span class="w"> </span><span class="nv">var.location</span>
+<span class="w">  </span><span class="na">administration_members</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="nv">var.my_upn</span><span class="p">]</span>
+<span class="w">  </span><span class="nb">sku</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"F2"</span>
+<span class="w">    </span><span class="na">tier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Fabric"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="na">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">local.tags</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="step-3-terraform-for-the-fabric-side">Step 3: Terraform for the Fabric side</h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># fabric.tf</span>
+<span class="kr">data</span><span class="w"> </span><span class="nc">"fabric_capacity"</span><span class="w"> </span><span class="nv">"cap"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">display_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_fabric_capacity.cap.name</span>
+<span class="w">  </span><span class="na">depends_on</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="nv">azurerm_fabric_capacity.cap</span><span class="p">]</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"fabric_workspace"</span><span class="w"> </span><span class="nv">"ws"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">display_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"ws-dataproj-dev"</span>
+<span class="w">  </span><span class="na">description</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"Section 7 project: secure ADLS + Fabric"</span>
+<span class="w">  </span><span class="na">capacity_id</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="nv">data.fabric_capacity.cap.id</span>
+<span class="w">  </span><span class="nb">identity</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"SystemAssigned"</span><span class="w"> </span><span class="p">}</span><span class="c1">     # the workspace identity</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"fabric_lakehouse"</span><span class="w"> </span><span class="nv">"lh"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">display_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"lh_dataproj"</span>
+<span class="w">  </span><span class="na">workspace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">fabric_workspace.ws.id</span>
+<span class="p">}</span>
+
+<span class="c1"># Workspace identity: read raw, read secrets</span>
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_role_assignment"</span><span class="w"> </span><span class="nv">"ws_reads_lake"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">scope</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_storage_account.lake.id</span><span class="c1">    # trusted access needs the role at account scope</span>
+<span class="w">  </span><span class="na">role_definition_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Storage Blob Data Reader"</span>
+<span class="w">  </span><span class="na">principal_id</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="nv">fabric_workspace.ws.identity.service_principal_id</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_role_assignment"</span><span class="w"> </span><span class="nv">"ws_reads_secrets"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">scope</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_key_vault.kv.id</span>
+<span class="w">  </span><span class="na">role_definition_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Key Vault Secrets User"</span>
+<span class="w">  </span><span class="na">principal_id</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="nv">fabric_workspace.ws.identity.service_principal_id</span>
+<span class="p">}</span>
+
+<span class="c1"># Trusted workspace access expects the workspace identity to be a Contributor in its own workspace</span>
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"fabric_workspace_role_assignment"</span><span class="w"> </span><span class="nv">"ws_identity_contributor"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">workspace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">fabric_workspace.ws.id</span>
+<span class="w">  </span><span class="nb">principal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">id</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nv">fabric_workspace.ws.identity.service_principal_id</span>
+<span class="w">    </span><span class="na">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"ServicePrincipal"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="na">role</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Contributor"</span>
+<span class="p">}</span>
+
+<span class="kr">output</span><span class="w"> </span><span class="nv">"workspace_id"</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="na">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">fabric_workspace.ws.id</span><span class="w"> </span><span class="p">}</span>
+<span class="kr">output</span><span class="w"> </span><span class="nv">"dfs_endpoint"</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="na">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_storage_account.lake.primary_dfs_endpoint</span><span class="w"> </span><span class="p">}</span>
+<span class="kr">output</span><span class="w"> </span><span class="nv">"vault_uri"</span><span class="w">     </span><span class="p">{</span><span class="w"> </span><span class="na">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_key_vault.kv.vault_uri</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>dataproj
+cat<span class="w"> </span>&gt;<span class="w"> </span>dev.tfvars<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<span class="s">subscription_id = "&lt;your-subscription-id&gt;"</span>
+<span class="s">my_upn          = "you@yourtenant.com"</span>
+<span class="s">EOF</span>
+terraform<span class="w"> </span>init
+terraform<span class="w"> </span>plan<span class="w">  </span>-var-file<span class="o">=</span>dev.tfvars<span class="w"> </span>-out<span class="o">=</span>tfplan<span class="w">     </span><span class="c1"># read it! expect 13 to add</span>
+terraform<span class="w"> </span>apply<span class="w"> </span>tfplan
+</code></pre></div>
+
+<div class="admonition note">
+<p class="admonition-title">Check the provider docs</p>
+<p>Pin the versions you test with. If an argument name differs in your provider version (they evolve), <code>terraform validate</code> tells you, and the Terraform Registry page for each resource has the current shape.</p>
+</div>
+<h2 id="step-4-put-test-data-and-a-secret-in-place">Step 4: Put test data and a secret in place</h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># A small vendor file into raw/vendor/</span>
+<span class="nb">printf</span><span class="w"> </span><span class="s2">"order_id,store,amount\n1,Pune,250.00\n2,Mumbai,120.50\n3,Pune,99.99\n"</span><span class="w"> </span>&gt;<span class="w"> </span>orders.csv
+az<span class="w"> </span>storage<span class="w"> </span>fs<span class="w"> </span>file<span class="w"> </span>upload<span class="w"> </span>--account-name<span class="w"> </span>stdataprojdev01<span class="w"> </span>--file-system<span class="w"> </span>raw<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--path<span class="w"> </span>vendor/orders.csv<span class="w"> </span>--source<span class="w"> </span>orders.csv<span class="w"> </span>--auth-mode<span class="w"> </span>login
+
+<span class="c1"># A secret (get a free key from any weather API, or use a dummy value)</span>
+az<span class="w"> </span>keyvault<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--vault-name<span class="w"> </span>kv-dataproj-dev01<span class="w"> </span>--name<span class="w"> </span>weather-api-key<span class="w"> </span>--value<span class="w"> </span><span class="s2">"&lt;your-key&gt;"</span>
+</code></pre></div>
+
+<h2 id="step-5-close-the-firewall-allow-only-your-workspace">Step 5: Close the firewall, allow only your workspace</h2>
+<p>Now lock the storage account so only selected networks, <strong>plus your Fabric workspace</strong>, can reach it. Add a <code>network_rules</code> block to the storage account in <code>azure.tf</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nb">network_rules</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">default_action</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Deny"</span>
+<span class="w">    </span><span class="na">bypass</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"AzureServices"</span><span class="p">]</span>
+<span class="w">    </span><span class="na">ip_rules</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="nv">var.my_ip</span><span class="p">]</span><span class="c1">                    # so YOU can still upload from your machine</span>
+<span class="w">    </span><span class="nb">private_link_access</span><span class="w"> </span><span class="p">{</span><span class="c1">                           # the resource instance rule for trusted workspace access</span>
+<span class="w">      </span><span class="na">endpoint_resource_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/Fabric/providers/Microsoft.Fabric/workspaces/${fabric_workspace.ws.id}"</span>
+<span class="w">      </span><span class="na">endpoint_tenant_id</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nv">data.azurerm_client_config.me.tenant_id</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+</code></pre></div>
+
+<p>Add <code>variable "my_ip" { type = string }</code> and your public IP (<code>curl ifconfig.me</code>) to <code>dev.tfvars</code>, then <code>terraform plan</code> (expect <strong>1 to change</strong>) and <code>apply</code>.</p>
+<p>The odd-looking resource ID (an all-zero subscription and resource group <code>Fabric</code>) is the documented format for a Fabric workspace in a resource instance rule. Resource instance rules for Fabric workspaces must be created through an <strong>ARM template, PowerShell or IaC</strong> like this (creating them in the portal UI isn't supported). Two more gotchas from the docs: the workspace identity should itself be a <strong>Contributor in the workspace</strong> (Manage access → add it), and an Entra <strong>Conditional Access policy for all workload identities</strong> blocks trusted access unless the workspace identity is excluded.</p>
+<div class="walk" data-title="What happens when the shortcut reads through the firewall">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">lh_dataproj shortcut</span><span class="ar hot">token for ws-dataproj-dev</span><span class="bx c-purple">Entra ID</span></div>
+</div>
+<p class="say">The shortcut's connection uses <strong>workspace identity</strong> authentication, so Fabric fetches a token for the workspace's service principal. No secret anywhere.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Fabric (Microsoft backbone)</span><span class="ar hot">request + token</span><span class="bx c-blue">stdataprojdev01 firewall<small>default: Deny<br>resource instance rule: ws-dataproj-dev ✓</small></span></div>
+</div>
+<p class="say">The storage firewall would block the internet, but the <strong>resource instance rule</strong> trusts requests coming from this specific Fabric workspace.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">RBAC check</span><span class="bx c-green">workspace identity = Storage Blob Data Reader ✓</span><span class="ar">200 OK</span></div>
+</div>
+<p class="say">Network allowed it, then RBAC authorises it: the identity has a data role at account scope. Both layers had to say yes.</p>
+</div>
+</div>
+<h2 id="step-6-create-the-shortcut-in-fabric">Step 6: Create the shortcut in Fabric</h2>
+<ol>
+<li>Open <strong>ws-dataproj-dev → lh_dataproj</strong>. (If the capacity is paused, resume it first.)</li>
+<li>On <strong>Files</strong>, choose <strong>New shortcut → Azure Data Lake Storage Gen2</strong>.</li>
+<li>URL: <code>https://stdataprojdev01.dfs.core.windows.net</code> (the <strong>DFS</strong> endpoint). Authentication kind: <strong>Workspace identity</strong>.</li>
+<li>Choose <code>raw/vendor</code>, name the shortcut <code>raw_vendor</code>, create.</li>
+<li>You should see <code>orders.csv</code> under <strong>Files/raw_vendor</strong>. Try the same from your laptop's browser outside your allowed IP: the storage account refuses.</li>
+</ol>
+<p>Shortcuts can also be created by API or Terraform (<code>fabric_shortcut</code> in recent provider versions) for full automation.</p>
+<h2 id="step-7-a-notebook-that-uses-everything">Step 7: A notebook that uses everything</h2>
+<p>Create notebook <strong>nb_ingest_weather</strong> attached to <code>lh_dataproj</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span><span class="o">,</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">functions</span> <span class="k">as</span> <span class="n">F</span>
+
+<span class="c1"># 1. Read the vendor file through the shortcut (no copy was made)</span>
+<span class="n">orders</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw_vendor/orders.csv"</span><span class="p">)</span>
+<span class="n">orders</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"decimal(10,2)"</span><span class="p">))</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"delta"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"bronze_vendor_orders"</span><span class="p">)</span>
+
+<span class="c1"># 2. Read a secret from Key Vault (as the identity running the notebook)</span>
+<span class="n">vault</span> <span class="o">=</span> <span class="s2">"https://kv-dataproj-dev01.vault.azure.net/"</span>
+<span class="n">api_key</span> <span class="o">=</span> <span class="n">notebookutils</span><span class="o">.</span><span class="n">credentials</span><span class="o">.</span><span class="n">getSecret</span><span class="p">(</span><span class="n">vault</span><span class="p">,</span> <span class="s2">"weather-api-key"</span><span class="p">)</span>
+
+<span class="c1"># 3. Call an API and land the result in bronze, with load metadata</span>
+<span class="n">city</span> <span class="o">=</span> <span class="s2">"Pune"</span>
+<span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"https://api.example-weather.com/v1/current"</span><span class="p">,</span>
+                    <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="s2">"q"</span><span class="p">:</span> <span class="n">city</span><span class="p">,</span> <span class="s2">"key"</span><span class="p">:</span> <span class="n">api_key</span><span class="p">},</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+<span class="n">row</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"city"</span><span class="p">:</span> <span class="n">city</span><span class="p">,</span> <span class="s2">"payload"</span><span class="p">:</span> <span class="n">resp</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
+       <span class="s2">"loaded_at"</span><span class="p">:</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()}</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([</span><span class="n">row</span><span class="p">])</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"append"</span><span class="p">)</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"delta"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"bronze_weather_raw"</span><span class="p">)</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">"SELECT store, SUM(amount) AS revenue FROM bronze_vendor_orders GROUP BY store"</span><span class="p">))</span>
+</code></pre></div>
+
+<p>When <em>you</em> run the notebook interactively, <code>getSecret</code> uses <strong>your</strong> identity (you have Secrets Officer). When a <strong>pipeline</strong> runs it on a schedule, it runs under the pipeline's configured identity; make sure that identity also has <code>Key Vault Secrets User</code>. Replace the weather URL with a real API of your choice (or skip step 3 if you don't have one).</p>
+<h2 id="step-8-verify-the-security">Step 8: Verify the security</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>curl https://stdataprojdev01.dfs.core.windows.net/raw?resource=filesystem</code> from a network not in <code>ip_rules</code></td>
+<td><strong>403</strong> (blocked by firewall)</td>
+</tr>
+<tr>
+<td>Remove the workspace identity's Storage Blob Data Reader role, refresh the shortcut</td>
+<td>Fails with an authorization error; restore the role</td>
+</tr>
+<tr>
+<td><code>az storage account keys list ...</code> then use the key</td>
+<td>Request rejected: shared key access is disabled</td>
+</tr>
+<tr>
+<td>Delete <code>raw/vendor/orders.csv</code> and restore it</td>
+<td>Works within 7 days (soft delete)</td>
+</tr>
+<tr>
+<td>Storage → Monitoring → Logs (after enabling diagnostics): <code>StorageBlobLogs</code></td>
+<td>You can see the workspace identity's reads</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-9-operate-and-clean-up">Step 9: Operate and clean up</h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># Pause the capacity when you're done for the day</span>
+<span class="nv">CAP</span><span class="o">=</span><span class="k">$(</span>az<span class="w"> </span>resource<span class="w"> </span>show<span class="w"> </span>-g<span class="w"> </span>rg-dataproj-dev<span class="w"> </span>-n<span class="w"> </span>fcapdataprojdev01<span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>--resource-type<span class="w"> </span>Microsoft.Fabric/capacities<span class="w"> </span>--query<span class="w"> </span>id<span class="w"> </span>-o<span class="w"> </span>tsv<span class="k">)</span>
+az<span class="w"> </span>resource<span class="w"> </span>invoke-action<span class="w"> </span>--ids<span class="w"> </span><span class="nv">$CAP</span><span class="w"> </span>--action<span class="w"> </span><span class="nb">suspend</span>
+
+<span class="c1"># At the end of the project: remove everything Terraform created</span>
+terraform<span class="w"> </span>destroy<span class="w"> </span>-var-file<span class="o">=</span>dev.tfvars
+</code></pre></div>
+
+<p>(Key Vault purge protection means the vault name stays reserved for the retention period after destroy. That's the point of purge protection.)</p>
+<h2 id="extensions">Extensions</h2>
+<ol>
+<li>Add <strong>private endpoints</strong> for storage (<code>dfs</code>, <code>blob</code>) and Key Vault in a VNet, plus private DNS zones, and use a <strong>managed private endpoint</strong> from the workspace for Spark.</li>
+<li>Add a <strong>pipeline</strong> that runs the notebook daily at 07:00 with retries and a Teams alert (Section 4).</li>
+<li>Move the Terraform into <strong>GitHub Actions</strong> with <strong>OIDC federation</strong> (Lesson 6) and a plan-on-PR workflow.</li>
+<li>Apply a <strong>sensitivity label</strong> to the lakehouse and check that it's inherited by a semantic model built on it.</li>
+<li>Build a <strong>cost report</strong>: export Cost Management data daily to the lake and visualise it in Power BI.</li>
+</ol>
+<h2 id="how-to-describe-this-project-in-an-interview">How to describe this project in an interview</h2>
+<blockquote>
+<p>"I built a secure ingestion platform on Azure and Fabric, fully in Terraform. The ADLS Gen2 lake had shared keys disabled and a deny-by-default firewall; Fabric accessed it through <strong>trusted workspace access</strong> using the <strong>workspace identity</strong>, so there were <strong>no secrets</strong> for storage at all. API keys lived in <strong>Key Vault</strong> with RBAC and purge protection, read at runtime by the notebook. I applied <strong>least privilege</strong> (Reader at the narrowest scope that trusted access supports), soft delete for recovery, a budget with alerts, and paused the capacity when idle, which kept the dev environment under ₹2,000 a month."</p>
+</blockquote>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-why-account-scope-medium">1. Why account scope? <span class="tag medium">Medium</span></h4>
+<p>Why does the workspace identity get Storage Blob Data Reader at the <strong>storage account</strong> scope rather than the <code>raw</code> container?</p>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Trusted workspace access requires the authenticating principal to have a Storage Blob Data Reader/Contributor/Owner role at the <strong>storage account</strong> scope (per the Fabric documentation). Normally you'd scope to the container for least privilege; to compensate, keep only data that workspace may read in this account, or use separate storage accounts per sensitivity level. For shortcuts, the docs also allow a narrower option: <strong>Storage Blob Delegator</strong> at account scope plus access at the <strong>folder level</strong> (a container-scoped role or folder ACLs).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-debug-the-shortcut-hard">2. Debug the shortcut <span class="tag hard">Hard</span></h4>
+<p>After closing the firewall, the shortcut shows "Access denied". List what you'd check, in order.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<ol>
+<li>The connection really uses <strong>Workspace identity</strong> (not your account) and the <strong>DFS</strong> URL.</li>
+<li>The workspace has a <strong>workspace identity</strong>, and the capacity is a paid <strong>F SKU</strong> in a supported state (not trial, not paused).</li>
+<li>The <strong>resource instance rule</strong> on the storage account points at the right workspace ID and tenant.</li>
+<li>The identity has <strong>Storage Blob Data Reader/Contributor at account scope</strong> (wait a few minutes after assigning roles).</li>
+<li>Storage <strong>diagnostic logs</strong> (<code>StorageBlobLogs</code>): status code and <code>AuthenticationType</code>/error to distinguish network vs RBAC failures.</li>
+<li>Any ACLs/OneLake security on the lakehouse side if the error is in Fabric rather than storage.</li>
+</ol>
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="07-cloud/17-project-secure-lakehouse.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../07-cloud/16-cloud-architecture-patterns.html">← Cloud architecture patterns for data engineering</a><a class="next" href="../07-cloud/18-interview-practice.html">Cloud interview practice →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#what-youll-build">What you'll build</a></li>
+<li><a href="#step-0-prerequisites">Step 0: Prerequisites</a></li>
+<li><a href="#step-1-budget-first">Step 1: Budget first</a></li>
+<li><a href="#step-2-terraform-for-the-azure-side">Step 2: Terraform for the Azure side</a></li>
+<li><a href="#step-3-terraform-for-the-fabric-side">Step 3: Terraform for the Fabric side</a></li>
+<li><a href="#step-4-put-test-data-and-a-secret-in-place">Step 4: Put test data and a secret in place</a></li>
+<li><a href="#step-5-close-the-firewall-allow-only-your-workspace">Step 5: Close the firewall, allow only your workspace</a></li>
+<li><a href="#step-6-create-the-shortcut-in-fabric">Step 6: Create the shortcut in Fabric</a></li>
+<li><a href="#step-7-a-notebook-that-uses-everything">Step 7: A notebook that uses everything</a></li>
+<li><a href="#step-8-verify-the-security">Step 8: Verify the security</a></li>
+<li><a href="#step-9-operate-and-clean-up">Step 9: Operate and clean up</a></li>
+<li><a href="#extensions">Extensions</a></li>
+<li><a href="#how-to-describe-this-project-in-an-interview">How to describe this project in an interview</a></li>
+<li><a href="#practice">Practice</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
