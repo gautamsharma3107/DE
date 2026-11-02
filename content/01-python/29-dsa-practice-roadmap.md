@@ -1,0 +1,220 @@
+---
+title: DSA Practice Roadmap (curated problem list)
+group: Data Structures & Algorithms
+time: ongoing
+---
+
+# DSA Practice Roadmap
+
+Data engineering coding rounds are usually **LeetCode Easy–Medium** plus Python string/dict manipulation. You don't need to grind 500 problems. Solve the list below well, twice.
+
+## How to practise
+
+1. **Set a 25-minute timer** per problem. Stuck at 25? Read the hint/solution, then **close it and re-type it from memory**.
+2. **Say your approach out loud** before coding, as you would in an interview.
+3. **Write the Big-O** of every solution.
+4. **Revisit** problems after 3 days and after 2 weeks (spaced repetition).
+5. Track problems in a spreadsheet: date, pattern, solved alone? (Y/N).
+
+## Week-by-week plan (about 6 weeks, 1 hour/day)
+
+| Week | Focus | Lessons |
+|---|---|---|
+| 1 | Python warm-ups on HackerRank | Python Basics lessons |
+| 2 | Arrays, hashing, two pointers, sliding window | Arrays & Hashing |
+| 3 | Stacks, queues, linked lists, binary search | those lessons |
+| 4 | Trees, heaps | Trees, Heaps |
+| 5 | Graphs, recursion/backtracking | Graphs, Recursion |
+| 6 | Greedy, DP, mixed review | Greedy, DP |
+
+## HackerRank Python track (warm-ups)
+
+Do the [HackerRank Python domain](https://www.hackerrank.com/domains/python) Easy problems in order. They drill syntax: strings, sets, collections, itertools, date/time, regex, and built-ins. Aim to finish the Easy ones in week 1.
+
+## Core LeetCode list (≈60 problems)
+
+### Arrays & Hashing
+- [ ] [1. Two Sum](https://leetcode.com/problems/two-sum/) · Easy
+- [ ] [217. Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) · Easy
+- [ ] [242. Valid Anagram](https://leetcode.com/problems/valid-anagram/) · Easy
+- [ ] [49. Group Anagrams](https://leetcode.com/problems/group-anagrams/) · Medium
+- [ ] [347. Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) · Medium
+- [ ] [238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) · Medium
+- [ ] [128. Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) · Medium
+- [ ] [560. Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) · Medium
+
+### Two Pointers & Sliding Window
+- [ ] [125. Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) · Easy
+- [ ] [283. Move Zeroes](https://leetcode.com/problems/move-zeroes/) · Easy
+- [ ] [121. Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) · Easy
+- [ ] [167. Two Sum II](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/) · Medium
+- [ ] [15. 3Sum](https://leetcode.com/problems/3sum/) · Medium
+- [ ] [11. Container With Most Water](https://leetcode.com/problems/container-with-most-water/) · Medium
+- [ ] [3. Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) · Medium
+- [ ] [424. Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/) · Medium
+
+### Stack & Queue
+- [ ] [20. Valid Parentheses](https://leetcode.com/problems/valid-parentheses/) · Easy
+- [ ] [232. Implement Queue using Stacks](https://leetcode.com/problems/implement-queue-using-stacks/) · Easy
+- [ ] [155. Min Stack](https://leetcode.com/problems/min-stack/) · Medium
+- [ ] [150. Evaluate Reverse Polish Notation](https://leetcode.com/problems/evaluate-reverse-polish-notation/) · Medium
+- [ ] [739. Daily Temperatures](https://leetcode.com/problems/daily-temperatures/) · Medium
+
+### Binary Search
+- [ ] [704. Binary Search](https://leetcode.com/problems/binary-search/) · Easy
+- [ ] [35. Search Insert Position](https://leetcode.com/problems/search-insert-position/) · Easy
+- [ ] [153. Find Minimum in Rotated Sorted Array](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/) · Medium
+- [ ] [33. Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/) · Medium
+- [ ] [875. Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/) · Medium
+
+### Linked List
+- [ ] [206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) · Easy
+- [ ] [21. Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/) · Easy
+- [ ] [141. Linked List Cycle](https://leetcode.com/problems/linked-list-cycle/) · Easy
+- [ ] [19. Remove Nth Node From End](https://leetcode.com/problems/remove-nth-node-from-end-of-list/) · Medium
+- [ ] [2. Add Two Numbers](https://leetcode.com/problems/add-two-numbers/) · Medium
+
+### Trees
+- [ ] [104. Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/) · Easy
+- [ ] [226. Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/) · Easy
+- [ ] [100. Same Tree](https://leetcode.com/problems/same-tree/) · Easy
+- [ ] [102. Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/) · Medium
+- [ ] [98. Validate Binary Search Tree](https://leetcode.com/problems/validate-binary-search-tree/) · Medium
+- [ ] [230. Kth Smallest Element in a BST](https://leetcode.com/problems/kth-smallest-element-in-a-bst/) · Medium
+- [ ] [235. Lowest Common Ancestor of a BST](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/) · Medium
+
+### Heaps
+- [ ] [1046. Last Stone Weight](https://leetcode.com/problems/last-stone-weight/) · Easy
+- [ ] [215. Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/) · Medium
+- [ ] [973. K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/) · Medium
+- [ ] [23. Merge k Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/) · Hard
+
+### Graphs
+- [ ] [733. Flood Fill](https://leetcode.com/problems/flood-fill/) · Easy
+- [ ] [200. Number of Islands](https://leetcode.com/problems/number-of-islands/) · Medium
+- [ ] [133. Clone Graph](https://leetcode.com/problems/clone-graph/) · Medium
+- [ ] [207. Course Schedule](https://leetcode.com/problems/course-schedule/) · Medium
+- [ ] [994. Rotting Oranges](https://leetcode.com/problems/rotting-oranges/) · Medium
+
+### Recursion & Backtracking
+- [ ] [78. Subsets](https://leetcode.com/problems/subsets/) · Medium
+- [ ] [46. Permutations](https://leetcode.com/problems/permutations/) · Medium
+- [ ] [39. Combination Sum](https://leetcode.com/problems/combination-sum/) · Medium
+- [ ] [22. Generate Parentheses](https://leetcode.com/problems/generate-parentheses/) · Medium
+
+### Greedy & Intervals
+- [ ] [55. Jump Game](https://leetcode.com/problems/jump-game/) · Medium
+- [ ] [56. Merge Intervals](https://leetcode.com/problems/merge-intervals/) · Medium
+- [ ] [435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/) · Medium
+
+### Dynamic Programming
+- [ ] [70. Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) · Easy
+- [ ] [198. House Robber](https://leetcode.com/problems/house-robber/) · Medium
+- [ ] [53. Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) · Medium
+- [ ] [322. Coin Change](https://leetcode.com/problems/coin-change/) · Medium
+- [ ] [62. Unique Paths](https://leetcode.com/problems/unique-paths/) · Medium
+- [ ] [300. Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence/) · Medium
+- [ ] [1143. Longest Common Subsequence](https://leetcode.com/problems/longest-common-subsequence/) · Medium
+
+## Data-engineering-flavoured Python questions
+
+Interviewers for DE roles often skip pure algorithms and ask practical problems like these. Try each before peeking.
+
+<div class="q" markdown="1">
+#### 1. Deduplicate records keeping the latest <span class="tag medium">Medium</span>
+Given a list of `{"id", "updated_at", ...}` dicts, keep only the latest version of each `id`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def latest_per_id(records):
+    latest = {}
+    for r in records:
+        cur = latest.get(r["id"])
+        if cur is None or r["updated_at"] > cur["updated_at"]:
+            latest[r["id"]] = r
+    return list(latest.values())
+```
+O(n). The SQL version uses `ROW_NUMBER()` (SQL section).
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Flatten nested JSON <span class="tag medium">Medium</span>
+`{"a": 1, "b": {"c": 2, "d": {"e": 3}}}` → `{"a": 1, "b_c": 2, "b_d_e": 3}`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def flatten(d, parent="", sep="_"):
+    out = {}
+    for k, v in d.items():
+        key = f"{parent}{sep}{k}" if parent else k
+        if isinstance(v, dict):
+            out.update(flatten(v, key, sep))
+        else:
+            out[key] = v
+    return out
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Sessionize events <span class="tag medium">Medium</span>
+Given sorted timestamps (seconds) for one user, split them into sessions: a new session starts when the gap is more than 30 minutes. Return the number of sessions.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def count_sessions(timestamps, gap=1800):
+    if not timestamps:
+        return 0
+    sessions = 1
+    for prev, cur in zip(timestamps, timestamps[1:]):
+        if cur - prev > gap:
+            sessions += 1
+    return sessions
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Join two lists of dicts <span class="tag medium">Medium</span>
+Inner-join `orders` (`customer_id`, `amount`) with `customers` (`id`, `name`) without pandas.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def hash_join(orders, customers):
+    by_id = {c["id"]: c for c in customers}       # build side: O(m)
+    out = []
+    for o in orders:                               # probe side: O(n)
+        c = by_id.get(o["customer_id"])
+        if c:
+            out.append({**o, "name": c["name"]})
+    return out
+```
+This is exactly how a database **hash join** works.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Validate a CSV schema <span class="tag easy">Easy</span>
+Given a header line and an expected column list, report missing and unexpected columns.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def check_header(header_line, expected):
+    actual = [c.strip().lower() for c in header_line.split(",")]
+    return {
+        "missing": sorted(set(expected) - set(actual)),
+        "unexpected": sorted(set(actual) - set(expected)),
+    }
+```
+</details>
+</div>
+
+## Next step
+
+Head to the **APIs** part of this section, then SQL. Keep doing 1–2 problems a day in parallel.

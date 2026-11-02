@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iterators &amp; Generators · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" open><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a class="active" data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul></ul></details></nav>
+<main class="content">
+<aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#iterables-and-iterators">Iterables and iterators</a></li>
+<li><a href="#generators-functions-that-yield">Generators: functions that yield</a></li>
+<li><a href="#streaming-a-huge-file">Streaming a huge file</a></li>
+<li><a href="#processing-in-batches-chunks">Processing in batches (chunks)</a></li>
+<li><a href="#yield-from">yield from</a></li>
+<li><a href="#handy-itertools">Handy itertools</a></li>
+<li><a href="#writing-your-own-iterator-class-for-reference">Writing your own iterator class (for reference)</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Python Intermediate</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="01-python/09-iterators-and-generators.html"><h1 id="iterators-generators">Iterators &amp; Generators</h1>
+<p>Data engineers often process files <strong>bigger than memory</strong>. Generators let you handle data one piece at a time, so a 50 GB file uses almost no RAM.</p>
+<h2 id="iterables-and-iterators">Iterables and iterators</h2>
+<ul>
+<li>An <strong>iterable</strong> is anything you can loop over: list, string, dict, file, <code>range</code>.</li>
+<li>An <strong>iterator</strong> is the object that actually hands out items one by one. You get it with <code>iter()</code> and ask for the next item with <code>next()</code>.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="n">nums</span> <span class="o">=</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">]</span>
+<span class="n">it</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>
+<span class="nb">next</span><span class="p">(</span><span class="n">it</span><span class="p">)</span>    <span class="c1"># 10</span>
+<span class="nb">next</span><span class="p">(</span><span class="n">it</span><span class="p">)</span>    <span class="c1"># 20</span>
+<span class="nb">next</span><span class="p">(</span><span class="n">it</span><span class="p">)</span>    <span class="c1"># 30</span>
+<span class="nb">next</span><span class="p">(</span><span class="n">it</span><span class="p">)</span>    <span class="c1"># StopIteration: no more items</span>
+</code></pre></div>
+
+<p>A <code>for</code> loop does exactly this behind the scenes and stops at <code>StopIteration</code>.</p>
+<h2 id="generators-functions-that-yield">Generators: functions that <code>yield</code></h2>
+<p>A <strong>generator function</strong> uses <code>yield</code> instead of <code>return</code>. Each <code>yield</code> hands back one value and <strong>pauses</strong> the function until the next value is requested.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">count_up_to</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">i</span>        <span class="c1"># pause here, give back i</span>
+        <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">count_up_to</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>          <span class="c1"># 1, 2, 3</span>
+
+<span class="n">gen</span> <span class="o">=</span> <span class="n">count_up_to</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">next</span><span class="p">(</span><span class="n">gen</span><span class="p">)</span>  <span class="c1"># 1</span>
+<span class="nb">next</span><span class="p">(</span><span class="n">gen</span><span class="p">)</span>  <span class="c1"># 2</span>
+<span class="nb">next</span><span class="p">(</span><span class="n">gen</span><span class="p">)</span>  <span class="c1"># StopIteration</span>
+</code></pre></div>
+
+<h3 id="why-this-matters-memory">Why this matters: memory</h3>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_big_list</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>       <span class="c1"># builds ALL n items in memory</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_big_gen</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="k">yield</span> <span class="n">i</span>                        <span class="c1"># one at a time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">read_big_list</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">))</span>   <span class="c1"># ~8,000,000 bytes</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">read_big_gen</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">))</span>    <span class="c1"># ~200 bytes</span>
+</code></pre></div>
+
+<h2 id="streaming-a-huge-file">Streaming a huge file</h2>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_lines</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>                 <span class="c1"># files are already lazy iterators</span>
+            <span class="k">yield</span> <span class="n">line</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+        <span class="n">user_id</span><span class="p">,</span> <span class="n">amount</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
+        <span class="k">yield</span> <span class="p">{</span><span class="s2">"user_id"</span><span class="p">:</span> <span class="n">user_id</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">amount</span><span class="p">)}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">only_big</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mi">1000</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">r</span>
+
+<span class="c1"># Chain them: nothing runs until you loop, and only one line is in memory at a time</span>
+<span class="c1"># for row in only_big(parse(read_lines("payments.csv"))):</span>
+<span class="c1">#     print(row)</span>
+</code></pre></div>
+
+<p>This "chain of generators" is the same idea as a Spark job: a lazy plan that runs when you ask for results.</p>
+<h2 id="processing-in-batches-chunks">Processing in batches (chunks)</h2>
+<p>Databases and APIs prefer batches (e.g. insert 1,000 rows at a time).</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">islice</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">batched</span><span class="p">(</span><span class="n">iterable</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+    <span class="n">it</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">iterable</span><span class="p">)</span>
+    <span class="k">while</span> <span class="n">batch</span> <span class="o">:=</span> <span class="nb">list</span><span class="p">(</span><span class="n">islice</span><span class="p">(</span><span class="n">it</span><span class="p">,</span> <span class="n">size</span><span class="p">)):</span>   <span class="c1"># := is the "walrus" operator: assign and test</span>
+        <span class="k">yield</span> <span class="n">batch</span>
+
+<span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">batched</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="mi">4</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+<span class="c1"># [0, 1, 2, 3]</span>
+<span class="c1"># [4, 5, 6, 7]</span>
+<span class="c1"># [8, 9]</span>
+</code></pre></div>
+
+<p>(Python 3.12 adds <code>itertools.batched</code> built in.)</p>
+<h2 id="yield-from">yield from</h2>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">all_files</span><span class="p">():</span>
+    <span class="k">yield from</span> <span class="p">[</span><span class="s2">"a.csv"</span><span class="p">,</span> <span class="s2">"b.csv"</span><span class="p">]</span>
+    <span class="k">yield from</span> <span class="p">[</span><span class="s2">"c.json"</span><span class="p">]</span>
+<span class="nb">list</span><span class="p">(</span><span class="n">all_files</span><span class="p">())</span>   <span class="c1"># ['a.csv', 'b.csv', 'c.json']</span>
+</code></pre></div>
+
+<h2 id="handy-itertools">Handy itertools</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">it</span>
+<span class="nb">list</span><span class="p">(</span><span class="n">it</span><span class="o">.</span><span class="n">chain</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">]))</span>                  <span class="c1"># [1, 2, 3]</span>
+<span class="nb">list</span><span class="p">(</span><span class="n">it</span><span class="o">.</span><span class="n">islice</span><span class="p">(</span><span class="n">it</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>             <span class="c1"># [10, 11, 12]</span>
+<span class="nb">list</span><span class="p">(</span><span class="n">it</span><span class="o">.</span><span class="n">combinations</span><span class="p">(</span><span class="s2">"ABC"</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>              <span class="c1"># [('A','B'), ('A','C'), ('B','C')]</span>
+<span class="nb">list</span><span class="p">(</span><span class="n">it</span><span class="o">.</span><span class="n">permutations</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]))</span>                <span class="c1"># [(1, 2), (2, 1)]</span>
+<span class="nb">list</span><span class="p">(</span><span class="n">it</span><span class="o">.</span><span class="n">product</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>           <span class="c1"># [(0,0),(0,1),(1,0),(1,1)]</span>
+<span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">grp</span> <span class="ow">in</span> <span class="n">it</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="s2">"aabbbc"</span><span class="p">)):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">grp</span><span class="p">)))</span>               <span class="c1"># a 2, b 3, c 1</span>
+</code></pre></div>
+
+<h2 id="writing-your-own-iterator-class-for-reference">Writing your own iterator class (for reference)</h2>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Countdown</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">current</span> <span class="o">=</span> <span class="n">start</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__next__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">current</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">StopIteration</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">current</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">current</span> <span class="o">+</span> <span class="mi">1</span>
+
+<span class="nb">list</span><span class="p">(</span><span class="n">Countdown</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>   <span class="c1"># [3, 2, 1]</span>
+</code></pre></div>
+
+<p>Generators are just a shortcut for writing this.</p>
+<div class="admonition warning">
+<p class="admonition-title">Generators are single-use</p>
+<p>Once a generator is exhausted, looping again gives nothing. Create a new one, or convert to a list if you need it twice.</p>
+</div>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-even-numbers-generator-easy">1. Even numbers generator <span class="tag easy">Easy</span></h4>
+<p>Write <code>evens(limit)</code> that yields 0, 2, 4, … up to <code>limit</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">evens</span><span class="p">(</span><span class="n">limit</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">limit</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="k">yield</span> <span class="n">n</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-infinite-fibonacci-easy">2. Infinite Fibonacci <span class="tag easy">Easy</span></h4>
+<p>Write a generator that yields Fibonacci numbers forever. Print the first 10 using <code>islice</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">islice</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fib</span><span class="p">():</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">a</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">b</span><span class="p">,</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">islice</span><span class="p">(</span><span class="n">fib</span><span class="p">(),</span> <span class="mi">10</span><span class="p">)))</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-itertoolscombinations-easy">3. itertools.combinations <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/itertools-combinations/problem">HackerRank: itertools.combinations()</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combinations</span>
+<span class="n">s</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">size</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">combo</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">s</span><span class="p">),</span> <span class="n">size</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">combo</span><span class="p">))</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-flatten-nested-list-iterator-medium">4. Flatten Nested List Iterator <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/flatten-nested-list-iterator/">LeetCode 341</a>. Simplified: write a generator that flattens any nested Python list: <code>[1, [2, [3, 4]], 5]</code> → <code>1 2 3 4 5</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">flatten</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+            <span class="k">yield from</span> <span class="n">flatten</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>     <span class="c1"># recurse into the inner list</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">x</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">flatten</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]],</span> <span class="mi">5</span><span class="p">])))</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Iterables can be looped; iterators give items one by one with <code>next()</code>.</li>
+<li><code>yield</code> makes a generator: lazy, memory-friendly, single-use.</li>
+<li>Chain generators to stream big files; batch with <code>islice</code>.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/09-iterators-and-generators.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/08-functions.html">← Functions</a><a class="next" href="../01-python/10-decorators.html">Decorators →</a></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+</body>
+</html>

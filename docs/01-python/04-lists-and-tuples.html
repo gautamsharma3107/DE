@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lists &amp; Tuples · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" open><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a class="active" data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul></ul></details></nav>
+<main class="content">
+<aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#lists-an-ordered-changeable-collection">Lists: an ordered, changeable collection</a></li>
+<li><a href="#sorting-and-other-helpers">Sorting and other helpers</a></li>
+<li><a href="#sorting-records-very-common">Sorting records (very common)</a></li>
+<li><a href="#copying-a-classic-trap">Copying: a classic trap</a></li>
+<li><a href="#lists-of-lists-2d-data">Lists of lists (2D data)</a></li>
+<li><a href="#tuples-an-ordered-unchangeable-collection">Tuples: an ordered, unchangeable collection</a></li>
+<li><a href="#list-vs-tuple">List vs tuple</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Python Basics</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="01-python/04-lists-and-tuples.html"><h1 id="lists-tuples">Lists &amp; Tuples</h1>
+<h2 id="lists-an-ordered-changeable-collection">Lists: an ordered, changeable collection</h2>
+<p>A <strong>list</strong> holds many values in order. Think of a column of values or a batch of records.</p>
+<div class="highlight"><pre><span></span><code><span class="n">cities</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Delhi"</span><span class="p">,</span> <span class="s2">"Mumbai"</span><span class="p">,</span> <span class="s2">"Pune"</span><span class="p">]</span>
+<span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">]</span>
+<span class="n">mixed</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"two"</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>     <span class="c1"># allowed, but usually keep one type</span>
+<span class="n">empty</span> <span class="o">=</span> <span class="p">[]</span>
+</code></pre></div>
+
+<p>Indexing and slicing work exactly like strings:</p>
+<div class="highlight"><pre><span></span><code><span class="n">cities</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>      <span class="c1"># 'Delhi'</span>
+<span class="n">cities</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>     <span class="c1"># 'Pune'</span>
+<span class="n">cities</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">2</span><span class="p">]</span>    <span class="c1"># ['Delhi', 'Mumbai']</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">cities</span><span class="p">)</span>    <span class="c1"># 3</span>
+<span class="s2">"Pune"</span> <span class="ow">in</span> <span class="n">cities</span>   <span class="c1"># True</span>
+</code></pre></div>
+
+<p>Unlike strings, lists are <strong>mutable</strong> (you can change them):</p>
+<div class="highlight"><pre><span></span><code><span class="n">cities</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Bengaluru"</span>     <span class="c1"># replace</span>
+<span class="n">cities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Chennai"</span><span class="p">)</span>    <span class="c1"># add to the end</span>
+<span class="n">cities</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"Jaipur"</span><span class="p">)</span>  <span class="c1"># add at position 0</span>
+<span class="n">cities</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"Goa"</span><span class="p">,</span> <span class="s2">"Agra"</span><span class="p">])</span>   <span class="c1"># add many</span>
+<span class="n">cities</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">"Goa"</span><span class="p">)</span>        <span class="c1"># remove first matching value</span>
+<span class="n">last</span> <span class="o">=</span> <span class="n">cities</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>         <span class="c1"># remove &amp; return last item</span>
+<span class="n">first</span> <span class="o">=</span> <span class="n">cities</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>       <span class="c1"># remove &amp; return item at index 0</span>
+<span class="k">del</span> <span class="n">cities</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>               <span class="c1"># delete by index</span>
+<span class="n">cities</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>              <span class="c1"># empty it</span>
+</code></pre></div>
+
+<h2 id="sorting-and-other-helpers">Sorting and other helpers</h2>
+<div class="highlight"><pre><span></span><code><span class="n">nums</span> <span class="o">=</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">nums</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>                 <span class="c1"># sorts in place -&gt; [1, 2, 5, 9]</span>
+<span class="n">nums</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>     <span class="c1"># [9, 5, 2, 1]</span>
+<span class="n">new</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>          <span class="c1"># returns a NEW sorted list, original unchanged</span>
+
+<span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"banana"</span><span class="p">,</span> <span class="s2">"Apple"</span><span class="p">,</span> <span class="s2">"cherry"</span><span class="p">]</span>
+<span class="nb">sorted</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="nb">str</span><span class="o">.</span><span class="n">lower</span><span class="p">)</span>        <span class="c1"># case-insensitive</span>
+<span class="nb">sorted</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="nb">len</span><span class="p">)</span>              <span class="c1"># by length</span>
+
+<span class="nb">min</span><span class="p">(</span><span class="n">nums</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">nums</span><span class="p">),</span> <span class="nb">sum</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>     <span class="c1"># 1, 9, 17</span>
+<span class="n">nums</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>                       <span class="c1"># position of value 5</span>
+<span class="n">nums</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>                       <span class="c1"># how many 5s</span>
+<span class="n">nums</span><span class="o">.</span><span class="n">reverse</span><span class="p">()</span>                      <span class="c1"># reverse in place</span>
+</code></pre></div>
+
+<h2 id="sorting-records-very-common">Sorting records (very common)</h2>
+<div class="highlight"><pre><span></span><code><span class="n">employees</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"Asha"</span><span class="p">,</span> <span class="mi">50000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Ravi"</span><span class="p">,</span> <span class="mi">72000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Meena"</span><span class="p">,</span> <span class="mi">61000</span><span class="p">)]</span>
+<span class="n">by_salary</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">employees</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="n">e</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="c1"># [('Ravi', 72000), ('Meena', 61000), ('Asha', 50000)]</span>
+</code></pre></div>
+
+<p><code>lambda e: e[1]</code> is a tiny unnamed function: "given a record, use its 2nd item to sort". More in the Functions lesson.</p>
+<h2 id="copying-a-classic-trap">Copying: a classic trap</h2>
+<div class="highlight"><pre><span></span><code><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">a</span>          <span class="c1"># NOT a copy: b and a are the SAME list</span>
+<span class="n">b</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>       <span class="c1"># [1, 2, 3, 4]  surprise!</span>
+
+<span class="n">c</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>   <span class="c1"># real copy (also: a[:] or list(a))</span>
+<span class="n">c</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>       <span class="c1"># [1, 2, 3, 4]  unchanged</span>
+</code></pre></div>
+
+<p>For lists inside lists, use <code>import copy; copy.deepcopy(x)</code>.</p>
+<h2 id="lists-of-lists-2d-data">Lists of lists (2D data)</h2>
+<div class="highlight"><pre><span></span><code><span class="n">table</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"Asha"</span><span class="p">,</span> <span class="mi">50000</span><span class="p">],</span>
+    <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"Ravi"</span><span class="p">,</span> <span class="mi">72000</span><span class="p">],</span>
+<span class="p">]</span>
+<span class="n">table</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>      <span class="c1"># 'Ravi'  (row 1, column 1)</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">table</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+</code></pre></div>
+
+<h2 id="tuples-an-ordered-unchangeable-collection">Tuples: an ordered, unchangeable collection</h2>
+<p>A <strong>tuple</strong> is like a list but <strong>immutable</strong>. Use it for fixed records.</p>
+<div class="highlight"><pre><span></span><code><span class="n">point</span> <span class="o">=</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">record</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Asha"</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="s2">"Delhi"</span><span class="p">)</span>
+<span class="n">single</span> <span class="o">=</span> <span class="p">(</span><span class="mi">5</span><span class="p">,)</span>          <span class="c1"># note the comma for a 1-item tuple</span>
+<span class="n">record</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>              <span class="c1"># 'Asha'</span>
+<span class="n">record</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"X"</span>        <span class="c1"># TypeError: tuples can't be changed</span>
+</code></pre></div>
+
+<p><strong>Unpacking</strong> pulls values out into variables:</p>
+<div class="highlight"><pre><span></span><code><span class="n">name</span><span class="p">,</span> <span class="n">age</span><span class="p">,</span> <span class="n">city</span> <span class="o">=</span> <span class="n">record</span>
+<span class="n">first</span><span class="p">,</span> <span class="o">*</span><span class="n">rest</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>    <span class="c1"># first=1, rest=[2, 3, 4]</span>
+</code></pre></div>
+
+<p>Why use tuples?</p>
+<ul>
+<li>They protect data from accidental changes.</li>
+<li>They can be dictionary keys and set members (lists can't).</li>
+<li>Functions often return several values as a tuple: <code>return total, average</code>.</li>
+</ul>
+<h2 id="list-vs-tuple">List vs tuple</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>List <code>[]</code></th>
+<th>Tuple <code>()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Changeable</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>A collection that grows/shrinks</td>
+<td>A fixed record</td>
+</tr>
+<tr>
+<td>Can be a dict key</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-lists-commands-easy">1. Lists commands <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/python-lists/problem">HackerRank: Lists</a></p>
+<p>Process commands like <code>insert 0 5</code>, <code>append 9</code>, <code>remove 5</code>, <code>sort</code>, <code>pop</code>, <code>reverse</code>, <code>print</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span>
+<span class="n">arr</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="n">cmd</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span> <span class="o">=</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">args</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">cmd</span> <span class="o">==</span> <span class="s2">"print"</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">getattr</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">cmd</span><span class="p">)(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>   <span class="c1"># calls arr.insert(0, 5), arr.sort(), ...</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-find-the-runner-up-score-easy">2. Find the Runner-Up Score <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/find-second-maximum-number-in-a-list/problem">HackerRank: Find the Runner-Up Score!</a></p>
+<p>Given scores <code>[2, 3, 6, 6, 5]</code>, print the second highest distinct score (<code>5</code>).</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
+<span class="n">unique</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">scores</span><span class="p">),</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">unique</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-remove-duplicates-from-sorted-array-easy">3. Remove Duplicates from Sorted Array <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/">LeetCode 26</a></p>
+<p>Remove duplicates <strong>in place</strong> and return the count of unique elements.</p>
+<details class="hint">
+<summary>Hint</summary>Keep a "write" pointer. Walk through the list; whenever you see a new value, write it at the write pointer and move it forward.</details>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">remove_duplicates</span><span class="p">(</span><span class="n">nums</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">write</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">read</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">nums</span><span class="p">[</span><span class="n">read</span><span class="p">]</span> <span class="o">!=</span> <span class="n">nums</span><span class="p">[</span><span class="n">read</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]:</span>
+            <span class="n">nums</span><span class="p">[</span><span class="n">write</span><span class="p">]</span> <span class="o">=</span> <span class="n">nums</span><span class="p">[</span><span class="n">read</span><span class="p">]</span>
+            <span class="n">write</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">write</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-rotate-array-medium">4. Rotate Array <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/rotate-array/">LeetCode 189</a></p>
+<p>Rotate <code>[1,2,3,4,5,6,7]</code> right by <code>k=3</code> → <code>[5,6,7,1,2,3,4]</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">rotate</span><span class="p">(</span><span class="n">nums</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">k</span> <span class="o">%=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>               <span class="c1"># k may be bigger than the list</span>
+    <span class="n">nums</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">nums</span><span class="p">[</span><span class="o">-</span><span class="n">k</span><span class="p">:]</span> <span class="o">+</span> <span class="n">nums</span><span class="p">[:</span><span class="o">-</span><span class="n">k</span><span class="p">]</span>   <span class="c1"># nums[:] = ... changes the list in place</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="5-tuples-easy">5. Tuples <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/python-tuples/problem">HackerRank: Tuples</a></p>
+<p>Read <code>n</code> integers, make a tuple, print <code>hash(t)</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span>
+<span class="n">t</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">hash</span><span class="p">(</span><span class="n">t</span><span class="p">))</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Lists <code>[]</code> are ordered and changeable: <code>append</code>, <code>insert</code>, <code>pop</code>, <code>remove</code>, <code>sort</code>.</li>
+<li><code>sorted(x, key=...)</code> returns a new list; <code>x.sort()</code> changes <code>x</code>.</li>
+<li><code>b = a</code> doesn't copy; use <code>a.copy()</code>.</li>
+<li>Tuples <code>()</code> are ordered and unchangeable: good for fixed records and unpacking.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/04-lists-and-tuples.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/03-strings.html">← Strings</a><a class="next" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries →</a></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+</body>
+</html>

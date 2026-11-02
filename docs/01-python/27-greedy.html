@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greedy Algorithms · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" open><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a class="active" data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul></ul></details></nav>
+<main class="content">
+<aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#example-making-change">Example: making change</a></li>
+<li><a href="#how-to-tell-if-greedy-works">How to tell if greedy works</a></li>
+<li><a href="#interval-scheduling-max-meetings-in-one-room">Interval scheduling: max meetings in one room</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Data Structures &amp; Algorithms</span><span class="time">⏱ 35 min</span></div><article class="lesson" data-lesson="01-python/27-greedy.html"><h1 id="greedy-algorithms">Greedy Algorithms</h1>
+<p>A <strong>greedy algorithm</strong> makes the best-looking choice at each step and never goes back. It's simple and fast, but only correct for problems where local best choices lead to the global best.</p>
+<h2 id="example-making-change">Example: making change</h2>
+<p>With Indian coins/notes <code>[2000, 500, 200, 100, 50, 20, 10, 5, 2, 1]</code>, always take the biggest note that fits:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">make_change</span><span class="p">(</span><span class="n">amount</span><span class="p">,</span> <span class="n">notes</span><span class="o">=</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">notes</span><span class="p">:</span>
+        <span class="k">while</span> <span class="n">amount</span> <span class="o">&gt;=</span> <span class="n">n</span><span class="p">:</span>
+            <span class="n">amount</span> <span class="o">-=</span> <span class="n">n</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+<span class="n">make_change</span><span class="p">(</span><span class="mi">780</span><span class="p">)</span>   <span class="c1"># [500, 200, 50, 20, 10]</span>
+</code></pre></div>
+
+<div class="admonition warning">
+<p class="admonition-title">Greedy isn't always right</p>
+<p>With coins <code>[1, 3, 4]</code> and amount 6, greedy picks <code>4+1+1</code> (3 coins) but the best is <code>3+3</code> (2 coins). That needs dynamic programming (next lesson).</p>
+</div>
+<h2 id="how-to-tell-if-greedy-works">How to tell if greedy works</h2>
+<ul>
+<li>Try to find a counter-example with small inputs.</li>
+<li>Typical greedy-friendly problems: <strong>interval scheduling</strong>, choosing the earliest deadline, jumping as far as possible, assigning the smallest item that fits.</li>
+<li>Greedy solutions often start by <strong>sorting</strong>.</li>
+</ul>
+<h2 id="interval-scheduling-max-meetings-in-one-room">Interval scheduling: max meetings in one room</h2>
+<p>Sort by <strong>end time</strong> and always take the meeting that finishes earliest.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">max_meetings</span><span class="p">(</span><span class="n">intervals</span><span class="p">):</span>
+    <span class="n">intervals</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">count</span><span class="p">,</span> <span class="n">last_end</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"-inf"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">intervals</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">start</span> <span class="o">&gt;=</span> <span class="n">last_end</span><span class="p">:</span>
+            <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">last_end</span> <span class="o">=</span> <span class="n">end</span>
+    <span class="k">return</span> <span class="n">count</span>
+
+<span class="n">max_meetings</span><span class="p">([(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">)])</span>   <span class="c1"># 3</span>
+</code></pre></div>
+
+<p>Data engineering link: scheduling jobs in limited time windows / worker slots.</p>
+<div class="viz" data-viz="interval-scheduling"></div>
+
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-assign-cookies-easy">1. Assign Cookies <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/assign-cookies/">LeetCode 455</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_content_children</span><span class="p">(</span><span class="n">g</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">s</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">g</span><span class="o">.</span><span class="n">sort</span><span class="p">();</span> <span class="n">s</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+    <span class="n">child</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">cookie</span> <span class="ow">in</span> <span class="n">s</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">child</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="ow">and</span> <span class="n">cookie</span> <span class="o">&gt;=</span> <span class="n">g</span><span class="p">[</span><span class="n">child</span><span class="p">]:</span>
+            <span class="n">child</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">child</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-jump-game-medium">2. Jump Game <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/jump-game/">LeetCode 55</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">can_jump</span><span class="p">(</span><span class="n">nums</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="n">reach</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="n">reach</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">reach</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">reach</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="n">n</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">True</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-non-overlapping-intervals-medium">3. Non-overlapping Intervals <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/non-overlapping-intervals/">LeetCode 435</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">erase_overlap_intervals</span><span class="p">(</span><span class="n">intervals</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">intervals</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">keep</span><span class="p">,</span> <span class="n">last_end</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"-inf"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">intervals</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">s</span> <span class="o">&gt;=</span> <span class="n">last_end</span><span class="p">:</span>
+            <span class="n">keep</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">last_end</span> <span class="o">=</span> <span class="n">e</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">intervals</span><span class="p">)</span> <span class="o">-</span> <span class="n">keep</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-gas-station-medium">4. Gas Station <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/gas-station/">LeetCode 134</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">can_complete_circuit</span><span class="p">(</span><span class="n">gas</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">cost</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">gas</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">sum</span><span class="p">(</span><span class="n">cost</span><span class="p">):</span>
+        <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+    <span class="n">tank</span> <span class="o">=</span> <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">gas</span><span class="p">)):</span>
+        <span class="n">tank</span> <span class="o">+=</span> <span class="n">gas</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">cost</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">tank</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>            <span class="c1"># can't reach i+1 from start: try starting at i+1</span>
+            <span class="n">start</span><span class="p">,</span> <span class="n">tank</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="n">start</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="5-mark-and-toys-easy">5. Mark and Toys <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/mark-and-toys/problem">HackerRank: Mark and Toys</a></p>
+<p>Maximise the number of toys bought with budget k.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">maximum_toys</span><span class="p">(</span><span class="n">prices</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">prices</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">p</span> <span class="o">&gt;</span> <span class="n">k</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="n">k</span> <span class="o">-=</span> <span class="n">p</span>
+        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">count</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Greedy = take the locally best choice, never undo.</li>
+<li>Usually: sort, then one pass.</li>
+<li>Always sanity-check with a small counter-example; if greedy fails, use DP.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/27-greedy.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/26-graphs.html">← Graphs (BFS, DFS, Topological Sort)</a><a class="next" href="../01-python/28-dynamic-programming.html">Dynamic Programming →</a></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+</body>
+</html>

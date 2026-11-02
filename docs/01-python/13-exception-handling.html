@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exception Handling · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" open><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a class="active" data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul></ul></details></nav>
+<main class="content">
+<aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#try-except">try / except</a></li>
+<li><a href="#the-full-shape">The full shape</a></li>
+<li><a href="#common-built-in-exceptions">Common built-in exceptions</a></li>
+<li><a href="#raising-exceptions">Raising exceptions</a></li>
+<li><a href="#custom-exceptions">Custom exceptions</a></li>
+<li><a href="#exception-chaining">Exception chaining</a></li>
+<li><a href="#good-habits">Good habits</a></li>
+<li><a href="#handling-bad-rows-without-stopping-the-pipeline">Handling bad rows without stopping the pipeline</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Python Intermediate</span><span class="time">⏱ 40 min</span></div><article class="lesson" data-lesson="01-python/13-exception-handling.html"><h1 id="exception-handling">Exception Handling</h1>
+<p>Pipelines meet bad data, network timeouts and missing files every day. <strong>Exceptions</strong> let your code handle problems gracefully instead of crashing, and fail loudly when it should.</p>
+<h2 id="try-except">try / except</h2>
+<div class="highlight"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="s2">"abc"</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"That wasn't a number"</span><span class="p">)</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Code in <code>try</code> runs. If an error of the named type happens, Python jumps to the matching <code>except</code>.</p>
+<h2 id="the-full-shape">The full shape</h2>
+<div class="highlight"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"data.csv"</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="k">except</span> <span class="ne">FileNotFoundError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>       <span class="c1"># catch a specific error, keep it as e</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Missing file:"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+<span class="k">except</span> <span class="p">(</span><span class="ne">PermissionError</span><span class="p">,</span> <span class="ne">IsADirectoryError</span><span class="p">):</span>   <span class="c1"># several types at once</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Can't read that path"</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Read"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="s2">"characters"</span><span class="p">)</span>      <span class="c1"># runs only if NO error</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Always runs (cleanup goes here)"</span><span class="p">)</span>    <span class="c1"># runs no matter what</span>
+</code></pre></div>
+
+<h2 id="common-built-in-exceptions">Common built-in exceptions</h2>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ValueError</code></td>
+<td>Right type, bad value: <code>int("x")</code></td>
+</tr>
+<tr>
+<td><code>TypeError</code></td>
+<td>Wrong type: <code>"a" + 1</code></td>
+</tr>
+<tr>
+<td><code>KeyError</code></td>
+<td>Missing dict key</td>
+</tr>
+<tr>
+<td><code>IndexError</code></td>
+<td>List index out of range</td>
+</tr>
+<tr>
+<td><code>AttributeError</code></td>
+<td>Object has no such attribute/method</td>
+</tr>
+<tr>
+<td><code>FileNotFoundError</code></td>
+<td>File path doesn't exist</td>
+</tr>
+<tr>
+<td><code>ZeroDivisionError</code></td>
+<td>Divide by zero</td>
+</tr>
+<tr>
+<td><code>ConnectionError</code>, <code>TimeoutError</code></td>
+<td>Network problems</td>
+</tr>
+</tbody>
+</table>
+<h2 id="raising-exceptions">Raising exceptions</h2>
+<p>Fail fast when something is wrong, with a clear message:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No rows to load: upstream extract returned nothing"</span><span class="p">)</span>
+    <span class="o">...</span>
+</code></pre></div>
+
+<p>Re-raise after logging, so the failure is not hidden:</p>
+<div class="highlight"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
+    <span class="n">load_rows</span><span class="p">([])</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"ALERT:"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+    <span class="k">raise</span>              <span class="c1"># bare raise re-throws the same error</span>
+</code></pre></div>
+
+<h2 id="custom-exceptions">Custom exceptions</h2>
+<p>Create your own error types to make failures meaningful:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DataQualityError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Raised when data fails a quality check."""</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SchemaMismatchError</span><span class="p">(</span><span class="n">DataQualityError</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expected</span><span class="p">:</span> <span class="nb">set</span><span class="p">,</span> <span class="n">actual</span><span class="p">:</span> <span class="nb">set</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">missing</span> <span class="o">=</span> <span class="n">expected</span> <span class="o">-</span> <span class="n">actual</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">extra</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">expected</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Schema mismatch. Missing: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">missing</span><span class="si">}</span><span class="s2">, extra: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">extra</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check_schema</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">expected</span><span class="p">:</span> <span class="nb">set</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">actual</span> <span class="o">!=</span> <span class="n">expected</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">SchemaMismatchError</span><span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="n">actual</span><span class="p">)</span>
+
+<span class="n">check_schema</span><span class="p">({</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"nm"</span><span class="p">:</span> <span class="s2">"x"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">})</span>
+<span class="c1"># SchemaMismatchError: Schema mismatch. Missing: {'name'}, extra: {'nm'}</span>
+</code></pre></div>
+
+<h2 id="exception-chaining">Exception chaining</h2>
+<div class="highlight"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
+    <span class="nb">int</span><span class="p">(</span><span class="s2">"abc"</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="n">DataQualityError</span><span class="p">(</span><span class="s2">"Bad amount in row 42"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>   <span class="c1"># keeps the original cause</span>
+</code></pre></div>
+
+<h2 id="good-habits">Good habits</h2>
+<div class="admonition warning">
+<p class="admonition-title">Don't swallow errors</p>
+<p><code>python
+try:
+    risky()
+except Exception:
+    pass        # BAD: the problem silently disappears</code>
+Catch the <strong>specific</strong> exceptions you expect, and log or re-raise everything else.</p>
+</div>
+<ul>
+<li>Keep <code>try</code> blocks small, around just the line that can fail.</li>
+<li>Use <code>finally</code> or <code>with</code> for cleanup (closing connections, files).</li>
+<li>Prefer <code>dict.get()</code> / <code>if key in d</code> for expected missing keys, and exceptions for truly exceptional cases.</li>
+</ul>
+<h2 id="handling-bad-rows-without-stopping-the-pipeline">Handling bad rows without stopping the pipeline</h2>
+<div class="highlight"><pre><span></span><code><span class="n">raw_rows</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"1,100"</span><span class="p">,</span> <span class="s2">"2,abc"</span><span class="p">,</span> <span class="s2">"3,250"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">]</span>
+<span class="n">good</span><span class="p">,</span> <span class="n">bad</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+
+<span class="k">for</span> <span class="n">line_no</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">raw_rows</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">order_id</span><span class="p">,</span> <span class="n">amount</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
+        <span class="n">good</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"id"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">order_id</span><span class="p">),</span> <span class="s2">"amount"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">amount</span><span class="p">)})</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">bad</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"line"</span><span class="p">:</span> <span class="n">line_no</span><span class="p">,</span> <span class="s2">"raw"</span><span class="p">:</span> <span class="n">line</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)})</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">good</span><span class="p">),</span> <span class="s2">"good rows,"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">bad</span><span class="p">),</span> <span class="s2">"sent to quarantine"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>This "quarantine" (or "dead letter") pattern is standard in production pipelines.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-exceptions-easy">1. Exceptions <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/exceptions/problem">HackerRank: Exceptions</a></p>
+<p>For each pair <code>a b</code>, print <code>a // b</code> or <code>Error Code: &lt;message&gt;</code> on <code>ZeroDivisionError</code> or <code>ValueError</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">//</span> <span class="nb">int</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ZeroDivisionError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Error Code:"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-safe-divide-easy">2. Safe divide <span class="tag easy">Easy</span></h4>
+<p>Write <code>safe_divide(a, b)</code> that returns <code>None</code> (and prints a warning) instead of crashing on divide-by-zero or non-numbers.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">safe_divide</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">a</span> <span class="o">/</span> <span class="n">b</span>
+    <span class="k">except</span> <span class="ne">ZeroDivisionError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"warning: division by zero"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"warning: non-numeric input"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">None</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-validate-a-record-medium">3. Validate a record <span class="tag medium">Medium</span></h4>
+<p>Write <code>validate(order: dict)</code> raising a custom <code>InvalidOrderError</code> if <code>amount</code> is missing, not a number, or negative. Run it over a list and count failures.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">InvalidOrderError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="n">order</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="s2">"amount"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">order</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">InvalidOrderError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"order </span><span class="si">{</span><span class="n">order</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'id'</span><span class="p">)</span><span class="si">}</span><span class="s2">: missing amount"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">order</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">],</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="n">InvalidOrderError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"order </span><span class="si">{</span><span class="n">order</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'id'</span><span class="p">)</span><span class="si">}</span><span class="s2">: amount not numeric"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">order</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">InvalidOrderError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"order </span><span class="si">{</span><span class="n">order</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'id'</span><span class="p">)</span><span class="si">}</span><span class="s2">: negative amount"</span><span class="p">)</span>
+
+<span class="n">orders</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">:</span> <span class="mi">10</span><span class="p">},</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">:</span> <span class="o">-</span><span class="mi">5</span><span class="p">}]</span>
+<span class="n">failures</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">orders</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">validate</span><span class="p">(</span><span class="n">o</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">InvalidOrderError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">failures</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">failures</span><span class="p">)</span>  <span class="c1"># 2</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>try / except / else / finally</code>; catch <strong>specific</strong> exceptions.</li>
+<li><code>raise</code> to fail fast with a clear message; bare <code>raise</code> to re-throw.</li>
+<li>Custom exceptions make errors meaningful (<code>DataQualityError</code>).</li>
+<li>Quarantine bad rows instead of crashing the whole batch, but never hide failures silently.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/13-exception-handling.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/12-oop-inheritance-polymorphism.html">← OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a><a class="next" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet) →</a></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules, Packages &amp; Virtual Environments · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" open><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a class="active" data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul></ul></details></nav>
+<main class="content">
+<aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#modules-code-in-another-file">Modules: code in another file</a></li>
+<li><a href="#the-standard-library-batteries-included">The standard library ("batteries included")</a></li>
+<li><a href="#if-__name__-__main__">if __name__ == "__main__":</a></li>
+<li><a href="#packages-folders-of-modules">Packages: folders of modules</a></li>
+<li><a href="#pip-installing-third-party-packages">pip: installing third-party packages</a></li>
+<li><a href="#virtual-environments-one-box-per-project">Virtual environments: one box per project</a></li>
+<li><a href="#logging-instead-of-print">Logging instead of print</a></li>
+<li><a href="#command-line-arguments">Command-line arguments</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Python Intermediate</span><span class="time">⏱ 40 min</span></div><article class="lesson" data-lesson="01-python/15-modules-packages-venv.html"><h1 id="modules-packages-virtual-environments">Modules, Packages &amp; Virtual Environments</h1>
+<h2 id="modules-code-in-another-file">Modules: code in another file</h2>
+<p>Any <code>.py</code> file is a <strong>module</strong>. You can import its functions into other files.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># file: utils.py</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">clean</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+
+<span class="n">TAX_RATE</span> <span class="o">=</span> <span class="mf">0.18</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># file: main.py (same folder)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">utils</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">utils</span><span class="o">.</span><span class="n">clean</span><span class="p">(</span><span class="s2">"  HELLO "</span><span class="p">))</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">clean</span><span class="p">,</span> <span class="n">TAX_RATE</span>      <span class="c1"># import specific names</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">clean</span> <span class="k">as</span> <span class="n">c</span>           <span class="c1"># with a nickname</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>                    <span class="c1"># common convention</span>
+</code></pre></div>
+
+<div class="admonition warning">
+<p class="admonition-title">Avoid <code>from module import *</code></p>
+<p>It dumps every name into your file and makes it unclear where things came from.</p>
+</div>
+<h2 id="the-standard-library-batteries-included">The standard library ("batteries included")</h2>
+<p>Python ships with hundreds of modules. The ones data engineers use most:</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>os</code>, <code>pathlib</code>, <code>shutil</code></td>
+<td>Files, folders, environment variables</td>
+</tr>
+<tr>
+<td><code>csv</code>, <code>json</code></td>
+<td>File formats</td>
+</tr>
+<tr>
+<td><code>datetime</code>, <code>time</code>, <code>zoneinfo</code></td>
+<td>Dates, times, time zones</td>
+</tr>
+<tr>
+<td><code>collections</code></td>
+<td><code>Counter</code>, <code>defaultdict</code>, <code>deque</code>, <code>namedtuple</code></td>
+</tr>
+<tr>
+<td><code>itertools</code>, <code>functools</code></td>
+<td>Iteration tools, <code>lru_cache</code>, <code>partial</code></td>
+</tr>
+<tr>
+<td><code>logging</code></td>
+<td>Proper logs instead of <code>print</code></td>
+</tr>
+<tr>
+<td><code>re</code></td>
+<td>Regular expressions (pattern matching in text)</td>
+</tr>
+<tr>
+<td><code>sqlite3</code></td>
+<td>A small built-in SQL database</td>
+</tr>
+<tr>
+<td><code>subprocess</code></td>
+<td>Run shell commands</td>
+</tr>
+<tr>
+<td><code>argparse</code></td>
+<td>Command-line arguments</td>
+</tr>
+<tr>
+<td><code>hashlib</code>, <code>uuid</code></td>
+<td>Hashes and unique IDs</td>
+</tr>
+</tbody>
+</table>
+<h2 id="if-__name__-__main__"><code>if __name__ == "__main__":</code></h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># file: etl.py</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"running ETL"</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">run</span><span class="p">()</span>          <span class="c1"># runs only when you execute `python etl.py`, NOT when imported</span>
+</code></pre></div>
+
+<p>Every script you write should use this guard.</p>
+<h2 id="packages-folders-of-modules">Packages: folders of modules</h2>
+<p>A <strong>package</strong> is a folder of modules. A typical project:</p>
+<div class="highlight"><pre><span></span><code>my_pipeline/
+├── pyproject.toml          # project info + dependencies
+├── requirements.txt        # simple dependency list
+├── README.md
+├── src/
+│   └── my_pipeline/
+│       ├── __init__.py     # marks the folder as a package (can be empty)
+│       ├── extract.py
+│       ├── transform.py
+│       └── load.py
+└── tests/
+    └── test_transform.py
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">my_pipeline.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">clean_orders</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">my_pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract</span>
+</code></pre></div>
+
+<p>Relative imports inside the package: <code>from .transform import clean_orders</code>.</p>
+<h2 id="pip-installing-third-party-packages">pip: installing third-party packages</h2>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>requests<span class="w">            </span><span class="c1"># latest version</span>
+pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pandas==2.2.2"</span><span class="w">     </span><span class="c1"># exact version</span>
+pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt<span class="w"> </span><span class="c1"># everything listed in the file</span>
+pip<span class="w"> </span>list<span class="w">                        </span><span class="c1"># what's installed</span>
+pip<span class="w"> </span>freeze<span class="w"> </span>&gt;<span class="w"> </span>requirements.txt<span class="w">   </span><span class="c1"># save exact versions</span>
+pip<span class="w"> </span>uninstall<span class="w"> </span>requests
+</code></pre></div>
+
+<p>Packages come from <a href="https://pypi.org/">PyPI</a>, the Python Package Index.</p>
+<h2 id="virtual-environments-one-box-per-project">Virtual environments: one box per project</h2>
+<p>Project A needs <code>pandas 1.5</code>, project B needs <code>pandas 2.2</code>. If you install everything globally they clash. A <strong>virtual environment</strong> (venv) is a private folder of packages for one project.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># 1. Create (once per project), inside the project folder</span>
+python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+
+<span class="c1"># 2. Activate (every time you open a new terminal)</span>
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate<span class="w">          </span><span class="c1"># Mac / Linux</span>
+.venv<span class="se">\S</span>cripts<span class="se">\a</span>ctivate<span class="w">             </span><span class="c1"># Windows (PowerShell / cmd)</span>
+
+<span class="c1"># Your prompt now shows (.venv). pip installs go into this project only.</span>
+pip<span class="w"> </span>install<span class="w"> </span>pandas<span class="w"> </span>requests
+
+<span class="c1"># 3. Save dependencies so others can recreate it</span>
+pip<span class="w"> </span>freeze<span class="w"> </span>&gt;<span class="w"> </span>requirements.txt
+
+<span class="c1"># 4. Leave</span>
+deactivate
+</code></pre></div>
+
+<div class="admonition tip">
+<p class="admonition-title">Rules of thumb</p>
+<ul>
+<li>One venv per project, named <code>.venv</code>, inside the project folder.</li>
+<li>Add <code>.venv/</code> to <code>.gitignore</code>; commit <code>requirements.txt</code> instead.</li>
+<li>In VS Code, pick the venv's interpreter: Ctrl+Shift+P → "Python: Select Interpreter".</li>
+</ul>
+</div>
+<p>Newer tools you'll hear about: <strong>uv</strong> (very fast pip + venv replacement), <strong>poetry</strong>, <strong>conda</strong>. They solve the same problem.</p>
+<h2 id="logging-instead-of-print">Logging instead of print</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span>
+    <span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">,</span>
+    <span class="nb">format</span><span class="o">=</span><span class="s2">"</span><span class="si">%(asctime)s</span><span class="s2"> </span><span class="si">%(levelname)s</span><span class="s2"> </span><span class="si">%(name)s</span><span class="s2">: </span><span class="si">%(message)s</span><span class="s2">"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">log</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"orders_etl"</span><span class="p">)</span>
+
+<span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Starting load for </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"2024-01-15"</span><span class="p">)</span>
+<span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"3 rows had missing emails"</span><span class="p">)</span>
+<span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Could not connect to database"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Logs have timestamps and levels (DEBUG, INFO, WARNING, ERROR, CRITICAL), and can be sent to files or monitoring tools. Production pipelines always use logging.</p>
+<h2 id="command-line-arguments">Command-line arguments</h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># file: load.py   -&gt;   python load.py --date 2024-01-15 --dry-run</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+
+<span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Load orders"</span><span class="p">)</span>
+<span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--date"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--dry-run"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">)</span>
+<span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">date</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">dry_run</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-set-up-a-project-easy">1. Set up a project <span class="tag easy">Easy</span></h4>
+<p>Create a folder <code>hello_de</code>, make a venv, install <code>requests</code>, freeze requirements, and write <code>main.py</code> that prints <code>requests.__version__</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>hello_de<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>hello_de
+python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate<span class="w">        </span><span class="c1"># Windows: .venv\Scripts\activate</span>
+pip<span class="w"> </span>install<span class="w"> </span>requests
+pip<span class="w"> </span>freeze<span class="w"> </span>&gt;<span class="w"> </span>requirements.txt
+<span class="nb">echo</span><span class="w"> </span><span class="s1">'import requests; print(requests.__version__)'</span><span class="w"> </span>&gt;<span class="w"> </span>main.py
+python<span class="w"> </span>main.py
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-make-a-package-easy">2. Make a package <span class="tag easy">Easy</span></h4>
+<p>Create package <code>etl</code> with <code>extract.py</code> (function <code>extract()</code> returning <code>[1,2,3]</code>) and <code>transform.py</code> (function <code>double(xs)</code>). From <code>main.py</code> print <code>double(extract())</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code>project/
+├── main.py
+└── etl/
+    ├── __init__.py
+    ├── extract.py      -&gt; def extract(): return [1, 2, 3]
+    └── transform.py    -&gt; def double(xs): return [x * 2 for x in xs]
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># main.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">etl.extract</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">etl.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">double</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">double</span><span class="p">(</span><span class="n">extract</span><span class="p">()))</span>   <span class="c1"># [2, 4, 6]</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-collectionsnamedtuple-easy">3. collections.namedtuple <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/py-collections-namedtuple/problem">HackerRank: Collections.namedtuple()</a></p>
+<p>Compute the average of the <code>MARKS</code> column; columns may be in any order.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">namedtuple</span>
+
+<span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span>
+<span class="n">Student</span> <span class="o">=</span> <span class="n">namedtuple</span><span class="p">(</span><span class="s2">"Student"</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+<span class="n">marks</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">Student</span><span class="p">(</span><span class="o">*</span><span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span><span class="o">.</span><span class="n">MARKS</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">marks</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A <code>.py</code> file is a module; a folder with <code>__init__.py</code> is a package.</li>
+<li>Guard scripts with <code>if __name__ == "__main__":</code>.</li>
+<li><code>pip install</code> from PyPI; record versions in <code>requirements.txt</code>.</li>
+<li>One virtual environment per project: <code>python -m venv .venv</code>, then activate it.</li>
+<li>Use <code>logging</code>, not <code>print</code>, in real pipelines.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/15-modules-packages-venv.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/14-file-handling.html">← File Handling (text, CSV, JSON, Parquet)</a><a class="next" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers →</a></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Toolkit for Data Engineers · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" open><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a class="active" data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul></ul></details></nav>
+<main class="content">
+<aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#dates-and-times">Dates and times</a></li>
+<li><a href="#regular-expressions-regex">Regular expressions (regex)</a></li>
+<li><a href="#calling-rest-apis-with-requests">Calling REST APIs with requests</a></li>
+<li><a href="#talking-to-databases">Talking to databases</a></li>
+<li><a href="#pandas-in-10-minutes">pandas in 10 minutes</a></li>
+<li><a href="#testing-with-pytest">Testing with pytest</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Python Intermediate</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="01-python/16-python-for-data-engineers.html"><h1 id="python-toolkit-for-data-engineers">Python Toolkit for Data Engineers</h1>
+<p>This lesson gathers the everyday tools that show up in real DE work: dates, regex, calling APIs, databases, pandas and testing.</p>
+<h2 id="dates-and-times">Dates and times</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">date</span><span class="p">,</span> <span class="n">timedelta</span><span class="p">,</span> <span class="n">timezone</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">zoneinfo</span><span class="w"> </span><span class="kn">import</span> <span class="n">ZoneInfo</span>
+
+<span class="n">now</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>                <span class="c1"># always store times in UTC</span>
+<span class="n">today</span> <span class="o">=</span> <span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()</span>
+<span class="n">yesterday</span> <span class="o">=</span> <span class="n">today</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># string -&gt; datetime (parse)</span>
+<span class="n">dt</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="s2">"2024-01-15 08:30"</span><span class="p">,</span> <span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2"> %H:%M"</span><span class="p">)</span>
+<span class="n">dt</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="s2">"2024-01-15T08:30:00"</span><span class="p">)</span>
+
+<span class="c1"># datetime -&gt; string (format)</span>
+<span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2"> %b %Y"</span><span class="p">)</span>          <span class="c1"># '15 Jan 2024'</span>
+<span class="n">dt</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>                   <span class="c1"># '2024-01-15T08:30:00'</span>
+
+<span class="c1"># time zones</span>
+<span class="n">ist</span> <span class="o">=</span> <span class="n">now</span><span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="n">ZoneInfo</span><span class="p">(</span><span class="s2">"Asia/Kolkata"</span><span class="p">))</span>
+
+<span class="c1"># useful pieces</span>
+<span class="n">dt</span><span class="o">.</span><span class="n">year</span><span class="p">,</span> <span class="n">dt</span><span class="o">.</span><span class="n">month</span><span class="p">,</span> <span class="n">dt</span><span class="o">.</span><span class="n">day</span><span class="p">,</span> <span class="n">dt</span><span class="o">.</span><span class="n">weekday</span><span class="p">()</span>    <span class="c1"># weekday: Monday=0</span>
+<span class="p">(</span><span class="n">date</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">date</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">days</span> <span class="c1"># 60</span>
+</code></pre></div>
+
+<p>Common format codes: <code>%Y</code> year, <code>%m</code> month, <code>%d</code> day, <code>%H</code> hour (24h), <code>%M</code> minute, <code>%S</code> second, <code>%b</code> month name.</p>
+<div class="admonition tip">
+<p class="admonition-title">Store UTC, display local</p>
+<p>Pipelines run across regions and daylight-saving changes. Store timestamps in UTC; convert only for reports.</p>
+</div>
+<h3 id="generating-a-date-range-backfills">Generating a date range (backfills)</h3>
+<div class="highlight"><pre><span></span><code><span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">date</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">date</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="n">days</span> <span class="o">=</span> <span class="p">[</span><span class="n">start</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">((</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">days</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">days</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"loading partition"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">isoformat</span><span class="p">())</span>
+</code></pre></div>
+
+<h2 id="regular-expressions-regex">Regular expressions (regex)</h2>
+<p>Patterns for finding and extracting text.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+
+<span class="n">text</span> <span class="o">=</span> <span class="s2">"Order #1234 placed by asha@x.com on 2024-01-15, order #5678 by ravi@y.org"</span>
+
+<span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"#(\d+)"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>                        <span class="c1"># ['1234', '5678']</span>
+<span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[\w.]+@[\w.]+"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>                 <span class="c1"># ['asha@x.com', 'ravi@y.org']</span>
+<span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\d</span><span class="si">{4}</span><span class="s2">-\d</span><span class="si">{2}</span><span class="s2">-\d</span><span class="si">{2}</span><span class="s2">"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">()</span>      <span class="c1"># '2024-01-15'</span>
+<span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s+"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="s2">"too    many   spaces"</span><span class="p">)</span>        <span class="c1"># 'too many spaces'</span>
+<span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\d</span><span class="si">{6}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"110001"</span><span class="p">))</span>             <span class="c1"># True: valid 6-digit PIN</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>\d</code></td>
+<td>a digit</td>
+</tr>
+<tr>
+<td><code>\w</code></td>
+<td>letter, digit or <code>_</code></td>
+</tr>
+<tr>
+<td><code>\s</code></td>
+<td>whitespace</td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>any character</td>
+</tr>
+<tr>
+<td><code>+</code> / <code>*</code> / <code>?</code></td>
+<td>1+ / 0+ / 0 or 1 of the previous</td>
+</tr>
+<tr>
+<td><code>{3}</code> / <code>{2,4}</code></td>
+<td>exactly 3 / between 2 and 4</td>
+</tr>
+<tr>
+<td><code>[abc]</code> / <code>[^abc]</code></td>
+<td>one of / none of</td>
+</tr>
+<tr>
+<td><code>^</code> / <code>$</code></td>
+<td>start / end of string</td>
+</tr>
+<tr>
+<td><code>( )</code></td>
+<td>capture group</td>
+</tr>
+</tbody>
+</table>
+<p>Test patterns at <a href="https://regex101.com/">regex101.com</a>.</p>
+<h2 id="calling-rest-apis-with-requests">Calling REST APIs with <code>requests</code></h2>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>requests
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+
+<span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+    <span class="s2">"https://jsonplaceholder.typicode.com/posts"</span><span class="p">,</span>
+    <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="s2">"userId"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>          <span class="c1"># becomes ?userId=1</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>                    <span class="c1"># ALWAYS set a timeout</span>
+<span class="p">)</span>
+<span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>            <span class="c1"># raise an error for 4xx/5xx</span>
+<span class="n">posts</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>                <span class="c1"># list of dicts</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">posts</span><span class="p">),</span> <span class="n">posts</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"title"</span><span class="p">])</span>
+
+<span class="n">new</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+    <span class="s2">"https://jsonplaceholder.typicode.com/posts"</span><span class="p">,</span>
+    <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"hi"</span><span class="p">,</span> <span class="s2">"body"</span><span class="p">:</span> <span class="s2">"test"</span><span class="p">,</span> <span class="s2">"userId"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
+    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="s2">"Bearer &lt;token&gt;"</span><span class="p">},</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">new</span><span class="o">.</span><span class="n">status_code</span><span class="p">)</span>             <span class="c1"># 201</span>
+</code></pre></div>
+
+<p>How APIs work (methods, status codes) is explained fully in the APIs part of this section.</p>
+<h2 id="talking-to-databases">Talking to databases</h2>
+<p>The built-in <code>sqlite3</code> module is perfect for practice:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+
+<span class="n">conn</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"shop.db"</span><span class="p">)</span>
+<span class="n">cur</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
+<span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY, amount REAL)"</span><span class="p">)</span>
+<span class="n">cur</span><span class="o">.</span><span class="n">executemany</span><span class="p">(</span><span class="s2">"INSERT INTO orders (amount) VALUES (?)"</span><span class="p">,</span> <span class="p">[(</span><span class="mi">100</span><span class="p">,),</span> <span class="p">(</span><span class="mi">250</span><span class="p">,)])</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT id, amount FROM orders WHERE amount &gt; ?"</span><span class="p">,</span> <span class="p">(</span><span class="mi">150</span><span class="p">,)):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="admonition warning">
+<p class="admonition-title">Always use parameters (<code>?</code>), never f-strings, in SQL</p>
+<p><code>f"... WHERE name = '{user_input}'"</code> allows <strong>SQL injection</strong>. Placeholders make the driver escape values safely.</p>
+</div>
+<p>For other databases the pattern is the same with a different driver: <code>psycopg</code> (PostgreSQL), <code>pyodbc</code> (SQL Server / Fabric Warehouse), or <strong>SQLAlchemy</strong> which works with all of them.</p>
+<h2 id="pandas-in-10-minutes">pandas in 10 minutes</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"region"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"north"</span><span class="p">,</span> <span class="s2">"south"</span><span class="p">,</span> <span class="s2">"north"</span><span class="p">,</span> <span class="s2">"east"</span><span class="p">],</span>
+    <span class="s2">"product"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">],</span>
+    <span class="s2">"amount"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span>
+<span class="p">})</span>
+
+<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>                     <span class="c1"># first rows</span>
+<span class="n">df</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>                     <span class="c1"># columns, types, null counts</span>
+<span class="n">df</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>                 <span class="c1"># stats for numeric columns</span>
+
+<span class="n">df</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>                 <span class="c1"># handle nulls</span>
+<span class="n">big</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">60</span><span class="p">]</span>                           <span class="c1"># filter rows</span>
+<span class="n">df</span><span class="p">[[</span><span class="s2">"region"</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">]]</span>                              <span class="c1"># select columns</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"amount_usd"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">83</span>                  <span class="c1"># new column</span>
+<span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"region"</span><span class="p">)[</span><span class="s2">"amount"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>                  <span class="c1"># GROUP BY</span>
+<span class="n">df</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>             <span class="c1"># ORDER BY</span>
+<span class="n">df</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"region"</span><span class="p">,</span> <span class="s2">"product"</span><span class="p">])</span>
+<span class="n">merged</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"region"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"north"</span><span class="p">],</span> <span class="s2">"manager"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Asha"</span><span class="p">]}),</span>
+                  <span class="n">on</span><span class="o">=</span><span class="s2">"region"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>            <span class="c1"># JOIN</span>
+</code></pre></div>
+
+<p>pandas works on one machine. When data is too big, you switch to <strong>PySpark</strong>, whose DataFrame API looks very similar (Step 3).</p>
+<h2 id="testing-with-pytest">Testing with pytest</h2>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>pytest
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># file: transform.py</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">clean_email</span><span class="p">(</span><span class="n">e</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">e</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+
+<span class="c1"># file: test_transform.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">clean_email</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_clean_email</span><span class="p">():</span>
+    <span class="k">assert</span> <span class="n">clean_email</span><span class="p">(</span><span class="s2">"  ASHA@X.COM "</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"asha@x.com"</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>pytest<span class="w">          </span><span class="c1"># finds test_*.py files and runs test_* functions</span>
+</code></pre></div>
+
+<p>Tests catch broken transformations before they corrupt production data. CI/CD (Step 9) runs them automatically.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-calendar-module-easy">1. Calendar Module <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/calendar-module/problem">HackerRank: Calendar Module</a></p>
+<p>Given <code>MM DD YYYY</code>, print the weekday in capitals.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+<span class="n">m</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">date</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%A"</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">())</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-detect-floating-point-number-easy">2. Detect Floating Point Number <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/introduction-to-regex/problem">HackerRank: Detect Floating Point Number</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[+-]?\d*\.\d+"</span><span class="p">,</span> <span class="nb">input</span><span class="p">())))</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-validating-email-addresses-with-a-filter-medium">3. Validating Email Addresses With a Filter <span class="tag medium">Medium</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/validate-list-of-email-address-with-filter/problem">HackerRank: Validating Email Addresses With a Filter</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fun</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[\w-]+@[A-Za-z0-9]+\.[A-Za-z]{1,3}"</span><span class="p">,</span> <span class="n">s</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">filter_mail</span><span class="p">(</span><span class="n">emails</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="n">fun</span><span class="p">,</span> <span class="n">emails</span><span class="p">))</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-api-to-csv-mini-pipeline-medium">4. API to CSV mini-pipeline <span class="tag medium">Medium</span></h4>
+<p>Fetch <code>https://jsonplaceholder.typicode.com/users</code>, keep <code>id</code>, <code>name</code>, <code>email</code>, <code>address.city</code>, and save to <code>users.csv</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+
+<span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"https://jsonplaceholder.typicode.com/users"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="n">u</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="s2">"name"</span><span class="p">:</span> <span class="n">u</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="s2">"email"</span><span class="p">:</span> <span class="n">u</span><span class="p">[</span><span class="s2">"email"</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="s2">"city"</span><span class="p">:</span> <span class="n">u</span><span class="p">[</span><span class="s2">"address"</span><span class="p">][</span><span class="s2">"city"</span><span class="p">]}</span>
+    <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">resp</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+<span class="p">]</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"users.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+    <span class="n">w</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">w</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"wrote </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="si">}</span><span class="s2"> users"</span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Store datetimes in UTC; <code>strptime</code> parses, <code>strftime</code> formats.</li>
+<li>Regex extracts patterns from messy text.</li>
+<li><code>requests</code> calls APIs: always set <code>timeout</code> and call <code>raise_for_status()</code>.</li>
+<li>Use SQL placeholders, never string formatting.</li>
+<li>pandas for single-machine tables; pytest for tests.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/16-python-for-data-engineers.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/15-modules-packages-venv.html">← Modules, Packages &amp; Virtual Environments</a><a class="next" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems →</a></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+</body>
+</html>

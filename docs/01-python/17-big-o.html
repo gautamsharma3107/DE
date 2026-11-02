@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big-O &amp; How to Approach DSA Problems · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" open><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a class="active" data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul></ul></details></nav>
+<main class="content">
+<aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#big-o-how-does-the-work-grow">Big-O: how does the work grow?</a></li>
+<li><a href="#cost-of-python-operations-memorise-these">Cost of Python operations (memorise these)</a></li>
+<li><a href="#a-6-step-method-for-any-problem">A 6-step method for any problem</a></li>
+<li><a href="#pattern-cheat-sheet">Pattern cheat sheet</a></li>
+<li><a href="#how-dsa-connects-to-data-engineering">How DSA connects to data engineering</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Data Structures &amp; Algorithms</span><span class="time">⏱ 40 min</span></div><article class="lesson" data-lesson="01-python/17-big-o.html"><h1 id="big-o-how-to-approach-dsa-problems">Big-O &amp; How to Approach DSA Problems</h1>
+<p><strong>DSA</strong> = Data Structures (ways to organise data) and Algorithms (step-by-step methods to solve problems). Data engineering interviews almost always include a coding round, usually LeetCode Easy/Medium level. The same thinking helps you write pipelines that scale.</p>
+<h2 id="big-o-how-does-the-work-grow">Big-O: how does the work grow?</h2>
+<p>Big-O describes how the number of steps grows as the input size <code>n</code> grows. We ignore constants and keep the biggest term.</p>
+<table>
+<thead>
+<tr>
+<th>Big-O</th>
+<th>Name</th>
+<th>Example</th>
+<th>n = 1,000,000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O(1)</td>
+<td>Constant</td>
+<td>dict lookup, <code>list[i]</code></td>
+<td>1 step</td>
+</tr>
+<tr>
+<td>O(log n)</td>
+<td>Logarithmic</td>
+<td>binary search</td>
+<td>~20 steps</td>
+</tr>
+<tr>
+<td>O(n)</td>
+<td>Linear</td>
+<td>one loop over the list</td>
+<td>1 million</td>
+</tr>
+<tr>
+<td>O(n log n)</td>
+<td>Linearithmic</td>
+<td>sorting</td>
+<td>~20 million</td>
+</tr>
+<tr>
+<td>O(n²)</td>
+<td>Quadratic</td>
+<td>loop inside a loop</td>
+<td>1 trillion 😱</td>
+</tr>
+<tr>
+<td>O(2ⁿ)</td>
+<td>Exponential</td>
+<td>all subsets</td>
+<td>impossible</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">first</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>            <span class="c1"># O(1): same work no matter the size</span>
+    <span class="k">return</span> <span class="n">items</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>            <span class="c1"># O(n): touches each item once</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
+        <span class="n">s</span> <span class="o">+=</span> <span class="n">x</span>
+    <span class="k">return</span> <span class="n">s</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">has_pair_slow</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>    <span class="c1"># O(n²): every pair</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">items</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">items</span><span class="p">[</span><span class="n">j</span><span class="p">]:</span>
+                <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">has_pair_fast</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>    <span class="c1"># O(n): set lookups are O(1)</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">False</span>
+</code></pre></div>
+
+<p><strong>Space complexity</strong> is the same idea for memory. <code>has_pair_fast</code> uses O(n) extra space for the set: we traded memory for speed, a very common trade-off.</p>
+<h2 id="cost-of-python-operations-memorise-these">Cost of Python operations (memorise these)</h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>list</th>
+<th>dict / set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Get by index / key</td>
+<td>O(1)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td><code>x in ...</code></td>
+<td><strong>O(n)</strong></td>
+<td><strong>O(1)</strong></td>
+</tr>
+<tr>
+<td>Append / add</td>
+<td>O(1)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>Insert/remove at the start</td>
+<td>O(n)</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Pop from the end</td>
+<td>O(1)</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Sort</td>
+<td>O(n log n)</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+<p>The single biggest speed-up in interview code: replace <code>x in some_list</code> inside a loop with <code>x in some_set</code>.</p>
+<h2 id="a-6-step-method-for-any-problem">A 6-step method for any problem</h2>
+<ol>
+<li><strong>Understand</strong>: restate the problem; ask about input size, empty inputs, duplicates, negatives.</li>
+<li><strong>Examples</strong>: write 2–3 small examples, including an edge case.</li>
+<li><strong>Brute force</strong>: say the simplest solution and its Big-O, even if slow.</li>
+<li><strong>Optimise</strong>: look for a pattern (below) to do better.</li>
+<li><strong>Code</strong>: clear names, small helper functions.</li>
+<li><strong>Test</strong>: walk through your examples by hand; check edge cases.</li>
+</ol>
+<h2 id="pattern-cheat-sheet">Pattern cheat sheet</h2>
+<table>
+<thead>
+<tr>
+<th>If the problem mentions…</th>
+<th>Try…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"find pair / complement", "seen before", counts</td>
+<td>Hash map / set</td>
+</tr>
+<tr>
+<td>Sorted array, "pair with sum"</td>
+<td>Two pointers</td>
+</tr>
+<tr>
+<td>Subarray / substring, "longest/shortest window"</td>
+<td>Sliding window</td>
+</tr>
+<tr>
+<td>Sorted data, "find position", "minimum X such that"</td>
+<td>Binary search</td>
+</tr>
+<tr>
+<td>Matching brackets, "next greater", undo</td>
+<td>Stack</td>
+</tr>
+<tr>
+<td>Levels, shortest path in unweighted graph</td>
+<td>BFS with a queue</td>
+</tr>
+<tr>
+<td>All paths, connected components, trees</td>
+<td>DFS / recursion</td>
+</tr>
+<tr>
+<td>"Top K", "K smallest", streaming median</td>
+<td>Heap</td>
+</tr>
+<tr>
+<td>"Number of ways", "min cost", overlapping subproblems</td>
+<td>Dynamic programming</td>
+</tr>
+<tr>
+<td>Local best choice works (intervals, scheduling)</td>
+<td>Greedy</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-dsa-connects-to-data-engineering">How DSA connects to data engineering</h2>
+<ul>
+<li><strong>Hash maps</strong> → hash joins and <code>GROUP BY</code> in Spark and SQL engines.</li>
+<li><strong>Sorting</strong> → sort-merge joins, <code>ORDER BY</code>, window functions.</li>
+<li><strong>Heaps</strong> → "top N per group" queries.</li>
+<li><strong>Graphs</strong> → pipeline DAGs in Airflow / Fabric, data lineage.</li>
+<li><strong>Binary search</strong> → partition pruning, indexes (B-trees).</li>
+<li><strong>Big-O</strong> → why a cross join or Python loop over 100M rows is a bad idea.</li>
+</ul>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-whats-the-big-o-easy">1. What's the Big-O? <span class="tag easy">Easy</span></h4>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">a</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">b</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">n</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">i</span> <span class="o">//=</span> <span class="mi">2</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>
+    <span class="n">items</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</code></pre></div>
+
+<details class="solution">
+<summary>Show solution</summary>
+<ul>
+<li><code>a</code>: O(n). The inner loop is a constant 10.</li>
+<li><code>b</code>: O(log n). <code>i</code> halves each time.</li>
+<li><code>c</code>: O(n log n). Sorting dominates the O(n) loop.</li>
+</ul>
+</details>
+</div>
+<div class="q">
+<h4 id="2-speed-it-up-easy">2. Speed it up <span class="tag easy">Easy</span></h4>
+<p>This finds customers who placed orders. Both lists have 1 million items. Why is it slow and how do you fix it?</p>
+<div class="highlight"><pre><span></span><code><span class="n">result</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">customers</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">order_customer_ids</span><span class="p">]</span>   <span class="c1"># order_customer_ids is a list</span>
+</code></pre></div>
+
+<details class="solution">
+<summary>Show solution</summary>
+<p><code>c in list</code> is O(n), so the whole thing is O(n²): about 10¹² steps. Convert to a set first:</p>
+<div class="highlight"><pre><span></span><code><span class="n">ids</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">order_customer_ids</span><span class="p">)</span>               <span class="c1"># O(n) once</span>
+<span class="n">result</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">customers</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">]</span> <span class="c1"># O(1) each -&gt; O(n) total</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Big-O = how work grows with input size; aim for O(n) or O(n log n).</li>
+<li>Sets/dicts give O(1) lookups; lists give O(n).</li>
+<li>Follow the 6 steps: understand, examples, brute force, optimise, code, test.</li>
+<li>Learn the patterns, not just individual problems.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/17-big-o.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/16-python-for-data-engineers.html">← Python Toolkit for Data Engineers</a><a class="next" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window →</a></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+</body>
+</html>
