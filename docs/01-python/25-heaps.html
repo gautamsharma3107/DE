@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heaps &amp; Priority Queues · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" open><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a class="active" data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Data Structures &amp; Algorithms</span><span class="time">⏱ 40 min</span></div><article class="lesson" data-lesson="01-python/25-heaps.html"><h1 id="heaps-priority-queues">Heaps &amp; Priority Queues</h1>
+<p>A <strong>heap</strong> always gives you the smallest (min-heap) or largest (max-heap) item quickly.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Look at the smallest</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>Add an item</td>
+<td>O(log n)</td>
+</tr>
+<tr>
+<td>Remove the smallest</td>
+<td>O(log n)</td>
+</tr>
+<tr>
+<td>Build from a list</td>
+<td>O(n)</td>
+</tr>
+</tbody>
+</table>
+<p>It's stored as a list shaped like a complete binary tree where every parent ≤ its children.</p>
+<div class="highlight"><pre><span></span><code>         1
+       /   \
+      3     2        stored as [1, 3, 2, 7, 4]
+     / \
+    7   4
+</code></pre></div>
+
+<h2 id="heapq-pythons-min-heap">heapq: Python's min-heap</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+
+<span class="n">h</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                   <span class="c1"># 1   peek at smallest</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>       <span class="c1"># 1</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>       <span class="c1"># 3</span>
+
+<span class="n">nums</span> <span class="o">=</span> <span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heapify</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>    <span class="c1"># turn a list into a heap in place, O(n)</span>
+
+<span class="n">heapq</span><span class="o">.</span><span class="n">nsmallest</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>   <span class="c1"># [1, 4]</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">nlargest</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>    <span class="c1"># [9, 7]</span>
+</code></pre></div>
+
+<div class="viz" data-viz="min-heap"></div>
+
+<h3 id="max-heap-trick">Max-heap trick</h3>
+<p><code>heapq</code> only does min-heaps. Store negatives to get a max-heap:</p>
+<div class="highlight"><pre><span></span><code><span class="n">h</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">8</span><span class="p">]:</span>
+    <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="o">-</span><span class="n">x</span><span class="p">)</span>
+<span class="o">-</span><span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>      <span class="c1"># 8</span>
+</code></pre></div>
+
+<h3 id="priorities-with-tuples">Priorities with tuples</h3>
+<p>Tuples compare item by item, so <code>(priority, item)</code> works as a priority queue:</p>
+<div class="highlight"><pre><span></span><code><span class="n">jobs</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">jobs</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"send report"</span><span class="p">))</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">jobs</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"fix failed pipeline"</span><span class="p">))</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">jobs</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s2">"refactor"</span><span class="p">))</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span>    <span class="c1"># (1, 'fix failed pipeline')</span>
+</code></pre></div>
+
+<h2 id="the-top-k-pattern">The "Top K" pattern</h2>
+<p>To find the K largest items from a huge stream, keep a <strong>min-heap of size K</strong>. If a new item beats the smallest in the heap, swap it in. O(n log k) time, O(k) memory, so it works on data that doesn't fit in memory.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">top_k</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">h</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">k</span><span class="p">:</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heapreplace</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>    <span class="c1"># pop smallest, push x</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="merging-k-sorted-listsfiles">Merging K sorted lists/files</h2>
+<div class="highlight"><pre><span></span><code><span class="nb">list</span><span class="p">(</span><span class="n">heapq</span><span class="o">.</span><span class="n">merge</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">9</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">]))</span>   <span class="c1"># [1, 2, 3, 4, 5, 9, 10]</span>
+</code></pre></div>
+
+<p>This is how external sorts merge many sorted chunks on disk.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-kth-largest-element-in-an-array-medium">1. Kth Largest Element in an Array <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/">LeetCode 215</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">find_kth_largest</span><span class="p">(</span><span class="n">nums</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="n">nums</span><span class="p">[:</span><span class="n">k</span><span class="p">]</span>
+    <span class="n">heapq</span><span class="o">.</span><span class="n">heapify</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">[</span><span class="n">k</span><span class="p">:]:</span>
+        <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heapreplace</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-last-stone-weight-easy">2. Last Stone Weight <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/last-stone-weight/">LeetCode 1046</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">last_stone_weight</span><span class="p">(</span><span class="n">stones</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">stones</span><span class="p">]</span>
+    <span class="n">heapq</span><span class="o">.</span><span class="n">heapify</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">h</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="o">-</span><span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">h</span><span class="p">),</span> <span class="o">-</span><span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">a</span> <span class="o">!=</span> <span class="n">b</span><span class="p">:</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="o">-</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">))</span>
+    <span class="k">return</span> <span class="o">-</span><span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">h</span> <span class="k">else</span> <span class="mi">0</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-k-closest-points-to-origin-medium">3. K Closest Points to Origin <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/k-closest-points-to-origin/">LeetCode 973</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">k_closest</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+    <span class="k">return</span> <span class="n">heapq</span><span class="o">.</span><span class="n">nsmallest</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-merge-k-sorted-lists-hard">4. Merge k Sorted Lists <span class="tag hard">Hard</span></h4>
+<p><a href="https://leetcode.com/problems/merge-k-sorted-lists/">LeetCode 23</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">merge_k_lists</span><span class="p">(</span><span class="n">lists</span><span class="p">):</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">node</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lists</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">node</span><span class="p">:</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">val</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">node</span><span class="p">))</span>   <span class="c1"># i breaks ties (nodes aren't comparable)</span>
+    <span class="n">dummy</span> <span class="o">=</span> <span class="n">tail</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">()</span>
+    <span class="k">while</span> <span class="n">h</span><span class="p">:</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">node</span> <span class="o">=</span> <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+        <span class="n">tail</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">node</span>
+        <span class="n">tail</span> <span class="o">=</span> <span class="n">node</span>
+        <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">next</span><span class="p">:</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">val</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">next</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">dummy</span><span class="o">.</span><span class="n">next</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="5-qheap1-easy">5. QHEAP1 <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/qheap1/problem">HackerRank: QHEAP1</a></p>
+<p>Support add, delete-any-value and print-min.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+
+<span class="n">h</span><span class="p">,</span> <span class="n">deleted</span> <span class="o">=</span> <span class="p">[],</span> <span class="nb">set</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())):</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">q</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"1"</span><span class="p">:</span>
+        <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+    <span class="k">elif</span> <span class="n">q</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"2"</span><span class="p">:</span>
+        <span class="n">deleted</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>          <span class="c1"># lazy delete</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">while</span> <span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="n">deleted</span><span class="p">:</span>
+            <span class="n">deleted</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">h</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Heaps give the min (or max) in O(1) and add/remove in O(log n).</li>
+<li><code>heapq</code> is a min-heap; negate values for a max-heap.</li>
+<li>"Top K" → keep a heap of size K. "Merge K sorted" → heap of the K heads.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/25-heaps.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/24-trees.html">← Trees &amp; Binary Search Trees</a><a class="next" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#heapq-pythons-min-heap">heapq: Python's min-heap</a></li>
+<li><a href="#the-top-k-pattern">The "Top K" pattern</a></li>
+<li><a href="#merging-k-sorted-listsfiles">Merging K sorted lists/files</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

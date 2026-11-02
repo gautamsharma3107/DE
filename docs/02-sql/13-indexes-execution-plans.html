@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indexes, Execution Plans &amp; Query Tuning · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" open><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a class="active" data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › SQL Advanced</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="02-sql/13-indexes-execution-plans.html"><h1 id="indexes-execution-plans-query-tuning">Indexes, Execution Plans &amp; Query Tuning</h1>
+<p>You write <strong>what</strong> you want; the database's <strong>query optimizer</strong> decides <strong>how</strong> to get it. The "how" is the <strong>execution plan</strong>. Reading plans is how you find out why a query is slow.</p>
+<h2 id="how-a-query-is-executed">How a query is executed</h2>
+<div class="highlight"><pre><span></span><code>SQL text → Parser (syntax ok?) → Binder (tables/columns exist?) → Optimizer (pick the cheapest plan,
+using table statistics) → Execution engine (runs the plan) → results
+</code></pre></div>
+
+<p>The optimizer estimates the cost of different plans: which table to read first, which join algorithm, whether to use an index. It relies on <strong>statistics</strong> (row counts, value distributions). Stale statistics → bad plans.</p>
+<h2 id="indexes-the-books-index">Indexes: the book's index</h2>
+<p>Without an index, finding <code>WHERE email = 'x'</code> means reading <strong>every row</strong>: a <strong>full table scan</strong>, O(n). An <strong>index</strong> is a separate sorted structure (usually a <strong>B-tree</strong>) that maps values to row locations, so the lookup takes O(log n), like using the index at the back of a book.</p>
+<div class="sqlplay">EXPLAIN QUERY PLAN
+SELECT * FROM customers WHERE city = 'Delhi';</div>
+
+<p><code>SCAN customers</code> = reading the whole table. Now add an index and look again:</p>
+<div class="sqlplay">CREATE INDEX IF NOT EXISTS idx_customers_city ON customers(city);
+EXPLAIN QUERY PLAN
+SELECT * FROM customers WHERE city = 'Delhi';</div>
+
+<p><code>SEARCH customers USING INDEX idx_customers_city (city=?)</code> = jumping straight to matching rows.</p>
+<h3 id="index-types">Index types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Clustered</strong> (SQL Server) / primary key order</td>
+<td>The table itself is stored sorted by this key. One per table.</td>
+</tr>
+<tr>
+<td><strong>Non-clustered / secondary</strong></td>
+<td>A separate structure pointing back to rows. Many per table.</td>
+</tr>
+<tr>
+<td><strong>Composite</strong></td>
+<td>On several columns, e.g. <code>(customer_id, order_date)</code>. Column order matters.</td>
+</tr>
+<tr>
+<td><strong>Covering</strong></td>
+<td>Contains every column the query needs, so the table is never touched.</td>
+</tr>
+<tr>
+<td><strong>Unique</strong></td>
+<td>Also enforces no duplicates.</td>
+</tr>
+<tr>
+<td><strong>Columnstore</strong></td>
+<td>Stores data by column, compressed. Built for analytics; the Fabric Warehouse stores everything this way.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="composite-index-the-leftmost-prefix-rule">Composite index: the leftmost-prefix rule</h3>
+<p>An index on <code>(customer_id, order_date)</code> is like a phone book sorted by last name, then first name:</p>
+<ul>
+<li>✅ <code>WHERE customer_id = 1</code></li>
+<li>✅ <code>WHERE customer_id = 1 AND order_date &gt;= '2024-01-01'</code></li>
+<li>❌ <code>WHERE order_date &gt;= '2024-01-01'</code> alone (can't use the sort order; like finding everyone named "Rahul" in a phone book)</li>
+</ul>
+<div class="sqlplay">CREATE INDEX IF NOT EXISTS idx_orders_cust_date ON orders(customer_id, order_date);
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1 AND order_date >= '2024-02-01';</div>
+
+<div class="sqlplay">EXPLAIN QUERY PLAN SELECT * FROM orders WHERE order_date >= '2024-02-01';</div>
+
+<h3 id="indexes-arent-free">Indexes aren't free</h3>
+<ul>
+<li>Every <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code> must also update every index → slower writes.</li>
+<li>They use storage.</li>
+<li>On small tables, or when a query returns a large fraction of rows, a scan is actually faster and the optimizer will ignore the index.</li>
+</ul>
+<p>Rule of thumb: index columns used in <strong>JOIN keys</strong> and selective <strong>WHERE</strong> filters on large tables.</p>
+<h2 id="reading-execution-plans">Reading execution plans</h2>
+<p>Get a plan:</p>
+<table>
+<thead>
+<tr>
+<th>Database</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQLite</td>
+<td><code>EXPLAIN QUERY PLAN SELECT …</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td><code>EXPLAIN SELECT …</code> (estimated) / <code>EXPLAIN ANALYZE SELECT …</code> (actually runs it, real timings)</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td><code>EXPLAIN SELECT …</code> / <code>EXPLAIN ANALYZE</code></td>
+</tr>
+<tr>
+<td>SQL Server / <strong>Fabric Warehouse</strong></td>
+<td>"Display Estimated / Actual Execution Plan" in SSMS/Azure Data Studio, or <code>SET SHOWPLAN_XML ON</code></td>
+</tr>
+<tr>
+<td>Spark / Databricks / Fabric notebooks</td>
+<td><code>df.explain()</code> or <code>EXPLAIN SELECT …</code></td>
+</tr>
+</tbody>
+</table>
+<p>A join plan:</p>
+<div class="sqlplay">EXPLAIN QUERY PLAN
+SELECT c.name, COUNT(*)
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+WHERE o.status = 'delivered'
+GROUP BY c.name;</div>
+
+<p>Plans are trees; read them <strong>from the innermost/bottom operation up</strong>. What to look for:</p>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Meaning</th>
+<th>Worry when…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Table Scan / Seq Scan / SCAN</td>
+<td>Reads every row</td>
+<td>The table is big and the filter is selective</td>
+</tr>
+<tr>
+<td>Index Seek / Index Scan / SEARCH</td>
+<td>Uses an index</td>
+<td>(Seek is good; full index scan is like a table scan)</td>
+</tr>
+<tr>
+<td>Key Lookup / Bookmark Lookup</td>
+<td>Index found the row, then fetches other columns from the table</td>
+<td>Happens millions of times → make the index covering</td>
+</tr>
+<tr>
+<td>Nested Loop join</td>
+<td>Loop over outer rows, look up inner</td>
+<td>Both inputs are large</td>
+</tr>
+<tr>
+<td>Hash join / Hash Match</td>
+<td>Builds a hash table on one side</td>
+<td>Spills to disk (not enough memory)</td>
+</tr>
+<tr>
+<td>Merge join</td>
+<td>Walks two sorted inputs</td>
+<td>Needs an extra Sort</td>
+</tr>
+<tr>
+<td>Sort</td>
+<td>Sorting rows</td>
+<td>Large sorts, especially spilling to disk</td>
+</tr>
+<tr>
+<td>Estimated vs actual rows</td>
+<td></td>
+<td>Big difference → stale statistics or a tricky predicate</td>
+</tr>
+</tbody>
+</table>
+<h2 id="query-tuning-checklist">Query tuning checklist</h2>
+<p><strong>1. Read less data</strong></p>
+<ul>
+<li>Select only needed columns (no <code>SELECT *</code>), especially on columnar stores like Fabric, Snowflake, BigQuery, Parquet.</li>
+<li>Filter early and filter on <strong>partition/cluster columns</strong> (e.g. date) so whole files/partitions are skipped.</li>
+</ul>
+<p><strong>2. Keep predicates "sargable"</strong> (able to use an index / partition pruning)</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- ❌ function on the column hides it from the index</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="k">YEAR</span><span class="p">(</span><span class="n">order_date</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2024</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="k">UPPER</span><span class="p">(</span><span class="n">email</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'A@X.COM'</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1</span><span class="p">.</span><span class="mi">18</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1000</span>
+
+<span class="c1">-- ✅ compare the bare column to a value</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">order_date</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="s1">'2024-01-01'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">order_date</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="s1">'2025-01-01'</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">email</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'a@x.com'</span><span class="w">            </span><span class="c1">-- store emails lower-cased instead</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1</span><span class="p">.</span><span class="mi">18</span>
+</code></pre></div>
+
+<p>Also avoid leading wildcards (<code>LIKE '%abc'</code>) and implicit type conversions (comparing a VARCHAR column to a number).</p>
+<p><strong>3. Join smartly</strong></p>
+<ul>
+<li>Join on keys with matching data types.</li>
+<li>Aggregate or filter <strong>before</strong> joining big tables when possible.</li>
+<li>Watch for accidental many-to-many joins (row explosion).</li>
+</ul>
+<p><strong>4. Prefer set-based logic</strong></p>
+<ul>
+<li>No row-by-row loops/cursors; one <code>UPDATE … FROM</code> beats 1M single-row updates.</li>
+<li><code>EXISTS</code> instead of <code>COUNT(*) &gt; 0</code>; <code>UNION ALL</code> instead of <code>UNION</code> when duplicates are impossible.</li>
+<li>Window functions instead of correlated subqueries that re-scan the table.</li>
+</ul>
+<p><strong>5. Help the optimizer</strong></p>
+<ul>
+<li>Keep statistics up to date (<code>ANALYZE</code> / <code>UPDATE STATISTICS</code>; Fabric does this automatically).</li>
+<li>Break monster queries into CTE steps or temp tables when the optimizer struggles.</li>
+</ul>
+<h2 id="analytics-warehouses-are-different">Analytics warehouses are different</h2>
+<p>Columnar warehouses (Fabric Warehouse, Snowflake, BigQuery, Redshift, Databricks SQL) rarely use B-tree indexes. Instead they rely on:</p>
+<ul>
+<li><strong>Columnar storage + compression</strong>: reading 3 columns of a 200-column table reads ~1.5% of the data.</li>
+<li><strong>Partition pruning / data skipping</strong>: each file stores min/max values per column; files that can't match the filter are skipped.</li>
+<li><strong>Clustering / Z-ordering / V-Order</strong> (Fabric): sort data so related rows live in the same files, making skipping effective.</li>
+<li><strong>Distribution</strong>: how data is spread across compute nodes; joins on the distribution key avoid shuffling data over the network.</li>
+</ul>
+<p>These are covered in Processing at Scale and Warehouses &amp; Lakehouses.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-make-it-sargable-easy">1. Make it sargable <span class="tag easy">Easy</span></h4>
+<p>Rewrite so an index on <code>hire_date</code> can be used: <code>WHERE STRFTIME('%Y', hire_date) = '2020'</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">WHERE</span><span class="w"> </span><span class="n">hire_date</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="s1">'2020-01-01'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">hire_date</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="s1">'2021-01-01'</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-choose-the-index-medium">2. Choose the index <span class="tag medium">Medium</span></h4>
+<p>This runs thousands of times a day on a 500M-row table. Which index would you create?</p>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">order_id</span><span class="p">,</span><span class="w"> </span><span class="n">total</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">orders</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">customer_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'open'</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">created_at</span><span class="w"> </span><span class="k">DESC</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+</code></pre></div>
+
+<details class="solution">
+<summary>Show solution</summary>
+<p>A composite index on <code>(customer_id, status, created_at DESC)</code>, ideally covering by including <code>order_id, total</code> (SQL Server: <code>INCLUDE (order_id, total)</code>). Equality columns first, then the sort column; the database can then read just 20 index entries already in order, with no sort and no table lookups.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-see-the-plan-change-easy">3. See the plan change <span class="tag easy">Easy</span></h4>
+<p>Run <code>EXPLAIN QUERY PLAN</code> for <code>SELECT * FROM order_items WHERE product_id = 3</code>. Then create an index on <code>order_items(product_id)</code> and run it again. What changed?</p>
+<div class="sqlplay">EXPLAIN QUERY PLAN SELECT * FROM order_items WHERE product_id = 3;</div>
+<details class="solution">
+<summary>Show solution</summary>
+<p>Before: <code>SCAN order_items</code> (every row). The table's primary key is <code>(order_id, product_id)</code>, and <code>product_id</code> is not the leftmost column, so the PK index can't be used for this filter. After <code>CREATE INDEX idx_oi_product ON order_items(product_id);</code> the plan shows <code>SEARCH order_items USING INDEX idx_oi_product (product_id=?)</code>.</p>
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>The optimizer turns SQL into an execution plan using statistics; read plans to find slow steps.</li>
+<li>B-tree indexes turn scans into seeks; composite indexes follow the leftmost-prefix rule; indexes slow down writes.</li>
+<li>Keep predicates sargable; select fewer columns; filter early; avoid row-by-row logic.</li>
+<li>Columnar warehouses (like Fabric) rely on column pruning, file skipping and clustering rather than B-tree indexes.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/13-indexes-execution-plans.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/12-ddl-dml-transactions.html">← Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a><a class="next" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#how-a-query-is-executed">How a query is executed</a></li>
+<li><a href="#indexes-the-books-index">Indexes: the book's index</a></li>
+<li><a href="#reading-execution-plans">Reading execution plans</a></li>
+<li><a href="#query-tuning-checklist">Query tuning checklist</a></li>
+<li><a href="#analytics-warehouses-are-different">Analytics warehouses are different</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

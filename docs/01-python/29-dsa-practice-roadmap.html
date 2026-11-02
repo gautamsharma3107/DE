@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA Practice Roadmap (curated problem list) · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" open><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a class="active" data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Data Structures &amp; Algorithms</span><span class="time">⏱ ongoing</span></div><article class="lesson" data-lesson="01-python/29-dsa-practice-roadmap.html"><h1 id="dsa-practice-roadmap">DSA Practice Roadmap</h1>
+<p>Data engineering coding rounds are usually <strong>LeetCode Easy–Medium</strong> plus Python string/dict manipulation. You don't need to grind 500 problems. Solve the list below well, twice.</p>
+<h2 id="how-to-practise">How to practise</h2>
+<ol>
+<li><strong>Set a 25-minute timer</strong> per problem. Stuck at 25? Read the hint/solution, then <strong>close it and re-type it from memory</strong>.</li>
+<li><strong>Say your approach out loud</strong> before coding, as you would in an interview.</li>
+<li><strong>Write the Big-O</strong> of every solution.</li>
+<li><strong>Revisit</strong> problems after 3 days and after 2 weeks (spaced repetition).</li>
+<li>Track problems in a spreadsheet: date, pattern, solved alone? (Y/N).</li>
+</ol>
+<h2 id="week-by-week-plan-about-6-weeks-1-hourday">Week-by-week plan (about 6 weeks, 1 hour/day)</h2>
+<table>
+<thead>
+<tr>
+<th>Week</th>
+<th>Focus</th>
+<th>Lessons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Python warm-ups on HackerRank</td>
+<td>Python Basics lessons</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Arrays, hashing, two pointers, sliding window</td>
+<td>Arrays &amp; Hashing</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Stacks, queues, linked lists, binary search</td>
+<td>those lessons</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Trees, heaps</td>
+<td>Trees, Heaps</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Graphs, recursion/backtracking</td>
+<td>Graphs, Recursion</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Greedy, DP, mixed review</td>
+<td>Greedy, DP</td>
+</tr>
+</tbody>
+</table>
+<h2 id="hackerrank-python-track-warm-ups">HackerRank Python track (warm-ups)</h2>
+<p>Do the <a href="https://www.hackerrank.com/domains/python">HackerRank Python domain</a> Easy problems in order. They drill syntax: strings, sets, collections, itertools, date/time, regex, and built-ins. Aim to finish the Easy ones in week 1.</p>
+<h2 id="core-leetcode-list-60-problems">Core LeetCode list (≈60 problems)</h2>
+<h3 id="arrays-hashing">Arrays &amp; Hashing</h3>
+<ul>
+<li>[ ] <a href="https://leetcode.com/problems/two-sum/">1. Two Sum</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/contains-duplicate/">217. Contains Duplicate</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/valid-anagram/">242. Valid Anagram</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/group-anagrams/">49. Group Anagrams</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/top-k-frequent-elements/">347. Top K Frequent Elements</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/product-of-array-except-self/">238. Product of Array Except Self</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/longest-consecutive-sequence/">128. Longest Consecutive Sequence</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/subarray-sum-equals-k/">560. Subarray Sum Equals K</a> · Medium</li>
+</ul>
+<h3 id="two-pointers-sliding-window">Two Pointers &amp; Sliding Window</h3>
+<ul>
+<li>[ ] <a href="https://leetcode.com/problems/valid-palindrome/">125. Valid Palindrome</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/move-zeroes/">283. Move Zeroes</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/">121. Best Time to Buy and Sell Stock</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/">167. Two Sum II</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/3sum/">15. 3Sum</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/container-with-most-water/">11. Container With Most Water</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/">3. Longest Substring Without Repeating Characters</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/longest-repeating-character-replacement/">424. Longest Repeating Character Replacement</a> · Medium</li>
+</ul>
+<h3 id="stack-queue">Stack &amp; Queue</h3>
+<ul>
+<li>[ ] <a href="https://leetcode.com/problems/valid-parentheses/">20. Valid Parentheses</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/implement-queue-using-stacks/">232. Implement Queue using Stacks</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/min-stack/">155. Min Stack</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/evaluate-reverse-polish-notation/">150. Evaluate Reverse Polish Notation</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/daily-temperatures/">739. Daily Temperatures</a> · Medium</li>
+</ul>
+<h3 id="binary-search">Binary Search</h3>
+<ul>
+<li>[ ] <a href="https://leetcode.com/problems/binary-search/">704. Binary Search</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/search-insert-position/">35. Search Insert Position</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/">153. Find Minimum in Rotated Sorted Array</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/search-in-rotated-sorted-array/">33. Search in Rotated Sorted Array</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/koko-eating-bananas/">875. Koko Eating Bananas</a> · Medium</li>
+</ul>
+<h3 id="linked-list">Linked List</h3>
+<ul>
+<li>[ ] <a href="https://leetcode.com/problems/reverse-linked-list/">206. Reverse Linked List</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/merge-two-sorted-lists/">21. Merge Two Sorted Lists</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/linked-list-cycle/">141. Linked List Cycle</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/">19. Remove Nth Node From End</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/add-two-numbers/">2. Add Two Numbers</a> · Medium</li>
+</ul>
+<h3 id="trees">Trees</h3>
+<ul>
+<li>[ ] <a href="https://leetcode.com/problems/maximum-depth-of-binary-tree/">104. Maximum Depth of Binary Tree</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/invert-binary-tree/">226. Invert Binary Tree</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/same-tree/">100. Same Tree</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/binary-tree-level-order-traversal/">102. Binary Tree Level Order Traversal</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/validate-binary-search-tree/">98. Validate Binary Search Tree</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/">230. Kth Smallest Element in a BST</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/">235. Lowest Common Ancestor of a BST</a> · Medium</li>
+</ul>
+<h3 id="heaps">Heaps</h3>
+<ul>
+<li>[ ] <a href="https://leetcode.com/problems/last-stone-weight/">1046. Last Stone Weight</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/kth-largest-element-in-an-array/">215. Kth Largest Element in an Array</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/k-closest-points-to-origin/">973. K Closest Points to Origin</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/merge-k-sorted-lists/">23. Merge k Sorted Lists</a> · Hard</li>
+</ul>
+<h3 id="graphs">Graphs</h3>
+<ul>
+<li>[ ] <a href="https://leetcode.com/problems/flood-fill/">733. Flood Fill</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/number-of-islands/">200. Number of Islands</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/clone-graph/">133. Clone Graph</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/course-schedule/">207. Course Schedule</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/rotting-oranges/">994. Rotting Oranges</a> · Medium</li>
+</ul>
+<h3 id="recursion-backtracking">Recursion &amp; Backtracking</h3>
+<ul>
+<li>[ ] <a href="https://leetcode.com/problems/subsets/">78. Subsets</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/permutations/">46. Permutations</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/combination-sum/">39. Combination Sum</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/generate-parentheses/">22. Generate Parentheses</a> · Medium</li>
+</ul>
+<h3 id="greedy-intervals">Greedy &amp; Intervals</h3>
+<ul>
+<li>[ ] <a href="https://leetcode.com/problems/jump-game/">55. Jump Game</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/merge-intervals/">56. Merge Intervals</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/non-overlapping-intervals/">435. Non-overlapping Intervals</a> · Medium</li>
+</ul>
+<h3 id="dynamic-programming">Dynamic Programming</h3>
+<ul>
+<li>[ ] <a href="https://leetcode.com/problems/climbing-stairs/">70. Climbing Stairs</a> · Easy</li>
+<li>[ ] <a href="https://leetcode.com/problems/house-robber/">198. House Robber</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/maximum-subarray/">53. Maximum Subarray</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/coin-change/">322. Coin Change</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/unique-paths/">62. Unique Paths</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/longest-increasing-subsequence/">300. Longest Increasing Subsequence</a> · Medium</li>
+<li>[ ] <a href="https://leetcode.com/problems/longest-common-subsequence/">1143. Longest Common Subsequence</a> · Medium</li>
+</ul>
+<h2 id="data-engineering-flavoured-python-questions">Data-engineering-flavoured Python questions</h2>
+<p>Interviewers for DE roles often skip pure algorithms and ask practical problems like these. Try each before peeking.</p>
+<div class="q">
+<h4 id="1-deduplicate-records-keeping-the-latest-medium">1. Deduplicate records keeping the latest <span class="tag medium">Medium</span></h4>
+<p>Given a list of <code>{"id", "updated_at", ...}</code> dicts, keep only the latest version of each <code>id</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">latest_per_id</span><span class="p">(</span><span class="n">records</span><span class="p">):</span>
+    <span class="n">latest</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">records</span><span class="p">:</span>
+        <span class="n">cur</span> <span class="o">=</span> <span class="n">latest</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"id"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">cur</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">r</span><span class="p">[</span><span class="s2">"updated_at"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">cur</span><span class="p">[</span><span class="s2">"updated_at"</span><span class="p">]:</span>
+            <span class="n">latest</span><span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">r</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">latest</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+</code></pre></div>
+
+<p>O(n). The SQL version uses <code>ROW_NUMBER()</code> (SQL section).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-flatten-nested-json-medium">2. Flatten nested JSON <span class="tag medium">Medium</span></h4>
+<p><code>{"a": 1, "b": {"c": 2, "d": {"e": 3}}}</code> → <code>{"a": 1, "b_c": 2, "b_d_e": 3}</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">flatten</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">parent</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s2">"_"</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">d</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">parent</span><span class="si">}{</span><span class="n">sep</span><span class="si">}{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">parent</span> <span class="k">else</span> <span class="n">k</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">flatten</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">sep</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">out</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">v</span>
+    <span class="k">return</span> <span class="n">out</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-sessionize-events-medium">3. Sessionize events <span class="tag medium">Medium</span></h4>
+<p>Given sorted timestamps (seconds) for one user, split them into sessions: a new session starts when the gap is more than 30 minutes. Return the number of sessions.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">count_sessions</span><span class="p">(</span><span class="n">timestamps</span><span class="p">,</span> <span class="n">gap</span><span class="o">=</span><span class="mi">1800</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">timestamps</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="n">sessions</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">prev</span><span class="p">,</span> <span class="n">cur</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">timestamps</span><span class="p">,</span> <span class="n">timestamps</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
+        <span class="k">if</span> <span class="n">cur</span> <span class="o">-</span> <span class="n">prev</span> <span class="o">&gt;</span> <span class="n">gap</span><span class="p">:</span>
+            <span class="n">sessions</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">sessions</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-join-two-lists-of-dicts-medium">4. Join two lists of dicts <span class="tag medium">Medium</span></h4>
+<p>Inner-join <code>orders</code> (<code>customer_id</code>, <code>amount</code>) with <code>customers</code> (<code>id</code>, <code>name</code>) without pandas.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">hash_join</span><span class="p">(</span><span class="n">orders</span><span class="p">,</span> <span class="n">customers</span><span class="p">):</span>
+    <span class="n">by_id</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]:</span> <span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">customers</span><span class="p">}</span>       <span class="c1"># build side: O(m)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">orders</span><span class="p">:</span>                               <span class="c1"># probe side: O(n)</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">by_id</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">o</span><span class="p">[</span><span class="s2">"customer_id"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">c</span><span class="p">:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="o">**</span><span class="n">o</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="n">c</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]})</span>
+    <span class="k">return</span> <span class="n">out</span>
+</code></pre></div>
+
+<p>This is exactly how a database <strong>hash join</strong> works.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-validate-a-csv-schema-easy">5. Validate a CSV schema <span class="tag easy">Easy</span></h4>
+<p>Given a header line and an expected column list, report missing and unexpected columns.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">check_header</span><span class="p">(</span><span class="n">header_line</span><span class="p">,</span> <span class="n">expected</span><span class="p">):</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">header_line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"missing"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">actual</span><span class="p">)),</span>
+        <span class="s2">"unexpected"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">expected</span><span class="p">)),</span>
+    <span class="p">}</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="next-step">Next step</h2>
+<p>Head to the <strong>APIs</strong> part of this section, then SQL. Keep doing 1–2 problems a day in parallel.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/29-dsa-practice-roadmap.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/28-dynamic-programming.html">← Dynamic Programming</a><a class="next" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#how-to-practise">How to practise</a></li>
+<li><a href="#week-by-week-plan-about-6-weeks-1-hourday">Week-by-week plan (about 6 weeks, 1 hour/day)</a></li>
+<li><a href="#hackerrank-python-track-warm-ups">HackerRank Python track (warm-ups)</a></li>
+<li><a href="#core-leetcode-list-60-problems">Core LeetCode list (≈60 problems)</a></li>
+<li><a href="#data-engineering-flavoured-python-questions">Data-engineering-flavoured Python questions</a></li>
+<li><a href="#next-step">Next step</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

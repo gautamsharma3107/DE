@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WHERE (filtering rows) · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" open><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a class="active" data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › SQL Basics</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="02-sql/03-where.html"><h1 id="where-filtering-rows">WHERE: Filtering Rows</h1>
+<p><code>WHERE</code> keeps only the rows that match a condition.</p>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">columns</span>
+<span class="k">FROM</span><span class="w"> </span><span class="k">table</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">condition</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="comparison-operators">Comparison operators</h2>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>=</code></td>
+<td>equal (one <code>=</code> in SQL!)</td>
+</tr>
+<tr>
+<td><code>&lt;&gt;</code> or <code>!=</code></td>
+<td>not equal</td>
+</tr>
+<tr>
+<td><code>&gt;</code>  <code>&lt;</code>  <code>&gt;=</code>  <code>&lt;=</code></td>
+<td>greater / less</td>
+</tr>
+</tbody>
+</table>
+<div class="sqlplay">SELECT first_name, salary
+FROM employees
+WHERE salary > 120000;</div>
+
+<p>Text and dates need single quotes:</p>
+<div class="sqlplay">SELECT order_id, order_date, status
+FROM orders
+WHERE status = 'delivered';</div>
+
+<p>Dates stored as <code>YYYY-MM-DD</code> compare correctly:</p>
+<div class="sqlplay">SELECT first_name, hire_date
+FROM employees
+WHERE hire_date >= '2020-01-01';</div>
+
+<h2 id="combining-conditions-and-or-not">Combining conditions: AND, OR, NOT</h2>
+<div class="sqlplay">SELECT first_name, dept_id, salary
+FROM employees
+WHERE dept_id = 2
+  AND salary >= 120000;</div>
+
+<div class="sqlplay">SELECT order_id, status
+FROM orders
+WHERE status = 'pending'
+   OR status = 'shipped';</div>
+
+<div class="sqlplay">SELECT order_id, status
+FROM orders
+WHERE NOT status = 'delivered';</div>
+
+<h3 id="precedence-use-brackets">Precedence: use brackets!</h3>
+<p><code>AND</code> is evaluated before <code>OR</code>, which causes classic bugs:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Intended: Data or Sales employees who earn over 100k</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">dept_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">dept_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">salary</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100000</span><span class="w">      </span><span class="c1">-- WRONG: means 2 OR (3 AND &gt;100k)</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="p">(</span><span class="n">dept_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">dept_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">salary</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100000</span><span class="w">    </span><span class="c1">-- RIGHT</span>
+</code></pre></div>
+
+<div class="sqlplay">SELECT first_name, dept_id, salary
+FROM employees
+WHERE (dept_id = 2 OR dept_id = 3)
+  AND salary > 100000;</div>
+
+<h2 id="in-match-any-value-in-a-list">IN: match any value in a list</h2>
+<p>Cleaner than many <code>OR</code>s:</p>
+<div class="sqlplay">SELECT name, city
+FROM customers
+WHERE city IN ('Delhi', 'Mumbai', 'Pune');</div>
+
+<p><code>NOT IN</code> excludes values (but read the NULL warning below).</p>
+<h2 id="between-a-range-inclusive">BETWEEN: a range (inclusive)</h2>
+<div class="sqlplay">SELECT product_name, unit_price
+FROM products
+WHERE unit_price BETWEEN 1000 AND 15000;</div>
+
+<p><code>BETWEEN 1000 AND 15000</code> means <code>&gt;= 1000 AND &lt;= 15000</code>. Both ends included.</p>
+<div class="admonition warning">
+<p class="admonition-title">BETWEEN with timestamps</p>
+<p><code>order_ts BETWEEN '2024-01-01' AND '2024-01-31'</code> misses anything on Jan 31 after midnight. For dates/times prefer
+<code>order_ts &gt;= '2024-01-01' AND order_ts &lt; '2024-02-01'</code>.</p>
+</div>
+<h2 id="like-pattern-matching-on-text">LIKE: pattern matching on text</h2>
+<table>
+<thead>
+<tr>
+<th>Wildcard</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%</code></td>
+<td>any number of characters (including none)</td>
+</tr>
+<tr>
+<td><code>_</code></td>
+<td>exactly one character</td>
+</tr>
+</tbody>
+</table>
+<div class="sqlplay">SELECT name FROM customers WHERE name LIKE '%Ltd%';      -- contains "Ltd"</div>
+
+<div class="sqlplay">SELECT first_name FROM employees WHERE first_name LIKE 'A%';  -- starts with A</div>
+
+<div class="sqlplay">SELECT first_name FROM employees WHERE first_name LIKE '_a%';  -- 2nd letter is a</div>
+
+<p>Case sensitivity depends on the database: SQLite <code>LIKE</code> ignores case for English letters; PostgreSQL has <code>ILIKE</code> for case-insensitive; SQL Server/Fabric depends on the column's collation.</p>
+<h2 id="null-the-missing-value">NULL: the missing value</h2>
+<p><code>NULL</code> means "unknown / missing". It is <strong>not</strong> zero and <strong>not</strong> an empty string.</p>
+<p>You <strong>cannot</strong> use <code>= NULL</code>. Use <code>IS NULL</code> / <code>IS NOT NULL</code>:</p>
+<div class="sqlplay">SELECT first_name, email
+FROM employees
+WHERE email IS NULL;</div>
+
+<div class="sqlplay">-- This returns NOTHING, because NULL = NULL is not true (it's unknown)
+SELECT first_name, email
+FROM employees
+WHERE email = NULL;</div>
+
+<h3 id="three-valued-logic">Three-valued logic</h3>
+<p>Any comparison with <code>NULL</code> gives <strong>UNKNOWN</strong>, and <code>WHERE</code> only keeps rows that are <strong>TRUE</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NULL = 5</code></td>
+<td>UNKNOWN</td>
+</tr>
+<tr>
+<td><code>NULL = NULL</code></td>
+<td>UNKNOWN</td>
+</tr>
+<tr>
+<td><code>NULL &lt;&gt; 5</code></td>
+<td>UNKNOWN</td>
+</tr>
+<tr>
+<td><code>TRUE AND UNKNOWN</code></td>
+<td>UNKNOWN</td>
+</tr>
+<tr>
+<td><code>TRUE OR UNKNOWN</code></td>
+<td>TRUE</td>
+</tr>
+</tbody>
+</table>
+<p>Real consequence: this query <strong>skips</strong> Gautam, whose <code>dept_id</code> is NULL, even though NULL is certainly "not 1":</p>
+<div class="sqlplay">SELECT first_name, dept_id
+FROM employees
+WHERE dept_id <> 1;</div>
+
+<p>To include him: <code>WHERE dept_id &lt;&gt; 1 OR dept_id IS NULL</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">The NOT IN + NULL trap</p>
+<p><code>WHERE x NOT IN (1, 2, NULL)</code> returns <strong>no rows at all</strong>, because <code>x &lt;&gt; NULL</code> is unknown. Be careful when the list comes from a subquery that might contain NULLs. <code>NOT EXISTS</code> (subqueries lesson) is safer.</p>
+</div>
+<h2 id="logical-order-where-runs-before-select">Logical order: WHERE runs before SELECT</h2>
+<p>The database processes a query in this order (you write it differently!):</p>
+<div class="highlight"><pre><span></span><code>FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT
+</code></pre></div>
+
+<p>So you <strong>can't</strong> use a column alias from <code>SELECT</code> inside <code>WHERE</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">salary</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">monthly</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">employees</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">monthly</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">10000</span><span class="p">;</span><span class="w">    </span><span class="c1">-- error in most databases</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">salary</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">monthly</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">employees</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">salary</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">10000</span><span class="p">;</span><span class="w"> </span><span class="c1">-- works</span>
+</code></pre></div>
+
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-big-orders-easy">1. Big orders <span class="tag easy">Easy</span></h4>
+<p>Find order items where <code>quantity</code> is 3 or more.</p>
+<div class="sqlplay">SELECT </div>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">order_items</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">quantity</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-q1-2024-non-cancelled-orders-easy">2. Q1 2024 non-cancelled orders <span class="tag easy">Easy</span></h4>
+<p>Orders placed in January–March 2024 that are not cancelled.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">order_id</span><span class="p">,</span><span class="w"> </span><span class="n">order_date</span><span class="p">,</span><span class="w"> </span><span class="n">status</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">orders</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">order_date</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="s1">'2024-01-01'</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">order_date</span><span class="w"> </span><span class="o">&lt;</span><span class="w">  </span><span class="s1">'2024-04-01'</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">'cancelled'</span><span class="p">;</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-missing-data-report-easy">3. Missing data report <span class="tag easy">Easy</span></h4>
+<p>List employees with a missing email <strong>or</strong> missing department.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">emp_id</span><span class="p">,</span><span class="w"> </span><span class="n">first_name</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="p">,</span><span class="w"> </span><span class="n">dept_id</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">employees</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">email</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">dept_id</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-revising-the-select-query-i-easy">4. Revising the Select Query I <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/revising-the-select-query/problem">HackerRank: Revising the Select Query I</a>: American cities (<code>COUNTRYCODE = 'USA'</code>) with population over 100000.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CITY</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">COUNTRYCODE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'USA'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">POPULATION</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100000</span><span class="p">;</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="5-weather-observation-station-6-easy">5. Weather Observation Station 6 <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/weather-observation-station-6/problem">HackerRank: Weather Observation Station 6</a>: cities starting with a vowel, no duplicates.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">DISTINCT</span><span class="w"> </span><span class="n">CITY</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">STATION</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">CITY</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'A%'</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">CITY</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'E%'</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">CITY</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'I%'</span>
+<span class="w">   </span><span class="k">OR</span><span class="w"> </span><span class="n">CITY</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'O%'</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">CITY</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'U%'</span><span class="p">;</span>
+<span class="c1">-- MySQL shortcut: WHERE CITY REGEXP '^[AEIOU]'</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="6-find-customer-referee-easy">6. Find Customer Referee <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/find-customer-referee/">LeetCode 584: Find Customer Referee</a>: names of customers <strong>not</strong> referred by id 2.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">Customer</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">referee_id</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">referee_id</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span><span class="w">   </span><span class="c1">-- the NULL trap in action!</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="7-big-countries-easy">7. Big Countries <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/big-countries/">LeetCode 595: Big Countries</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">population</span><span class="p">,</span><span class="w"> </span><span class="n">area</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">World</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">area</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">3000000</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">population</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">25000000</span><span class="p">;</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>WHERE</code> filters rows with <code>=</code>, <code>&lt;&gt;</code>, <code>&gt;</code>, <code>&lt;</code>, <code>AND</code>, <code>OR</code>, <code>NOT</code>. Use brackets with OR.</li>
+<li><code>IN</code> for lists, <code>BETWEEN</code> for inclusive ranges, <code>LIKE</code> with <code>%</code> and <code>_</code> for patterns.</li>
+<li>NULL needs <code>IS NULL</code> / <code>IS NOT NULL</code>; comparisons with NULL are unknown.</li>
+<li><code>WHERE</code> runs before <code>SELECT</code>, so it can't see column aliases.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/03-where.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/02-select-from.html">← SELECT and FROM</a><a class="next" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#comparison-operators">Comparison operators</a></li>
+<li><a href="#combining-conditions-and-or-not">Combining conditions: AND, OR, NOT</a></li>
+<li><a href="#in-match-any-value-in-a-list">IN: match any value in a list</a></li>
+<li><a href="#between-a-range-inclusive">BETWEEN: a range (inclusive)</a></li>
+<li><a href="#like-pattern-matching-on-text">LIKE: pattern matching on text</a></li>
+<li><a href="#null-the-missing-value">NULL: the missing value</a></li>
+<li><a href="#logical-order-where-runs-before-select">Logical order: WHERE runs before SELECT</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functions, CASE &amp; NULL handling · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" open><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a class="active" data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › SQL Basics</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="02-sql/05-functions-case-null.html"><h1 id="functions-case-null-handling">Functions, CASE &amp; NULL Handling</h1>
+<p>Functions transform values in each row. Names vary a little between databases; the table shows SQLite (playground) and T-SQL (Fabric Warehouse).</p>
+<h2 id="text-functions">Text functions</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>SQLite / PostgreSQL</th>
+<th>T-SQL (Fabric)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upper / lower</td>
+<td><code>UPPER(x)</code>, <code>LOWER(x)</code></td>
+<td>same</td>
+</tr>
+<tr>
+<td>Length</td>
+<td><code>LENGTH(x)</code></td>
+<td><code>LEN(x)</code></td>
+</tr>
+<tr>
+<td>Trim spaces</td>
+<td><code>TRIM(x)</code>, <code>LTRIM</code>, <code>RTRIM</code></td>
+<td>same</td>
+</tr>
+<tr>
+<td>Part of text</td>
+<td><code>SUBSTR(x, start, len)</code></td>
+<td><code>SUBSTRING(x, start, len)</code></td>
+</tr>
+<tr>
+<td>Replace</td>
+<td><code>REPLACE(x, 'a', 'b')</code></td>
+<td>same</td>
+</tr>
+<tr>
+<td>Join</td>
+<td><code>x || y</code> or <code>CONCAT(x, y)</code></td>
+<td><code>CONCAT(x, y)</code> or <code>x + y</code></td>
+</tr>
+<tr>
+<td>Find position</td>
+<td><code>INSTR(x, 'a')</code></td>
+<td><code>CHARINDEX('a', x)</code></td>
+</tr>
+</tbody>
+</table>
+<div class="sqlplay">SELECT first_name,
+       UPPER(last_name)                          AS last_upper,
+       LENGTH(first_name)                        AS name_len,
+       SUBSTR(first_name, 1, 1) || '.' || last_name AS short_name,
+       SUBSTR(email, INSTR(email, '@') + 1)      AS email_domain
+FROM employees;</div>
+
+<h2 id="number-functions">Number functions</h2>
+<div class="sqlplay">SELECT unit_price,
+       ROUND(unit_price / 83.0, 2) AS price_usd,
+       ABS(-5)                     AS absolute,
+       10 % 3                      AS remainder,
+       CAST(7 AS REAL) / 2         AS real_division,
+       7 / 2                       AS integer_division
+FROM products;</div>
+
+<p>Also: <code>CEIL</code>/<code>CEILING</code>, <code>FLOOR</code>, <code>POWER</code>, <code>SQRT</code>.</p>
+<h2 id="date-functions">Date functions</h2>
+<p>Dates differ the most between databases. The ideas are the same: get parts of a date, add intervals, find differences.</p>
+<div class="sqlplay">SELECT order_date,
+       STRFTIME('%Y', order_date)              AS year,
+       STRFTIME('%m', order_date)              AS month,
+       DATE(order_date, '+30 days')            AS due_date,
+       JULIANDAY('2024-12-31') - JULIANDAY(order_date) AS days_to_year_end,
+       DATE(order_date, 'start of month')      AS month_start
+FROM orders;</div>
+
+<p>T-SQL / Fabric equivalents:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">YEAR</span><span class="p">(</span><span class="n">order_date</span><span class="p">),</span><span class="w"> </span><span class="k">MONTH</span><span class="p">(</span><span class="n">order_date</span><span class="p">),</span>
+<span class="w">       </span><span class="n">DATEPART</span><span class="p">(</span><span class="n">weekday</span><span class="p">,</span><span class="w"> </span><span class="n">order_date</span><span class="p">),</span>
+<span class="w">       </span><span class="n">DATEADD</span><span class="p">(</span><span class="k">day</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="n">order_date</span><span class="p">),</span>
+<span class="w">       </span><span class="n">DATEDIFF</span><span class="p">(</span><span class="k">day</span><span class="p">,</span><span class="w"> </span><span class="n">order_date</span><span class="p">,</span><span class="w"> </span><span class="s1">'2024-12-31'</span><span class="p">),</span>
+<span class="w">       </span><span class="n">DATETRUNC</span><span class="p">(</span><span class="k">month</span><span class="p">,</span><span class="w"> </span><span class="n">order_date</span><span class="p">),</span><span class="w">            </span><span class="c1">-- first day of the month</span>
+<span class="w">       </span><span class="n">FORMAT</span><span class="p">(</span><span class="n">order_date</span><span class="p">,</span><span class="w"> </span><span class="s1">'yyyy-MM'</span><span class="p">),</span>
+<span class="w">       </span><span class="n">GETDATE</span><span class="p">(),</span><span class="w"> </span><span class="k">CAST</span><span class="p">(</span><span class="n">GETDATE</span><span class="p">()</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">DATE</span><span class="p">)</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">orders</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="cast-change-data-types">CAST: change data types</h2>
+<div class="sqlplay">SELECT CAST('42' AS INTEGER) + 1     AS num,
+       CAST(3.99 AS INTEGER)         AS truncated,
+       CAST(100 AS TEXT) || ' rows'  AS label;</div>
+
+<p>T-SQL also has <code>TRY_CAST(x AS INT)</code>, which returns NULL instead of failing on bad data. Very useful when loading messy files.</p>
+<h2 id="case-ifelse-inside-sql">CASE: if/else inside SQL</h2>
+<div class="highlight"><pre><span></span><code><span class="k">CASE</span>
+<span class="w">    </span><span class="k">WHEN</span><span class="w"> </span><span class="n">condition1</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">result1</span>
+<span class="w">    </span><span class="k">WHEN</span><span class="w"> </span><span class="n">condition2</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">result2</span>
+<span class="w">    </span><span class="k">ELSE</span><span class="w"> </span><span class="n">default_result</span>
+<span class="k">END</span>
+</code></pre></div>
+
+<div class="sqlplay">SELECT first_name,
+       salary,
+       CASE
+           WHEN salary >= 200000 THEN 'Senior'
+           WHEN salary >= 110000 THEN 'Mid'
+           ELSE 'Junior'
+       END AS band
+FROM employees
+ORDER BY salary DESC;</div>
+
+<p>The first matching <code>WHEN</code> wins. Without <code>ELSE</code>, unmatched rows get NULL.</p>
+<p>Short form when comparing one column to values:</p>
+<div class="sqlplay">SELECT order_id,
+       CASE status
+           WHEN 'delivered' THEN '✅'
+           WHEN 'shipped'   THEN '🚚'
+           WHEN 'cancelled' THEN '❌'
+           ELSE '⏳'
+       END AS icon
+FROM orders;</div>
+
+<p><code>CASE</code> works anywhere an expression does: <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, and inside aggregates (next lesson), where it becomes extremely powerful.</p>
+<h2 id="null-handling-functions">NULL-handling functions</h2>
+<h3 id="coalesce-first-non-null-value">COALESCE: first non-NULL value</h3>
+<div class="sqlplay">SELECT first_name,
+       COALESCE(email, 'no-email@corp.in')     AS email,
+       COALESCE(dept_id, -1)                   AS dept_id
+FROM employees;</div>
+
+<p><code>COALESCE(a, b, c)</code> returns <code>a</code> if not NULL, else <code>b</code>, else <code>c</code>. T-SQL also has <code>ISNULL(a, b)</code> (two arguments only).</p>
+<h3 id="nullif-turn-a-value-into-null">NULLIF: turn a value into NULL</h3>
+<p><code>NULLIF(a, b)</code> returns NULL if <code>a = b</code>, otherwise <code>a</code>. Classic use: avoid division by zero.</p>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">revenue</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="n">orders</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">avg_order_value</span><span class="w">   </span><span class="c1">-- NULL instead of an error when orders = 0</span>
+</code></pre></div>
+
+<h3 id="null-in-calculations">NULL in calculations</h3>
+<p>Any arithmetic or text concatenation with NULL gives NULL:</p>
+<div class="sqlplay">SELECT 5 + NULL         AS a,
+       'abc' || NULL    AS b,
+       COALESCE(5 + NULL, 0) AS c;</div>
+
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-clean-customer-names-easy">1. Clean customer names <span class="tag easy">Easy</span></h4>
+<p>Show each customer's name in upper case, and their city or <code>'Unknown'</code> if missing.</p>
+<div class="sqlplay">SELECT </div>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">UPPER</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">name</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COALESCE</span><span class="p">(</span><span class="n">city</span><span class="p">,</span><span class="w"> </span><span class="s1">'Unknown'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">city</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">customers</span><span class="p">;</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-price-bands-easy">2. Price bands <span class="tag easy">Easy</span></h4>
+<p>Label products <code>Budget</code> (&lt; 2000), <code>Mid</code> (2000–20000), <code>Premium</code> (&gt; 20000).</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">product_name</span><span class="p">,</span><span class="w"> </span><span class="n">unit_price</span><span class="p">,</span>
+<span class="w">       </span><span class="k">CASE</span>
+<span class="w">           </span><span class="k">WHEN</span><span class="w"> </span><span class="n">unit_price</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">2000</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="s1">'Budget'</span>
+<span class="w">           </span><span class="k">WHEN</span><span class="w"> </span><span class="n">unit_price</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">20000</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="s1">'Mid'</span>
+<span class="w">           </span><span class="k">ELSE</span><span class="w"> </span><span class="s1">'Premium'</span>
+<span class="w">       </span><span class="k">END</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">price_band</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">products</span><span class="p">;</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-years-of-service-medium">3. Years of service <span class="tag medium">Medium</span></h4>
+<p>For each employee show full years worked as of <code>2024-12-31</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">first_name</span><span class="p">,</span><span class="w"> </span><span class="n">hire_date</span><span class="p">,</span>
+<span class="w">       </span><span class="k">CAST</span><span class="p">((</span><span class="n">JULIANDAY</span><span class="p">(</span><span class="s1">'2024-12-31'</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">JULIANDAY</span><span class="p">(</span><span class="n">hire_date</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">365</span><span class="p">.</span><span class="mi">25</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">INTEGER</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">years</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">employees</span><span class="p">;</span>
+<span class="c1">-- T-SQL: DATEDIFF(year, hire_date, '2024-12-31')  (counts year boundaries, slightly different)</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-type-of-triangle-easy">4. Type of Triangle <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/what-type-of-triangle/problem">HackerRank: Type of Triangle</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">CASE</span>
+<span class="w">           </span><span class="k">WHEN</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="k">C</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="k">C</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="k">C</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="s1">'Not A Triangle'</span>
+<span class="w">           </span><span class="k">WHEN</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">C</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="s1">'Equilateral'</span>
+<span class="w">           </span><span class="k">WHEN</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">C</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">C</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="s1">'Isosceles'</span>
+<span class="w">           </span><span class="k">ELSE</span><span class="w"> </span><span class="s1">'Scalene'</span>
+<span class="w">       </span><span class="k">END</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">TRIANGLES</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Order matters: check "not a triangle" first.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-calculate-special-bonus-easy">5. Calculate Special Bonus <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/calculate-special-bonus/">LeetCode 1873</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">employee_id</span><span class="p">,</span>
+<span class="w">       </span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">employee_id</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'M%'</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">salary</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">bonus</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">Employees</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">employee_id</span><span class="p">;</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="6-fix-names-in-a-table-easy">6. Fix Names in a Table <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/fix-names-in-a-table/">LeetCode 1667</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">user_id</span><span class="p">,</span>
+<span class="w">       </span><span class="n">CONCAT</span><span class="p">(</span><span class="k">UPPER</span><span class="p">(</span><span class="k">SUBSTRING</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)),</span><span class="w"> </span><span class="k">LOWER</span><span class="p">(</span><span class="k">SUBSTRING</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">name</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">Users</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">user_id</span><span class="p">;</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Text: <code>UPPER</code>, <code>LOWER</code>, <code>TRIM</code>, <code>SUBSTR</code>, <code>REPLACE</code>, <code>LENGTH</code>/<code>LEN</code>, <code>CONCAT</code>.</li>
+<li>Dates differ by database; learn the idea (parts, add, diff, truncate).</li>
+<li><code>CAST</code> / <code>TRY_CAST</code> change types.</li>
+<li><code>CASE WHEN … THEN … ELSE … END</code> is SQL's if/else.</li>
+<li><code>COALESCE</code> replaces NULLs; <code>NULLIF</code> avoids divide-by-zero; NULL in maths gives NULL.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/05-functions-case-null.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/04-order-by-limit.html">← ORDER BY, LIMIT &amp; TOP</a><a class="next" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#text-functions">Text functions</a></li>
+<li><a href="#number-functions">Number functions</a></li>
+<li><a href="#date-functions">Date functions</a></li>
+<li><a href="#cast-change-data-types">CAST: change data types</a></li>
+<li><a href="#case-ifelse-inside-sql">CASE: if/else inside SQL</a></li>
+<li><a href="#null-handling-functions">NULL-handling functions</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

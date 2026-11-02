@@ -1,1 +1,38 @@
-# DE
+# DE Study Hub
+
+A self-contained study website for the full data engineering job stack: Python & DSA, SQL, PySpark,
+ETL/orchestration, processing at scale, warehouses/lakehouses, cloud, streaming, engineering basics,
+and quality/observability. From PySpark onward the focus is **Microsoft Fabric**.
+
+## Open the site
+
+- **Locally, no install:** open `docs/index.html` in a browser. Everything (search, progress tracking,
+  algorithm animations, the in-browser SQL editor) works offline.
+- **Online:** in GitHub, go to *Settings → Pages*, choose *Deploy from a branch*, branch `main`,
+  folder `/docs`. The site appears at `https://<your-username>.github.io/<repo>/`.
+
+## What's inside
+
+| Section | Status |
+|---|---|
+| 1. Python & DSA (36 lessons: Python basics → OOP → DSA with LeetCode/HackerRank practice, 24 step-by-step algorithm animations, REST APIs and FastAPI) | Done |
+| 2. SQL (17 lessons: SELECT/FROM/WHERE → joins, CTEs, window functions, execution plans, normalisation, star schemas, SCDs; every lesson has live SQL editors) | Done |
+| 3–10. PySpark, ETL/orchestration, scale, lakehouses, cloud, streaming, engineering basics, observability | Roadmap pages; lessons coming next |
+
+## Editing lessons
+
+Lessons are Markdown files in `content/<section>/`. After editing, rebuild the HTML:
+
+```bash
+pip install -r requirements.txt
+python build.py          # writes the site into docs/
+```
+
+Lesson extras you can use in Markdown:
+
+- Practice question with hidden solution: see any lesson's `<div class="q" markdown="1">` blocks.
+- Live SQL editor: `<div class="sqlplay">SELECT * FROM employees;</div>`
+- Algorithm animation: `<div class="viz" data-viz="merge-sort"></div>` (all names are in `assets/viz.js`).
+
+The SQL editor runs [sql.js](https://github.com/sql-js/sql.js) (MIT licence, vendored in `assets/`)
+on the practice database in `assets/practice_db.sql`.

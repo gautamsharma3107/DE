@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sets &amp; Dictionaries · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" open><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a class="active" data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Python Basics</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="01-python/05-sets-and-dictionaries.html"><h1 id="sets-dictionaries">Sets &amp; Dictionaries</h1>
+<p>These two are the most important tools for fast lookups. Both use <strong>hashing</strong> under the hood, so checking "is X in here?" is instant even with millions of items.</p>
+<h2 id="sets-unique-values-no-order">Sets: unique values, no order</h2>
+<div class="highlight"><pre><span></span><code><span class="n">ids</span> <span class="o">=</span> <span class="p">{</span><span class="mi">101</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">101</span><span class="p">}</span>     <span class="c1"># duplicates are dropped</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>                     <span class="c1"># {101, 102, 103}</span>
+<span class="n">empty</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>                  <span class="c1"># NOT {} (that's an empty dict)</span>
+
+<span class="n">ids</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">104</span><span class="p">)</span>
+<span class="n">ids</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="mi">999</span><span class="p">)</span>               <span class="c1"># remove if present, no error</span>
+<span class="n">ids</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">101</span><span class="p">)</span>                <span class="c1"># remove, KeyError if missing</span>
+<span class="mi">102</span> <span class="ow">in</span> <span class="n">ids</span>                     <span class="c1"># True, very fast</span>
+</code></pre></div>
+
+<h3 id="removing-duplicates">Removing duplicates</h3>
+<div class="highlight"><pre><span></span><code><span class="n">emails</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"a@x.com"</span><span class="p">,</span> <span class="s2">"b@x.com"</span><span class="p">,</span> <span class="s2">"a@x.com"</span><span class="p">]</span>
+<span class="n">unique</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">emails</span><span class="p">))</span>           <span class="c1"># order not kept</span>
+<span class="n">unique_ordered</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">emails</span><span class="p">))</span>   <span class="c1"># keeps first-seen order</span>
+</code></pre></div>
+
+<h3 id="set-maths-great-for-comparing-datasets">Set maths (great for comparing datasets)</h3>
+<div class="highlight"><pre><span></span><code><span class="n">yesterday</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">}</span>
+<span class="n">today</span>     <span class="o">=</span> <span class="p">{</span><span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">}</span>
+
+<span class="n">today</span> <span class="o">|</span> <span class="n">yesterday</span>     <span class="c1"># union:        {'A','B','C','D'}  all customers</span>
+<span class="n">today</span> <span class="o">&amp;</span> <span class="n">yesterday</span>     <span class="c1"># intersection: {'B','C'}          in both</span>
+<span class="n">today</span> <span class="o">-</span> <span class="n">yesterday</span>     <span class="c1"># difference:   {'D'}              new today</span>
+<span class="n">yesterday</span> <span class="o">-</span> <span class="n">today</span>     <span class="c1"># {'A'}                             lost</span>
+<span class="n">today</span> <span class="o">^</span> <span class="n">yesterday</span>     <span class="c1"># symmetric difference: {'A','D'} in one only</span>
+</code></pre></div>
+
+<p>Real use: "which IDs exist in the source but not in the target table?" is <code>source_ids - target_ids</code>.</p>
+<h2 id="dictionaries-key-value-pairs">Dictionaries: key → value pairs</h2>
+<p>A <strong>dict</strong> maps keys to values, like a JSON object or a row with column names.</p>
+<div class="highlight"><pre><span></span><code><span class="n">user</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"id"</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span>
+    <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Asha"</span><span class="p">,</span>
+    <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Delhi"</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">user</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span>              <span class="c1"># 'Asha'</span>
+<span class="n">user</span><span class="p">[</span><span class="s2">"email"</span><span class="p">]</span>             <span class="c1"># KeyError: key doesn't exist</span>
+<span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"email"</span><span class="p">)</span>         <span class="c1"># None (no error)</span>
+<span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"email"</span><span class="p">,</span> <span class="s2">"n/a"</span><span class="p">)</span>  <span class="c1"># 'n/a' (default)</span>
+
+<span class="n">user</span><span class="p">[</span><span class="s2">"email"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"asha@x.com"</span>   <span class="c1"># add or update</span>
+<span class="k">del</span> <span class="n">user</span><span class="p">[</span><span class="s2">"city"</span><span class="p">]</span>               <span class="c1"># delete</span>
+<span class="n">user</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"email"</span><span class="p">)</span>              <span class="c1"># delete &amp; return value</span>
+<span class="s2">"name"</span> <span class="ow">in</span> <span class="n">user</span>                 <span class="c1"># True (checks keys)</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">user</span><span class="p">)</span>                      <span class="c1"># 2</span>
+</code></pre></div>
+
+<p>Keys must be immutable (str, int, tuple). Values can be anything.</p>
+<h3 id="looping">Looping</h3>
+<div class="highlight"><pre><span></span><code><span class="n">prices</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"apple"</span><span class="p">:</span> <span class="mi">120</span><span class="p">,</span> <span class="s2">"banana"</span><span class="p">:</span> <span class="mi">40</span><span class="p">,</span> <span class="s2">"mango"</span><span class="p">:</span> <span class="mi">150</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">fruit</span> <span class="ow">in</span> <span class="n">prices</span><span class="p">:</span>                  <span class="c1"># keys</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">fruit</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">price</span> <span class="ow">in</span> <span class="n">prices</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>         <span class="c1"># values</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">price</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">fruit</span><span class="p">,</span> <span class="n">price</span> <span class="ow">in</span> <span class="n">prices</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>   <span class="c1"># both  &lt;- most common</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fruit</span><span class="si">}</span><span class="s2">: ₹</span><span class="si">{</span><span class="n">price</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="useful-methods">Useful methods</h3>
+<div class="highlight"><pre><span></span><code><span class="n">prices</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>          <span class="c1"># dict_keys(['apple', 'banana', 'mango'])</span>
+<span class="n">prices</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"kiwi"</span><span class="p">:</span> <span class="mi">90</span><span class="p">,</span> <span class="s2">"apple"</span><span class="p">:</span> <span class="mi">110</span><span class="p">})</span>   <span class="c1"># merge / overwrite</span>
+<span class="n">merged</span> <span class="o">=</span> <span class="n">prices</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"grape"</span><span class="p">:</span> <span class="mi">80</span><span class="p">}</span>             <span class="c1"># merge into new dict (3.9+)</span>
+<span class="n">prices</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"lime"</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>               <span class="c1"># set only if missing</span>
+<span class="nb">sorted</span><span class="p">(</span><span class="n">prices</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">kv</span><span class="p">:</span> <span class="n">kv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>   <span class="c1"># sort by value</span>
+<span class="nb">max</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">prices</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>                 <span class="c1"># key with the highest value</span>
+</code></pre></div>
+
+<h3 id="nested-dictionaries-json-like-data">Nested dictionaries (JSON-like data)</h3>
+<div class="highlight"><pre><span></span><code><span class="n">order</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"order_id"</span><span class="p">:</span> <span class="mi">5001</span><span class="p">,</span>
+    <span class="s2">"customer"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Asha"</span><span class="p">},</span>
+    <span class="s2">"items"</span><span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span><span class="s2">"sku"</span><span class="p">:</span> <span class="s2">"A1"</span><span class="p">,</span> <span class="s2">"qty"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"price"</span><span class="p">:</span> <span class="mi">100</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"sku"</span><span class="p">:</span> <span class="s2">"B2"</span><span class="p">,</span> <span class="s2">"qty"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"price"</span><span class="p">:</span> <span class="mi">250</span><span class="p">},</span>
+    <span class="p">],</span>
+<span class="p">}</span>
+<span class="n">order</span><span class="p">[</span><span class="s2">"customer"</span><span class="p">][</span><span class="s2">"name"</span><span class="p">]</span>                       <span class="c1"># 'Asha'</span>
+<span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">i</span><span class="p">[</span><span class="s2">"qty"</span><span class="p">]</span> <span class="o">*</span> <span class="n">i</span><span class="p">[</span><span class="s2">"price"</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">order</span><span class="p">[</span><span class="s2">"items"</span><span class="p">])</span>   <span class="c1"># 450</span>
+</code></pre></div>
+
+<p>API responses look exactly like this. Getting comfortable with nested dicts is essential.</p>
+<h2 id="counting-and-grouping-the-two-patterns-youll-use-forever">Counting and grouping (the two patterns you'll use forever)</h2>
+<h3 id="counting">Counting</h3>
+<div class="highlight"><pre><span></span><code><span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"spark"</span><span class="p">,</span> <span class="s2">"sql"</span><span class="p">,</span> <span class="s2">"spark"</span><span class="p">,</span> <span class="s2">"python"</span><span class="p">,</span> <span class="s2">"sql"</span><span class="p">,</span> <span class="s2">"spark"</span><span class="p">]</span>
+
+<span class="n">counts</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span><span class="p">:</span>
+    <span class="n">counts</span><span class="p">[</span><span class="n">w</span><span class="p">]</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="c1"># {'spark': 3, 'sql': 2, 'python': 1}</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+<span class="n">Counter</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>                   <span class="c1"># same, in one line</span>
+<span class="n">Counter</span><span class="p">(</span><span class="n">words</span><span class="p">)</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>    <span class="c1"># [('spark', 3), ('sql', 2)]</span>
+</code></pre></div>
+
+<h3 id="grouping">Grouping</h3>
+<div class="highlight"><pre><span></span><code><span class="n">sales</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"north"</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="p">(</span><span class="s2">"south"</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span> <span class="p">(</span><span class="s2">"north"</span><span class="p">,</span> <span class="mi">70</span><span class="p">)]</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="n">by_region</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>    <span class="c1"># missing keys start as []</span>
+<span class="k">for</span> <span class="n">region</span><span class="p">,</span> <span class="n">amount</span> <span class="ow">in</span> <span class="n">sales</span><span class="p">:</span>
+    <span class="n">by_region</span><span class="p">[</span><span class="n">region</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">amount</span><span class="p">)</span>
+<span class="c1"># {'north': [100, 70], 'south': [50]}</span>
+
+<span class="n">totals</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">by_region</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>   <span class="c1"># {'north': 170, 'south': 50}</span>
+</code></pre></div>
+
+<p>This is the same idea as SQL <code>GROUP BY</code>.</p>
+<h2 id="which-collection-should-i-use">Which collection should I use?</h2>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ordered items, may repeat, will change</td>
+<td><code>list</code></td>
+</tr>
+<tr>
+<td>Fixed record</td>
+<td><code>tuple</code></td>
+</tr>
+<tr>
+<td>Unique items, fast "is it in here?"</td>
+<td><code>set</code></td>
+</tr>
+<tr>
+<td>Look up a value by a key</td>
+<td><code>dict</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-two-sum-easy">1. Two Sum <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/two-sum/">LeetCode 1: Two Sum</a></p>
+<p>Return indexes of the two numbers that add up to <code>target</code>. <code>nums=[2,7,11,15], target=9</code> → <code>[0,1]</code>.</p>
+<details class="hint">
+<summary>Hint</summary>For each number, the partner you need is <code>target - num</code>. Keep a dict of numbers you've already seen → their index.</details>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">two_sum</span><span class="p">(</span><span class="n">nums</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">target</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="p">{}</span>                       <span class="c1"># value -&gt; index</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">num</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+        <span class="n">need</span> <span class="o">=</span> <span class="n">target</span> <span class="o">-</span> <span class="n">num</span>
+        <span class="k">if</span> <span class="n">need</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[</span><span class="n">seen</span><span class="p">[</span><span class="n">need</span><span class="p">],</span> <span class="n">i</span><span class="p">]</span>
+        <span class="n">seen</span><span class="p">[</span><span class="n">num</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span>
+</code></pre></div>
+
+<p>One pass, O(n) time, because dict lookups are O(1).</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-contains-duplicate-easy">2. Contains Duplicate <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/contains-duplicate/">LeetCode 217</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">contains_duplicate</span><span class="p">(</span><span class="n">nums</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">nums</span><span class="p">))</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="3-group-anagrams-medium">3. Group Anagrams <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/group-anagrams/">LeetCode 49</a></p>
+<p><code>["eat","tea","tan","ate","nat","bat"]</code> → <code>[["eat","tea","ate"],["tan","nat"],["bat"]]</code>.</p>
+<details class="hint">
+<summary>Hint</summary>Anagrams have the same letters when sorted. Use the sorted letters as a dict key.</details>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">group_anagrams</span><span class="p">(</span><span class="n">strs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+    <span class="n">groups</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">strs</span><span class="p">:</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>      <span class="c1"># 'eat' -&gt; 'aet'</span>
+        <span class="n">groups</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">groups</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-top-k-frequent-elements-medium">4. Top K Frequent Elements <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/top-k-frequent-elements/">LeetCode 347</a></p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">top_k_frequent</span><span class="p">(</span><span class="n">nums</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">num</span> <span class="k">for</span> <span class="n">num</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">Counter</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="n">k</span><span class="p">)]</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="5-set-symmetric_difference-easy">5. Set .symmetric_difference() <span class="tag easy">Easy</span></h4>
+<p><a href="https://www.hackerrank.com/challenges/symmetric-difference/problem">HackerRank: Symmetric Difference</a></p>
+<p>Print the values in either set but not both, sorted, one per line.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="nb">input</span><span class="p">();</span> <span class="n">a</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
+<span class="nb">input</span><span class="p">();</span> <span class="n">b</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">a</span> <span class="o">^</span> <span class="n">b</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="6-find-new-and-missing-records-easy">6. Find new and missing records <span class="tag easy">Easy</span></h4>
+<p>Source IDs: <code>[1,2,3,4,5]</code>. Target table IDs: <code>[2,3,5,6]</code>. Print the IDs to insert (in source, not target) and the IDs that are extra in the target.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="n">source</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">},</span> <span class="p">{</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"to insert:"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">source</span> <span class="o">-</span> <span class="n">target</span><span class="p">))</span>   <span class="c1"># [1, 4]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"extra in target:"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="n">source</span><span class="p">))</span>  <span class="c1"># [6]</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Sets hold unique values; use them to de-duplicate and compare datasets.</li>
+<li>Dicts map keys to values; use <code>.get()</code> to avoid <code>KeyError</code>, <code>.items()</code> to loop.</li>
+<li><code>Counter</code> counts, <code>defaultdict(list)</code> groups.</li>
+<li>Lookups in sets and dicts are O(1): this is why Two Sum is fast.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/05-sets-and-dictionaries.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/04-lists-and-tuples.html">← Lists &amp; Tuples</a><a class="next" href="../01-python/06-control-flow.html">Control Flow (if, for, while) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#sets-unique-values-no-order">Sets: unique values, no order</a></li>
+<li><a href="#dictionaries-key-value-pairs">Dictionaries: key → value pairs</a></li>
+<li><a href="#counting-and-grouping-the-two-patterns-youll-use-forever">Counting and grouping (the two patterns you'll use forever)</a></li>
+<li><a href="#which-collection-should-i-use">Which collection should I use?</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

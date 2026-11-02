@@ -1,0 +1,357 @@
+---
+title: "FastAPI 3: Full CRUD API with a Database"
+group: APIs & FastAPI
+time: 75 min
+---
+
+# FastAPI 3: Full CRUD API with a Database
+
+**CRUD** = **C**reate, **R**ead, **U**pdate, **D**elete, the four basic operations on data.
+
+| CRUD | HTTP method | SQL |
+|---|---|---|
+| Create | `POST` | `INSERT` |
+| Read | `GET` | `SELECT` |
+| Update | `PUT` (replace) / `PATCH` (partial) | `UPDATE` |
+| Delete | `DELETE` | `DELETE` |
+
+We'll build a **Products API** in two steps: first with an in-memory dict (to learn the methods), then backed by a real SQLite database.
+
+## Step 1: CRUD with an in-memory store
+
+```python
+# main.py
+from fastapi import FastAPI, HTTPException, status, Response
+from pydantic import BaseModel, Field
+
+app = FastAPI(title="Products API")
+
+
+class ProductBase(BaseModel):
+    name: str = Field(min_length=1)
+    price: float = Field(gt=0)
+    stock: int = Field(default=0, ge=0)
+
+class ProductCreate(ProductBase):
+    pass
+
+class ProductUpdate(BaseModel):          # PATCH: all optional
+    name: str | None = Field(default=None, min_length=1)
+    price: float | None = Field(default=None, gt=0)
+    stock: int | None = Field(default=None, ge=0)
+
+class Product(ProductBase):
+    id: int
+
+
+DB: dict[int, Product] = {}
+next_id = 1
+
+
+def get_or_404(product_id: int) -> Product:
+    if product_id not in DB:
+        raise HTTPException(status_code=404, detail=f"Product {product_id} not found")
+    return DB[product_id]
+
+
+# CREATE -> POST
+@app.post("/products", response_model=Product, status_code=status.HTTP_201_CREATED)
+def create_product(data: ProductCreate):
+    global next_id
+    product = Product(id=next_id, **data.model_dump())
+    DB[next_id] = product
+    next_id += 1
+    return product
+
+
+# READ (list) -> GET
+@app.get("/products", response_model=list[Product])
+def list_products(min_price: float = 0, skip: int = 0, limit: int = 20):
+    items = [p for p in DB.values() if p.price >= min_price]
+    return items[skip : skip + limit]
+
+
+# READ (one) -> GET
+@app.get("/products/{product_id}", response_model=Product)
+def read_product(product_id: int):
+    return get_or_404(product_id)
+
+
+# UPDATE (replace) -> PUT: client must send ALL fields
+@app.put("/products/{product_id}", response_model=Product)
+def replace_product(product_id: int, data: ProductCreate):
+    get_or_404(product_id)
+    DB[product_id] = Product(id=product_id, **data.model_dump())
+    return DB[product_id]
+
+
+# UPDATE (partial) -> PATCH: client sends only what changes
+@app.patch("/products/{product_id}", response_model=Product)
+def update_product(product_id: int, data: ProductUpdate):
+    current = get_or_404(product_id)
+    changes = data.model_dump(exclude_unset=True)      # only fields actually sent
+    DB[product_id] = current.model_copy(update=changes)
+    return DB[product_id]
+
+
+# DELETE -> DELETE
+@app.delete("/products/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_product(product_id: int):
+    get_or_404(product_id)
+    del DB[product_id]
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+```
+
+Run `fastapi dev main.py` and try each method at <http://127.0.0.1:8000/docs>:
+
+| Action | Request | Result |
+|---|---|---|
+| Create | `POST /products` `{"name": "Pen", "price": 20, "stock": 100}` | 201 + product with `id: 1` |
+| List | `GET /products?min_price=10` | 200 + list |
+| Read | `GET /products/1` | 200, or 404 if missing |
+| Replace | `PUT /products/1` `{"name": "Blue Pen", "price": 25, "stock": 80}` | 200 |
+| Partial | `PATCH /products/1` `{"stock": 75}` | 200, only stock changed |
+| Delete | `DELETE /products/1` | 204, empty body |
+
+The data disappears when the server restarts. Let's fix that.
+
+## Step 2: a real database with SQLModel
+
+**SQLModel** (by FastAPI's author) combines Pydantic models and SQLAlchemy database tables.
+
+```bash
+pip install sqlmodel
+```
+
+```python
+# app.py
+from typing import Annotated
+from fastapi import Depends, FastAPI, HTTPException, Query, status
+from sqlmodel import Field, Session, SQLModel, create_engine, select
+
+
+# ---------- models ----------
+class ProductBase(SQLModel):
+    name: str = Field(index=True, min_length=1)
+    price: float = Field(gt=0)
+    stock: int = Field(default=0, ge=0)
+
+class Product(ProductBase, table=True):          # table=True -> a real DB table
+    id: int | None = Field(default=None, primary_key=True)
+
+class ProductCreate(ProductBase):
+    pass
+
+class ProductPublic(ProductBase):
+    id: int
+
+class ProductUpdate(SQLModel):
+    name: str | None = None
+    price: float | None = Field(default=None, gt=0)
+    stock: int | None = Field(default=None, ge=0)
+
+
+# ---------- database ----------
+engine = create_engine("sqlite:///products.db", connect_args={"check_same_thread": False})
+
+def get_session():
+    with Session(engine) as session:
+        yield session                              # a "dependency" (next lesson)
+
+SessionDep = Annotated[Session, Depends(get_session)]
+
+app = FastAPI(title="Products API (SQLite)")
+
+@app.on_event("startup")
+def create_tables():
+    SQLModel.metadata.create_all(engine)          # CREATE TABLE IF NOT EXISTS
+
+
+# ---------- routes ----------
+@app.post("/products", response_model=ProductPublic, status_code=status.HTTP_201_CREATED)
+def create_product(data: ProductCreate, session: SessionDep):
+    product = Product.model_validate(data)
+    session.add(product)
+    session.commit()                               # INSERT
+    session.refresh(product)                       # load the generated id
+    return product
+
+@app.get("/products", response_model=list[ProductPublic])
+def list_products(
+    session: SessionDep,
+    offset: int = 0,
+    limit: Annotated[int, Query(le=100)] = 20,
+    name: str | None = None,
+):
+    stmt = select(Product)
+    if name:
+        stmt = stmt.where(Product.name.contains(name))
+    return session.exec(stmt.offset(offset).limit(limit)).all()   # SELECT ... LIMIT
+
+@app.get("/products/{product_id}", response_model=ProductPublic)
+def read_product(product_id: int, session: SessionDep):
+    product = session.get(Product, product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product
+
+@app.put("/products/{product_id}", response_model=ProductPublic)
+def replace_product(product_id: int, data: ProductCreate, session: SessionDep):
+    product = session.get(Product, product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    product.sqlmodel_update(data.model_dump())
+    session.add(product); session.commit(); session.refresh(product)   # UPDATE
+    return product
+
+@app.patch("/products/{product_id}", response_model=ProductPublic)
+def update_product(product_id: int, data: ProductUpdate, session: SessionDep):
+    product = session.get(Product, product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    product.sqlmodel_update(data.model_dump(exclude_unset=True))
+    session.add(product); session.commit(); session.refresh(product)
+    return product
+
+@app.delete("/products/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_product(product_id: int, session: SessionDep):
+    product = session.get(Product, product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    session.delete(product); session.commit()      # DELETE
+```
+
+Run `fastapi dev app.py`. Data now survives restarts in `products.db`. Swap the connection string to use PostgreSQL (`postgresql+psycopg://user:pass@host/db`) or SQL Server / Fabric Warehouse (`mssql+pyodbc://...`) with no other code changes.
+
+!!! note "`on_event` vs lifespan"
+    Newer FastAPI versions prefer a `lifespan` function for startup/shutdown code. `on_event("startup")` still works and is easier to read while learning.
+
+## Calling your API from Python
+
+```python
+import requests
+BASE = "http://127.0.0.1:8000"
+
+r = requests.post(f"{BASE}/products", json={"name": "Notebook", "price": 60, "stock": 10})
+pid = r.json()["id"]
+requests.patch(f"{BASE}/products/{pid}", json={"stock": 8})
+print(requests.get(f"{BASE}/products").json())
+requests.delete(f"{BASE}/products/{pid}")
+```
+
+## Practice
+
+<div class="q" markdown="1">
+#### 1. Todo API <span class="tag medium">Medium</span>
+Build full CRUD for todos: `title` (required), `done` (default false), `due_date` (optional date). Add `GET /todos?done=false` filtering and `PATCH /todos/{id}` to mark done.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from datetime import date
+from fastapi import FastAPI, HTTPException, Response
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class TodoIn(BaseModel):
+    title: str
+    done: bool = False
+    due_date: date | None = None
+
+class TodoPatch(BaseModel):
+    title: str | None = None
+    done: bool | None = None
+    due_date: date | None = None
+
+class Todo(TodoIn):
+    id: int
+
+TODOS: dict[int, Todo] = {}
+counter = 0
+
+def find(tid: int) -> Todo:
+    if tid not in TODOS:
+        raise HTTPException(404, "Todo not found")
+    return TODOS[tid]
+
+@app.post("/todos", response_model=Todo, status_code=201)
+def create(t: TodoIn):
+    global counter
+    counter += 1
+    TODOS[counter] = Todo(id=counter, **t.model_dump())
+    return TODOS[counter]
+
+@app.get("/todos", response_model=list[Todo])
+def list_todos(done: bool | None = None):
+    return [t for t in TODOS.values() if done is None or t.done == done]
+
+@app.get("/todos/{tid}", response_model=Todo)
+def read(tid: int):
+    return find(tid)
+
+@app.put("/todos/{tid}", response_model=Todo)
+def replace(tid: int, t: TodoIn):
+    find(tid)
+    TODOS[tid] = Todo(id=tid, **t.model_dump())
+    return TODOS[tid]
+
+@app.patch("/todos/{tid}", response_model=Todo)
+def patch(tid: int, t: TodoPatch):
+    TODOS[tid] = find(tid).model_copy(update=t.model_dump(exclude_unset=True))
+    return TODOS[tid]
+
+@app.delete("/todos/{tid}", status_code=204)
+def delete(tid: int):
+    find(tid)
+    del TODOS[tid]
+    return Response(status_code=204)
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Prevent duplicates <span class="tag medium">Medium</span>
+In the Products API, return **409 Conflict** if someone creates a product whose name already exists (case-insensitive).
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+@app.post("/products", response_model=Product, status_code=201)
+def create_product(data: ProductCreate):
+    global next_id
+    if any(p.name.lower() == data.name.lower() for p in DB.values()):
+        raise HTTPException(status_code=409, detail=f"Product '{data.name}' already exists")
+    product = Product(id=next_id, **data.model_dump())
+    DB[next_id] = product
+    next_id += 1
+    return product
+```
+In the database version, add `unique=True` to the `name` field and catch `IntegrityError`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Bulk insert endpoint <span class="tag medium">Medium</span>
+Add `POST /products/bulk` that takes a list of products, inserts the valid ones, and returns `{"inserted": n}`. (Data teams often need batch endpoints.)
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+@app.post("/products/bulk", status_code=201)
+def bulk_create(items: list[ProductCreate], session: SessionDep):
+    products = [Product.model_validate(i) for i in items]
+    session.add_all(products)
+    session.commit()
+    return {"inserted": len(products)}
+```
+Pydantic validates every item first; one invalid item makes the whole request a 422, which keeps the batch all-or-nothing.
+</details>
+</div>
+
+## Recap
+
+- CRUD maps to POST / GET / PUT+PATCH / DELETE and to INSERT / SELECT / UPDATE / DELETE.
+- Return 201 on create, 204 on delete, 404 when missing, 409 on conflicts.
+- PATCH uses `model_dump(exclude_unset=True)` to apply only sent fields.
+- SQLModel lets the same model define the table and validate the API.

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is SQL? (and how to practise) · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" ><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" open><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a class="active" data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure)</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Coming next</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › SQL Basics</span><span class="time">⏱ 30 min</span></div><article class="lesson" data-lesson="02-sql/01-what-is-sql.html"><h1 id="what-is-sql">What is SQL?</h1>
+<p><strong>SQL</strong> (Structured Query Language, said "S-Q-L" or "sequel") is the language for working with data stored in <strong>tables</strong>. It's the single most important skill for a data engineer: you'll write SQL in databases, data warehouses, Spark, and Microsoft Fabric every day.</p>
+<h2 id="databases-and-tables">Databases and tables</h2>
+<p>A <strong>database</strong> holds <strong>tables</strong>. A table is like a spreadsheet:</p>
+<ul>
+<li><strong>Columns</strong> (fields) define what is stored: <code>emp_id</code>, <code>first_name</code>, <code>salary</code>. Each column has a <strong>data type</strong>.</li>
+<li><strong>Rows</strong> (records) are the actual entries: one row per employee.</li>
+</ul>
+<p><code>employees</code> table (first 4 rows):</p>
+<table>
+<thead>
+<tr>
+<th>emp_id</th>
+<th>first_name</th>
+<th>last_name</th>
+<th>dept_id</th>
+<th>salary</th>
+<th>hire_date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Priya</td>
+<td>Nair</td>
+<td>1</td>
+<td>250000</td>
+<td>2015-03-01</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Rahul</td>
+<td>Verma</td>
+<td>1</td>
+<td>150000</td>
+<td>2018-07-15</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Asha</td>
+<td>Iyer</td>
+<td>2</td>
+<td>170000</td>
+<td>2017-01-10</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Vikram</td>
+<td>Singh</td>
+<td>2</td>
+<td>120000</td>
+<td>2020-11-23</td>
+</tr>
+</tbody>
+</table>
+<h3 id="keys-how-tables-connect">Keys: how tables connect</h3>
+<ul>
+<li><strong>Primary key (PK)</strong>: a column that uniquely identifies each row, e.g. <code>emp_id</code>. Never NULL, never duplicated.</li>
+<li><strong>Foreign key (FK)</strong>: a column that points to a primary key in another table, e.g. <code>employees.dept_id</code> → <code>departments.dept_id</code>. This is how we link data with <strong>joins</strong>.</li>
+</ul>
+<p>A database where tables are linked by keys is a <strong>relational database</strong> (RDBMS). Examples: PostgreSQL, MySQL, SQL Server, Oracle, SQLite, and the <strong>Microsoft Fabric Warehouse</strong>.</p>
+<h2 id="common-data-types">Common data types</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Holds</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INT</code> / <code>INTEGER</code> / <code>BIGINT</code></td>
+<td>Whole numbers</td>
+<td><code>42</code></td>
+</tr>
+<tr>
+<td><code>DECIMAL(10,2)</code> / <code>NUMERIC</code></td>
+<td>Exact decimals (money)</td>
+<td><code>1499.99</code></td>
+</tr>
+<tr>
+<td><code>FLOAT</code> / <code>REAL</code></td>
+<td>Approximate decimals</td>
+<td><code>3.14159</code></td>
+</tr>
+<tr>
+<td><code>VARCHAR(n)</code> / <code>TEXT</code></td>
+<td>Text</td>
+<td><code>'Delhi'</code></td>
+</tr>
+<tr>
+<td><code>DATE</code>, <code>TIMESTAMP</code> / <code>DATETIME2</code></td>
+<td>Dates and times</td>
+<td><code>'2024-01-15'</code></td>
+</tr>
+<tr>
+<td><code>BOOLEAN</code> / <code>BIT</code></td>
+<td>True/false</td>
+<td><code>TRUE</code> / <code>1</code></td>
+</tr>
+</tbody>
+</table>
+<p>Text and dates go in <strong>single quotes</strong>: <code>'Delhi'</code>, <code>'2024-01-15'</code>.</p>
+<h2 id="the-kinds-of-sql-statements">The kinds of SQL statements</h2>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Purpose</th>
+<th>Statements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DQL</strong> (query)</td>
+<td>Read data</td>
+<td><code>SELECT</code></td>
+</tr>
+<tr>
+<td><strong>DML</strong> (manipulate)</td>
+<td>Change rows</td>
+<td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>MERGE</code></td>
+</tr>
+<tr>
+<td><strong>DDL</strong> (define)</td>
+<td>Change structure</td>
+<td><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code></td>
+</tr>
+<tr>
+<td><strong>DCL</strong> (control)</td>
+<td>Permissions</td>
+<td><code>GRANT</code>, <code>REVOKE</code></td>
+</tr>
+<tr>
+<td><strong>TCL</strong> (transactions)</td>
+<td>Group changes</td>
+<td><code>BEGIN</code>, <code>COMMIT</code>, <code>ROLLBACK</code></td>
+</tr>
+</tbody>
+</table>
+<p>As a data engineer you'll mostly write <code>SELECT</code> (lots!), then DML and DDL for building tables and pipelines.</p>
+<h2 id="sql-dialects">SQL "dialects"</h2>
+<p>Every database speaks SQL with small differences (a "dialect"). The core (<code>SELECT</code>, <code>WHERE</code>, <code>JOIN</code>, <code>GROUP BY</code>, window functions) is the same everywhere. This course uses standard SQL that runs in the built-in playground (SQLite), and points out where <strong>T-SQL</strong> (SQL Server / Microsoft Fabric Warehouse) differs, e.g. <code>LIMIT 5</code> vs <code>TOP 5</code>.</p>
+<h2 id="how-to-practise-the-built-in-playground">How to practise: the built-in playground</h2>
+<p>Every SQL lesson has <strong>live editors</strong> like the one below. They run a real SQL engine <strong>inside your browser</strong> on a practice database, with no installation. Edit the query and press <strong>▶ Run</strong> (or Ctrl+Enter).</p>
+<div class="sqlplay">SELECT * FROM employees;</div>
+
+<p>Try changing <code>employees</code> to <code>departments</code>, <code>customers</code>, <code>products</code>, <code>orders</code> or <code>order_items</code>.</p>
+<p>You can't break anything: <strong>Reset database</strong> restores the original data.</p>
+<h2 id="the-practice-database">The practice database</h2>
+<p>It's a small online shop with staff:</p>
+<div class="highlight"><pre><span></span><code>departments (dept_id PK, dept_name, location)
+      ▲
+      │ dept_id
+employees (emp_id PK, first_name, last_name, email, dept_id FK, manager_id FK → employees, salary, hire_date)
+
+customers (customer_id PK, name, city, segment, signup_date)
+      ▲
+      │ customer_id
+orders (order_id PK, customer_id FK, order_date, status)
+      ▲
+      │ order_id
+order_items (order_id FK, product_id FK, quantity)   PK = (order_id, product_id)
+      │ product_id
+      ▼
+products (product_id PK, product_name, category, unit_price)
+</code></pre></div>
+
+<p>It deliberately contains tricky cases you'll meet in real data: an employee with no department, a department with no employees, a customer who never ordered, a product never sold, NULL emails and cities.</p>
+<p>Want to use it in another tool? Download <a href="../assets/practice_db.sql">practice_db.sql</a> and run it in <a href="https://sqliteonline.com/">SQLite Online</a>, DB Browser for SQLite, or Python's <code>sqlite3</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Where Microsoft Fabric fits</p>
+<p>In Fabric you'll write SQL in the <strong>Warehouse</strong> (full T-SQL, read/write) and the <strong>SQL analytics endpoint</strong> of a Lakehouse (read-only T-SQL over Delta tables). Everything you learn here transfers directly. Sections 6 and onward cover Fabric itself.</p>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Data lives in tables of rows and columns; each column has a type.</li>
+<li>Primary keys identify rows; foreign keys link tables.</li>
+<li><code>SELECT</code> reads, DML changes rows, DDL changes structure.</li>
+<li>Use the live editors on every page to practise.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/01-what-is-sql.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/36-fastapi-testing-project.html">← FastAPI 5: Testing, Project Structure &amp; Deployment</a><a class="next" href="../02-sql/02-select-from.html">SELECT and FROM →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#databases-and-tables">Databases and tables</a></li>
+<li><a href="#common-data-types">Common data types</a></li>
+<li><a href="#the-kinds-of-sql-statements">The kinds of SQL statements</a></li>
+<li><a href="#sql-dialects">SQL "dialects"</a></li>
+<li><a href="#how-to-practise-the-built-in-playground">How to practise: the built-in playground</a></li>
+<li><a href="#the-practice-database">The practice database</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

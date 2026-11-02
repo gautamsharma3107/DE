@@ -1,0 +1,973 @@
+// Step-by-step algorithm animations.
+// Put <div class="viz" data-viz="bubble-sort"></div> in a lesson and this script turns it
+// into a player with Play / Step / Back / Reset controls, a speed slider and an input box.
+(function () {
+  "use strict";
+  var V = {}; // registry: name -> { title, kind, input, help, gen(input, mode), parse?, modes?, legend? }
+  var uid = 0;
+
+  // ---------------------------------------------------------------- helpers
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function svgEl(tag, attrs, text) {
+    var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function nums(s) {
+    return s.split(/[\s,]+/).filter(function (x) { return x !== ""; }).map(Number).filter(function (x) { return !isNaN(x) && isFinite(x); })
+      .slice(0, 14).map(function (x) { return Math.max(-99, Math.min(99, Math.round(x))); });
+  }
+  function hlOf(pairs) { var o = {}; for (var i = 0; i < pairs.length; i += 2) o[pairs[i]] = pairs[i + 1]; return o; }
+  function range(n) { var r = []; for (var i = 0; i < n; i++) r.push(i); return r; }
+
+  var LEGEND_SORT = [["cmp", "comparing"], ["swap", "swapping / writing"], ["pivot", "pivot / key"], ["done", "in final place"]];
+
+  // ================================================================ SORTING
+  V["bubble-sort"] = {
+    title: "Bubble sort", kind: "array", input: "5, 1, 4, 2, 8, 3", legend: LEGEND_SORT,
+    gen: function (a) {
+      var f = [], n = a.length, done = [];
+      f.push({ arr: a.slice(), msg: "Bubble sort walks left to right, comparing neighbours. If the left one is bigger, they swap." });
+      for (var i = 0; i < n; i++) {
+        var swapped = false;
+        for (var j = 0; j < n - 1 - i; j++) {
+          f.push({ arr: a.slice(), hl: hlOf([j, "cmp", j + 1, "cmp"]), done: done.slice(), msg: "Pass " + (i + 1) + ": compare " + a[j] + " and " + a[j + 1] + "." });
+          if (a[j] > a[j + 1]) {
+            var t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; swapped = true;
+            f.push({ arr: a.slice(), hl: hlOf([j, "swap", j + 1, "swap"]), done: done.slice(), msg: a[j + 1] + " > " + a[j] + ", so swap them." });
+          }
+        }
+        done.push(n - 1 - i);
+        f.push({ arr: a.slice(), done: done.slice(), msg: "End of pass " + (i + 1) + ": the biggest remaining value (" + a[n - 1 - i] + ") has bubbled to the end." });
+        if (!swapped) {
+          f.push({ arr: a.slice(), done: range(n), msg: "No swaps happened in this pass, so the list is already sorted. Stop early." });
+          return f;
+        }
+      }
+      f.push({ arr: a.slice(), done: range(n), msg: "Sorted! Bubble sort is O(n²) in the worst case." });
+      return f;
+    }
+  };
+
+  V["selection-sort"] = {
+    title: "Selection sort", kind: "array", input: "29, 10, 14, 37, 13, 5", legend: LEGEND_SORT,
+    gen: function (a) {
+      var f = [], n = a.length, done = [];
+      f.push({ arr: a.slice(), msg: "Selection sort finds the smallest remaining value and puts it at the front." });
+      for (var i = 0; i < n - 1; i++) {
+        var m = i;
+        f.push({ arr: a.slice(), hl: hlOf([m, "pivot"]), ptrs: { i: i, min: m }, done: done.slice(), msg: "Start at position " + i + ". Current minimum: " + a[m] + "." });
+        for (var j = i + 1; j < n; j++) {
+          var hl = hlOf([m, "pivot", j, "cmp"]);
+          f.push({ arr: a.slice(), hl: hl, ptrs: { i: i, j: j, min: m }, done: done.slice(), msg: "Is " + a[j] + " smaller than the minimum " + a[m] + "?" });
+          if (a[j] < a[m]) {
+            m = j;
+            f.push({ arr: a.slice(), hl: hlOf([m, "pivot"]), ptrs: { i: i, min: m }, done: done.slice(), msg: "Yes, new minimum is " + a[m] + "." });
+          }
+        }
+        if (m !== i) {
+          var t = a[i]; a[i] = a[m]; a[m] = t;
+          f.push({ arr: a.slice(), hl: hlOf([i, "swap", m, "swap"]), done: done.slice(), msg: "Swap the minimum into position " + i + "." });
+        }
+        done.push(i);
+      }
+      f.push({ arr: a.slice(), done: range(n), msg: "Sorted! Always O(n²) comparisons, but at most n swaps." });
+      return f;
+    }
+  };
+
+  V["insertion-sort"] = {
+    title: "Insertion sort", kind: "array", input: "12, 11, 13, 5, 6, 2", legend: LEGEND_SORT,
+    gen: function (a) {
+      var f = [], n = a.length;
+      f.push({ arr: a.slice(), done: [0], msg: "Like sorting playing cards: the left part is sorted; take the next card and slide it into place." });
+      for (var i = 1; i < n; i++) {
+        var key = a[i], j = i - 1;
+        f.push({ arr: a.slice(), hl: hlOf([i, "pivot"]), done: range(i), aux: [{ label: "key", items: [key] }], msg: "Pick up key = " + key + "." });
+        while (j >= 0 && a[j] > key) {
+          f.push({ arr: a.slice(), hl: hlOf([j, "cmp"]), done: range(i), aux: [{ label: "key", items: [key] }], msg: a[j] + " > " + key + ", so shift " + a[j] + " one place right." });
+          a[j + 1] = a[j];
+          f.push({ arr: a.slice(), hl: hlOf([j + 1, "swap"]), done: range(i), aux: [{ label: "key", items: [key] }], msg: "Shifted." });
+          j--;
+        }
+        a[j + 1] = key;
+        f.push({ arr: a.slice(), hl: hlOf([j + 1, "swap"]), done: range(i + 1), msg: "Drop key " + key + " at position " + (j + 1) + ". The first " + (i + 1) + " items are sorted." });
+      }
+      f.push({ arr: a.slice(), done: range(n), msg: "Sorted! Very fast (close to O(n)) when the data is almost sorted already." });
+      return f;
+    }
+  };
+
+  V["merge-sort"] = {
+    title: "Merge sort", kind: "array", input: "38, 27, 43, 3, 9, 82, 10", legend: [["cmp", "comparing"], ["swap", "written back"], ["done", "merged"]],
+    gen: function (a) {
+      var f = [];
+      f.push({ arr: a.slice(), msg: "Merge sort: split the list in half again and again, then merge the sorted halves." });
+      function sort(lo, hi, depth) {
+        if (hi - lo < 1) return;
+        var mid = Math.floor((lo + hi) / 2);
+        f.push({ arr: a.slice(), range: [lo, hi], ptrs: { lo: lo, mid: mid, hi: hi }, msg: "Split [" + a.slice(lo, hi + 1).join(", ") + "] into two halves." });
+        sort(lo, mid, depth + 1);
+        sort(mid + 1, hi, depth + 1);
+        var L = a.slice(lo, mid + 1), R = a.slice(mid + 1, hi + 1), i = 0, j = 0, k = lo;
+        f.push({ arr: a.slice(), range: [lo, hi], aux: [{ label: "left", items: L }, { label: "right", items: R }], msg: "Merge the two sorted halves." });
+        while (i < L.length && j < R.length) {
+          var aux = [{ label: "left", items: L, hl: hlOf([i, "cmp"]) }, { label: "right", items: R, hl: hlOf([j, "cmp"]) }];
+          f.push({ arr: a.slice(), range: [lo, hi], aux: aux, done: range(k).filter(function (x) { return x >= lo; }), msg: "Compare " + L[i] + " (left) with " + R[j] + " (right). Take the smaller." });
+          a[k] = L[i] <= R[j] ? L[i++] : R[j++];
+          f.push({ arr: a.slice(), range: [lo, hi], hl: hlOf([k, "swap"]), aux: [{ label: "left", items: L }, { label: "right", items: R }], msg: "Write " + a[k] + " to position " + k + "." });
+          k++;
+        }
+        while (i < L.length) { a[k] = L[i++]; k++; }
+        while (j < R.length) { a[k] = R[j++]; k++; }
+        f.push({ arr: a.slice(), range: [lo, hi], done: range(hi + 1).filter(function (x) { return x >= lo; }), msg: "Copy any leftovers. [" + a.slice(lo, hi + 1).join(", ") + "] is now sorted." });
+      }
+      sort(0, a.length - 1, 0);
+      f.push({ arr: a.slice(), done: range(a.length), msg: "Sorted! Always O(n log n): log n levels of splitting, O(n) merging per level." });
+      return f;
+    }
+  };
+
+  V["quick-sort"] = {
+    title: "Quick sort (Lomuto partition)", kind: "array", input: "10, 80, 30, 90, 40, 50, 70", legend: LEGEND_SORT,
+    gen: function (a) {
+      var f = [], done = [];
+      f.push({ arr: a.slice(), msg: "Quick sort picks a pivot, moves smaller items to its left and bigger items to its right, then repeats on each side." });
+      function qs(lo, hi) {
+        if (lo > hi) return;
+        if (lo === hi) { done.push(lo); f.push({ arr: a.slice(), done: done.slice(), msg: "A single item (" + a[lo] + ") is already in place." }); return; }
+        var p = a[hi], i = lo;
+        f.push({ arr: a.slice(), range: [lo, hi], hl: hlOf([hi, "pivot"]), done: done.slice(), ptrs: { i: i }, msg: "Pivot = " + p + " (last item). i marks where the next small item goes." });
+        for (var j = lo; j < hi; j++) {
+          var hl = hlOf([hi, "pivot", j, "cmp"]);
+          f.push({ arr: a.slice(), range: [lo, hi], hl: hl, done: done.slice(), ptrs: { i: i, j: j }, msg: "Is " + a[j] + " < pivot " + p + "?" });
+          if (a[j] < p) {
+            var t = a[i]; a[i] = a[j]; a[j] = t;
+            f.push({ arr: a.slice(), range: [lo, hi], hl: hlOf([hi, "pivot", i, "swap", j, "swap"]), done: done.slice(), ptrs: { i: i, j: j }, msg: "Yes: swap it to position i, then move i right." });
+            i++;
+          }
+        }
+        var t2 = a[i]; a[i] = a[hi]; a[hi] = t2;
+        done.push(i);
+        f.push({ arr: a.slice(), range: [lo, hi], hl: hlOf([i, "swap"]), done: done.slice(), msg: "Put the pivot at position i. " + p + " is now in its final place." });
+        qs(lo, i - 1);
+        qs(i + 1, hi);
+      }
+      qs(0, a.length - 1);
+      f.push({ arr: a.slice(), done: range(a.length), msg: "Sorted! Average O(n log n); worst case O(n²) with bad pivots." });
+      return f;
+    }
+  };
+
+  // ================================================================ SEARCHING
+  V["linear-search"] = {
+    title: "Linear search", kind: "array", input: "7, 3, 9, 1, 5, 8 | 5", legend: [["cmp", "checking"], ["found", "found"]],
+    parse: function (s) { var p = s.split("|"); return { arr: nums(p[0]), target: Number((p[1] || "5").trim()) }; },
+    gen: function (inp) {
+      var a = inp.arr, t = inp.target, f = [];
+      f.push({ arr: a.slice(), mode: "boxes", msg: "Find " + t + " by checking every item from the left. Works on unsorted data." });
+      for (var i = 0; i < a.length; i++) {
+        f.push({ arr: a.slice(), mode: "boxes", hl: hlOf([i, "cmp"]), ptrs: { i: i }, msg: "Is a[" + i + "] = " + a[i] + " equal to " + t + "?" });
+        if (a[i] === t) { f.push({ arr: a.slice(), mode: "boxes", hl: hlOf([i, "found"]), msg: "Found " + t + " at index " + i + " after " + (i + 1) + " checks." }); return f; }
+      }
+      f.push({ arr: a.slice(), mode: "boxes", msg: t + " is not in the list. We had to check all " + a.length + " items: O(n)." });
+      return f;
+    }
+  };
+
+  V["binary-search"] = {
+    title: "Binary search", kind: "array", input: "2, 5, 8, 12, 16, 23, 38, 56, 72, 91 | 23", legend: [["cmp", "middle"], ["found", "found"], ["dim", "thrown away"]],
+    parse: function (s) { var p = s.split("|"); return { arr: nums(p[0]).sort(function (x, y) { return x - y; }), target: Number((p[1] || "23").trim()) }; },
+    gen: function (inp) {
+      var a = inp.arr, t = inp.target, f = [], lo = 0, hi = a.length - 1, steps = 0;
+      f.push({ arr: a.slice(), mode: "boxes", ptrs: { lo: lo, hi: hi }, msg: "The list is sorted. Find " + t + " by always checking the middle and throwing away half." });
+      while (lo <= hi) {
+        var mid = Math.floor((lo + hi) / 2); steps++;
+        f.push({ arr: a.slice(), mode: "boxes", range: [lo, hi], hl: hlOf([mid, "cmp"]), ptrs: { lo: lo, mid: mid, hi: hi }, msg: "Step " + steps + ": middle is a[" + mid + "] = " + a[mid] + "." });
+        if (a[mid] === t) { f.push({ arr: a.slice(), mode: "boxes", hl: hlOf([mid, "found"]), ptrs: { mid: mid }, msg: "Found " + t + " at index " + mid + " in only " + steps + " steps (linear search could need " + a.length + ")." }); return f; }
+        if (a[mid] < t) { lo = mid + 1; f.push({ arr: a.slice(), mode: "boxes", range: [lo, hi], ptrs: { lo: lo, hi: hi }, msg: a[mid] + " < " + t + ", so the target must be on the right. Move lo to " + lo + "." }); }
+        else { hi = mid - 1; f.push({ arr: a.slice(), mode: "boxes", range: [lo, hi], ptrs: { lo: lo, hi: hi }, msg: a[mid] + " > " + t + ", so the target must be on the left. Move hi to " + hi + "." }); }
+      }
+      f.push({ arr: a.slice(), mode: "boxes", range: [1, 0], msg: "lo passed hi, so " + t + " is not in the list. Took " + steps + " steps: O(log n)." });
+      return f;
+    }
+  };
+
+  // ================================================================ ARRAY PATTERNS
+  V["two-pointers"] = {
+    title: "Two pointers: pair with target sum", kind: "array", input: "1, 3, 4, 6, 8, 11, 15 | 14", legend: [["cmp", "pointers"], ["found", "answer"]],
+    parse: function (s) { var p = s.split("|"); return { arr: nums(p[0]).sort(function (x, y) { return x - y; }), target: Number((p[1] || "14").trim()) }; },
+    gen: function (inp) {
+      var a = inp.arr, t = inp.target, f = [], l = 0, r = a.length - 1;
+      f.push({ arr: a.slice(), mode: "boxes", ptrs: { L: l, R: r }, msg: "Sorted list. Find two numbers that add up to " + t + ". Start one pointer at each end." });
+      while (l < r) {
+        var s = a[l] + a[r];
+        f.push({ arr: a.slice(), mode: "boxes", hl: hlOf([l, "cmp", r, "cmp"]), ptrs: { L: l, R: r }, msg: a[l] + " + " + a[r] + " = " + s + "." });
+        if (s === t) { f.push({ arr: a.slice(), mode: "boxes", hl: hlOf([l, "found", r, "found"]), ptrs: { L: l, R: r }, msg: "Found it: " + a[l] + " + " + a[r] + " = " + t + ". O(n) time, O(1) memory." }); return f; }
+        if (s < t) { l++; f.push({ arr: a.slice(), mode: "boxes", ptrs: { L: l, R: r }, msg: s + " is too small, so move L right to get a bigger sum." }); }
+        else { r--; f.push({ arr: a.slice(), mode: "boxes", ptrs: { L: l, R: r }, msg: s + " is too big, so move R left to get a smaller sum." }); }
+      }
+      f.push({ arr: a.slice(), mode: "boxes", msg: "The pointers met: no pair adds up to " + t + "." });
+      return f;
+    }
+  };
+
+  V["sliding-window"] = {
+    title: "Sliding window: max sum of k items in a row", kind: "array", input: "2, 1, 5, 1, 3, 2, 9, 1 | 3", legend: [["active", "window"], ["swap", "entering"], ["found", "best window"]],
+    parse: function (s) { var p = s.split("|"); return { arr: nums(p[0]), k: Math.max(1, Number((p[1] || "3").trim()) || 3) }; },
+    gen: function (inp) {
+      var a = inp.arr, k = Math.min(inp.k, a.length), f = [], sum = 0, best, bestAt = 0;
+      function win(lo, extra) { var o = {}; for (var x = lo; x < lo + k; x++) o[x] = "active"; if (extra !== undefined) o[extra] = "swap"; return o; }
+      for (var i = 0; i < k; i++) sum += a[i];
+      best = sum;
+      f.push({ arr: a.slice(), mode: "boxes", hl: win(0), msg: "First window (" + k + " items) sums to " + sum + ". Instead of re-adding every window, we slide it." });
+      for (var r = k; r < a.length; r++) {
+        sum += a[r] - a[r - k];
+        f.push({ arr: a.slice(), mode: "boxes", hl: win(r - k + 1, r), msg: "Slide right: add " + a[r] + ", drop " + a[r - k] + ". Window sum = " + sum + "." });
+        if (sum > best) { best = sum; bestAt = r - k + 1; }
+      }
+      var o = {}; for (var x = bestAt; x < bestAt + k; x++) o[x] = "found";
+      f.push({ arr: a.slice(), mode: "boxes", hl: o, msg: "Best window sum = " + best + ". O(n) instead of O(n·k)." });
+      return f;
+    }
+  };
+
+  // ================================================================ STACK / RECURSION
+  V["stack-brackets"] = {
+    title: "Stack: valid parentheses", kind: "array", input: "{[()]()}",
+    parse: function (s) { return s.replace(/[^()[\]{}]/g, "").slice(0, 16) || "{[()]()}"; },
+    legend: [["cmp", "current"], ["found", "matched"], ["swap", "problem"]],
+    gen: function (s) {
+      var f = [], st = [], chars = s.split(""), pairs = { ")": "(", "]": "[", "}": "{" }, matched = {};
+      f.push({ arr: chars, mode: "boxes", aux: [{ label: "stack", items: [] }], msg: "Push every opening bracket. On a closing bracket, the top of the stack must be its partner." });
+      for (var i = 0; i < chars.length; i++) {
+        var c = chars[i], hl = Object.assign({}, matched); hl[i] = "cmp";
+        if (!pairs[c]) {
+          st.push(c);
+          f.push({ arr: chars, mode: "boxes", hl: hl, ptrs: { i: i }, aux: [{ label: "stack", items: st.slice(), hl: hlOf([st.length - 1, "swap"]) }], msg: "'" + c + "' opens: push it." });
+        } else if (st.length && st[st.length - 1] === pairs[c]) {
+          st.pop(); matched[i] = "found";
+          f.push({ arr: chars, mode: "boxes", hl: Object.assign({}, matched), ptrs: { i: i }, aux: [{ label: "stack", items: st.slice() }], msg: "'" + c + "' matches the top '" + pairs[c] + "': pop it." });
+        } else {
+          hl[i] = "swap";
+          f.push({ arr: chars, mode: "boxes", hl: hl, ptrs: { i: i }, aux: [{ label: "stack", items: st.slice() }], msg: "'" + c + "' doesn't match the top of the stack → INVALID." });
+          return f;
+        }
+      }
+      f.push({ arr: chars, mode: "boxes", hl: matched, aux: [{ label: "stack", items: st.slice() }], msg: st.length ? "Finished but the stack still has unmatched brackets → INVALID." : "Finished with an empty stack → VALID." });
+      return f;
+    }
+  };
+
+  V["recursion-factorial"] = {
+    title: "Recursion: the call stack for factorial(n)", kind: "array", input: "5",
+    parse: function (s) { return Math.max(1, Math.min(8, parseInt(s, 10) || 5)); },
+    gen: function (n) {
+      var f = [], st = [];
+      f.push({ arr: [], aux: [{ label: "call stack", items: [] }], msg: "factorial(n) = n × factorial(n − 1), and factorial(1) = 1 (base case)." });
+      for (var k = n; k >= 1; k--) {
+        st.push("fact(" + k + ")");
+        f.push({ arr: [], aux: [{ label: "call stack", items: st.slice(), hl: hlOf([st.length - 1, "cmp"]) }], msg: k > 1 ? "fact(" + k + ") needs fact(" + (k - 1) + ") first, so it waits on the stack." : "fact(1) is the base case: return 1. Now the stack unwinds." });
+      }
+      var val = 1;
+      for (var m = 2; m <= n; m++) {
+        st.pop();
+        st[st.length - 1] = "fact(" + m + ")=" + m + "×" + val;
+        val *= m;
+        f.push({ arr: [], aux: [{ label: "call stack", items: st.slice(), hl: hlOf([st.length - 1, "swap"]) }], msg: "fact(" + m + ") gets the answer back and returns " + m + " × " + (val / m) + " = " + val + "." });
+      }
+      f.push({ arr: [], aux: [{ label: "call stack", items: [] }], msg: "factorial(" + n + ") = " + val + ". Each waiting call used stack memory: O(n) space." });
+      return f;
+    }
+  };
+
+  // ================================================================ LINKED LIST
+  V["reverse-linked-list"] = {
+    title: "Reverse a linked list", kind: "list", input: "1, 2, 3, 4, 5",
+    gen: function (vals) {
+      var n = vals.length, next = range(n).map(function (i) { return i + 1 < n ? i + 1 : null; }), f = [];
+      var prev = null, cur = 0;
+      function fr(msg, nx) { return { vals: vals, next: next.slice(), ptrs: { prev: prev, cur: cur, next: nx }, msg: msg }; }
+      f.push(fr("Each node points to the next one. We flip the arrows one at a time using three pointers.", n > 1 ? 1 : null));
+      while (cur !== null) {
+        var nx = next[cur];
+        f.push(fr("1. Remember next = " + (nx === null ? "None" : vals[nx]) + " so we don't lose the rest of the list.", nx));
+        next[cur] = prev;
+        f.push(fr("2. Flip: node " + vals[cur] + " now points back to " + (prev === null ? "None" : vals[prev]) + ".", nx));
+        prev = cur; cur = nx;
+        f.push(fr("3. Move prev and cur one step forward.", cur === null ? null : next[cur]));
+      }
+      f.push({ vals: vals, next: next.slice(), ptrs: { head: prev }, msg: "cur is None, so prev is the new head. Reversed in O(n) time, O(1) memory." });
+      return f;
+    }
+  };
+
+  // ================================================================ TREES
+  function bstInsert(root, v) {
+    if (!root) return { id: v, v: v };
+    if (v < root.v) root.l = bstInsert(root.l, v); else if (v > root.v) root.r = bstInsert(root.r, v);
+    return root;
+  }
+  function clone(t) { return t ? { id: t.id, v: t.v, l: clone(t.l), r: clone(t.r) } : null; }
+  function uniq(a) { var s = {}; return a.filter(function (x) { return s[x] ? false : (s[x] = true); }); }
+
+  V["bst-insert"] = {
+    title: "Binary search tree: inserting values", kind: "tree", input: "50, 30, 70, 20, 40, 60, 80, 35",
+    legend: [["cmp", "comparing"], ["swap", "new node"]],
+    gen: function (vals) {
+      vals = uniq(vals).slice(0, 12);
+      var root = null, f = [];
+      f.push({ tree: null, msg: "Rule: smaller values go LEFT, bigger values go RIGHT." });
+      vals.forEach(function (v) {
+        var node = root, path = {};
+        while (node) {
+          path[node.id] = "cmp";
+          f.push({ tree: clone(root), hl: Object.assign({}, path), msg: "Insert " + v + ": compare with " + node.v + " → go " + (v < node.v ? "left" : "right") + "." });
+          node = v < node.v ? node.l : node.r;
+        }
+        root = bstInsert(root, v);
+        f.push({ tree: clone(root), hl: hlOf([v, "swap"]), msg: "Found an empty spot: place " + v + " here." });
+      });
+      f.push({ tree: clone(root), msg: "Done. Searching follows the same path: about log₂(n) steps when the tree is balanced." });
+      return f;
+    }
+  };
+
+  V["tree-traversal"] = {
+    title: "Tree traversals", kind: "tree", input: "50, 30, 70, 20, 40, 60, 80",
+    modes: [["inorder", "In-order (left, root, right)"], ["preorder", "Pre-order (root, left, right)"], ["postorder", "Post-order (left, right, root)"], ["level", "Level order / BFS"]],
+    legend: [["cmp", "visiting now"], ["done", "already output"]],
+    gen: function (vals, mode) {
+      vals = uniq(vals).slice(0, 12);
+      var root = null; vals.forEach(function (v) { root = bstInsert(root, v); });
+      var f = [], out = [], done = {};
+      function emit(node, extra) {
+        out.push(node.v); done[node.id] = "done";
+        var hl = Object.assign({}, done); hl[node.id] = "cmp";
+        f.push({ tree: root, hl: hl, aux: [{ label: "output", items: out.slice() }].concat(extra || []), msg: "Visit " + node.v + "." });
+      }
+      function walk(n) {
+        if (!n) return;
+        if (mode === "preorder") emit(n);
+        walk(n.l);
+        if (mode === "inorder") emit(n);
+        walk(n.r);
+        if (mode === "postorder") emit(n);
+      }
+      var intro = { inorder: "In-order: go left, visit the node, go right. On a BST this gives SORTED output.",
+        preorder: "Pre-order: visit the node first, then left, then right. Used to copy a tree.",
+        postorder: "Post-order: left, right, then the node. Used to delete a tree or compute folder sizes.",
+        level: "Level order (BFS): use a queue to visit the tree one level at a time." }[mode];
+      f.push({ tree: root, aux: [{ label: "output", items: [] }], msg: intro });
+      if (mode === "level") {
+        var q = root ? [root] : [];
+        while (q.length) {
+          var n = q.shift();
+          if (n.l) q.push(n.l);
+          if (n.r) q.push(n.r);
+          emit(n, [{ label: "queue", items: q.map(function (x) { return x.v; }) }]);
+        }
+      } else walk(root);
+      f.push({ tree: root, hl: done, aux: [{ label: "output", items: out }], msg: "Result: " + out.join(", ") });
+      return f;
+    }
+  };
+
+  V["min-heap"] = {
+    title: "Min-heap: push and pop", kind: "tree", input: "40, 20, 50, 10, 30, 5",
+    legend: [["swap", "moving"], ["cmp", "comparing"]],
+    gen: function (vals) {
+      vals = vals.slice(0, 12);
+      var hp = [], f = [];
+      function tree(i) { return i < hp.length ? { id: i, v: hp[i], l: tree(2 * i + 1), r: tree(2 * i + 2) } : null; }
+      function frame(msg, hl) { f.push({ tree: tree(0), hl: hl || {}, aux: [{ label: "array", items: hp.slice(), hl: hl }], msg: msg }); }
+      frame("A min-heap keeps every parent ≤ its children, so the smallest value is always at the top. It's stored as a plain array.");
+      vals.forEach(function (v) {
+        hp.push(v); var i = hp.length - 1;
+        frame("Push " + v + ": add it at the end (bottom of the tree).", hlOf([i, "swap"]));
+        while (i > 0) {
+          var p = Math.floor((i - 1) / 2);
+          frame("Compare " + hp[i] + " with its parent " + hp[p] + ".", hlOf([i, "swap", p, "cmp"]));
+          if (hp[p] <= hp[i]) break;
+          var t = hp[p]; hp[p] = hp[i]; hp[i] = t; i = p;
+          frame("Parent is bigger, so swap (sift up).", hlOf([i, "swap"]));
+        }
+      });
+      if (hp.length) {
+        var min = hp[0], last = hp.pop();
+        if (hp.length) {
+          hp[0] = last;
+          frame("Pop: remove the minimum " + min + ". Move the last value (" + last + ") to the top.", hlOf([0, "swap"]));
+          var i = 0;
+          for (;;) {
+            var l = 2 * i + 1, r = l + 1, s = i;
+            if (l < hp.length && hp[l] < hp[s]) s = l;
+            if (r < hp.length && hp[r] < hp[s]) s = r;
+            if (s === i) break;
+            frame("Compare " + hp[i] + " with its children. Smallest child is " + hp[s] + ".", hlOf([i, "swap", s, "cmp"]));
+            var t2 = hp[s]; hp[s] = hp[i]; hp[i] = t2; i = s;
+            frame("Swap down (sift down).", hlOf([i, "swap"]));
+          }
+        }
+        frame("Popped " + min + ". The new minimum (" + (hp[0] !== undefined ? hp[0] : "none") + ") is at the top. Push and pop are both O(log n).");
+      }
+      return f;
+    }
+  };
+
+  // ================================================================ GRAPHS
+  var G_UND = {
+    directed: false,
+    nodes: { A: [60, 60], B: [180, 30], C: [180, 130], D: [300, 30], E: [300, 130], F: [420, 80], G: [420, 190] },
+    edges: [["A", "B"], ["A", "C"], ["B", "D"], ["B", "E"], ["C", "E"], ["D", "F"], ["E", "F"], ["E", "G"]]
+  };
+  function adj(g) {
+    var a = {}; Object.keys(g.nodes).forEach(function (n) { a[n] = []; });
+    g.edges.forEach(function (e) { a[e[0]].push(e[1]); if (!g.directed) a[e[1]].push(e[0]); });
+    Object.keys(a).forEach(function (n) { a[n].sort(); });
+    return a;
+  }
+  function ek(a, b) { return a < b ? a + "-" + b : b + "-" + a; }
+
+  V["graph-bfs"] = {
+    title: "Breadth-first search (BFS)", kind: "graph", graph: G_UND,
+    legend: [["active", "current"], ["queued", "in queue"], ["done", "finished"]],
+    gen: function () {
+      var g = G_UND, a = adj(g), f = [], q = ["A"], seen = { A: 1 }, cls = { A: "queued" }, ecls = {}, order = [], dist = { A: 0 };
+      function fr(msg) { f.push({ cls: Object.assign({}, cls), ecls: Object.assign({}, ecls), labels: Object.assign({}, dist), aux: [{ label: "queue", items: q.slice() }, { label: "visit order", items: order.slice() }], msg: msg }); }
+      fr("Start at A. BFS uses a QUEUE: first in, first out. Numbers show distance (in edges) from A.");
+      while (q.length) {
+        var n = q.shift(); cls[n] = "active"; order.push(n);
+        fr("Take " + n + " from the front of the queue.");
+        a[n].forEach(function (m) {
+          if (!seen[m]) {
+            seen[m] = 1; q.push(m); cls[m] = "queued"; ecls[ek(n, m)] = "used"; dist[m] = dist[n] + 1;
+            fr("Neighbour " + m + " is new: add it to the back of the queue (distance " + dist[m] + ").");
+          }
+        });
+        cls[n] = "done";
+      }
+      fr("Queue empty: done. BFS visits nodes in order of distance, so it finds shortest paths in unweighted graphs.");
+      return f;
+    }
+  };
+
+  V["graph-dfs"] = {
+    title: "Depth-first search (DFS)", kind: "graph", graph: G_UND,
+    legend: [["active", "current"], ["queued", "on the call stack"], ["done", "finished"]],
+    gen: function () {
+      var g = G_UND, a = adj(g), f = [], seen = {}, cls = {}, ecls = {}, order = [], stack = [];
+      function fr(msg) { f.push({ cls: Object.assign({}, cls), ecls: Object.assign({}, ecls), aux: [{ label: "call stack", items: stack.slice() }, { label: "visit order", items: order.slice() }], msg: msg }); }
+      fr("Start at A. DFS goes as DEEP as possible before backing up (recursion = a stack).");
+      function dfs(n, from) {
+        seen[n] = 1; stack.push(n); order.push(n);
+        Object.keys(cls).forEach(function (k) { if (cls[k] === "active") cls[k] = "queued"; });
+        cls[n] = "active";
+        if (from) ecls[ek(from, n)] = "used";
+        fr("Visit " + n + (from ? " (came from " + from + ")" : "") + ".");
+        a[n].forEach(function (m) {
+          if (!seen[m]) dfs(m, n);
+        });
+        cls[n] = "done"; stack.pop();
+        if (stack.length) cls[stack[stack.length - 1]] = "active";
+        fr(n + " has no unvisited neighbours left: back up" + (stack.length ? " to " + stack[stack.length - 1] : "") + ".");
+      }
+      dfs("A", null);
+      fr("Done. DFS is used for reachability, connected components and cycle detection.");
+      return f;
+    }
+  };
+
+  var G_DAG = {
+    directed: true,
+    nodes: { extract: [60, 100], clean: [190, 40], audit: [190, 160], load: [320, 100], dq_check: [440, 40], report: [440, 160] },
+    edges: [["extract", "clean"], ["extract", "audit"], ["clean", "load"], ["audit", "load"], ["load", "dq_check"], ["load", "report"], ["dq_check", "report"]]
+  };
+
+  V["topo-sort"] = {
+    title: "Topological sort (Kahn's algorithm) on a pipeline DAG", kind: "graph", graph: G_DAG,
+    legend: [["queued", "ready to run"], ["active", "running"], ["done", "finished"]],
+    gen: function () {
+      var g = G_DAG, a = adj(g), f = [], indeg = {}, cls = {}, ecls = {}, order = [];
+      Object.keys(g.nodes).forEach(function (n) { indeg[n] = 0; });
+      g.edges.forEach(function (e) { indeg[e[1]]++; });
+      var q = Object.keys(g.nodes).filter(function (n) { return indeg[n] === 0; });
+      q.forEach(function (n) { cls[n] = "queued"; });
+      function fr(msg) { f.push({ cls: Object.assign({}, cls), ecls: Object.assign({}, ecls), labels: Object.assign({}, indeg), aux: [{ label: "ready", items: q.slice() }, { label: "run order", items: order.slice() }], msg: msg }); }
+      fr("Numbers = how many unfinished tasks each task waits on (in-degree). Tasks with 0 are ready.");
+      while (q.length) {
+        var n = q.shift(); cls[n] = "active"; order.push(n);
+        fr("Run " + n + ".");
+        a[n].forEach(function (m) {
+          indeg[m]--; ecls[n + "-" + m] = "used";
+          if (indeg[m] === 0) { q.push(m); cls[m] = "queued"; }
+          fr(n + " finished, so " + m + " now waits on " + indeg[m] + " task(s)" + (indeg[m] === 0 ? " → ready!" : "."));
+        });
+        cls[n] = "done";
+      }
+      fr("All tasks ran in a valid order. If some tasks never became ready, the graph would have a cycle. This is how Airflow and Fabric pipelines decide what runs first.");
+      return f;
+    }
+  };
+
+  // ================================================================ DP / GRIDS
+  V["dp-climbing-stairs"] = {
+    title: "DP: climbing stairs (1 or 2 steps at a time)", kind: "table", input: "7",
+    parse: function (s) { return Math.max(2, Math.min(12, parseInt(s, 10) || 7)); },
+    legend: [["cmp", "used"], ["swap", "computing"]],
+    gen: function (n) {
+      var dp = [1, 1], f = [];
+      function row() { return range(n + 1).map(function (i) { return dp[i] === undefined ? "" : dp[i]; }); }
+      var head = range(n + 1).map(function (i) { return "step " + i; });
+      f.push({ head: head, rows: [["ways"].concat(row())], msg: "dp[i] = number of ways to reach step i. Base cases: dp[0] = 1, dp[1] = 1." });
+      for (var i = 2; i <= n; i++) {
+        dp[i] = dp[i - 1] + dp[i - 2];
+        var hl = {}; hl["0," + (i - 1)] = "cmp"; hl["0," + (i - 2)] = "cmp"; hl["0," + i] = "swap";
+        f.push({ head: head, rows: [["ways"].concat(row())], hl: hl, msg: "You reach step " + i + " from step " + (i - 1) + " or step " + (i - 2) + ": dp[" + i + "] = " + dp[i - 1] + " + " + dp[i - 2] + " = " + dp[i] + "." });
+      }
+      f.push({ head: head, rows: [["ways"].concat(row())], hl: (function () { var o = {}; o["0," + n] = "found"; return o; })(), msg: "Answer: " + dp[n] + " ways. Each value was computed once: O(n)." });
+      return f;
+    }
+  };
+
+  V["dp-coin-change"] = {
+    title: "DP: coin change (fewest coins)", kind: "table", input: "1, 3, 4 | 6",
+    parse: function (s) { var p = s.split("|"); return { coins: uniq(nums(p[0]).filter(function (c) { return c > 0; })).slice(0, 5), amount: Math.max(1, Math.min(15, parseInt(p[1], 10) || 6)) }; },
+    legend: [["cmp", "candidate"], ["swap", "computing"]],
+    gen: function (inp) {
+      var coins = inp.coins.length ? inp.coins : [1, 3, 4], A = inp.amount, INF = Infinity, dp = [0], f = [];
+      for (var x = 1; x <= A; x++) dp[x] = INF;
+      function row() { return dp.map(function (v) { return v === INF ? "∞" : v; }); }
+      var head = range(A + 1).map(function (i) { return "₹" + i; });
+      f.push({ head: head, rows: [["coins"].concat(row())], msg: "dp[x] = fewest coins to make x using {" + coins.join(", ") + "}. dp[0] = 0, everything else starts at ∞." });
+      for (x = 1; x <= A; x++) {
+        coins.forEach(function (c) {
+          if (c <= x) {
+            var hl = {}; hl["0," + (x - c)] = "cmp"; hl["0," + x] = "swap";
+            var cand = dp[x - c] + 1;
+            if (cand < dp[x]) dp[x] = cand;
+            f.push({ head: head, rows: [["coins"].concat(row())], hl: hl, msg: "Make " + x + " using a " + c + "-coin: 1 + dp[" + (x - c) + "] = " + (cand === INF ? "∞" : cand) + ". Best so far for " + x + ": " + (dp[x] === INF ? "∞" : dp[x]) + "." });
+          }
+        });
+      }
+      var o = {}; o["0," + A] = "found";
+      f.push({ head: head, rows: [["coins"].concat(row())], hl: o, msg: dp[A] === INF ? "Impossible to make " + A + "." : "Answer: " + dp[A] + " coins for " + A + ". (Greedy would fail for 1,3,4 → 6: it picks 4+1+1.)" });
+      return f;
+    }
+  };
+
+  V["dp-lcs"] = {
+    title: "DP: longest common subsequence (2D table)", kind: "table", input: "ABCDE, ACE",
+    parse: function (s) { var p = s.split(/[,|]/); return { a: (p[0] || "ABCDE").trim().slice(0, 8), b: (p[1] || "ACE").trim().slice(0, 8) }; },
+    legend: [["cmp", "used"], ["swap", "computing"], ["found", "letters match"]],
+    gen: function (inp) {
+      var a = inp.a, b = inp.b, f = [], dp = [];
+      for (var i = 0; i <= a.length; i++) { dp.push([]); for (var j = 0; j <= b.length; j++) dp[i][j] = (i === 0 || j === 0) ? 0 : ""; }
+      var head = ["", "∅"].concat(b.split(""));
+      function rows() { return dp.map(function (r, i) { return [i === 0 ? "∅" : a[i - 1]].concat(r); }); }
+      f.push({ head: head, rows: rows(), msg: "dp[i][j] = LCS length of the first i letters of '" + a + "' and the first j letters of '" + b + "'. Row/column 0 = empty string = 0." });
+      for (i = 1; i <= a.length; i++) {
+        for (j = 1; j <= b.length; j++) {
+          var hl = {}, msg;
+          if (a[i - 1] === b[j - 1]) {
+            dp[i][j] = dp[i - 1][j - 1] + 1;
+            hl[(i - 1) + "," + (j - 1)] = "cmp"; hl[i + "," + j] = "found";
+            msg = "'" + a[i - 1] + "' = '" + b[j - 1] + "': match! diagonal + 1 = " + dp[i][j] + ".";
+          } else {
+            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+            hl[(i - 1) + "," + j] = "cmp"; hl[i + "," + (j - 1)] = "cmp"; hl[i + "," + j] = "swap";
+            msg = "'" + a[i - 1] + "' ≠ '" + b[j - 1] + "': take the bigger of above (" + dp[i - 1][j] + ") and left (" + dp[i][j - 1] + ") = " + dp[i][j] + ".";
+          }
+          f.push({ head: head, rows: rows(), hl: hl, msg: msg });
+        }
+      }
+      var o = {}; o[a.length + "," + b.length] = "found";
+      f.push({ head: head, rows: rows(), hl: o, msg: "Answer (bottom-right): " + dp[a.length][b.length] + "." });
+      return f;
+    }
+  };
+
+  V["islands"] = {
+    title: "Grid as a graph: number of islands", kind: "table",
+    legend: [["land", "land"], ["active", "exploring"], ["done", "counted island"]],
+    gen: function () {
+      var grid = ["11000", "11010", "00100", "00011", "10011"].map(function (r) { return r.split(""); });
+      var R = grid.length, C = grid[0].length, f = [], seen = {}, count = 0, base = {};
+      for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) if (grid[r][c] === "1") base[r + "," + c] = "land";
+      var head = [""].concat(range(C).map(String));
+      var rows = grid.map(function (row, i) { return [String(i)].concat(row); });
+      function fr(msg, extra) { f.push({ head: head, rows: rows, hl: Object.assign({}, base, seen, extra || {}), msg: msg }); }
+      fr("1 = land, 0 = water. Scan cell by cell; when we hit new land, count an island and flood-fill (DFS) all land connected to it.");
+      for (r = 0; r < R; r++) for (c = 0; c < C; c++) {
+        if (grid[r][c] === "1" && !seen[r + "," + c]) {
+          count++;
+          var stack = [[r, c]];
+          fr("New land at (" + r + "," + c + ") → island #" + count + ". Explore its neighbours.", hlOf([r + "," + c, "active"]));
+          while (stack.length) {
+            var p = stack.pop(), key = p[0] + "," + p[1];
+            if (seen[key]) continue;
+            seen[key] = "done";
+            [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+              var nr = p[0] + d[0], nc = p[1] + d[1];
+              if (nr >= 0 && nc >= 0 && nr < R && nc < C && grid[nr][nc] === "1" && !seen[nr + "," + nc]) stack.push([nr, nc]);
+            });
+            fr("Mark (" + p[0] + "," + p[1] + ") as part of island #" + count + ".", hlOf([key, "active"]));
+          }
+        }
+      }
+      fr("Scan complete: " + count + " islands.");
+      return f;
+    }
+  };
+
+  V["interval-scheduling"] = {
+    title: "Greedy: max meetings in one room", kind: "intervals",
+    legend: [["cmp", "considering"], ["found", "chosen"], ["swap", "rejected (overlaps)"]],
+    gen: function () {
+      var iv = [[1, 4], [3, 5], [0, 6], [5, 7], [3, 9], [5, 9], [6, 10], [8, 11], [8, 12], [2, 14], [12, 16]];
+      iv.sort(function (x, y) { return x[1] - y[1]; });
+      var f = [], cls = {}, last = -Infinity, chosen = 0;
+      f.push({ iv: iv, cls: {}, msg: "Sort meetings by END time. Then always take the one that ends earliest and doesn't overlap the last chosen one." });
+      iv.forEach(function (m, i) {
+        f.push({ iv: iv, cls: Object.assign({}, cls, hlOf([i, "cmp"])), msg: "Meeting " + m[0] + "–" + m[1] + ". Last chosen ends at " + (last === -Infinity ? "—" : last) + "." });
+        if (m[0] >= last) { cls[i] = "found"; last = m[1]; chosen++; f.push({ iv: iv, cls: Object.assign({}, cls), msg: "Starts after " + (chosen === 1 ? "the beginning" : "the last meeting ends") + ": take it." }); }
+        else { cls[i] = "swap"; f.push({ iv: iv, cls: Object.assign({}, cls), msg: "Overlaps: skip it." }); }
+      });
+      f.push({ iv: iv, cls: cls, msg: "Chose " + chosen + " meetings. Finishing early leaves the most room for the rest: that's why greedy works here." });
+      return f;
+    }
+  };
+
+
+  // ================================================================ SQL JOINS
+  V["sql-joins"] = {
+    title: "How SQL joins match rows", kind: "join",
+    modes: [["inner", "INNER JOIN"], ["left", "LEFT JOIN"], ["right", "RIGHT JOIN"], ["full", "FULL OUTER JOIN"]],
+    legend: [["cmp", "comparing"], ["found", "match"], ["swap", "no match"], ["active", "new result row"]],
+    gen: function (_, mode) {
+      var L = [["Asha", 10], ["Ravi", 20], ["Meena", 10], ["Gautam", null]];
+      var R = [[10, "Data"], [20, "Sales"], [30, "HR"]];
+      var f = [], res = [], usedR = {}, keepL = mode === "left" || mode === "full", keepR = mode === "right" || mode === "full";
+      function fr(msg, lh, rh, newRow) {
+        var rhl = {}; if (newRow !== undefined) rhl[newRow] = "active";
+        f.push({ L: L, R: R, lh: lh || {}, rh: rh || {}, res: res.slice(), rhl: rhl, msg: msg });
+      }
+      var sql = { inner: "INNER JOIN keeps only rows that match on both sides.",
+        left: "LEFT JOIN keeps every row of the left table; missing right values become NULL.",
+        right: "RIGHT JOIN keeps every row of the right table; missing left values become NULL.",
+        full: "FULL OUTER JOIN keeps every row from both tables." }[mode];
+      fr("employees e " + mode.toUpperCase() + " JOIN departments d ON e.dept_id = d.dept_id. " + sql);
+      L.forEach(function (l, i) {
+        var matched = false;
+        R.forEach(function (r, j) {
+          var lh = {}; lh[i] = "cmp"; var rh = {}; rh[j] = "cmp";
+          var eq = l[1] !== null && l[1] === r[0];
+          fr(l[0] + ".dept_id = " + (l[1] === null ? "NULL" : l[1]) + " vs " + r[1] + ".dept_id = " + r[0] + (eq ? " → match!" : l[1] === null ? " → NULL never equals anything." : " → no."), lh, rh);
+          if (eq) {
+            matched = true; usedR[j] = true;
+            res.push([l[0], l[1], r[0], r[1]]);
+            lh[i] = "found"; rh[j] = "found";
+            fr("Add a result row: " + l[0] + " + " + r[1] + ".", lh, rh, res.length - 1);
+          }
+        });
+        if (!matched) {
+          var lh2 = {}; lh2[i] = "swap";
+          if (keepL) { res.push([l[0], l[1], null, null]); fr(l[0] + " has no match. " + mode.toUpperCase() + " JOIN keeps it and fills the right side with NULL.", lh2, {}, res.length - 1); }
+          else fr(l[0] + " has no match, so it is dropped.", lh2, {});
+        }
+      });
+      R.forEach(function (r, j) {
+        if (usedR[j]) return;
+        var rh = {}; rh[j] = "swap";
+        if (keepR) { res.push([null, null, r[0], r[1]]); fr(r[1] + " was never matched. " + mode.toUpperCase() + " JOIN keeps it with NULL on the left.", {}, rh, res.length - 1); }
+        else fr(r[1] + " was never matched, so it is dropped.", {}, rh);
+      });
+      fr("Result: " + res.length + " rows.");
+      return f;
+    }
+  };
+
+  // ================================================================ RENDERERS
+  function renderArray(stage, fr) {
+    var wrap = h("div", "va");
+    var arr = fr.arr || [], hl = fr.hl || {}, done = fr.done || [], mode = fr.mode || "bars";
+    if (arr.length) {
+      var max = Math.max.apply(null, arr.map(function (x) { return Math.abs(Number(x)) || 1; }));
+      var row = h("div", "va-row " + (mode === "bars" ? "va-bars" : "va-boxes"));
+      arr.forEach(function (v, i) {
+        var col = h("div", "va-col");
+        var cell = h("div", "va-cell");
+        var c = hl[i] || (done.indexOf(i) !== -1 ? "done" : "");
+        if (fr.range && (i < fr.range[0] || i > fr.range[1])) c = c || "dim";
+        if (c) cell.classList.add("v-" + c);
+        if (mode === "bars") cell.style.height = (18 + 110 * Math.abs(Number(v)) / max) + "px";
+        cell.appendChild(h("span", "va-val", String(v)));
+        col.appendChild(cell);
+        col.appendChild(h("div", "va-idx", String(i)));
+        var labels = [];
+        for (var p in (fr.ptrs || {})) if (fr.ptrs[p] === i) labels.push(p);
+        col.appendChild(h("div", "va-ptr", labels.join(" ")));
+        row.appendChild(col);
+      });
+      wrap.appendChild(row);
+    }
+    stage.appendChild(wrap);
+  }
+
+  function renderAux(stage, fr) {
+    (fr.aux || []).forEach(function (a) {
+      var row = h("div", "vaux");
+      row.appendChild(h("span", "vaux-label", a.label));
+      if (!a.items.length) row.appendChild(h("span", "vaux-empty", "(empty)"));
+      a.items.forEach(function (it, i) {
+        var b = h("span", "vaux-item", String(it));
+        if (a.hl && a.hl[i]) b.classList.add("v-" + a.hl[i]);
+        row.appendChild(b);
+      });
+      stage.appendChild(row);
+    });
+  }
+
+  function arrowMarker(svg, id) {
+    var defs = svgEl("defs", {});
+    var m = svgEl("marker", { id: id, viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "4.5", markerHeight: "4.5", orient: "auto-start-reverse" });
+    m.appendChild(svgEl("path", { d: "M0,0 L10,5 L0,10 z", "class": "v-arrowhead" }));
+    defs.appendChild(m); svg.appendChild(defs);
+  }
+
+  function renderList(stage, fr, id) {
+    var n = fr.vals.length, W = Math.max(420, 90 * n + 80), H = 170;
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vsvg" });
+    arrowMarker(svg, id);
+    function x(i) { return 50 + i * 90; }
+    var y = 70;
+    fr.next.forEach(function (to, i) {
+      if (to === null) {
+        svg.appendChild(svgEl("text", { x: x(i) + 22, y: y + 44, "class": "v-null", "text-anchor": "middle" }, "→ None"));
+        return;
+      }
+      if (to === i + 1) {
+        svg.appendChild(svgEl("line", { x1: x(i) + 44, y1: y + 18, x2: x(to) - 2, y2: y + 18, "class": "v-edge v-used", "marker-end": "url(#" + id + ")" }));
+      } else {
+        var x1 = x(i) + 22, x2 = x(to) + 22;
+        svg.appendChild(svgEl("path", { d: "M" + x1 + "," + y + " C" + x1 + "," + (y - 40) + " " + x2 + "," + (y - 40) + " " + x2 + "," + (y - 2), "class": "v-edge v-back", fill: "none", "marker-end": "url(#" + id + ")" }));
+      }
+    });
+    fr.vals.forEach(function (v, i) {
+      var labels = [];
+      for (var p in fr.ptrs) if (fr.ptrs[p] === i) labels.push(p);
+      var cls = labels.indexOf("cur") !== -1 ? "v-active" : labels.indexOf("prev") !== -1 || labels.indexOf("head") !== -1 ? "v-done" : labels.indexOf("next") !== -1 ? "v-queued" : "";
+      svg.appendChild(svgEl("rect", { x: x(i), y: y, width: 44, height: 36, rx: 6, "class": "v-node " + cls }));
+      svg.appendChild(svgEl("text", { x: x(i) + 22, y: y + 23, "text-anchor": "middle", "class": "v-ntext" }, String(v)));
+      if (labels.length) svg.appendChild(svgEl("text", { x: x(i) + 22, y: y + 62, "text-anchor": "middle", "class": "v-plabel" }, labels.join(", ")));
+    });
+    stage.appendChild(svg);
+  }
+
+  function renderTree(stage, fr) {
+    var nodes = [], idx = 0, maxD = 0;
+    (function lay(n, d) { if (!n) return; lay(n.l, d + 1); nodes.push({ n: n, x: idx++, d: d }); maxD = Math.max(maxD, d); lay(n.r, d + 1); })(fr.tree, 0);
+    var W = Math.max(360, nodes.length * 52 + 40), H = (maxD + 1) * 64 + 30;
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vsvg" });
+    var pos = {};
+    nodes.forEach(function (o) { pos[o.n.id] = [30 + (o.x + 0.5) * ((W - 60) / Math.max(1, nodes.length)), 30 + o.d * 64]; });
+    nodes.forEach(function (o) {
+      [o.n.l, o.n.r].forEach(function (c) {
+        if (c) svg.appendChild(svgEl("line", { x1: pos[o.n.id][0], y1: pos[o.n.id][1], x2: pos[c.id][0], y2: pos[c.id][1], "class": "v-edge" }));
+      });
+    });
+    var hl = fr.hl || {};
+    nodes.forEach(function (o) {
+      var p = pos[o.n.id];
+      svg.appendChild(svgEl("circle", { cx: p[0], cy: p[1], r: 19, "class": "v-node " + (hl[o.n.id] ? "v-" + hl[o.n.id] : "") }));
+      svg.appendChild(svgEl("text", { x: p[0], y: p[1] + 5, "text-anchor": "middle", "class": "v-ntext" }, String(o.n.v)));
+    });
+    if (!nodes.length) svg.appendChild(svgEl("text", { x: W / 2, y: 40, "text-anchor": "middle", "class": "v-null" }, "(empty tree)"));
+    stage.appendChild(svg);
+  }
+
+  function renderGraph(stage, fr, def, id) {
+    var g = def.graph, W = 490, H = 220;
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vsvg" });
+    if (g.directed) arrowMarker(svg, id);
+    function size(n) { return n.length > 1 ? [n.length * 8 + 18, 30] : [38, 38]; }
+    g.edges.forEach(function (e) {
+      var a = g.nodes[e[0]], b = g.nodes[e[1]], key = g.directed ? e[0] + "-" + e[1] : ek(e[0], e[1]);
+      var x2 = b[0], y2 = b[1];
+      if (g.directed) {          // stop the arrow at the box edge
+        var s = size(e[1]), dx = b[0] - a[0], dy = b[1] - a[1];
+        var t = Math.min(Math.abs(dx) > 0 ? (s[0] / 2 + 3) / Math.abs(dx) : 1, Math.abs(dy) > 0 ? (s[1] / 2 + 3) / Math.abs(dy) : 1);
+        x2 = b[0] - dx * t; y2 = b[1] - dy * t;
+      }
+      var attrs = { x1: a[0], y1: a[1], x2: x2, y2: y2, "class": "v-edge " + ((fr.ecls || {})[key] ? "v-" + fr.ecls[key] : "") };
+      if (g.directed) attrs["marker-end"] = "url(#" + id + ")";
+      svg.appendChild(svgEl("line", attrs));
+    });
+    Object.keys(g.nodes).forEach(function (n) {
+      var p = g.nodes[n], s = size(n), c = (fr.cls || {})[n];
+      if (n.length > 1) svg.appendChild(svgEl("rect", { x: p[0] - s[0] / 2, y: p[1] - s[1] / 2, width: s[0], height: s[1], rx: 8, "class": "v-node " + (c ? "v-" + c : "") }));
+      else svg.appendChild(svgEl("circle", { cx: p[0], cy: p[1], r: 19, "class": "v-node " + (c ? "v-" + c : "") }));
+      svg.appendChild(svgEl("text", { x: p[0], y: p[1] + 5, "text-anchor": "middle", "class": "v-ntext" }, n));
+      if (fr.labels && fr.labels[n] !== undefined) {
+        svg.appendChild(svgEl("text", { x: p[0] + s[0] / 2 + 2, y: p[1] - s[1] / 2 - 3, "class": "v-badge" }, String(fr.labels[n])));
+      }
+    });
+    stage.appendChild(svg);
+  }
+
+  function renderTable(stage, fr) {
+    var wrap = h("div", "vtable-wrap"), t = h("table", "vtable");
+    var tr = h("tr");
+    fr.head.forEach(function (x) { tr.appendChild(h("th", "", x)); });
+    t.appendChild(tr);
+    var hl = fr.hl || {};
+    fr.rows.forEach(function (row, r) {
+      var tr2 = h("tr");
+      row.forEach(function (v, c) {
+        var cell = h(c === 0 ? "th" : "td", "", String(v));
+        // keys are "row,col" where col counts data cells from 0 (first column is the row label)
+        var key = r + "," + (c - 1);
+        if (hl[key]) cell.className = "v-" + hl[key];
+        tr2.appendChild(cell);
+      });
+      t.appendChild(tr2);
+    });
+    wrap.appendChild(t);
+    stage.appendChild(wrap);
+  }
+
+  function renderIntervals(stage, fr) {
+    var maxT = 0; fr.iv.forEach(function (m) { maxT = Math.max(maxT, m[1]); });
+    var W = 480, rowH = 18, H = fr.iv.length * rowH + 30, sx = (W - 40) / maxT;
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "vsvg" });
+    for (var t = 0; t <= maxT; t += 2) {
+      svg.appendChild(svgEl("line", { x1: 20 + t * sx, y1: 0, x2: 20 + t * sx, y2: H - 18, "class": "v-grid" }));
+      svg.appendChild(svgEl("text", { x: 20 + t * sx, y: H - 4, "text-anchor": "middle", "class": "v-tick" }, String(t)));
+    }
+    fr.iv.forEach(function (m, i) {
+      var c = fr.cls[i];
+      svg.appendChild(svgEl("rect", { x: 20 + m[0] * sx, y: 4 + i * rowH, width: (m[1] - m[0]) * sx, height: rowH - 5, rx: 4, "class": "v-node " + (c ? "v-" + c : "") }));
+    });
+    stage.appendChild(svg);
+  }
+
+
+  function renderJoin(stage, fr) {
+    function table(title, head, rows, hl) {
+      var box = h("div", "vj-box"); box.appendChild(h("div", "vj-title", title));
+      var t = h("table", "vtable"), tr = h("tr");
+      head.forEach(function (x) { tr.appendChild(h("th", "", x)); }); t.appendChild(tr);
+      rows.forEach(function (r, i) {
+        var row = h("tr");
+        if (hl[i]) row.className = "v-" + hl[i];
+        r.forEach(function (v) { row.appendChild(h("td", v === null ? "sp-null" : "", v === null ? "NULL" : String(v))); });
+        t.appendChild(row);
+      });
+      if (!rows.length) { var e = h("tr"); var td = h("td", "sp-null", "(no rows yet)"); td.colSpan = head.length; e.appendChild(td); t.appendChild(e); }
+      box.appendChild(t); return box;
+    }
+    var wrap = h("div", "vj");
+    wrap.appendChild(table("employees (left)", ["name", "dept_id"], fr.L, fr.lh));
+    wrap.appendChild(table("departments (right)", ["dept_id", "dept_name"], fr.R, fr.rh));
+    wrap.appendChild(table("result", ["e.name", "e.dept_id", "d.dept_id", "d.dept_name"], fr.res, fr.rhl));
+    stage.appendChild(wrap);
+  }
+
+  // ================================================================ PLAYER
+  function mount(div) {
+    var name = div.dataset.viz, def = V[name];
+    if (!def) { div.textContent = "Unknown visualisation: " + name; return; }
+    var id = "vz" + (uid++);
+    div.innerHTML = "";
+    div.appendChild(h("div", "viz-title", "▶ Visualise: " + (div.dataset.title || def.title)));
+
+    var controls = h("div", "viz-controls");
+    var bReset = h("button", "", "⏮"), bPrev = h("button", "", "◀"), bPlay = h("button", "viz-play", "▶ Play"), bNext = h("button", "", "▶|");
+    bReset.title = "Restart"; bPrev.title = "Step back"; bNext.title = "Step forward";
+    var speed = h("input"); speed.type = "range"; speed.min = "1"; speed.max = "5"; speed.value = "3"; speed.title = "Speed";
+    var counter = h("span", "viz-counter");
+    [bReset, bPrev, bPlay, bNext].forEach(function (b) { controls.appendChild(b); });
+    var sp = h("label", "viz-speed", "speed "); sp.appendChild(speed); controls.appendChild(sp);
+    controls.appendChild(counter);
+    div.appendChild(controls);
+
+    var mode = def.modes ? def.modes[0][0] : null, input = null;
+    if (def.input !== undefined || def.modes) {
+      var opts = h("div", "viz-opts");
+      if (def.modes) {
+        var sel = h("select");
+        def.modes.forEach(function (m) { var o = h("option", "", m[1]); o.value = m[0]; sel.appendChild(o); });
+        sel.onchange = function () { mode = sel.value; load(); };
+        opts.appendChild(sel);
+      }
+      if (def.input !== undefined) {
+        input = h("input", "viz-input"); input.value = div.dataset.input || def.input; input.setAttribute("aria-label", "Input");
+        var run = h("button", "", "Use my input");
+        run.onclick = load;
+        input.onkeydown = function (e) { if (e.key === "Enter") load(); };
+        opts.appendChild(h("span", "viz-hint", "Try your own input:"));
+        opts.appendChild(input); opts.appendChild(run);
+      }
+      div.appendChild(opts);
+    }
+
+    var stage = h("div", "viz-stage"), msg = h("div", "viz-msg");
+    div.appendChild(stage); div.appendChild(msg);
+    if (def.legend) {
+      var lg = h("div", "viz-legend");
+      def.legend.forEach(function (l) { var s = h("span"); s.appendChild(h("i", "v-" + l[0])); s.appendChild(document.createTextNode(l[1])); lg.appendChild(s); });
+      div.appendChild(lg);
+    }
+
+    var frames = [], i = 0, timer = null;
+    function parse() {
+      var raw = input ? input.value : "";
+      if (def.parse) return def.parse(raw);
+      var v = nums(raw);
+      return v.length ? v : nums(def.input || "");
+    }
+    function load() {
+      stop();
+      try { frames = def.gen(parse(), mode); } catch (e) { frames = [{ msg: "Couldn't run with that input: " + e.message }]; }
+      i = 0; draw();
+    }
+    function draw() {
+      var fr = frames[i]; stage.innerHTML = "";
+      if (def.kind === "array") renderArray(stage, fr);
+      else if (def.kind === "list") renderList(stage, fr, id);
+      else if (def.kind === "tree") renderTree(stage, fr);
+      else if (def.kind === "graph") renderGraph(stage, fr, def, id);
+      else if (def.kind === "table") renderTable(stage, fr);
+      else if (def.kind === "intervals") renderIntervals(stage, fr);
+      else if (def.kind === "join") renderJoin(stage, fr);
+      renderAux(stage, fr);
+      msg.textContent = fr.msg || "";
+      counter.textContent = "Step " + (i + 1) + " / " + frames.length;
+      bPrev.disabled = i === 0; bNext.disabled = i === frames.length - 1;
+    }
+    function stop() { if (timer) clearInterval(timer); timer = null; bPlay.textContent = "▶ Play"; }
+    function play() {
+      if (i >= frames.length - 1) i = 0;
+      bPlay.textContent = "❚❚ Pause";
+      timer = setInterval(function () {
+        if (i >= frames.length - 1) { stop(); return; }
+        i++; draw();
+      }, [1800, 1200, 800, 450, 200][speed.value - 1]);
+    }
+    bPlay.onclick = function () { if (timer) stop(); else { draw(); play(); } };
+    speed.oninput = function () { if (timer) { stop(); play(); } };
+    bNext.onclick = function () { stop(); if (i < frames.length - 1) { i++; draw(); } };
+    bPrev.onclick = function () { stop(); if (i > 0) { i--; draw(); } };
+    bReset.onclick = function () { stop(); i = 0; draw(); };
+    load();
+  }
+
+  window.VIZ = V;
+  document.querySelectorAll(".viz[data-viz]").forEach(mount);
+})();
