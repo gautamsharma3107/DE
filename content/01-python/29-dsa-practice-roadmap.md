@@ -16,6 +16,8 @@ Data engineering coding rounds are usually **LeetCode Easy–Medium** plus Pytho
 4. **Revisit** problems after 3 days and after 2 weeks (spaced repetition).
 5. Track problems in a spreadsheet: date, pattern, solved alone? (Y/N).
 
+Before you start, read the four problem-solving lessons: [Strategies](28a-problem-solving-strategies.html), [Patterns 1](28b-patterns-arrays-and-strings.html), [Patterns 2](28c-patterns-recursion-greedy-dp.html) and [How to Identify the Right Pattern](28d-how-to-identify-the-pattern.html). Each list below is grouped by pattern, so name the pattern out loud before you code.
+
 ## Week-by-week plan (about 6 weeks, 1 hour/day)
 
 <div class="dg">
