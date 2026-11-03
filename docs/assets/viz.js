@@ -385,6 +385,159 @@
     }
   };
 
+  // ================================================================ PROBLEM-SOLVING PATTERNS
+  V["variable-window"] = {
+    title: "Variable window: longest substring with no repeats", kind: "array", input: "abcabcbb",
+    legend: [["active", "window"], ["swap", "duplicate"], ["found", "best so far"]],
+    parse: function (s) { return (s.replace(/\s/g, "").slice(0, 14) || "abcabcbb").split(""); },
+    gen: function (ch) {
+      var f = [], seen = {}, L = 0, best = 0, bestL = 0;
+      function win(lo, hi, extra) { var o = {}; for (var x = lo; x <= hi; x++) o[x] = "active"; if (extra !== undefined) o[extra] = "swap"; return o; }
+      function inWin(lo, hi) { return ch.slice(lo, hi + 1); }
+      f.push({ arr: ch, mode: "boxes", aux: [{ label: "in window", items: [] }, { label: "best", items: [0] }], msg: "Grow the window with R. When a letter repeats, shrink it from the left with L until the repeat is gone." });
+      for (var R = 0; R < ch.length; R++) {
+        var c = ch[R];
+        if (seen[c]) {
+          f.push({ arr: ch, mode: "boxes", hl: win(L, R - 1, R), ptrs: { L: L, R: R }, aux: [{ label: "in window", items: inWin(L, R - 1) }, { label: "best", items: [best] }], msg: "'" + c + "' is already in the window. Shrink from the left." });
+          while (seen[c]) {
+            seen[ch[L]] = false; L++;
+            f.push({ arr: ch, mode: "boxes", hl: win(L, R - 1, R), ptrs: { L: L, R: R }, aux: [{ label: "in window", items: inWin(L, R - 1) }, { label: "best", items: [best] }], msg: "Drop '" + ch[L - 1] + "', L moves to " + L + "." });
+          }
+        }
+        seen[c] = true;
+        if (R - L + 1 > best) { best = R - L + 1; bestL = L; }
+        f.push({ arr: ch, mode: "boxes", hl: win(L, R), ptrs: { L: L, R: R }, aux: [{ label: "in window", items: inWin(L, R) }, { label: "best", items: [best] }], msg: "Add '" + c + "'. Window '" + inWin(L, R).join("") + "' has length " + (R - L + 1) + ". Best = " + best + "." });
+      }
+      var o = {}; for (var x = bestL; x < bestL + best; x++) o[x] = "found";
+      f.push({ arr: ch, mode: "boxes", hl: o, aux: [{ label: "best", items: [best] }], msg: "Longest = " + best + " ('" + ch.slice(bestL, bestL + best).join("") + "'). Each letter enters once and leaves once: O(n), not O(n²)." });
+      return f;
+    }
+  };
+
+  V["prefix-sum"] = {
+    title: "Prefix sums: any range total in O(1)", kind: "array", input: "3, 1, 4, 1, 5, 9, 2 | 2 5",
+    legend: [["cmp", "being added"], ["active", "the range"], ["found", "answer"]],
+    parse: function (s) {
+      var p = s.split("|"), a = nums(p[0]); if (!a.length) a = [3, 1, 4, 1, 5, 9, 2];
+      var q = nums(p[1] || "2 5"), i = Math.max(0, Math.min(a.length - 1, q[0] || 0)), j = Math.max(i, Math.min(a.length - 1, q[1] === undefined ? a.length - 1 : q[1]));
+      return { a: a, i: i, j: j };
+    },
+    gen: function (inp) {
+      var a = inp.a, f = [], pre = [0];
+      f.push({ arr: a, mode: "boxes", aux: [{ label: "prefix", items: [0] }], msg: "prefix[k] = sum of the first k items. Start with prefix[0] = 0 (sum of nothing)." });
+      for (var k = 0; k < a.length; k++) {
+        pre.push(pre[k] + a[k]);
+        f.push({ arr: a, mode: "boxes", hl: hlOf([k, "cmp"]), ptrs: { k: k }, aux: [{ label: "prefix", items: pre.slice(), hl: hlOf([k + 1, "cmp"]) }], msg: "prefix[" + (k + 1) + "] = prefix[" + k + "] + " + a[k] + " = " + pre[k + 1] + "." });
+      }
+      var i = inp.i, j = inp.j, o = {};
+      for (var x = i; x <= j; x++) o[x] = "active";
+      f.push({ arr: a, mode: "boxes", hl: o, ptrs: { i: i, j: j }, aux: [{ label: "prefix", items: pre.slice(), hl: hlOf([j + 1, "cmp", i, "cmp"]) }], msg: "Question: sum of items " + i + " to " + j + "? Answer = prefix[" + (j + 1) + "] − prefix[" + i + "] = " + pre[j + 1] + " − " + pre[i] + "." });
+      var o2 = {}; for (x = i; x <= j; x++) o2[x] = "found";
+      f.push({ arr: a, mode: "boxes", hl: o2, ptrs: { i: i, j: j }, aux: [{ label: "prefix", items: pre.slice(), hl: hlOf([j + 1, "done", i, "done"]) }], msg: "= " + (pre[j + 1] - pre[i]) + ". One subtraction, no loop. Build once in O(n), then every range question is O(1)." });
+      return f;
+    }
+  };
+
+  V["monotonic-stack"] = {
+    title: "Monotonic stack: days until a warmer day", kind: "array", input: "73, 74, 75, 71, 69, 72, 76, 73",
+    legend: [["cmp", "today"], ["swap", "popped (answer found)"], ["done", "answered"]],
+    gen: function (t) {
+      var f = [], st = [], ans = t.map(function () { return 0; }), done = {};
+      function stackItems() { return st.map(function (i) { return t[i] + " (day " + i + ")"; }); }
+      f.push({ arr: t, mode: "bars", aux: [{ label: "stack", items: [] }, { label: "answer", items: ans.slice() }], msg: "The stack holds days still WAITING for a warmer day. Their temperatures always go down from bottom to top (that's the 'monotonic' part)." });
+      for (var i = 0; i < t.length; i++) {
+        var hl = Object.assign({}, done); hl[i] = "cmp";
+        f.push({ arr: t, mode: "bars", hl: hl, ptrs: { today: i }, aux: [{ label: "stack", items: stackItems() }, { label: "answer", items: ans.slice() }], msg: "Day " + i + " is " + t[i] + "°. Is it warmer than the day on top of the stack?" });
+        while (st.length && t[i] > t[st[st.length - 1]]) {
+          var j = st.pop(); ans[j] = i - j; done[j] = "done";
+          var hl2 = Object.assign({}, done); hl2[i] = "cmp"; hl2[j] = "swap";
+          f.push({ arr: t, mode: "bars", hl: hl2, ptrs: { today: i }, aux: [{ label: "stack", items: stackItems() }, { label: "answer", items: ans.slice(), hl: hlOf([j, "done"]) }], msg: t[i] + " > " + t[j] + ": day " + j + " finally has a warmer day. answer[" + j + "] = " + i + " − " + j + " = " + (i - j) + ". Pop it." });
+        }
+        st.push(i);
+        f.push({ arr: t, mode: "bars", hl: Object.assign({}, done, hlOf([i, "cmp"])), ptrs: { today: i }, aux: [{ label: "stack", items: stackItems(), hl: hlOf([st.length - 1, "cmp"]) }, { label: "answer", items: ans.slice() }], msg: "Push day " + i + ": it now waits for its own warmer day." });
+      }
+      f.push({ arr: t, mode: "bars", hl: done, aux: [{ label: "stack", items: stackItems() }, { label: "answer", items: ans.slice() }], msg: "Days left on the stack never got a warmer day (answer 0). Each day is pushed and popped at most once: O(n)." });
+      return f;
+    }
+  };
+
+  V["fast-slow"] = {
+    title: "Fast & slow pointers on a linked list", kind: "list",
+    modes: [["middle", "Find the middle node"], ["cycle", "Detect a cycle"]],
+    gen: function (_, mode) {
+      var vals = [1, 2, 3, 4, 5, 6, 7], n = vals.length, f = [];
+      var next = range(n).map(function (i) { return i + 1 < n ? i + 1 : null; });
+      if (mode === "cycle") next[n - 1] = 2;
+      function fr(s, fa, msg, cls) { var c = {}; if (cls) c = cls; return { vals: vals, next: next, ptrs: { slow: s, fast: fa }, cls: c, msg: msg }; }
+      function col(s, fa) { var c = {}; if (fa !== null) c[fa] = "v-cmp"; c[s] = s === fa ? "v-found" : "v-active"; return c; }
+      var s = 0, fa = 0, steps = 0;
+      if (mode === "middle") {
+        f.push(fr(s, fa, "slow moves 1 step, fast moves 2 steps. When fast reaches the end, slow is halfway.", col(s, fa)));
+        while (fa !== null && next[fa] !== null) {
+          s = next[s]; fa = next[next[fa]]; steps++;
+          f.push(fr(s, fa, "Step " + steps + ": slow → " + vals[s] + ", fast → " + (fa === null ? "None" : vals[fa]) + ".", col(s, fa)));
+        }
+        var c = {}; c[s] = "v-found";
+        f.push({ vals: vals, next: next, ptrs: { middle: s }, cls: c, msg: "fast can't move 2 more steps, so slow (" + vals[s] + ") is the middle. One pass, no need to count the length first." });
+      } else {
+        f.push(fr(s, fa, "The last node (7) points back to 3: a cycle. If there is a loop, fast will lap slow and they must meet.", col(s, fa)));
+        do {
+          s = next[s]; fa = next[next[fa]]; steps++;
+          f.push(fr(s, fa, "Step " + steps + ": slow → " + vals[s] + ", fast → " + vals[fa] + (s === fa ? ". They MEET → there is a cycle." : "."), col(s, fa)));
+        } while (s !== fa && steps < 20);
+        f.push(fr(s, fa, "Without a cycle fast would hit None. Meeting proves a loop exists. O(n) time, O(1) memory (no set of visited nodes needed).", col(s, fa)));
+      }
+      return f;
+    }
+  };
+
+  V["binary-search-answer"] = {
+    title: "Binary search on the answer: slowest eating speed", kind: "array", input: "3, 6, 7, 11 | 8",
+    legend: [["cmp", "trying this speed"], ["found", "answer"]],
+    parse: function (s) { var p = s.split("|"), a = nums(p[0]).filter(function (x) { return x > 0; }); if (!a.length) a = [3, 6, 7, 11]; return { piles: a, h: Math.max(a.length, Number((p[1] || "8").trim()) || 8) }; },
+    gen: function (inp) {
+      var piles = inp.piles, H = inp.h, mx = Math.max.apply(null, piles), f = [];
+      var speeds = range(Math.min(mx, 14)).map(function (i) { return i + 1; });
+      if (mx > 14) return [{ arr: [], msg: "Keep the biggest pile at 14 or less so every speed fits on screen." }];
+      function hours(k) { return piles.reduce(function (s, p) { return s + Math.ceil(p / k); }, 0); }
+      var lo = 1, hi = mx;
+      f.push({ arr: speeds, mode: "boxes", range: [lo - 1, hi - 1], ptrs: { lo: 0, hi: hi - 1 }, msg: "Piles " + piles.join(", ") + ", " + H + " hours. We don't search the array: we search the SPACE OF ANSWERS (speeds 1.." + mx + "). If speed k works, every faster speed works too, so the answers are 'sorted'." });
+      while (lo < hi) {
+        var mid = Math.floor((lo + hi) / 2), hrs = hours(mid);
+        f.push({ arr: speeds, mode: "boxes", range: [lo - 1, hi - 1], hl: hlOf([mid - 1, "cmp"]), ptrs: { lo: lo - 1, mid: mid - 1, hi: hi - 1 }, msg: "Try speed " + mid + ": needs " + hrs + " hours. " + (hrs <= H ? "≤ " + H + ", it works, so maybe slower works too. hi = " + mid + "." : "> " + H + ", too slow. lo = " + (mid + 1) + ".") });
+        if (hrs <= H) hi = mid; else lo = mid + 1;
+      }
+      f.push({ arr: speeds, mode: "boxes", hl: hlOf([lo - 1, "found"]), ptrs: { answer: lo - 1 }, msg: "lo = hi = " + lo + ": the slowest speed that finishes in " + H + " hours. Only O(log max) tries instead of trying every speed." });
+      return f;
+    }
+  };
+
+  V["backtrack-subsets"] = {
+    title: "Backtracking: choose → explore → un-choose", kind: "array", input: "1, 2, 3",
+    legend: [["cmp", "deciding on this number"], ["done", "in the current path"]],
+    parse: function (s) { var a = nums(s).slice(0, 4); return a.length ? a : [1, 2, 3]; },
+    gen: function (a) {
+      var f = [], path = [], pathIdx = [], res = [];
+      function show(i, msg) {
+        var hl = {}; pathIdx.forEach(function (k) { hl[k] = "done"; }); if (i < a.length) hl[i] = "cmp";
+        f.push({ arr: a, mode: "boxes", hl: hl, ptrs: i < a.length ? { i: i } : {}, aux: [{ label: "path", items: path.slice() }, { label: "results", items: res.map(function (r) { return "[" + r.join(",") + "]"; }) }], msg: msg });
+      }
+      function go(i) {
+        if (i === a.length) { res.push(path.slice()); show(i, "End of the list: record [" + path.join(", ") + "] as a subset, then go BACK up."); return; }
+        show(i, "Choice for " + a[i] + ": include it?");
+        path.push(a[i]); pathIdx.push(i);
+        show(i, "CHOOSE: add " + a[i] + " → path [" + path.join(", ") + "]. Explore deeper.");
+        go(i + 1);
+        path.pop(); pathIdx.pop();
+        show(i, "UN-CHOOSE: remove " + a[i] + " → path [" + path.join(", ") + "]. Now explore without it.");
+        go(i + 1);
+      }
+      go(0);
+      f.push({ arr: a, mode: "boxes", aux: [{ label: "results", items: res.map(function (r) { return "[" + r.join(",") + "]"; }) }], msg: res.length + " subsets = 2^" + a.length + ". Every yes/no path through the decision tree was tried exactly once." });
+      return f;
+    }
+  };
+
   // ================================================================ STACK / RECURSION
   V["stack-brackets"] = {
     title: "Stack: valid parentheses", kind: "array", input: "{[()]()}",
@@ -1871,7 +2024,7 @@
     fr.vals.forEach(function (v, i) {
       var labels = [];
       for (var p in fr.ptrs) if (fr.ptrs[p] === i) labels.push(p);
-      var cls = labels.indexOf("cur") !== -1 ? "v-active" : labels.indexOf("prev") !== -1 || labels.indexOf("head") !== -1 ? "v-done" : labels.indexOf("next") !== -1 ? "v-queued" : "";
+      var cls = (fr.cls && fr.cls[i]) || (labels.indexOf("cur") !== -1 ? "v-active" : labels.indexOf("prev") !== -1 || labels.indexOf("head") !== -1 ? "v-done" : labels.indexOf("next") !== -1 ? "v-queued" : "");
       svg.appendChild(svgEl("rect", { x: x(i), y: y, width: 44, height: 36, rx: 6, "class": "v-node " + cls }));
       svg.appendChild(svgEl("text", { x: x(i) + 22, y: y + 23, "text-anchor": "middle", "class": "v-ntext" }, String(v)));
       if (labels.length) svg.appendChild(svgEl("text", { x: x(i) + 22, y: y + 62, "text-anchor": "middle", "class": "v-plabel" }, labels.join(", ")));

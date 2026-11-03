@@ -27,7 +27,7 @@ OUT = ROOT / "docs"
 # The 10 sections of the curriculum, in learning order.
 SECTIONS = [
     ("01-python", "Python & DSA", "🐍",
-     "Python from zero, data structures & algorithms, FastAPI and REST APIs, with LeetCode/HackerRank practice."),
+     "Python from zero, data structures & algorithms, problem-solving patterns, FastAPI and REST APIs, with LeetCode/HackerRank practice."),
     ("02-sql", "SQL", "🗃️",
      "From SELECT, FROM and WHERE all the way to window functions, execution plans and star schemas."),
     ("03-pyspark", "PySpark & DataFrames", "⚡",

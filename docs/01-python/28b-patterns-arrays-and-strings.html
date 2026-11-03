@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problem-Solving Patterns 1: arrays, strings &amp; lists · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" open><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/28a-problem-solving-strategies.html" href="../01-python/28a-problem-solving-strategies.html">Problem-Solving Strategies (how to approach any problem)</a></li><li><a class="active" data-lesson="01-python/28b-patterns-arrays-and-strings.html" href="../01-python/28b-patterns-arrays-and-strings.html">Problem-Solving Patterns 1: arrays, strings &amp; lists</a></li><li><a data-lesson="01-python/28c-patterns-recursion-greedy-dp.html" href="../01-python/28c-patterns-recursion-greedy-dp.html">Problem-Solving Patterns 2: recursion, D&amp;C, backtracking, greedy, DP</a></li><li><a data-lesson="01-python/28d-how-to-identify-the-pattern.html" href="../01-python/28d-how-to-identify-the-pattern.html">How to Identify the Right Pattern</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Version control with Git</li><li><a data-lesson="09-engineering-basics/02-git-basics.html" href="../09-engineering-basics/02-git-basics.html">Git basics: commits, history and undo</a></li><li><a data-lesson="09-engineering-basics/03-git-branching-merging.html" href="../09-engineering-basics/03-git-branching-merging.html">Branching, merging and rebasing</a></li><li><a data-lesson="09-engineering-basics/04-pull-requests-workflows.html" href="../09-engineering-basics/04-pull-requests-workflows.html">Pull requests, Git Flow and Fabric Git integration</a></li><li class="nav-group">The Linux command line</li><li><a data-lesson="09-engineering-basics/05-linux-filesystem-commands.html" href="../09-engineering-basics/05-linux-filesystem-commands.html">Linux: the file system and essential commands</a></li><li><a data-lesson="09-engineering-basics/06-linux-permissions-processes.html" href="../09-engineering-basics/06-linux-permissions-processes.html">Linux: permissions, processes, environment variables and SSH</a></li><li><a data-lesson="09-engineering-basics/07-shell-scripting-cron.html" href="../09-engineering-basics/07-shell-scripting-cron.html">Shell scripting and cron</a></li><li class="nav-group">Containers with Docker</li><li><a data-lesson="09-engineering-basics/08-docker-images-containers.html" href="../09-engineering-basics/08-docker-images-containers.html">Docker: images, containers and the Dockerfile</a></li><li><a data-lesson="09-engineering-basics/09-docker-compose-volumes-networking.html" href="../09-engineering-basics/09-docker-compose-volumes-networking.html">Docker Compose, volumes and networking</a></li><li class="nav-group">CI/CD and testing</li><li><a data-lesson="09-engineering-basics/10-cicd-github-actions.html" href="../09-engineering-basics/10-cicd-github-actions.html">CI/CD concepts and GitHub Actions</a></li><li><a data-lesson="09-engineering-basics/11-azure-devops-fabric-deployment.html" href="../09-engineering-basics/11-azure-devops-fabric-deployment.html">Azure DevOps pipelines and Fabric deployment (Dev → Test → Prod)</a></li><li><a data-lesson="09-engineering-basics/12-testing-data-pipelines.html" href="../09-engineering-basics/12-testing-data-pipelines.html">Testing data pipelines with pytest</a></li><li class="nav-group">Data quality</li><li><a data-lesson="09-engineering-basics/13-data-quality-checks.html" href="../09-engineering-basics/13-data-quality-checks.html">Data quality checks and custom validations in Fabric</a></li><li><a data-lesson="09-engineering-basics/14-great-expectations-dbt-tests.html" href="../09-engineering-basics/14-great-expectations-dbt-tests.html">Great Expectations and dbt tests</a></li><li class="nav-group">Writing professional code</li><li><a data-lesson="09-engineering-basics/15-code-quality.html" href="../09-engineering-basics/15-code-quality.html">Code quality: linting, formatting, type hints and pre-commit</a></li><li><a data-lesson="09-engineering-basics/16-environment-management.html" href="../09-engineering-basics/16-environment-management.html">Environment management: venv, pip, pyenv, Poetry, uv and Fabric environments</a></li><li><a data-lesson="09-engineering-basics/17-logging-error-handling.html" href="../09-engineering-basics/17-logging-error-handling.html">Logging and error handling best practices</a></li><li><a data-lesson="09-engineering-basics/18-project-structure-packaging.html" href="../09-engineering-basics/18-project-structure-packaging.html">Project structure and packaging</a></li><li><a data-lesson="09-engineering-basics/19-documentation-standards.html" href="../09-engineering-basics/19-documentation-standards.html">Documentation standards</a></li><li class="nav-group">Practice</li><li><a data-lesson="09-engineering-basics/20-project-fabric-repo-with-ci.html" href="../09-engineering-basics/20-project-fabric-repo-with-ci.html">Project: a Fabric project under Git with CI/CD and quality checks</a></li><li><a data-lesson="09-engineering-basics/21-interview-practice.html" href="../09-engineering-basics/21-interview-practice.html">Interview practice: engineering basics</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="10-quality-observability/02-data-quality-dimensions.html" href="../10-quality-observability/02-data-quality-dimensions.html">Data quality dimensions</a></li><li><a data-lesson="10-quality-observability/03-observability-pillars.html" href="../10-quality-observability/03-observability-pillars.html">The five pillars of data observability</a></li><li class="nav-group">Detecting problems</li><li><a data-lesson="10-quality-observability/04-freshness-sla.html" href="../10-quality-observability/04-freshness-sla.html">Freshness checks and SLA monitoring</a></li><li><a data-lesson="10-quality-observability/05-volume-schema-changes.html" href="../10-quality-observability/05-volume-schema-changes.html">Volume checks and schema-change detection</a></li><li><a data-lesson="10-quality-observability/06-anomaly-detection.html" href="../10-quality-observability/06-anomaly-detection.html">Anomaly detection in data pipelines</a></li><li class="nav-group">Lineage</li><li><a data-lesson="10-quality-observability/07-lineage-concepts.html" href="../10-quality-observability/07-lineage-concepts.html">Data lineage: concepts</a></li><li><a data-lesson="10-quality-observability/08-lineage-fabric-purview.html" href="../10-quality-observability/08-lineage-fabric-purview.html">Lineage in Fabric and Microsoft Purview</a></li><li class="nav-group">Testing data</li><li><a data-lesson="10-quality-observability/09-data-contracts.html" href="../10-quality-observability/09-data-contracts.html">Data contracts and expectations</a></li><li><a data-lesson="10-quality-observability/10-fabric-native-checks.html" href="../10-quality-observability/10-fabric-native-checks.html">Quality checks built into Fabric</a></li><li><a data-lesson="10-quality-observability/11-great-expectations.html" href="../10-quality-observability/11-great-expectations.html">Great Expectations deep dive</a></li><li><a data-lesson="10-quality-observability/12-dbt-tests-docs.html" href="../10-quality-observability/12-dbt-tests-docs.html">dbt tests and documentation</a></li><li class="nav-group">Operating</li><li><a data-lesson="10-quality-observability/13-monitoring-dashboards-alerting.html" href="../10-quality-observability/13-monitoring-dashboards-alerting.html">Monitoring dashboards and alerting</a></li><li><a data-lesson="10-quality-observability/14-observability-platforms.html" href="../10-quality-observability/14-observability-platforms.html">Data observability platforms overview</a></li><li><a data-lesson="10-quality-observability/15-incident-response.html" href="../10-quality-observability/15-incident-response.html">Incident response for data pipelines</a></li><li class="nav-group">Practice</li><li><a data-lesson="10-quality-observability/16-project-dq-framework.html" href="../10-quality-observability/16-project-dq-framework.html">Project: build a data quality framework in Fabric</a></li><li><a data-lesson="10-quality-observability/17-interview-practice.html" href="../10-quality-observability/17-interview-practice.html">Quality and observability interview practice</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Data Structures &amp; Algorithms</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="01-python/28b-patterns-arrays-and-strings.html"><h1 id="problem-solving-patterns-part-1-arrays-strings-lists">Problem-Solving Patterns, part 1: arrays, strings &amp; lists</h1>
+<p>Thousands of LeetCode problems are built from about <strong>15 patterns</strong>. Learn the patterns and a "new" problem usually turns into "oh, this is just a sliding window with a dictionary".</p>
+<p>This lesson covers the patterns that walk along a <strong>line</strong> of data (an array, a string or a linked list). <a href="28c-patterns-recursion-greedy-dp.html">Part 2</a> covers the patterns that <strong>branch</strong> (recursion, divide and conquer, backtracking, greedy, DP, graphs).</p>
+<div class="dg">
+<div class="dg-title">The pattern family tree</div>
+<svg viewBox="0 0 720 300" width="720">
+<rect x="285" y="10" width="150" height="34" rx="10" class="f-accent"/><text x="360" y="32" text-anchor="middle" style="font-weight:700">Problem-solving patterns</text>
+<line x1="360" y1="44" x2="185" y2="80" class="ln"/><line x1="360" y1="44" x2="540" y2="80" class="ln"/>
+<rect x="85" y="80" width="200" height="32" rx="10" class="f-blue"/><text x="185" y="101" text-anchor="middle" style="font-weight:700">Linear (this lesson)</text>
+<rect x="440" y="80" width="200" height="32" rx="10" class="f-purple"/><text x="540" y="101" text-anchor="middle" style="font-weight:700">Branching (part 2)</text>
+<line x1="185" y1="112" x2="185" y2="128" class="ln"/><line x1="540" y1="112" x2="540" y2="128" class="ln"/>
+<line x1="40" y1="128" x2="330" y2="128" class="ln"/><line x1="395" y1="128" x2="685" y2="128" class="ln"/>
+<g style="font-size:12px">
+<line x1="40" y1="128" x2="40" y2="140" class="ln"/><rect x="5" y="140" width="72" height="44" rx="8" class="f-blue"/><text x="41" y="158" text-anchor="middle" style="font-size:11px">1 Hash map</text><text x="41" y="174" text-anchor="middle" style="font-size:11px">counting</text>
+<line x1="112" y1="128" x2="112" y2="140" class="ln"/><rect x="80" y="140" width="66" height="44" rx="8" class="f-blue"/><text x="113" y="158" text-anchor="middle" style="font-size:11px">2 Two</text><text x="113" y="174" text-anchor="middle" style="font-size:11px">pointers</text>
+<line x1="185" y1="128" x2="185" y2="140" class="ln"/><rect x="150" y="140" width="70" height="44" rx="8" class="f-blue"/><text x="185" y="158" text-anchor="middle" style="font-size:11px">3 Sliding</text><text x="185" y="174" text-anchor="middle" style="font-size:11px">window</text>
+<line x1="258" y1="128" x2="258" y2="140" class="ln"/><rect x="224" y="140" width="68" height="44" rx="8" class="f-blue"/><text x="258" y="158" text-anchor="middle" style="font-size:11px">4 Prefix</text><text x="258" y="174" text-anchor="middle" style="font-size:11px">sums</text>
+<line x1="330" y1="128" x2="330" y2="140" class="ln"/><rect x="296" y="140" width="70" height="44" rx="8" class="f-blue"/><text x="331" y="158" text-anchor="middle" style="font-size:11px">5 Fast &amp;</text><text x="331" y="174" text-anchor="middle" style="font-size:11px">slow</text>
+<line x1="77" y1="184" x2="77" y2="200" class="ln"/><line x1="77" y1="200" x2="294" y2="200" class="ln"/>
+<line x1="77" y1="200" x2="77" y2="212" class="ln"/><rect x="40" y="212" width="74" height="44" rx="8" class="f-blue"/><text x="77" y="230" text-anchor="middle" style="font-size:11px">6 Binary</text><text x="77" y="246" text-anchor="middle" style="font-size:11px">search</text>
+<line x1="150" y1="200" x2="150" y2="212" class="ln"/><rect x="118" y="212" width="66" height="44" rx="8" class="f-blue"/><text x="151" y="230" text-anchor="middle" style="font-size:11px">7 Mono-</text><text x="151" y="246" text-anchor="middle" style="font-size:11px">tonic stack</text>
+<line x1="222" y1="200" x2="222" y2="212" class="ln"/><rect x="188" y="212" width="68" height="44" rx="8" class="f-blue"/><text x="222" y="230" text-anchor="middle" style="font-size:11px">8 Merge</text><text x="222" y="246" text-anchor="middle" style="font-size:11px">intervals</text>
+<line x1="294" y1="200" x2="294" y2="212" class="ln"/><rect x="260" y="212" width="68" height="44" rx="8" class="f-blue"/><text x="294" y="230" text-anchor="middle" style="font-size:11px">9 Top-K</text><text x="294" y="246" text-anchor="middle" style="font-size:11px">(heap)</text>
+<line x1="430" y1="128" x2="430" y2="140" class="ln"/><rect x="395" y="140" width="72" height="44" rx="8" class="f-purple"/><text x="431" y="158" text-anchor="middle" style="font-size:11px">10 Recur-</text><text x="431" y="174" text-anchor="middle" style="font-size:11px">sion</text>
+<line x1="510" y1="128" x2="510" y2="140" class="ln"/><rect x="472" y="140" width="76" height="44" rx="8" class="f-purple"/><text x="510" y="158" text-anchor="middle" style="font-size:11px">11 Divide &amp;</text><text x="510" y="174" text-anchor="middle" style="font-size:11px">conquer</text>
+<line x1="592" y1="128" x2="592" y2="140" class="ln"/><rect x="553" y="140" width="78" height="44" rx="8" class="f-purple"/><text x="592" y="158" text-anchor="middle" style="font-size:11px">12 Back-</text><text x="592" y="174" text-anchor="middle" style="font-size:11px">tracking</text>
+<line x1="685" y1="128" x2="685" y2="140" class="ln"/><rect x="636" y="140" width="80" height="44" rx="8" class="f-purple"/><text x="676" y="158" text-anchor="middle" style="font-size:11px">13 BFS / DFS</text><text x="676" y="174" text-anchor="middle" style="font-size:11px">trees, graphs</text>
+<line x1="510" y1="184" x2="510" y2="200" class="ln"/><line x1="510" y1="200" x2="640" y2="200" class="ln"/>
+<line x1="510" y1="200" x2="510" y2="212" class="ln"/><rect x="472" y="212" width="76" height="44" rx="8" class="f-purple"/><text x="510" y="230" text-anchor="middle" style="font-size:11px">14 Greedy</text><text x="510" y="246" text-anchor="middle" style="font-size:11px">best now</text>
+<line x1="640" y1="200" x2="640" y2="212" class="ln"/><rect x="596" y="212" width="88" height="44" rx="8" class="f-purple"/><text x="640" y="230" text-anchor="middle" style="font-size:11px">15 Dynamic</text><text x="640" y="246" text-anchor="middle" style="font-size:11px">programming</text>
+</g>
+<text x="185" y="285" text-anchor="middle" class="muted" style="font-size:12px">walk along a line, usually O(n) or O(n log n)</text>
+<text x="555" y="285" text-anchor="middle" class="muted" style="font-size:12px">explore choices, from O(n) up to O(2ⁿ)</text>
+</svg>
+<div class="dg-cap">Two big families. Linear patterns move one or two markers along the data. Branching patterns split a problem into choices or smaller sub-problems. Many real problems combine one of each (e.g. sliding window + hash map).</div>
+</div>
+
+<p>Every pattern below is shown the same way: <strong>the signals</strong> that tell you to use it, <strong>a picture of the idea</strong>, <strong>a code template</strong> you can memorise, and <strong>problems to practise</strong>.</p>
+<hr />
+<h2 id="pattern-1-hash-map-counting-lookup">Pattern 1: Hash map counting / lookup</h2>
+<div class="split">
+<div>
+<p><strong>Signals</strong></p>
+<ul>
+<li>"Have I seen this before?" / "Is there a duplicate?"</li>
+<li>"Count how many times…" / "most frequent"</li>
+<li>"Find a pair / complement" in <strong>unsorted</strong> data</li>
+<li>Grouping things that "look the same" (anagrams)</li>
+</ul>
+</div>
+<div>
+<p><strong>Idea:</strong> trade memory for speed. A <code>dict</code> or <code>set</code> answers "is X here?" in <strong>O(1)</strong> instead of scanning the list in O(n).</p>
+<p><strong>Big-O:</strong> O(n) time, O(n) space.</p>
+</div>
+</div>
+<div class="dg">
+<div class="dg-title">Counting letters in "banana" with one pass</div>
+<div class="dg-row">
+<div class="cells"><span data-i="0">b</span><span data-i="1" class="hl-y">a</span><span data-i="2">n</span><span data-i="3" class="hl-y">a</span><span data-i="4">n</span><span data-i="5" class="hl-y">a</span></div>
+<span class="ar">Counter()</span>
+<table class="dt"><tr><th>key</th><th>count</th></tr><tr><td>b</td><td>1</td></tr><tr><td class="hl-y">a</td><td class="hl-y">3</td></tr><tr><td>n</td><td>2</td></tr></table>
+</div>
+<div class="dg-cap">Each letter is visited once and its counter bumped in O(1). Now "most frequent", "is it an anagram of…", "first unique letter" are all instant lookups in the table.</div>
+</div>
+
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span><span class="p">,</span> <span class="n">defaultdict</span>
+
+<span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>                 <span class="c1"># frequency of every item</span>
+<span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>                            <span class="c1"># "have I seen it?"</span>
+<span class="n">groups</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>              <span class="c1"># group by a key</span>
+<span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span><span class="p">:</span>
+    <span class="n">groups</span><span class="p">[</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">word</span><span class="p">))]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>   <span class="c1"># anagrams share a sorted key</span>
+</code></pre></div>
+
+<p><strong>Practise:</strong> <a href="https://leetcode.com/problems/two-sum/">1. Two Sum</a> · <a href="https://leetcode.com/problems/valid-anagram/">242. Valid Anagram</a> · <a href="https://leetcode.com/problems/group-anagrams/">49. Group Anagrams</a> · <a href="https://leetcode.com/problems/top-k-frequent-elements/">347. Top K Frequent Elements</a></p>
+<hr />
+<h2 id="pattern-2-two-pointers">Pattern 2: Two pointers</h2>
+<div class="split">
+<div>
+<p><strong>Signals</strong></p>
+<ul>
+<li>Input is <strong>sorted</strong> (or you can sort it)</li>
+<li>Find a <strong>pair / triplet</strong> with a target sum</li>
+<li><strong>Palindrome</strong> checks, reversing in place</li>
+<li>"Remove duplicates / move zeros <strong>in place</strong>"</li>
+</ul>
+</div>
+<div>
+<p><strong>Idea:</strong> two markers move through the data so you never need a nested loop. Two flavours:</p>
+<ul>
+<li><strong>Opposite ends</strong> (<code>L</code> from the left, <code>R</code> from the right, walking inwards)</li>
+<li><strong>Same direction</strong> (a slow "write" pointer and a fast "read" pointer)</li>
+</ul>
+<p><strong>Big-O:</strong> O(n) time, O(1) space.</p>
+</div>
+</div>
+<div class="dg">
+<div class="dg-title">The two flavours of two pointers</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">opposite ends</span><div class="cells"><span data-i="0" class="hl-b">1</span><span data-i="1">3</span><span data-i="2">4</span><span data-i="3">6</span><span data-i="4">8</span><span data-i="5" class="hl-b">11</span></div><div class="dg-row"><span class="ntag">L →</span><span class="ntag">← R</span></div><small>sum too small → move L right<br>sum too big → move R left</small></div>
+<div class="dg-col"><span class="dg-label">same direction (read / write)</span><div class="cells"><span data-i="0" class="hl-g">1</span><span data-i="1" class="hl-g">3</span><span data-i="2" class="hl-y">0</span><span data-i="3" class="hl-b">5</span><span data-i="4">0</span><span data-i="5">2</span></div><div class="dg-row"><span class="ntag">write = 2</span><span class="ntag">read = 3</span></div><small>read scans every item; write marks<br>where the next "kept" item goes</small></div>
+</div>
+<div class="dg-cap">Opposite ends works because the data is sorted: moving a pointer always makes the sum predictably bigger or smaller. Same direction compacts an array in place without a second list.</div>
+</div>
+
+<div class="viz" data-viz="two-pointers"></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># Opposite ends (sorted input)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">pair_with_sum</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">L</span><span class="p">,</span> <span class="n">R</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">L</span> <span class="o">&lt;</span> <span class="n">R</span><span class="p">:</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">nums</span><span class="p">[</span><span class="n">L</span><span class="p">]</span> <span class="o">+</span> <span class="n">nums</span><span class="p">[</span><span class="n">R</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">s</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[</span><span class="n">L</span><span class="p">,</span> <span class="n">R</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">s</span> <span class="o">&lt;</span> <span class="n">target</span><span class="p">:</span>
+            <span class="n">L</span> <span class="o">+=</span> <span class="mi">1</span>          <span class="c1"># need bigger</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">R</span> <span class="o">-=</span> <span class="mi">1</span>          <span class="c1"># need smaller</span>
+    <span class="k">return</span> <span class="p">[]</span>
+
+<span class="c1"># Same direction: move all zeros to the end, in place</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">move_zeroes</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+    <span class="n">write</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">read</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">nums</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">nums</span><span class="p">[</span><span class="n">read</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">nums</span><span class="p">[</span><span class="n">write</span><span class="p">],</span> <span class="n">nums</span><span class="p">[</span><span class="n">read</span><span class="p">]</span> <span class="o">=</span> <span class="n">nums</span><span class="p">[</span><span class="n">read</span><span class="p">],</span> <span class="n">nums</span><span class="p">[</span><span class="n">write</span><span class="p">]</span>
+            <span class="n">write</span> <span class="o">+=</span> <span class="mi">1</span>
+</code></pre></div>
+
+<p><strong>Practise:</strong> <a href="https://leetcode.com/problems/valid-palindrome/">125. Valid Palindrome</a> · <a href="https://leetcode.com/problems/move-zeroes/">283. Move Zeroes</a> · <a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/">167. Two Sum II</a> · <a href="https://leetcode.com/problems/3sum/">15. 3Sum</a> · <a href="https://leetcode.com/problems/container-with-most-water/">11. Container With Most Water</a></p>
+<hr />
+<h2 id="pattern-3-sliding-window">Pattern 3: Sliding window</h2>
+<div class="split">
+<div>
+<p><strong>Signals</strong></p>
+<ul>
+<li><strong>Contiguous</strong> subarray or substring</li>
+<li>"Longest / shortest / maximum sum of a block that…"</li>
+<li>"…of size k" (fixed) or "…with at most k distinct / no repeats" (variable)</li>
+</ul>
+</div>
+<div>
+<p><strong>Idea:</strong> keep a window <code>[L, R]</code>. Move <code>R</code> to <strong>grow</strong> it, move <code>L</code> to <strong>shrink</strong> it. Update a running total or a counter as items enter and leave, instead of recomputing the whole window.</p>
+<p><strong>Big-O:</strong> O(n): every item enters once and leaves once.</p>
+</div>
+</div>
+<div class="dg">
+<div class="dg-title">Fixed window vs variable window</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="dg-label">fixed size k = 3</span><div class="cells"><span data-i="0" class="hl-x">2</span><span data-i="1" class="hl-b">1</span><span data-i="2" class="hl-b">5</span><span data-i="3" class="hl-g">1</span><span data-i="4">3</span></div><small>drop 2 (grey), add 1 (green)<br>window size never changes</small></div>
+<div class="dg-col"><span class="dg-label">variable size</span><div class="cells"><span data-i="0" class="hl-x">a</span><span data-i="1" class="hl-b">b</span><span data-i="2" class="hl-b">c</span><span data-i="3" class="hl-r">a</span><span data-i="4">b</span></div><small>'a' repeats → shrink from the left<br>until the window is valid again</small></div>
+</div>
+<div class="dg-cap">Fixed: both ends move together. Variable: R always moves forward, L only moves when the window breaks a rule. Both are O(n).</div>
+</div>
+
+<div class="viz" data-viz="variable-window"></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># Variable window template</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">longest_valid_window</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="n">L</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="p">{}</span>                          <span class="c1"># whatever describes the window (counts, sum…)</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">R</span><span class="p">,</span> <span class="n">ch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+        <span class="n">state</span><span class="p">[</span><span class="n">ch</span><span class="p">]</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ch</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>          <span class="c1"># 1. grow: add s[R]</span>
+        <span class="k">while</span> <span class="n">window_is_invalid</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>           <span class="c1"># 2. shrink until valid</span>
+            <span class="n">state</span><span class="p">[</span><span class="n">s</span><span class="p">[</span><span class="n">L</span><span class="p">]]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="n">L</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">R</span> <span class="o">-</span> <span class="n">L</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>               <span class="c1"># 3. record the answer</span>
+    <span class="k">return</span> <span class="n">best</span>
+
+<span class="c1"># Concrete: longest substring without repeating characters</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">length_of_longest_substring</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">last_seen</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">best</span> <span class="o">=</span> <span class="p">{},</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">R</span><span class="p">,</span> <span class="n">ch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">last_seen</span> <span class="ow">and</span> <span class="n">last_seen</span><span class="p">[</span><span class="n">ch</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">L</span><span class="p">:</span>
+            <span class="n">L</span> <span class="o">=</span> <span class="n">last_seen</span><span class="p">[</span><span class="n">ch</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>                 <span class="c1"># jump past the old copy</span>
+        <span class="n">last_seen</span><span class="p">[</span><span class="n">ch</span><span class="p">]</span> <span class="o">=</span> <span class="n">R</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">R</span> <span class="o">-</span> <span class="n">L</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre></div>
+
+<p><strong>Practise:</strong> <a href="https://leetcode.com/problems/maximum-average-subarray-i/">643. Maximum Average Subarray I</a> · <a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/">3. Longest Substring Without Repeating Characters</a> · <a href="https://leetcode.com/problems/longest-repeating-character-replacement/">424. Longest Repeating Character Replacement</a> · <a href="https://leetcode.com/problems/minimum-size-subarray-sum/">209. Minimum Size Subarray Sum</a></p>
+<hr />
+<h2 id="pattern-4-prefix-sums">Pattern 4: Prefix sums</h2>
+<div class="split">
+<div>
+<p><strong>Signals</strong></p>
+<ul>
+<li>Many questions about the <strong>sum of a range</strong> <code>i..j</code></li>
+<li>"Number of subarrays whose sum equals k" (with negatives, where a window fails)</li>
+<li>Running totals, cumulative counts</li>
+</ul>
+</div>
+<div>
+<p><strong>Idea:</strong> precompute <code>prefix[k]</code> = sum of the first k items. Then <code>sum(i..j) = prefix[j+1] − prefix[i]</code>: one subtraction.</p>
+<p><strong>Big-O:</strong> O(n) to build, then <strong>O(1)</strong> per range query.</p>
+</div>
+</div>
+<div class="dg">
+<div class="dg-title">sum(items 2..5) = prefix[6] − prefix[2]</div>
+<div class="dg-col">
+<div class="dg-row"><span class="dg-label">nums</span><div class="cells"><span data-i="0">3</span><span data-i="1">1</span><span data-i="2" class="hl-b">4</span><span data-i="3" class="hl-b">1</span><span data-i="4" class="hl-b">5</span><span data-i="5" class="hl-b">9</span><span data-i="6">2</span></div></div>
+<div class="dg-row"><span class="dg-label">prefix</span><div class="cells"><span data-i="0">0</span><span data-i="1">3</span><span data-i="2" class="hl-r">4</span><span data-i="3">8</span><span data-i="4">9</span><span data-i="5">14</span><span data-i="6" class="hl-g">23</span><span data-i="7">25</span></div></div>
+</div>
+<div class="dg-cap">prefix[6] = 23 is the sum of the first 6 items; prefix[2] = 4 is the sum of the first 2. Their difference, 19, is exactly 4+1+5+9. The same idea is a running total in SQL: <code>SUM(x) OVER (ORDER BY day)</code>.</div>
+</div>
+
+<div class="viz" data-viz="prefix-sum"></div>
+
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">accumulate</span>
+
+<span class="n">prefix</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">*</span><span class="n">accumulate</span><span class="p">(</span><span class="n">nums</span><span class="p">)]</span>          <span class="c1"># prefix[k] = sum(nums[:k])</span>
+<span class="n">range_sum</span> <span class="o">=</span> <span class="n">prefix</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">prefix</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+<span class="c1"># Subarrays that sum to k: "prefix[R] - prefix[L] == k" → look up prefix[R] - k</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">subarray_sum</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">count</span><span class="p">,</span> <span class="n">running</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>                         <span class="c1"># prefix sum -&gt; how many times seen</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+        <span class="n">running</span> <span class="o">+=</span> <span class="n">x</span>
+        <span class="n">count</span> <span class="o">+=</span> <span class="n">seen</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">running</span> <span class="o">-</span> <span class="n">k</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">seen</span><span class="p">[</span><span class="n">running</span><span class="p">]</span> <span class="o">=</span> <span class="n">seen</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">running</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">count</span>
+</code></pre></div>
+
+<p><strong>Practise:</strong> <a href="https://leetcode.com/problems/range-sum-query-immutable/">303. Range Sum Query</a> · <a href="https://leetcode.com/problems/find-pivot-index/">724. Find Pivot Index</a> · <a href="https://leetcode.com/problems/subarray-sum-equals-k/">560. Subarray Sum Equals K</a> · <a href="https://leetcode.com/problems/product-of-array-except-self/">238. Product of Array Except Self</a></p>
+<hr />
+<h2 id="pattern-5-fast-slow-pointers">Pattern 5: Fast &amp; slow pointers</h2>
+<div class="split">
+<div>
+<p><strong>Signals</strong></p>
+<ul>
+<li><strong>Linked list</strong> problems: find the middle, detect a cycle, find the cycle start</li>
+<li>"Is this sequence eventually looping?" (Happy Number)</li>
+<li>You must use <strong>O(1) extra memory</strong></li>
+</ul>
+</div>
+<div>
+<p><strong>Idea:</strong> two pointers move at different speeds (1 step and 2 steps). If there's a loop, the fast one laps the slow one and they meet. If not, when fast reaches the end, slow is exactly in the middle.</p>
+<p><strong>Big-O:</strong> O(n) time, O(1) space.</p>
+</div>
+</div>
+<div class="viz" data-viz="fast-slow"></div>
+
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">middle_node</span><span class="p">(</span><span class="n">head</span><span class="p">):</span>
+    <span class="n">slow</span> <span class="o">=</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">head</span>
+    <span class="k">while</span> <span class="n">fast</span> <span class="ow">and</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="p">:</span>
+        <span class="n">slow</span> <span class="o">=</span> <span class="n">slow</span><span class="o">.</span><span class="n">next</span>
+        <span class="n">fast</span> <span class="o">=</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span>
+    <span class="k">return</span> <span class="n">slow</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">has_cycle</span><span class="p">(</span><span class="n">head</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="n">slow</span> <span class="o">=</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">head</span>
+    <span class="k">while</span> <span class="n">fast</span> <span class="ow">and</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="p">:</span>
+        <span class="n">slow</span><span class="p">,</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">slow</span><span class="o">.</span><span class="n">next</span><span class="p">,</span> <span class="n">fast</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span>
+        <span class="k">if</span> <span class="n">slow</span> <span class="ow">is</span> <span class="n">fast</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+</code></pre></div>
+
+<p><strong>Practise:</strong> <a href="https://leetcode.com/problems/middle-of-the-linked-list/">876. Middle of the Linked List</a> · <a href="https://leetcode.com/problems/linked-list-cycle/">141. Linked List Cycle</a> · <a href="https://leetcode.com/problems/happy-number/">202. Happy Number</a> · <a href="https://leetcode.com/problems/linked-list-cycle-ii/">142. Linked List Cycle II</a></p>
+<hr />
+<h2 id="pattern-6-binary-search-on-data-or-on-the-answer">Pattern 6: Binary search (on data, or on the answer)</h2>
+<div class="split">
+<div>
+<p><strong>Signals</strong></p>
+<ul>
+<li>Input is <strong>sorted</strong> (or rotated sorted)</li>
+<li>"Find the first / last position where…"</li>
+<li>n up to 10⁹, or the problem demands O(log n)</li>
+<li>"Find the <strong>minimum</strong> speed / capacity / time such that it works": <strong>binary search on the answer</strong></li>
+</ul>
+</div>
+<div>
+<p><strong>Idea:</strong> each check throws away half of what's left. On the answer: if "speed k works" implies "every faster speed works", the answers look like <code>✗ ✗ ✗ ✓ ✓ ✓</code>, so binary search for the first ✓.</p>
+<p><strong>Big-O:</strong> O(log n) checks.</p>
+</div>
+</div>
+<div class="dg">
+<div class="dg-title">Binary search on the answer: find where ✗ turns into ✓</div>
+<div class="dg-row">
+<span class="dg-label">speed</span><div class="cells"><span data-i="1" class="hl-r">✗</span><span data-i="2" class="hl-r">✗</span><span data-i="3" class="hl-r">✗</span><span data-i="4" class="hl-g">✓</span><span data-i="5" class="hl-g">✓</span><span data-i="6" class="hl-g">✓</span><span data-i="7" class="hl-g">✓</span></div>
+</div>
+<div class="dg-cap">You never build this list. You just ask "does speed mid work?" and keep the half that still contains the boundary. The answer here is 4: the first speed that works.</div>
+</div>
+
+<div class="viz" data-viz="binary-search-answer"></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># Template: smallest value in [lo, hi] for which ok(value) is True</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">first_true</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">ok</span><span class="p">):</span>
+    <span class="k">while</span> <span class="n">lo</span> <span class="o">&lt;</span> <span class="n">hi</span><span class="p">:</span>
+        <span class="n">mid</span> <span class="o">=</span> <span class="p">(</span><span class="n">lo</span> <span class="o">+</span> <span class="n">hi</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+        <span class="k">if</span> <span class="n">ok</span><span class="p">(</span><span class="n">mid</span><span class="p">):</span>
+            <span class="n">hi</span> <span class="o">=</span> <span class="n">mid</span>          <span class="c1"># mid works, maybe something smaller does too</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">lo</span> <span class="o">=</span> <span class="n">mid</span> <span class="o">+</span> <span class="mi">1</span>      <span class="c1"># mid fails, answer is to the right</span>
+    <span class="k">return</span> <span class="n">lo</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">min_eating_speed</span><span class="p">(</span><span class="n">piles</span><span class="p">,</span> <span class="n">h</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">first_true</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">piles</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">k</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">piles</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">h</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Practise:</strong> <a href="https://leetcode.com/problems/binary-search/">704. Binary Search</a> · <a href="https://leetcode.com/problems/search-insert-position/">35. Search Insert Position</a> · <a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/">153. Find Minimum in Rotated Sorted Array</a> · <a href="https://leetcode.com/problems/koko-eating-bananas/">875. Koko Eating Bananas</a></p>
+<hr />
+<h2 id="pattern-7-monotonic-stack">Pattern 7: Monotonic stack</h2>
+<div class="split">
+<div>
+<p><strong>Signals</strong></p>
+<ul>
+<li>"<strong>Next greater</strong> / next smaller element"</li>
+<li>"How many days until a warmer day?"</li>
+<li>Spans, "largest rectangle in a histogram"</li>
+</ul>
+</div>
+<div>
+<p><strong>Idea:</strong> keep a stack of items still <strong>waiting</strong> for their answer, kept in decreasing (or increasing) order. When a new item beats the top, pop it: the new item <em>is</em> its answer.</p>
+<p><strong>Big-O:</strong> O(n): each item is pushed once and popped once.</p>
+</div>
+</div>
+<div class="viz" data-viz="monotonic-stack"></div>
+
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">daily_temperatures</span><span class="p">(</span><span class="n">temps</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+    <span class="n">answer</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">temps</span><span class="p">)</span>
+    <span class="n">stack</span> <span class="o">=</span> <span class="p">[]</span>                                  <span class="c1"># indices, temps decreasing</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">temps</span><span class="p">):</span>
+        <span class="k">while</span> <span class="n">stack</span> <span class="ow">and</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="n">temps</span><span class="p">[</span><span class="n">stack</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]:</span>
+            <span class="n">j</span> <span class="o">=</span> <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+            <span class="n">answer</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span> <span class="o">-</span> <span class="n">j</span>                   <span class="c1"># today is j's warmer day</span>
+        <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">answer</span>
+</code></pre></div>
+
+<p><strong>Practise:</strong> <a href="https://leetcode.com/problems/next-greater-element-i/">496. Next Greater Element I</a> · <a href="https://leetcode.com/problems/daily-temperatures/">739. Daily Temperatures</a> · <a href="https://leetcode.com/problems/online-stock-span/">901. Online Stock Span</a> · <a href="https://leetcode.com/problems/largest-rectangle-in-histogram/">84. Largest Rectangle in Histogram</a> (Hard)</p>
+<hr />
+<h2 id="pattern-8-merge-intervals-sort-then-sweep">Pattern 8: Merge intervals (sort, then sweep)</h2>
+<div class="split">
+<div>
+<p><strong>Signals</strong></p>
+<ul>
+<li>Input is a list of <code>[start, end]</code> pairs</li>
+<li>"Merge overlapping…", "insert a new interval", "free time", "meeting rooms"</li>
+<li>Session windows, overlapping bookings, time ranges in data</li>
+</ul>
+</div>
+<div>
+<p><strong>Idea:</strong> <strong>sort by start</strong>. Then walk once: if the next interval starts before the current one ends, they overlap, so extend; otherwise start a new one.</p>
+<p><strong>Big-O:</strong> O(n log n) for the sort, then O(n).</p>
+</div>
+</div>
+<div class="dg">
+<div class="dg-title">merge([[1,3], [2,6], [8,10], [9,12]])</div>
+<svg viewBox="0 0 520 150" width="520">
+<g class="muted" style="font-size:11px"><text x="40" y="140" text-anchor="middle">0</text><text x="120" y="140" text-anchor="middle">2</text><text x="200" y="140" text-anchor="middle">4</text><text x="280" y="140" text-anchor="middle">6</text><text x="360" y="140" text-anchor="middle">8</text><text x="440" y="140" text-anchor="middle">10</text><text x="500" y="140" text-anchor="middle">12</text></g>
+<rect x="80" y="10" width="80" height="18" rx="5" class="f-blue"/><text x="120" y="24" text-anchor="middle" style="font-size:11px">1–3</text>
+<rect x="120" y="34" width="160" height="18" rx="5" class="f-blue"/><text x="200" y="48" text-anchor="middle" style="font-size:11px">2–6</text>
+<rect x="360" y="10" width="80" height="18" rx="5" class="f-purple"/><text x="400" y="24" text-anchor="middle" style="font-size:11px">8–10</text>
+<rect x="400" y="34" width="120" height="18" rx="5" class="f-purple"/><text x="460" y="48" text-anchor="middle" style="font-size:11px">9–12</text>
+<line x1="20" y1="70" x2="520" y2="70" class="ln" style="stroke-dasharray:4 3"/>
+<rect x="80" y="90" width="200" height="22" rx="6" class="f-green"/><text x="180" y="106" text-anchor="middle">1–6</text>
+<rect x="360" y="90" width="160" height="22" rx="6" class="f-green"/><text x="440" y="106" text-anchor="middle">8–12</text>
+</svg>
+<div class="dg-cap">After sorting by start, overlapping intervals sit next to each other. 2 starts before 3 ends → merge into 1–6. 8 starts after 6 → new group. 9 starts before 10 ends → merge into 8–12.</div>
+</div>
+
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">merge</span><span class="p">(</span><span class="n">intervals</span><span class="p">):</span>
+    <span class="n">intervals</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">iv</span><span class="p">:</span> <span class="n">iv</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">merged</span> <span class="o">=</span> <span class="p">[</span><span class="n">intervals</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+    <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">intervals</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+        <span class="k">if</span> <span class="n">start</span> <span class="o">&lt;=</span> <span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]:</span>                 <span class="c1"># overlaps the last one</span>
+            <span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">end</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">merged</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">merged</span>
+</code></pre></div>
+
+<p><strong>Practise:</strong> <a href="https://leetcode.com/problems/merge-intervals/">56. Merge Intervals</a> · <a href="https://leetcode.com/problems/insert-interval/">57. Insert Interval</a> · <a href="https://leetcode.com/problems/meeting-rooms/">252. Meeting Rooms</a> · <a href="https://leetcode.com/problems/non-overlapping-intervals/">435. Non-overlapping Intervals</a></p>
+<hr />
+<h2 id="pattern-9-top-k-with-a-heap">Pattern 9: Top-K with a heap</h2>
+<div class="split">
+<div>
+<p><strong>Signals</strong></p>
+<ul>
+<li>"<strong>k</strong> largest / smallest / most frequent / closest"</li>
+<li>"Kth largest element"</li>
+<li>"Merge k sorted lists", streaming "running median"</li>
+</ul>
+</div>
+<div>
+<p><strong>Idea:</strong> keep a <strong>min-heap of size k</strong>. Push each item; if the heap grows past k, pop the smallest. What's left are the k largest. Sorting everything would be O(n log n); the heap is O(n log k).</p>
+<p><strong>Big-O:</strong> O(n log k) time, O(k) space.</p>
+</div>
+</div>
+<div class="dg">
+<div class="dg-title">k = 3 largest of [5, 1, 9, 3, 7, 2]: the heap is a "bouncer" of size 3</div>
+<div class="dg-row">
+<span class="bx c-grey">5, 1, 9<small>heap = [1, 5, 9]</small></span><span class="ar">push 3</span>
+<span class="bx c-red">pop 1<small>[3, 5, 9]</small></span><span class="ar">push 7</span>
+<span class="bx c-red">pop 3<small>[5, 7, 9]</small></span><span class="ar">push 2</span>
+<span class="bx c-red">pop 2<small>[5, 7, 9]</small></span><span class="ar"></span>
+<span class="bx c-green">answer 5, 7, 9<small>heap[0] = 5 is the 3rd largest</small></span>
+</div>
+<div class="dg-cap">The smallest of the "VIPs" sits at the top of a min-heap, so it's the one thrown out when someone bigger arrives.</div>
+</div>
+
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">k_largest</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">heap</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+        <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">heap</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">heap</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">k</span><span class="p">:</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">heap</span><span class="p">)</span>          <span class="c1"># drop the smallest</span>
+    <span class="k">return</span> <span class="n">heap</span>                          <span class="c1"># heap[0] is the kth largest</span>
+
+<span class="n">heapq</span><span class="o">.</span><span class="n">nlargest</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">nums</span><span class="p">)</span>                  <span class="c1"># built-in shortcut</span>
+</code></pre></div>
+
+<p><strong>Practise:</strong> <a href="https://leetcode.com/problems/kth-largest-element-in-a-stream/">703. Kth Largest Element in a Stream</a> · <a href="https://leetcode.com/problems/kth-largest-element-in-an-array/">215. Kth Largest Element in an Array</a> · <a href="https://leetcode.com/problems/k-closest-points-to-origin/">973. K Closest Points to Origin</a> · <a href="https://leetcode.com/problems/merge-k-sorted-lists/">23. Merge k Sorted Lists</a></p>
+<hr />
+<h2 id="cheat-sheet-linear-patterns-at-a-glance">Cheat sheet: linear patterns at a glance</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Pattern</th>
+<th>Strongest signal</th>
+<th>Time</th>
+<th>Space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Hash map</td>
+<td>"seen before?", count, pair in unsorted data</td>
+<td>O(n)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Two pointers</td>
+<td>sorted + pair/triplet, palindrome, in-place</td>
+<td>O(n)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sliding window</td>
+<td>contiguous subarray/substring, longest/shortest</td>
+<td>O(n)</td>
+<td>O(1)–O(k)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Prefix sums</td>
+<td>many range sums, subarray sum = k</td>
+<td>O(n) + O(1)/query</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Fast &amp; slow</td>
+<td>linked list middle / cycle</td>
+<td>O(n)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Binary search</td>
+<td>sorted, O(log n), "minimum X that works"</td>
+<td>O(log n)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Monotonic stack</td>
+<td>next greater / smaller</td>
+<td>O(n)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Merge intervals</td>
+<td><code>[start, end]</code> pairs, overlaps</td>
+<td>O(n log n)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Top-K heap</td>
+<td>k largest / smallest / frequent</td>
+<td>O(n log k)</td>
+<td>O(k)</td>
+</tr>
+</tbody>
+</table>
+<div class="keyidea">
+<p>Linear patterns replace a nested loop with <strong>one smart pass</strong>: a hash map remembers, pointers move cleverly, a window reuses its total, a prefix array precomputes, a stack holds who's still waiting, a heap keeps only the k that matter.</p>
+</div>
+<h2 id="practice-name-the-pattern-first">Practice: name the pattern first</h2>
+<p>For each problem, decide the pattern <strong>before</strong> opening the solution.</p>
+<div class="q">
+<h4 id="1-valid-palindrome-easy">1. Valid Palindrome <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/valid-palindrome/">LeetCode 125</a></p>
+<details class="hint">
+<summary>Which pattern?</summary>
+<p>Compare characters from both ends moving inwards: <strong>two pointers (opposite ends)</strong>.</p>
+</details>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_palindrome</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="n">L</span><span class="p">,</span> <span class="n">R</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">L</span> <span class="o">&lt;</span> <span class="n">R</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">s</span><span class="p">[</span><span class="n">L</span><span class="p">]</span><span class="o">.</span><span class="n">isalnum</span><span class="p">():</span>
+            <span class="n">L</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="ow">not</span> <span class="n">s</span><span class="p">[</span><span class="n">R</span><span class="p">]</span><span class="o">.</span><span class="n">isalnum</span><span class="p">():</span>
+            <span class="n">R</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">s</span><span class="p">[</span><span class="n">L</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="n">s</span><span class="p">[</span><span class="n">R</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
+                <span class="k">return</span> <span class="kc">False</span>
+            <span class="n">L</span> <span class="o">+=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">R</span> <span class="o">-=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="kc">True</span>
+</code></pre></div>
+
+<p>O(n) time, O(1) space.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="2-minimum-size-subarray-sum-medium">2. Minimum Size Subarray Sum <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/minimum-size-subarray-sum/">LeetCode 209</a>. All numbers are positive.</p>
+<details class="hint">
+<summary>Which pattern?</summary>
+<p>"Shortest <strong>contiguous</strong> subarray with sum ≥ target", positives only: <strong>variable sliding window</strong> (grow until valid, then shrink while still valid).</p>
+</details>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">min_sub_array_len</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">nums</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">L</span><span class="p">,</span> <span class="n">total</span><span class="p">,</span> <span class="n">best</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">R</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">x</span>
+        <span class="k">while</span> <span class="n">total</span> <span class="o">&gt;=</span> <span class="n">target</span><span class="p">:</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">R</span> <span class="o">-</span> <span class="n">L</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">total</span> <span class="o">-=</span> <span class="n">nums</span><span class="p">[</span><span class="n">L</span><span class="p">]</span>
+            <span class="n">L</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">best</span> <span class="o">==</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)</span> <span class="k">else</span> <span class="n">best</span>
+</code></pre></div>
+
+<p>O(n). With negative numbers the window trick breaks (shrinking might increase the sum), and you'd switch to prefix sums.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-find-pivot-index-easy">3. Find Pivot Index <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/find-pivot-index/">LeetCode 724</a></p>
+<details class="hint">
+<summary>Which pattern?</summary>
+<p>"Sum of everything to the left equals sum to the right": <strong>prefix sums</strong> (a running left total, right = total − left − nums[i]).</p>
+</details>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pivot_index</span><span class="p">(</span><span class="n">nums</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">total</span><span class="p">,</span> <span class="n">left</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">nums</span><span class="p">),</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nums</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">left</span> <span class="o">==</span> <span class="n">total</span> <span class="o">-</span> <span class="n">left</span> <span class="o">-</span> <span class="n">x</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">i</span>
+        <span class="n">left</span> <span class="o">+=</span> <span class="n">x</span>
+    <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-next-greater-element-i-easy">4. Next Greater Element I <span class="tag easy">Easy</span></h4>
+<p><a href="https://leetcode.com/problems/next-greater-element-i/">LeetCode 496</a></p>
+<details class="hint">
+<summary>Which pattern?</summary>
+<p>"Next greater element": <strong>monotonic stack</strong> over <code>nums2</code>, storing answers in a dict for lookup (hash map).</p>
+</details>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">next_greater_element</span><span class="p">(</span><span class="n">nums1</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">nums2</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+    <span class="n">nxt</span><span class="p">,</span> <span class="n">stack</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums2</span><span class="p">:</span>
+        <span class="k">while</span> <span class="n">stack</span> <span class="ow">and</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">stack</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+            <span class="n">nxt</span><span class="p">[</span><span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()]</span> <span class="o">=</span> <span class="n">x</span>
+        <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">nxt</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums1</span><span class="p">]</span>
+</code></pre></div>
+
+<p>Two patterns combined: a stack to find the answers and a dict to look them up.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="5-insert-interval-medium">5. Insert Interval <span class="tag medium">Medium</span></h4>
+<p><a href="https://leetcode.com/problems/insert-interval/">LeetCode 57</a></p>
+<details class="hint">
+<summary>Which pattern?</summary>
+<p>List of <code>[start, end]</code> pairs plus overlaps: <strong>merge intervals</strong>. The input is already sorted, so you only need the sweep.</p>
+</details>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">insert</span><span class="p">(</span><span class="n">intervals</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span> <span class="n">new</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+    <span class="n">out</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">intervals</span><span class="p">)</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n</span> <span class="ow">and</span> <span class="n">intervals</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">new</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>      <span class="c1"># entirely before</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">intervals</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span> <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n</span> <span class="ow">and</span> <span class="n">intervals</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">new</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>     <span class="c1"># overlapping: absorb</span>
+        <span class="n">new</span> <span class="o">=</span> <span class="p">[</span><span class="nb">min</span><span class="p">(</span><span class="n">new</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">intervals</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">max</span><span class="p">(</span><span class="n">new</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">intervals</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">])]</span>
+        <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">new</span><span class="p">)</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">intervals</span><span class="p">[</span><span class="n">i</span><span class="p">:])</span>                      <span class="c1"># entirely after</span>
+    <span class="k">return</span> <span class="n">out</span>
+</code></pre></div>
+
+</details>
+</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/28b-patterns-arrays-and-strings.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/28a-problem-solving-strategies.html">← Problem-Solving Strategies (how to approach any problem)</a><a class="next" href="../01-python/28c-patterns-recursion-greedy-dp.html">Problem-Solving Patterns 2: recursion, D&amp;C, backtracking, greedy, DP →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#pattern-1-hash-map-counting-lookup">Pattern 1: Hash map counting / lookup</a></li>
+<li><a href="#pattern-2-two-pointers">Pattern 2: Two pointers</a></li>
+<li><a href="#pattern-3-sliding-window">Pattern 3: Sliding window</a></li>
+<li><a href="#pattern-4-prefix-sums">Pattern 4: Prefix sums</a></li>
+<li><a href="#pattern-5-fast-slow-pointers">Pattern 5: Fast &amp; slow pointers</a></li>
+<li><a href="#pattern-6-binary-search-on-data-or-on-the-answer">Pattern 6: Binary search (on data, or on the answer)</a></li>
+<li><a href="#pattern-7-monotonic-stack">Pattern 7: Monotonic stack</a></li>
+<li><a href="#pattern-8-merge-intervals-sort-then-sweep">Pattern 8: Merge intervals (sort, then sweep)</a></li>
+<li><a href="#pattern-9-top-k-with-a-heap">Pattern 9: Top-K with a heap</a></li>
+<li><a href="#cheat-sheet-linear-patterns-at-a-glance">Cheat sheet: linear patterns at a glance</a></li>
+<li><a href="#practice-name-the-pattern-first">Practice: name the pattern first</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>
