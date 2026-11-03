@@ -24,7 +24,7 @@ CONTENT = ROOT / "content"
 ASSETS = ROOT / "assets"
 OUT = ROOT / "docs"
 
-# The 10 sections of the curriculum, in learning order.
+# The 11 sections of the curriculum, in learning order.
 SECTIONS = [
     ("01-python", "Python & DSA", "🐍",
      "Python from zero, data structures & algorithms, problem-solving patterns, FastAPI and REST APIs, with LeetCode/HackerRank practice."),
@@ -46,6 +46,8 @@ SECTIONS = [
      "Git, Linux, Docker, CI/CD and data quality checks with Fabric."),
     ("10-quality-observability", "Quality & Observability", "🔍",
      "Freshness checks, schema-change alerts, lineage and anomaly detection in Fabric."),
+    ("11-ai-ml-for-de", "AI/ML for Data Engineers", "🤖",
+     "Feature pipelines, embeddings and vector databases, LLMs inside ETL, RAG, MLOps, data quality for ML and the AI features of Microsoft Fabric."),
 ]
 
 MD_EXTENSIONS = ["fenced_code", "tables", "md_in_html", "toc", "attr_list", "codehilite", "admonition", "sane_lists"]

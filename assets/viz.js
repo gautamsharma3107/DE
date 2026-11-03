@@ -28,6 +28,329 @@
 
   var LEGEND_SORT = [["cmp", "comparing"], ["swap", "swapping / writing"], ["pivot", "pivot / key"], ["done", "in final place"]];
 
+  // ================================================================ AI/ML FOR DATA ENGINEERS (section 11)
+  V["pit-join"] = {
+    title: "Join features to labels: latest value vs point-in-time", kind: "table",
+    modes: [["naive", "Naive: join the LATEST feature value"], ["pit", "Point-in-time: value as of the label time"]],
+    legend: [["swap", "leaks the future"], ["done", "correct (known at that time)"], ["cmp", "looking up"]],
+    gen: function (_, mode) {
+      // feature history for customer C1: orders_last_30d, with the time each value became true
+      var hist = [["2026-01-01", 1], ["2026-02-01", 3], ["2026-03-01", 0], ["2026-04-01", 0]];
+      var labels = [["L1", "C1", "2026-01-15", "no"], ["L2", "C1", "2026-02-20", "no"], ["L3", "C1", "2026-03-10", "yes"]];
+      var head = ["label row", "customer", "label time", "churned?", "orders_last_30d", "taken from"];
+      var rows = labels.map(function (l) { return [l[0], l[1], l[2], l[3], "?", ""]; }), f = [], hl = {};
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), aux: [{ label: "feature history C1", items: hist.map(function (h2) { return h2[0] + " → " + h2[1]; }) }],
+        msg: "We want to train a churn model. Each label row says whether customer C1 churned at a moment in time. We must attach the feature orders_last_30d to each row. The feature table keeps a history of values." });
+      labels.forEach(function (l, i) {
+        var pick;
+        if (mode === "naive") pick = hist[hist.length - 1];
+        else { pick = hist[0]; hist.forEach(function (h2) { if (h2[0] <= l[2]) pick = h2; }); }
+        var c = {}; c[i + ",3"] = "cmp";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl, c), aux: [{ label: "feature history C1", items: hist.map(function (h2) { return h2[0] + " → " + h2[1]; }), hl: hist.map(function (h2) { return h2 === pick ? "cmp" : ""; }) }],
+          msg: mode === "naive" ? l[0] + " (label time " + l[2] + "): a plain join grabs the newest row in the feature table, dated " + pick[0] + "." : l[0] + " (label time " + l[2] + "): take the newest feature row whose time is ≤ " + l[2] + ", which is " + pick[0] + "." });
+        rows[i][4] = String(pick[1]); rows[i][5] = pick[0];
+        var future = pick[0] > l[2];
+        hl[i + ",3"] = future ? "swap" : "done";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), aux: [{ label: "feature history C1", items: hist.map(function (h2) { return h2[0] + " → " + h2[1]; }), hl: hist.map(function (h2) { return h2 === pick ? (future ? "swap" : "done") : ""; }) }],
+          msg: future ? "Leak! On " + l[2] + " nobody could know the value from " + pick[0] + ". The model sees the future during training." : "Correct: on " + l[2] + " the value " + pick[1] + " was really known." });
+      });
+      f.push({ head: head, rows: rows, hl: hl, msg: mode === "naive"
+        ? "Every row got orders_last_30d = 0, the value AFTER the customer left. The model learns '0 orders means churn' perfectly in training, then fails in production, where it must predict BEFORE the orders stop. This is data leakage."
+        : "Each row now sees only what was known at its own label time (1, 3, 0). Training matches production. Feature stores and Spark 'as-of' joins exist to do exactly this, at scale." });
+      return f;
+    }
+  };
+
+  V["cosine-search"] = {
+    title: "Semantic search: compare a query vector with every document", kind: "table",
+    modes: [["all", "Search all documents"], ["filter", "With a metadata filter (lang = en)"]],
+    legend: [["cmp", "computing"], ["done", "top-3 result"], ["swap", "filtered out"]],
+    gen: function (_, mode) {
+      // toy 4-dimension embeddings: [money, product, account, time]
+      var q = [0.9, 0.3, 0.1, 0.1];
+      var docs = [
+        ["D1 Refund policy", [0.95, 0.2, 0.05, 0.1], "en"],
+        ["D2 Return a damaged item", [0.6, 0.75, 0.05, 0.1], "en"],
+        ["D3 Reset your password", [0.0, 0.05, 0.95, 0.1], "en"],
+        ["D4 Delivery times", [0.1, 0.4, 0.0, 0.9], "en"],
+        ["D5 Rückerstattung (refund, DE)", [0.92, 0.25, 0.05, 0.1], "de"],
+        ["D6 Cancel subscription", [0.55, 0.1, 0.6, 0.2], "en"]
+      ];
+      function dot(a, b) { return a.reduce(function (s, x, i) { return s + x * b[i]; }, 0); }
+      function norm(a) { return Math.sqrt(dot(a, a)); }
+      var head = ["document", "vector [money, product, account, time]", "lang", "cosine similarity", "rank"];
+      var rows = docs.map(function (d) { return [d[0], "[" + d[1].join(", ") + "]", d[2], "", ""]; });
+      var f = [], hl = {};
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), aux: [{ label: "query", items: ["“how do I get my money back?”", "→ [" + q.join(", ") + "]"] }],
+        msg: "An embedding model turned the query and every document into vectors (real ones have 768 to 3,072 numbers; we use 4 so you can follow the maths). Similar meaning = vectors pointing the same way." });
+      var scored = [];
+      docs.forEach(function (d, i) {
+        if (mode === "filter" && d[2] !== "en") {
+          hl[i + ",-1"] = "swap"; rows[i][3] = "skipped";
+          f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), msg: d[0] + " is in German. The filter lang = 'en' removes it before (or while) searching, so it can't be returned." });
+          return;
+        }
+        var c = dot(q, d[1]) / (norm(q) * norm(d[1]));
+        scored.push([i, c]);
+        rows[i][3] = c.toFixed(3);
+        var hh = Object.assign({}, hl); hh[i + ",2"] = "cmp";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hh, msg: d[0] + ": cosine = (q · d) ÷ (|q| × |d|) = " + c.toFixed(3) + (c > 0.9 ? ". Very close in meaning." : c < 0.3 ? ". Unrelated topic." : ".") });
+      });
+      scored.sort(function (a, b) { return b[1] - a[1]; });
+      scored.forEach(function (s, r) { rows[s[0]][4] = String(r + 1); if (r < 3) hl[s[0] + ",2"] = "done"; });
+      f.push({ head: head, rows: rows, hl: hl, msg: mode === "filter"
+        ? "Top 3 in English: " + scored.slice(0, 3).map(function (s) { return docs[s[0]][0].split(" ")[0]; }).join(", ") + ". Metadata filters (language, tenant, date, permissions) are how you keep vector search correct and secure. Note no keyword 'refund' was in the query: meaning matched, not words."
+        : "Top 3: " + scored.slice(0, 3).map(function (s) { return docs[s[0]][0].split(" ")[0]; }).join(", ") + ". The German refund page scores high too: multilingual embeddings match meaning across languages. That may or may not be what the user wants, so try the filter mode." });
+      return f;
+    }
+  };
+
+  var G_HNSW = {
+    directed: false,
+    nodes: { A: [40, 110], B: [120, 48], C: [130, 180], D: [220, 100], E: [300, 45], F: [310, 180], G: [380, 95], H: [450, 35], I: [450, 185], Q: [420, 125] },
+    edges: [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["B", "E"], ["D", "E"], ["D", "F"], ["C", "F"], ["E", "G"], ["F", "G"], ["E", "H"], ["G", "H"], ["G", "I"], ["F", "I"], ["H", "I"]]
+  };
+  V["hnsw-search"] = {
+    title: "Approximate nearest neighbour: greedy walk on a proximity graph (the idea behind HNSW)", kind: "graph", graph: G_HNSW,
+    legend: [["active", "current node"], ["queued", "neighbour being checked"], ["done", "visited"], ["found", "nearest found"]],
+    gen: function () {
+      var g = G_HNSW, f = [], cls = {}, ecls = {};
+      function d(a) { var p = g.nodes[a], q = g.nodes.Q; return Math.round(Math.sqrt(Math.pow(p[0] - q[0], 2) + Math.pow(p[1] - q[1], 2))); }
+      var nb = {}; Object.keys(g.nodes).forEach(function (n) { nb[n] = []; });
+      g.edges.forEach(function (e) { nb[e[0]].push(e[1]); nb[e[1]].push(e[0]); });
+      cls.Q = "swap";
+      var labels = {};
+      function fr(msg, aux) { f.push({ cls: Object.assign({}, cls), ecls: Object.assign({}, ecls), labels: Object.assign({}, labels), aux: aux || [], msg: msg }); }
+      fr("Every dot is a stored vector (drawn in 2-D). Q is the query (it is not stored, it's not linked). Each vector is linked to a few close neighbours when it is inserted. Brute force would measure all 9 distances. Let's do fewer.");
+      var cur = "A", checked = 1; labels.A = d("A"); cls.A = "active";
+      fr("Start at the entry point A. Distance to Q = " + d("A") + ".");
+      while (true) {
+        var best = cur;
+        nb[cur].forEach(function (m) { if (labels[m] === undefined) { labels[m] = d(m); checked++; } if (cls[m] !== "done" && cls[m] !== "active") cls[m] = "queued"; });
+        fr("Measure the neighbours of " + cur + ": " + nb[cur].map(function (m) { return m + "=" + labels[m]; }).join(", ") + ".", [{ label: "distances computed", items: [checked + " of 9"] }]);
+        nb[cur].forEach(function (m) { if (labels[m] < labels[best]) best = m; });
+        nb[cur].forEach(function (m) { if (cls[m] === "queued") delete cls[m]; });
+        if (best === cur) break;
+        ecls[[cur, best].sort().join("-")] = "used";
+        cls[cur] = "done"; cls[best] = "active";
+        fr("Hop to " + best + " (closest to Q so far, " + labels[best] + ").", [{ label: "distances computed", items: [checked + " of 9"] }]);
+        cur = best;
+      }
+      cls[cur] = "found";
+      fr("No neighbour of " + cur + " is closer, so stop: " + cur + " is the answer (" + checked + " distance computations). With 9 vectors that saves little, but the walk only touches a node's neighbours, so with 100 million vectors it measures a few thousand instead of 100 million. Real HNSW adds layers (a sparse 'express' graph on top) so this works with billions of vectors. It's approximate: it can occasionally miss the true nearest, which is why we measure recall.", [{ label: "distances computed", items: [checked + " of 9"] }]);
+      return f;
+    }
+  };
+
+  V["llm-batch"] = {
+    title: "Enrich support tickets with an LLM inside a pipeline", kind: "table",
+    modes: [["first", "First run (empty cache)"], ["rerun", "Re-run after a crash (cache on)"]],
+    legend: [["cmp", "calling the API"], ["done", "valid result"], ["swap", "rejected / quarantined"], ["pivot", "served from cache"]],
+    gen: function (_, mode) {
+      var tickets = [
+        ["T1", "My card was charged twice", "billing", ""],
+        ["T2", "App crashes when I open settings", "bug", ""],
+        ["T3", "Where is my parcel??", "delivery", ""],
+        ["T4", "How do I export my data?", "how-to", "429"],
+        ["T5", "asdfgh", "???", "bad"],
+        ["T6", "Refund not received after 10 days", "billing", ""]
+      ];
+      var head = ["ticket", "text", "API call", "category", "status"];
+      var rows = tickets.map(function (t) { return [t[0], t[1], "", "", ""]; }), hl = {}, f = [], calls = 0, cached = 0;
+      var cacheHit = mode === "rerun" ? { T1: 1, T2: 1, T3: 1 } : {};
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), msg: mode === "first"
+        ? "Six new tickets in Silver. For each one we ask the model: 'Classify into billing, bug, delivery, how-to, other. Reply as JSON {\"category\": ...}'. We validate every answer before it's written."
+        : "Yesterday's run crashed after T3. Results are cached by hash(prompt + model + text), so T1–T3 aren't paid for twice. That's what makes the job idempotent and cheap to re-run." });
+      tickets.forEach(function (t, i) {
+        if (cacheHit[t[0]]) {
+          cached++; rows[i][2] = "cache hit"; rows[i][3] = t[2]; rows[i][4] = "✓ from cache"; hl[i + ",1"] = "pivot"; hl[i + ",2"] = "done";
+          f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), msg: t[0] + ": same text, same prompt, same model version → the cached answer is reused. No API call, no cost." });
+          return;
+        }
+        var hh = Object.assign({}, hl); hh[i + ",1"] = "cmp"; rows[i][2] = "calling…"; calls++;
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hh, msg: t[0] + ": send the prompt (calls run in parallel batches, limited to stay under the rate limit)." });
+        if (t[3] === "429") {
+          rows[i][2] = "429 → wait 2 s → retry ✓"; calls++;
+          f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hh, msg: t[0] + ": the API answered 429 Too Many Requests. Don't fail the job: back off (2 s, 4 s, 8 s…) and retry. The retry succeeds." });
+        }
+        if (t[3] === "bad") {
+          rows[i][2] = "200 OK"; rows[i][3] = "\"maybe spam?\""; rows[i][4] = "✗ quarantined"; hl[i + ",2"] = "swap";
+          f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), msg: t[0] + ": the model replied with something that isn't one of the 5 allowed labels. Validation rejects it. The row goes to a quarantine table with the raw reply, instead of polluting Gold." });
+          return;
+        }
+        rows[i][2] = rows[i][2].indexOf("429") === 0 ? rows[i][2] : "200 OK"; rows[i][3] = t[2]; rows[i][4] = "✓ valid"; hl[i + ",2"] = "done"; hl[i + ",1"] = "";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), msg: t[0] + ": JSON parses and '" + t[2] + "' is in the allowed list → write it, with the model name and prompt version in extra columns." });
+      });
+      f.push({ head: head, rows: rows, hl: hl, aux: [{ label: "API calls", items: [String(calls)] }, { label: "cache hits", items: [String(cached)] }, { label: "quarantined", items: ["1"] }],
+        msg: "Done: 5 tickets enriched, 1 quarantined for review. The same rules as any flaky external API apply: batch, rate-limit, retry with backoff, cache, validate, and record lineage (model + prompt version) on every row." });
+      return f;
+    }
+  };
+
+  V["chunking"] = {
+    title: "Split a document into chunks before embedding it", kind: "table",
+    modes: [["fixed", "Fixed size, no overlap"], ["overlap", "Fixed size + overlap"], ["heading", "By heading (structure-aware)"]],
+    legend: [["swap", "a fact got cut in half"], ["done", "self-contained chunk"], ["cmp", "overlap region"]],
+    gen: function (_, mode) {
+      var doc = "## Refunds | Refunds are paid within 5 working days. | They go back to the original card. | ## Returns | Items can be returned within 30 days. | Damaged items are collected free of charge.";
+      var parts = doc.split(" | ");
+      var head = ["chunk", "text", "words", "verdict"], rows = [], hl = {}, f = [];
+      f.push({ head: head, rows: [], aux: [{ label: "document", items: parts }], msg: "A help page with two sections. An embedding (and later the LLM) sees one chunk at a time, so where we cut decides what a search can find." });
+      var chunks;
+      if (mode === "fixed") chunks = [["## Refunds Refunds are paid within 5", "swap", "cut mid-sentence: 'within 5' what?"], ["working days. They go back to the", "swap", "no subject: what goes back?"], ["original card. ## Returns Items can be", "swap", "mixes two topics"], ["returned within 30 days. Damaged items are", "swap", "cut again"], ["collected free of charge.", "swap", "orphan fragment"]];
+      else if (mode === "overlap") chunks = [["## Refunds Refunds are paid within 5 working days.", "done", "complete fact"], ["…5 working days. They go back to the original card.", "cmp", "overlap repeats the end of chunk 1 for context"], ["…original card. ## Returns Items can be returned within 30 days.", "cmp", "still mixes two topics"], ["…within 30 days. Damaged items are collected free of charge.", "cmp", "ok, but 'items' lost its heading"]];
+      else chunks = [["## Refunds — Refunds are paid within 5 working days. They go back to the original card.", "done", "one topic, whole sentences, heading kept"], ["## Returns — Items can be returned within 30 days. Damaged items are collected free of charge.", "done", "one topic, whole sentences, heading kept"]];
+      chunks.forEach(function (c, i) {
+        rows.push(["#" + (i + 1), c[0], String(c[0].split(/\s+/).length), c[2]]);
+        hl[i + ",0"] = c[1];
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), msg: "Chunk " + (i + 1) + ": " + c[2] + "." });
+      });
+      f.push({ head: head, rows: rows, hl: hl, msg: {
+        fixed: "Cutting every N words is simple but splits facts. Ask 'how long do refunds take?' and the best chunk says 'paid within 5' with no unit. Bad retrieval means bad answers.",
+        overlap: "Overlap (say 10–20% of the chunk size) repeats a little text across boundaries, so a fact cut by one chunk survives whole in the next. Costs a bit more storage. A common, safe default.",
+        heading: "Splitting on the document's own structure (headings, paragraphs) gives self-contained chunks and lets you keep the heading as metadata. Best when documents are well structured; fall back to size limits for long sections."
+      }[mode] });
+      return f;
+    }
+  };
+
+  V["incremental-index"] = {
+    title: "Keep a vector index in sync with changing documents", kind: "table",
+    legend: [["done", "unchanged: skip"], ["cmp", "new or changed: re-embed"], ["swap", "deleted at source: remove"]],
+    gen: function () {
+      var head = ["doc_id", "content_hash (index)", "content_hash (source now)", "action"];
+      var rows = [["refund-policy", "a91f", "a91f", ""], ["returns", "77c2", "e013", ""], ["shipping", "b4d0", "b4d0", ""], ["old-promo", "5e5e", "(gone)", ""], ["warranty", "(none)", "c8a1", ""]];
+      var acts = [["skip", "done", "Same hash: the text didn't change. Re-embedding would waste money and time."],
+        ["re-chunk, re-embed, upsert", "cmp", "Hash changed: someone edited the returns page. Delete its old chunks, embed the new ones, upsert."],
+        ["skip", "done", "Unchanged. Skip."],
+        ["delete its chunks", "swap", "The page was removed at the source. If we don't delete its chunks, the chatbot keeps quoting a promo that ended. Deletes are the step people forget."],
+        ["chunk, embed, insert", "cmp", "Brand-new page: chunk, embed, insert."]];
+      var f = [], hl = {};
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), msg: "Nightly sync job. For each document we store a hash of its content next to its chunks. Comparing hashes tells us exactly what to do, without re-embedding everything." });
+      acts.forEach(function (a, i) {
+        rows[i][3] = a[0]; hl[i + ",2"] = a[1];
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), msg: rows[i][0] + ": " + a[2] });
+      });
+      f.push({ head: head, rows: rows, hl: hl, aux: [{ label: "embedding calls", items: ["2 of 5 docs"] }], msg: "Only 2 of 5 documents were embedded, and 1 was removed. This is the same incremental-load (CDC) thinking from the ETL section, applied to a vector index." });
+      return f;
+    }
+  };
+
+  var G_RAG = {
+    directed: true,
+    nodes: { docs: [45, 45], chunk: [150, 45], embed: [255, 45], index: [375, 45], question: [55, 175], q_embed: [165, 175], retrieve: [280, 175], prompt: [385, 175], llm: [455, 110] },
+    edges: [["docs", "chunk"], ["chunk", "embed"], ["embed", "index"], ["question", "q_embed"], ["q_embed", "retrieve"], ["index", "retrieve"], ["retrieve", "prompt"], ["prompt", "llm"]]
+  };
+  V["rag-flow"] = {
+    title: "RAG end to end: the ingestion side and the question side", kind: "graph", graph: G_RAG,
+    modes: [["ingest", "Ingestion (offline, a data pipeline)"], ["query", "Answering a question (online)"]],
+    legend: [["active", "running now"], ["done", "finished"]],
+    gen: function (_, mode) {
+      var f = [], cls = {}, ecls = {};
+      function fr(msg) { f.push({ cls: Object.assign({}, cls), ecls: Object.assign({}, ecls), msg: msg }); }
+      var steps = mode === "ingest" ? [
+        ["docs", null, "Source documents: PDFs, wiki pages, tickets, product tables. Your job starts here: land them in Bronze like any other source."],
+        ["chunk", "docs", "Clean and split each document into chunks (a few hundred tokens each), keeping metadata: source, title, URL, last_modified, who may read it."],
+        ["embed", "chunk", "Call the embedding model in batches. Every chunk becomes a vector."],
+        ["index", "embed", "Upsert vector + text + metadata into the vector index. Schedule this like any pipeline, incrementally, with deletes."]
+      ] : [
+        ["question", null, "A user asks: 'How long do refunds take?'"],
+        ["q_embed", "question", "Embed the question with the SAME model used for the chunks. Different models = vectors in different spaces = garbage results."],
+        ["retrieve", "q_embed", "Search the index for the top-k closest chunks, applying filters (language, product, the user's permissions)."],
+        ["prompt", "retrieve", "Build the prompt: instructions + the retrieved chunks + the original question. 'Answer only from the context. Cite sources.'"],
+        ["llm", "prompt", "The LLM writes the answer, grounded in YOUR data and citing the chunks. Quality depends mostly on what retrieval returned."]
+      ];
+      if (mode === "query") ecls["index-retrieve"] = "used";
+      fr(mode === "ingest" ? "Ingestion runs ahead of time, as a scheduled data pipeline. This is the part data engineers own." : "Question time: milliseconds to seconds, every time someone asks.");
+      steps.forEach(function (s) {
+        Object.keys(cls).forEach(function (k) { if (cls[k] === "active") cls[k] = "done"; });
+        cls[s[0]] = "active"; if (s[1]) ecls[s[1] + "-" + s[0]] = "used";
+        fr(s[2]);
+      });
+      Object.keys(cls).forEach(function (k) { cls[k] = "done"; });
+      fr(mode === "ingest" ? "The index is ready. If this pipeline is late, broken or skips deletes, every answer the chatbot gives is stale. RAG quality is a data engineering problem." : "Done. The model never 'learned' your documents: they were fetched at question time. Update the index and the answers change immediately, no retraining needed.");
+      return f;
+    }
+  };
+
+  V["recall-at-k"] = {
+    title: "Measure retrieval quality with a small test set (recall@3 and MRR)", kind: "table",
+    modes: [["v1", "Index v1: fixed-size chunks"], ["v2", "Index v2: heading chunks + overlap"]],
+    legend: [["done", "right chunk in top 3"], ["swap", "missed"]],
+    gen: function (_, mode) {
+      var qs = [["How long do refunds take?", "refunds#1", { v1: ["shipping#2", "refunds#3", "returns#1"], v2: ["refunds#1", "returns#1", "shipping#1"] }],
+        ["Can I return a broken item?", "returns#2", { v1: ["returns#2", "warranty#1", "returns#1"], v2: ["returns#2", "returns#1", "warranty#1"] }],
+        ["Do you ship to Canada?", "shipping#3", { v1: ["shipping#1", "shipping#2", "returns#1"], v2: ["shipping#3", "shipping#1", "refunds#1"] }],
+        ["How do I change my email?", "account#4", { v1: ["account#4", "account#1", "refunds#2"], v2: ["account#1", "account#4", "billing#1"] }],
+        ["Is there a student discount?", "pricing#2", { v1: ["pricing#1", "billing#1", "refunds#1"], v2: ["pricing#1", "billing#2", "pricing#3"] }]];
+      var head = ["question", "expected chunk", "top 3 returned", "rank of expected", "reciprocal rank"];
+      var rows = [], hl = {}, f = [], hits = 0, rr = 0;
+      f.push({ head: head, rows: [], msg: "A 'golden set': real questions, each paired with the chunk that answers it (written by people who know the docs). We run every question against the index and check the top 3." });
+      qs.forEach(function (q, i) {
+        var got = q[2][mode], r = got.indexOf(q[1]) + 1;
+        if (r) { hits++; rr += 1 / r; }
+        rows.push([q[0], q[1], got.join(", "), r ? String(r) : "—", r ? (1 / r).toFixed(2) : "0"]);
+        hl[i + ",2"] = r ? "done" : "swap";
+        f.push({ head: head, rows: rows.map(function (x) { return x.slice(); }), hl: Object.assign({}, hl), msg: "“" + q[0] + "” → " + (r ? "expected chunk found at rank " + r + "." : "expected chunk NOT in the top 3. The LLM can't answer from context it never received.") });
+      });
+      f.push({ head: head, rows: rows, hl: hl, aux: [{ label: "recall@3", items: [hits + "/5 = " + (hits / 5 * 100) + "%"] }, { label: "MRR", items: [(rr / 5).toFixed(2)] }],
+        msg: mode === "v1" ? "recall@3 = " + (hits / 5 * 100) + "%, MRR = " + (rr / 5).toFixed(2) + ". Now switch to v2 and compare: this is how you prove a chunking or model change helped, instead of guessing." : "recall@3 = " + (hits / 5 * 100) + "%, MRR = " + (rr / 5).toFixed(2) + ". Better on both. Run this test in CI whenever chunking, the embedding model or the index settings change, just like a data quality test." });
+      return f;
+    }
+  };
+
+  var G_MLP = {
+    directed: true,
+    nodes: { features: [50, 110], validate: [145, 110], split: [235, 50], train: [320, 50], evaluate: [320, 170], register: [420, 170], score: [420, 50] },
+    edges: [["features", "validate"], ["validate", "split"], ["split", "train"], ["train", "evaluate"], ["evaluate", "register"], ["register", "score"]]
+  };
+  V["ml-pipeline"] = {
+    title: "A training pipeline with quality gates", kind: "graph", graph: G_MLP,
+    modes: [["ok", "Everything passes"], ["baddata", "Feature validation fails"], ["worse", "New model is worse"]],
+    legend: [["active", "running"], ["done", "passed"], ["swap", "stopped here"]],
+    gen: function (_, mode) {
+      var f = [], cls = {}, ecls = {};
+      function fr(msg, aux) { f.push({ cls: Object.assign({}, cls), ecls: Object.assign({}, ecls), aux: aux || [], msg: msg }); }
+      function run(n, from, msg, aux) { Object.keys(cls).forEach(function (k) { if (cls[k] === "active") cls[k] = "done"; }); cls[n] = "active"; if (from) ecls[from + "-" + n] = "used"; fr(msg, aux); }
+      fr("Weekly retraining, orchestrated like any data pipeline (a Fabric pipeline running notebooks, or an Airflow DAG). Each box is a task; the gates can stop the run.");
+      run("features", null, "Read a snapshot of the feature table, pinned to a Delta version so the run is reproducible.", [{ label: "data version", items: ["features_churn @ v128"] }]);
+      run("validate", "features", "Validate: schema, null rates, value ranges, row count, and drift vs the last training set.");
+      if (mode === "baddata") { cls.validate = "swap"; fr("Gate 1 fails: 38% of tenure_months is NULL (normally < 1%). An upstream join broke. Stop: training on this would produce a bad model silently. Alert the data team.", [{ label: "check", items: ["null_rate(tenure_months) = 38% > 2%"] }]); return f; }
+      run("split", "validate", "Split into train / validation / test by time (train on older months, test on the newest), never randomly for time-dependent data.");
+      run("train", "split", "Train the model. MLflow logs parameters, metrics, the data version and the model file to an experiment run.");
+      run("evaluate", "train", "Evaluate on the test set and compare with the model currently in production (the 'champion').", [{ label: "AUC", items: mode === "worse" ? ["new 0.79", "champion 0.84"] : ["new 0.87", "champion 0.84"] }]);
+      if (mode === "worse") { cls.evaluate = "swap"; fr("Gate 2 fails: the new model is worse than the champion. Keep the champion in production, log the run for the data scientists to investigate. Nothing breaks for users.", [{ label: "AUC", items: ["new 0.79", "champion 0.84"] }]); return f; }
+      run("register", "evaluate", "Gate 2 passes. Register the model as a new version in the model registry and point the 'production' alias at it.", [{ label: "registry", items: ["churn_model v7 → production"] }]);
+      run("score", "register", "Batch scoring picks up the new version: score all active customers and write predictions to a Gold table (with model version as a column).");
+      cls.score = "done";
+      fr("A full green run. Notice how much of this is data engineering: snapshots, validation, orchestration, versioning, writing outputs. The 'train' box is one task out of six.");
+      return f;
+    }
+  };
+
+  V["psi-drift"] = {
+    title: "Detect feature drift with the Population Stability Index (PSI)", kind: "table",
+    modes: [["stable", "This week looks like training"], ["drift", "A new customer segment arrives"]],
+    legend: [["done", "small change"], ["cmp", "moderate"], ["swap", "big contributor to drift"]],
+    gen: function (_, mode) {
+      var bins = ["18–25", "26–35", "36–45", "46–60", "60+"];
+      var exp = [0.20, 0.30, 0.25, 0.15, 0.10];
+      var act = mode === "stable" ? [0.21, 0.29, 0.25, 0.15, 0.10] : [0.45, 0.25, 0.15, 0.10, 0.05];
+      var head = ["age bin", "training %", "this week %", "(a − e) × ln(a ÷ e)"];
+      var rows = bins.map(function (b, i) { return [b, (exp[i] * 100).toFixed(0) + "%", (act[i] * 100).toFixed(0) + "%", ""]; });
+      var f = [], hl = {}, psi = 0;
+      f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), msg: "The model was trained when customer ages looked like the 'training %' column. Every week we bucket the incoming ages into the same bins and compare the shares." });
+      bins.forEach(function (b, i) {
+        var t = (act[i] - exp[i]) * Math.log(act[i] / exp[i]); psi += t;
+        rows[i][3] = t.toFixed(4); hl[i + ",2"] = t < 0.01 ? "done" : t < 0.05 ? "cmp" : "swap";
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: Object.assign({}, hl), aux: [{ label: "PSI so far", items: [psi.toFixed(3)] }], msg: b + ": (" + act[i].toFixed(2) + " − " + exp[i].toFixed(2) + ") × ln(" + act[i].toFixed(2) + " ÷ " + exp[i].toFixed(2) + ") = " + t.toFixed(4) + "." });
+      });
+      var verdict = psi < 0.1 ? "stable (< 0.1)" : psi < 0.25 ? "moderate shift (0.1–0.25): investigate" : "significant drift (> 0.25): alert, consider retraining";
+      f.push({ head: head, rows: rows, hl: hl, aux: [{ label: "PSI", items: [psi.toFixed(3)] }, { label: "verdict", items: [verdict] }], msg: "PSI = " + psi.toFixed(3) + " → " + verdict + (mode === "drift" ? ". A student-discount campaign brought in lots of 18–25 year olds. The model rarely saw them, so its predictions for them are less trustworthy. The pipeline didn't break, the WORLD changed." : ". Tiny wobbles are normal. No action.") });
+      return f;
+    }
+  };
+
   // ================================================================ DATA QUALITY & OBSERVABILITY (section 10)
   V["dq-scan"] = {
     title: "Scan a table, one quality dimension at a time", kind: "table",
