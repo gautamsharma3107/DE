@@ -118,6 +118,21 @@ FROM orders;</div>
 
 `CASE` works anywhere an expression does: `SELECT`, `WHERE`, `ORDER BY`, and inside aggregates (next lesson), where it becomes extremely powerful.
 
+<div class="walk" data-title="How CASE evaluates: top to bottom, first true WHEN wins" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><table class="dt"><tr><th>amount</th><th>CASE WHEN amount >= 100 THEN 'big'</th><th>WHEN amount >= 50 THEN 'medium'</th><th>ELSE 'small'</th></tr><tr><td class="hl-b">120</td><td class="hl-g">120 ≥ 100 ✔ → 'big'</td><td>never checked</td><td>never checked</td></tr></table></div>
+<p class="say" markdown="1">Row with 120: the first WHEN is true, so CASE answers `'big'` and **stops**. Later conditions are never even looked at.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><table class="dt"><tr><th>amount</th><th>WHEN ≥ 100</th><th>WHEN ≥ 50</th><th>ELSE</th></tr><tr><td class="hl-b">70</td><td class="hl-r">70 ≥ 100 ✖</td><td class="hl-g">70 ≥ 50 ✔ → 'medium'</td><td>—</td></tr></table></div>
+<p class="say" markdown="1">Row with 70: first WHEN fails, second succeeds. Because evaluation is top-down, you don't need `amount >= 50 AND amount < 100` — the earlier branch already caught the big ones. Order your WHENs from most to least specific.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><table class="dt"><tr><th>amount</th><th>WHEN ≥ 100</th><th>WHEN ≥ 50</th><th>ELSE</th></tr><tr><td class="hl-b">NULL</td><td class="hl-r">NULL ≥ 100 → UNKNOWN ✖</td><td class="hl-r">NULL ≥ 50 → UNKNOWN ✖</td><td class="hl-y">→ 'small' ⚠</td></tr></table></div>
+<p class="say" markdown="1">The trap: a NULL amount fails **every** comparison (NULL ≥ 100 is UNKNOWN, not true), so it falls through to ELSE and gets labelled `'small'`. If that's wrong for your data, add `WHEN amount IS NULL THEN 'unknown'` as the FIRST branch. With no ELSE at all, unmatched rows return NULL.</p>
+</div>
+</div>
+
 ## NULL-handling functions
 
 ### COALESCE: first non-NULL value

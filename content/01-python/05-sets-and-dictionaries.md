@@ -42,6 +42,10 @@ t = time.time(); 9_999_999 in big_list; print(time.time() - t)   # ~0.1 s
 t = time.time(); 9_999_999 in big_set;  print(time.time() - t)   # ~0.000001 s
 ```
 
+Step through the whole mechanism yourself — inserts, a collision, a hit and a miss:
+
+<div class="viz" data-viz="dict-hash"></div>
+
 ## Sets: unique values, no order
 
 ```python

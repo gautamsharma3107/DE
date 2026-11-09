@@ -126,6 +126,12 @@ Run `fastapi dev main.py` and try each method at <http://127.0.0.1:8000/docs>:
 
 The data disappears when the server restarts. Let's fix that.
 
+<div class="dg">
+<div class="dg-title">One POST /items request, end to end</div>
+<div class="dg-row"><span class="bx c-ghost">client<small>sends JSON</small></span><span class="ar hot">POST /items</span><span class="bx c-blue">routing<small>match path + method</small></span><span class="ar"></span><span class="bx c-purple">Pydantic<small>validate body → Item</small></span><span class="ar"></span><span class="bx c-yellow">your function<small>store it, pick the id</small></span><span class="ar"></span><span class="bx c-green">response_model<small>filter + serialize</small></span><span class="ar hot">201 + JSON</span><span class="bx c-ghost">client</span></div>
+<div class="dg-cap">Every CRUD endpoint below is this same pipeline — only the middle box changes (create, read, update or delete).</div>
+</div>
+
 ## Step 2: a real database with SQLModel
 
 **SQLModel** (by FastAPI's author) combines Pydantic models and SQLAlchemy database tables.

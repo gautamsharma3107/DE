@@ -46,6 +46,13 @@ print(item.model_dump_json())                # JSON string
 Item(name="Pen")      # ValidationError: price field required
 ```
 
+<div class="dg">
+<div class="dg-title">What Pydantic does to every incoming request</div>
+<div class="dg-row"><span class="bx c-ghost">raw JSON<small>{"name":"laptop",<br>"price":"999"}</small></span><span class="ar hot">parse</span><span class="bx c-blue">validate types<small>"999" → 999.0 (coerces when safe)</small></span><span class="ar hot"></span><span class="bx c-purple">check rules<small>gt=0, max_length…</small></span><span class="ar hot">all good</span><span class="bx c-green">Item object<small>typed, trusted data</small></span></div>
+<div class="dg-row"><span class="bx c-ghost"></span><span class="bx c-red">any failure → 422 Unprocessable Entity<small>automatic response listing EVERY bad field — you write no error code</small></span></div>
+<div class="dg-cap">Inside your function the data is guaranteed clean: item.price IS a positive float. That contract is the whole value of models.</div>
+</div>
+
 ## Request body
 
 When a parameter's type is a Pydantic model, FastAPI reads it from the JSON **body**:

@@ -122,6 +122,10 @@ WHERE NOT EXISTS (
 <div class="dg-row nowrap"><span class="bx c-grey">5 NOT IN (1, 2, NULL)</span><span class="ar">means</span><span class="bx c-green">5 ≠ 1<small>TRUE</small></span><span class="bx c-grey">AND</span><span class="bx c-green">5 ≠ 2<small>TRUE</small></span><span class="bx c-grey">AND</span><span class="bx c-yellow">5 ≠ NULL<small>UNKNOWN</small></span><span class="ar"></span><span class="bx c-red">UNKNOWN → row dropped</span></div>
 </div>
 
+Step through all three kinds — pay attention to how many times the inner query runs in each mode:
+
+<div class="viz" data-viz="sql-subquery"></div>
+
 ## Subquery vs JOIN vs CTE
 
 - Many subqueries can be rewritten as joins; optimizers often produce the same plan.

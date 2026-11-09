@@ -200,6 +200,10 @@ SELECT salary / 12 AS monthly FROM employees WHERE monthly > 10000;    -- error 
 SELECT salary / 12 AS monthly FROM employees WHERE salary / 12 > 10000; -- works
 ```
 
+Replay the execution-order animation from the last lesson and focus on step 2 — watch WHERE test each row before any grouping or selecting happens:
+
+<div class="viz" data-viz="sql-exec-order"></div>
+
 ## Practice
 
 <div class="q" markdown="1">

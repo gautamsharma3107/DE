@@ -63,6 +63,10 @@ b = a
 print(id(a) == id(b))   # True: same object, two names
 ```
 
+Now drive it yourself — watch what assignment, aliasing and copying really do, one step at a time:
+
+<div class="viz" data-viz="py-names"></div>
+
 ## The basic data types
 
 | Type | Example | Used for |

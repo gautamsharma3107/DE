@@ -73,6 +73,10 @@ print(register("  Asha@X.com "))
 </div>
 </div>
 
+Now watch a two-level call with real values flowing through — every push, every pop:
+
+<div class="viz" data-viz="py-call-stack"></div>
+
 ## Parameters and arguments
 
 ```python
