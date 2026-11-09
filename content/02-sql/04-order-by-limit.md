@@ -74,6 +74,10 @@ LIMIT 4 OFFSET 4;</div>
 <div class="dg-cap">Page n (size p) = <code>LIMIT p OFFSET (n − 1) × p</code>. Always pair it with ORDER BY, otherwise "page 2" could contain different rows each time. On huge tables OFFSET gets slow (it still reads the skipped rows); "keyset pagination" (<code>WHERE emp_id &gt; last_seen_id</code>) is faster.</div>
 </div>
 
+ORDER BY and LIMIT are the LAST two steps of the pipeline — replay the full execution order and watch when they fire (and why ORDER BY can use your aliases but WHERE cannot):
+
+<div class="viz" data-viz="sql-exec-order"></div>
+
 ## The same thing in T-SQL (SQL Server / Microsoft Fabric Warehouse)
 
 T-SQL doesn't use `LIMIT`:

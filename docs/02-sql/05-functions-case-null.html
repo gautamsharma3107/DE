@@ -151,6 +151,65 @@ ORDER BY salary DESC;</div>
 FROM orders;</div>
 
 <p><code>CASE</code> works anywhere an expression does: <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, and inside aggregates (next lesson), where it becomes extremely powerful.</p>
+<div class="walk" data-title="How CASE evaluates: top to bottom, first true WHEN wins">
+<div class="frame">
+<div class="dg">
+<table class="dt">
+<tr>
+<th>amount</th>
+<th>CASE WHEN amount &gt;= 100 THEN 'big'</th>
+<th>WHEN amount &gt;= 50 THEN 'medium'</th>
+<th>ELSE 'small'</th>
+</tr>
+<tr>
+<td class="hl-b">120</td>
+<td class="hl-g">120 ≥ 100 ✔ → 'big'</td>
+<td>never checked</td>
+<td>never checked</td>
+</tr>
+</table>
+</div>
+<p class="say">Row with 120: the first WHEN is true, so CASE answers <code>'big'</code> and <strong>stops</strong>. Later conditions are never even looked at.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<table class="dt">
+<tr>
+<th>amount</th>
+<th>WHEN ≥ 100</th>
+<th>WHEN ≥ 50</th>
+<th>ELSE</th>
+</tr>
+<tr>
+<td class="hl-b">70</td>
+<td class="hl-r">70 ≥ 100 ✖</td>
+<td class="hl-g">70 ≥ 50 ✔ → 'medium'</td>
+<td>—</td>
+</tr>
+</table>
+</div>
+<p class="say">Row with 70: first WHEN fails, second succeeds. Because evaluation is top-down, you don't need <code>amount &gt;= 50 AND amount &lt; 100</code> — the earlier branch already caught the big ones. Order your WHENs from most to least specific.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<table class="dt">
+<tr>
+<th>amount</th>
+<th>WHEN ≥ 100</th>
+<th>WHEN ≥ 50</th>
+<th>ELSE</th>
+</tr>
+<tr>
+<td class="hl-b">NULL</td>
+<td class="hl-r">NULL ≥ 100 → UNKNOWN ✖</td>
+<td class="hl-r">NULL ≥ 50 → UNKNOWN ✖</td>
+<td class="hl-y">→ 'small' ⚠</td>
+</tr>
+</table>
+</div>
+<p class="say">The trap: a NULL amount fails <strong>every</strong> comparison (NULL ≥ 100 is UNKNOWN, not true), so it falls through to ELSE and gets labelled <code>'small'</code>. If that's wrong for your data, add <code>WHEN amount IS NULL THEN 'unknown'</code> as the FIRST branch. With no ELSE at all, unmatched rows return NULL.</p>
+</div>
+</div>
 <h2 id="null-handling-functions">NULL-handling functions</h2>
 <h3 id="coalesce-first-non-null-value">COALESCE: first non-NULL value</h3>
 <div class="sqlplay">SELECT first_name,

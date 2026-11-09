@@ -89,6 +89,10 @@ SELECT * FROM staging.orders;
 
 Both return zero rows → the tables match exactly.
 
+Run all four operations on the same two tables and watch which rows survive:
+
+<div class="viz" data-viz="sql-setops"></div>
+
 ## Practice
 
 <div class="q" markdown="1">

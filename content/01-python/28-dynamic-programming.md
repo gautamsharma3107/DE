@@ -35,6 +35,12 @@ time: 75 min
 3. **Base cases**: the smallest answers you know directly.
 4. **Order**: compute small to large (bottom-up), or recurse with memo (top-down).
 
+<div class="dg">
+<div class="dg-title">The two flavours of DP, same idea, opposite directions</div>
+<div class="dg-row top"><div class="dg-col left"><span class="bx c-blue">Memoization (top-down)<small>recursion + a cache dict</small></span><span class="bx c-ghost">solve(n):<br>&nbsp;&nbsp;if n in memo: return memo[n]<br>&nbsp;&nbsp;memo[n] = solve(n-1) + solve(n-2)</span><span class="bx c-green">start at the GOAL, recurse down,<br>cache every answer on the way up</span></div><div class="dg-col left"><span class="bx c-purple">Tabulation (bottom-up)<small>a loop filling a table</small></span><span class="bx c-ghost">dp[0], dp[1] = 1, 1<br>for i in 2..n:<br>&nbsp;&nbsp;dp[i] = dp[i-1] + dp[i-2]</span><span class="bx c-yellow">start at the BASE cases,<br>build forward until the goal</span></div></div>
+<div class="dg-cap">Both are O(n) because each subproblem is solved once. Memoization is easier to write (take your recursion, add a cache); tabulation avoids recursion limits and often lets you keep only the last row — O(1) space here.</div>
+</div>
+
 ## Example: Climbing Stairs
 
 You can climb 1 or 2 steps at a time. How many ways to reach step `n`?

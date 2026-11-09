@@ -115,6 +115,10 @@ You **write** a query in this order, but the database **runs** it in a different
 <div class="dg-cap">Aliases are created in step ⑤. WHERE (step ②) runs before that, so it can't see them; ORDER BY (step ⑥) runs after, so it can. Keep this picture in mind for the whole SQL section.</div>
 </div>
 
+Watch a full query run clause by clause on real rows — this one animation explains half of all beginner SQL errors (it also uses WHERE and GROUP BY, which the next lessons cover in depth, so replay it after each one):
+
+<div class="viz" data-viz="sql-exec-order"></div>
+
 ## Writing readable SQL
 
 ```sql

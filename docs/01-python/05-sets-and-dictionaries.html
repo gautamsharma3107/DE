@@ -56,6 +56,9 @@
 <span class="n">t</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">();</span> <span class="mi">9_999_999</span> <span class="ow">in</span> <span class="n">big_set</span><span class="p">;</span>  <span class="nb">print</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t</span><span class="p">)</span>   <span class="c1"># ~0.000001 s</span>
 </code></pre></div>
 
+<p>Step through the whole mechanism yourself — inserts, a collision, a hit and a miss:</p>
+<div class="viz" data-viz="dict-hash"></div>
+
 <h2 id="sets-unique-values-no-order">Sets: unique values, no order</h2>
 <div class="highlight"><pre><span></span><code><span class="n">ids</span> <span class="o">=</span> <span class="p">{</span><span class="mi">101</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">101</span><span class="p">}</span>     <span class="c1"># duplicates are dropped</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>                     <span class="c1"># {101, 102, 103}</span>

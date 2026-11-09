@@ -89,6 +89,9 @@
 <p class="say">Back at the bottom. This is also why tracebacks list several lines: they show the call stack at the moment of the crash, oldest call at the top, the failing line at the bottom.</p>
 </div>
 </div>
+<p>Now watch a two-level call with real values flowing through — every push, every pop:</p>
+<div class="viz" data-viz="py-call-stack"></div>
+
 <h2 id="parameters-and-arguments">Parameters and arguments</h2>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"append"</span><span class="p">):</span>      <span class="c1"># mode has a DEFAULT value</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loading </span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2"> rows into </span><span class="si">{</span><span class="n">table</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>

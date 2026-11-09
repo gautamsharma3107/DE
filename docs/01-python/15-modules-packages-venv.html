@@ -55,6 +55,12 @@
 <p class="admonition-title">Avoid <code>from module import *</code></p>
 <p>It dumps every name into your file and makes it unclear where things came from.</p>
 </div>
+<div class="dg">
+<div class="dg-title">Where does `import pandas` look? (in order)</div>
+<div class="dg-row"><span class="bx c-purple">1. sys.modules<small>already imported? reuse it (cache)</small></span><span class="ar"></span><span class="bx c-blue">2. standard library<small>math, json, csv…</small></span><span class="ar"></span><span class="bx c-green">3. site-packages<small>pip installs here (your venv)</small></span><span class="ar"></span><span class="bx c-yellow">4. your folder<small>the script's own directory</small></span></div>
+<div class="dg-cap">First match wins, and a module runs ONCE — the second import just reuses the cached one. Classic trap: naming your file <code>csv.py</code> or <code>random.py</code> shadows the real module and breaks imports with confusing errors.</div>
+</div>
+
 <h2 id="the-standard-library-batteries-included">The standard library ("batteries included")</h2>
 <p>Python ships with hundreds of modules. The ones data engineers use most:</p>
 <table>

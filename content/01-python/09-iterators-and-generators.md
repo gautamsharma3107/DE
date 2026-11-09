@@ -100,6 +100,10 @@ next(gen)  # StopIteration
 | Local variables after | Thrown away | Kept, ready to resume |
 | Calling the function | Runs the body immediately | Runs nothing until you iterate |
 
+Watch a generator get built, paused, resumed and exhausted — with the caller's side shown too:
+
+<div class="viz" data-viz="py-generator"></div>
+
 ### Why this matters: memory
 
 ```python

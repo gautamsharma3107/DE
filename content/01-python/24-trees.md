@@ -150,6 +150,21 @@ If you insert sorted data into a plain BST it becomes a "linked list" (O(n)). Se
 
 <div class="viz" data-viz="bst-insert"></div>
 
+<div class="walk" data-title="Why BST search is O(log n): half the tree dies at every step" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">50<small>root</small></span></div><div class="dg-row"><span class="bx c-ghost">30 and everything smaller-side</span><span class="bx c-ghost">70 and everything bigger-side</span></div><div class="dg-cap">Searching for 60 in a BST of 1,000,000 nodes.</div></div>
+<p class="say" markdown="1">Compare with the root: 60 > 50, so the ENTIRE left half (≈500,000 nodes) can never contain 60. One comparison, half a million nodes eliminated.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">50 ✖</span><span class="bx c-blue">70</span></div><div class="dg-row"><span class="bx c-green">60-ish quarter stays</span><span class="bx c-ghost">80-ish quarter ✖</span></div></div>
+<p class="say" markdown="1">At 70: 60 < 70 → go left, discarding another quarter of the tree. Each step halves what's left: 1,000,000 → 500,000 → 250,000 → … → 1 in about 20 steps. That halving IS O(log n) — the same trick as binary search, stored as a tree.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-red">worst case<small>insert 1,2,3,4,5 in order</small></span><span class="ar"></span><span class="bx c-ghost">1 → 2 → 3 → 4 → 5<small>a "tree" that is really a chain</small></span></div></div>
+<p class="say" markdown="1">The catch: insert already-sorted data and every node goes right — the tree degenerates into a linked list and search becomes O(n). Real databases use self-balancing trees (AVL, red-black, B-trees) that rotate nodes to stay bushy. You rarely implement those, but interviews love asking WHY they exist: this chain is why.</p>
+</div>
+</div>
+
 ## Tries (prefix trees), briefly
 
 A **trie** stores strings character by character; great for autocomplete and prefix search.

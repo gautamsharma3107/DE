@@ -50,6 +50,21 @@ with open("notes.txt", "r", encoding="utf-8") as f:    # r = read
 <div class="dg-cap">"w" wipes the file the moment it opens, before you write anything. Double-check the mode before running on real data!</div>
 </div>
 
+<div class="walk" data-title="What `with open(...)` actually does" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">your program</span><span class="ar hot">open("rows.csv")</span><span class="bx c-yellow">OS<small>operating system</small></span><span class="ar"></span><span class="bx c-green">file on disk</span></div><div class="dg-cap">Python asks the operating system for a <b>file handle</b> — a ticket that says "this program may read this file".</div></div>
+<p class="say" markdown="1">`open()` doesn't read the file. It returns a **file object** holding the handle and a position (the *cursor*) set to byte 0.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">file on disk<small>maybe GBs</small></span><span class="ar hot">8 KB at a time</span><span class="bx c-purple">buffer<small>small chunk in memory</small></span><span class="ar hot">line by line</span><span class="bx c-blue">your loop</span></div><div class="dg-cap">Reads are <b>buffered</b>: the OS hands over chunks, Python slices them into lines.</div></div>
+<p class="say" markdown="1">Each `for line in f` serves the next line from the buffer, refilling it from disk when it runs dry. The whole file is never in memory — that's why this scales to huge logs.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">with block ends</span><span class="ar hot">f.close() — always</span><span class="bx c-yellow">handle returned to OS</span></div><div class="dg-cap">Even if an exception flies out of the block, `with` still closes the file.</div></div>
+<p class="say" markdown="1">That guaranteed close is the whole point of `with`. Forgotten handles lock files on Windows, leak resources, and can lose buffered **writes** that were never flushed to disk.</p>
+</div>
+</div>
+
 ## Reading line by line (memory-friendly)
 
 ```python
