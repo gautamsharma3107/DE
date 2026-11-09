@@ -252,4 +252,4 @@ Before moving on, make sure you can explain each of these without notes:
 | ☐ | Snowflake virtual warehouses, Databricks Unity Catalog, BigQuery slots and partitioning, Redshift dist/sort keys, Synapse pools |
 | ☐ | Five cost levers that work on any platform |
 
-**Next section:** Cloud (Azure): storage, compute and identity, the foundation all of this runs on.
+**Next section:** Data Modeling: every pattern behind the Gold layer, from grain and SCDs to bridge tables and Data Vault.

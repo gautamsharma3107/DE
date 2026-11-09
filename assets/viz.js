@@ -28,6 +28,393 @@
 
   var LEGEND_SORT = [["cmp", "comparing"], ["swap", "swapping / writing"], ["pivot", "pivot / key"], ["done", "in final place"]];
 
+  // ================================================================ DATA MODELING (section 6a)
+  function cloneRows(rows) { return rows.map(function (r) { return r.slice(); }); }
+
+  // One customer moves twice; watch each SCD type and the "revenue by city" report.
+  V["scd-types"] = {
+    title: "SCD types: the same customer moves twice", kind: "table",
+    modes: [["t1", "Type 1: overwrite"], ["t2", "Type 2: add a row"], ["t3", "Type 3: previous column"], ["t6", "Type 6: hybrid 1+2+3"]],
+    legend: [["swap", "overwritten / closed"], ["done", "new row or value"], ["cmp", "version a sale points to"]],
+    gen: function (_, mode) {
+      var heads = {
+        t1: ["customer_key", "customer_id", "city"],
+        t2: ["customer_key", "customer_id", "city", "valid_from", "valid_to", "is_current"],
+        t3: ["customer_key", "customer_id", "city", "previous_city"],
+        t6: ["customer_key", "customer_id", "historical_city", "current_city", "valid_from", "valid_to", "is_current"]
+      };
+      var rows = {
+        t1: [[11, "C-1", "Mumbai"]],
+        t2: [[11, "C-1", "Mumbai", "2020-01-01", "9999-12-31", "1"]],
+        t3: [[11, "C-1", "Mumbai", "—"]],
+        t6: [[11, "C-1", "Mumbai", "Mumbai", "2020-01-01", "9999-12-31", "1"]]
+      }[mode];
+      var head = heads[mode], f = [], sales = [], nextKey = 27;
+      var dayBefore = { "2026-03-15": "2026-03-14", "2026-06-10": "2026-06-09" };
+      var hist = mode === "t2" || mode === "t6";
+      function currentIdx() { return hist ? rows.length - 1 : 0; }
+      function report() {
+        var by = {}, cur = {};
+        sales.forEach(function (s) {
+          var r = rows.filter(function (x) { return x[0] === s.key; })[0];
+          by[r[2]] = (by[r[2]] || 0) + s.amt;
+          if (mode === "t6") cur[r[3]] = (cur[r[3]] || 0) + s.amt;
+        });
+        var out = [{ label: mode === "t6" ? "revenue by historical_city" : "report: revenue by city", items: Object.keys(by).map(function (c) { return c + " ₹" + by[c]; }) }];
+        if (mode === "t6") out.push({ label: "revenue by current_city", items: Object.keys(cur).map(function (c) { return c + " ₹" + cur[c]; }) });
+        return out;
+      }
+      function snap(hl, msg) {
+        var aux = [{ label: "fact_sales rows", items: sales.length ? sales.map(function (s) { return s.d + " ₹" + s.amt + " → key " + s.key; }) : ["(none yet)"] }].concat(sales.length ? report() : []);
+        f.push({ head: head, rows: cloneRows(rows), hl: hl || {}, aux: aux, msg: msg });
+      }
+      snap({}, "Anil Traders (C-1) lives in Mumbai. The dimension has " + rows.length + " row. We'll replay: a sale in January, a move to Pune on 15 March, a sale in April, a move to Delhi on 10 June, a sale in July.");
+      var events = [["sale", "2026-01-20", 500], ["move", "2026-03-15", "Pune"], ["sale", "2026-04-12", 300], ["move", "2026-06-10", "Delhi"], ["sale", "2026-07-05", 200]];
+      events.forEach(function (e) {
+        var hl = {}, i;
+        if (e[0] === "sale") {
+          i = currentIdx();
+          sales.push({ d: e[1].slice(5), amt: e[2], key: rows[i][0] });
+          hl[i + ",0"] = "cmp";
+          snap(hl, "Sale on " + e[1] + " for ₹" + e[2] + ". The fact row stores the customer_key that is current right now: " + rows[i][0] + ".");
+          return;
+        }
+        var city = e[2];
+        if (mode === "t1") {
+          rows[0][2] = city; hl["0,1"] = "swap";
+          snap(hl, "Move to " + city + " on " + e[1] + ". Type 1 simply overwrites the city. There is still one row, key 11, and the old value is gone.");
+        } else if (mode === "t3") {
+          rows[0][3] = rows[0][2]; rows[0][2] = city; hl["0,1"] = "swap"; hl["0,2"] = "done";
+          snap(hl, "Move to " + city + ". Type 3 shifts the old value into previous_city and overwrites city. Only ONE step back is kept: " + (city === "Delhi" ? "Mumbai is now lost completely." : "we still know it was Mumbai."));
+        } else {
+          var last = rows.length - 1, vt = mode === "t2" ? 4 : 5, cur = mode === "t2" ? 5 : 6;
+          rows[last][vt] = dayBefore[e[1]]; rows[last][cur] = "0";
+          hl[last + "," + (vt - 1)] = "swap"; hl[last + "," + (cur - 1)] = "swap";
+          snap(hl, "Move to " + city + " on " + e[1] + ". Step 1: CLOSE the current version: valid_to = " + dayBefore[e[1]] + ", is_current = 0. Old sales keep pointing at it.");
+          var nr = mode === "t2" ? [nextKey, "C-1", city, e[1], "9999-12-31", "1"] : [nextKey, "C-1", city, city, e[1], "9999-12-31", "1"];
+          nextKey += 15; rows.push(nr);
+          hl = {}; for (i = 0; i < nr.length - 1; i++) hl[(rows.length - 1) + "," + i] = "done";
+          if (mode === "t6") {
+            for (i = 0; i < rows.length - 1; i++) { rows[i][3] = city; hl[i + ",2"] = "swap"; }
+            snap(hl, "Step 2: INSERT a new version (key " + nr[0] + ") AND overwrite current_city = " + city + " on EVERY older version (the Type 1 part). historical_city keeps the truth at the time.");
+          } else {
+            snap(hl, "Step 2: INSERT a new version with a new surrogate key " + nr[0] + ", valid from " + e[1] + " to 9999-12-31. New sales will use this key.");
+          }
+        }
+      });
+      var end = {
+        t1: "Final report: all ₹1000 shows under Delhi, including the January sale made while they lived in Mumbai. History was rewritten. Fine for typo fixes, wrong for 'revenue by city'.",
+        t2: "Final report: Mumbai ₹500, Pune ₹300, Delhi ₹200. Each sale stays with the city at the time. Three rows for one customer, filter is_current = 1 for today's view. This is the default for tracked attributes.",
+        t3: "Final report: everything under Delhi again, and previous_city only remembers Pune. Type 3 suits a one-off 'before vs after reorganisation' comparison, not general history.",
+        t6: "Both reports from ONE join: by historical_city (Mumbai 500 / Pune 300 / Delhi 200) or by current_city (all ₹1000 under Delhi, where the customer is now). The price: every move updates all old rows."
+      };
+      snap({}, end[mode]);
+      return f;
+    }
+  };
+
+  // The four fact table types filling up over four days.
+  V["fact-types"] = {
+    title: "Fact table types: four days of shop activity", kind: "table",
+    modes: [["txn", "Transaction fact"], ["periodic", "Periodic snapshot"], ["accum", "Accumulating snapshot"]],
+    legend: [["done", "row inserted"], ["cmp", "row updated"]],
+    gen: function (_, mode) {
+      var f = [], rows = [], head;
+      function snap(hl, msg) { f.push({ head: head, rows: cloneRows(rows), hl: hl || {}, msg: msg }); }
+      function addRows(newRows) { var hl = {}; newRows.forEach(function (r) { rows.push(r); for (var c = 0; c < r.length - 1; c++) hl[(rows.length - 1) + "," + c] = "done"; }); return hl; }
+      if (mode === "txn") {
+        head = ["row", "date", "order", "product", "qty", "amount"];
+        snap({}, "fact_sales, grain = one row per order line. Rows appear only when something happens, and are never changed.");
+        snap(addRows([["1", "Mar 1", "O1", "Mouse", 2, 1400], ["2", "Mar 1", "O1", "Lamp", 1, 900]]), "Day 1: order O1 with two lines → 2 rows inserted.");
+        snap(addRows([["3", "Mar 2", "O2", "Mouse", 1, 700]]), "Day 2: order O2 → 1 row.");
+        snap({}, "Day 3: no sales → no rows. A transaction fact is 'sparse': quiet days leave no trace.");
+        snap(addRows([["4", "Mar 4", "O3", "Laptop", 1, 55000]]), "Day 4: order O3 → 1 row.");
+        snap({}, "Great for 'how much did we sell?' (SUM amount). Bad for 'how many mice did we have on Mar 3?': you'd need every stock movement since the shop opened.");
+      } else if (mode === "periodic") {
+        head = ["row", "date", "product", "qty_on_hand", "qty_shipped"];
+        snap({}, "fact_inventory_daily, grain = one row per product per day. A photo of the stock is taken every night, whatever happened.");
+        snap(addRows([["1", "Mar 1", "Mouse", 48, 2], ["2", "Mar 1", "Lamp", 19, 1]]), "Night of day 1: one row per product.");
+        snap(addRows([["3", "Mar 2", "Mouse", 47, 1], ["4", "Mar 2", "Lamp", 19, 0]]), "Day 2: the Lamp didn't move, but it still gets a row (qty_shipped = 0).");
+        snap(addRows([["5", "Mar 3", "Mouse", 47, 0], ["6", "Mar 3", "Lamp", 19, 0]]), "Day 3: nothing happened, rows are still written. A periodic snapshot is 'dense'. 'Stock on Mar 3?' is now a simple lookup.");
+        snap(addRows([["7", "Mar 4", "Mouse", 47, 0], ["8", "Mar 4", "Lamp", 19, 0]]), "Day 4: same again.");
+        snap({}, "qty_on_hand is SEMI-ADDITIVE: summing Mouse over 4 days gives 189, which means nothing. Use the closing value (47) or the average over time. qty_shipped is additive.");
+      } else {
+        head = ["order", "ordered", "packed", "shipped", "delivered", "days_to_deliver"];
+        snap({}, "fact_order_fulfilment, grain = one row per ORDER, with one date per milestone. Rows are UPDATED as orders move.");
+        snap(addRows([["O1", "Mar 1", "—", "—", "—", "—"]]), "Day 1: O1 is placed → insert a row. Future milestones point to a 'Not yet' date member.");
+        rows[0][2] = "Mar 2"; var hl = addRows([["O2", "Mar 2", "—", "—", "—", "—"]]); hl["0,1"] = "cmp";
+        snap(hl, "Day 2: O1 is packed → UPDATE its row. O2 is placed → insert.");
+        rows[0][3] = "Mar 3"; rows[1][2] = "Mar 3"; snap({ "0,2": "cmp", "1,1": "cmp" }, "Day 3: O1 shipped, O2 packed. Two updates, no inserts.");
+        rows[0][4] = "Mar 4"; rows[0][5] = 3; rows[1][3] = "Mar 4"; hl = addRows([["O3", "Mar 4", "—", "—", "—", "—"]]); hl["0,3"] = "cmp"; hl["0,4"] = "cmp"; hl["1,2"] = "cmp";
+        snap(hl, "Day 4: O1 delivered (3 days end to end), O2 shipped, O3 placed.");
+        snap({}, "Now 'average days to deliver' and 'how many orders are shipped but not delivered?' are one-line queries. Loaded with a daily MERGE on the order id.");
+      }
+      return f;
+    }
+  };
+
+  // SCD2 load: new, changed, unchanged and deleted rows, then an idempotent rerun.
+  V["scd2-merge"] = {
+    title: "An SCD Type 2 load: new, changed, unchanged, deleted", kind: "table",
+    modes: [["full", "Source is a full snapshot"], ["incr", "Source is an incremental extract"]],
+    legend: [["cmp", "comparing hashes"], ["swap", "closed"], ["done", "inserted"]],
+    gen: function (_, mode) {
+      var head = ["key", "customer_id", "city", "row_hash", "valid_to", "is_current"];
+      var rows = [["11", "C-1", "Mumbai", "a91f", "9999-12-31", "1"], ["12", "C-2", "Delhi", "77c0", "9999-12-31", "1"], ["13", "C-3", "Goa", "3be2", "9999-12-31", "1"]];
+      var stage = mode === "full" ? [["C-1", "Pune", "e4d1"], ["C-2", "Delhi", "77c0"], ["C-4", "Kochi", "90aa"]] : [["C-1", "Pune", "e4d1"], ["C-4", "Kochi", "90aa"]];
+      var f = [], hl = {};
+      function stItems() { return stage.map(function (s) { return s[0] + " " + s[1] + " #" + s[2]; }); }
+      function snap(msg, sh) { f.push({ head: head, rows: cloneRows(rows), hl: Object.assign({}, hl), aux: [{ label: "staging (today's source)", items: stItems(), hl: sh }], msg: msg }); }
+      snap(mode === "full" ? "The dimension has 3 current customers. Today's source is a FULL snapshot of all customers, each with a hash of its Type 2 columns." : "Same dimension, but today's source is an INCREMENTAL extract: only rows that changed since yesterday.");
+      stage.forEach(function (s, i) {
+        var sh = stage.map(function (_, j) { return j === i ? "cmp" : ""; });
+        var r = -1; rows.forEach(function (x, k) { if (x[1] === s[0] && x[5] === "1") r = k; });
+        hl = {};
+        if (r < 0) { snap(s[0] + ": no current row in the dimension → NEW customer.", sh); return; }
+        hl[r + ",2"] = "cmp";
+        snap(s[0] + ": dimension hash #" + rows[r][3] + " vs staging #" + s[2] + (rows[r][3] === s[2] ? " → equal, UNCHANGED. Nothing to do." : " → different, CHANGED (city " + rows[r][2] + " → " + s[1] + ")."), sh);
+      });
+      hl = {}; rows[0][4] = "2026-06-30"; rows[0][5] = "0"; hl["0,3"] = "swap"; hl["0,4"] = "swap";
+      snap("Close changed rows: C-1's current version gets valid_to = yesterday and is_current = 0. It stays in the table for old facts.");
+      rows.push(["14", "C-1", "Pune", "e4d1", "9999-12-31", "1"]); rows.push(["15", "C-4", "Kochi", "90aa", "9999-12-31", "1"]);
+      [3, 4].forEach(function (r) { for (var c = 0; c < 5; c++) hl[r + "," + c] = "done"; });
+      snap("Insert a new version for every customer without a current row: C-1 (changed) gets key 14, C-4 (new) gets key 15.");
+      hl = {};
+      if (mode === "full") {
+        rows[2][4] = "2026-06-30"; rows[2][5] = "0"; hl["2,3"] = "swap"; hl["2,4"] = "swap";
+        snap("C-3 is in the dimension but NOT in the full snapshot → it was deleted at the source. Close it (and set is_deleted = 1). Never physically delete: old sales point at key 13.");
+      } else {
+        snap("C-2 and C-3 are missing from staging, but this is an incremental extract: missing just means 'didn't change'. Do NOT close them. Running the delete step here would wrongly end every customer.");
+      }
+      hl = {};
+      snap("Rerun the same load (a retry after a timeout). Every staging hash now equals its current row → 0 closes, 0 inserts. The load is idempotent: safe to run twice.", stage.map(function () { return "done"; }));
+      return f;
+    }
+  };
+
+  // Many-to-many through a bridge: unweighted vs weighted totals.
+  V["bridge-double-count"] = {
+    title: "Bridge tables: summing balances by owner", kind: "table",
+    modes: [["impact", "Unweighted (impact)"], ["weighted", "Weighted by bridge"]],
+    legend: [["cmp", "joining"], ["swap", "counted more than once"], ["done", "allocated share"]],
+    gen: function (_, mode) {
+      var facts = [["A-1", 100000, [["Priya", 0.5], ["Rahul", 0.5]]], ["A-2", 50000, [["Priya", 1]]], ["A-3", 30000, [["Sana", 1]]]];
+      var head = ["account", "owner", "balance", "weight", "counts as"];
+      var rows = [], hl = {}, f = [], by = {}, total = 0;
+      function aux() {
+        var items = Object.keys(by).map(function (k) { return k + " ₹" + by[k].toLocaleString("en-IN"); });
+        return [{ label: "by owner", items: items.length ? items : ["—"] }, { label: "grand total", items: ["₹" + total.toLocaleString("en-IN") + (total ? (total === 180000 ? " ✔" : " ✘ (real: ₹1,80,000)") : "")] }];
+      }
+      f.push({ head: head, rows: [], aux: aux(), msg: "Three accounts with ₹1,80,000 in total. A-1 is a joint account owned by Priya and Rahul. The fact (balance) is per account; the bridge maps each account's owner group to customers with a weight." });
+      facts.forEach(function (a) {
+        a[2].forEach(function (o) {
+          var v = mode === "weighted" ? a[1] * o[1] : a[1];
+          rows.push([a[0], o[0], a[1].toLocaleString("en-IN"), o[1], v.toLocaleString("en-IN")]);
+          var r = rows.length - 1;
+          hl[r + ",3"] = mode === "weighted" ? "done" : (a[2].length > 1 ? "swap" : "done");
+          by[o[0]] = (by[o[0]] || 0) + v; total += v;
+          f.push({ head: head, rows: cloneRows(rows), hl: Object.assign({}, hl), aux: aux(),
+            msg: a[0] + " joins to owner " + o[0] + (a[2].length > 1 ? (mode === "weighted" ? ": balance × weight " + o[1] + " = " + v.toLocaleString("en-IN") + ". Each owner gets their share." : ": the full balance is repeated for each owner of the joint account.") : ": only one owner, so the full balance.") });
+        });
+      });
+      f.push({ head: head, rows: rows, hl: hl, aux: aux(), msg: mode === "weighted"
+        ? "Weighted: Priya ₹1,00,000, Rahul ₹50,000, Sana ₹30,000. Grand total ₹1,80,000 is correct. Use this for financial totals."
+        : "Unweighted: Priya ₹1,50,000 and Rahul ₹1,00,000 are each true ('money in accounts I'm involved in'), but the grand total ₹2,80,000 double counts A-1. Label it as 'impact' and hide the total." });
+      return f;
+    }
+  };
+
+  // Data Vault: hash keys let hubs, links and satellites load in parallel.
+  var G_DV = {
+    directed: false,
+    nodes: { stage: [40, 110], hub_cust: [160, 50], hub_order: [160, 170], sat_cust_crm: [320, 22], sat_cust_erp: [320, 82], link_ord_cust: [330, 140], sat_order: [330, 198] },
+    edges: [["stage", "hub_cust"], ["stage", "hub_order"], ["hub_cust", "sat_cust_crm"], ["hub_cust", "sat_cust_erp"], ["hub_cust", "link_ord_cust"], ["hub_order", "link_ord_cust"], ["hub_order", "sat_order"]]
+  };
+  V["dv-load"] = {
+    title: "Loading a Data Vault: hash keys vs lookups", kind: "graph", graph: G_DV,
+    modes: [["hash", "Hash keys (Data Vault 2.0)"], ["identity", "Identity keys (needs lookups)"], ["newsrc", "Add a new source system"]],
+    legend: [["active", "loading"], ["done", "loaded"], ["skip", "not built / untouched"]],
+    gen: function (_, mode) {
+      var f = [], cls = { sat_cust_erp: "skip" };
+      function fr(msg) { f.push({ cls: Object.assign({}, cls), msg: msg }); }
+      function set(ns, c) { ns.forEach(function (n) { cls[n] = c; }); }
+      var core = ["hub_cust", "hub_order", "link_ord_cust", "sat_cust_crm", "sat_order"];
+      if (mode === "newsrc") {
+        set(core, "done");
+        fr("The vault is already loaded from the CRM and the order system. Now the company buys an ERP that also holds customer data.");
+        cls.sat_cust_erp = "active"; set(core, "skip"); cls.hub_cust = "done";
+        fr("Add ONE new satellite, sat_cust_erp, hanging off the existing hub_cust (same hash key of customer_id). No existing table changes.");
+        cls.sat_cust_erp = "done";
+        fr("Done. In a star or 3NF warehouse this would mean altering dim_customer and every load that touches it. That's why Data Vault suits organisations with many changing sources.");
+        return f;
+      }
+      cls.stage = "active";
+      fr(mode === "hash" ? "Staging computes hash keys from business keys: customer_hk = SHA-256(customer_id). Every table can compute the same key independently." : "With identity (sequence) keys, a table's key only exists after the row is inserted, so other tables must look it up.");
+      cls.stage = "done";
+      if (mode === "hash") {
+        set(core, "active");
+        fr("Hubs, the link and the satellites ALL load at the same time. The link already knows customer_hk and order_hk, no lookups needed.");
+        set(core, "done");
+        fr("Loaded in one parallel step. Insert-only, every row with load_dts and record_source, so the vault is a full audit trail.");
+      } else {
+        set(["hub_cust", "hub_order"], "active"); fr("Step 1: load the hubs so they generate their keys.");
+        set(["hub_cust", "hub_order"], "done"); set(["link_ord_cust", "sat_cust_crm", "sat_order"], "active");
+        fr("Step 2: only now can the link and satellites look up the generated keys and load. Two waves instead of one, and keys differ between dev and prod.");
+        set(["link_ord_cust", "sat_cust_crm", "sat_order"], "done");
+        fr("Done, but slower and harder to parallelise across many sources. This is why Data Vault 2.0 switched to hash keys.");
+      }
+      return f;
+    }
+  };
+
+  // ================================================================ dbt (section 6b)
+  var G_DBT = {
+    directed: true,
+    nodes: { customers: [48, 50], orders: [48, 170], stg_customers: [160, 50], stg_orders: [160, 170], dim_customer: [290, 50], fct_orders: [290, 170], rpt_revenue: [420, 110] },
+    edges: [["customers", "stg_customers"], ["orders", "stg_orders"], ["stg_customers", "dim_customer"], ["stg_orders", "fct_orders"], ["dim_customer", "fct_orders"], ["fct_orders", "rpt_revenue"], ["dim_customer", "rpt_revenue"]]
+  };
+  V["dbt-dag"] = {
+    title: "How dbt runs the DAG built from ref()", kind: "graph", graph: G_DBT,
+    modes: [["run", "dbt run (threads = 4)"], ["fail", "dbt build: a test fails"], ["select", "dbt build --select +fct_orders"], ["modified", "CI: state:modified+ --defer"]],
+    legend: [["queued", "source (raw table)"], ["active", "running"], ["done", "built"], ["fail", "test failed"], ["skip", "skipped / not selected"]],
+    gen: function (_, mode) {
+      var f = [], cls = { customers: "queued", orders: "queued" }, ecls = {}, labels = {}, wave = 0;
+      var parents = {}; G_DBT.edges.forEach(function (e) { (parents[e[1]] = parents[e[1]] || []).push(e[0]); });
+      function fr(msg) { f.push({ cls: Object.assign({}, cls), ecls: Object.assign({}, ecls), labels: Object.assign({}, labels), msg: msg }); }
+      function start(ns, msg) { wave++; ns.forEach(function (n) { cls[n] = "active"; labels[n] = wave; (parents[n] || []).forEach(function (p) { ecls[p + "-" + n] = "used"; }); }); fr(msg); }
+      function finish(ns) { ns.forEach(function (n) { cls[n] = "done"; }); }
+      fr({
+        run: "dbt parses every model, finds each ref() and source(), and builds this graph. Blue = sources declared in YAML. The numbers will show the order things run in.",
+        fail: "dbt build runs models AND their tests in DAG order. Each model's tests run right after it's built.",
+        select: "--select +fct_orders means 'fct_orders and everything upstream of it'. rpt_revenue is downstream, so it isn't selected.",
+        modified: "A pull request changed only stg_orders.sql. CI compares the project with the production manifest.json to find what changed."
+      }[mode]);
+      if (mode === "select") cls.rpt_revenue = "skip";
+      if (mode === "modified") {
+        cls.stg_customers = "skip"; cls.dim_customer = "skip";
+        fr("state:modified+ selects stg_orders plus its descendants: fct_orders and rpt_revenue. stg_customers and dim_customer are unchanged: with --defer, CI reads them from PRODUCTION instead of rebuilding.");
+        start(["stg_orders"], "Wave 1: build the changed model stg_orders into the temporary CI schema, then run its tests.");
+        finish(["stg_orders"]);
+        start(["fct_orders"], "Wave 2: fct_orders. Its ref('dim_customer') is deferred, so it compiles to the production dim_customer table.");
+        finish(["fct_orders"]);
+        start(["rpt_revenue"], "Wave 3: rpt_revenue. 3 models built instead of the whole project: fast pull-request checks.");
+        finish(["rpt_revenue"]);
+        fr("CI passes. After merge, production runs the full build from main.");
+        return f;
+      }
+      start(["stg_customers", "stg_orders"], "Wave 1: both staging models only depend on sources, so they run in PARALLEL (threads = 4 allows up to 4 at once).");
+      if (mode === "fail") {
+        cls.stg_customers = "done"; cls.stg_orders = "fail";
+        fr("stg_orders is built, then its test unique(order_id) runs: 37 duplicate orders. Error severity → stg_orders is marked failed.");
+        cls.fct_orders = "skip"; cls.rpt_revenue = "skip";
+        start(["dim_customer"], "dim_customer doesn't depend on stg_orders, so it still builds. But fct_orders and rpt_revenue are SKIPPED: they'd be built on bad data.");
+        finish(["dim_customer"]);
+        fr("Result: the production fct_orders and rpt_revenue keep yesterday's good data. The job fails and alerts. With 'dbt run' then 'dbt test', the duplicates would already be in fct_orders.");
+        return f;
+      }
+      finish(["stg_customers", "stg_orders"]);
+      start(["dim_customer"], "Wave 2: dim_customer needs stg_customers, which is done. fct_orders must still wait: it also needs dim_customer.");
+      finish(["dim_customer"]);
+      start(["fct_orders"], "Wave 3: fct_orders now has both parents (stg_orders and dim_customer).");
+      finish(["fct_orders"]);
+      if (mode === "select") { fr("Done: 4 models built. rpt_revenue was not selected, so it wasn't touched."); return f; }
+      start(["rpt_revenue"], "Wave 4: rpt_revenue, the last node. dbt never needed you to write the order: it came from ref().");
+      finish(["rpt_revenue"]);
+      fr("Done in 4 waves. Add a new model with ref('fct_orders') and dbt places it automatically.");
+      return f;
+    }
+  };
+
+  // Incremental strategies on the same table and the same new batch.
+  V["dbt-incremental"] = {
+    title: "Incremental models: what each run does to fct_orders", kind: "table",
+    modes: [["table", "Plain table (full rebuild)"], ["append", "Incremental: append"], ["merge", "Incremental: merge on order_id"], ["late", "Merge + a late row"]],
+    legend: [["done", "inserted"], ["cmp", "updated"], ["swap", "duplicate / missed"]],
+    gen: function (_, mode) {
+      var head = ["order_id", "status", "amount", "updated_at"];
+      var rows = [["O1", "shipped", 500, "03-01 10:00"], ["O2", "pending", 300, "03-02 09:00"]];
+      var batch = [["O2", "delivered", 300, "03-03 08:00"], ["O3", "pending", 800, "03-03 11:00"]];
+      if (mode === "late") batch.push(["O4", "pending", 450, "03-01 18:00"]);
+      var f = [];
+      function snap(hl, msg, aux) { f.push({ head: head, rows: cloneRows(rows), hl: hl || {}, aux: aux || [], msg: msg }); }
+      function bItems(list) { return list.map(function (b) { return b[0] + " " + b[1] + " @" + b[3]; }); }
+      snap({}, "fct_orders after yesterday's run. max(updated_at) in the table is 03-02 09:00. Since then the source changed: O2 was delivered and O3 was placed" + (mode === "late" ? ", and a phone that was offline finally synced O4, which was placed on 03-01 18:00." : "."),
+        [{ label: "source rows changed since yesterday", items: bItems(batch) }]);
+      if (mode === "table") {
+        rows = [["O1", "shipped", 500, "03-01 10:00"], ["O2", "delivered", 300, "03-03 08:00"], ["O3", "pending", 800, "03-03 11:00"]];
+        snap({ "0,0": "done", "0,1": "done", "0,2": "done", "1,0": "done", "1,1": "done", "1,2": "done", "2,0": "done", "2,1": "done", "2,2": "done" },
+          "materialized='table': dbt rebuilds the WHOLE table from the source into a temp table and swaps it in. Always correct, but here 3 rows; in real life 500 million, every night.");
+        snap({}, "Simple and safe. Switch to incremental only when this full rebuild is too slow or costs too much capacity.");
+        return f;
+      }
+      var filter = "03-02 09:00";
+      var sel = batch.filter(function (b) { return b[3] > filter; });
+      snap({}, "is_incremental() is true, so the model adds: WHERE updated_at > (SELECT max(updated_at) FROM {{ this }}) = '" + filter + "'.",
+        [{ label: "selected for this run", items: bItems(sel), hl: sel.map(function () { return "cmp"; }) }].concat(mode === "late" ? [{ label: "filtered out", items: bItems(batch.filter(function (b) { return b[3] <= filter; })), hl: ["swap"] }] : []));
+      if (mode === "append") {
+        rows.push(batch[0].slice()); rows.push(batch[1].slice());
+        snap({ "2,0": "swap", "2,1": "swap", "2,2": "swap", "1,0": "swap", "1,1": "swap", "1,2": "swap", "3,0": "done", "3,1": "done", "3,2": "done" },
+          "append inserts both rows. O3 is fine, but O2 now appears TWICE (pending and delivered). Revenue for O2 is counted double.");
+        snap({}, "append is only right for immutable events (clicks, logs). For rows that change, use merge with a unique_key.");
+        return f;
+      }
+      rows[1] = batch[0].slice(); rows.push(batch[1].slice());
+      var hl = { "1,0": "cmp", "1,1": "cmp", "1,2": "cmp", "2,0": "done", "2,1": "done", "2,2": "done" };
+      snap(hl, "MERGE ON order_id: O2 matches an existing row → UPDATE to delivered. O3 doesn't match → INSERT. One row per order, always.");
+      if (mode === "merge") { snap({}, "Correct and cheap: only 2 rows processed instead of the whole table. This is the dbt-fabric default strategy."); return f; }
+      snap(hl, "But O4 is missing! Its updated_at (03-01 18:00) is older than the table's max, so the filter skipped it, and it will be skipped on every future run too.",
+        [{ label: "never loaded", items: ["O4 pending @03-01 18:00"], hl: ["swap"] }]);
+      rows.push(batch[2].slice());
+      snap({ "0,0": "cmp", "1,0": "cmp", "3,0": "done", "3,1": "done", "3,2": "done" },
+        "Fix: a 3-day lookback, WHERE updated_at > max - 3 days. O1, O2 and O3 are reprocessed (merge makes that harmless) and O4 is finally inserted.",
+        [{ label: "selected with lookback", items: ["O1 @03-01 10:00", "O4 @03-01 18:00", "O2 @03-03 08:00", "O3 @03-03 11:00"], hl: ["cmp", "done", "cmp", "cmp"] }]);
+      snap({}, "Late data is the #1 incremental bug. Lookback + merge (or microbatch with lookback), plus an occasional --full-refresh, keeps the table complete.");
+      return f;
+    }
+  };
+
+  // Three snapshot runs with the timestamp and check strategies.
+  V["dbt-snapshot"] = {
+    title: "dbt snapshot: three runs over three months", kind: "table",
+    modes: [["timestamp", "strategy: timestamp"], ["check", "strategy: check, check_cols: [city]"]],
+    legend: [["done", "new version"], ["swap", "closed (dbt_valid_to set)"], ["cmp", "compared"]],
+    gen: function (_, mode) {
+      var head = ["customer_id", "city", "phone", "updated_at", "dbt_valid_from", "dbt_valid_to"];
+      var rows = [], f = [], ts = mode === "timestamp";
+      function snap(hl, msg, src) { f.push({ head: head, rows: cloneRows(rows), hl: hl || {}, aux: src ? [{ label: "source.customers right now", items: src }] : [], msg: msg }); }
+      snap({}, "The snapshot table starts empty. The source app keeps only the CURRENT state of each customer.", ["C-1 Mumbai 98200 @Jan 01", "C-2 Delhi 98100 @Jan 01"]);
+      rows.push(["C-1", "Mumbai", "98200", "Jan 01", ts ? "Jan 01" : "Jan 02", "9999-12-31"]);
+      rows.push(["C-2", "Delhi", "98100", "Jan 01", ts ? "Jan 01" : "Jan 02", "9999-12-31"]);
+      snap({ "0,0": "done", "0,1": "done", "0,2": "done", "0,3": "done", "0,4": "done", "1,0": "done", "1,1": "done", "1,2": "done", "1,3": "done", "1,4": "done" },
+        "Run 1 (Jan 02): every customer is new, so each gets a first version, valid until 9999-12-31 (the current marker)." + (ts ? " With timestamp, dbt_valid_from = the row's updated_at." : " With check, dbt_valid_from = the snapshot run time."),
+        ["C-1 Mumbai 98200 @Jan 01", "C-2 Delhi 98100 @Jan 01"]);
+      var src2 = ["C-1 Pune 98200 @Mar 15", "C-2 Delhi 98111 @Mar 10"];
+      snap({ "0,0": "cmp", "0,2": "cmp", "1,0": "cmp", "1,2": "cmp" }, ts
+        ? "Run 2 (Mar 16): compare updated_at. C-1: Mar 15 > Jan 01 → changed (moved to Pune). C-2: Mar 10 > Jan 01 → changed too (only the phone number was edited)."
+        : "Run 2 (Mar 16): compare check_cols = [city]. C-1: Mumbai ≠ Pune → changed. C-2: Delhi = Delhi → NOT changed, even though the phone was edited.", src2);
+      rows[0][5] = ts ? "Mar 15" : "Mar 16";
+      rows.push(["C-1", "Pune", "98200", "Mar 15", ts ? "Mar 15" : "Mar 16", "9999-12-31"]);
+      var hl = { "0,4": "swap", "2,0": "done", "2,1": "done", "2,2": "done", "2,3": "done", "2,4": "done" };
+      if (ts) {
+        rows[1][5] = "Mar 10";
+        rows.push(["C-2", "Delhi", "98111", "Mar 10", "Mar 10", "9999-12-31"]);
+        hl["1,4"] = "swap"; ["3,0", "3,1", "3,2", "3,3", "3,4"].forEach(function (k) { hl[k] = "done"; });
+        snap(hl, "Both customers get a closed old version and a new current version. C-2 now has a version that differs only by phone number: timestamp tracks EVERY change the source makes.", src2);
+      } else {
+        snap(hl, "Only C-1 gets a new version. C-2 keeps its single version; the snapshot still shows the OLD phone 98100, because non-check columns don't trigger updates. Choose check_cols carefully.", src2);
+      }
+      var src3 = ["C-1 Pune 98200 @Mar 15", "(C-2 deleted in the app)"];
+      var c2 = -1; rows.forEach(function (r, i) { if (r[0] === "C-2" && r[5] === "9999-12-31") c2 = i; });
+      rows[c2][5] = "Jun 11";
+      var h3 = {}; h3[c2 + ",4"] = "swap";
+      snap(h3, "Run 3 (Jun 11): C-1 is unchanged (no new row). C-2 has vanished from the source. With hard_deletes: invalidate, its current version is closed at the run time.", src3);
+      snap({}, ts
+        ? "Final history: C-1 Mumbai → Pune, C-2 with a phone change and then deleted. Build dim_customer on top: dbt_scd_id as the key, is_current where dbt_valid_to = 9999-12-31."
+        : "Final history: C-1 Mumbai → Pune, C-2 deleted. The phone edit was ignored by design. Build dim_customer on top of this table, never full-refresh it: this is the only place the history exists.");
+      return f;
+    }
+  };
+
   // ================================================================ AI/ML FOR DATA ENGINEERS (section 11)
   V["pit-join"] = {
     title: "Join features to labels: latest value vs point-in-time", kind: "table",

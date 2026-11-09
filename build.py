@@ -24,7 +24,7 @@ CONTENT = ROOT / "content"
 ASSETS = ROOT / "assets"
 OUT = ROOT / "docs"
 
-# The 11 sections of the curriculum, in learning order.
+# The 13 sections of the curriculum, in learning order.
 SECTIONS = [
     ("01-python", "Python & DSA", "🐍",
      "Python from zero, data structures & algorithms, problem-solving patterns, FastAPI and REST APIs, with LeetCode/HackerRank practice."),
@@ -38,6 +38,10 @@ SECTIONS = [
      "Spark internals, partitioning and performance tuning on Fabric."),
     ("06-warehouses-lakehouses", "Warehouses & Lakehouses", "🏛️",
      "Fabric Lakehouse, Warehouse, OneLake, Delta and medallion modelling, plus Snowflake, Databricks, BigQuery, Redshift and Synapse."),
+    ("06a-data-modeling", "Data Modeling", "📐",
+     "ER diagrams, Kimball dimensional modelling, fact and dimension patterns, every SCD type, bridge tables, Inmon and Data Vault, built in Fabric."),
+    ("06b-dbt", "dbt (data build tool)", "🧱",
+     "Models, ref() and the DAG, sources, materializations, incremental models, snapshots, macros, tests and deployment with dbt jobs in Fabric."),
     ("07-cloud", "Cloud (Azure, AWS, GCP)", "☁️",
      "Azure storage, compute, identity, networking, Terraform, cost and Fabric capacity, with AWS and GCP mapped side by side."),
     ("08-streaming", "Streaming", "🌊",
