@@ -52,6 +52,8 @@ SECTIONS = [
      "Freshness checks, schema-change alerts, lineage and anomaly detection in Fabric."),
     ("11-ai-ml-for-de", "AI/ML for Data Engineers", "🤖",
      "Feature pipelines, embeddings and vector databases, LLMs inside ETL, RAG, MLOps, data quality for ML and the AI features of Microsoft Fabric."),
+    ("12-capstone-interview-prep", "Capstone & Interview Prep", "🎯",
+     "System-design interviews (design a pipeline for X), behavioural prep, and an end-to-end capstone: API → OneLake medallion → star schema → Power BI with CI/CD and monitoring."),
 ]
 
 MD_EXTENSIONS = ["fenced_code", "tables", "md_in_html", "toc", "attr_list", "codehilite", "admonition", "sane_lists"]
