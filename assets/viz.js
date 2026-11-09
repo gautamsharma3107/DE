@@ -28,6 +28,34 @@
 
   var LEGEND_SORT = [["cmp", "comparing"], ["swap", "swapping / writing"], ["pivot", "pivot / key"], ["done", "in final place"]];
 
+  // ================================================================ ASYNC / EVENT LOOP (section 1)
+  V["py-async"] = {
+    title: "The event loop: three downloads, ONE thread", kind: "table",
+    legend: [["active", "running on the thread"], ["cmp", "waiting on the network"], ["done", "finished"]],
+    gen: function () {
+      var f = [], head = ["task", "code position", "status"];
+      var st = [["fetch(page1)", "created", ""], ["fetch(page2)", "created", ""], ["fetch(page3)", "created", ""]];
+      function rows() { return st.map(function (r) { return r.slice(0, 3); }); }
+      function fr(hl, msg, loop) { f.push({ head: head, rows: rows(), hl: hl, msg: msg, aux: [{ label: "event loop ready-queue", items: loop || [] }] }); }
+      fr({}, "asyncio.gather(fetch(p1), fetch(p2), fetch(p3)). Three coroutines exist, nothing has run. The event loop owns the one and only thread and picks tasks from its ready-queue.", ["p1", "p2", "p3"]);
+      st[0] = ["fetch(page1)", "await client.get(...)", "sent request, now waiting"];
+      fr({ "0,0": "active", "0,1": "cmp" }, "The loop runs p1. It executes until the await: the HTTP request is SENT, and await says 'wake me when the response arrives'. p1 steps aside voluntarily — nothing blocks.", ["p2", "p3"]);
+      st[1] = ["fetch(page2)", "await client.get(...)", "sent request, now waiting"];
+      fr({ "1,0": "active", "1,1": "cmp", "0,1": "cmp" }, "The thread is free, so the loop immediately runs p2 up to ITS await. Two requests are now in flight while zero CPU is used.", ["p3"]);
+      st[2] = ["fetch(page3)", "await client.get(...)", "sent request, now waiting"];
+      fr({ "2,0": "active", "2,1": "cmp", "0,1": "cmp", "1,1": "cmp" }, "Same for p3. All three downloads overlap. This is the whole trick: await marks the safe pause points, the loop fills every pause with other work.", []);
+      st[1] = ["fetch(page2)", "r.json() after await", "response arrived!"];
+      fr({ "1,0": "active", "1,2": "active", "0,1": "cmp", "2,1": "cmp" }, "page2's response lands first (networks are unpredictable). The loop wakes p2 exactly where it paused; it parses its JSON and returns.", ["p2 ✓"]);
+      st[1][2] = "done ✔";
+      st[0] = ["fetch(page1)", "r.json() after await", "response arrived!"];
+      fr({ "0,0": "active", "1,2": "done", "2,1": "cmp" }, "p1 wakes next, parses, returns. Note every piece of YOUR code still runs one at a time on one thread — there are no locks and no race conditions between awaits.", ["p1 ✓"]);
+      st[0][2] = "done ✔"; st[2] = ["fetch(page3)", "returned", "done ✔"];
+      fr({ "0,2": "done", "1,2": "done", "2,2": "done" }, "p3 finishes. gather() returns the three results IN ORDER (p1, p2, p3) no matter who finished first. Total time = the slowest download, not the sum. One time.sleep() or requests.get() anywhere would have frozen all three — only await yields.", []);
+      return f;
+    }
+  };
+
+
   // ================================================================ DATA MODELING (section 6a)
   function cloneRows(rows) { return rows.map(function (r) { return r.slice(); }); }
 
