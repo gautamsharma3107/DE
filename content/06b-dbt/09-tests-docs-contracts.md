@@ -1,0 +1,235 @@
+---
+title: "Tests, docs & contracts"
+group: Engineering
+time: 45 min
+---
+
+# Tests, docs & contracts
+
+dbt's biggest gift is that **testing and documentation live next to the code** and run with the same command. The [Quality & Observability lesson on dbt tests](../10-quality-observability/12-dbt-tests-docs.html) covers every test type in depth. This lesson is the dbt-section view: a **testing strategy per layer**, how `dbt build` uses tests to stop bad data, **contracts** on Fabric, and documentation that the whole team can use.
+
+## A test is a query that should return nothing
+
+<div class="dg">
+<div class="dg-row">
+<span class="bx c-purple left">YAML: data_tests: [unique]<small>on fct_orders.order_id</small></span><span class="ar">dbt generates</span>
+<span class="bx c-blue left">select order_id from fct_orders<br>group by order_id having count(*) &gt; 1</span><span class="ar">0 rows → PASS<br>&gt;0 rows → FAIL / WARN</span>
+<span class="bx c-green">result</span>
+</div>
+</div>
+
+| Test type | Where | Example |
+|---|---|---|
+| **Generic (built-in)** | YAML | `unique`, `not_null`, `accepted_values`, `relationships` |
+| **Generic (package)** | YAML | `dbt_utils.expression_is_true`, `dbt_expectations.expect_column_values_to_be_between` |
+| **Custom generic** | `tests/generic/*.sql` | your own reusable `is_positive` |
+| **Singular** | `tests/*.sql` | one-off SQL: "revenue in Gold equals Silver" |
+| **Unit tests** (dbt 1.8+) | YAML | fixed input rows → expected output rows, tests *logic* not data |
+
+```yaml
+# models/marts/core/_core__models.yml
+version: 2
+models:
+  - name: fct_sales
+    description: "One row per order line. Cancelled orders excluded."
+    columns:
+      - name: sales_key
+        data_tests: [unique, not_null]
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: net_amount
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+              config:
+                severity: warn
+```
+
+## A testing strategy per layer
+
+<div class="dg">
+<div class="dg-title">What to test where</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-ghost">sources</span><small>freshness<br>unique + not_null on keys<br>"did the raw data even arrive?"</small></div>
+<div class="dg-col"><span class="bx c-blue">staging</span><small>primary key unique + not_null<br>accepted_values on status codes<br>catch source surprises early</small></div>
+<div class="dg-col"><span class="bx c-purple">intermediate</span><small>grain tests after joins<br>(unique on the new grain)<br>catch fan-outs</small></div>
+<div class="dg-col"><span class="bx c-yellow">marts</span><small>unique keys, relationships to dims<br>one current SCD row<br>reconciliation singular tests<br>unit tests on tricky logic</small></div>
+</div>
+<div class="dg-cap">Minimum bar on every model: its primary key is <b>unique</b> and <b>not_null</b>. That single habit catches most fan-out and duplication bugs.</div>
+</div>
+
+A reconciliation **singular test** for the Gold layer:
+
+```sql
+-- tests/assert_gold_revenue_matches_silver.sql
+with gold as (select sum(net_amount) as v from {{ ref('fct_sales') }}),
+     silver as (select sum(quantity * unit_price - discount) as v
+                from {{ source('shop_raw', 'order_items') }} i
+                join {{ source('shop_raw', 'orders') }} o on o.order_id = i.order_id
+                where o.status <> 'cancelled')
+select gold.v, silver.v
+from gold cross join silver
+where abs(gold.v - silver.v) > 1      -- returns a row (= fails) if they differ by more than ₹1
+```
+
+## `dbt build`: tests as gates
+
+`dbt build` runs seeds, snapshots, models **and** tests in one DAG-ordered pass. A model's tests run right after the model. If an **error**-severity test fails, everything **downstream is skipped**, so bad data never reaches the marts Power BI reads.
+
+<div class="dg">
+<div class="dg-title">dbt build when a staging test fails</div>
+<div class="dg-row">
+<span class="bx c-green">stg_orders ✔ built</span><span class="ar"></span>
+<span class="bx c-red">test: unique(order_id) ✘ 37 duplicates</span><span class="ar"></span>
+<span class="bx c-ghost">fct_sales ⏭ SKIPPED</span><span class="ar"></span>
+<span class="bx c-ghost">rpt_revenue ⏭ SKIPPED</span>
+</div>
+<div class="dg-cap">Yesterday's good fct_sales stays in place. The dbt job (or pipeline) fails and alerts. Compare that with <code>dbt run</code> followed by <code>dbt test</code>: the bad data would already be in fct_sales by the time the test complained. The DAG animation in lesson 3 shows this in "Test fails" mode.</div>
+</div>
+
+Useful test configs: `severity: warn` (report but don't block), `error_if` / `warn_if` thresholds (`">100"`), `where:` to test only recent rows, `store_failures: true` to keep the failing rows in a table for debugging.
+
+## Unit tests: testing the logic
+
+Data tests check today's data. **Unit tests** check that your SQL does the right thing on hand-made input, before it ever touches production data. Perfect for tricky CASE logic, SCD lookups and incremental filters.
+
+```yaml
+unit_tests:
+  - name: test_cancelled_orders_are_excluded
+    model: fct_sales
+    given:
+      - input: ref('int_order_lines_priced')
+        rows:
+          - {order_id: 1, product_id: 10, customer_id: 'C-1', order_status: 'delivered', quantity: 2, gross_amount: 200}
+          - {order_id: 2, product_id: 10, customer_id: 'C-1', order_status: 'cancelled', quantity: 1, gross_amount: 100}
+      - input: ref('dim_customer')
+        rows:
+          - {customer_key: 'k1', customer_id: 'C-1', is_current: 1}
+    expect:
+      rows:
+        - {order_id: 1, quantity: 2}
+```
+
+Run them in CI (`dbt test --select test_type:unit`), not in every production run.
+
+## Model contracts
+
+A **contract** promises consumers the exact columns and types of a model. If the SQL produces anything different, the build fails **before** the table is replaced.
+
+```yaml
+models:
+  - name: dim_customer
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: customer_key
+        data_type: varchar(64)
+        constraints:
+          - type: not_null
+      - name: customer_id
+        data_type: varchar(20)
+      - name: city
+        data_type: varchar(100)
+```
+
+!!! note "Contracts on Fabric Warehouse"
+    The `dbt-fabric` adapter supports contracts on `table` and `incremental` models. `not_null` is **enforced**; `primary_key`, `foreign_key` and `unique` constraints are created as `NOT ENFORCED` metadata (Fabric doesn't enforce them), must be defined at model level and need a `name`; `check` constraints aren't supported. So keep your `unique` data tests even with a contract.
+
+Use contracts on **public** marts that Power BI, other teams or other dbt projects depend on. Combine with **model versions** (`versions:` in YAML) when you need to make a breaking change without breaking consumers on day one.
+
+## Documentation
+
+Descriptions written in YAML become a searchable website with the lineage graph:
+
+```yaml
+models:
+  - name: fct_sales
+    description: '{{ doc("fct_sales") }}'       # long text kept in a markdown docs block
+    columns:
+      - name: net_amount
+        description: "Gross amount minus discounts, in INR, excluding tax."
+```
+
+```markdown
+{% docs fct_sales %}
+**Grain:** one row per order line at order time.
+Cancelled orders are excluded. Returns are in `fct_returns`.
+{% enddocs %}
+```
+
+```bash
+dbt docs generate    # builds target/index.html, manifest.json, catalog.json
+dbt docs serve       # opens the site locally
+```
+
+In a Fabric dbt job, `dbt docs generate` saves the files in the run output in OneLake; the job's **Lineage** view shows the DAG directly in Fabric.
+
+### Exposures: document who uses what
+
+```yaml
+# models/exposures.yml
+exposures:
+  - name: sales_dashboard
+    type: dashboard
+    owner: {name: Sales Analytics, email: sales-analytics@shopkart.in}
+    url: https://app.powerbi.com/groups/…/reports/…
+    depends_on:
+      - ref('fct_sales')
+      - ref('dim_customer')
+```
+
+Exposures appear as the final nodes of the lineage graph, and `dbt build --select +exposure:sales_dashboard` rebuilds exactly what the dashboard needs.
+
+## Practice
+
+<div class="q" markdown="1">
+#### 1. Minimum tests <span class="tag easy">Easy</span>
+`dim_product` has `product_key` (surrogate), `product_id` (business key, SCD2), `category`. Write the YAML for sensible tests.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```yaml
+models:
+  - name: dim_product
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+      - name: product_id
+        data_tests: [not_null]          # not unique: SCD2 has several versions
+      - name: category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Electronics', 'Home', 'Fashion', 'Unknown']
+```
+Plus a singular test: `select product_id from {{ ref('dim_product') }} where is_current = 1 group by product_id having count(*) > 1`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. run + test vs build <span class="tag medium">Medium</span>
+Why is `dbt build` safer than `dbt run && dbt test` in production?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+With `run` then `test`, every model is rebuilt first, so a bad staging model has already flowed into the marts before any test runs. `build` tests each model right after building it and skips its descendants on failure, so production marts keep their last good version.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Interview: "How do you make sure dbt models are correct?" <span class="tag medium">Medium</span>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+"Several layers. Source freshness and key tests on raw data. Unique and not_null on every model's primary key, relationships from facts to dimensions, and accepted values on codes. Singular tests that reconcile Gold totals with Silver. Unit tests for complex logic, run in CI on every pull request. Contracts on public marts so column changes can't break Power BI silently. In production I use dbt build so a failing test stops downstream models, with store_failures to debug and alerts from the Fabric pipeline."
+</details>
+</div>
+
+Next: commands, selectors, environments and deploying dbt with Fabric and GitHub Actions.
