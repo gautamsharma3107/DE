@@ -15,7 +15,7 @@ and quality/observability. From PySpark onward the focus is **Microsoft Fabric**
 
 | Section | Status |
 |---|---|
-| 1. Python & DSA (36 lessons: Python basics → OOP → DSA with LeetCode/HackerRank practice, 24 step-by-step algorithm animations, REST APIs and FastAPI) | Done |
+| 1. Python & DSA (50 lessons: Python basics including input/output, built-ins and collections, lambda/map/filter/reduce, scope and closures → OOP, type hints, dataclasses and enums → regex, dates and time zones, unittest/pytest → DSA with LeetCode/HackerRank practice, 24 step-by-step algorithm animations, REST APIs and FastAPI) | Done |
 | 2. SQL (17 lessons: SELECT/FROM/WHERE → joins, CTEs, window functions, execution plans, normalisation, star schemas, SCDs; every lesson has live SQL editors) | Done |
 | 3. PySpark & DataFrames (18 lessons: Spark architecture in Fabric, RDD vs DataFrame, Fabric notebooks & Lakehouses, reading CSV/JSON/Parquet/Delta, schemas, transformations, aggregations, joins, window functions, Spark SQL, data cleaning, UDFs, performance tuning, Delta Lake MERGE/time travel, LeetCode-style practice and a Bronze→Silver→Gold project) | Done |
 | 9. Engineering Basics (21 lessons: Git basics, branching/merging/rebasing, PRs & Git Flow, Fabric Git integration, Linux commands/permissions/shell scripting/cron, Docker & Compose, CI/CD with GitHub Actions and Azure DevOps, Fabric deployment pipelines & fabric-cicd, pytest for PySpark, data quality checks, Great Expectations & dbt tests, ruff/mypy/pre-commit, venv/pyenv/Poetry/uv & Fabric environments, logging & error handling, packaging, documentation, a project and interview practice; 8 new step-by-step animations) | Done |

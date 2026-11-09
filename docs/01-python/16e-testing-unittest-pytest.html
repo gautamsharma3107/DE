@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing Python code: unittest &amp; pytest · DE Study Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" aria-label="Open menu">☰</button>
+  <a class="topbar-title" href="../index.html">DE Study Hub</a>
+  <button id="theme-btn" aria-label="Toggle dark mode">🌓</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar"><a class="brand" href="../index.html">📘 DE Study Hub</a><input id="search" type="search" placeholder="Search lessons…" autocomplete="off"><div id="search-results"></div><details class="nav-section" open><summary>🐍 Python &amp; DSA</summary><ul><li class="nav-group">Python Basics</li><li><a data-lesson="01-python/01-getting-started.html" href="../01-python/01-getting-started.html">Getting Started with Python</a></li><li><a data-lesson="01-python/02-variables-and-data-types.html" href="../01-python/02-variables-and-data-types.html">Variables, Data Types &amp; Operators</a></li><li><a data-lesson="01-python/02a-input-and-output.html" href="../01-python/02a-input-and-output.html">Input &amp; Output: print(), input() and formatting</a></li><li><a data-lesson="01-python/03-strings.html" href="../01-python/03-strings.html">Strings</a></li><li><a data-lesson="01-python/04-lists-and-tuples.html" href="../01-python/04-lists-and-tuples.html">Lists &amp; Tuples</a></li><li><a data-lesson="01-python/05-sets-and-dictionaries.html" href="../01-python/05-sets-and-dictionaries.html">Sets &amp; Dictionaries</a></li><li><a data-lesson="01-python/05a-builtins-and-collections.html" href="../01-python/05a-builtins-and-collections.html">Built-in functions, unpacking &amp; the collections module</a></li><li><a data-lesson="01-python/06-control-flow.html" href="../01-python/06-control-flow.html">Control Flow (if, for, while)</a></li><li><a data-lesson="01-python/07-comprehensions.html" href="../01-python/07-comprehensions.html">Comprehensions</a></li><li><a data-lesson="01-python/08-functions.html" href="../01-python/08-functions.html">Functions</a></li><li><a data-lesson="01-python/08a-lambda-map-filter-reduce.html" href="../01-python/08a-lambda-map-filter-reduce.html">Lambda, map, filter, reduce &amp; sorting with key</a></li><li><a data-lesson="01-python/08b-args-scope-closures.html" href="../01-python/08b-args-scope-closures.html">*args &amp; **kwargs, scope (LEGB) &amp; closures</a></li><li class="nav-group">Python Intermediate</li><li><a data-lesson="01-python/09-iterators-and-generators.html" href="../01-python/09-iterators-and-generators.html">Iterators &amp; Generators</a></li><li><a data-lesson="01-python/10-decorators.html" href="../01-python/10-decorators.html">Decorators</a></li><li><a data-lesson="01-python/11-oop-classes-and-objects.html" href="../01-python/11-oop-classes-and-objects.html">OOP 1: Classes, Objects &amp; Encapsulation</a></li><li><a data-lesson="01-python/12-oop-inheritance-polymorphism.html" href="../01-python/12-oop-inheritance-polymorphism.html">OOP 2: Inheritance, Polymorphism &amp; Magic Methods</a></li><li><a data-lesson="01-python/12a-type-hints-dataclasses-enums.html" href="../01-python/12a-type-hints-dataclasses-enums.html">Type hints, dataclasses &amp; enums</a></li><li><a data-lesson="01-python/13-exception-handling.html" href="../01-python/13-exception-handling.html">Exception Handling</a></li><li><a data-lesson="01-python/14-file-handling.html" href="../01-python/14-file-handling.html">File Handling (text, CSV, JSON, Parquet)</a></li><li><a data-lesson="01-python/15-modules-packages-venv.html" href="../01-python/15-modules-packages-venv.html">Modules, Packages &amp; Virtual Environments</a></li><li><a data-lesson="01-python/16-python-for-data-engineers.html" href="../01-python/16-python-for-data-engineers.html">Python Toolkit for Data Engineers</a></li><li><a data-lesson="01-python/16a-pandas-deep-dive.html" href="../01-python/16a-pandas-deep-dive.html">pandas Deep Dive for Data Engineers</a></li><li><a data-lesson="01-python/16b-concurrency-and-async.html" href="../01-python/16b-concurrency-and-async.html">Concurrency &amp; async: fast API ingestion</a></li><li><a data-lesson="01-python/16c-regex-deep-dive.html" href="../01-python/16c-regex-deep-dive.html">Regular expressions (regex) in depth</a></li><li><a data-lesson="01-python/16d-dates-and-times.html" href="../01-python/16d-dates-and-times.html">Dates, times &amp; time zones in depth</a></li><li><a class="active" data-lesson="01-python/16e-testing-unittest-pytest.html" href="../01-python/16e-testing-unittest-pytest.html">Testing Python code: unittest &amp; pytest</a></li><li class="nav-group">Data Structures &amp; Algorithms</li><li><a data-lesson="01-python/17-big-o.html" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems</a></li><li><a data-lesson="01-python/18-arrays-and-hashing.html" href="../01-python/18-arrays-and-hashing.html">Arrays, Hashing, Two Pointers &amp; Sliding Window</a></li><li><a data-lesson="01-python/19-linked-lists.html" href="../01-python/19-linked-lists.html">Linked Lists</a></li><li><a data-lesson="01-python/20-stacks-and-queues.html" href="../01-python/20-stacks-and-queues.html">Stacks &amp; Queues</a></li><li><a data-lesson="01-python/21-recursion-and-backtracking.html" href="../01-python/21-recursion-and-backtracking.html">Recursion &amp; Backtracking</a></li><li><a data-lesson="01-python/22-sorting.html" href="../01-python/22-sorting.html">Sorting Algorithms</a></li><li><a data-lesson="01-python/23-searching-binary-search.html" href="../01-python/23-searching-binary-search.html">Searching &amp; Binary Search</a></li><li><a data-lesson="01-python/24-trees.html" href="../01-python/24-trees.html">Trees &amp; Binary Search Trees</a></li><li><a data-lesson="01-python/25-heaps.html" href="../01-python/25-heaps.html">Heaps &amp; Priority Queues</a></li><li><a data-lesson="01-python/26-graphs.html" href="../01-python/26-graphs.html">Graphs (BFS, DFS, Topological Sort)</a></li><li><a data-lesson="01-python/27-greedy.html" href="../01-python/27-greedy.html">Greedy Algorithms</a></li><li><a data-lesson="01-python/28-dynamic-programming.html" href="../01-python/28-dynamic-programming.html">Dynamic Programming</a></li><li><a data-lesson="01-python/28a-problem-solving-strategies.html" href="../01-python/28a-problem-solving-strategies.html">Problem-Solving Strategies (how to approach any problem)</a></li><li><a data-lesson="01-python/28b-patterns-arrays-and-strings.html" href="../01-python/28b-patterns-arrays-and-strings.html">Problem-Solving Patterns 1: arrays, strings &amp; lists</a></li><li><a data-lesson="01-python/28c-patterns-recursion-greedy-dp.html" href="../01-python/28c-patterns-recursion-greedy-dp.html">Problem-Solving Patterns 2: recursion, D&amp;C, backtracking, greedy, DP</a></li><li><a data-lesson="01-python/28d-how-to-identify-the-pattern.html" href="../01-python/28d-how-to-identify-the-pattern.html">How to Identify the Right Pattern</a></li><li><a data-lesson="01-python/29-dsa-practice-roadmap.html" href="../01-python/29-dsa-practice-roadmap.html">DSA Practice Roadmap (curated problem list)</a></li><li><a data-lesson="01-python/30-algorithm-visualizer.html" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations)</a></li><li class="nav-group">APIs &amp; FastAPI</li><li><a data-lesson="01-python/31-how-apis-work.html" href="../01-python/31-how-apis-work.html">How APIs Work (HTTP, REST, Methods, Status Codes)</a></li><li><a data-lesson="01-python/32-fastapi-basics.html" href="../01-python/32-fastapi-basics.html">FastAPI 1: Your First API, Routing &amp; Parameters</a></li><li><a data-lesson="01-python/33-fastapi-models.html" href="../01-python/33-fastapi-models.html">FastAPI 2: Request &amp; Response Models (Pydantic)</a></li><li><a data-lesson="01-python/34-fastapi-crud.html" href="../01-python/34-fastapi-crud.html">FastAPI 3: Full CRUD API with a Database</a></li><li><a data-lesson="01-python/35-fastapi-middleware-auth.html" href="../01-python/35-fastapi-middleware-auth.html">FastAPI 4: Dependencies, Middleware &amp; Authentication</a></li><li><a data-lesson="01-python/36-fastapi-testing-project.html" href="../01-python/36-fastapi-testing-project.html">FastAPI 5: Testing, Project Structure &amp; Deployment</a></li></ul></details><details class="nav-section" ><summary>🗃️ SQL</summary><ul><li class="nav-group">SQL Basics</li><li><a data-lesson="02-sql/01-what-is-sql.html" href="../02-sql/01-what-is-sql.html">What is SQL? (and how to practise)</a></li><li><a data-lesson="02-sql/02-select-from.html" href="../02-sql/02-select-from.html">SELECT and FROM</a></li><li><a data-lesson="02-sql/03-where.html" href="../02-sql/03-where.html">WHERE (filtering rows)</a></li><li><a data-lesson="02-sql/04-order-by-limit.html" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP</a></li><li><a data-lesson="02-sql/05-functions-case-null.html" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling</a></li><li class="nav-group">SQL Core</li><li><a data-lesson="02-sql/06-aggregates-group-by.html" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING</a></li><li><a data-lesson="02-sql/07-joins.html" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self)</a></li><li><a data-lesson="02-sql/08-subqueries.html" href="../02-sql/08-subqueries.html">Subqueries</a></li><li><a data-lesson="02-sql/09-ctes.html" href="../02-sql/09-ctes.html">CTEs (WITH) &amp; Recursive Queries</a></li><li><a data-lesson="02-sql/10-set-operations.html" href="../02-sql/10-set-operations.html">Set Operations (UNION, INTERSECT, EXCEPT)</a></li><li class="nav-group">SQL Advanced</li><li><a data-lesson="02-sql/11-window-functions.html" href="../02-sql/11-window-functions.html">Window Functions</a></li><li><a data-lesson="02-sql/12-ddl-dml-transactions.html" href="../02-sql/12-ddl-dml-transactions.html">Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a></li><li><a data-lesson="02-sql/13-indexes-execution-plans.html" href="../02-sql/13-indexes-execution-plans.html">Indexes, Execution Plans &amp; Query Tuning</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="02-sql/14-normalisation.html" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF)</a></li><li><a data-lesson="02-sql/15-star-schema-facts-dimensions.html" href="../02-sql/15-star-schema-facts-dimensions.html">Star Schema, Fact &amp; Dimension Tables, SCDs</a></li><li class="nav-group">Practice</li><li><a data-lesson="02-sql/16-sql-interview-practice.html" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems)</a></li><li><a data-lesson="02-sql/17-sql-playground.html" href="../02-sql/17-sql-playground.html">SQL Playground (free practice)</a></li></ul></details><details class="nav-section" ><summary>⚡ PySpark &amp; DataFrames</summary><ul><li class="nav-group">Spark Foundations</li><li><a data-lesson="03-pyspark/01-overview.html" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="03-pyspark/02-spark-architecture.html" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric)</a></li><li><a data-lesson="03-pyspark/03-rdd-dataframe-dataset.html" href="../03-pyspark/03-rdd-dataframe-dataset.html">RDDs vs DataFrames vs Datasets</a></li><li><a data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html" href="../03-pyspark/04-fabric-notebooks-lakehouse.html">Fabric notebooks &amp; Lakehouses</a></li><li class="nav-group">DataFrame Basics</li><li><a data-lesson="03-pyspark/05-creating-reading-dataframes.html" href="../03-pyspark/05-creating-reading-dataframes.html">Creating &amp; reading DataFrames</a></li><li><a data-lesson="03-pyspark/06-schemas-data-types.html" href="../03-pyspark/06-schemas-data-types.html">Schemas &amp; data types</a></li><li><a data-lesson="03-pyspark/07-core-transformations.html" href="../03-pyspark/07-core-transformations.html">select, filter, withColumn, drop, alias</a></li><li><a data-lesson="03-pyspark/08-column-functions.html" href="../03-pyspark/08-column-functions.html">Column functions: when, strings, dates, math</a></li><li class="nav-group">Combine &amp; Summarise</li><li><a data-lesson="03-pyspark/09-aggregations-pivot.html" href="../03-pyspark/09-aggregations-pivot.html">Aggregations: groupBy, agg, pivot</a></li><li><a data-lesson="03-pyspark/10-joins.html" href="../03-pyspark/10-joins.html">Joins: inner, outer, semi, anti, cross</a></li><li><a data-lesson="03-pyspark/11-window-functions.html" href="../03-pyspark/11-window-functions.html">Window functions in PySpark</a></li><li><a data-lesson="03-pyspark/12-spark-sql-temp-views.html" href="../03-pyspark/12-spark-sql-temp-views.html">Spark SQL &amp; temp views</a></li><li class="nav-group">Clean &amp; Customise</li><li><a data-lesson="03-pyspark/13-data-cleaning.html" href="../03-pyspark/13-data-cleaning.html">Nulls, duplicates &amp; data cleaning</a></li><li><a data-lesson="03-pyspark/14-udfs-pandas-udfs.html" href="../03-pyspark/14-udfs-pandas-udfs.html">UDFs &amp; pandas UDFs</a></li><li class="nav-group">Performance &amp; Delta</li><li><a data-lesson="03-pyspark/15-partitioning-performance.html" href="../03-pyspark/15-partitioning-performance.html">Partitioning, caching &amp; performance tuning</a></li><li><a data-lesson="03-pyspark/16-delta-lake-fabric.html" href="../03-pyspark/16-delta-lake-fabric.html">Delta Lake in Fabric: write, MERGE, time travel</a></li><li class="nav-group">Practice</li><li><a data-lesson="03-pyspark/17-pyspark-interview-practice.html" href="../03-pyspark/17-pyspark-interview-practice.html">PySpark interview practice</a></li><li><a data-lesson="03-pyspark/18-project-medallion-pipeline.html" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric</a></li></ul></details><details class="nav-section" ><summary>🔁 ETL/ELT &amp; Orchestration</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="04-etl-orchestration/01-overview.html" href="../04-etl-orchestration/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="04-etl-orchestration/02-etl-vs-elt.html" href="../04-etl-orchestration/02-etl-vs-elt.html">ETL vs ELT: when to use which</a></li><li><a data-lesson="04-etl-orchestration/03-batch-pipeline-design.html" href="../04-etl-orchestration/03-batch-pipeline-design.html">Batch pipeline design: full, incremental, idempotent</a></li><li><a data-lesson="04-etl-orchestration/04-orchestration-concepts.html" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers</a></li><li class="nav-group">Fabric Data Factory</li><li><a data-lesson="04-etl-orchestration/05-fabric-data-factory-tour.html" href="../04-etl-orchestration/05-fabric-data-factory-tour.html">Fabric Data Factory: a guided tour</a></li><li><a data-lesson="04-etl-orchestration/06-copy-activity-copy-job.html" href="../04-etl-orchestration/06-copy-activity-copy-job.html">Ingesting data: Copy activity, Copy job and Mirroring</a></li><li><a data-lesson="04-etl-orchestration/07-dataflows-gen2.html" href="../04-etl-orchestration/07-dataflows-gen2.html">Dataflows Gen2: low-code transformation with Power Query</a></li><li><a data-lesson="04-etl-orchestration/08-notebook-sql-activities.html" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines</a></li><li><a data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">Parameters, expressions and control flow</a></li><li class="nav-group">Running in production</li><li><a data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions</a></li><li><a data-lesson="04-etl-orchestration/11-retries-errors-alerts.html" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting</a></li><li><a data-lesson="04-etl-orchestration/12-monitoring-logging.html" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines</a></li><li><a data-lesson="04-etl-orchestration/13-orchestration-patterns.html" href="../04-etl-orchestration/13-orchestration-patterns.html">Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a></li><li class="nav-group">Other orchestrators</li><li><a data-lesson="04-etl-orchestration/14-azure-data-factory.html" href="../04-etl-orchestration/14-azure-data-factory.html">Azure Data Factory, and how it maps to Fabric</a></li><li><a data-lesson="04-etl-orchestration/15-apache-airflow.html" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs</a></li><li><a data-lesson="04-etl-orchestration/16-dagster-prefect.html" href="../04-etl-orchestration/16-dagster-prefect.html">Dagster and Prefect, and choosing an orchestrator</a></li><li class="nav-group">Practice</li><li><a data-lesson="04-etl-orchestration/17-project-medallion-orchestration.html" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric</a></li><li><a data-lesson="04-etl-orchestration/18-interview-practice.html" href="../04-etl-orchestration/18-interview-practice.html">ETL and orchestration interview practice</a></li></ul></details><details class="nav-section" ><summary>🚀 Processing at Scale</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="05-processing-at-scale/01-overview.html" href="../05-processing-at-scale/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Spark Internals</li><li><a data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks</a></li><li><a data-lesson="05-processing-at-scale/03-shuffles.html" href="../05-processing-at-scale/03-shuffles.html">Shuffles: what they are and how to avoid them</a></li><li><a data-lesson="05-processing-at-scale/04-partitioning-strategies.html" href="../05-processing-at-scale/04-partitioning-strategies.html">Partitioning strategies: repartition, coalesce and layout</a></li><li><a data-lesson="05-processing-at-scale/05-join-strategies.html" href="../05-processing-at-scale/05-join-strategies.html">Join strategies: broadcast, sort-merge, shuffle hash</a></li><li><a data-lesson="05-processing-at-scale/06-adaptive-query-execution.html" href="../05-processing-at-scale/06-adaptive-query-execution.html">Adaptive Query Execution (AQE)</a></li><li><a data-lesson="05-processing-at-scale/07-catalyst-tungsten-codegen.html" href="../05-processing-at-scale/07-catalyst-tungsten-codegen.html">Catalyst optimizer, Tungsten and whole-stage codegen</a></li><li class="nav-group">Memory &amp; Data Problems</li><li><a data-lesson="05-processing-at-scale/08-memory-management-spill.html" href="../05-processing-at-scale/08-memory-management-spill.html">Memory management, spill and out-of-memory errors</a></li><li><a data-lesson="05-processing-at-scale/09-caching-persistence.html" href="../05-processing-at-scale/09-caching-persistence.html">Caching and persistence levels</a></li><li><a data-lesson="05-processing-at-scale/10-data-skew.html" href="../05-processing-at-scale/10-data-skew.html">Data skew: detection and mitigation</a></li><li><a data-lesson="05-processing-at-scale/11-small-files-compaction.html" href="../05-processing-at-scale/11-small-files-compaction.html">The small file problem and compaction</a></li><li class="nav-group">Delta &amp; Fabric Tuning</li><li><a data-lesson="05-processing-at-scale/12-delta-optimization-vorder.html" href="../05-processing-at-scale/12-delta-optimization-vorder.html">Delta optimization: OPTIMIZE, Z-order, liquid clustering, V-Order</a></li><li><a data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html" href="../05-processing-at-scale/13-fabric-spark-tuning.html">Performance tuning in Fabric Spark pools</a></li><li class="nav-group">Observe &amp; Measure</li><li><a data-lesson="05-processing-at-scale/14-spark-ui-query-plans.html" href="../05-processing-at-scale/14-spark-ui-query-plans.html">Monitoring: Spark UI, query plans and the DAG</a></li><li><a data-lesson="05-processing-at-scale/15-benchmarking-profiling.html" href="../05-processing-at-scale/15-benchmarking-profiling.html">Benchmarking and profiling Spark jobs</a></li><li class="nav-group">Practice</li><li><a data-lesson="05-processing-at-scale/16-tuning-playbook-interview.html" href="../05-processing-at-scale/16-tuning-playbook-interview.html">Tuning playbook, case studies &amp; interview practice</a></li></ul></details><details class="nav-section" ><summary>🏛️ Warehouses &amp; Lakehouses</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06-warehouses-lakehouses/01-overview.html" href="../06-warehouses-lakehouses/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html" href="../06-warehouses-lakehouses/03-delta-lake-deep-dive.html">Delta Lake format deep dive</a></li><li class="nav-group">Microsoft Fabric</li><li><a data-lesson="06-warehouses-lakehouses/04-onelake-architecture.html" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">Shortcuts &amp; Mirroring</a></li><li><a data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/07-fabric-warehouse.html" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse</a></li><li><a data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">Lakehouse vs Warehouse: which to choose</a></li><li class="nav-group">Data Modelling</li><li><a data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture</a></li><li><a data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake</a></li><li class="nav-group">Other Platforms</li><li><a data-lesson="06-warehouses-lakehouses/11-snowflake.html" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake</a></li><li><a data-lesson="06-warehouses-lakehouses/12-databricks.html" href="../06-warehouses-lakehouses/12-databricks.html">Databricks</a></li><li><a data-lesson="06-warehouses-lakehouses/13-bigquery.html" href="../06-warehouses-lakehouses/13-bigquery.html">BigQuery</a></li><li><a data-lesson="06-warehouses-lakehouses/14-redshift.html" href="../06-warehouses-lakehouses/14-redshift.html">Amazon Redshift</a></li><li><a data-lesson="06-warehouses-lakehouses/15-azure-synapse.html" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics</a></li><li><a data-lesson="06-warehouses-lakehouses/16-comparing-platforms.html" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which</a></li><li class="nav-group">Cost &amp; Practice</li><li><a data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html" href="../06-warehouses-lakehouses/17-cost-optimisation.html">Cost optimisation strategies</a></li><li><a data-lesson="06-warehouses-lakehouses/18-interview-practice.html" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>📐 Data Modeling</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06a-data-modeling/01-overview.html" href="../06a-data-modeling/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06a-data-modeling/02-er-diagrams-cardinality.html" href="../06a-data-modeling/02-er-diagrams-cardinality.html">ER diagrams, keys &amp; cardinality</a></li><li><a data-lesson="06a-data-modeling/03-oltp-vs-olap.html" href="../06a-data-modeling/03-oltp-vs-olap.html">OLTP vs OLAP: normalised vs dimensional</a></li><li class="nav-group">Dimensional modelling</li><li><a data-lesson="06a-data-modeling/04-kimball-four-steps-bus-matrix.html" href="../06a-data-modeling/04-kimball-four-steps-bus-matrix.html">Kimball&#x27;s 4 steps, the bus matrix &amp; conformed dimensions</a></li><li><a data-lesson="06a-data-modeling/05-fact-table-types.html" href="../06a-data-modeling/05-fact-table-types.html">Fact table types &amp; additivity</a></li><li><a data-lesson="06a-data-modeling/06-dimension-patterns.html" href="../06a-data-modeling/06-dimension-patterns.html">Dimension patterns: role-playing, junk, degenerate, mini &amp; more</a></li><li class="nav-group">Change &amp; complexity</li><li><a data-lesson="06a-data-modeling/07-scd-types.html" href="../06a-data-modeling/07-scd-types.html">Slowly Changing Dimensions: every type, animated</a></li><li><a data-lesson="06a-data-modeling/08-scd2-in-fabric.html" href="../06a-data-modeling/08-scd2-in-fabric.html">Building SCD Type 2 in Fabric (T-SQL &amp; Delta MERGE)</a></li><li><a data-lesson="06a-data-modeling/09-many-to-many-hierarchies.html" href="../06a-data-modeling/09-many-to-many-hierarchies.html">Many-to-many, bridge tables &amp; hierarchies</a></li><li class="nav-group">Architectures</li><li><a data-lesson="06a-data-modeling/10-kimball-inmon-data-vault.html" href="../06a-data-modeling/10-kimball-inmon-data-vault.html">Kimball vs Inmon vs Data Vault 2.0</a></li><li><a data-lesson="06a-data-modeling/11-modelling-in-fabric.html" href="../06a-data-modeling/11-modelling-in-fabric.html">Modelling in Fabric: star vs OBT, Direct Lake rules, conventions</a></li><li class="nav-group">Practice</li><li><a data-lesson="06a-data-modeling/12-project-online-shop.html" href="../06a-data-modeling/12-project-online-shop.html">Project: model an online shop end to end in Fabric</a></li><li><a data-lesson="06a-data-modeling/13-interview-practice.html" href="../06a-data-modeling/13-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>🧱 dbt (data build tool)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="06b-dbt/01-overview.html" href="../06b-dbt/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="06b-dbt/02-setup-fabric.html" href="../06b-dbt/02-setup-fabric.html">Setting up dbt: Fabric dbt job &amp; VS Code</a></li><li class="nav-group">Building models</li><li><a data-lesson="06b-dbt/03-models-ref-dag.html" href="../06b-dbt/03-models-ref-dag.html">Models, ref() and the DAG</a></li><li><a data-lesson="06b-dbt/04-sources-seeds-layers.html" href="../06b-dbt/04-sources-seeds-layers.html">Sources, seeds &amp; project layers</a></li><li><a data-lesson="06b-dbt/05-materializations.html" href="../06b-dbt/05-materializations.html">Materializations: view, table, incremental, ephemeral</a></li><li class="nav-group">History &amp; scale</li><li><a data-lesson="06b-dbt/06-incremental-models.html" href="../06b-dbt/06-incremental-models.html">Incremental models in depth</a></li><li><a data-lesson="06b-dbt/07-snapshots.html" href="../06b-dbt/07-snapshots.html">Snapshots: SCD Type 2 the dbt way</a></li><li class="nav-group">Engineering</li><li><a data-lesson="06b-dbt/08-jinja-macros-packages.html" href="../06b-dbt/08-jinja-macros-packages.html">Jinja, macros &amp; packages</a></li><li><a data-lesson="06b-dbt/09-tests-docs-contracts.html" href="../06b-dbt/09-tests-docs-contracts.html">Tests, docs &amp; contracts</a></li><li><a data-lesson="06b-dbt/10-commands-ci-deployment.html" href="../06b-dbt/10-commands-ci-deployment.html">Commands, environments, CI/CD &amp; running in production</a></li><li class="nav-group">Practice</li><li><a data-lesson="06b-dbt/11-project-shop-star.html" href="../06b-dbt/11-project-shop-star.html">Project: build the shop star schema with dbt on Fabric</a></li><li><a data-lesson="06b-dbt/12-interview-practice.html" href="../06b-dbt/12-interview-practice.html">Interview practice</a></li></ul></details><details class="nav-section" ><summary>☁️ Cloud (Azure, AWS, GCP)</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="07-cloud/01-overview.html" href="../07-cloud/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="07-cloud/02-cloud-fundamentals.html" href="../07-cloud/02-cloud-fundamentals.html">Cloud computing fundamentals</a></li><li><a data-lesson="07-cloud/03-azure-organisation.html" href="../07-cloud/03-azure-organisation.html">How Azure is organised: tenants to resources</a></li><li class="nav-group">Azure services</li><li><a data-lesson="07-cloud/04-azure-storage-adls.html" href="../07-cloud/04-azure-storage-adls.html">Azure Storage: Blob Storage and ADLS Gen2</a></li><li><a data-lesson="07-cloud/05-azure-compute.html" href="../07-cloud/05-azure-compute.html">Azure compute options for data work</a></li><li class="nav-group">Identity &amp; security</li><li><a data-lesson="07-cloud/06-identity-entra-id.html" href="../07-cloud/06-identity-entra-id.html">Identity: Microsoft Entra ID, service principals and managed identities</a></li><li><a data-lesson="07-cloud/07-access-control-rbac.html" href="../07-cloud/07-access-control-rbac.html">Access control: Azure RBAC, ADLS ACLs and Fabric permissions</a></li><li><a data-lesson="07-cloud/08-key-vault-secrets.html" href="../07-cloud/08-key-vault-secrets.html">Secrets and Azure Key Vault</a></li><li><a data-lesson="07-cloud/09-networking-basics.html" href="../07-cloud/09-networking-basics.html">Networking basics: VNets, private endpoints and gateways</a></li><li class="nav-group">Operations</li><li><a data-lesson="07-cloud/10-infrastructure-as-code.html" href="../07-cloud/10-infrastructure-as-code.html">Infrastructure as Code: ARM, Bicep and Terraform</a></li><li><a data-lesson="07-cloud/10a-terraform-state-modules-environments.html" href="../07-cloud/10a-terraform-state-modules-environments.html">Terraform deep dive: state, modules and environments</a></li><li><a data-lesson="07-cloud/10b-iac-cicd-and-fabric.html" href="../07-cloud/10b-iac-cicd-and-fabric.html">IaC in CI/CD, and Terraform for Microsoft Fabric</a></li><li><a data-lesson="07-cloud/11-cost-monitoring.html" href="../07-cloud/11-cost-monitoring.html">Cost management and monitoring</a></li><li><a data-lesson="07-cloud/12-fabric-capacity-workspaces.html" href="../07-cloud/12-fabric-capacity-workspaces.html">Microsoft Fabric capacity and workspace management</a></li><li class="nav-group">Other clouds</li><li><a data-lesson="07-cloud/13-aws-for-data-engineers.html" href="../07-cloud/13-aws-for-data-engineers.html">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</a></li><li><a data-lesson="07-cloud/14-gcp-for-data-engineers.html" href="../07-cloud/14-gcp-for-data-engineers.html">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</a></li><li><a data-lesson="07-cloud/15-data-governance.html" href="../07-cloud/15-data-governance.html">Data governance in the cloud: Purview, OneLake catalog and Unity Catalog</a></li><li><a data-lesson="07-cloud/15a-purview-deep-dive.html" href="../07-cloud/15a-purview-deep-dive.html">Microsoft Purview deep dive: scan, classify, protect</a></li><li><a data-lesson="07-cloud/15b-onelake-catalog-unity-catalog.html" href="../07-cloud/15b-onelake-catalog-unity-catalog.html">Catalogs in practice: OneLake catalog and Unity Catalog</a></li><li class="nav-group">Architecture &amp; practice</li><li><a data-lesson="07-cloud/16-cloud-architecture-patterns.html" href="../07-cloud/16-cloud-architecture-patterns.html">Cloud architecture patterns for data engineering</a></li><li><a data-lesson="07-cloud/17-project-secure-lakehouse.html" href="../07-cloud/17-project-secure-lakehouse.html">Project: a secure ADLS + Fabric platform</a></li><li><a data-lesson="07-cloud/18-interview-practice.html" href="../07-cloud/18-interview-practice.html">Cloud interview practice</a></li></ul></details><details class="nav-section" ><summary>🌊 Streaming</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="08-streaming/01-overview.html" href="../08-streaming/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="08-streaming/02-batch-vs-streaming.html" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture</a></li><li class="nav-group">Apache Kafka</li><li><a data-lesson="08-streaming/03-kafka-architecture.html" href="../08-streaming/03-kafka-architecture.html">Kafka architecture: brokers, topics, partitions, offsets</a></li><li><a data-lesson="08-streaming/04-consumer-groups-offsets.html" href="../08-streaming/04-consumer-groups-offsets.html">Consumer groups, offsets, lag &amp; rebalancing</a></li><li><a data-lesson="08-streaming/05-producers-consumers-python.html" href="../08-streaming/05-producers-consumers-python.html">Producers &amp; consumers in Python</a></li><li><a data-lesson="08-streaming/06-schema-registry-avro.html" href="../08-streaming/06-schema-registry-avro.html">Schema Registry, Avro &amp; JSON Schema</a></li><li><a data-lesson="08-streaming/07-kafka-connect-cdc.html" href="../08-streaming/07-kafka-connect-cdc.html">Kafka Connect, connectors &amp; CDC</a></li><li><a data-lesson="08-streaming/08-delivery-guarantees.html" href="../08-streaming/08-delivery-guarantees.html">Delivery guarantees: at-most, at-least &amp; exactly-once</a></li><li class="nav-group">Stream processing</li><li><a data-lesson="08-streaming/09-time-windows-watermarks.html" href="../08-streaming/09-time-windows-watermarks.html">Event time, windows &amp; watermarks</a></li><li><a data-lesson="08-streaming/10-structured-streaming-basics.html" href="../08-streaming/10-structured-streaming-basics.html">Spark Structured Streaming fundamentals</a></li><li><a data-lesson="08-streaming/11-structured-streaming-fabric.html" href="../08-streaming/11-structured-streaming-fabric.html">Structured Streaming in Fabric: windows, MERGE &amp; production</a></li><li class="nav-group">Fabric Real-Time Intelligence</li><li><a data-lesson="08-streaming/12-azure-event-hubs.html" href="../08-streaming/12-azure-event-hubs.html">Azure Event Hubs &amp; connecting it to Fabric</a></li><li><a data-lesson="08-streaming/13-fabric-rti-tour.html" href="../08-streaming/13-fabric-rti-tour.html">Tour of Fabric Real-Time Intelligence</a></li><li><a data-lesson="08-streaming/14-eventstream.html" href="../08-streaming/14-eventstream.html">Eventstream in depth: sources, transforms, destinations</a></li><li><a data-lesson="08-streaming/15-kql-basics.html" href="../08-streaming/15-kql-basics.html">KQL basics: Kusto Query Language</a></li><li><a data-lesson="08-streaming/16-kql-real-time-analytics.html" href="../08-streaming/16-kql-real-time-analytics.html">KQL for real-time analytics: time series, policies, dashboards &amp; alerts</a></li><li class="nav-group">Production &amp; practice</li><li><a data-lesson="08-streaming/17-streaming-patterns-errors.html" href="../08-streaming/17-streaming-patterns-errors.html">Streaming design patterns &amp; error handling</a></li><li><a data-lesson="08-streaming/18-project-real-time-orders.html" href="../08-streaming/18-project-real-time-orders.html">Project: a real-time orders pipeline in Fabric</a></li><li><a data-lesson="08-streaming/19-interview-practice.html" href="../08-streaming/19-interview-practice.html">Streaming interview practice</a></li></ul></details><details class="nav-section" ><summary>🛠️ Engineering Basics</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="09-engineering-basics/01-overview.html" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap</a></li><li class="nav-group">Version control with Git</li><li><a data-lesson="09-engineering-basics/02-git-basics.html" href="../09-engineering-basics/02-git-basics.html">Git basics: commits, history and undo</a></li><li><a data-lesson="09-engineering-basics/03-git-branching-merging.html" href="../09-engineering-basics/03-git-branching-merging.html">Branching, merging and rebasing</a></li><li><a data-lesson="09-engineering-basics/04-pull-requests-workflows.html" href="../09-engineering-basics/04-pull-requests-workflows.html">Pull requests, Git Flow and Fabric Git integration</a></li><li class="nav-group">The Linux command line</li><li><a data-lesson="09-engineering-basics/05-linux-filesystem-commands.html" href="../09-engineering-basics/05-linux-filesystem-commands.html">Linux: the file system and essential commands</a></li><li><a data-lesson="09-engineering-basics/06-linux-permissions-processes.html" href="../09-engineering-basics/06-linux-permissions-processes.html">Linux: permissions, processes, environment variables and SSH</a></li><li><a data-lesson="09-engineering-basics/07-shell-scripting-cron.html" href="../09-engineering-basics/07-shell-scripting-cron.html">Shell scripting and cron</a></li><li class="nav-group">Containers with Docker</li><li><a data-lesson="09-engineering-basics/08-docker-images-containers.html" href="../09-engineering-basics/08-docker-images-containers.html">Docker: images, containers and the Dockerfile</a></li><li><a data-lesson="09-engineering-basics/09-docker-compose-volumes-networking.html" href="../09-engineering-basics/09-docker-compose-volumes-networking.html">Docker Compose, volumes and networking</a></li><li class="nav-group">CI/CD and testing</li><li><a data-lesson="09-engineering-basics/10-cicd-github-actions.html" href="../09-engineering-basics/10-cicd-github-actions.html">CI/CD concepts and GitHub Actions</a></li><li><a data-lesson="09-engineering-basics/11-azure-devops-fabric-deployment.html" href="../09-engineering-basics/11-azure-devops-fabric-deployment.html">Azure DevOps pipelines and Fabric deployment (Dev → Test → Prod)</a></li><li><a data-lesson="09-engineering-basics/12-testing-data-pipelines.html" href="../09-engineering-basics/12-testing-data-pipelines.html">Testing data pipelines with pytest</a></li><li class="nav-group">Data quality</li><li><a data-lesson="09-engineering-basics/13-data-quality-checks.html" href="../09-engineering-basics/13-data-quality-checks.html">Data quality checks and custom validations in Fabric</a></li><li><a data-lesson="09-engineering-basics/14-great-expectations-dbt-tests.html" href="../09-engineering-basics/14-great-expectations-dbt-tests.html">Great Expectations and dbt tests</a></li><li class="nav-group">Writing professional code</li><li><a data-lesson="09-engineering-basics/15-code-quality.html" href="../09-engineering-basics/15-code-quality.html">Code quality: linting, formatting, type hints and pre-commit</a></li><li><a data-lesson="09-engineering-basics/16-environment-management.html" href="../09-engineering-basics/16-environment-management.html">Environment management: venv, pip, pyenv, Poetry, uv and Fabric environments</a></li><li><a data-lesson="09-engineering-basics/17-logging-error-handling.html" href="../09-engineering-basics/17-logging-error-handling.html">Logging and error handling best practices</a></li><li><a data-lesson="09-engineering-basics/18-project-structure-packaging.html" href="../09-engineering-basics/18-project-structure-packaging.html">Project structure and packaging</a></li><li><a data-lesson="09-engineering-basics/19-documentation-standards.html" href="../09-engineering-basics/19-documentation-standards.html">Documentation standards</a></li><li class="nav-group">Practice</li><li><a data-lesson="09-engineering-basics/20-project-fabric-repo-with-ci.html" href="../09-engineering-basics/20-project-fabric-repo-with-ci.html">Project: a Fabric project under Git with CI/CD and quality checks</a></li><li><a data-lesson="09-engineering-basics/21-interview-practice.html" href="../09-engineering-basics/21-interview-practice.html">Interview practice: engineering basics</a></li></ul></details><details class="nav-section" ><summary>🔍 Quality &amp; Observability</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="10-quality-observability/01-overview.html" href="../10-quality-observability/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="10-quality-observability/02-data-quality-dimensions.html" href="../10-quality-observability/02-data-quality-dimensions.html">Data quality dimensions</a></li><li><a data-lesson="10-quality-observability/03-observability-pillars.html" href="../10-quality-observability/03-observability-pillars.html">The five pillars of data observability</a></li><li class="nav-group">Detecting problems</li><li><a data-lesson="10-quality-observability/04-freshness-sla.html" href="../10-quality-observability/04-freshness-sla.html">Freshness checks and SLA monitoring</a></li><li><a data-lesson="10-quality-observability/05-volume-schema-changes.html" href="../10-quality-observability/05-volume-schema-changes.html">Volume checks and schema-change detection</a></li><li><a data-lesson="10-quality-observability/06-anomaly-detection.html" href="../10-quality-observability/06-anomaly-detection.html">Anomaly detection in data pipelines</a></li><li class="nav-group">Lineage</li><li><a data-lesson="10-quality-observability/07-lineage-concepts.html" href="../10-quality-observability/07-lineage-concepts.html">Data lineage: concepts</a></li><li><a data-lesson="10-quality-observability/08-lineage-fabric-purview.html" href="../10-quality-observability/08-lineage-fabric-purview.html">Lineage in Fabric and Microsoft Purview</a></li><li class="nav-group">Testing data</li><li><a data-lesson="10-quality-observability/09-data-contracts.html" href="../10-quality-observability/09-data-contracts.html">Data contracts and expectations</a></li><li><a data-lesson="10-quality-observability/10-fabric-native-checks.html" href="../10-quality-observability/10-fabric-native-checks.html">Quality checks built into Fabric</a></li><li><a data-lesson="10-quality-observability/11-great-expectations.html" href="../10-quality-observability/11-great-expectations.html">Great Expectations deep dive</a></li><li><a data-lesson="10-quality-observability/12-dbt-tests-docs.html" href="../10-quality-observability/12-dbt-tests-docs.html">dbt tests and documentation</a></li><li class="nav-group">Operating</li><li><a data-lesson="10-quality-observability/13-monitoring-dashboards-alerting.html" href="../10-quality-observability/13-monitoring-dashboards-alerting.html">Monitoring dashboards and alerting</a></li><li><a data-lesson="10-quality-observability/14-observability-platforms.html" href="../10-quality-observability/14-observability-platforms.html">Data observability platforms overview</a></li><li><a data-lesson="10-quality-observability/15-incident-response.html" href="../10-quality-observability/15-incident-response.html">Incident response for data pipelines</a></li><li class="nav-group">Practice</li><li><a data-lesson="10-quality-observability/16-project-dq-framework.html" href="../10-quality-observability/16-project-dq-framework.html">Project: build a data quality framework in Fabric</a></li><li><a data-lesson="10-quality-observability/17-interview-practice.html" href="../10-quality-observability/17-interview-practice.html">Quality and observability interview practice</a></li></ul></details><details class="nav-section" ><summary>🤖 AI/ML for Data Engineers</summary><ul><li class="nav-group">Foundations</li><li><a data-lesson="11-ai-ml-for-de/01-overview.html" href="../11-ai-ml-for-de/01-overview.html">Overview &amp; Roadmap</a></li><li><a data-lesson="11-ai-ml-for-de/02-ml-fundamentals.html" href="../11-ai-ml-for-de/02-ml-fundamentals.html">ML Fundamentals for Data Engineers</a></li><li class="nav-group">Feeding models</li><li><a data-lesson="11-ai-ml-for-de/03-feature-pipelines.html" href="../11-ai-ml-for-de/03-feature-pipelines.html">Features &amp; Feature Pipelines</a></li><li><a data-lesson="11-ai-ml-for-de/04-feature-stores.html" href="../11-ai-ml-for-de/04-feature-stores.html">Feature Stores</a></li><li><a data-lesson="11-ai-ml-for-de/05-splits-and-data-versioning.html" href="../11-ai-ml-for-de/05-splits-and-data-versioning.html">Train/Test Splits &amp; Data Versioning</a></li><li class="nav-group">Vectors &amp; LLMs</li><li><a data-lesson="11-ai-ml-for-de/06-embeddings.html" href="../11-ai-ml-for-de/06-embeddings.html">Embeddings</a></li><li><a data-lesson="11-ai-ml-for-de/07-vector-databases.html" href="../11-ai-ml-for-de/07-vector-databases.html">Vector Databases</a></li><li><a data-lesson="11-ai-ml-for-de/08-llm-in-pipelines.html" href="../11-ai-ml-for-de/08-llm-in-pipelines.html">LLMs Inside ETL Pipelines</a></li><li class="nav-group">RAG</li><li><a data-lesson="11-ai-ml-for-de/09-rag-ingestion.html" href="../11-ai-ml-for-de/09-rag-ingestion.html">RAG Part 1: The Ingestion Pipeline</a></li><li><a data-lesson="11-ai-ml-for-de/10-rag-retrieval-evaluation.html" href="../11-ai-ml-for-de/10-rag-retrieval-evaluation.html">RAG Part 2: Retrieval &amp; Evaluation</a></li><li class="nav-group">MLOps &amp; quality</li><li><a data-lesson="11-ai-ml-for-de/11-mlops-mlflow.html" href="../11-ai-ml-for-de/11-mlops-mlflow.html">MLOps: ML Pipelines, MLflow &amp; Model Registry</a></li><li><a data-lesson="11-ai-ml-for-de/12-model-serving.html" href="../11-ai-ml-for-de/12-model-serving.html">Serving Models: Batch, Streaming &amp; Real-Time</a></li><li><a data-lesson="11-ai-ml-for-de/13-data-quality-for-ml.html" href="../11-ai-ml-for-de/13-data-quality-for-ml.html">Data Quality for ML: Validation, Drift &amp; Contracts</a></li><li class="nav-group">Fabric &amp; practice</li><li><a data-lesson="11-ai-ml-for-de/14-ai-in-fabric.html" href="../11-ai-ml-for-de/14-ai-in-fabric.html">AI Features in Microsoft Fabric</a></li><li><a data-lesson="11-ai-ml-for-de/15-project-support-ai.html" href="../11-ai-ml-for-de/15-project-support-ai.html">Project: An AI-Powered Support Pipeline in Fabric</a></li><li><a data-lesson="11-ai-ml-for-de/16-interview-practice.html" href="../11-ai-ml-for-de/16-interview-practice.html">AI/ML for data engineers interview practice</a></li></ul></details><details class="nav-section" ><summary>🎯 Capstone &amp; Interview Prep</summary><ul><li class="nav-group">Overview</li><li><a data-lesson="12-capstone-interview-prep/01-overview.html" href="../12-capstone-interview-prep/01-overview.html">Overview: turning knowledge into offers</a></li><li class="nav-group">System Design Interviews</li><li><a data-lesson="12-capstone-interview-prep/02-system-design-framework.html" href="../12-capstone-interview-prep/02-system-design-framework.html">System design: the 8-step framework</a></li><li><a data-lesson="12-capstone-interview-prep/03-system-design-worked-examples.html" href="../12-capstone-interview-prep/03-system-design-worked-examples.html">Worked designs: four pipelines, end to end</a></li><li><a data-lesson="12-capstone-interview-prep/04-system-design-practice.html" href="../12-capstone-interview-prep/04-system-design-practice.html">System design practice: six scenarios</a></li><li class="nav-group">Interview Prep</li><li><a data-lesson="12-capstone-interview-prep/05-behavioural-interviews.html" href="../12-capstone-interview-prep/05-behavioural-interviews.html">Behavioural interviews for data engineers</a></li><li class="nav-group">Capstone Project</li><li><a data-lesson="12-capstone-interview-prep/06-capstone-overview.html" href="../12-capstone-interview-prep/06-capstone-overview.html">Capstone: the end-to-end project</a></li><li><a data-lesson="12-capstone-interview-prep/07-capstone-build-guide.html" href="../12-capstone-interview-prep/07-capstone-build-guide.html">Capstone build guide, milestone by milestone</a></li><li><a data-lesson="12-capstone-interview-prep/08-capstone-interview-story.html" href="../12-capstone-interview-prep/08-capstone-interview-story.html">Selling the capstone: resume, demo, stories</a></li></ul></details></nav>
+<main class="content">
+<div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Python Intermediate</span><span class="time">⏱ 70 min</span></div><article class="lesson" data-lesson="01-python/16e-testing-unittest-pytest.html"><h1 id="testing-python-code-unittest-pytest">Testing Python code: unittest &amp; pytest</h1>
+<p>A <strong>test</strong> is a small piece of code that runs your code with a known input and checks that the output is what you expect. Tests let you change a transformation on Friday afternoon and know within seconds whether you broke something.</p>
+<p>For data engineers, tests catch the bugs that are otherwise found by a business user three weeks later: a cleaning function that drops valid rows, a date parser that swaps day and month, a join key that is suddenly <code>None</code>. CI/CD (section 9) runs your tests automatically on every pull request.</p>
+<p>This lesson covers both test frameworks you will meet: <strong>unittest</strong> (built into Python) and <strong>pytest</strong> (the one most teams use), including fixtures, parametrised tests, mocking and testing pandas transformations.</p>
+<h2 id="the-idea-arrange-act-assert">The idea: Arrange, Act, Assert</h2>
+<p>Every test has the same three steps:</p>
+<div class="dg">
+<div class="dg-title">The shape of every test</div>
+<div class="dg-row">
+<span class="bx c-ghost"><b>Arrange</b><small>build the input: <code>raw = "  ASHA@X.COM "</code></small></span>
+<span class="ar"></span>
+<span class="bx c-blue"><b>Act</b><small>call the code: <code>result = clean_email(raw)</code></small></span>
+<span class="ar"></span>
+<span class="bx c-green"><b>Assert</b><small>check: <code>result == "asha@x.com"</code></small></span>
+</div>
+<div class="dg-cap">If the check holds, the test passes silently. If not, the framework reports exactly which check failed and what the values were.</div>
+</div>
+
+<h3 id="plain-assert">Plain assert</h3>
+<p>Python's <code>assert</code> statement is the core of it:</p>
+<div class="highlight"><pre><span></span><code><span class="k">assert</span> <span class="mi">1</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">==</span> <span class="mi">2</span>                     <span class="c1"># passes: nothing happens</span>
+<span class="k">assert</span> <span class="s2">"a"</span> <span class="ow">in</span> <span class="s2">"spark"</span><span class="p">,</span> <span class="s2">"no a found"</span>   <span class="c1"># passes</span>
+<span class="k">assert</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">"maths is broken"</span>  <span class="c1"># AssertionError: maths is broken</span>
+</code></pre></div>
+
+<p>You could write tests as plain functions full of <code>assert</code>s and call them yourself, but a framework adds what you need for hundreds of tests: discovery, isolation, clear failure reports, setup/teardown and a summary.</p>
+<h2 id="the-code-we-will-test">The code we will test</h2>
+<p>Save this as <code>transforms.py</code>. It is a typical small module of cleaning helpers:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># transforms.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span><span class="p">,</span> <span class="n">datetime</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">clean_email</span><span class="p">(</span><span class="n">raw</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">raw</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">email</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">email</span> <span class="k">if</span> <span class="s2">"@"</span> <span class="ow">in</span> <span class="n">email</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_amount</span><span class="p">(</span><span class="n">raw</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""'₹1,250.50' -&gt; 1250.5. Raises ValueError for text that is not a number."""</span>
+    <span class="n">cleaned</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"₹"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">cleaned</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"empty amount"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">cleaned</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_day</span><span class="p">(</span><span class="n">raw</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">date</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Source sends DD/MM/YYYY."""</span>
+    <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="s2">"</span><span class="si">%d</span><span class="s2">/%m/%Y"</span><span class="p">)</span><span class="o">.</span><span class="n">date</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dedupe_latest</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Keep the row with the latest 'updated' for each 'id'."""</span>
+    <span class="n">latest</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">latest</span> <span class="ow">or</span> <span class="n">r</span><span class="p">[</span><span class="s2">"updated"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">latest</span><span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]][</span><span class="s2">"updated"</span><span class="p">]:</span>
+            <span class="n">latest</span><span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">r</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">latest</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+</code></pre></div>
+
+<h2 id="unittest-the-built-in-framework">unittest: the built-in framework</h2>
+<p><code>unittest</code> comes with Python, so it works anywhere with no install. Tests are <strong>methods</strong> on a class that inherits from <code>unittest.TestCase</code>, and checks use <code>self.assert...</code> methods.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># test_transforms_unittest.py</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">unittest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">clean_email</span><span class="p">,</span> <span class="n">parse_amount</span><span class="p">,</span> <span class="n">parse_day</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TestCleanEmail</span><span class="p">(</span><span class="n">unittest</span><span class="o">.</span><span class="n">TestCase</span><span class="p">):</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_strips_and_lowercases</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">clean_email</span><span class="p">(</span><span class="s2">"  ASHA@X.COM "</span><span class="p">),</span> <span class="s2">"asha@x.com"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_none_stays_none</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertIsNone</span><span class="p">(</span><span class="n">clean_email</span><span class="p">(</span><span class="kc">None</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_without_at_is_rejected</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertIsNone</span><span class="p">(</span><span class="n">clean_email</span><span class="p">(</span><span class="s2">"not-an-email"</span><span class="p">))</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TestParsing</span><span class="p">(</span><span class="n">unittest</span><span class="o">.</span><span class="n">TestCase</span><span class="p">):</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">setUp</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># runs BEFORE every test method in this class</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sample</span> <span class="o">=</span> <span class="s2">"₹1,250.50"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_amount</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertAlmostEqual</span><span class="p">(</span><span class="n">parse_amount</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sample</span><span class="p">),</span> <span class="mf">1250.5</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_empty_amount_raises</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+            <span class="n">parse_amount</span><span class="p">(</span><span class="s2">"  "</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_day_is_day_first</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">parse_day</span><span class="p">(</span><span class="s2">"03/04/2024"</span><span class="p">),</span> <span class="n">date</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">unittest</span><span class="o">.</span><span class="n">main</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w">                       </span><span class="c1"># discover and run every test_*.py</span>
+python<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w"> </span>-v<span class="w">                    </span><span class="c1"># verbose: one line per test</span>
+python<span class="w"> </span>test_transforms_unittest.py<span class="w">       </span><span class="c1"># works too, thanks to unittest.main()</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>test_amount (test_transforms_unittest.TestParsing.test_amount) ... ok
+test_day_is_day_first (test_transforms_unittest.TestParsing.test_day_is_day_first) ... ok
+test_empty_amount_raises (test_transforms_unittest.TestParsing.test_empty_amount_raises) ... ok
+...
+Ran 6 tests in 0.002s
+OK
+</code></pre></div>
+
+<p>The assertion methods you will use most:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assertEqual(a, b)</code> / <code>assertNotEqual</code></td>
+<td><code>a == b</code> / <code>a != b</code></td>
+</tr>
+<tr>
+<td><code>assertTrue(x)</code> / <code>assertFalse(x)</code></td>
+<td><code>bool(x)</code> is True / False</td>
+</tr>
+<tr>
+<td><code>assertIsNone(x)</code> / <code>assertIsNotNone(x)</code></td>
+<td><code>x is None</code> / <code>x is not None</code></td>
+</tr>
+<tr>
+<td><code>assertIn(a, b)</code></td>
+<td><code>a in b</code></td>
+</tr>
+<tr>
+<td><code>assertAlmostEqual(a, b)</code></td>
+<td>equal to 7 decimal places (for floats)</td>
+</tr>
+<tr>
+<td><code>assertRaises(Error)</code></td>
+<td>the <code>with</code> block raises that error</td>
+</tr>
+<tr>
+<td><code>assertCountEqual(a, b)</code></td>
+<td>same items, any order</td>
+</tr>
+</tbody>
+</table>
+<p><code>setUp</code> runs before <strong>each</strong> test and <code>tearDown</code> after each, so every test starts fresh. <code>setUpClass</code>/<code>tearDownClass</code> run once per class, for expensive things like a database connection.</p>
+<h2 id="pytest-what-most-teams-use">pytest: what most teams use</h2>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>pytest
+</code></pre></div>
+
+<p>pytest runs <code>unittest</code> tests too, but its own style is much shorter: tests are plain <strong>functions</strong>, and checks are plain <strong><code>assert</code></strong> statements.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># test_transforms.py</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">clean_email</span><span class="p">,</span> <span class="n">parse_amount</span><span class="p">,</span> <span class="n">parse_day</span><span class="p">,</span> <span class="n">dedupe_latest</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_clean_email_strips_and_lowercases</span><span class="p">():</span>
+    <span class="k">assert</span> <span class="n">clean_email</span><span class="p">(</span><span class="s2">"  ASHA@X.COM "</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"asha@x.com"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_clean_email_rejects_missing_at</span><span class="p">():</span>
+    <span class="k">assert</span> <span class="n">clean_email</span><span class="p">(</span><span class="s2">"not-an-email"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_parse_amount_handles_rupee_and_commas</span><span class="p">():</span>
+    <span class="k">assert</span> <span class="n">parse_amount</span><span class="p">(</span><span class="s2">"₹1,250.50"</span><span class="p">)</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="mf">1250.5</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_parse_amount_rejects_empty</span><span class="p">():</span>
+    <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="s2">"empty"</span><span class="p">):</span>
+        <span class="n">parse_amount</span><span class="p">(</span><span class="s2">"   "</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_parse_day_is_day_first</span><span class="p">():</span>
+    <span class="k">assert</span> <span class="n">parse_day</span><span class="p">(</span><span class="s2">"03/04/2024"</span><span class="p">)</span> <span class="o">==</span> <span class="n">date</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_dedupe_keeps_latest_version</span><span class="p">():</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"updated"</span><span class="p">:</span> <span class="s2">"2024-01-01"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Pune"</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"updated"</span><span class="p">:</span> <span class="s2">"2024-01-05"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Mumbai"</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"updated"</span><span class="p">:</span> <span class="s2">"2024-01-02"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Delhi"</span><span class="p">},</span>
+    <span class="p">]</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">dedupe_latest</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+    <span class="k">assert</span> <span class="p">{</span><span class="n">r</span><span class="p">[</span><span class="s2">"city"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">result</span><span class="p">}</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"Mumbai"</span><span class="p">,</span> <span class="s2">"Delhi"</span><span class="p">}</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>pytest<span class="w">                    </span><span class="c1"># run everything</span>
+pytest<span class="w"> </span>-v<span class="w">                 </span><span class="c1"># one line per test</span>
+pytest<span class="w"> </span>-k<span class="w"> </span>amount<span class="w">          </span><span class="c1"># only tests whose name contains "amount"</span>
+pytest<span class="w"> </span>-x<span class="w">                 </span><span class="c1"># stop at the first failure</span>
+pytest<span class="w"> </span>test_transforms.py::test_parse_day_is_day_first<span class="w">   </span><span class="c1"># exactly one test</span>
+pytest<span class="w"> </span>--lf<span class="w">               </span><span class="c1"># re-run only the tests that failed last time</span>
+</code></pre></div>
+
+<h3 id="how-pytest-finds-your-tests">How pytest finds your tests</h3>
+<div class="walk" data-title="What happens when you type pytest">
+<div class="frame">
+<div class="dg">
+<div class="dg-col"><span class="bx c-ghost wide">project/</span><span class="bx c-ghost wide">├── transforms.py</span><span class="bx c-blue wide">├── test_transforms.py</span><span class="bx c-ghost wide">├── conftest.py</span><span class="bx c-blue wide">└── tests/test_io.py</span></div>
+</div>
+<p class="say"><strong>Collect.</strong> pytest walks the folders and picks files named <code>test_*.py</code> or <code>*_test.py</code>. <code>transforms.py</code> is ignored.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-col"><span class="bx c-green wide">test_clean_email_strips_and_lowercases ✔ collected</span><span class="bx c-green wide">test_parse_amount_rejects_empty ✔ collected</span><span class="bx c-ghost wide">helper_build_rows ✘ skipped (no test_ prefix)</span></div>
+</div>
+<p class="say">Inside those files it collects functions named <code>test_*</code> (and methods named <code>test_*</code> on classes named <code>Test*</code>). Everything else is treated as a helper.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">set up fixtures</span><span class="ar"></span><span class="bx c-blue">run the test</span><span class="ar"></span><span class="bx c-yellow">tear down fixtures</span></div>
+</div>
+<p class="say"><strong>Run.</strong> Each test runs on its own. If it asks for fixtures (next section), they are built first and cleaned up after. One failing test never stops the others.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">5 passed</span><span class="bx c-red">1 failed</span></div>
+<div class="dg-row"><span class="bx c-ghost wide"><code>assert parse_day("03/04/2024") == date(2024, 4, 3)</code><br><code>E  AssertionError: assert datetime.date(2024, 3, 4) == datetime.date(2024, 4, 3)</code></span></div>
+</div>
+<p class="say"><strong>Report.</strong> pytest rewrites <code>assert</code> so a failure shows <strong>both</strong> values. Here it is obvious that day and month were swapped. With plain <code>assert</code> you would only see <code>AssertionError</code>.</p>
+</div>
+</div>
+<h2 id="parametrize-one-test-many-cases">Parametrize: one test, many cases</h2>
+<p>Data code has many edge cases. Instead of copy-pasting a test, list the cases:</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span>
+    <span class="s2">"raw, expected"</span><span class="p">,</span>
+    <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"  ASHA@X.COM "</span><span class="p">,</span> <span class="s2">"asha@x.com"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"ravi@y.org"</span><span class="p">,</span> <span class="s2">"ravi@y.org"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"no-at-sign"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+        <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_clean_email_cases</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">expected</span><span class="p">):</span>
+    <span class="k">assert</span> <span class="n">clean_email</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="o">==</span> <span class="n">expected</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>test_transforms.py::test_clean_email_cases[  ASHA@X.COM -asha@x.com] PASSED
+test_transforms.py::test_clean_email_cases[ravi@y.org-ravi@y.org] PASSED
+test_transforms.py::test_clean_email_cases[no-at-sign-None] PASSED
+test_transforms.py::test_clean_email_cases[-None] PASSED
+test_transforms.py::test_clean_email_cases[None-None] PASSED
+</code></pre></div>
+
+<div class="dg">
+<div class="dg-title">parametrize expands one function into one test per row</div>
+<div class="dg-row">
+<span class="bx c-blue">test_clean_email_cases(raw, expected)</span>
+<span class="ar hot">× 5 rows</span>
+<div class="dg-col">
+<span class="bx c-green">[  ASHA@X.COM ] ✔</span>
+<span class="bx c-green">[ravi@y.org] ✔</span>
+<span class="bx c-green">[no-at-sign] ✔</span>
+<span class="bx c-green">[""] ✔</span>
+<span class="bx c-green">[None] ✔</span>
+</div>
+</div>
+<div class="dg-cap">Each row passes or fails on its own, and the report says which row broke. Adding a new edge case is one line.</div>
+</div>
+
+<h2 id="fixtures-reusable-setup">Fixtures: reusable setup</h2>
+<p>A <strong>fixture</strong> is a function that prepares something a test needs: sample rows, a temporary folder, a database connection. A test asks for it simply by naming it as a <strong>parameter</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">sample_rows</span><span class="p">():</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"updated"</span><span class="p">:</span> <span class="s2">"2024-01-01"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Pune"</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"updated"</span><span class="p">:</span> <span class="s2">"2024-01-05"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Mumbai"</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"updated"</span><span class="p">:</span> <span class="s2">"2024-01-02"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Delhi"</span><span class="p">},</span>
+    <span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_dedupe_count</span><span class="p">(</span><span class="n">sample_rows</span><span class="p">):</span>          <span class="c1"># pytest sees the name and calls the fixture</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">dedupe_latest</span><span class="p">(</span><span class="n">sample_rows</span><span class="p">))</span> <span class="o">==</span> <span class="mi">2</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_dedupe_does_not_modify_input</span><span class="p">(</span><span class="n">sample_rows</span><span class="p">):</span>
+    <span class="n">before</span> <span class="o">=</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">sample_rows</span><span class="p">]</span>
+    <span class="n">dedupe_latest</span><span class="p">(</span><span class="n">sample_rows</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">sample_rows</span> <span class="o">==</span> <span class="n">before</span>
+</code></pre></div>
+
+<p>Each test gets a <strong>fresh</strong> result from the fixture, so one test cannot pollute another.</p>
+<h3 id="setup-and-teardown-with-yield">Setup and teardown with yield</h3>
+<p>Code before <code>yield</code> is setup; code after it is teardown, and it runs even if the test fails:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">db</span><span class="p">():</span>
+    <span class="n">conn</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span>                     <span class="c1"># setup: an in-memory database</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE TABLE orders (id INT, amount REAL)"</span><span class="p">)</span>
+    <span class="k">yield</span> <span class="n">conn</span>                                             <span class="c1"># the test runs here</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>                                           <span class="c1"># teardown</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_insert</span><span class="p">(</span><span class="n">db</span><span class="p">):</span>
+    <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"INSERT INTO orders VALUES (1, 99.5)"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT COUNT(*) FROM orders"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span>
+</code></pre></div>
+
+<div class="dg">
+<div class="dg-title">A yield fixture wraps around the test</div>
+<div class="dg-row">
+<span class="bx c-yellow">before yield<small>connect, create table</small></span>
+<span class="ar"></span>
+<span class="bx c-blue">test_insert(db)<small>pass or fail</small></span>
+<span class="ar"></span>
+<span class="bx c-yellow">after yield<small>conn.close() always runs</small></span>
+</div>
+<div class="dg-cap"><code>@pytest.fixture(scope="session")</code> builds a fixture once for the whole run (good for a slow Spark session); the default <code>scope="function"</code> builds it fresh for every test.</div>
+</div>
+
+<h3 id="built-in-fixtures-you-will-use">Built-in fixtures you will use</h3>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_writes_report</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">):</span>                <span class="c1"># a fresh, empty temporary folder (a pathlib.Path)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">tmp_path</span> <span class="o">/</span> <span class="s2">"report.csv"</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"id,amount</span><span class="se">\n</span><span class="s2">1,10</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">out</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"id,amount"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_reads_env</span><span class="p">(</span><span class="n">monkeypatch</span><span class="p">):</span>                 <span class="c1"># temporarily change env vars, attributes, dicts</span>
+    <span class="n">monkeypatch</span><span class="o">.</span><span class="n">setenv</span><span class="p">(</span><span class="s2">"ENV"</span><span class="p">,</span> <span class="s2">"test"</span><span class="p">)</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+    <span class="k">assert</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"ENV"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"test"</span>           <span class="c1"># restored automatically after the test</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_prints_summary</span><span class="p">(</span><span class="n">capsys</span><span class="p">):</span>                 <span class="c1"># capture what was printed</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"loaded 5 rows"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="s2">"5 rows"</span> <span class="ow">in</span> <span class="n">capsys</span><span class="o">.</span><span class="n">readouterr</span><span class="p">()</span><span class="o">.</span><span class="n">out</span>
+</code></pre></div>
+
+<p>Shared fixtures go in a file called <strong><code>conftest.py</code></strong>. pytest loads it automatically, and every test in that folder (and below) can use its fixtures without importing anything.</p>
+<h2 id="mocking-replacing-slow-or-unsafe-things">Mocking: replacing slow or unsafe things</h2>
+<p>Your code calls an API, a database or the clock. In a test you do not want real network calls (slow, flaky, may cost money). A <strong>mock</strong> is a fake object you control.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># ingest.py</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_rates</span><span class="p">(</span><span class="n">base</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"https://api.example.com/rates?base=</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+    <span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">resp</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">"rates"</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">to_inr</span><span class="p">(</span><span class="n">amount</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">currency</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="n">rates</span> <span class="o">=</span> <span class="n">fetch_rates</span><span class="p">(</span><span class="n">currency</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">amount</span> <span class="o">*</span> <span class="n">rates</span><span class="p">[</span><span class="s2">"INR"</span><span class="p">],</span> <span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># test_ingest.py</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ingest</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_to_inr_uses_rate</span><span class="p">(</span><span class="n">monkeypatch</span><span class="p">):</span>
+    <span class="n">monkeypatch</span><span class="o">.</span><span class="n">setattr</span><span class="p">(</span><span class="n">ingest</span><span class="p">,</span> <span class="s2">"fetch_rates"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">base</span><span class="p">:</span> <span class="p">{</span><span class="s2">"INR"</span><span class="p">:</span> <span class="mf">83.0</span><span class="p">})</span>   <span class="c1"># replace the network call</span>
+    <span class="k">assert</span> <span class="n">ingest</span><span class="o">.</span><span class="n">to_inr</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="s2">"USD"</span><span class="p">)</span> <span class="o">==</span> <span class="mf">830.0</span>
+</code></pre></div>
+
+<p>The <code>unittest.mock</code> library does the same and also records <strong>how</strong> the fake was called:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">unittest.mock</span><span class="w"> </span><span class="kn">import</span> <span class="n">patch</span><span class="p">,</span> <span class="n">MagicMock</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ingest</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_fetch_rates_calls_api</span><span class="p">():</span>
+    <span class="n">fake_resp</span> <span class="o">=</span> <span class="n">MagicMock</span><span class="p">()</span>
+    <span class="n">fake_resp</span><span class="o">.</span><span class="n">json</span><span class="o">.</span><span class="n">return_value</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"rates"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"INR"</span><span class="p">:</span> <span class="mf">83.0</span><span class="p">}}</span>
+    <span class="k">with</span> <span class="n">patch</span><span class="p">(</span><span class="s2">"ingest.requests.get"</span><span class="p">,</span> <span class="n">return_value</span><span class="o">=</span><span class="n">fake_resp</span><span class="p">)</span> <span class="k">as</span> <span class="n">fake_get</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">ingest</span><span class="o">.</span><span class="n">fetch_rates</span><span class="p">(</span><span class="s2">"USD"</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"INR"</span><span class="p">:</span> <span class="mf">83.0</span><span class="p">}</span>
+    <span class="n">fake_get</span><span class="o">.</span><span class="n">assert_called_once</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="s2">"base=USD"</span> <span class="ow">in</span> <span class="n">fake_get</span><span class="o">.</span><span class="n">call_args</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div>
+
+<div class="dg">
+<div class="dg-title">Patch where the name is LOOKED UP, not where it is defined</div>
+<div class="dg-row"><span class="bx c-green"><code>patch("ingest.requests.get")</code><small>✔ ingest.py looks up requests.get at call time</small></span></div>
+<div class="dg-row"><span class="bx c-green"><code>monkeypatch.setattr(ingest, "fetch_rates", fake)</code><small>✔ to_inr looks up fetch_rates in the ingest module</small></span></div>
+<div class="dg-row"><span class="bx c-red"><code>from ingest import fetch_rates</code> in another module, then patching <code>ingest.fetch_rates</code><small>✘ that module already holds its own reference</small></span></div>
+</div>
+
+<div class="admonition tip">
+<p class="admonition-title">Don't mock everything</p>
+<p>Mock the <strong>edges</strong> (network, clock, cloud storage). Keep the logic real. If a test mocks the very function it is testing, it tests nothing.</p>
+</div>
+<h2 id="testing-pandas-transformations">Testing pandas transformations</h2>
+<p>pandas has its own comparison helpers that understand dtypes, index and <code>NaN</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas.testing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pdt</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">add_total</span><span class="p">(</span><span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">out</span><span class="p">[</span><span class="s2">"total"</span><span class="p">]</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"qty"</span><span class="p">]</span> <span class="o">*</span> <span class="n">out</span><span class="p">[</span><span class="s2">"price"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_add_total</span><span class="p">():</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"qty"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="s2">"price"</span><span class="p">:</span> <span class="p">[</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">]})</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"qty"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="s2">"price"</span><span class="p">:</span> <span class="p">[</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">],</span> <span class="s2">"total"</span><span class="p">:</span> <span class="p">[</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">]})</span>
+    <span class="n">pdt</span><span class="o">.</span><span class="n">assert_frame_equal</span><span class="p">(</span><span class="n">add_total</span><span class="p">(</span><span class="n">df</span><span class="p">),</span> <span class="n">expected</span><span class="p">)</span>
+</code></pre></div>
+
+<p>When it fails, <code>assert_frame_equal</code> tells you which column and which row differ. PySpark has a similar helper, <code>pyspark.testing.assertDataFrameEqual</code>, and section 9 shows how to run Spark tests in CI with a small local session fixture.</p>
+<h2 id="what-to-test-in-data-code">What to test in data code</h2>
+<div class="dg">
+<div class="dg-title">A checklist of edge cases for any transformation</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue wide"><b>Empty and missing</b><small>empty list/DataFrame, None, NaN, empty string, whitespace only</small></span></div>
+<div class="dg-col"><span class="bx c-yellow wide"><b>Boundaries</b><small>first/last day of month, leap day, midnight, 0, negative, very large</small></span></div>
+<div class="dg-col"><span class="bx c-red wide"><b>Dirty input</b><small>wrong case, extra spaces, commas in numbers, unexpected codes</small></span></div>
+<div class="dg-col"><span class="bx c-green wide"><b>Duplicates and order</b><small>repeated keys, ties, rows arriving out of order</small></span></div>
+</div>
+</div>
+
+<p>Good habits:</p>
+<ul>
+<li><strong>Test behaviour, not implementation</strong>: check the output, not which internal helper was called.</li>
+<li><strong>One idea per test</strong>, with a name that reads like a sentence: <code>test_parse_day_is_day_first</code>.</li>
+<li><strong>Write the test first when fixing a bug</strong>: reproduce it in a failing test, fix the code, watch it go green. The bug can never come back silently.</li>
+<li><strong>Keep tests fast</strong>: unit tests with small, hand-built data should run in seconds. Keep slower integration tests (real database, real Lakehouse) separate, for example with a marker.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">slow</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_full_load_against_dev_lakehouse</span><span class="p">():</span>
+    <span class="o">...</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>pytest<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not slow"</span><span class="w">      </span><span class="c1"># the quick suite, on every commit</span>
+pytest<span class="w"> </span>--cov<span class="o">=</span>.<span class="w">            </span><span class="c1"># with pytest-cov installed: which lines did the tests exercise?</span>
+</code></pre></div>
+
+<h3 id="a-typical-project-layout">A typical project layout</h3>
+<div class="highlight"><pre><span></span><code>project/
+├── src/pipeline/
+│   ├── __init__.py
+│   └── transforms.py
+├── tests/
+│   ├── conftest.py          # shared fixtures
+│   ├── test_transforms.py
+│   └── test_ingest.py
+└── pyproject.toml           # [tool.pytest.ini_options] testpaths = ["tests"]
+</code></pre></div>
+
+<h2 id="unittest-vs-pytest">unittest vs pytest</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>unittest</th>
+<th>pytest</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Install</td>
+<td>built in</td>
+<td><code>pip install pytest</code></td>
+</tr>
+<tr>
+<td>Test style</td>
+<td>class + <code>self.assertEqual</code></td>
+<td>plain function + <code>assert</code></td>
+</tr>
+<tr>
+<td>Setup</td>
+<td><code>setUp</code> / <code>tearDown</code></td>
+<td>fixtures (reusable, composable, scoped)</td>
+</tr>
+<tr>
+<td>Many cases</td>
+<td>loops or <code>subTest</code></td>
+<td><code>@pytest.mark.parametrize</code></td>
+</tr>
+<tr>
+<td>Failure messages</td>
+<td>good</td>
+<td>excellent (shows both sides of <code>assert</code>)</td>
+</tr>
+<tr>
+<td>Runs the other's tests?</td>
+<td>no</td>
+<td>yes, runs unittest tests too</td>
+</tr>
+</tbody>
+</table>
+<p>Use <strong>pytest</strong> for new projects. Know <strong>unittest</strong> for interviews and older codebases.</p>
+<h2 id="practice">Practice</h2>
+<div class="q">
+<h4 id="1-your-first-unittest-easy">1. Your first unittest <span class="tag easy">Easy</span></h4>
+<p>Write a <code>unittest.TestCase</code> for <code>is_valid_pin(pin: str) -&gt; bool</code> (6 digits, not starting with 0). Include one passing case, one failing case and one edge case.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">unittest</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">is_valid_pin</span><span class="p">(</span><span class="n">pin</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">pin</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span> <span class="ow">and</span> <span class="n">pin</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()</span> <span class="ow">and</span> <span class="n">pin</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"0"</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TestPin</span><span class="p">(</span><span class="n">unittest</span><span class="o">.</span><span class="n">TestCase</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_valid</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertTrue</span><span class="p">(</span><span class="n">is_valid_pin</span><span class="p">(</span><span class="s2">"411001"</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_letters_rejected</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertFalse</span><span class="p">(</span><span class="n">is_valid_pin</span><span class="p">(</span><span class="s2">"41100A"</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_leading_zero_rejected</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertFalse</span><span class="p">(</span><span class="n">is_valid_pin</span><span class="p">(</span><span class="s2">"011001"</span><span class="p">))</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">unittest</span><span class="o">.</span><span class="n">main</span><span class="p">()</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="2-parametrize-the-edge-cases-easy">2. Parametrize the edge cases <span class="tag easy">Easy</span></h4>
+<p>Convert the test above to pytest with <code>@pytest.mark.parametrize</code>, adding <code>""</code>, <code>"4110011"</code> and <code>"  411001"</code> as cases.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"pin, ok"</span><span class="p">,</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"411001"</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"41100A"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"011001"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"4110011"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"  411001"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+<span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_is_valid_pin</span><span class="p">(</span><span class="n">pin</span><span class="p">,</span> <span class="n">ok</span><span class="p">):</span>
+    <span class="k">assert</span> <span class="n">is_valid_pin</span><span class="p">(</span><span class="n">pin</span><span class="p">)</span> <span class="ow">is</span> <span class="n">ok</span>
+</code></pre></div>
+
+<p>Note <code>""</code>: <code>pin[0]</code> would crash, but <code>len(pin) == 6</code> is checked first and <code>and</code> stops early.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="3-test-that-an-error-is-raised-easy">3. Test that an error is raised <span class="tag easy">Easy</span></h4>
+<p>Test that <code>parse_amount("abc")</code> raises <code>ValueError</code>, and that <code>parse_amount("₹ 1,000")</code> returns <code>1000.0</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_amount</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_parse_amount_text_raises</span><span class="p">():</span>
+    <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+        <span class="n">parse_amount</span><span class="p">(</span><span class="s2">"abc"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_parse_amount_with_space_after_symbol</span><span class="p">():</span>
+    <span class="k">assert</span> <span class="n">parse_amount</span><span class="p">(</span><span class="s2">"₹ 1,000"</span><span class="p">)</span> <span class="o">==</span> <span class="mf">1000.0</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="4-a-fixture-with-tmp_path-medium">4. A fixture with tmp_path <span class="tag medium">Medium</span></h4>
+<p>Write <code>count_valid_rows(path)</code> that counts CSV rows (excluding the header) whose <code>amount</code> column is a number. Test it with a file created in <code>tmp_path</code>.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">count_valid_rows</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">])</span>
+                <span class="n">n</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+                <span class="k">pass</span>
+        <span class="k">return</span> <span class="n">n</span>
+
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">orders_csv</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">):</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">tmp_path</span> <span class="o">/</span> <span class="s2">"orders.csv"</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"id,amount</span><span class="se">\n</span><span class="s2">1,10.5</span><span class="se">\n</span><span class="s2">2,abc</span><span class="se">\n</span><span class="s2">3,7</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">p</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_count_valid_rows</span><span class="p">(</span><span class="n">orders_csv</span><span class="p">):</span>
+    <span class="k">assert</span> <span class="n">count_valid_rows</span><span class="p">(</span><span class="n">orders_csv</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+</code></pre></div>
+
+</details>
+</div>
+<div class="q">
+<h4 id="5-mock-the-clock-medium">5. Mock the clock <span class="tag medium">Medium</span></h4>
+<p><code>is_stale(last_loaded)</code> returns <code>True</code> when the last load is more than 26 hours old, using <code>datetime.now(timezone.utc)</code>. Test it without depending on the real time.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="c1"># freshness.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span><span class="p">,</span> <span class="n">timezone</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">now_utc</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">datetime</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">is_stale</span><span class="p">(</span><span class="n">last_loaded</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">max_age</span><span class="o">=</span><span class="n">timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">26</span><span class="p">))</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">now_utc</span><span class="p">()</span> <span class="o">-</span> <span class="n">last_loaded</span> <span class="o">&gt;</span> <span class="n">max_age</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># test_freshness.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timezone</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">freshness</span>
+
+<span class="n">FIXED_NOW</span> <span class="o">=</span> <span class="n">datetime</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">tzinfo</span><span class="o">=</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_fresh</span><span class="p">(</span><span class="n">monkeypatch</span><span class="p">):</span>
+    <span class="n">monkeypatch</span><span class="o">.</span><span class="n">setattr</span><span class="p">(</span><span class="n">freshness</span><span class="p">,</span> <span class="s2">"now_utc"</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">FIXED_NOW</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="n">freshness</span><span class="o">.</span><span class="n">is_stale</span><span class="p">(</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">tzinfo</span><span class="o">=</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_stale</span><span class="p">(</span><span class="n">monkeypatch</span><span class="p">):</span>
+    <span class="n">monkeypatch</span><span class="o">.</span><span class="n">setattr</span><span class="p">(</span><span class="n">freshness</span><span class="p">,</span> <span class="s2">"now_utc"</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">FIXED_NOW</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">freshness</span><span class="o">.</span><span class="n">is_stale</span><span class="p">(</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">tzinfo</span><span class="o">=</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">))</span>
+</code></pre></div>
+
+<p>Wrapping "now" in a tiny function gives you one easy place to patch.</p>
+</details>
+</div>
+<div class="q">
+<h4 id="6-bug-first-then-fix-medium">6. Bug first, then fix <span class="tag medium">Medium</span></h4>
+<p>A user reports that <code>dedupe_latest</code> keeps the wrong row when <code>updated</code> values look like <code>"5/1/2024"</code> and <code>"12/1/2024"</code> (D/M/YYYY). Write the failing test first, then fix the function.</p>
+<details class="solution">
+<summary>Show solution</summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_dedupe_compares_dates_not_text</span><span class="p">():</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"updated"</span><span class="p">:</span> <span class="s2">"12/1/2024"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Mumbai"</span><span class="p">},</span>   <span class="c1"># 12 Jan: the latest</span>
+        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"updated"</span><span class="p">:</span> <span class="s2">"5/1/2024"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Pune"</span><span class="p">},</span>      <span class="c1"># 5 Jan</span>
+    <span class="p">]</span>
+    <span class="k">assert</span> <span class="n">dedupe_latest</span><span class="p">(</span><span class="n">rows</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"city"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Mumbai"</span>
+</code></pre></div>
+
+<p>As text, <code>"5/1/2024" &gt; "12/1/2024"</code> (because <code>"5" &gt; "1"</code>), so the old code picks Pune and the test fails. Fix by comparing real dates:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_when</span><span class="p">(</span><span class="n">r</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"updated"</span><span class="p">],</span> <span class="s2">"</span><span class="si">%d</span><span class="s2">/%m/%Y"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dedupe_latest</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+    <span class="n">latest</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">latest</span> <span class="ow">or</span> <span class="n">_when</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">_when</span><span class="p">(</span><span class="n">latest</span><span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]]):</span>
+            <span class="n">latest</span><span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">r</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">latest</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+</code></pre></div>
+
+</details>
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>A test arranges input, acts by calling the code and asserts the result. Frameworks add discovery, isolation and clear reports.</li>
+<li><strong>unittest</strong>: classes inheriting <code>TestCase</code>, <code>self.assertEqual</code>/<code>assertRaises</code>, <code>setUp</code>/<code>tearDown</code>, <code>python -m unittest</code>.</li>
+<li><strong>pytest</strong>: <code>test_*</code> functions with plain <code>assert</code>, <code>pytest.raises</code>, <code>pytest.approx</code>, <code>-k</code>, <code>-x</code>, <code>--lf</code>. It shows both sides of a failed assert.</li>
+<li><code>@pytest.mark.parametrize</code> turns one test into many cases; fixtures (with <code>yield</code> for teardown, <code>scope=</code> for reuse, <code>conftest.py</code> for sharing) provide setup; <code>tmp_path</code>, <code>monkeypatch</code>, <code>capsys</code> are built in.</li>
+<li>Mock the edges (network, clock) with <code>monkeypatch</code> or <code>unittest.mock.patch</code>, patching where the name is looked up. Use <code>pandas.testing.assert_frame_equal</code> for DataFrames.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/16e-testing-unittest-pytest.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/16d-dates-and-times.html">← Dates, times &amp; time zones in depth</a><a class="next" href="../01-python/17-big-o.html">Big-O &amp; How to Approach DSA Problems →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<ul>
+<li><a href="#the-idea-arrange-act-assert">The idea: Arrange, Act, Assert</a></li>
+<li><a href="#the-code-we-will-test">The code we will test</a></li>
+<li><a href="#unittest-the-built-in-framework">unittest: the built-in framework</a></li>
+<li><a href="#pytest-what-most-teams-use">pytest: what most teams use</a></li>
+<li><a href="#parametrize-one-test-many-cases">Parametrize: one test, many cases</a></li>
+<li><a href="#fixtures-reusable-setup">Fixtures: reusable setup</a></li>
+<li><a href="#mocking-replacing-slow-or-unsafe-things">Mocking: replacing slow or unsafe things</a></li>
+<li><a href="#testing-pandas-transformations">Testing pandas transformations</a></li>
+<li><a href="#what-to-test-in-data-code">What to test in data code</a></li>
+<li><a href="#unittest-vs-pytest">unittest vs pytest</a></li>
+<li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
+</ul>
+</div>
+</aside></div>
+</main>
+</div>
+<script>window.SITE_PREFIX = "../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/viz.js"></script>
+<script src="../assets/sqlplay.js"></script>
+</body>
+</html>

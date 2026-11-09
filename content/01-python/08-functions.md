@@ -242,7 +242,7 @@ square = lambda x: x * x            # same as def square(x): return x * x
 sorted(["bb", "a", "ccc"], key=lambda s: len(s))
 ```
 
-Use lambdas only for short, one-expression functions passed as arguments.
+Use lambdas only for short, one-expression functions passed as arguments. The [Lambda, map, filter, reduce & sorting with key](08a-lambda-map-filter-reduce.html) lesson covers them step by step.
 
 ## map, filter, reduce
 
@@ -255,7 +255,7 @@ from functools import reduce
 reduce(lambda a, b: a * b, nums)           # 24
 ```
 
-Comprehensions are usually clearer than `map`/`filter` in Python, but you'll see these in PySpark (`rdd.map`, `filter`) so recognise them.
+Comprehensions are usually clearer than `map`/`filter` in Python, but you'll see these in PySpark (`rdd.map`, `filter`) so recognise them. For `*args`/`**kwargs`, scope rules and closures in depth, see [*args & **kwargs, scope (LEGB) & closures](08b-args-scope-closures.html).
 
 ## Recursion (a function calling itself)
 
