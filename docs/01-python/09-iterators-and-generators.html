@@ -143,6 +143,9 @@ If you need the data twice, store it in a list, or create the generator again.</
 </tr>
 </tbody>
 </table>
+<p>Watch a generator get built, paused, resumed and exhausted — with the caller's side shown too:</p>
+<div class="viz" data-viz="py-generator"></div>
+
 <h3 id="why-this-matters-memory">Why this matters: memory</h3>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_big_list</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>       <span class="c1"># builds ALL n items in memory</span>

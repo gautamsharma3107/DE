@@ -3314,6 +3314,354 @@
     }
   };
 
+  // ================================================================ PYTHON CORE (section 1)
+
+  // Names point to objects. Rebinding vs mutation, aliasing, copies.
+  V["py-names"] = {
+    title: "Names and objects: what assignment really does", kind: "table",
+    modes: [["rebind", "x = y, then y changes (ints are immutable)"], ["alias", "Two names, ONE list (aliasing)"], ["copy", "list.copy(): a real second list"]],
+    legend: [["active", "name being used"], ["cmp", "object being read"], ["swap", "new object created"], ["done", "unchanged"]],
+    gen: function (_, mode) {
+      var f = [], head = ["name", "points to", "object", "type"];
+      if (mode === "rebind") {
+        f.push({ head: head, rows: [["x", "→ ①", "10", "int"]], hl: { "0,0": "active", "0,1": "swap" }, msg: "x = 10. Python creates an int object ① holding 10, and the NAME x points to it. A variable is a label, not a box." });
+        f.push({ head: head, rows: [["x", "→ ①", "10", "int"], ["y", "→ ①", "10", "int"]], hl: { "1,0": "active", "0,1": "cmp", "1,1": "cmp" }, msg: "y = x copies the ARROW, not the object. Both names now point to the same int ①. No data was copied." });
+        f.push({ head: head, rows: [["x", "→ ①", "10", "int"], ["y", "→ ②", "11", "int"]], hl: { "1,0": "active", "1,1": "swap", "1,2": "swap" }, msg: "y = y + 1. Ints are immutable: ① cannot change. Python builds a NEW int ② = 11 and re-points y at it." });
+        f.push({ head: head, rows: [["x", "→ ①", "10", "int"], ["y", "→ ②", "11", "int"]], hl: { "0,1": "done", "0,2": "done" }, msg: "x still sees 10 — it never moved. Rebinding one name never affects another name. This is why ints, floats, strings and tuples are 'safe' to share." });
+        return f;
+      }
+      if (mode === "alias") {
+        f.push({ head: head, rows: [["a", "→ ①", "[1, 2, 3]", "list"]], hl: { "0,0": "active", "0,1": "swap" }, msg: "a = [1, 2, 3]. One list object ① exists, with the name a pointing to it." });
+        f.push({ head: head, rows: [["a", "→ ①", "[1, 2, 3]", "list"], ["b", "→ ①", "[1, 2, 3]", "list"]], hl: { "1,0": "active", "0,1": "cmp", "1,1": "cmp" }, msg: "b = a. Again: only the arrow is copied. a and b are two labels stuck on the SAME list. a is b → True." });
+        f.push({ head: head, rows: [["a", "→ ①", "[1, 2, 3, 4]", "list"], ["b", "→ ①", "[1, 2, 3, 4]", "list"]], hl: { "1,0": "active", "0,2": "swap", "1,2": "swap" }, msg: "b.append(4) MUTATES ① in place — lists are mutable, so no new object is made. Look at a's row: it 'changed' too, because it's the same object." });
+        f.push({ head: head, rows: [["a", "→ ①", "[1, 2, 3, 4]", "list"], ["b", "→ ①", "[1, 2, 3, 4]", "list"]], hl: { "0,2": "cmp", "1,2": "cmp" }, msg: "print(a) → [1, 2, 3, 4]. The #1 beginner bug: 'I changed b, why did a change?!' Answer: there was never a second list." });
+        return f;
+      }
+      f.push({ head: head, rows: [["a", "→ ①", "[1, 2, 3]", "list"]], hl: { "0,0": "active" }, msg: "a = [1, 2, 3]." });
+      f.push({ head: head, rows: [["a", "→ ①", "[1, 2, 3]", "list"], ["b", "→ ②", "[1, 2, 3]", "list"]], hl: { "1,0": "active", "1,1": "swap", "1,2": "swap" }, msg: "b = a.copy() (or list(a), or a[:]) builds a brand-new list ② with the same items. Two separate objects now exist. a is b → False." });
+      f.push({ head: head, rows: [["a", "→ ①", "[1, 2, 3]", "list"], ["b", "→ ②", "[1, 2, 3, 4]", "list"]], hl: { "1,2": "swap", "0,2": "done" }, msg: "b.append(4) mutates ② only. a is untouched. For nested lists use copy.deepcopy — .copy() is shallow: inner lists are still shared arrows." });
+      return f;
+    }
+  };
+
+  // A full call-stack trace of nested function calls.
+  V["py-call-stack"] = {
+    title: "The call stack: how Python runs nested function calls", kind: "table",
+    legend: [["active", "frame being executed"], ["cmp", "value being passed"], ["done", "finished (popped)"]],
+    gen: function () {
+      var f = [], head = ["stack frame", "local variables", "currently doing"];
+      function fr(rows, hl, msg) { f.push({ head: head, rows: rows, hl: hl, msg: msg }); }
+      var M = "<module>";
+      fr([[M, "—", "total = price(2, 3) + 100"]], { "0,1": "active" },
+        "The code: area(w, h) returns w*h; price(w, h) returns area(w, h) * 500. The module starts running and must call price(2, 3). Every running function gets a FRAME on the call stack.");
+      fr([["price", "w=2, h=3", "a = area(w, h)"], [M, "—", "waiting for price(2, 3)"]], { "0,0": "active", "0,1": "cmp" },
+        "price(2, 3) is PUSHED on top. The arguments are copied into its local names w and h. <module> is paused underneath, remembering exactly where to resume.");
+      fr([["area", "w=2, h=3", "return w * h"], ["price", "w=2, h=3", "waiting for area(w, h)"], [M, "—", "waiting"]], { "0,0": "active", "0,1": "cmp" },
+        "price needs area(w, h), so ANOTHER frame is pushed. Note: area has its OWN w and h — same names, different frame, no clash. That is what 'local scope' means.");
+      fr([["area", "w=2, h=3", "return 6  ✔"], ["price", "w=2, h=3", "waiting"], [M, "—", "waiting"]], { "0,2": "done" },
+        "area computes 2 * 3 = 6 and hits return. Its frame is about to be destroyed — locals w and h die with it.");
+      fr([["price", "w=2, h=3, a=6", "return a * 500"], [M, "—", "waiting"]], { "0,0": "active", "0,1": "cmp" },
+        "area's frame is POPPED and the value 6 lands in price's local a. Execution resumes in price exactly where it paused.");
+      fr([[M, "total=3100", "done ✔"]], { "0,1": "done" },
+        "price returns 6 * 500 = 3000, its frame pops, and <module> finishes: total = 3000 + 100 = 3100. Push on call, pop on return — recursion is just this stack growing taller.");
+      return f;
+    }
+  };
+
+  // Hashing keys into buckets: why dict/set lookups are O(1).
+  V["dict-hash"] = {
+    title: "Inside a dict: hashing keys into buckets", kind: "table",
+    modes: [["insert", "Insert keys"], ["lookup", "Look up a key (hit and miss)"]],
+    legend: [["cmp", "bucket being checked"], ["swap", "collision → probe next"], ["active", "landing here"], ["found", "found"]],
+    gen: function (_, mode) {
+      var f = [], head = ["bucket", "key", "value"];
+      var B = 8, keys = [["'apple'", 4, 30], ["'kiwi'", 1, 25], ["'plum'", 4, 10], ["'fig'", 6, 45]];
+      var slots = [];
+      for (var i = 0; i < B; i++) slots.push(["", ""]);
+      function rows() { return slots.map(function (s, i) { return [String(i), s[0], s[1]]; }); }
+      if (mode === "insert") {
+        f.push({ head: head, rows: rows(), msg: "An empty dict has an array of " + B + " buckets. hash(key) % " + B + " says which bucket a key lives in — no searching needed." });
+        var taken = {};
+        keys.forEach(function (k) {
+          var b = k[1], hl = {};
+          hl[b + ",0"] = "cmp";
+          f.push({ head: head, rows: rows(), hl: hl, msg: "d[" + k[0] + "] = " + k[2] + ".  hash(" + k[0] + ") % " + B + " = " + b + " → go straight to bucket " + b + "." });
+          while (taken[b]) {
+            hl = {}; hl[b + ",0"] = "swap";
+            f.push({ head: head, rows: rows(), hl: hl, msg: "Bucket " + b + " is already taken by " + slots[b][0] + " — a COLLISION. Python probes another bucket (simplified here: try the next one)." });
+            b = (b + 1) % B;
+            hl = {}; hl[b + ",0"] = "cmp";
+            f.push({ head: head, rows: rows(), hl: hl, msg: "Try bucket " + b + "…" });
+          }
+          taken[b] = true; slots[b] = [k[0], String(k[2])];
+          hl = {}; hl[b + ",0"] = "active"; hl[b + ",1"] = "active";
+          f.push({ head: head, rows: rows(), hl: hl, msg: k[0] + " stored in bucket " + b + "." });
+        });
+        f.push({ head: head, rows: rows(), msg: "Few collisions → inserting and finding a key is O(1) on average. When ~⅔ of buckets fill up, Python allocates a bigger array and re-hashes everything (that's why dicts trade memory for speed)." });
+        return f;
+      }
+      slots[4] = ["'apple'", "30"]; slots[1] = ["'kiwi'", "25"]; slots[5] = ["'plum'", "10"]; slots[6] = ["'fig'", "45"];
+      f.push({ head: head, rows: rows(), msg: "The filled dict ('plum' collided with 'apple' and landed in bucket 5). Now: d['plum'] — how does Python find it without scanning?" });
+      f.push({ head: head, rows: rows(), hl: { "4,0": "cmp", "4,1": "cmp" }, msg: "hash('plum') % 8 = 4 → check bucket 4 first. It holds 'apple', not 'plum' (keys are compared with ==). Not it." });
+      f.push({ head: head, rows: rows(), hl: { "5,0": "cmp", "5,1": "found", "5,2": "found" }, msg: "Probe the next bucket: 5 holds 'plum' → return 10. Two checks, not a scan of all keys. Compare: a list would check items one by one, O(n)." });
+      f.push({ head: head, rows: rows(), hl: { "2,0": "cmp" }, msg: "d['mango']? hash('mango') % 8 = 2 → bucket 2 is EMPTY, so the key cannot exist anywhere → KeyError immediately. An empty bucket is proof of absence. Sets work exactly the same way, just without values." });
+      return f;
+    }
+  };
+
+  // A generator pausing and resuming at yield.
+  V["py-generator"] = {
+    title: "A generator runs lazily: pause at yield, resume on next()", kind: "table",
+    legend: [["active", "line running now"], ["cmp", "value handed over"], ["done", "finished"]],
+    gen: function () {
+      var f = [];
+      var code = ["def squares(n):", "    for i in range(n):", "        yield i * i", "(after the loop: done)"];
+      var head = ["generator code", "state"];
+      function fr(line, state, msg, extra) {
+        var rows = code.map(function (c, i) { return [c, i === line ? state : ""]; });
+        var hl = {}; if (line >= 0) { hl[line + ",-1"] = "active"; hl[line + ",0"] = "active"; }
+        f.push({ head: head, rows: rows, hl: hl, msg: msg, aux: extra });
+      }
+      function caller(items, hlIdx) { var o = { label: "caller got", items: items }; if (hlIdx !== undefined) { o.hl = {}; o.hl[hlIdx] = "cmp"; } return [o]; }
+      fr(-1, "", "g = squares(3). Nothing runs yet! Calling a generator function only builds a generator object. No loop, no squares, no memory for results.", caller([]));
+      fr(1, "i = 0", "next(g): the body finally starts. The for loop begins with i = 0.", caller([]));
+      fr(2, "⏸ paused, i = 0", "yield 0*0 hands 0 to the caller and FREEZES the function right here. Local variable i survives, the frame stays alive.", caller(["0"], 0));
+      fr(2, "▶ resumes, i = 1", "next(g) again: execution continues from the yield (not from the top!). The loop advances to i = 1 and yields 1.", caller(["0", "1"], 1));
+      fr(2, "⏸ paused, i = 2", "next(g): i = 2, yields 4. Each value is computed only when asked for — that's lazy evaluation.", caller(["0", "1", "4"], 2));
+      fr(3, "StopIteration", "next(g) once more: the loop is exhausted, the function ends, and Python raises StopIteration. A for loop catches this silently — that's how 'for x in g' knows to stop.", caller(["0", "1", "4"]));
+      fr(-1, "", "Why it matters for data engineering: 'for line in open(f)' and generator pipelines process one item at a time. A 100 GB file streams through a few KB of memory, because nothing is ever materialised.", caller(["0", "1", "4"]));
+      return f;
+    }
+  };
+
+  // An exception bubbling up the call stack until a matching except.
+  V["py-exception"] = {
+    title: "An exception bubbles up the call stack", kind: "table",
+    legend: [["active", "frame running"], ["swap", "exception flying upward"], ["found", "caught here"], ["done", "resumed normally"]],
+    gen: function () {
+      var f = [], head = ["stack frame", "code at this level", "status"];
+      function fr(rows, hl, msg) { f.push({ head: head, rows: rows, hl: hl, msg: msg }); }
+      fr([["<module>", "load_file('rows.csv')", "running"]], { "0,1": "active" },
+        "main calls load_file, which has try/except ValueError around parse_row. parse_row does int('abc').");
+      fr([["parse_row", "int('abc')", "running"], ["load_file", "try: parse_row(line)", "waiting"], ["<module>", "load_file('rows.csv')", "waiting"]],
+        { "0,1": "active" },
+        "Three frames deep. int('abc') cannot work…");
+      fr([["parse_row", "int('abc')", "💥 ValueError"], ["load_file", "try: parse_row(line)", "waiting"], ["<module>", "load_file('rows.csv')", "waiting"]],
+        { "0,1": "swap", "0,2": "swap" },
+        "int('abc') raises ValueError. Normal execution STOPS instantly — no return value, the rest of parse_row never runs.");
+      fr([["parse_row", "(no except here)", "popped ✖"], ["load_file", "try: parse_row(line)", "💥 ValueError arrives"], ["<module>", "load_file('rows.csv')", "waiting"]],
+        { "0,2": "swap", "1,1": "cmp" },
+        "parse_row has no try/except, so its frame is torn down and the exception moves UP one level, carrying its traceback with it.");
+      fr([["load_file", "except ValueError as e:", "caught ✔"], ["<module>", "load_file('rows.csv')", "waiting"]],
+        { "0,1": "found", "0,2": "found" },
+        "load_file's except ValueError MATCHES. Bubbling stops. The handler runs (log the bad line, skip it, use a default…).");
+      fr([["load_file", "continue with next line", "running"], ["<module>", "load_file('rows.csv')", "waiting"]],
+        { "0,2": "done" },
+        "After the handler, load_file carries on normally. Had the except been 'except KeyError', the ValueError would have kept bubbling into <module> and crashed the program with a traceback — which is exactly that bubble's travel log.");
+      return f;
+    }
+  };
+
+  // ================================================================ SQL CORE (section 2)
+
+  // The logical order SQL clauses run in, on real rows.
+  V["sql-exec-order"] = {
+    title: "The real order SQL runs in: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT", kind: "table",
+    legend: [["cmp", "being evaluated"], ["swap", "removed by this step"], ["done", "kept"], ["active", "computed now"]],
+    gen: function () {
+      var f = [];
+      var T = [[1, "Delhi", 90], [2, "Mumbai", 40], [3, "Delhi", 120], [4, "Pune", 70], [5, "Mumbai", 95], [6, "Pune", 30], [7, "Delhi", 60]];
+      var head1 = ["id", "city", "amount"];
+      function rowsOf(t) { return t.map(function (r) { return [String(r[0]), r[1], String(r[2])]; }); }
+      f.push({ head: head1, rows: rowsOf(T), msg: "The query: SELECT city, SUM(amount) AS total FROM orders WHERE amount >= 50 GROUP BY city HAVING SUM(amount) >= 150 ORDER BY total DESC LIMIT 1. You WRITE SELECT first — but SQL RUNS it in a very different order. Step 1, FROM: grab the orders table." });
+      var hl = {}; T.forEach(function (r, i) { if (r[2] < 50) { hl[i + ",0"] = "swap"; hl[i + ",1"] = "swap"; } else { hl[i + ",0"] = "done"; hl[i + ",1"] = "done"; } });
+      f.push({ head: head1, rows: rowsOf(T), hl: hl, msg: "Step 2, WHERE amount >= 50: each row is tested ONE BY ONE. Rows 2 (40) and 6 (30) are thrown away. WHERE runs before grouping — it filters rows, never groups." });
+      var K = T.filter(function (r) { return r[2] >= 50; });
+      f.push({ head: head1, rows: rowsOf(K), msg: "5 rows survive. Note: WHERE cannot use SUM() — no groups exist yet. It also cannot use the alias 'total' — SELECT hasn't run yet. The order explains both classic errors." });
+      var head2 = ["city", "rows in group", "SUM(amount)"];
+      var G = [["Delhi", "90, 120, 60", 270], ["Mumbai", "95", 95], ["Pune", "70", 70]];
+      f.push({ head: head2, rows: G.map(function (g) { return [g[0], g[1], String(g[2])]; }), hl: { "0,0": "cmp", "1,0": "cmp", "2,0": "cmp" }, msg: "Step 3, GROUP BY city: the surviving rows collapse into one row per city. Step 4: aggregate functions (SUM) are computed per group." });
+      f.push({ head: head2, rows: G.map(function (g) { return [g[0], g[1], String(g[2])]; }), hl: { "0,1": "done", "1,1": "swap", "2,1": "swap", "1,0": "swap", "2,0": "swap" }, msg: "Step 5, HAVING SUM(amount) >= 150: filters GROUPS (WHERE filtered rows). Mumbai (95) and Pune (70) are dropped. HAVING may use aggregates precisely because groups now exist." });
+      var head3 = ["city", "total"];
+      f.push({ head: head3, rows: [["Delhi", "270"]], hl: { "0,0": "active", "0,1": "active" }, msg: "Step 6, SELECT: finally! Pick the output columns and attach the alias total. Only NOW does 'total' exist as a name." });
+      f.push({ head: head3, rows: [["Delhi", "270"]], hl: { "0,1": "cmp" }, msg: "Step 7, ORDER BY total DESC: sorting happens after SELECT, so it CAN use the alias (one row here, nothing to sort). Step 8, LIMIT 1: keep the first row of the sorted result." });
+      f.push({ head: head3, rows: [["Delhi", "270"]], hl: { "0,0": "found", "0,1": "found" }, msg: "Answer: Delhi, 270. Memorise the pipeline FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT and every 'why can't I use my alias here?' error explains itself." });
+      return f;
+    }
+  };
+
+  // Streaming rows into a hash table of groups.
+  V["sql-groupby-hash"] = {
+    title: "How GROUP BY actually runs: a hash table of groups", kind: "table",
+    legend: [["cmp", "row arriving"], ["active", "group updated"], ["swap", "new group created"], ["done", "final"]],
+    gen: function () {
+      var f = [];
+      var R = [["Delhi", 90], ["Mumbai", 40], ["Delhi", 120], ["Pune", 70], ["Mumbai", 95], ["Delhi", 60]];
+      var head = ["group key (city)", "COUNT(*)", "SUM(amount)"];
+      var groups = [], idx = {};
+      function rows() { return groups.map(function (g) { return [g[0], String(g[1]), String(g[2])]; }); }
+      f.push({ head: head, rows: [], msg: "GROUP BY city, computing COUNT(*) and SUM(amount). The engine reads rows one at a time and keeps ONE running entry per distinct key — it never holds all the rows." });
+      R.forEach(function (r, n) {
+        var hl = {};
+        if (idx[r[0]] === undefined) {
+          idx[r[0]] = groups.length; groups.push([r[0], 1, r[1]]);
+          hl[idx[r[0]] + ",-1"] = "swap"; hl[idx[r[0]] + ",0"] = "swap"; hl[idx[r[0]] + ",1"] = "swap";
+          f.push({ head: head, rows: rows(), hl: hl, msg: "Row " + (n + 1) + ": (" + r[0] + ", " + r[1] + "). First time seeing '" + r[0] + "' → create a new group entry: count 1, sum " + r[1] + "." });
+        } else {
+          var g = groups[idx[r[0]]]; g[1]++; g[2] += r[1];
+          hl[idx[r[0]] + ",0"] = "active"; hl[idx[r[0]] + ",1"] = "active";
+          f.push({ head: head, rows: rows(), hl: hl, msg: "Row " + (n + 1) + ": (" + r[0] + ", " + r[1] + "). '" + r[0] + "' exists → just update it: count +1, sum +" + r[1] + ". The raw row is then forgotten." });
+        }
+      });
+      var hlAll = {}; groups.forEach(function (_, i) { hlAll[i + ",0"] = "done"; hlAll[i + ",1"] = "done"; });
+      f.push({ head: head, rows: rows(), hl: hlAll, msg: "Done: one output row per group. This is why GROUP BY output has no individual order ids — they were aggregated away. AVG is kept as (sum, count) and divided at the end. On Spark, each worker builds these partial tables, then a shuffle merges them by key." });
+      return f;
+    }
+  };
+
+  // Scalar, IN and correlated subqueries.
+  V["sql-subquery"] = {
+    title: "How subqueries run", kind: "table",
+    modes: [["scalar", "Scalar: WHERE salary > (SELECT AVG…)"], ["inlist", "IN: WHERE dept_id IN (SELECT …)"], ["corr", "Correlated: runs once PER ROW"]],
+    legend: [["cmp", "inner query working"], ["active", "outer row being tested"], ["found", "kept"], ["swap", "rejected"]],
+    gen: function (_, mode) {
+      var f = [];
+      var E = [["Priya", 1, 250], ["Rahul", 1, 150], ["Asha", 2, 170], ["Neha", 2, 130], ["Vikram", 3, 120]];
+      var head = ["name", "dept_id", "salary (k)"];
+      function rows() { return E.map(function (e) { return [e[0], String(e[1]), String(e[2])]; }); }
+      function allHl(cls) { var o = {}; E.forEach(function (_, i) { o[i + ",0"] = cls; o[i + ",1"] = cls; }); return o; }
+      if (mode === "scalar") {
+        f.push({ head: head, rows: rows(), msg: "SELECT name FROM emp WHERE salary > (SELECT AVG(salary) FROM emp). The inner query has no reference to the outer row, so it is INDEPENDENT." });
+        f.push({ head: head, rows: rows(), hl: allHl("cmp"), msg: "The engine runs the inner query ONCE: AVG = (250+150+170+130+120)/5 = 164. It collapses to a single value — a 'scalar'." });
+        [0, 1, 2, 3, 4].forEach(function (i) {
+          var hl = {}; hl[i + ",0"] = "active"; hl[i + ",1"] = E[i][2] > 164 ? "found" : "swap";
+          f.push({ head: head, rows: rows(), hl: hl, msg: E[i][0] + ": " + E[i][2] + " > 164? " + (E[i][2] > 164 ? "Yes → keep." : "No → drop.") });
+        });
+        f.push({ head: head, rows: rows(), hl: { "0,1": "found", "2,1": "found" }, msg: "Result: Priya, Asha. The query now reads as WHERE salary > 164. Cost: inner query once + one pass over the rows." });
+        return f;
+      }
+      if (mode === "inlist") {
+        f.push({ head: head, rows: rows(), msg: "SELECT name FROM emp WHERE dept_id IN (SELECT id FROM dept WHERE city = 'Delhi'). Say depts 1 and 3 are in Delhi." });
+        f.push({ head: head, rows: rows(), hl: allHl("cmp"), msg: "Inner query runs once and produces a LIST: (1, 3). IN subqueries return a column of values, not a single scalar." });
+        [0, 1, 2, 3, 4].forEach(function (i) {
+          var ok = E[i][1] === 1 || E[i][1] === 3, hl = {}; hl[i + ",0"] = "active"; hl[i + ",1"] = ok ? "found" : "swap";
+          f.push({ head: head, rows: rows(), hl: hl, msg: E[i][0] + ": dept " + E[i][1] + " in (1, 3)? " + (ok ? "Yes → keep." : "No → drop.") });
+        });
+        f.push({ head: head, rows: rows(), msg: "Kept: Priya, Rahul, Vikram. Careful trap: NOT IN with a NULL in the inner list returns NO rows at all — prefer NOT EXISTS." });
+        return f;
+      }
+      f.push({ head: head, rows: rows(), msg: "Correlated: SELECT name FROM emp e WHERE salary > (SELECT AVG(salary) FROM emp WHERE dept_id = e.dept_id) — 'paid above THEIR department's average'. The inner query mentions e.dept_id, so it depends on the current outer row." });
+      var avgs = { 1: 200, 2: 150, 3: 120 };
+      [0, 1, 2, 3, 4].forEach(function (i) {
+        var hl = {}; hl[i + ",0"] = "active";
+        E.forEach(function (e, k) { if (e[1] === E[i][1]) { hl[k + ",1"] = hl[k + ",1"] || "cmp"; } });
+        f.push({ head: head, rows: rows(), hl: hl, msg: E[i][0] + "'s row: the inner query re-runs with dept_id = " + E[i][1] + " → AVG = " + avgs[E[i][1]] + "." });
+        var ok = E[i][2] > avgs[E[i][1]], hl2 = {}; hl2[i + ",0"] = "active"; hl2[i + ",1"] = ok ? "found" : "swap";
+        f.push({ head: head, rows: rows(), hl: hl2, msg: E[i][0] + ": " + E[i][2] + " > " + avgs[E[i][1]] + "? " + (ok ? "Yes → keep." : "No → drop.") });
+      });
+      f.push({ head: head, rows: rows(), hl: { "0,1": "found", "2,1": "found" }, msg: "5 outer rows → the inner query ran 5 times (a good optimiser may rewrite it, but THINK of it as per-row). On big tables prefer a window function: AVG(salary) OVER (PARTITION BY dept_id) computes all the averages in one pass." });
+      return f;
+    }
+  };
+
+  // UNION / UNION ALL / INTERSECT / EXCEPT, row by row.
+  V["sql-setops"] = {
+    title: "Set operations: stacking results vertically", kind: "table",
+    modes: [["unionall", "UNION ALL (keep everything)"], ["union", "UNION (stack + de-duplicate)"], ["intersect", "INTERSECT (in both)"], ["except", "EXCEPT (in A, not in B)"]],
+    legend: [["cmp", "row being considered"], ["found", "goes to the result"], ["swap", "dropped"], ["done", "in result"]],
+    gen: function (_, mode) {
+      var f = [];
+      var A = ["ana@x.com", "bo@x.com", "cy@x.com"], B = ["bo@x.com", "dee@x.com", "cy@x.com"];
+      var head = ["source", "email", "in result?"];
+      var marks = {}, out = [];
+      function rows() {
+        var r = [];
+        A.forEach(function (v, i) { r.push(["A (customers)", v, marks["A" + i] || ""]); });
+        B.forEach(function (v, i) { r.push(["B (newsletter)", v, marks["B" + i] || ""]); });
+        return r;
+      }
+      function step(key, idx, keep, why) {
+        marks[key] = keep ? "✔" : "✖";
+        var hl = {}; hl[idx + ",0"] = "cmp"; hl[idx + ",1"] = keep ? "found" : "swap";
+        if (keep) out.push(1);
+        f.push({ head: head, rows: rows(), hl: hl, msg: why, aux: [{ label: "result rows", items: [String(out.length)] }] });
+      }
+      var intro = { unionall: "A UNION ALL B: glue B under A. No duplicate check at all — fastest, and the default you should reach for in pipelines.",
+        union: "A UNION B: glue, then remove duplicates (like DISTINCT over the stack).",
+        intersect: "A INTERSECT B: keep a row only if it appears in BOTH queries.",
+        except: "A EXCEPT B: keep rows of A that do NOT appear in B. Order matters: B EXCEPT A is different!" }[mode];
+      f.push({ head: head, rows: rows(), msg: intro + " Both queries must have the same number of columns with compatible types — rows stack vertically (JOIN glues horizontally)." });
+      if (mode === "unionall") {
+        A.forEach(function (v, i) { step("A" + i, i, true, v + " from A → kept."); });
+        B.forEach(function (v, i) { step("B" + i, 3 + i, true, v + " from B → kept, even though " + (A.indexOf(v) >= 0 ? "it already appeared in A. UNION ALL never looks." : "— no checking happens.")); });
+        f.push({ head: head, rows: rows(), msg: "6 rows out, duplicates included (bo, cy twice). Perfect for appending e.g. jan_sales + feb_sales where duplicates are impossible anyway — don't pay UNION's de-dup cost." });
+      } else if (mode === "union") {
+        var seen = [];
+        A.forEach(function (v, i) { seen.push(v); step("A" + i, i, true, v + " — first appearance → kept."); });
+        B.forEach(function (v, i) {
+          var dup = seen.indexOf(v) >= 0;
+          if (!dup) seen.push(v);
+          step("B" + i, 3 + i, !dup, v + (dup ? " already in the result → DROPPED (this de-dup is why UNION is slower than UNION ALL)." : " — new → kept."));
+        });
+        f.push({ head: head, rows: rows(), msg: "4 distinct emails. Note UNION also de-duplicates WITHIN each input, not just across them." });
+      } else if (mode === "intersect") {
+        A.forEach(function (v, i) { step("A" + i, i, B.indexOf(v) >= 0, v + " in B too? " + (B.indexOf(v) >= 0 ? "Yes → keep." : "No → drop.")); });
+        f.push({ head: head, rows: rows(), msg: "Result: bo, cy — customers who also get the newsletter. Same as an INNER JOIN on email + DISTINCT, but it compares ALL columns at once and treats NULLs as equal." });
+      } else {
+        A.forEach(function (v, i) { step("A" + i, i, B.indexOf(v) < 0, v + " present in B? " + (B.indexOf(v) >= 0 ? "Yes → drop (EXCEPT removes it)." : "No → keep.")); });
+        f.push({ head: head, rows: rows(), msg: "Result: ana — a customer not on the newsletter. EXCEPT is great for data validation: staging EXCEPT production should be empty after a load." });
+      }
+      return f;
+    }
+  };
+
+  // Full scan vs index seek on a B-tree.
+  V["sql-index"] = {
+    title: "Why an index is fast: B-tree seek vs full scan", kind: "table",
+    modes: [["scan", "Full table scan (no index)"], ["seek", "Index seek: WHERE id = 4217"], ["range", "Range scan: WHERE id BETWEEN 3000 AND 5000"]],
+    legend: [["cmp", "page read from disk"], ["found", "match"], ["swap", "read but useless"], ["done", "skipped entirely"]],
+    gen: function (_, mode) {
+      var f = [], reads = 0;
+      function aux() { return [{ label: "pages read", items: [String(reads)] }]; }
+      if (mode === "scan") {
+        var head = ["heap page", "id values inside", "contains 4217?"];
+        var pages = [["page 1", "8812, 104, 5530…", ""], ["page 2", "7001, 2310, 940…", ""], ["page 3", "4217, 66, 9120…", ""], ["page 4", "3333, 801, 6480…", ""], ["page 5", "150, 7207, 2896…", ""], ["page 6", "5802, 1120, 388…", ""]];
+        f.push({ head: head, rows: pages, msg: "SELECT * FROM orders WHERE id = 4217, no index. Rows sit on disk pages in arrival order — the table is a 'heap'. The only plan: read EVERY page." });
+        pages.forEach(function (p, i) {
+          reads++;
+          var hit = i === 2, hl = {}; hl[i + ",0"] = hit ? "found" : "swap"; hl[i + ",1"] = hit ? "found" : "swap";
+          p[2] = hit ? "YES" : "no";
+          f.push({ head: head, rows: pages, hl: hl, msg: "Read " + p[0] + " and check every row in it… " + (hit ? "found 4217! But the scan CANNOT stop: other matching rows could exist on later pages." : "nothing."), aux: aux() });
+        });
+        f.push({ head: head, rows: pages, msg: "6 of 6 pages read for one row. On a 10-million-row table that's thousands of page reads. Cost grows with TABLE size: O(n).", aux: aux() });
+        return f;
+      }
+      var head2 = ["B-tree level", "entries (key → where to go)", ""];
+      var tree = [["root", "≤4999 → branch A | ≥5000 → branch B", ""], ["branch A", "≤1999 → leaf A1 | 2000–3999 → leaf A2 | 4000–4999 → leaf A3", ""], ["leaf A2 (2000–3999)", "3000→row  3333→row  3890→row", ""], ["leaf A3 (4000–4999)", "4001→row  4217→row  4890→row", ""], ["leaf B1 (5000–6999)", "5020→row  5530→row  6480→row", ""]];
+      if (mode === "seek") {
+        f.push({ head: head2, rows: tree, msg: "CREATE INDEX ON orders(id) builds a B-tree: a sorted, shallow tree whose leaves point at the table rows. Now run WHERE id = 4217." });
+        reads = 1;
+        f.push({ head: head2, rows: tree, hl: { "0,0": "cmp" }, msg: "Read the ROOT: 4217 ≤ 4999 → go to branch A. One comparison eliminated half the table.", aux: aux() });
+        reads = 2;
+        f.push({ head: head2, rows: tree, hl: { "0,0": "done", "1,0": "cmp", "4,0": "done" }, msg: "Read branch A: 4217 falls in 4000–4999 → leaf A3. Branch B and everything under it is never touched.", aux: aux() });
+        reads = 3;
+        f.push({ head: head2, rows: tree, hl: { "3,0": "found", "2,0": "done" }, msg: "Read leaf A3: 4217 is there, pointing at the exact table row. One more read fetches it.", aux: aux() });
+        f.push({ head: head2, rows: tree, msg: "~4 page reads instead of thousands — and because each level multiplies capacity, a BILLION rows still needs only ~4 levels: O(log n). The trade: every INSERT/UPDATE must also maintain the tree, so don't index everything.", aux: aux() });
+        return f;
+      }
+      f.push({ head: head2, rows: tree, msg: "WHERE id BETWEEN 3000 AND 5000. B-tree leaves are SORTED and linked left-to-right like a chain — ranges are their superpower." });
+      reads = 2;
+      f.push({ head: head2, rows: tree, hl: { "0,0": "cmp", "1,0": "cmp" }, msg: "Seek the FIRST key ≥ 3000: root → branch A → leaf A2, exactly like a single seek.", aux: aux() });
+      reads = 3;
+      f.push({ head: head2, rows: tree, hl: { "2,0": "found" }, msg: "Leaf A2: collect 3000, 3333, 3890 — all in range.", aux: aux() });
+      reads = 4;
+      f.push({ head: head2, rows: tree, hl: { "2,0": "done", "3,0": "found" }, msg: "Follow the leaf chain rightward to A3: collect 4001, 4217, 4890. No climbing back up the tree.", aux: aux() });
+      reads = 5;
+      f.push({ head: head2, rows: tree, hl: { "4,0": "swap" }, msg: "Next leaf B1 starts at 5020 > 5000 → STOP. This is why indexes love BETWEEN, >=, ORDER BY and 'LIKE abc%' — but 'LIKE %abc' can't use the sort order and falls back to a scan.", aux: aux() });
+      return f;
+    }
+  };
+
   // ================================================================ PLAYER
   function mount(div) {
     var name = div.dataset.viz, def = V[name];

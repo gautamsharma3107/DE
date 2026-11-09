@@ -157,6 +157,12 @@ HAVING COUNT(*) > 2;                -- group filter</div>
 <div class="highlight"><pre><span></span><code>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
 </code></pre></div>
 
+<p>How does the engine build groups without sorting anything? It streams rows into a hash table, one entry per key — step through it:</p>
+<div class="viz" data-viz="sql-groupby-hash"></div>
+
+<p>And here is the whole pipeline again — now you can read every step, including HAVING filtering the groups:</p>
+<div class="viz" data-viz="sql-exec-order"></div>
+
 <h2 id="conditional-aggregation-very-important">Conditional aggregation (very important)</h2>
 <p>Put a <code>CASE</code> <strong>inside</strong> an aggregate to compute many metrics in one pass. This is how you build pivot-style reports:</p>
 <div class="sqlplay">SELECT customer_id,

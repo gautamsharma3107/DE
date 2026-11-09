@@ -68,6 +68,10 @@ finally:
 
 **Why `else`?** It keeps the `try` block tiny. Only the line that can fail goes in `try`; the code that should run *after success* goes in `else`, so you don't accidentally catch errors from it.
 
+What happens when the error is raised three calls deep? It travels UP the call stack, frame by frame, until something catches it:
+
+<div class="viz" data-viz="py-exception"></div>
+
 ## Common built-in exceptions
 
 | Exception | When |

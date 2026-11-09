@@ -56,6 +56,10 @@ SELECT * FROM customers WHERE city = 'Delhi';</div>
 <div class="dg-cap">To find "Pune": at the root, P ≥ M → go right; then P is between P and T → middle leaf. Real B-trees have hundreds of keys per node, so even a billion rows need only 3–4 hops. Leaves are linked left-to-right, so range queries (<code>BETWEEN</code>) just walk along them.</div>
 </div>
 
+Count the page reads yourself — a full scan, a single-value seek, and a range scan on the same data:
+
+<div class="viz" data-viz="sql-index"></div>
+
 ### Index types
 
 | Type | What it is |

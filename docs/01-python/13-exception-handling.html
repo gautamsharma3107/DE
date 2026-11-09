@@ -80,6 +80,9 @@
 </div>
 
 <p><strong>Why <code>else</code>?</strong> It keeps the <code>try</code> block tiny. Only the line that can fail goes in <code>try</code>; the code that should run <em>after success</em> goes in <code>else</code>, so you don't accidentally catch errors from it.</p>
+<p>What happens when the error is raised three calls deep? It travels UP the call stack, frame by frame, until something catches it:</p>
+<div class="viz" data-viz="py-exception"></div>
+
 <h2 id="common-built-in-exceptions">Common built-in exceptions</h2>
 <table>
 <thead>

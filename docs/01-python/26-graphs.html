@@ -60,6 +60,12 @@
 <div class="dg-cap">Each node keeps a list of its neighbours. Memory is proportional to nodes + edges, and "who are X's neighbours?" is one dict lookup.</div>
 </div>
 
+<div class="dg">
+<div class="dg-title">Two ways to store the same graph (A–B, A–C, B–D)</div>
+<div class="dg-row top"><div class="dg-col left"><span class="bx c-blue">Adjacency list<small>dict of neighbour lists</small></span><span class="bx c-ghost">A: [B, C]<br>B: [A, D]<br>C: [A]<br>D: [B]</span><span class="bx c-green">memory ∝ edges<small>perfect for sparse graphs — the normal choice</small></span></div><div class="dg-col left"><span class="bx c-purple">Adjacency matrix<small>n × n grid of 0/1</small></span><table class="dt"><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>A</th><td>0</td><td class="hl-g">1</td><td class="hl-g">1</td><td>0</td></tr><tr><th>B</th><td class="hl-g">1</td><td>0</td><td>0</td><td class="hl-g">1</td></tr><tr><th>C</th><td class="hl-g">1</td><td>0</td><td>0</td><td>0</td></tr><tr><th>D</th><td>0</td><td class="hl-g">1</td><td>0</td><td>0</td></tr></table><span class="bx c-yellow">memory ∝ n²<small>only if the graph is tiny or dense</small></span></div></div>
+<div class="dg-cap">"Is B next to A?" — matrix answers in O(1), list in O(len(neighbours)). "List all neighbours of A" — both easy. Interviews and real pipelines almost always use the dict-of-lists form below.</div>
+</div>
+
 <h2 id="breadth-first-search-bfs">Breadth-First Search (BFS)</h2>
 <p>Explore neighbours level by level with a <strong>queue</strong>. Finds the <strong>shortest path</strong> (fewest edges) in an unweighted graph.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
