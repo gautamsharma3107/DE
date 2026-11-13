@@ -34,7 +34,7 @@ dt.year, dt.month, dt.day, dt.weekday()    # weekday: Monday=0
 (date(2024, 3, 1) - date(2024, 1, 1)).days # 60
 ```
 
-Common format codes: `%Y` year, `%m` month, `%d` day, `%H` hour (24h), `%M` minute, `%S` second, `%b` month name.
+Common format codes: `%Y` year, `%m` month, `%d` day, `%H` hour (24h), `%M` minute, `%S` second, `%b` month name. Time zones, epoch timestamps, DST and month arithmetic are covered in [Dates, times & time zones in depth](16d-dates-and-times.html).
 
 <div class="dg">
 <div class="dg-title">strptime = string → datetime (parse), strftime = datetime → string (format)</div>
@@ -98,7 +98,7 @@ bool(re.fullmatch(r"\d{6}", "110001"))             # True: valid 6-digit PIN
 | `^` / `$` | start / end of string |
 | `( )` | capture group |
 
-Test patterns at [regex101.com](https://regex101.com/).
+Test patterns at [regex101.com](https://regex101.com/). Groups, greedy vs lazy, lookarounds and flags are covered in [Regular expressions in depth](16c-regex-deep-dive.html).
 
 <div class="walk" data-title="Reading a regex piece by piece: [\w.]+@[\w.]+" markdown="1">
 <div class="frame" markdown="1">
@@ -263,7 +263,7 @@ def test_clean_email():
 pytest          # finds test_*.py files and runs test_* functions
 ```
 
-Tests catch broken transformations before they corrupt production data. CI/CD (Step 9) runs them automatically.
+Tests catch broken transformations before they corrupt production data. CI/CD (Step 9) runs them automatically. Fixtures, parametrize, mocking and unittest are covered in [Testing Python code: unittest & pytest](16e-testing-unittest-pytest.html).
 
 <div class="dg">
 <div class="dg-title">Arrange → Act → Assert</div>

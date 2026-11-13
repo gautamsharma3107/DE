@@ -119,7 +119,7 @@ print(f"Your name has {len(name)} letters")   # f-string: put variables inside {
 Things to notice:
 
 - `print()` shows output.
-- `input()` reads text the user types. It **always returns a string**.
+- `input()` reads text the user types. It **always returns a string**. ([Input & Output](02a-input-and-output.html) covers both in depth.)
 - `#` starts a comment, a note for humans.
 - `f"..."` is an **f-string**: anything inside `{}` is evaluated and inserted.
 

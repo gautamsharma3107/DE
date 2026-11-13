@@ -3462,6 +3462,190 @@
     }
   };
 
+  // input() → split() → map(int) → variables, for the common coding-site layouts.
+  V["py-io"] = {
+    title: "Reading input like a coding judge: input() → split() → map()", kind: "table",
+    modes: [["line", "a, b = map(int, input().split())"], ["count", "n, then n lines"], ["grid", "A grid of numbers"]],
+    legend: [["active", "running now"], ["cmp", "text (str)"], ["swap", "converted"], ["done", "ready to use"]],
+    gen: function (_, mode) {
+      var f = [], head = ["step", "expression", "value", "type"];
+      function fr(rows, hl, msg, stdin, used) {
+        var items = stdin.slice(), h2 = {};
+        for (var i = 0; i < used; i++) h2[i] = "done";
+        if (used < items.length) h2[used] = "cmp";
+        f.push({ head: head, rows: rows, hl: hl, msg: msg, aux: [{ label: "stdin lines", items: items, hl: h2 }] });
+      }
+      if (mode === "line") {
+        var s = ["3 7"], R = [];
+        fr([["1", "input()", "…waiting", ""]], { "0,0": "active" }, "The judge's input file holds one line: '3 7'. input() reads it up to the newline.", s, 0);
+        R = [["1", "input()", "'3 7'", "str"]];
+        fr(R, { "0,1": "cmp", "0,2": "cmp" }, "input() returns the TEXT '3 7' — one string, including the space. Not numbers yet!", s, 1);
+        R.push(["2", ".split()", "['3', '7']", "list of str"]);
+        fr(R, { "1,1": "cmp", "1,0": "active" }, "split() with no argument cuts on whitespace: a list of two strings.", s, 1);
+        R.push(["3", "map(int, …)", "3, 7", "lazy ints"]);
+        fr(R, { "2,1": "swap", "2,0": "active" }, "map(int, …) calls int() on each piece: int('3') = 3, int('7') = 7. map is lazy: the ints are produced as they are needed.", s, 1);
+        R.push(["4", "a, b = …", "a = 3, b = 7", "int, int"]);
+        fr(R, { "3,1": "done", "3,0": "active" }, "Unpacking pulls exactly two values out of the map and binds them to a and b. Two names but three numbers on the line? ValueError: too many values to unpack.", s, 1);
+        fr(R, { "3,1": "done" }, "print(a + b) → 10. Without map(int, …) you would get '3' + '7' = '37'. That single missing conversion is the most common Wrong Answer on HackerRank.", s, 1);
+        return f;
+      }
+      if (mode === "count") {
+        var s2 = ["3", "asha", "ravi", "meera"], names = [];
+        fr([["n", "int(input())", "…", ""]], { "0,0": "active" }, "Layout: the first line says HOW MANY lines follow. Read it first.", s2, 0);
+        fr([["n", "int(input())", "3", "int"]], { "0,1": "swap" }, "int('3') → 3. Now we know the loop count.", s2, 1);
+        for (var i = 0; i < 3; i++) {
+          names.push("'" + s2[i + 1] + "'");
+          var rows = [["n", "int(input())", "3", "int"], ["_ = " + i, "input()", "'" + s2[i + 1] + "'", "str"], ["names", "[…]", "[" + names.join(", ") + "]", "list"]];
+          fr(rows, { "1,1": "cmp", "2,1": "active" }, "Loop pass " + (i + 1) + " of 3: each input() call consumes the NEXT line of stdin. names = [input() for _ in range(n)] does all of this in one line.", s2, i + 2);
+        }
+        fr([["n", "int(input())", "3", "int"], ["names", "[…]", "[" + names.join(", ") + "]", "list"]], { "1,1": "done" }, "All lines consumed. One more input() now would raise EOFError — there is nothing left to read.", s2, 4);
+        return f;
+      }
+      var s3 = ["2 3", "1 2 3", "4 5 6"];
+      fr([["rows, cols", "map(int, input().split())", "…", ""]], { "0,0": "active" }, "Grid layout: the first line gives the size, then one line per row.", s3, 0);
+      fr([["rows, cols", "map(int, input().split())", "2, 3", "int, int"]], { "0,1": "swap" }, "Same recipe as a single line: rows = 2, cols = 3.", s3, 1);
+      fr([["rows, cols", "…", "2, 3", "int, int"], ["row 0", "list(map(int, input().split()))", "[1, 2, 3]", "list[int]"]], { "1,1": "swap" }, "First row line → a list of ints.", s3, 2);
+      fr([["rows, cols", "…", "2, 3", "int, int"], ["row 0", "…", "[1, 2, 3]", "list[int]"], ["row 1", "list(map(int, input().split()))", "[4, 5, 6]", "list[int]"]], { "2,1": "swap" }, "Second row line.", s3, 3);
+      fr([["grid", "[[…] for _ in range(rows)]", "[[1, 2, 3], [4, 5, 6]]", "list[list[int]]"]], { "0,1": "done" }, "grid = [list(map(int, input().split())) for _ in range(rows)]. Now grid[1][2] is 6: row 1, column 2.", s3, 3);
+      return f;
+    }
+  };
+
+  // map / filter / reduce / sorted(key=) on the same small list.
+  V["py-mfr"] = {
+    title: "map, filter, reduce and sorted(key=): one item at a time", kind: "table",
+    modes: [["map", "map(lambda p: p * 2, prices)"], ["filter", "filter(lambda p: p > 50, prices)"], ["reduce", "reduce(lambda acc, p: acc + p, prices, 0)"], ["sorted", "sorted(words, key=len)"]],
+    legend: [["active", "item being processed"], ["cmp", "function result"], ["found", "kept / output"], ["swap", "dropped"], ["done", "finished"]],
+    gen: function (_, mode) {
+      var f = [], prices = [40, 75, 20, 90];
+      if (mode === "map" || mode === "filter") {
+        var isMap = mode === "map", head = ["item", isMap ? "p * 2" : "p > 50 ?", isMap ? "output" : "kept?"], rows = prices.map(function (p) { return [String(p), "", ""]; }), out = [];
+        f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), msg: (isMap ? "map" : "filter") + "(…) returns a lazy iterator: NOTHING has run yet. Wrapping it in list(…) pulls items through one by one.", aux: [{ label: "list(…) so far", items: [] }] });
+        prices.forEach(function (p, i) {
+          var hl = {}; hl[i + ",-1"] = "active";
+          if (isMap) {
+            rows[i][1] = String(p * 2); rows[i][2] = String(p * 2); out.push(String(p * 2));
+            hl[i + ",0"] = "cmp"; hl[i + ",1"] = "found";
+            f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl, msg: "Item " + p + " → the lambda returns " + p * 2 + ". map keeps EVERY result: same number of items out as in.", aux: [{ label: "list(…) so far", items: out.slice(), hl: (function () { var o = {}; o[out.length - 1] = "found"; return o; })() }] });
+          } else {
+            var keep = p > 50;
+            rows[i][1] = keep ? "True" : "False"; rows[i][2] = keep ? "✔ " + p : "✘";
+            if (keep) out.push(String(p));
+            hl[i + ",0"] = "cmp"; hl[i + ",1"] = keep ? "found" : "swap";
+            f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl, msg: p + " > 50 is " + (keep ? "True → keep the ORIGINAL item " + p : "False → drop it") + ". filter never changes items, it only keeps or drops them.", aux: [{ label: "list(…) so far", items: out.slice() }] });
+          }
+        });
+        f.push({ head: head, rows: rows, msg: isMap ? "Result: [80, 150, 40, 180]. Same as the comprehension [p * 2 for p in prices]." : "Result: [75, 90]. Same as the comprehension [p for p in prices if p > 50].", aux: [{ label: "result", items: out }] });
+        return f;
+      }
+      if (mode === "reduce") {
+        var head2 = ["step", "acc (before)", "item", "acc + item"], R = [], acc = 0;
+        f.push({ head: head2, rows: [["start", "0", "—", "—"]], hl: { "0,0": "active" }, msg: "reduce starts the accumulator at the third argument, 0. It will walk the list once, carrying acc along." });
+        R.push(["start", "0", "—", "—"]);
+        prices.forEach(function (p, i) {
+          var row = [String(i + 1), String(acc), String(p), String(acc + p)];
+          acc += p; R.push(row);
+          var hl = {}; hl[(R.length - 1) + ",2"] = "cmp"; hl[(R.length - 1) + ",1"] = "active";
+          f.push({ head: head2, rows: R.map(function (r) { return r.slice(); }), hl: hl, msg: "The lambda gets acc=" + row[1] + " and the next item " + p + ", and returns " + acc + ". That return value BECOMES acc for the next step." });
+        });
+        var hlEnd = {}; hlEnd[(R.length - 1) + ",2"] = "done";
+        f.push({ head: head2, rows: R, hl: hlEnd, msg: "No items left: reduce returns the final acc, 225. For a plain total, sum(prices) does the same. reduce shines for custom folds, e.g. merging a list of dicts." });
+        return f;
+      }
+      var words = ["banana", "kiwi", "apple", "fig"], head3 = ["original position", "word", "key = len(word)"];
+      var rows3 = words.map(function (w, i) { return [String(i), w, ""]; });
+      f.push({ head: head3, rows: rows3.map(function (r) { return r.slice(); }), msg: "sorted(words, key=len): we want the WORDS ordered by their length." });
+      words.forEach(function (w, i) {
+        rows3[i][2] = String(w.length);
+        var hl = {}; hl[i + ",1"] = "cmp"; hl[i + ",-1"] = "active";
+        f.push({ head: head3, rows: rows3.map(function (r) { return r.slice(); }), hl: hl, msg: "Decorate: key(" + w + ") = len('" + w + "') = " + w.length + ". The key function is called exactly ONCE per item." });
+      });
+      var order = [3, 1, 2, 0], sortedRows = order.map(function (i) { return rows3[i].slice(); });
+      f.push({ head: head3, rows: sortedRows, hl: { "0,1": "found", "1,1": "found", "2,1": "found", "3,1": "found" }, msg: "Sort by the keys only: 3, 4, 5, 6. Each word travels with its key. Ties would keep their original order (Python's sort is stable)." });
+      f.push({ head: head3, rows: sortedRows.map(function (r) { return [r[0], r[1], "—"]; }), hl: { "0,0": "done", "1,0": "done", "2,0": "done", "3,0": "done" }, msg: "Undecorate: the keys are thrown away. Result: ['fig', 'kiwi', 'apple', 'banana'] — the original words, in the new order.", aux: [{ label: "result", items: ["fig", "kiwi", "apple", "banana"] }] });
+      return f;
+    }
+  };
+
+  // LEGB name lookup, UnboundLocalError and closures with nonlocal.
+  V["py-scope"] = {
+    title: "Where does Python find a name? LEGB, step by step", kind: "table",
+    modes: [["legb", "Look up rate, discount, round"], ["unbound", "Why count += 1 crashes"], ["closure", "A closure remembering count"]],
+    legend: [["cmp", "searching here"], ["swap", "not here / error"], ["found", "found"], ["active", "changed"]],
+    gen: function (_, mode) {
+      var f = [], head = ["scope", "names that live here"];
+      if (mode === "legb") {
+        var rows = [["L  total()", "(nothing assigned here)"], ["E  make_invoice()", "amount=110, discount=10"], ["G  module", "rate=0.18, make_invoice"], ["B  built-ins", "round, len, print, sum, …"]];
+        f.push({ head: head, rows: rows, msg: "Inside total() we run: return (amount - discount) * (1 + rate). Python looks up each name, starting at the innermost scope." });
+        f.push({ head: head, rows: rows, hl: { "0,0": "swap", "1,0": "found" }, msg: "amount: not Local (total() assigns nothing) → Enclosing make_invoice() has amount=110. Found, stop searching. discount is found the same way." });
+        f.push({ head: head, rows: rows, hl: { "0,0": "swap", "1,0": "swap", "2,0": "found" }, msg: "rate: not in L, not in E → found in the Global (module) scope: 0.18." });
+        f.push({ head: head, rows: rows, hl: { "0,0": "swap", "1,0": "swap", "2,0": "swap", "3,0": "found" }, msg: "round (used in make_invoice): not L, E or G → found in Built-ins. If a name is in none of the four: NameError." });
+        f.push({ head: head, rows: [["L  total()", "rate=0.05  ← shadows!"], ["E  make_invoice()", "amount=110, discount=10"], ["G  module", "rate=0.18, make_invoice"], ["B  built-ins", "round, len, print, sum, …"]], hl: { "0,0": "found", "2,0": "swap" }, msg: "Shadowing: if total() assigned rate = 0.05, the search would stop at L and never see the global 0.18. The first match always wins." });
+        return f;
+      }
+      if (mode === "unbound") {
+        var r1 = [["L  increment()", "count  (marked local at compile time, no value yet)"], ["G  module", "count=0"]];
+        f.push({ head: head, rows: [["L  increment()", "?"], ["G  module", "count=0"]], msg: "count = 0 at module level. def increment(): count += 1. Before running anything, Python scans the function body…" });
+        f.push({ head: head, rows: r1, hl: { "0,0": "active" }, msg: "…and sees an ASSIGNMENT to count (+= assigns). So count is LOCAL for the whole function — decided before the first line runs." });
+        f.push({ head: head, rows: r1, hl: { "0,0": "swap" }, msg: "count += 1 means count = count + 1. Reading count looks only in the Local scope (it is local!) and finds no value: UnboundLocalError. The global is never consulted." });
+        f.push({ head: head, rows: [["L  increment()", "global count → not local"], ["G  module", "count=1"]], hl: { "1,0": "active" }, msg: "Fix: write global count at the top of the function. Now both the read and the write go to the module's count, which becomes 1. (Better still: pass a value in and return the new one.)" });
+        return f;
+      }
+      var hd = ["object", "what it holds"];
+      f.push({ head: hd, rows: [["make_counter() frame", "count=0"]], hl: { "0,0": "active" }, msg: "c = make_counter(): the outer function runs and creates a local count = 0." });
+      f.push({ head: hd, rows: [["make_counter() frame", "count → cell"], ["cell", "0"], ["increment (function)", "remembers → cell"]], hl: { "1,0": "active", "2,0": "found" }, msg: "increment() uses count, so Python stores count in a CELL and the inner function keeps a reference to it. make_counter returns increment." });
+      f.push({ head: hd, rows: [["make_counter() frame", "popped ✖"], ["cell", "0"], ["c = increment", "remembers → cell"]], hl: { "0,0": "swap", "1,0": "found" }, msg: "The outer frame is gone, but the cell survives: c still points at it. This bundle of function + remembered cells is a CLOSURE." });
+      f.push({ head: hd, rows: [["cell", "1"], ["c = increment", "remembers → cell"]], hl: { "0,0": "active" }, msg: "c() → nonlocal count; count += 1. nonlocal says 'assign to the ENCLOSING count', i.e. the cell. It becomes 1 and c() returns 1." });
+      f.push({ head: hd, rows: [["cell", "2"], ["c = increment", "remembers → cell"], ["cell (new)", "100"], ["c2 = increment", "remembers → its own cell"]], hl: { "0,0": "active", "2,0": "found" }, msg: "c() → 2. c2 = make_counter(100) builds a NEW cell, so c and c2 count independently. Without nonlocal, count += 1 would raise UnboundLocalError, just like the global case." });
+      return f;
+    }
+  };
+
+  // The regex engine: greedy vs lazy on '<b>hi</b>'.
+  V["py-regex"] = {
+    title: "How the regex engine matches: greedy <.+> vs lazy <.+?>", kind: "table",
+    modes: [["greedy", "Greedy: <.+>"], ["lazy", "Lazy: <.+?>"], ["groups", "Groups: (\\d+)-(\\d+)"]],
+    legend: [["cmp", "engine is here"], ["active", "part of the match"], ["swap", "backtracking"], ["found", "match result"]],
+    gen: function (_, mode) {
+      var f = [];
+      if (mode === "groups") {
+        var t = "id 12-345 ok".split(""), headG = ["", ].concat(t.map(function (c, i) { return String(i); }));
+        function rowsG(mark) { return [["text"].concat(t.map(function (c) { return c === " " ? "␣" : c; })), ["group"].concat(mark)]; }
+        var blank = t.map(function () { return ""; });
+        f.push({ head: headG, rows: rowsG(blank), msg: "re.search(r'(\\d+)-(\\d+)', 'id 12-345 ok'). The engine tries each starting position from the left until the whole pattern fits." });
+        var m1 = blank.slice(); m1[3] = "1"; m1[4] = "1";
+        var hl1 = { "0,3": "active", "0,4": "active", "1,3": "active", "1,4": "active" };
+        f.push({ head: headG, rows: rowsG(m1), hl: hl1, msg: "Positions 0-2 ('i', 'd', space) cannot start \\d+. At position 3, (\\d+) grabs '12' → that is group 1." });
+        var m2 = m1.slice(); m2[5] = "-";
+        var hl2 = Object.assign({}, hl1, { "0,5": "active" });
+        f.push({ head: headG, rows: rowsG(m2), hl: hl2, msg: "The literal '-' matches the dash at position 5." });
+        var m3 = m2.slice(); m3[6] = "2"; m3[7] = "2"; m3[8] = "2";
+        var hl3 = Object.assign({}, hl2, { "0,6": "active", "0,7": "active", "0,8": "active", "1,6": "found", "1,7": "found", "1,8": "found", "1,3": "found", "1,4": "found" });
+        f.push({ head: headG, rows: rowsG(m3), hl: hl3, msg: "(\\d+) grabs '345' → group 2. Match = '12-345' (span 3..9). m.group(1) = '12', m.group(2) = '345', m.groups() = ('12', '345')." });
+        return f;
+      }
+      var txt = "<b>hi</b>".split(""), n = txt.length, head = [""].concat(txt.map(function (c, i) { return String(i); }));
+      function rows(label) { return [["text"].concat(txt), ["engine"].concat(label)]; }
+      function lbl(from, to, at, note) { var a = []; for (var i = 0; i < n; i++) a.push(i >= from && i <= to ? "■" : ""); if (at !== undefined && at < n) a[at] = note || "▲"; return a; }
+      function hlSpan(from, to, cls, at, atCls) { var o = {}; for (var i = from; i <= to; i++) o["0," + i] = cls; if (at !== undefined && at < n) o["0," + at] = atCls || "cmp"; return o; }
+      if (mode === "greedy") {
+        f.push({ head: head, rows: rows(lbl(0, 0)), hl: hlSpan(0, 0, "active"), msg: "Pattern <.+> on '<b>hi</b>'. The literal '<' matches position 0." });
+        f.push({ head: head, rows: rows(lbl(0, n - 1)), hl: hlSpan(0, n - 1, "active"), msg: ".+ is GREEDY: '.' matches any character, so it swallows everything up to the end of the string (positions 1-8), including the '>' characters." });
+        f.push({ head: head, rows: rows(lbl(0, n - 1, n, "")), hl: hlSpan(0, n - 1, "active"), msg: "Now the pattern needs a '>' — but the text is used up. Fail… so the engine BACKTRACKS: .+ gives back one character." });
+        f.push({ head: head, rows: rows(lbl(0, n - 2, n - 1, "◀")), hl: Object.assign(hlSpan(0, n - 2, "active"), { "0,8": "swap" }), msg: ".+ now ends at position 7. Does position 8 hold a '>'? Yes!" });
+        f.push({ head: head, rows: rows(lbl(0, n - 1)), hl: hlSpan(0, n - 1, "found"), msg: "Match: '<b>hi</b>' — the WHOLE string, one match. Greedy = take as much as possible, give back only what is needed. Usually not what you wanted for tags." });
+        return f;
+      }
+      f.push({ head: head, rows: rows(lbl(0, 0)), hl: hlSpan(0, 0, "active"), msg: "Pattern <.+?> on '<b>hi</b>'. '<' matches position 0." });
+      f.push({ head: head, rows: rows(lbl(0, 1)), hl: hlSpan(0, 1, "active"), msg: ".+? is LAZY: it must take at least one character ('b'), then it stops as early as possible and lets the rest of the pattern try." });
+      f.push({ head: head, rows: rows(lbl(0, 2)), hl: hlSpan(0, 2, "found"), msg: "Is position 2 a '>'? Yes → match '<b>' (positions 0-2). findall records it and continues from position 3." });
+      f.push({ head: head, rows: rows(lbl(3, 4, 3, "✘")), hl: Object.assign(hlSpan(0, 2, "found"), { "0,3": "swap", "0,4": "swap" }), msg: "Positions 3 and 4 ('h', 'i') are not '<', so no match can start there. The engine slides forward." });
+      f.push({ head: head, rows: rows(lbl(5, 6)), hl: Object.assign(hlSpan(0, 2, "found"), hlSpan(5, 6, "active")), msg: "'<' at 5. Lazy .+? takes '/' (one char). Is the next character '>'? No, it's 'b' → take one more ('b'), then check again." });
+      f.push({ head: head, rows: rows(lbl(5, 8)), hl: Object.assign(hlSpan(0, 2, "found"), hlSpan(5, 8, "found")), msg: "Position 8 is '>' → second match '</b>'. Result: ['<b>', '</b>']. The negated class <[^>]+> gives the same answer without any backtracking, and is often the clearest choice." });
+      return f;
+    }
+  };
+
   // ================================================================ SQL CORE (section 2)
 
   // The logical order SQL clauses run in, on real rows.

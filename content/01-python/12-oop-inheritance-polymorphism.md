@@ -257,6 +257,8 @@ class Point:
     y: int
 ```
 
+More options (`__post_init__`, `frozen`, `order`, `asdict`), type hints and enums are in [Type hints, dataclasses & enums](12a-type-hints-dataclasses-enums.html).
+
 ## Composition vs inheritance
 
 Inheritance means "is a" (a `CsvSource` **is a** `DataSource`). Composition means "has a" (a `Pipeline` **has a** source and a sink). Prefer composition when in doubt:
