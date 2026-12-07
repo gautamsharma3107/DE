@@ -51,6 +51,21 @@
   }
   refreshProgress();
 
+  // Offline web app: save every page on the first online visit (not needed inside the native app)
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !window.Capacitor) {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register(prefix + "sw.js", { scope: prefix || "./" }).catch(function () {});
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (hadController) return;  // only announce the first time
+      hadController = true;
+      var toast = document.createElement("div");
+      toast.className = "offline-toast";
+      toast.textContent = "✓ Saved for offline use. The whole site now works without internet.";
+      document.body.appendChild(toast);
+      setTimeout(function () { toast.remove(); }, 5000);
+    });
+  }
+
   // Copy buttons on code blocks
   document.querySelectorAll(".highlight, pre").forEach(function (block) {
     if (block.tagName === "PRE" && block.parentElement.classList.contains("highlight")) return;

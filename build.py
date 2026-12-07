@@ -11,6 +11,7 @@ Usage:
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -125,6 +126,13 @@ def page(title: str, body: str, nav: str, prefix: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f6fde">
 <meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="{prefix}manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="{prefix}assets/icon-192.png">
+<link rel="apple-touch-icon" href="{prefix}assets/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DE Study Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>{html.escape(title)} · DE Study Hub</title>
 <link rel="stylesheet" href="{prefix}assets/style.css">
 <link rel="stylesheet" href="{prefix}assets/pygments.css">
@@ -162,7 +170,8 @@ def build() -> None:
         shutil.rmtree(OUT)
     (OUT / "assets").mkdir(parents=True)
     for f in ASSETS.iterdir():
-        shutil.copy(f, OUT / "assets" / f.name)
+        if f.name != "sw-template.js":  # becomes docs/sw.js, see write_offline_app()
+            shutil.copy(f, OUT / "assets" / f.name)
     (OUT / ".nojekyll").write_text("")
     # The practice database as a JS string, so the SQL playground also works from file://
     db_sql = (ASSETS / "practice_db.sql").read_text(encoding="utf-8")
@@ -229,7 +238,48 @@ def build() -> None:
 
     (OUT / "assets" / "search-index.js").write_text(
         "window.SEARCH_INDEX = " + json.dumps(search_index, ensure_ascii=False) + ";", encoding="utf-8")
+    write_offline_app(OUT)
     print(f"Built {len(flat)} lessons into {OUT}/")
+
+
+def write_offline_app(out: Path) -> None:
+    """Make the site an installable, offline web app (PWA).
+
+    Writes ``manifest.webmanifest`` and ``sw.js``. The service worker downloads every page and
+    asset on the first online visit, so after "Add to Home Screen" (iPad/iPhone Safari) or
+    "Install app" (Android/desktop Chrome) the whole site works with no internet. The cache name
+    is a hash of the site's files, so each rebuild makes devices fetch the new version once.
+    """
+    manifest = {
+        "name": "DE Study Hub",
+        "short_name": "DE Study Hub",
+        "description": "Offline data engineering study hub: Python, SQL, PySpark, Fabric and more.",
+        "start_url": "./index.html",
+        "scope": "./",
+        "display": "standalone",
+        "orientation": "any",
+        "background_color": "#f7f8fb",
+        "theme_color": "#2f6fde",
+        "icons": [
+            {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
+            {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+    }
+    (out / "manifest.webmanifest").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+    files = sorted(
+        p.relative_to(out).as_posix() for p in out.rglob("*")
+        if p.is_file() and not p.name.startswith(".") and p.name != "sw.js"
+    )
+    digest = hashlib.sha256()
+    for rel in files:
+        digest.update(rel.encode())
+        digest.update((out / rel).read_bytes())
+    version = digest.hexdigest()[:12]
+    sw = (ROOT / "assets" / "sw-template.js").read_text(encoding="utf-8")
+    sw = sw.replace("__VERSION__", version).replace("__FILES__", json.dumps(["./"] + files, indent=0))
+    (out / "sw.js").write_text(sw, encoding="utf-8")
 
 
 if __name__ == "__main__":
