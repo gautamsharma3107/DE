@@ -11,6 +11,11 @@ and quality/observability. From PySpark onward the focus is **Microsoft Fabric**
 - **Online:** in GitHub, go to *Settings → Pages*, choose *Deploy from a branch*, branch `main`,
   folder `/docs`. The site appears at `https://<your-username>.github.io/<repo>/`.
 
+## Phone and tablet apps (offline)
+
+The site is also packaged as an **Android app (APK)** and an **iPad/iPhone app**, both fully offline.
+Download them from the *app-latest* release, and see [`mobile/README.md`](mobile/README.md) for install steps.
+
 ## What's inside
 
 | Section | Status |

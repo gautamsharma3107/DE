@@ -1,0 +1,122 @@
+# Builds the DE Study Hub phone/tablet apps from the site in docs/.
+# - Android: a debug-signed APK you can install directly on any Android phone or tablet.
+# - iOS / iPadOS: an unsigned .ipa (iPhone + iPad, all orientations). Sign it with your Apple ID
+#   using Sideloadly or AltStore to install it, or add signing secrets later for TestFlight.
+# Both apps bundle the whole site, so they work fully offline.
+# Pushes to main also publish the files to the "app-latest" GitHub Release for easy download.
+name: Mobile apps
+
+on:
+  push:
+    branches: [main]
+    paths: [docs/**, mobile/**, .github/workflows/mobile-apps.yml]
+  pull_request:
+    paths: [docs/**, mobile/**, .github/workflows/mobile-apps.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      # The Android SDK is preinstalled on ubuntu-latest; accept licences so Gradle can fetch the
+      # exact SDK platform/build-tools it needs.
+      - name: Accept Android SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Bundle the site into the app
+        run: npm run sync -- android
+      - name: Build APK
+        working-directory: mobile/android
+        env:
+          APP_VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk DE-Study-Hub.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DE-Study-Hub-android
+          path: mobile/DE-Study-Hub.apk
+          if-no-files-found: error
+
+  ios:
+    name: iOS / iPad app
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Bundle the site into the app
+        run: npm run sync -- ios
+      - name: Build unsigned app (iPhone + iPad)
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package .ipa
+        run: |
+          mkdir -p Payload
+          cp -R ios/App/build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry DE-Study-Hub-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DE-Study-Hub-ios
+          path: mobile/DE-Study-Hub-unsigned.ipa
+          if-no-files-found: error
+
+  release:
+    name: Publish to "app-latest" release
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-latest
+          name: DE Study Hub app (latest build)
+          prerelease: false
+          make_latest: true
+          body: |
+            Built from ${{ github.sha }} (run ${{ github.run_number }}). Both apps work fully offline.
+            - **Android:** download `DE-Study-Hub.apk` on the phone/tablet and open it (allow "install unknown apps" once).
+            - **iPad / iPhone:** `DE-Study-Hub-unsigned.ipa` must be signed with your Apple ID before installing, e.g. with Sideloadly or AltStore. See `mobile/README.md`.
+          files: |
+            out/DE-Study-Hub.apk
+            out/DE-Study-Hub-unsigned.ipa

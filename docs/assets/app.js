@@ -8,7 +8,11 @@
   // Mobile menu
   var menuBtn = document.getElementById("menu-btn");
   var sidebar = document.getElementById("sidebar");
-  if (menuBtn) menuBtn.onclick = function () { sidebar.classList.toggle("open"); };
+  if (menuBtn) menuBtn.onclick = function (e) { e.stopPropagation(); sidebar.classList.toggle("open"); };
+  // Tap outside the drawer (phones, iPad portrait) closes it
+  document.addEventListener("click", function (e) {
+    if (sidebar && sidebar.classList.contains("open") && !sidebar.contains(e.target)) sidebar.classList.remove("open");
+  });
 
   // Dark / light toggle
   var themeBtn = document.getElementById("theme-btn");
