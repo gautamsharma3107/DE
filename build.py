@@ -122,7 +122,9 @@ def page(title: str, body: str, nav: str, prefix: str) -> str:
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6fde">
+<meta name="format-detection" content="telephone=no">
 <title>{html.escape(title)} · DE Study Hub</title>
 <link rel="stylesheet" href="{prefix}assets/style.css">
 <link rel="stylesheet" href="{prefix}assets/pygments.css">

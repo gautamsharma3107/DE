@@ -147,12 +147,57 @@ details[open] > summary { margin-bottom: 8px; }
 /* ---------- Mobile ---------- */
 @media (max-width: 860px) {
   #menu-btn { display: inline-block; }
-  .sidebar { position: fixed; left: 0; top: 52px; z-index: 30; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 20px rgba(0,0,0,.15); }
-  .sidebar.open { transform: none; }
+  .sidebar { position: fixed; left: 0; top: 52px; z-index: 30; transform: translateX(-100%); transition: transform .2s; }
+  .sidebar.open { transform: none; box-shadow: 4px 0 20px rgba(0,0,0,.15); }
   .content { padding: 20px 16px 60px; }
   h1 { font-size: 1.6rem; }
   .pager { flex-direction: column; }
   .pager a { max-width: 100%; }
+}
+
+/* ---------- Tablets, notches and touch (iPad / Android app) ---------- */
+/* Respect the notch, rounded corners and home indicator when the app or site runs full-screen */
+.topbar {
+  height: calc(52px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) calc(16px + env(safe-area-inset-right, 0px)) 0 calc(16px + env(safe-area-inset-left, 0px));
+}
+.sidebar {
+  top: calc(52px + env(safe-area-inset-top, 0px));
+  height: calc(100vh - 52px - env(safe-area-inset-top, 0px));
+  height: calc(100dvh - 52px - env(safe-area-inset-top, 0px));
+  padding-left: calc(16px + env(safe-area-inset-left, 0px));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+.content { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); padding-right: calc(40px + env(safe-area-inset-right, 0px)); }
+.toc { top: calc(72px + env(safe-area-inset-top, 0px)); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* iPad landscape / small laptops: keep the sidebar but give the lesson more room */
+@media (min-width: 861px) and (max-width: 1180px) {
+  :root { --sidebar-w: 250px; }
+  .content { padding: 24px 28px 80px; padding-right: calc(28px + env(safe-area-inset-right, 0px)); }
+  .lesson, .pager { max-width: 100%; }
+}
+@media (max-width: 860px) {
+  .sidebar { top: calc(52px + env(safe-area-inset-top, 0px)); }
+  .content { padding-left: calc(16px + env(safe-area-inset-left, 0px)); padding-right: calc(16px + env(safe-area-inset-right, 0px)); padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+}
+/* iPad portrait and large phones: wider drawer, full-width lesson */
+@media (min-width: 600px) and (max-width: 860px) {
+  .content { padding-top: 24px; padding-left: calc(28px + env(safe-area-inset-left, 0px)); padding-right: calc(28px + env(safe-area-inset-right, 0px)); }
+  .lesson, .pager { max-width: 100%; }
+  .sidebar { width: 320px; }
+}
+/* Finger-friendly tap targets on touch screens */
+@media (pointer: coarse) {
+  .nav-section summary { padding: 10px 6px; }
+  .nav-section li a { padding: 9px 10px; font-size: 15px; }
+  #search-results a { padding: 10px 8px; }
+  .topbar button { min-width: 44px; min-height: 40px; }
+  .copy-btn { padding: 6px 12px; font-size: 13px; }
+  .done-box { padding: 14px 16px; }
+  .card:hover { transform: none; }
+  #search { font-size: 16px; } /* 16px stops iOS zooming into the search box */
 }
 
 /* ---------- Algorithm visualiser ---------- */

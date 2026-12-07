@@ -1,0 +1,21 @@
+{
+  "name": "de-study-hub-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android and iPad/iPhone app wrapper for the DE Study Hub site in ../docs (works fully offline).",
+  "scripts": {
+    "copy-site": "node scripts/copy-site.mjs",
+    "sync": "npm run copy-site && npx cap sync",
+    "android:apk": "npm run sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/ios": "^9.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.0"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "appId": "io.github.gautamsharma3107.destudyhub",
+  "appName": "DE Study Hub",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true
+  }
+}
