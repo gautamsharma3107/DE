@@ -2357,6 +2357,43 @@
   };
 
   // ================================================================ RENDERERS
+
+  // Code tracer: data comes from tools/pytrace.py (a real run recorded line by line).
+  function renderTrace(stage, fr, def) {
+    var box = h("div"); box.style.cssText = "display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:center";
+    var codeW = h("div", "vtable-wrap"); codeW.style.cssText = "flex:1 1 320px;min-width:0;max-width:100%";
+    var t = h("table", "vtable"); t.style.cssText = "margin:0;width:100%";
+    def.code.forEach(function (ln, i) {
+      var tr = h("tr"), no = h("th", "", String(i + 1)), td = h("td", "", ln || " ");
+      no.style.cssText = "padding:3px 6px;min-width:22px;opacity:.6;font-weight:400;white-space:nowrap";
+      td.style.cssText = "padding:3px 10px;text-align:left;white-space:pre;font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:13px";
+      if (fr.line === i + 1) { td.className = fr.err ? "v-swap" : "v-active"; no.textContent = "▶ " + (i + 1); no.style.opacity = "1"; }
+      tr.appendChild(no); tr.appendChild(td); t.appendChild(tr);
+    });
+    codeW.appendChild(t); box.appendChild(codeW);
+    var side = h("div"); side.style.cssText = "flex:1 1 220px;min-width:0;max-width:100%";
+    function table(title, rows) {
+      var w = h("div", "vtable-wrap"), tb = h("table", "vtable"); tb.style.cssText = "margin:0 0 8px;width:100%";
+      var hr = h("tr"), th = h("th", "", title); th.colSpan = 2; hr.appendChild(th); tb.appendChild(hr);
+      if (!rows.length) { var er = h("tr"), ed = h("td", "", "(none yet)"); ed.colSpan = 2; ed.style.opacity = ".6"; er.appendChild(ed); tb.appendChild(er); }
+      rows.forEach(function (r) {
+        var tr = h("tr"), a = h("td", "", r[0]), b = h("td", "", r[1]);
+        a.style.cssText = "font-weight:700;text-align:right"; b.style.cssText = "text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono,ui-monospace,Menlo,Consolas,monospace);font-size:13px";
+        if (r[2] === "new") b.className = "v-done"; else if (r[2] === "changed") b.className = "v-cmp";
+        tr.appendChild(a); tr.appendChild(b); tb.appendChild(tr);
+      });
+      w.appendChild(tb); side.appendChild(w);
+    }
+    var where = fr.stack && fr.stack.length > 1 ? fr.stack[fr.stack.length - 1] : "";
+    table(where ? "variables inside " + where : "variables", fr.vars || []);
+    if (fr.glob && fr.glob.length) table("global variables", fr.glob);
+    box.appendChild(side);
+    stage.appendChild(box);
+    var aux = [];
+    if (fr.stack && fr.stack.length > 1) aux.push({ label: "call stack", items: fr.stack, hl: fr.stack.map(function (_, k) { return k === fr.stack.length - 1 ? "active" : ""; }) });
+    aux.push({ label: "printed", items: fr.out || [] });
+    renderAux(stage, { aux: aux });
+  }
   // ================================================================ ENGINEERING BASICS (section 9)
   // ---------------------------------------------------------------- git: three areas
   V["git-staging"] = {
@@ -3849,6 +3886,14 @@
   // ================================================================ PLAYER
   function mount(div) {
     var name = div.dataset.viz, def = V[name];
+    if (name === "trace") {
+      try {
+        var td = JSON.parse(div.dataset.trace);
+        def = { title: "Run the code line by line", kind: "trace", code: td.code,
+          legend: [["active", "line that just ran"], ["done", "new variable"], ["cmp", "value changed"]],
+          gen: function () { return td.steps; } };
+      } catch (e) { def = null; }
+    }
     if (!def) { div.textContent = "Unknown visualisation: " + name; return; }
     var id = "vz" + (uid++);
     div.innerHTML = "";
@@ -3914,8 +3959,12 @@
       else if (def.kind === "intervals") renderIntervals(stage, fr);
       else if (def.kind === "join") renderJoin(stage, fr);
       else if (def.kind === "git") renderGit(stage, fr, id);
+      else if (def.kind === "trace") renderTrace(stage, fr, def);
       renderAux(stage, fr);
-      msg.textContent = fr.msg || "";
+      if (def.kind === "trace") {
+        msg.innerHTML = "";
+        String(fr.msg || "").split("`").forEach(function (part, k) { msg.appendChild(k % 2 ? h("code", "", part) : document.createTextNode(part)); });
+      } else msg.textContent = fr.msg || "";
       counter.textContent = "Step " + (i + 1) + " / " + frames.length;
       bPrev.disabled = i === 0; bNext.disabled = i === frames.length - 1;
     }

@@ -8,6 +8,13 @@ time: 45 min
 
 A **decorator** wraps a function to add extra behaviour (timing, logging, retries, checking login) **without changing the function's code**. You'll see them everywhere: FastAPI's `@app.get(...)`, Airflow's `@task`, Prefect's `@flow`.
 
+<div class="keyidea" markdown="1">
+**In plain English:** a **decorator** wraps a function with extra behaviour (timing, logging, retrying) without changing the function's code. Writing `@timer` above `def load():` is just shorthand for `load = timer(load)`: the name `load` now points at a *wrapper* function that does something before and after calling the original.
+
+**Analogy:** gift wrapping. The present (your function) is unchanged, but whoever picks it up meets the wrapping first. Stack two decorators and you have two layers of paper.
+</div>
+
+
 ## Step 1: functions can take and return functions
 
 ```python
@@ -231,6 +238,52 @@ def add(a, b):
 <span class="bx c-yellow" style="display:block;margin-top:8px">add(a, b)</span></span></span></div>
 <div class="dg-cap">A call enters from the outside (timer → log_calls → add) and the result travels back out (add → log_calls → timer). So the timer measures the logging time too.</div>
 </div>
+
+<!-- selfcontained -->
+## Worked example: a logging decorator, call by call
+
+`log_calls` wraps any function so every call is announced. Watch the call stack when we call `add(2, 3)`: we actually enter `wrapper()` first, which then calls the original `add()`.
+
+<!-- trace: What @log_calls really does at call time
+def log_calls(func):
+    def wrapper(*args):
+        print("calling", func.__name__, args)    #> wrapper runs FIRST. It remembers func (the original add) from log_calls.
+        result = func(*args)                     #> Now the original function runs: result = {result}.
+        print("finished", func.__name__, "->", result)
+        return result
+    return wrapper
+@log_calls                                       #> The @ line means: once add is defined, call log_calls(add) and store whatever it returns under the name add.
+def add(a, b):
+    return a + b
+total = add(2, 3)                                #> 'add' is really wrapper, so the call goes through the wrapping first. total = {total}.
+-->
+<div class="viz" data-viz="trace" data-title="What @log_calls really does at call time" data-trace="{&quot;code&quot;:[&quot;def log_calls(func):&quot;,&quot;    def wrapper(*args):&quot;,&quot;        print(\&quot;calling\&quot;, func.__name__, args)&quot;,&quot;        result = func(*args)&quot;,&quot;        print(\&quot;finished\&quot;, func.__name__, \&quot;-&gt;\&quot;, result)&quot;,&quot;        return result&quot;,&quot;    return wrapper&quot;,&quot;@log_calls&quot;,&quot;def add(a, b):&quot;,&quot;    return a + b&quot;,&quot;total = add(2, 3)&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;log_calls&quot;,&quot;function log_calls()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 1 defines the function log_calls(). Nothing inside it runs yet: Python only remembers it under the name log_calls.&quot;},{&quot;line&quot;:8,&quot;vars&quot;:[[&quot;log_calls&quot;,&quot;function log_calls()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;The @ line means: once add is defined, call log_calls(add) and store whatever it returns under the name add.&quot;},{&quot;line&quot;:9,&quot;vars&quot;:[[&quot;log_calls&quot;,&quot;function log_calls()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 9 defines the function add(). Nothing inside it runs yet: Python only remembers it under the name add.&quot;},{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;func&quot;,&quot;function add()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;log_calls()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling log_calls(). A new frame is created with its own variables: func = function add().&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;func&quot;,&quot;function add()&quot;,&quot;&quot;],[&quot;wrapper&quot;,&quot;function wrapper()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;log_calls()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 2 defines the function wrapper(). Nothing inside it runs yet: Python only remembers it under the name wrapper.&quot;},{&quot;line&quot;:7,&quot;vars&quot;:[[&quot;func&quot;,&quot;function add()&quot;,&quot;&quot;],[&quot;wrapper&quot;,&quot;function wrapper()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;log_calls()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;log_calls() returns function wrapper() and its frame is thrown away.&quot;},{&quot;line&quot;:8,&quot;vars&quot;:[[&quot;log_calls&quot;,&quot;function log_calls()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;The @ line means: once add is defined, call log_calls(add) and store whatever it returns under the name add.&quot;},{&quot;line&quot;:9,&quot;vars&quot;:[[&quot;log_calls&quot;,&quot;function log_calls()&quot;,&quot;&quot;],[&quot;add&quot;,&quot;function wrapper()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 9 defines the function add(). Nothing inside it runs yet: Python only remembers it under the name add.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;args&quot;,&quot;(2, 3)&quot;,&quot;new&quot;],[&quot;func&quot;,&quot;function add()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;wrapper()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling wrapper(). A new frame is created with its own variables: args = (2, 3), func = function add().&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;args&quot;,&quot;(2, 3)&quot;,&quot;&quot;],[&quot;func&quot;,&quot;function add()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;wrapper()&quot;],&quot;out&quot;:[&quot;calling add (2, 3)&quot;],&quot;msg&quot;:&quot;wrapper runs FIRST. It remembers func (the original add) from log_calls. It printed: calling add (2, 3)&quot;},{&quot;line&quot;:8,&quot;vars&quot;:[[&quot;a&quot;,&quot;2&quot;,&quot;new&quot;],[&quot;b&quot;,&quot;3&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;wrapper()&quot;,&quot;add()&quot;],&quot;out&quot;:[&quot;calling add (2, 3)&quot;],&quot;msg&quot;:&quot;Calling add(). A new frame is created with its own variables: a = 2, b = 3.&quot;},{&quot;line&quot;:10,&quot;vars&quot;:[[&quot;a&quot;,&quot;2&quot;,&quot;&quot;],[&quot;b&quot;,&quot;3&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;wrapper()&quot;,&quot;add()&quot;],&quot;out&quot;:[&quot;calling add (2, 3)&quot;],&quot;msg&quot;:&quot;add() returns 5 and its frame is thrown away.&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;args&quot;,&quot;(2, 3)&quot;,&quot;&quot;],[&quot;result&quot;,&quot;5&quot;,&quot;new&quot;],[&quot;func&quot;,&quot;function add()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;wrapper()&quot;],&quot;out&quot;:[&quot;calling add (2, 3)&quot;],&quot;msg&quot;:&quot;Now the original function runs: result = 5.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;args&quot;,&quot;(2, 3)&quot;,&quot;&quot;],[&quot;result&quot;,&quot;5&quot;,&quot;&quot;],[&quot;func&quot;,&quot;function add()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;wrapper()&quot;],&quot;out&quot;:[&quot;calling add (2, 3)&quot;,&quot;finished add -&gt; 5&quot;],&quot;msg&quot;:&quot;Line 5 ran: `print(\&quot;finished\&quot;, func.__name__, \&quot;-&gt;\&quot;, result)`. It printed: finished add -&gt; 5&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;args&quot;,&quot;(2, 3)&quot;,&quot;&quot;],[&quot;result&quot;,&quot;5&quot;,&quot;&quot;],[&quot;func&quot;,&quot;function add()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;wrapper()&quot;],&quot;out&quot;:[&quot;calling add (2, 3)&quot;,&quot;finished add -&gt; 5&quot;],&quot;msg&quot;:&quot;wrapper() returns 5 and its frame is thrown away.&quot;},{&quot;line&quot;:11,&quot;vars&quot;:[[&quot;log_calls&quot;,&quot;function log_calls()&quot;,&quot;&quot;],[&quot;add&quot;,&quot;function wrapper()&quot;,&quot;&quot;],[&quot;total&quot;,&quot;5&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;calling add (2, 3)&quot;,&quot;finished add -&gt; 5&quot;],&quot;msg&quot;:&quot;&#x27;add&#x27; is really wrapper, so the call goes through the wrapping first. total = 5.&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;log_calls&quot;,&quot;function log_calls()&quot;,&quot;&quot;],[&quot;add&quot;,&quot;function wrapper()&quot;,&quot;&quot;],[&quot;total&quot;,&quot;5&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;calling add (2, 3)&quot;,&quot;finished add -&gt; 5&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+<div class="dg">
+<div class="dg-title"><code>@log_calls</code> is just re-assigning a name</div>
+<div class="dg-row"><span class="bx c-grey"><code>@log_calls</code><br><code>def add(a, b): …</code></span><span class="ar">same as</span><span class="bx c-blue"><code>add = log_calls(add)</code></span></div>
+<div class="dg-row"><span class="ntag">add</span><span class="ar">now points to</span><span class="bx c-yellow">wrapper<small>print → call original → print → return</small></span><span class="ar">calls</span><span class="bx c-green">original add<small>remembered as func</small></span></div>
+</div>
+
+## Common mistakes (and how to fix them)
+
+**1. Forgetting to `return` the result in the wrapper.** The decorated function then always returns `None`.
+
+```python
+def wrapper(*args, **kwargs):
+    func(*args, **kwargs)            # ❌ result lost
+    return func(*args, **kwargs)     # ✅
+```
+
+**2. Returning `wrapper()` instead of `wrapper`.** `return wrapper()` *calls* it at decoration time. Return the function itself.
+
+**3. Not accepting `*args, **kwargs`.** A wrapper written as `def wrapper():` breaks every function that takes arguments.
+
+**4. Losing the function's name and docstring.** Without `@functools.wraps(func)` on the wrapper, `add.__name__` becomes `"wrapper"`, which confuses logs, tests and FastAPI. Always add it.
+
+**5. Decorators with arguments need one more layer.** `@retry(times=3)` means `retry(3)` must *return* a decorator. That's three nested functions: `retry → decorator → wrapper`.
+
+**6. Order of stacked decorators.** The one closest to `def` wraps first. `@a` then `@b` above `def f` means `f = a(b(f))`.
 
 ## Practice
 

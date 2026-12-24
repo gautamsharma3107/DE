@@ -8,6 +8,13 @@ time: 60 min
 
 **Object-Oriented Programming (OOP)** groups data and the functions that work on that data into one unit called a **class**.
 
+<div class="keyidea" markdown="1">
+**In plain English:** a **class** is a blueprint that bundles data (**attributes**) with the functions that work on that data (**methods**). An **object** (or **instance**) is one thing built from the blueprint. `__init__` runs automatically when you create an object and fills in its starting data. `self` simply means "this particular object".
+
+**Analogy:** a class is the architect's plan for a house; objects are the actual houses built from it. Every house has the same layout (methods), but each has its own paint colour and owner (attributes). `self` is "this house" when you're standing inside one.
+</div>
+
+
 - A **class** is a blueprint (e.g. the design of a car).
 - An **object** (or *instance*) is a real thing built from it (your car, my car).
 - **Attributes** are the data an object holds (colour, speed).
@@ -254,6 +261,63 @@ The object keeps its own settings (`path`, `delimiter`) and state (`rows_read`) 
 
 !!! tip "Coming up"
     Classes that only hold data can be written much more briefly with `@dataclass`; you'll meet it in the next lesson.
+
+<!-- selfcontained -->
+## Worked example: a bank-style account, built and used
+
+Create two objects from one class and watch where data lives. Notice in the call stack that `deposit()` gets `self`, which is the exact object you called it on, so `a.deposit(50)` changes **only** `a`.
+
+<!-- trace: Creating objects and calling methods
+class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner              #> Store the data ON the object: self.owner = {owner!r}.
+        self.balance = balance
+    def deposit(self, amount):
+        if amount <= 0:
+            raise ValueError("amount must be positive")
+        self.balance += amount          #> Only THIS object's balance changes: now {self.balance}.
+        return self.balance
+a = Account("asha", 100)                #> Account(...) creates a new object and runs __init__ on it. a is that object.
+b = Account("ravi")                     #> A second, separate object. balance uses the default 0.
+a.deposit(50)                           #> Python turns a.deposit(50) into Account.deposit(a, 50), so self is a.
+print(a.owner, a.balance, "|", b.owner, b.balance)
+-->
+<div class="viz" data-viz="trace" data-title="Creating objects and calling methods" data-trace="{&quot;code&quot;:[&quot;class Account:&quot;,&quot;    def __init__(self, owner, balance=0):&quot;,&quot;        self.owner = owner&quot;,&quot;        self.balance = balance&quot;,&quot;    def deposit(self, amount):&quot;,&quot;        if amount &lt;= 0:&quot;,&quot;            raise ValueError(\&quot;amount must be positive\&quot;)&quot;,&quot;        self.balance += amount&quot;,&quot;        return self.balance&quot;,&quot;a = Account(\&quot;asha\&quot;, 100)&quot;,&quot;b = Account(\&quot;ravi\&quot;)&quot;,&quot;a.deposit(50)&quot;,&quot;print(a.owner, a.balance, \&quot;|\&quot;, b.owner, b.balance)&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;Account&quot;,&quot;class Account&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 1 defines the class Account. Nothing inside it runs yet: Python only remembers it under the name Account.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;self&quot;,&quot;&lt;Account object&gt;&quot;,&quot;new&quot;],[&quot;owner&quot;,&quot;&#x27;asha&#x27;&quot;,&quot;new&quot;],[&quot;balance&quot;,&quot;100&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;__init__()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling __init__(). A new frame is created with its own variables: self = &lt;Account object&gt;, owner = &#x27;asha&#x27;, balance = 100.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;self&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;owner&quot;,&quot;&#x27;asha&#x27;&quot;,&quot;&quot;],[&quot;balance&quot;,&quot;100&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;__init__()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Store the data ON the object: self.owner = &#x27;asha&#x27;.&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;self&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;owner&quot;,&quot;&#x27;asha&#x27;&quot;,&quot;&quot;],[&quot;balance&quot;,&quot;100&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;__init__()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 4 ran: `self.balance = balance`.&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;self&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;owner&quot;,&quot;&#x27;asha&#x27;&quot;,&quot;&quot;],[&quot;balance&quot;,&quot;100&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;__init__()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;__init__() returns None and its frame is thrown away.&quot;},{&quot;line&quot;:10,&quot;vars&quot;:[[&quot;Account&quot;,&quot;class Account&quot;,&quot;&quot;],[&quot;a&quot;,&quot;&lt;Account object&gt;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Account(...) creates a new object and runs __init__ on it. a is that object.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;self&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;owner&quot;,&quot;&#x27;ravi&#x27;&quot;,&quot;changed&quot;],[&quot;balance&quot;,&quot;0&quot;,&quot;changed&quot;]],&quot;glob&quot;:[[&quot;a&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;__init__()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling __init__(). A new frame is created with its own variables: self = &lt;Account object&gt;, owner = &#x27;ravi&#x27;, balance = 0.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;self&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;owner&quot;,&quot;&#x27;ravi&#x27;&quot;,&quot;&quot;],[&quot;balance&quot;,&quot;0&quot;,&quot;&quot;]],&quot;glob&quot;:[[&quot;a&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;__init__()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Store the data ON the object: self.owner = &#x27;ravi&#x27;.&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;self&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;owner&quot;,&quot;&#x27;ravi&#x27;&quot;,&quot;&quot;],[&quot;balance&quot;,&quot;0&quot;,&quot;&quot;]],&quot;glob&quot;:[[&quot;a&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;__init__()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 4 ran: `self.balance = balance`.&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;self&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;owner&quot;,&quot;&#x27;ravi&#x27;&quot;,&quot;&quot;],[&quot;balance&quot;,&quot;0&quot;,&quot;&quot;]],&quot;glob&quot;:[[&quot;a&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;__init__()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;__init__() returns None and its frame is thrown away.&quot;},{&quot;line&quot;:11,&quot;vars&quot;:[[&quot;Account&quot;,&quot;class Account&quot;,&quot;&quot;],[&quot;a&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;b&quot;,&quot;&lt;Account object&gt;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;A second, separate object. balance uses the default 0.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;self&quot;,&quot;&lt;Account object&gt;&quot;,&quot;new&quot;],[&quot;amount&quot;,&quot;50&quot;,&quot;new&quot;]],&quot;glob&quot;:[[&quot;a&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;b&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;deposit()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling deposit(). A new frame is created with its own variables: self = &lt;Account object&gt;, amount = 50.&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;self&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;amount&quot;,&quot;50&quot;,&quot;&quot;]],&quot;glob&quot;:[[&quot;a&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;b&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;deposit()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 6 checks `amount &lt;= 0`. It is False, so the indented block is skipped.&quot;},{&quot;line&quot;:8,&quot;vars&quot;:[[&quot;self&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;amount&quot;,&quot;50&quot;,&quot;&quot;]],&quot;glob&quot;:[[&quot;a&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;b&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;deposit()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Only THIS object&#x27;s balance changes: now 150.&quot;},{&quot;line&quot;:9,&quot;vars&quot;:[[&quot;self&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;amount&quot;,&quot;50&quot;,&quot;&quot;]],&quot;glob&quot;:[[&quot;a&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;b&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;deposit()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;deposit() returns 150 and its frame is thrown away.&quot;},{&quot;line&quot;:12,&quot;vars&quot;:[[&quot;Account&quot;,&quot;class Account&quot;,&quot;&quot;],[&quot;a&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;b&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Python turns a.deposit(50) into Account.deposit(a, 50), so self is a.&quot;},{&quot;line&quot;:13,&quot;vars&quot;:[[&quot;Account&quot;,&quot;class Account&quot;,&quot;&quot;],[&quot;a&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;b&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;asha 150 | ravi 0&quot;],&quot;msg&quot;:&quot;Line 13 ran: `print(a.owner, a.balance, \&quot;|\&quot;, b.owner, b.balance)`. It printed: asha 150 | ravi 0&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;Account&quot;,&quot;class Account&quot;,&quot;&quot;],[&quot;a&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;],[&quot;b&quot;,&quot;&lt;Account object&gt;&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;asha 150 | ravi 0&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+<div class="dg">
+<div class="dg-title">One class, many objects</div>
+<div class="dg-row"><span class="bx c-purple wide"><b>class Account</b><small>methods: __init__, deposit (shared by all)</small></span></div>
+<div class="dg-row"><span class="ar ar-down">Account("asha", 100)</span><span class="ar ar-down">Account("ravi")</span></div>
+<div class="dg-row"><span class="bx c-blue">a<small>owner = "asha"<br>balance = 150</small></span><span class="bx c-green">b<small>owner = "ravi"<br>balance = 0</small></span></div>
+<div class="dg-cap">Methods live once on the class. Data lives separately on each object.</div>
+</div>
+
+## Common mistakes (and how to fix them)
+
+**1. Forgetting `self` in a method definition.**
+
+```python
+class Account:
+    def deposit(amount):     # ❌ TypeError: deposit() takes 1 positional argument but 2 were given
+    def deposit(self, amount):   # ✅
+```
+
+**2. Forgetting `self.` when storing data.** `balance = balance` inside `__init__` makes a local variable that disappears. Use `self.balance = balance`.
+
+**3. Mutable class attributes shared by every object.**
+
+```python
+class Basket:
+    items = []               # ❌ ONE list shared by all baskets
+    def __init__(self):
+        self.items = []      # ✅ each basket gets its own list
+```
+
+**4. Calling a method without parentheses.** `a.deposit` is the method; `a.deposit(50)` runs it.
+
+**5. Misspelling `__init__`.** `__int__` or `_init_` is just an ordinary method that never runs automatically, so attributes are missing (`AttributeError`).
+
+**6. Printing an object and getting `<__main__.Account object at 0x…>`.** Add a `__repr__` method (or use a `@dataclass`) to print something useful.
 
 ## Practice
 

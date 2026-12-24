@@ -6,6 +6,13 @@ time: 45 min
 
 # Variables, Data Types & Operators
 
+<div class="keyidea" markdown="1">
+**In plain English:** a **variable** is a name you give to a value so you can use it later (`price = 250`). Every value has a **type** that says what kind of thing it is: a whole number (`int`), a decimal (`float`), text (`str`), or yes/no (`bool`). The type decides what you can do with it: you can add two numbers, but "adding" two pieces of text glues them together.
+
+**Analogy:** labelled jars in a kitchen. The label is the variable name, the contents are the value, and the type is what's inside (flour, sugar, water). You wouldn't pour water into a flour recipe, and Python won't add `"5"` (text) to `5` (number) for you.
+</div>
+
+
 ## What is a variable?
 
 A **variable** is a name that points to a value. Think of it as a label stuck on a box.
@@ -273,6 +280,76 @@ Like school maths (BODMAS): `**` first, then `* / // %`, then `+ -`, then compar
 ```
 
 When in doubt, add brackets. They cost nothing and make code easier to read.
+
+<!-- selfcontained -->
+## Worked example: an order total, step by step
+
+A shop exports an order as text: quantity `"3"` and price `"249.50"` (data from files and APIs almost always arrives as **text**). We need the total with 18% tax, and a flag saying whether the order is "big" (over 500). Step through it and watch the **type** of each value change.
+
+<!-- trace: From raw text to a typed order total
+qty_text = "3"                 #> The value arrives as TEXT. The quotes in the variables box show it is a str.
+price_text = "249.50"          #> Also text: "249.50" is a string of 6 characters, not a number yet.
+qty = int(qty_text)            #> int() converts the text "3" into the whole number 3 (no quotes any more).
+price = float(price_text)      #> float() converts "249.50" into the decimal number 249.5.
+subtotal = qty * price         #> int * float gives a float: 3 * 249.5 = {subtotal}.
+tax = subtotal * 0.18          #> 18% of the subtotal. Floats can show tiny rounding noise, so we round when we print.
+total = round(subtotal + tax, 2)   #> round(..., 2) keeps 2 decimal places: total = {total}.
+is_big = total > 500           #> A comparison gives a bool: True or False. Here {total} > 500 is {is_big}.
+print(type(qty_text), type(qty), type(total), type(is_big))
+print(f"Total: {total}  big order? {is_big}")
+-->
+<div class="viz" data-viz="trace" data-title="From raw text to a typed order total" data-trace="{&quot;code&quot;:[&quot;qty_text = \&quot;3\&quot;&quot;,&quot;price_text = \&quot;249.50\&quot;&quot;,&quot;qty = int(qty_text)&quot;,&quot;price = float(price_text)&quot;,&quot;subtotal = qty * price&quot;,&quot;tax = subtotal * 0.18&quot;,&quot;total = round(subtotal + tax, 2)&quot;,&quot;is_big = total &gt; 500&quot;,&quot;print(type(qty_text), type(qty), type(total), type(is_big))&quot;,&quot;print(f\&quot;Total: {total}  big order? {is_big}\&quot;)&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;qty_text&quot;,&quot;&#x27;3&#x27;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;The value arrives as TEXT. The quotes in the variables box show it is a str.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;qty_text&quot;,&quot;&#x27;3&#x27;&quot;,&quot;&quot;],[&quot;price_text&quot;,&quot;&#x27;249.50&#x27;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Also text: \&quot;249.50\&quot; is a string of 6 characters, not a number yet.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;qty_text&quot;,&quot;&#x27;3&#x27;&quot;,&quot;&quot;],[&quot;price_text&quot;,&quot;&#x27;249.50&#x27;&quot;,&quot;&quot;],[&quot;qty&quot;,&quot;3&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;int() converts the text \&quot;3\&quot; into the whole number 3 (no quotes any more).&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;qty_text&quot;,&quot;&#x27;3&#x27;&quot;,&quot;&quot;],[&quot;price_text&quot;,&quot;&#x27;249.50&#x27;&quot;,&quot;&quot;],[&quot;qty&quot;,&quot;3&quot;,&quot;&quot;],[&quot;price&quot;,&quot;249.5&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;float() converts \&quot;249.50\&quot; into the decimal number 249.5.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;qty_text&quot;,&quot;&#x27;3&#x27;&quot;,&quot;&quot;],[&quot;price_text&quot;,&quot;&#x27;249.50&#x27;&quot;,&quot;&quot;],[&quot;qty&quot;,&quot;3&quot;,&quot;&quot;],[&quot;price&quot;,&quot;249.5&quot;,&quot;&quot;],[&quot;subtotal&quot;,&quot;748.5&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;int * float gives a float: 3 * 249.5 = 748.5.&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;qty_text&quot;,&quot;&#x27;3&#x27;&quot;,&quot;&quot;],[&quot;price_text&quot;,&quot;&#x27;249.50&#x27;&quot;,&quot;&quot;],[&quot;qty&quot;,&quot;3&quot;,&quot;&quot;],[&quot;price&quot;,&quot;249.5&quot;,&quot;&quot;],[&quot;subtotal&quot;,&quot;748.5&quot;,&quot;&quot;],[&quot;tax&quot;,&quot;134.73&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;18% of the subtotal. Floats can show tiny rounding noise, so we round when we print.&quot;},{&quot;line&quot;:7,&quot;vars&quot;:[[&quot;qty_text&quot;,&quot;&#x27;3&#x27;&quot;,&quot;&quot;],[&quot;price_text&quot;,&quot;&#x27;249.50&#x27;&quot;,&quot;&quot;],[&quot;qty&quot;,&quot;3&quot;,&quot;&quot;],[&quot;price&quot;,&quot;249.5&quot;,&quot;&quot;],[&quot;subtotal&quot;,&quot;748.5&quot;,&quot;&quot;],[&quot;tax&quot;,&quot;134.73&quot;,&quot;&quot;],[&quot;total&quot;,&quot;883.23&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;round(..., 2) keeps 2 decimal places: total = 883.23.&quot;},{&quot;line&quot;:8,&quot;vars&quot;:[[&quot;qty_text&quot;,&quot;&#x27;3&#x27;&quot;,&quot;&quot;],[&quot;price_text&quot;,&quot;&#x27;249.50&#x27;&quot;,&quot;&quot;],[&quot;qty&quot;,&quot;3&quot;,&quot;&quot;],[&quot;price&quot;,&quot;249.5&quot;,&quot;&quot;],[&quot;subtotal&quot;,&quot;748.5&quot;,&quot;&quot;],[&quot;tax&quot;,&quot;134.73&quot;,&quot;&quot;],[&quot;total&quot;,&quot;883.23&quot;,&quot;&quot;],[&quot;is_big&quot;,&quot;True&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;A comparison gives a bool: True or False. Here 883.23 &gt; 500 is True.&quot;},{&quot;line&quot;:9,&quot;vars&quot;:[[&quot;qty_text&quot;,&quot;&#x27;3&#x27;&quot;,&quot;&quot;],[&quot;price_text&quot;,&quot;&#x27;249.50&#x27;&quot;,&quot;&quot;],[&quot;qty&quot;,&quot;3&quot;,&quot;&quot;],[&quot;price&quot;,&quot;249.5&quot;,&quot;&quot;],[&quot;subtotal&quot;,&quot;748.5&quot;,&quot;&quot;],[&quot;tax&quot;,&quot;134.73&quot;,&quot;&quot;],[&quot;total&quot;,&quot;883.23&quot;,&quot;&quot;],[&quot;is_big&quot;,&quot;True&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;&lt;class &#x27;str&#x27;&gt; &lt;class &#x27;int&#x27;&gt; &lt;class &#x27;float&#x27;&gt; &lt;class &#x27;bool&#x27;&gt;&quot;],&quot;msg&quot;:&quot;Line 9 ran: `print(type(qty_text), type(qty), type(total), type(is_big))`. It printed: &lt;class &#x27;str&#x27;&gt; &lt;class &#x27;int&#x27;&gt; &lt;class &#x27;float&#x27;&gt; &lt;class &#x27;bool&#x27;&gt;&quot;},{&quot;line&quot;:10,&quot;vars&quot;:[[&quot;qty_text&quot;,&quot;&#x27;3&#x27;&quot;,&quot;&quot;],[&quot;price_text&quot;,&quot;&#x27;249.50&#x27;&quot;,&quot;&quot;],[&quot;qty&quot;,&quot;3&quot;,&quot;&quot;],[&quot;price&quot;,&quot;249.5&quot;,&quot;&quot;],[&quot;subtotal&quot;,&quot;748.5&quot;,&quot;&quot;],[&quot;tax&quot;,&quot;134.73&quot;,&quot;&quot;],[&quot;total&quot;,&quot;883.23&quot;,&quot;&quot;],[&quot;is_big&quot;,&quot;True&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;&lt;class &#x27;str&#x27;&gt; &lt;class &#x27;int&#x27;&gt; &lt;class &#x27;float&#x27;&gt; &lt;class &#x27;bool&#x27;&gt;&quot;,&quot;Total: 883.23  big order? True&quot;],&quot;msg&quot;:&quot;Line 10 ran: `print(f\&quot;Total: {total}  big order? {is_big}\&quot;)`. It printed: Total: 883.23  big order? True&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;qty_text&quot;,&quot;&#x27;3&#x27;&quot;,&quot;&quot;],[&quot;price_text&quot;,&quot;&#x27;249.50&#x27;&quot;,&quot;&quot;],[&quot;qty&quot;,&quot;3&quot;,&quot;&quot;],[&quot;price&quot;,&quot;249.5&quot;,&quot;&quot;],[&quot;subtotal&quot;,&quot;748.5&quot;,&quot;&quot;],[&quot;tax&quot;,&quot;134.73&quot;,&quot;&quot;],[&quot;total&quot;,&quot;883.23&quot;,&quot;&quot;],[&quot;is_big&quot;,&quot;True&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;&lt;class &#x27;str&#x27;&gt; &lt;class &#x27;int&#x27;&gt; &lt;class &#x27;float&#x27;&gt; &lt;class &#x27;bool&#x27;&gt;&quot;,&quot;Total: 883.23  big order? True&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+<div class="dg">
+<div class="dg-title">Same characters, different types</div>
+<div class="dg-row">
+<span class="bx c-yellow">"3"<small>str: text</small></span><span class="ar">int()</span><span class="bx c-blue">3<small>int: whole number</small></span>
+</div>
+<div class="dg-row">
+<span class="bx c-yellow">"249.50"<small>str: text</small></span><span class="ar">float()</span><span class="bx c-blue">249.5<small>float: decimal</small></span>
+</div>
+<div class="dg-row">
+<span class="bx c-blue">883.23 &gt; 500</span><span class="ar">compare</span><span class="bx c-green">True<small>bool: yes/no</small></span>
+</div>
+<div class="dg-cap">Convert text to numbers <b>as early as possible</b>, do the maths, and only turn numbers back into text when you display them.</div>
+</div>
+
+## Common mistakes (and how to fix them)
+
+**1. Doing maths on text.** `input()`, CSV files and JSON often give you strings.
+
+```python
+qty = "3"
+print(qty * 2)        # ❌ prints 33 (text repeated twice), not 6
+print(qty + 1)        # ❌ TypeError: can only concatenate str (not "int") to str
+print(int(qty) * 2)   # ✅ 6
+```
+
+**2. Using `=` when you mean `==`.** One `=` stores a value; two `==` asks "are these equal?".
+
+```python
+if total = 500:       # ❌ SyntaxError
+if total == 500:      # ✅ comparison
+```
+
+**3. Expecting exact decimals from floats.** Computers store decimals in binary, so tiny errors appear.
+
+```python
+print(0.1 + 0.2)                  # 0.30000000000000004
+print(0.1 + 0.2 == 0.3)           # ❌ False
+print(round(0.1 + 0.2, 2) == 0.3) # ✅ True  (or use decimal.Decimal for money)
+```
+
+**4. `int("3.5")` crashes.** `int()` only accepts text that looks like a whole number.
+
+```python
+int("3.5")          # ❌ ValueError
+int(float("3.5"))   # ✅ 3 (drops the decimal part, does not round)
+```
+
+**5. Naming a variable after a built-in.** `list = [1, 2]` or `str = "x"` hides Python's own `list()`/`str()` for the rest of the program. Pick another name such as `items` or `text`.
+
+**6. `/` vs `//`.** `7 / 2` is `3.5` (always a float). `7 // 2` is `3` (floor division). Use `//` for "how many full batches", `%` for "how many left over".
 
 ## Practice
 

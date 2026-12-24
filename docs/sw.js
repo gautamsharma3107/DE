@@ -2,7 +2,7 @@
 // assets/sw-template.js: do not edit docs/sw.js by hand.
 // On the first online visit it downloads every page and asset, so the site keeps working
 // with no internet (iPad/iPhone "Add to Home Screen", Android/desktop "Install app").
-const VERSION = "9bfa2f3e8638";
+const VERSION = "16e080c3d6be";
 const CACHE = "de-study-hub-" + VERSION;
 const FILES = [
 "./",

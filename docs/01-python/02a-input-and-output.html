@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Python Basics</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="01-python/02a-input-and-output.html"><h1 id="input-output-print-input-and-formatting">Input &amp; Output: print(), input() and formatting</h1>
 <p>Every program does three things: it takes something <strong>in</strong>, works on it, and sends something <strong>out</strong>. In this lesson you learn the two built-in doors to the outside world:</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> <code>print(...)</code> shows something on the screen. <code>input()</code> waits for the user to type a line and press Enter, then hands you that line <strong>as text</strong> (always a <code>str</code>, even if they typed a number). Most bugs in this lesson come from forgetting that second part.</p>
+<p><strong>Analogy:</strong> <code>input()</code> is a letterbox: whatever arrives is an envelope of text. You have to open it (<code>int(...)</code>, <code>.split()</code>) before you can use what's inside.</p>
+</div>
 <ul>
 <li><code>print()</code> sends text <strong>out</strong> to the screen.</li>
 <li><code>input()</code> takes text <strong>in</strong> from the keyboard.</li>
@@ -491,6 +495,63 @@ cat<span class="w"> </span>raw_emails.txt<span class="w"> </span><span class="p"
 </tr>
 </tbody>
 </table>
+<!-- selfcontained -->
+<h2 id="worked-example-read-a-hackerrank-style-input">Worked example: read a HackerRank-style input</h2>
+<p>Coding sites send input as lines of text. A classic format: the first line says <strong>how many</strong> numbers follow, the second line has the numbers separated by spaces. Here the "keyboard" has already typed <code>4</code> and <code>10 20 5 15</code>. Watch how each piece of text becomes a number.</p>
+<!-- trace: Reading "4" and "10 20 5 15" from the keyboard
+#! stdin: 4\n10 20 5 15
+n = int(input())               #> input() returned the text "4"; int() turned it into the number {n}.
+line = input()                 #> The second line arrives as ONE string: {line!r}.
+parts = line.split()           #> .split() cuts the text at spaces: a list of 4 strings (still text!).
+nums = [int(p) for p in parts] #> Convert every piece to an int. Now we can do maths: {nums}.
+total = sum(nums)
+print(f"count={n} total={total} max={max(nums)}")
+print(f"average={total / n:.2f}")   #> :.2f means "2 digits after the decimal point".
+-->
+<div class="viz" data-viz="trace" data-title="Reading &quot;4&quot; and &quot;10 20 5 15&quot; from the keyboard" data-trace="{&quot;code&quot;:[&quot;n = int(input())&quot;,&quot;line = input()&quot;,&quot;parts = line.split()&quot;,&quot;nums = [int(p) for p in parts]&quot;,&quot;total = sum(nums)&quot;,&quot;print(f\&quot;count={n} total={total} max={max(nums)}\&quot;)&quot;,&quot;print(f\&quot;average={total / n:.2f}\&quot;)&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;input() returned the text \&quot;4\&quot;; int() turned it into the number 4.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;The second line arrives as ONE string: &#x27;10 20 5 15&#x27;.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;&quot;],[&quot;parts&quot;,&quot;[&#x27;10&#x27;, &#x27;20&#x27;, &#x27;5&#x27;, &#x27;15&#x27;]&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;.split() cuts the text at spaces: a list of 4 strings (still text!).&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;&quot;],[&quot;parts&quot;,&quot;[&#x27;10&#x27;, &#x27;20&#x27;, &#x27;5&#x27;, &#x27;15&#x27;]&quot;,&quot;&quot;],[&quot;nums&quot;,&quot;[10, 20, 5, 15]&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Convert every piece to an int. Now we can do maths: [10, 20, 5, 15].&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;&quot;],[&quot;parts&quot;,&quot;[&#x27;10&#x27;, &#x27;20&#x27;, &#x27;5&#x27;, &#x27;15&#x27;]&quot;,&quot;&quot;],[&quot;nums&quot;,&quot;[10, 20, 5, 15]&quot;,&quot;&quot;],[&quot;total&quot;,&quot;50&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 5 ran: `total = sum(nums)`. Now total = 50.&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;&quot;],[&quot;parts&quot;,&quot;[&#x27;10&#x27;, &#x27;20&#x27;, &#x27;5&#x27;, &#x27;15&#x27;]&quot;,&quot;&quot;],[&quot;nums&quot;,&quot;[10, 20, 5, 15]&quot;,&quot;&quot;],[&quot;total&quot;,&quot;50&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;count=4 total=50 max=20&quot;],&quot;msg&quot;:&quot;Line 6 ran: `print(f\&quot;count={n} total={total} max={max(nums)}\&quot;)`. It printed: count=4 total=50 max=20&quot;},{&quot;line&quot;:7,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;&quot;],[&quot;parts&quot;,&quot;[&#x27;10&#x27;, &#x27;20&#x27;, &#x27;5&#x27;, &#x27;15&#x27;]&quot;,&quot;&quot;],[&quot;nums&quot;,&quot;[10, 20, 5, 15]&quot;,&quot;&quot;],[&quot;total&quot;,&quot;50&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;count=4 total=50 max=20&quot;,&quot;average=12.50&quot;],&quot;msg&quot;:&quot;:.2f means \&quot;2 digits after the decimal point\&quot;. It printed: average=12.50&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;&quot;],[&quot;parts&quot;,&quot;[&#x27;10&#x27;, &#x27;20&#x27;, &#x27;5&#x27;, &#x27;15&#x27;]&quot;,&quot;&quot;],[&quot;nums&quot;,&quot;[10, 20, 5, 15]&quot;,&quot;&quot;],[&quot;total&quot;,&quot;50&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;count=4 total=50 max=20&quot;,&quot;average=12.50&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+<div class="dg">
+<div class="dg-title">From keyboard to numbers: the 3-step recipe</div>
+<div class="dg-row">
+<span class="bx c-yellow">"10 20 5 15"<small>input() → one str</small></span>
+<span class="ar">.split()</span>
+<span class="bx c-purple">["10","20","5","15"]<small>list of str</small></span>
+<span class="ar">int() each</span>
+<span class="bx c-green">[10, 20, 5, 15]<small>list of int</small></span>
+</div>
+<div class="dg-cap">Shortcut you'll see everywhere: <code>nums = list(map(int, input().split()))</code> does all three steps in one line.</div>
+</div>
+
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p><strong>1. Forgetting that <code>input()</code> returns text.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="n">age</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Age? "</span><span class="p">)</span>      <span class="c1"># user types 30</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">age</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>            <span class="c1"># ❌ TypeError: can only concatenate str (not "int") to str</span>
+<span class="n">age</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">(</span><span class="s2">"Age? "</span><span class="p">))</span> <span class="c1"># ✅ convert immediately</span>
+</code></pre></div>
+
+<p><strong>2. Calling <code>int()</code> on a whole line of several numbers.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="nb">int</span><span class="p">(</span><span class="s2">"10 20 5"</span><span class="p">)</span>                       <span class="c1"># ❌ ValueError: invalid literal for int()</span>
+<span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="s2">"10 20 5"</span><span class="o">.</span><span class="n">split</span><span class="p">()]</span>  <span class="c1"># ✅ [10, 20, 5]</span>
+</code></pre></div>
+
+<p><strong>3. Printing extra text on coding sites.</strong> The judge compares your output character by character.</p>
+<div class="highlight"><pre><span></span><code><span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">(</span><span class="s2">"Enter a number: "</span><span class="p">))</span>   <span class="c1"># ❌ the prompt text becomes part of your output</span>
+<span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span>                     <span class="c1"># ✅ no prompt on HackerRank/LeetCode</span>
+</code></pre></div>
+
+<p><strong>4. Gluing numbers to text with <code>+</code>.</strong> Use an f-string (or commas in <code>print</code>).</p>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"Total: "</span> <span class="o">+</span> <span class="mi">42</span><span class="p">)</span>      <span class="c1"># ❌ TypeError</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Total:"</span><span class="p">,</span> <span class="mi">42</span><span class="p">)</span>        <span class="c1"># ✅ Total: 42</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Total: </span><span class="si">{</span><span class="mi">42</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>      <span class="c1"># ✅ Total: 42</span>
+</code></pre></div>
+
+<p><strong>5. Unwanted spaces or newlines.</strong> <code>print</code> adds a space between items and a newline at the end. Control it with <code>sep</code> and <code>end</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>              <span class="c1"># 1 2 3</span>
+<span class="nb">print</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s2">","</span><span class="p">)</span>     <span class="c1"># 1,2,3</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"no newline"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="c1"># the next print continues on the same line</span>
+</code></pre></div>
+
+<p><strong>6. Rounding vs formatting.</strong> <code>f"{x:.2f}"</code> changes only how the number is <em>shown</em>; <code>round(x, 2)</code> changes the value. For output, prefer the f-string.</p>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-say-hello-world-with-python-easy">1. Say "Hello, World!" With Python <span class="tag easy">Easy</span></h4>
@@ -625,6 +686,8 @@ TOTAL          136,086   95.4%
 <li><a href="#str-vs-repr-two-ways-to-show-a-value">str() vs repr(): two ways to show a value</a></li>
 <li><a href="#io-in-data-engineering">I/O in data engineering</a></li>
 <li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#worked-example-read-a-hackerrank-style-input">Worked example: read a HackerRank-style input</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

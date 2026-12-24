@@ -8,6 +8,11 @@ time: self-paced
 
 Every animation from the DSA lessons in one place, for quick revision. Each one works the same way:
 
+<div class="keyidea" markdown="1">
+**How to study with this page:** pick an algorithm, then **before pressing Play, predict** what the next step will do ("the 5 will swap with the 2"). Press ▶| once and check. Wrong guesses are where the learning happens. Then type your own input into the box (try already-sorted data, reverse-sorted data, duplicates and a single item) and watch how the number of steps changes. For a line-by-line view of the Python code behind each idea, use the ▶ "Run the code line by line" players in the lessons themselves.
+</div>
+
+
 - **▶ Play** runs it automatically; use the **speed** slider to slow it down.
 - **◀ / ▶|** step backward and forward one move at a time. The yellow box below explains each step.
 - **Try your own input** where you see a text box. Change the numbers and press Enter.

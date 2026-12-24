@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Data Structures &amp; Algorithms</span><span class="time">⏱ ongoing</span></div><article class="lesson" data-lesson="01-python/29-dsa-practice-roadmap.html"><h1 id="dsa-practice-roadmap">DSA Practice Roadmap</h1>
 <p>Data engineering coding rounds are usually <strong>LeetCode Easy–Medium</strong> plus Python string/dict manipulation. You don't need to grind 500 problems. Solve the list below well, twice.</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> you don't need hundreds of problems. You need about 60 well-chosen ones, each solved <strong>twice</strong>: once to learn it, and again a week later from a blank page. Spend at most 25 minutes stuck before reading the solution, then close it and write the code yourself. Track every problem with its <strong>pattern</strong>, so you practise recognising patterns, not memorising answers.</p>
+<p><strong>Analogy:</strong> learning to drive. Ten lessons where you actually drive beat a hundred hours of watching videos. Repeating the tricky junction is what makes it automatic.</p>
+</div>
 <h2 id="how-to-practise">How to practise</h2>
 <ol>
 <li><strong>Set a 25-minute timer</strong> per problem. Stuck at 25? Read the hint/solution, then <strong>close it and re-type it from memory</strong>.</li>
@@ -275,6 +279,55 @@
 
 </details>
 </div>
+<!-- selfcontained -->
+<h2 id="the-practice-loop-for-one-problem">The practice loop for one problem</h2>
+<div class="walk" data-title="One problem, start to finish (about 45 minutes)">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">0–5 min<small>Understand</small></span><span class="ar">→</span><span class="bx c-grey">restate it · 2 examples by hand · edge cases</span></div>
+</div>
+<p class="say">Read the problem twice. Write the input, the output and two tiny examples <strong>by hand</strong>. Note the constraints (how big is n?).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">5–10 min<small>Match + plan</small></span><span class="ar">→</span><span class="bx c-grey">brute force + its Big-O · name a pattern · plan in plain words</span></div>
+</div>
+<p class="say">Say the brute force out loud and its complexity. Then use the <a href="28d-how-to-identify-the-pattern.html">pattern picker</a> to name a better approach. Write the plan as 3–5 comment lines.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">10–25 min<small>Code + dry run</small></span><span class="ar">→</span><span class="bx c-grey">code the plan · trace it on the small example · run the tests</span></div>
+</div>
+<p class="say">Code it, then <strong>dry-run</strong> it line by line like the ▶ players in these notes. Only then press Run.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">stuck at 25 min?</span><span class="ar">→</span><span class="bx c-grey">read the hint/solution · close it · rewrite from memory</span></div>
+</div>
+<p class="say">Being stuck longer teaches little. Read the idea (not the code if you can avoid it), close the tab and write it yourself. Mark the problem "redo".</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">after<small>Log it</small></span><span class="ar">→</span><span class="bx c-grey">pattern · clue that gave it away · mistake made · redo date (+7 days)</span></div>
+</div>
+<p class="say">One line in your tracker. The <strong>clue</strong> column is what trains recognition. Re-solve every "redo" problem a week later from a blank page.</p>
+</div>
+</div>
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p><strong>1. Grinding volume instead of repetition.</strong> 60 problems solved twice beat 200 solved once. Schedule the second attempt.</p>
+<p><strong>2. Reading solutions too early (or too late).</strong> Under 10 minutes you haven't really tried; over 30 you're wasting time. Aim for about 25.</p>
+<p><strong>3. Copying the solution's code.</strong> Read the idea, close it, write your own. If you can't, you don't understand it yet.</p>
+<p><strong>4. Skipping easy problems.</strong> Data engineering rounds are mostly Easy–Medium plus string/dict work. Fluency on Easy is what gets you through.</p>
+<p><strong>5. Only solving, never explaining.</strong> Interviews grade how you talk through the problem. Practise saying the plan and the Big-O out loud.</p>
+<p><strong>6. Ignoring Python fluency.</strong> Many DE screens are "parse this log / group these records" rather than graph theory. Keep doing the data-flavoured questions below.</p>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>About 60 core problems, each solved twice (learn it, then redo from blank a week later).</li>
+<li>Use the loop: understand → match + plan → code + dry run → (stuck at 25 min? read, close, rewrite) → log it.</li>
+<li>Track the pattern and the clue for every problem.</li>
+<li>Practise explaining out loud and stating Big-O.</li>
+<li>Mix in data-engineering-flavoured Python questions; that's what DE interviews lean on.</li>
+</ul>
 <h2 id="next-step">Next step</h2>
 <p>Head to the <strong>APIs</strong> part of this section, then SQL. Keep doing 1–2 problems a day in parallel.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="01-python/29-dsa-practice-roadmap.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/28d-how-to-identify-the-pattern.html">← How to Identify the Right Pattern</a><a class="next" href="../01-python/30-algorithm-visualizer.html">Algorithm Visualiser (all animations) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
@@ -283,6 +336,9 @@
 <li><a href="#hackerrank-python-track-warm-ups">HackerRank Python track (warm-ups)</a></li>
 <li><a href="#core-leetcode-list-60-problems">Core LeetCode list (≈60 problems)</a></li>
 <li><a href="#data-engineering-flavoured-python-questions">Data-engineering-flavoured Python questions</a></li>
+<li><a href="#the-practice-loop-for-one-problem">The practice loop for one problem</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#next-step">Next step</a></li>
 </ul>
 </div>

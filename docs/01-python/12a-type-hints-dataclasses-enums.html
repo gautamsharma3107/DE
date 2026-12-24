@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Python Intermediate</span><span class="time">⏱ 65 min</span></div><article class="lesson" data-lesson="01-python/12a-type-hints-dataclasses-enums.html"><h1 id="type-hints-dataclasses-enums">Type hints, dataclasses &amp; enums</h1>
 <p>Modern Python code, and almost every data-engineering library you will use (FastAPI, Pydantic, Airflow, dbt's Python models, Fabric notebooks with Copilot), leans on three features:</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> <strong>type hints</strong> (<code>def load(rows: list[dict]) -&gt; int:</code>) are labels saying what type each value should be. Python itself ignores them at runtime, but your editor, tools like mypy, and libraries like FastAPI/Pydantic read them to catch mistakes. A <strong>dataclass</strong> writes the boring parts of a class (<code>__init__</code>, <code>__repr__</code>, <code>__eq__</code>) for you from a list of typed fields. An <strong>enum</strong> is a fixed set of named choices (<code>Status.SUCCESS</code>, <code>Status.FAILED</code>) so typos like <code>"sucess"</code> become impossible.</p>
+<p><strong>Analogy:</strong> hints are labels on storage boxes, a dataclass is a pre-printed form with named blanks, and an enum is a drop-down menu instead of a free-text box.</p>
+</div>
 <ul>
 <li><strong>Type hints</strong> describe what kind of value a variable, parameter or return value holds.</li>
 <li><strong>Dataclasses</strong> turn a list of typed fields into a full class with <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code>, written for you.</li>
@@ -524,6 +528,46 @@ mypy<span class="w"> </span>pipeline.py
 </code></pre></div>
 
 <p>Every value has a clear shape, the editor autocompletes <code>res.target.path</code>, a typo in a layer name fails instantly, and <code>mypy</code> can check the whole file in CI.</p>
+<!-- selfcontained -->
+<h2 id="worked-example-a-typed-pipeline-result">Worked example: a typed pipeline result</h2>
+<p>We record the result of each pipeline run with a dataclass and an enum, then pick out the failures. Step through and notice that the dataclass gives us a readable <code>repr</code> and <code>==</code> for free, and the enum keeps the status values controlled.</p>
+<!-- trace: Dataclass + enum in action
+from dataclasses import dataclass
+from enum import Enum
+class Status(Enum):
+    SUCCESS = "success"
+    FAILED = "failed"
+@dataclass
+class RunResult:
+    table: str
+    rows: int
+    status: Status = Status.SUCCESS
+runs = [RunResult("orders", 120), RunResult("users", 0, Status.FAILED)]   #> @dataclass wrote __init__ for us: each RunResult takes table, rows and an optional status.
+failed = [r.table for r in runs if r.status is Status.FAILED]             #> Compare enum members with 'is': failed = {failed}.
+print(runs[0])                                                             #> The auto-generated __repr__ shows every field.
+print(runs[0] == RunResult("orders", 120))                                #> The auto-generated __eq__ compares field by field: True.
+print(Status("failed"), Status.FAILED.value)                              #> Turn raw text into an enum with Status("failed"), and back with .value.
+-->
+<div class="viz" data-viz="trace" data-title="Dataclass + enum in action" data-trace="{&quot;code&quot;:[&quot;from dataclasses import dataclass&quot;,&quot;from enum import Enum&quot;,&quot;class Status(Enum):&quot;,&quot;    SUCCESS = \&quot;success\&quot;&quot;,&quot;    FAILED = \&quot;failed\&quot;&quot;,&quot;@dataclass&quot;,&quot;class RunResult:&quot;,&quot;    table: str&quot;,&quot;    rows: int&quot;,&quot;    status: Status = Status.SUCCESS&quot;,&quot;runs = [RunResult(\&quot;orders\&quot;, 120), RunResult(\&quot;users\&quot;, 0, Status.FAILED)]&quot;,&quot;failed = [r.table for r in runs if r.status is Status.FAILED]&quot;,&quot;print(runs[0])&quot;,&quot;print(runs[0] == RunResult(\&quot;orders\&quot;, 120))&quot;,&quot;print(Status(\&quot;failed\&quot;), Status.FAILED.value)&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 1 ran: `from dataclasses import dataclass`.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 2 ran: `from enum import Enum`.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;Status&quot;,&quot;class Status&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 3 defines the class Status. Nothing inside it runs yet: Python only remembers it under the name Status.&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;Status&quot;,&quot;class Status&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 6 ran: `@dataclass`.&quot;},{&quot;line&quot;:7,&quot;vars&quot;:[[&quot;Status&quot;,&quot;class Status&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 7 defines the class RunResult. Nothing inside it runs yet: Python only remembers it under the name RunResult.&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;Status&quot;,&quot;class Status&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 6 ran: `@dataclass`.&quot;},{&quot;line&quot;:7,&quot;vars&quot;:[[&quot;Status&quot;,&quot;class Status&quot;,&quot;&quot;],[&quot;RunResult&quot;,&quot;class RunResult&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 7 defines the class RunResult. Nothing inside it runs yet: Python only remembers it under the name RunResult.&quot;},{&quot;line&quot;:11,&quot;vars&quot;:[[&quot;Status&quot;,&quot;class Status&quot;,&quot;&quot;],[&quot;RunResult&quot;,&quot;class RunResult&quot;,&quot;&quot;],[&quot;runs&quot;,&quot;[RunResult(table=&#x27;orders&#x27;, rows=120, status=&lt;St…&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;@dataclass wrote __init__ for us: each RunResult takes table, rows and an optional status.&quot;},{&quot;line&quot;:12,&quot;vars&quot;:[[&quot;Status&quot;,&quot;class Status&quot;,&quot;&quot;],[&quot;RunResult&quot;,&quot;class RunResult&quot;,&quot;&quot;],[&quot;runs&quot;,&quot;[RunResult(table=&#x27;orders&#x27;, rows=120, status=&lt;St…&quot;,&quot;&quot;],[&quot;failed&quot;,&quot;[&#x27;users&#x27;]&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Compare enum members with &#x27;is&#x27;: failed = [&#x27;users&#x27;].&quot;},{&quot;line&quot;:13,&quot;vars&quot;:[[&quot;Status&quot;,&quot;class Status&quot;,&quot;&quot;],[&quot;RunResult&quot;,&quot;class RunResult&quot;,&quot;&quot;],[&quot;runs&quot;,&quot;[RunResult(table=&#x27;orders&#x27;, rows=120, status=&lt;St…&quot;,&quot;&quot;],[&quot;failed&quot;,&quot;[&#x27;users&#x27;]&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;RunResult(table=&#x27;orders&#x27;, rows=120, status=&lt;Status.SUCCESS: &#x27;success&#x27;&gt;)&quot;],&quot;msg&quot;:&quot;The auto-generated __repr__ shows every field. It printed: RunResult(table=&#x27;orders&#x27;, rows=120, status=&lt;Status.SUCCESS: &#x27;success&#x27;&gt;)&quot;},{&quot;line&quot;:14,&quot;vars&quot;:[[&quot;Status&quot;,&quot;class Status&quot;,&quot;&quot;],[&quot;RunResult&quot;,&quot;class RunResult&quot;,&quot;&quot;],[&quot;runs&quot;,&quot;[RunResult(table=&#x27;orders&#x27;, rows=120, status=&lt;St…&quot;,&quot;&quot;],[&quot;failed&quot;,&quot;[&#x27;users&#x27;]&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;RunResult(table=&#x27;orders&#x27;, rows=120, status=&lt;Status.SUCCESS: &#x27;success&#x27;&gt;)&quot;,&quot;True&quot;],&quot;msg&quot;:&quot;The auto-generated __eq__ compares field by field: True. It printed: True&quot;},{&quot;line&quot;:15,&quot;vars&quot;:[[&quot;Status&quot;,&quot;class Status&quot;,&quot;&quot;],[&quot;RunResult&quot;,&quot;class RunResult&quot;,&quot;&quot;],[&quot;runs&quot;,&quot;[RunResult(table=&#x27;orders&#x27;, rows=120, status=&lt;St…&quot;,&quot;&quot;],[&quot;failed&quot;,&quot;[&#x27;users&#x27;]&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;RunResult(table=&#x27;orders&#x27;, rows=120, status=&lt;Status.SUCCESS: &#x27;success&#x27;&gt;)&quot;,&quot;True&quot;,&quot;Status.FAILED failed&quot;],&quot;msg&quot;:&quot;Turn raw text into an enum with Status(\&quot;failed\&quot;), and back with .value. It printed: Status.FAILED failed&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;Status&quot;,&quot;class Status&quot;,&quot;&quot;],[&quot;RunResult&quot;,&quot;class RunResult&quot;,&quot;&quot;],[&quot;runs&quot;,&quot;[RunResult(table=&#x27;orders&#x27;, rows=120, status=&lt;St…&quot;,&quot;&quot;],[&quot;failed&quot;,&quot;[&#x27;users&#x27;]&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;RunResult(table=&#x27;orders&#x27;, rows=120, status=&lt;Status.SUCCESS: &#x27;success&#x27;&gt;)&quot;,&quot;True&quot;,&quot;Status.FAILED failed&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+<div class="dg">
+<div class="dg-title">What <code>@dataclass</code> writes for you</div>
+<div class="dg-row"><span class="bx c-blue"><code>table: str</code><br><code>rows: int</code><br><code>status: Status = SUCCESS</code><small>you write: 3 lines</small></span><span class="ar">@dataclass generates</span><span class="bx c-green"><code>__init__(self, table, rows, status=SUCCESS)</code><br><code>__repr__</code> → RunResult(table='orders', …)<br><code>__eq__</code> → compare all fields<small>≈ 15 lines you didn't write</small></span></div>
+</div>
+
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p><strong>1. Thinking hints are checked at runtime.</strong> <code>def f(x: int)</code> happily accepts <code>"abc"</code>. Run <code>mypy</code> (or use Pydantic) if you want checking.</p>
+<p><strong>2. A mutable default in a dataclass.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Batch</span><span class="p">:</span>
+    <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>                                   <span class="c1"># ❌ ValueError: mutable default</span>
+    <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>          <span class="c1"># ✅ a fresh list for every object</span>
+</code></pre></div>
+
+<p><strong>3. Fields with defaults before fields without.</strong> <code>status: Status = ...</code> must come <strong>after</strong> <code>table: str</code> and <code>rows: int</code>, otherwise <code>TypeError: non-default argument follows default argument</code>.</p>
+<p><strong>4. Comparing an enum to a string.</strong> <code>Status.FAILED == "failed"</code> is <code>False</code>. Compare to the member (<code>is Status.FAILED</code>) or compare <code>.value</code>. (Or use <code>StrEnum</code> in Python 3.11+, which does equal its string.)</p>
+<p><strong>5. <code>Optional[int]</code> doesn't mean "optional argument".</strong> It means "int <strong>or None</strong>". The argument is only optional if you also give a default: <code>x: int | None = None</code>.</p>
+<p><strong>6. Old syntax in new code.</strong> In Python 3.9+ write <code>list[int]</code>, <code>dict[str, int]</code>; in 3.10+ write <code>int | None</code> instead of <code>Optional[int]</code>.</p>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-add-hints-easy">1. Add hints <span class="tag easy">Easy</span></h4>
@@ -659,6 +703,8 @@ mypy<span class="w"> </span>pipeline.py
 <li><a href="#part-2-dataclasses">Part 2: dataclasses</a></li>
 <li><a href="#part-3-enums">Part 3: enums</a></li>
 <li><a href="#putting-it-together-a-typed-pipeline-step">Putting it together: a typed pipeline step</a></li>
+<li><a href="#worked-example-a-typed-pipeline-result">Worked example: a typed pipeline result</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>
