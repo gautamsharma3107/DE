@@ -28,6 +28,114 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">📐 Data Modeling › Change &amp; complexity</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="06a-data-modeling/07-scd-types.html"><h1 id="slowly-changing-dimensions-every-type-animated">Slowly Changing Dimensions: every type, animated</h1>
 <p>Dimension attributes change: customers move, products get re-categorised, sales reps change region. A <strong>Slowly Changing Dimension (SCD)</strong> strategy decides what happens to history when that happens. The <a href="../02-sql/15-star-schema-facts-dimensions.html">SQL star schema lesson</a> introduced Types 0–3. Here you'll see <strong>all</strong> the types (0, 1, 2, 3, 4, 6 and 7), watch each one handle the <em>same</em> changes, and learn how to pick one per attribute.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>When a customer moves city, do you <strong>overwrite</strong> the old city (Type 1), <strong>keep both</strong> as separate
+rows with dates (Type 2), or <strong>keep a "previous city" column</strong> (Type 3)? That choice decides
+whether old sales stay with the old city or jump to the new one.</p>
+</div>
+<div class="walk" data-title="Play the flow: Asha moves from Pune to Delhi">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Before</span><span class="ar"></span><span class="bx c-ghost">2. Type 1</span><span class="ar"></span><span class="bx c-ghost">3. Type 2</span><span class="ar"></span><span class="bx c-ghost">4. Type 3</span><span class="ar"></span><span class="bx c-ghost">5. Choose per attribute</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>key</th>
+<th>id</th>
+<th>city</th>
+</tr>
+<tr>
+<td>1</td>
+<td>C1</td>
+<td>Pune</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Asha lives in Pune; her old sales point at key 1.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Before</span><span class="ar hot"></span><span class="bx c-yellow">2. Type 1</span><span class="ar"></span><span class="bx c-ghost">3. Type 2</span><span class="ar"></span><span class="bx c-ghost">4. Type 3</span><span class="ar"></span><span class="bx c-ghost">5. Choose per attribute</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>key</th>
+<th>id</th>
+<th>city</th>
+</tr>
+<tr>
+<td>1</td>
+<td>C1</td>
+<td>Delhi</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Overwrite. History lost: old sales now show Delhi.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Before</span><span class="ar"></span><span class="bx c-green">2. Type 1</span><span class="ar hot"></span><span class="bx c-yellow">3. Type 2</span><span class="ar"></span><span class="bx c-ghost">4. Type 3</span><span class="ar"></span><span class="bx c-ghost">5. Choose per attribute</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>key</th>
+<th>id</th>
+<th>city</th>
+<th>valid_to</th>
+<th>current</th>
+</tr>
+<tr>
+<td>1</td>
+<td>C1</td>
+<td>Pune</td>
+<td>2026-03-05</td>
+<td>N</td>
+</tr>
+<tr>
+<td>2</td>
+<td>C1</td>
+<td>Delhi</td>
+<td>9999-12-31</td>
+<td>Y</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">New row with a new surrogate key; old sales stay on key 1 (Pune), new sales use key 2.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Before</span><span class="ar"></span><span class="bx c-green">2. Type 1</span><span class="ar"></span><span class="bx c-green">3. Type 2</span><span class="ar hot"></span><span class="bx c-yellow">4. Type 3</span><span class="ar"></span><span class="bx c-ghost">5. Choose per attribute</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>key</th>
+<th>id</th>
+<th>city</th>
+<th>prev_city</th>
+</tr>
+<tr>
+<td>1</td>
+<td>C1</td>
+<td>Delhi</td>
+<td>Pune</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">One previous value kept in a column; only one step of history.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Before</span><span class="ar"></span><span class="bx c-green">2. Type 1</span><span class="ar"></span><span class="bx c-green">3. Type 2</span><span class="ar"></span><span class="bx c-green">4. Type 3</span><span class="ar hot"></span><span class="bx c-yellow">5. Choose per attribute</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>city: Type 2; email: Type 1; birth date: Type 0</code></span></div>
+</div>
+<p class="say">Mix types in one dimension depending on each attribute's needs.</p>
+</div>
+</div>
 <h2 id="the-story-well-replay">The story we'll replay</h2>
 <p>Customer <strong>Anil Traders</strong> (<code>C-1</code>) is in <strong>Mumbai</strong> in the <strong>Retail</strong> segment.</p>
 <ul>
@@ -139,6 +247,62 @@
 <ol start="2">
 <li><strong>At query time</strong>, analysts just join on <code>customer_key</code>. The history is already baked in. For "current" views they filter <code>is_current = 1</code> or use Type 6/7 columns.</li>
 </ol>
+<h2 id="worked-example">Worked example</h2>
+<p>Sales by city for March, under Type 1 vs Type 2 (Asha bought ₹100 in Feb in Pune, ₹50 in March in Delhi):</p>
+<table>
+<thead>
+<tr>
+<th>Report</th>
+<th>Type 1</th>
+<th>Type 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Feb sales, Pune</td>
+<td>0 (moved to Delhi!)</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Feb sales, Delhi</td>
+<td>100</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Mar sales, Delhi</td>
+<td>50</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
+<p>Type 1 rewrites February's report. Type 2 keeps it as it was, which is usually what finance expects.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type 2 on every attribute</td>
+<td>Dimension explodes with rows</td>
+<td>Type 2 only where history matters</td>
+</tr>
+<tr>
+<td>Joining facts on the natural key with Type 2</td>
+<td>Fact rows multiply</td>
+<td>Join on surrogate key (or natural key + date range)</td>
+</tr>
+<tr>
+<td>Overlapping valid_from/valid_to ranges</td>
+<td>Double counting</td>
+<td>End-date the old row exactly when the new starts</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-the-type-easy">1. Pick the type <span class="tag easy">Easy</span></h4>
@@ -171,6 +335,12 @@
 <p>"Type 2 keeps full history by adding a new dimension row with a new surrogate key whenever a tracked attribute changes, and closing the old row with valid_to and is_current = 0. Facts keep the key that was valid when they happened, so historical reports don't change. Type 6 adds a Type 1 'current value' column to every version of the row, so one join lets users group either by the value at the time or by today's value, for example sales by the customer's region then vs now. I'd use Type 6 when the business explicitly needs both views; otherwise plain Type 2 plus an is_current filter is simpler."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Type 0 fixed, 1 overwrite, 2 new row, 3 previous column; 4–7 are hybrids.</li>
+<li>Choose per attribute.</li>
+<li>Facts store the surrogate key valid at the time of the event.</li>
+</ul>
 <p>Next: building Type 2 for real in Fabric, with T-SQL MERGE and Delta Lake MERGE.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06a-data-modeling/07-scd-types.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06a-data-modeling/06-dimension-patterns.html">← Dimension patterns: role-playing, junk, degenerate, mini &amp; more</a><a class="next" href="../06a-data-modeling/08-scd2-in-fabric.html">Building SCD Type 2 in Fabric (T-SQL &amp; Delta MERGE) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-story-well-replay">The story we'll replay</a></li>
@@ -179,7 +349,10 @@
 <li><a href="#choosing-per-attribute-not-per-table">Choosing per attribute, not per table</a></li>
 <li><a href="#decision-guide">Decision guide</a></li>
 <li><a href="#joining-facts-to-a-type-2-dimension">Joining facts to a Type 2 dimension</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

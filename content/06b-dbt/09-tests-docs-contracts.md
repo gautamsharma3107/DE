@@ -8,6 +8,34 @@ time: 45 min
 
 dbt's biggest gift is that **testing and documentation live next to the code** and run with the same command. The [Quality & Observability lesson on dbt tests](../10-quality-observability/12-dbt-tests-docs.html) covers every test type in depth. This lesson is the dbt-section view: a **testing strategy per layer**, how `dbt build` uses tests to stop bad data, **contracts** on Fabric, and documentation that the whole team can use.
 
+!!! tip "In plain words"
+    A dbt test is **a query that should return zero rows**: "find duplicate order_ids" or "find null
+    customer keys". If it returns rows, the test fails. Docs describe each model and column, and
+    contracts promise a model's columns and types to the people who depend on it.
+
+<div class="walk" data-title="Play the flow: how a test runs" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Declare</span><span class="ar"></span><span class="bx c-ghost">2. Compile</span><span class="ar"></span><span class="bx c-ghost">3. Run</span><span class="ar"></span><span class="bx c-ghost">4. Gate</span><span class="ar"></span><span class="bx c-ghost">5. Document</span></div><div class="dg-row"><span class="bx c-ghost left"><code>columns: - name: order_id  tests: [unique, not_null]</code></span></div></div>
+<p class="say" markdown="1">Add tests in YAML next to the model.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Declare</span><span class="ar hot"></span><span class="bx c-yellow">2. Compile</span><span class="ar"></span><span class="bx c-ghost">3. Run</span><span class="ar"></span><span class="bx c-ghost">4. Gate</span><span class="ar"></span><span class="bx c-ghost">5. Document</span></div><div class="dg-row"><span class="bx c-ghost left"><code>select order_id from fct_orders group by order_id having count(*) > 1</code></span></div></div>
+<p class="say" markdown="1">dbt turns each test into a SELECT that finds bad rows.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Declare</span><span class="ar"></span><span class="bx c-green">2. Compile</span><span class="ar hot"></span><span class="bx c-yellow">3. Run</span><span class="ar"></span><span class="bx c-ghost">4. Gate</span><span class="ar"></span><span class="bx c-ghost">5. Document</span></div><div class="dg-row"><table class="dt"><tr><th>test</th><th>rows found</th><th>result</th></tr><tr><td>unique_order_id</td><td>0</td><td>PASS</td></tr><tr><td>not_null_customer_key</td><td>3</td><td>FAIL</td></tr></table></div></div>
+<p class="say" markdown="1">Zero rows = pass; any rows = fail (or warn, if configured).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Declare</span><span class="ar"></span><span class="bx c-green">2. Compile</span><span class="ar"></span><span class="bx c-green">3. Run</span><span class="ar hot"></span><span class="bx c-yellow">4. Gate</span><span class="ar"></span><span class="bx c-ghost">5. Document</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dbt build: failed test → downstream models skipped</code></span></div></div>
+<p class="say" markdown="1">In `dbt build`, failures stop bad data from spreading.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Declare</span><span class="ar"></span><span class="bx c-green">2. Compile</span><span class="ar"></span><span class="bx c-green">3. Run</span><span class="ar"></span><span class="bx c-green">4. Gate</span><span class="ar hot"></span><span class="bx c-yellow">5. Document</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dbt docs generate → lineage + descriptions</code></span></div></div>
+<p class="say" markdown="1">Descriptions and lineage become a browsable docs site.</p>
+</div>
+</div>
+
 ## A test is a query that should return nothing
 
 <div class="dg">
@@ -187,6 +215,32 @@ exposures:
 
 Exposures appear as the final nodes of the lineage graph, and `dbt build --select +exposure:sales_dashboard` rebuilds exactly what the dashboard needs.
 
+## Worked example
+
+A singular test for a business rule:
+
+```sql
+-- tests/assert_no_negative_revenue.sql
+select order_id, amount
+from {{ ref('fct_orders') }}
+where amount < 0
+```
+
+| order_id | amount |
+|---|---|
+| o-981 | -15.00 |
+
+One row returned → `dbt test` reports **FAIL 1** for `assert_no_negative_revenue`. Set `{{ config(severity='warn') }}` if it should warn instead of failing.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Tests only on marts | Bad data detected late | Test keys in staging, relationships and rules in marts |
+| Every test set to warn | Nothing ever stops bad data | Error on critical keys; warn on soft rules |
+| Expecting contracts to enforce everything on Fabric | dbt-fabric enforces only not_null constraints | Also add tests |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -231,5 +285,11 @@ With `run` then `test`, every model is rebuilt first, so a bad staging model has
 "Several layers. Source freshness and key tests on raw data. Unique and not_null on every model's primary key, relationships from facts to dimensions, and accepted values on codes. Singular tests that reconcile Gold totals with Silver. Unit tests for complex logic, run in CI on every pull request. Contracts on public marts so column changes can't break Power BI silently. In production I use dbt build so a failing test stops downstream models, with store_failures to debug and alerts from the Fabric pipeline."
 </details>
 </div>
+
+## Recap
+
+- Generic tests: unique, not_null, accepted_values, relationships; singular tests are SQL files.
+- `dbt build` runs models and tests in DAG order as gates.
+- Unit tests check logic with mock inputs; contracts lock column names/types.
 
 Next: commands, selectors, environments and deploying dbt with Fabric and GitHub Actions.

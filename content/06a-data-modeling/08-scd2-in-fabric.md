@@ -14,6 +14,34 @@ Knowing what Type 2 is gets you through an interview question. *Building* it cor
 
 (In the next section you'll see dbt do the same thing with a `snapshot`.)
 
+!!! tip "In plain words"
+    Building SCD2 is a **compare and stamp** routine: compare incoming rows with the current rows,
+    close the old version of anything that changed (stamp an end date), and insert a new version.
+    Done right, running it twice changes nothing the second time.
+
+<div class="walk" data-title="Play the flow: one SCD2 load" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Incoming</span><span class="ar"></span><span class="bx c-ghost">2. Compare by hash</span><span class="ar"></span><span class="bx c-ghost">3. Expire changed</span><span class="ar"></span><span class="bx c-ghost">4. Insert new versions</span><span class="ar"></span><span class="bx c-ghost">5. Re-run safe</span></div><div class="dg-row"><table class="dt"><tr><th>id</th><th>city</th></tr><tr><td>C1</td><td>Delhi</td></tr><tr><td>C2</td><td>Goa</td></tr><tr><td>C3</td><td>Pune</td></tr></table></div></div>
+<p class="say" markdown="1">Today's customer snapshot from Silver.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Incoming</span><span class="ar hot"></span><span class="bx c-yellow">2. Compare by hash</span><span class="ar"></span><span class="bx c-ghost">3. Expire changed</span><span class="ar"></span><span class="bx c-ghost">4. Insert new versions</span><span class="ar"></span><span class="bx c-ghost">5. Re-run safe</span></div><div class="dg-row"><span class="bx c-ghost left"><code>hash(city, segment) new vs current</code></span></div></div>
+<p class="say" markdown="1">C1 changed, C2 is new, C3 unchanged.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Incoming</span><span class="ar"></span><span class="bx c-green">2. Compare by hash</span><span class="ar hot"></span><span class="bx c-yellow">3. Expire changed</span><span class="ar"></span><span class="bx c-ghost">4. Insert new versions</span><span class="ar"></span><span class="bx c-ghost">5. Re-run safe</span></div><div class="dg-row"><span class="bx c-ghost left"><code>UPDATE dim SET valid_to = today, is_current = 0 WHERE id = 'C1' AND is_current = 1</code></span></div></div>
+<p class="say" markdown="1">Close the old C1 row.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Incoming</span><span class="ar"></span><span class="bx c-green">2. Compare by hash</span><span class="ar"></span><span class="bx c-green">3. Expire changed</span><span class="ar hot"></span><span class="bx c-yellow">4. Insert new versions</span><span class="ar"></span><span class="bx c-ghost">5. Re-run safe</span></div><div class="dg-row"><span class="bx c-ghost left"><code>INSERT C1 (Delhi), C2 (Goa) with valid_from = today, is_current = 1</code></span></div></div>
+<p class="say" markdown="1">New rows for changed and brand-new customers.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Incoming</span><span class="ar"></span><span class="bx c-green">2. Compare by hash</span><span class="ar"></span><span class="bx c-green">3. Expire changed</span><span class="ar"></span><span class="bx c-green">4. Insert new versions</span><span class="ar hot"></span><span class="bx c-yellow">5. Re-run safe</span></div><div class="dg-row"><span class="bx c-ghost left"><code>second run: hashes match → 0 changes</code></span></div></div>
+<p class="say" markdown="1">Unchanged rows are skipped, so rerunning creates no duplicates.</p>
+</div>
+</div>
+
 ## The algorithm
 
 Every Type 2 load compares today's **source snapshot** with the **current** dimension rows and sorts each business key into one of four buckets:
@@ -259,6 +287,15 @@ WHERE  d.is_current = 1
 - **Store the load date, not "now", in `valid_from`.** Then backfilling an old day produces the right dates.
 - **Keep Silver history** (or Bronze snapshots) so you can rebuild the whole dimension if the logic was wrong.
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Comparing every column with `<>` | NULL <> value is unknown: changes missed | Compare hashes, or use null-safe comparisons |
+| Expiring and inserting in separate, non-transactional steps | Crash leaves a customer with no current row | One transaction (Warehouse) or one MERGE |
+| Using `now()` per row | Valid dates differ within one load | Use one load timestamp for the whole batch |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -306,5 +343,11 @@ That returns the Mumbai version (key 11). If no version covers the date (the sal
 "In a Fabric Lakehouse I use Delta MERGE. I hash the tracked columns in staging, then build a merge source that contains every staging row keyed by the business key, plus a second copy of each changed row with a NULL merge key. The MERGE matches on business key and is_current: matched rows with a different hash are closed with valid_to and is_current = false, and unmatched rows, which are the new customers and the NULL-keyed copies, are inserted as new current versions. It's atomic thanks to the Delta log and idempotent because unchanged hashes don't match the update condition. I add tests for one current row per key and no overlapping periods, and handle deletes only when the source is a full snapshot."
 </details>
 </div>
+
+## Recap
+
+- Algorithm: detect new/changed/unchanged, expire old, insert new.
+- Warehouse: two statements in one transaction, or MERGE with the union trick; Lakehouse: Delta MERGE.
+- Use row hashes, a single load timestamp, and make it idempotent.
 
 Next: many-to-many relationships, bridge tables and hierarchies.

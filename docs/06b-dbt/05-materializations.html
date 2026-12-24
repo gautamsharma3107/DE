@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🧱 dbt (data build tool) › Building models</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="06b-dbt/05-materializations.html"><h1 id="materializations-view-table-incremental-ephemeral">Materializations: view, table, incremental, ephemeral</h1>
 <p>A <strong>materialization</strong> is the strategy dbt uses to turn your <code>SELECT</code> into something in the warehouse. Same SQL, different DDL. Choosing well is the easiest performance and cost win in a dbt project.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A materialization is <strong>how a model is saved</strong>: as a view (a saved query, nothing stored), a table
+(rebuilt fully every run), incremental (only new/changed rows added), or ephemeral (pasted inline,
+not supported on Fabric Warehouse). Same SELECT, different storage.</p>
+</div>
+<div class="walk" data-title="Play the flow: picking a materialization">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Light &amp; internal?</span><span class="ar"></span><span class="bx c-ghost">2. Read by Power BI?</span><span class="ar"></span><span class="bx c-ghost">3. Huge &amp; growing?</span><span class="ar"></span><span class="bx c-ghost">4. Shared snippet?</span><span class="ar"></span><span class="bx c-ghost">5. Set it</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>staging, intermediate</code></span></div>
+</div>
+<p class="say">→ <strong>view</strong>: cheap to build, always current.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Light &amp; internal?</span><span class="ar hot"></span><span class="bx c-yellow">2. Read by Power BI?</span><span class="ar"></span><span class="bx c-ghost">3. Huge &amp; growing?</span><span class="ar"></span><span class="bx c-ghost">4. Shared snippet?</span><span class="ar"></span><span class="bx c-ghost">5. Set it</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>dims, facts, reports</code></span></div>
+</div>
+<p class="say">→ <strong>table</strong>: Direct Lake needs real tables.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Light &amp; internal?</span><span class="ar"></span><span class="bx c-green">2. Read by Power BI?</span><span class="ar hot"></span><span class="bx c-yellow">3. Huge &amp; growing?</span><span class="ar"></span><span class="bx c-ghost">4. Shared snippet?</span><span class="ar"></span><span class="bx c-ghost">5. Set it</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>events: 500 M rows, +2 M/day</code></span></div>
+</div>
+<p class="say">→ <strong>incremental</strong>: process only new rows.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Light &amp; internal?</span><span class="ar"></span><span class="bx c-green">2. Read by Power BI?</span><span class="ar"></span><span class="bx c-green">3. Huge &amp; growing?</span><span class="ar hot"></span><span class="bx c-yellow">4. Shared snippet?</span><span class="ar"></span><span class="bx c-ghost">5. Set it</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>ephemeral (not on dbt-fabric)</code></span></div>
+</div>
+<p class="say">On Fabric use a view instead of ephemeral.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Light &amp; internal?</span><span class="ar"></span><span class="bx c-green">2. Read by Power BI?</span><span class="ar"></span><span class="bx c-green">3. Huge &amp; growing?</span><span class="ar"></span><span class="bx c-green">4. Shared snippet?</span><span class="ar hot"></span><span class="bx c-yellow">5. Set it</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>{{ config(materialized='table') }} or dbt_project.yml per folder</code></span></div>
+</div>
+<p class="say">Configure per model or per folder.</p>
+</div>
+</div>
 <h2 id="the-five-options">The five options</h2>
 <div class="dg">
 <div class="dg-title">What dbt does with your SELECT</div>
@@ -156,6 +199,33 @@
 </code></pre></div>
 
 <p>Config precedence, from strongest to weakest: <strong><code>config()</code> in the model</strong> → <strong>YAML <code>config:</code> for that model</strong> → <strong><code>dbt_project.yml</code> folder</strong> → dbt default.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Marts as views on Fabric</td>
+<td>Direct Lake can't use them; DirectQuery fallback</td>
+<td>Materialise marts as tables/incremental</td>
+</tr>
+<tr>
+<td>Incremental by default</td>
+<td>Late-data and duplicate bugs</td>
+<td>Start as table; switch when rebuilds get too slow</td>
+</tr>
+<tr>
+<td>Using ephemeral with dbt-fabric</td>
+<td>Not supported</td>
+<td>Use a view</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-the-materialization-easy">1. Pick the materialization <span class="tag easy">Easy</span></h4>
@@ -180,6 +250,12 @@
 <p>"A view stores nothing and re-runs its query on every read: good for light staging models. A table is fully rebuilt each run: simple and correct, good for marts that are read a lot. Incremental builds the table once and then merges only new or changed rows on later runs: needed for very large, growing facts, but you must handle late-arriving data and keys carefully. I start with views and tables and move to incremental only when rebuild time or cost demands it."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>view, table, incremental, ephemeral (+ Fabric <code>table_clone</code>).</li>
+<li>Views for staging, tables for marts, incremental for big growing facts.</li>
+<li>Configure in the model or per folder in dbt_project.yml.</li>
+</ul>
 <p>Next: incremental models in depth, with an animation of each strategy.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06b-dbt/05-materializations.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06b-dbt/04-sources-seeds-layers.html">← Sources, seeds &amp; project layers</a><a class="next" href="../06b-dbt/06-incremental-models.html">Incremental models in depth →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-five-options">The five options</a></li>
@@ -187,7 +263,9 @@
 <li><a href="#choosing-a-materialization">Choosing a materialization</a></li>
 <li><a href="#fabric-specific-table_clone">Fabric-specific: table_clone</a></li>
 <li><a href="#configs-youll-use-with-materializations">Configs you'll use with materializations</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

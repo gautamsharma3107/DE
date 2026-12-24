@@ -28,6 +28,85 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🧱 dbt (data build tool) › History &amp; scale</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="06b-dbt/07-snapshots.html"><h1 id="snapshots-scd-type-2-the-dbt-way">Snapshots: SCD Type 2 the dbt way</h1>
 <p>In <a href="../06a-data-modeling/08-scd2-in-fabric.html">Data Modeling</a> you hand-wrote SCD Type 2 with hashes, <code>UPDATE</code>s, <code>INSERT</code>s and the MERGE union trick. dbt does all of that with about ten lines of YAML, called a <strong>snapshot</strong>. Snapshots are also the answer to a very common problem: source systems that <strong>overwrite</strong> data and keep no history at all.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A snapshot is <strong>dbt's built-in SCD Type 2</strong>. Each run, dbt compares the source rows with what it saw
+last time; if a row changed, it closes the old version (<code>dbt_valid_to</code>) and inserts a new one.
+You get full history without writing the MERGE yourself.</p>
+</div>
+<div class="walk" data-title="Play the flow: a snapshot across two runs">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Run 1</span><span class="ar"></span><span class="bx c-ghost">2. Source changes</span><span class="ar"></span><span class="bx c-ghost">3. Detect</span><span class="ar"></span><span class="bx c-ghost">4. Close + insert</span><span class="ar"></span><span class="bx c-ghost">5. Use it</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>id</th>
+<th>city</th>
+<th>dbt_valid_from</th>
+<th>dbt_valid_to</th>
+</tr>
+<tr>
+<td>C1</td>
+<td>Pune</td>
+<td>Mar 1</td>
+<td>null</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">First run copies every row as the current version.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar hot"></span><span class="bx c-yellow">2. Source changes</span><span class="ar"></span><span class="bx c-ghost">3. Detect</span><span class="ar"></span><span class="bx c-ghost">4. Close + insert</span><span class="ar"></span><span class="bx c-ghost">5. Use it</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>C1: Pune → Delhi</code></span></div>
+</div>
+<p class="say">The source row is updated.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Source changes</span><span class="ar hot"></span><span class="bx c-yellow">3. Detect</span><span class="ar"></span><span class="bx c-ghost">4. Close + insert</span><span class="ar"></span><span class="bx c-ghost">5. Use it</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>strategy: timestamp (updated_at) or check (cols)</code></span></div>
+</div>
+<p class="say">dbt notices the change by timestamp or by comparing columns.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Source changes</span><span class="ar"></span><span class="bx c-green">3. Detect</span><span class="ar hot"></span><span class="bx c-yellow">4. Close + insert</span><span class="ar"></span><span class="bx c-ghost">5. Use it</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>id</th>
+<th>city</th>
+<th>dbt_valid_from</th>
+<th>dbt_valid_to</th>
+</tr>
+<tr>
+<td>C1</td>
+<td>Pune</td>
+<td>Mar 1</td>
+<td>Mar 5</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>Delhi</td>
+<td>Mar 5</td>
+<td>null</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Old row end-dated, new row inserted.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Source changes</span><span class="ar"></span><span class="bx c-green">3. Detect</span><span class="ar"></span><span class="bx c-green">4. Close + insert</span><span class="ar hot"></span><span class="bx c-yellow">5. Use it</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>dim_customer from {{ ref('snap_customers') }}</code></span></div>
+</div>
+<p class="say">Build an SCD2 dimension on top with surrogate keys.</p>
+</div>
+</div>
 <h2 id="the-problem-snapshots-solve">The problem snapshots solve</h2>
 <div class="dg">
 <div class="dg-title">The app database only knows "now"</div>
@@ -173,6 +252,45 @@ dbt<span class="w"> </span>build<span class="w">                       </span><s
 </div>
 <h3 id="snapshots-vs-a-cdc-feed">Snapshots vs a CDC feed</h3>
 <p>If the source offers <strong>change data capture</strong> (every insert/update/delete with a timestamp, for example from mirroring or Debezium), you get <strong>every</strong> change, even several per day. Build SCD2 from the CDC log with an incremental model instead. Snapshots are for sources that only give you "the current state".</p>
+<h2 id="worked-example">Worked example</h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># snapshots/snap_customers.yml (dbt 1.9+ YAML style)</span>
+<span class="nt">snapshots</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">snap_customers</span>
+<span class="w">    </span><span class="nt">relation</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">source('shop_raw', 'customers')</span>
+<span class="w">    </span><span class="nt">config</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">unique_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer_id</span>
+<span class="w">      </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">timestamp</span>
+<span class="w">      </span><span class="nt">updated_at</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">updated_at</span>
+</code></pre></div>
+
+<p><code>dbt snapshot</code> after Asha moves on Mar 5 → <code>C1</code> has two rows (Pune Mar 1–Mar 5, Delhi Mar 5–null). Query current rows with <code>where dbt_valid_to is null</code>.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transforming heavily inside the snapshot</td>
+<td>History depends on changing logic</td>
+<td>Snapshot raw-ish data; transform downstream</td>
+</tr>
+<tr>
+<td>Running snapshots rarely</td>
+<td>Multiple changes between runs are missed</td>
+<td>Snapshot at least as often as data changes</td>
+</tr>
+<tr>
+<td><code>check</code> strategy on all columns of a wide table</td>
+<td>Slow and noisy</td>
+<td>Prefer <code>timestamp</code>; or check only meaningful columns</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-which-strategy-easy">1. Which strategy? <span class="tag easy">Easy</span></h4>
@@ -215,6 +333,12 @@ dbt<span class="w"> </span>build<span class="w">                       </span><s
 <p>"With a snapshot on the source table: unique_key is the business key, and either the timestamp strategy on updated_at or the check strategy on the columns I want history for. dbt adds dbt_valid_from, dbt_valid_to and dbt_scd_id, closes changed rows and inserts new versions on each run, and can invalidate hard deletes. Then a dim model on top renames columns, uses dbt_scd_id as the surrogate key, adds an is_current flag and an Unknown member. Snapshots must run on a schedule and are never full-refreshed, because the history only lives there."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Snapshots implement SCD2: <code>dbt_valid_from</code>, <code>dbt_valid_to</code>, <code>dbt_scd_id</code>.</li>
+<li>Strategies: timestamp (preferred) or check.</li>
+<li>Snapshot sources early; build dims on top.</li>
+</ul>
 <p>Next: Jinja, macros and packages: writing SQL that writes SQL.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06b-dbt/07-snapshots.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06b-dbt/06-incremental-models.html">← Incremental models in depth</a><a class="next" href="../06b-dbt/08-jinja-macros-packages.html">Jinja, macros &amp; packages →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-problem-snapshots-solve">The problem snapshots solve</a></li>
@@ -224,7 +348,10 @@ dbt<span class="w"> </span>build<span class="w">                       </span><s
 <li><a href="#hard-deletes">Hard deletes</a></li>
 <li><a href="#from-snapshot-to-dimension">From snapshot to dimension</a></li>
 <li><a href="#rules-for-safe-snapshots">Rules for safe snapshots</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

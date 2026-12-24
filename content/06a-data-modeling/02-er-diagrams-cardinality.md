@@ -8,6 +8,34 @@ time: 45 min
 
 Before you build any table you should be able to **draw** the data. An **Entity-Relationship (ER) diagram** is that drawing. It's the language data engineers, analysts and application developers use to agree on what the data looks like. In interviews you'll often be asked to "sketch the model" on a whiteboard, and this lesson teaches exactly that.
 
+!!! tip "In plain words"
+    An ER diagram is a **map of things and how they connect**: boxes are things (Customer, Order),
+    lines are relationships, and the little symbols at the line ends (crow's feet) say "one" or
+    "many" and "optional" or "required".
+
+<div class="walk" data-title="Play the flow: reading one crow's-foot line" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Two entities</span><span class="ar"></span><span class="bx c-ghost">2. Customer end</span><span class="ar"></span><span class="bx c-ghost">3. Order end</span><span class="ar"></span><span class="bx c-ghost">4. Keys</span><span class="ar"></span><span class="bx c-ghost">5. Join choice</span></div><div class="dg-row"><span class="bx c-blue">Customer</span><span class="ar"></span><span class="bx c-blue">Order</span></div></div>
+<p class="say" markdown="1">A line connects Customer and Order.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Two entities</span><span class="ar hot"></span><span class="bx c-yellow">2. Customer end</span><span class="ar"></span><span class="bx c-ghost">3. Order end</span><span class="ar"></span><span class="bx c-ghost">4. Keys</span><span class="ar"></span><span class="bx c-ghost">5. Join choice</span></div><div class="dg-row"><span class="bx c-ghost left"><code>||  = exactly one</code></span></div></div>
+<p class="say" markdown="1">Each order belongs to exactly one customer.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Two entities</span><span class="ar"></span><span class="bx c-green">2. Customer end</span><span class="ar hot"></span><span class="bx c-yellow">3. Order end</span><span class="ar"></span><span class="bx c-ghost">4. Keys</span><span class="ar"></span><span class="bx c-ghost">5. Join choice</span></div><div class="dg-row"><span class="bx c-ghost left"><code>o<  = zero or many</code></span></div></div>
+<p class="say" markdown="1">A customer can have zero, one or many orders.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Two entities</span><span class="ar"></span><span class="bx c-green">2. Customer end</span><span class="ar"></span><span class="bx c-green">3. Order end</span><span class="ar hot"></span><span class="bx c-yellow">4. Keys</span><span class="ar"></span><span class="bx c-ghost">5. Join choice</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Order.customer_id (FK) → Customer.customer_id (PK)</code></span></div></div>
+<p class="say" markdown="1">The "many" side holds the foreign key.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Two entities</span><span class="ar"></span><span class="bx c-green">2. Customer end</span><span class="ar"></span><span class="bx c-green">3. Order end</span><span class="ar"></span><span class="bx c-green">4. Keys</span><span class="ar hot"></span><span class="bx c-yellow">5. Join choice</span></div><div class="dg-row"><span class="bx c-ghost left"><code>orders INNER JOIN customers; customers LEFT JOIN orders</code></span></div></div>
+<p class="say" markdown="1">Mandatory/optional decides inner vs left joins and whether counts include zero-order customers.</p>
+</div>
+</div>
+
 ## Entities, attributes, relationships
 
 - An **entity** is a thing you store data about: `Customer`, `Order`, `Product`. It becomes a table.
@@ -158,6 +186,27 @@ Table order_items {
 }
 ```
 
+## Worked example
+
+Count customers per number of orders: optionality changes the answer.
+
+| customer | orders |
+|---|---|
+| Asha | 3 |
+| Ben | 0 |
+| Chen | 1 |
+
+`customers INNER JOIN orders` → 2 customers (Ben vanishes). `customers LEFT JOIN orders` → 3 customers, Ben with 0. Because Customer → Order is **optional (zero or many)**, a "customers by order count" report needs the LEFT join.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Many-to-many drawn directly | Can't be built as two tables | Add a junction (bridge) table |
+| FK on the "one" side | Repeating groups, broken design | Foreign key goes on the "many" side |
+| Ignoring optionality | Inner joins silently drop rows | Mark optional ends and use LEFT joins accordingly |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -213,5 +262,11 @@ You declared a `PRIMARY KEY ... NOT ENFORCED` on `dim_customer.customer_key` in 
 The insert **succeeds**: `NOT ENFORCED` constraints are not checked. You catch it with a test after each load, for example `SELECT customer_key, COUNT(*) FROM dim_customer GROUP BY customer_key HAVING COUNT(*) > 1` must return no rows (a dbt `unique` test does exactly this). Duplicate keys in a dimension cause fan-out in every fact join.
 </details>
 </div>
+
+## Recap
+
+- Entities, attributes, relationships; PK/FK connect them.
+- Cardinality: 1:1, 1:N, M:N (M:N needs a junction table).
+- Crow's foot symbols show max (one/many) and min (zero/one).
 
 Next: why application databases and analytics databases are modelled so differently.

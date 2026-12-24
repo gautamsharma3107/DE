@@ -12,6 +12,34 @@ time: 20 min
 
 You already met the basics in SQL ([normalisation](../02-sql/14-normalisation.html) and [star schemas](../02-sql/15-star-schema-facts-dimensions.html)) and in Warehouses ([the Gold layer](../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html)). This section goes much deeper. It covers the patterns interviewers love to ask about and the ones you need on a real project.
 
+!!! tip "In plain words"
+    Data modelling is **deciding the shape of your tables before you build them**, like an architect's
+    floor plan before bricks. A good model makes the common questions easy ("sales by month by city")
+    and keeps numbers consistent everywhere they're shown.
+
+<div class="walk" data-title="Play the flow: from a business question to tables" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Question</span><span class="ar"></span><span class="bx c-ghost">2. Conceptual</span><span class="ar"></span><span class="bx c-ghost">3. Logical</span><span class="ar"></span><span class="bx c-ghost">4. Physical</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>"Revenue by product category per month"</code></span></div></div>
+<p class="say" markdown="1">Start from what people need to answer.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Question</span><span class="ar hot"></span><span class="bx c-yellow">2. Conceptual</span><span class="ar"></span><span class="bx c-ghost">3. Logical</span><span class="ar"></span><span class="bx c-ghost">4. Physical</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div><div class="dg-row"><span class="bx c-blue">Customer</span><span class="bx c-blue">Order</span><span class="bx c-blue">Product</span></div></div>
+<p class="say" markdown="1">Name the things and how they relate (no columns yet).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Question</span><span class="ar"></span><span class="bx c-green">2. Conceptual</span><span class="ar hot"></span><span class="bx c-yellow">3. Logical</span><span class="ar"></span><span class="bx c-ghost">4. Physical</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Order(order_id PK, customer_id FK, order_date, …)</code></span></div></div>
+<p class="say" markdown="1">Add attributes, keys and cardinality, tool-independent.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Question</span><span class="ar"></span><span class="bx c-green">2. Conceptual</span><span class="ar"></span><span class="bx c-green">3. Logical</span><span class="ar hot"></span><span class="bx c-yellow">4. Physical</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>CREATE TABLE gold.fact_sales (… BIGINT, DECIMAL(18,2) …)</code></span></div></div>
+<p class="say" markdown="1">Decide real types, tables, and where they live in Fabric.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Question</span><span class="ar"></span><span class="bx c-green">2. Conceptual</span><span class="ar"></span><span class="bx c-green">3. Logical</span><span class="ar"></span><span class="bx c-green">4. Physical</span><span class="ar hot"></span><span class="bx c-yellow">5. Serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Direct Lake semantic model</code></span></div></div>
+<p class="say" markdown="1">The physical star becomes a fast Power BI model.</p>
+</div>
+</div>
+
 ## Why a whole section on modelling?
 
 <div class="dg">
@@ -110,5 +138,19 @@ Here's a taste. Press Play, then switch modes to see how each SCD type handles t
 
 !!! tip "How to study this section"
     For each pattern, ask two questions: *"What business question breaks without it?"* and *"What does one row mean?"*. If you can answer both, you understand the pattern, and you can explain it in an interview.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Modelling tables from the source system as-is | Reports need 12 joins and are slow | Design for questions: dimensional model in Gold |
+| Skipping the conceptual step | Missed entities, wrong relationships | Sketch entities and relationships first |
+
+
+## Recap
+
+- Conceptual → logical → physical.
+- Normalised (3NF) models suit apps; dimensional (star) models suit analytics.
+- In Fabric, Silver is usually normalised-ish; Gold is dimensional.
 
 Next: drawing conceptual and logical models as ER diagrams.

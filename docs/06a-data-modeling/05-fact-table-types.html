@@ -28,6 +28,108 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">📐 Data Modeling › Dimensional modelling</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="06a-data-modeling/05-fact-table-types.html"><h1 id="fact-table-types-additivity">Fact table types &amp; additivity</h1>
 <p>Not every business process produces simple "one row per event" data. Kimball defines <strong>four types of fact table</strong>. Choosing the right one decides whether questions like "how many orders are stuck in shipping?" or "what was the stock level on Friday?" are easy or impossible.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Fact tables come in four shapes: a <strong>receipt</strong> per event (transaction), a <strong>photo</strong> taken at regular
+times (periodic snapshot), a <strong>checklist</strong> updated as an item moves through stages (accumulating
+snapshot), and a <strong>register of who showed up</strong> with no numbers (factless).</p>
+</div>
+<div class="walk" data-title="Play the flow: same order, three fact types">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Transaction</span><span class="ar"></span><span class="bx c-ghost">2. Periodic snapshot</span><span class="ar"></span><span class="bx c-ghost">3. Accumulating</span><span class="ar"></span><span class="bx c-ghost">4. Factless</span><span class="ar"></span><span class="bx c-ghost">5. Additivity</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>order</th>
+<th>event</th>
+<th>amount</th>
+</tr>
+<tr>
+<td>o1</td>
+<td>placed</td>
+<td>50</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">One row per event, inserted once, never changed.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Transaction</span><span class="ar hot"></span><span class="bx c-yellow">2. Periodic snapshot</span><span class="ar"></span><span class="bx c-ghost">3. Accumulating</span><span class="ar"></span><span class="bx c-ghost">4. Factless</span><span class="ar"></span><span class="bx c-ghost">5. Additivity</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>date</th>
+<th>product</th>
+<th>stock</th>
+</tr>
+<tr>
+<td>Mon</td>
+<td>A</td>
+<td>120</td>
+</tr>
+<tr>
+<td>Tue</td>
+<td>A</td>
+<td>95</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">One row per item per period: a regular photo of a level.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Transaction</span><span class="ar"></span><span class="bx c-green">2. Periodic snapshot</span><span class="ar hot"></span><span class="bx c-yellow">3. Accumulating</span><span class="ar"></span><span class="bx c-ghost">4. Factless</span><span class="ar"></span><span class="bx c-ghost">5. Additivity</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>order</th>
+<th>placed</th>
+<th>shipped</th>
+<th>delivered</th>
+</tr>
+<tr>
+<td>o1</td>
+<td>Mar 1</td>
+<td>Mar 2</td>
+<td>—</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">One row per process instance, UPDATED as milestones happen.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Transaction</span><span class="ar"></span><span class="bx c-green">2. Periodic snapshot</span><span class="ar"></span><span class="bx c-green">3. Accumulating</span><span class="ar hot"></span><span class="bx c-yellow">4. Factless</span><span class="ar"></span><span class="bx c-ghost">5. Additivity</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>date</th>
+<th>student</th>
+<th>class</th>
+</tr>
+<tr>
+<td>Mar 1</td>
+<td>S7</td>
+<td>Maths</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Records that something happened (attendance), no measures.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Transaction</span><span class="ar"></span><span class="bx c-green">2. Periodic snapshot</span><span class="ar"></span><span class="bx c-green">3. Accumulating</span><span class="ar"></span><span class="bx c-green">4. Factless</span><span class="ar hot"></span><span class="bx c-yellow">5. Additivity</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>sum sales ✓; sum stock across days ✗</code></span></div>
+</div>
+<p class="say">Snapshot levels are semi-additive: don't add them across time.</p>
+</div>
+</div>
 <h2 id="the-four-types-at-a-glance">The four types at a glance</h2>
 <div class="dg">
 <div class="dg-title">Same online shop, four fact tables</div>
@@ -216,6 +318,70 @@
 <li><strong>Accumulating snapshots:</strong> <code>MERGE</code> on the process key (order_id), as shown above. Delta <code>MERGE</code> in a notebook works the same way.</li>
 <li><strong>Semi-additive measures:</strong> define them as DAX measures in the Direct Lake semantic model, so every report gets the right total.</li>
 </ul>
+<h2 id="worked-example">Worked example</h2>
+<p>"How many orders are shipped but not delivered right now?"</p>
+<table>
+<thead>
+<tr>
+<th>order_id</th>
+<th>placed_date_key</th>
+<th>shipped_date_key</th>
+<th>delivered_date_key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>o1</td>
+<td>20260301</td>
+<td>20260302</td>
+<td>-1 (not yet)</td>
+</tr>
+<tr>
+<td>o2</td>
+<td>20260301</td>
+<td>20260303</td>
+<td>20260305</td>
+</tr>
+<tr>
+<td>o3</td>
+<td>20260304</td>
+<td>-1</td>
+<td>-1</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">fact_order_fulfilment</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">shipped_date_key</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">delivered_date_key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span><span class="w">   </span><span class="c1">-- 1 (o1)</span>
+</code></pre></div>
+
+<p>With only a transaction fact you'd need to find each order's latest event first; the accumulating snapshot answers it with one filter.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Summing a balance/stock across dates</td>
+<td>Totals are meaningless</td>
+<td>Use last/avg over time (semi-additive)</td>
+</tr>
+<tr>
+<td>Updating transaction facts</td>
+<td>History is rewritten</td>
+<td>Insert corrections as new rows</td>
+</tr>
+<tr>
+<td>Nulls for missing milestones</td>
+<td>Joins to dim_date drop rows</td>
+<td>Use a special "not yet" date key (e.g. -1)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-the-type-easy">1. Pick the type <span class="tag easy">Easy</span></h4>
@@ -248,6 +414,12 @@
 <p>"A transaction fact has one row per event, insert-only, and answers 'what happened': sales, payments, clicks. A periodic snapshot has one row per entity per period, like stock per product per day, and answers 'what was the state at time T' without summing all history. Snapshot measures are usually semi-additive: you can sum stock across warehouses but not across days, so you take the closing value or the average over time."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Transaction, periodic snapshot, accumulating snapshot, factless.</li>
+<li>Additive, semi-additive (balances), non-additive (ratios) measures.</li>
+<li>Pick the type from the question you need to answer.</li>
+</ul>
 <p>Next: dimension patterns: role-playing, junk, degenerate, mini-dimensions and the "Unknown" member.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06a-data-modeling/05-fact-table-types.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06a-data-modeling/04-kimball-four-steps-bus-matrix.html">← Kimball&#x27;s 4 steps, the bus matrix &amp; conformed dimensions</a><a class="next" href="../06a-data-modeling/06-dimension-patterns.html">Dimension patterns: role-playing, junk, degenerate, mini &amp; more →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-four-types-at-a-glance">The four types at a glance</a></li>
@@ -259,7 +431,10 @@
 <li><a href="#additivity-which-numbers-can-you-add-up">Additivity: which numbers can you add up?</a></li>
 <li><a href="#choosing-the-type">Choosing the type</a></li>
 <li><a href="#in-fabric">In Fabric</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

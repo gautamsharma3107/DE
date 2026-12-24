@@ -17,6 +17,34 @@ There are two ways to run dbt against Microsoft Fabric. Learn both: the **dbt jo
 <div class="dg-cap">Both run the same files. A common setup: develop locally in VS Code, push to GitHub, and let a Fabric dbt job (connected to the repo) or CI run it in test and production.</div>
 </div>
 
+!!! tip "In plain words"
+    Setting up dbt is connecting three things: **your project files** (Git), **a connection profile**
+    (which warehouse, which schema, how to log in), and **a place to run it** (a Fabric dbt job, or
+    your laptop/CI with `dbt-fabric`).
+
+<div class="walk" data-title="Play the flow: first dbt run against Fabric" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Warehouse</span><span class="ar"></span><span class="bx c-ghost">2. Project</span><span class="ar"></span><span class="bx c-ghost">3. Profile</span><span class="ar"></span><span class="bx c-ghost">4. Debug</span><span class="ar"></span><span class="bx c-ghost">5. Run</span></div><div class="dg-row"><span class="bx c-ghost left"><code>wh_gold in workspace ws-analytics</code></span></div></div>
+<p class="say" markdown="1">dbt-fabric targets a Fabric Warehouse.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Warehouse</span><span class="ar hot"></span><span class="bx c-yellow">2. Project</span><span class="ar"></span><span class="bx c-ghost">3. Profile</span><span class="ar"></span><span class="bx c-ghost">4. Debug</span><span class="ar"></span><span class="bx c-ghost">5. Run</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dbt init shop → dbt_project.yml, models/</code></span></div></div>
+<p class="say" markdown="1">Create the project structure (in Git).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Warehouse</span><span class="ar"></span><span class="bx c-green">2. Project</span><span class="ar hot"></span><span class="bx c-yellow">3. Profile</span><span class="ar"></span><span class="bx c-ghost">4. Debug</span><span class="ar"></span><span class="bx c-ghost">5. Run</span></div><div class="dg-row"><span class="bx c-ghost left"><code>type: fabric, server, database: wh_gold, schema: dbt_gautam, authentication: CLI</code></span></div></div>
+<p class="say" markdown="1">profiles.yml says where and how to connect.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Warehouse</span><span class="ar"></span><span class="bx c-green">2. Project</span><span class="ar"></span><span class="bx c-green">3. Profile</span><span class="ar hot"></span><span class="bx c-yellow">4. Debug</span><span class="ar"></span><span class="bx c-ghost">5. Run</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dbt debug → All checks passed!</code></span></div></div>
+<p class="say" markdown="1">Verify the connection before writing models.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Warehouse</span><span class="ar"></span><span class="bx c-green">2. Project</span><span class="ar"></span><span class="bx c-green">3. Profile</span><span class="ar"></span><span class="bx c-green">4. Debug</span><span class="ar hot"></span><span class="bx c-yellow">5. Run</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dbt run → 1 of 1 OK created view dbt_gautam.my_first_model</code></span></div></div>
+<p class="say" markdown="1">Build your first model.</p>
+</div>
+</div>
+
 ## Option A: a dbt job in Fabric
 
 Prerequisites: a workspace where you're **Contributor** or higher, and a **Fabric Warehouse** you can read and write.
@@ -185,6 +213,15 @@ dbt compiles the file, wraps it in `CREATE VIEW dbt_gautam_staging.stg_customers
 </div>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Committing profiles.yml with secrets | Credentials in Git | Use env vars / Entra ID auth; keep secrets out of Git |
+| Everyone developing in the prod schema | Overwriting each other's work | Personal dev schema per developer |
+| Pointing dbt-fabric at the Lakehouse SQL endpoint for writes | Endpoint is read-only | Target a Warehouse |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -216,5 +253,11 @@ Target schema is `dbt_asha`; `dbt_project.yml` sets `+schema: marts` for the mar
 In `dbt_asha_marts.fct_orders`. dbt prefixes custom schemas with the target schema, so every developer builds into their own schemas and nobody overwrites production or each other while developing.
 </details>
 </div>
+
+## Recap
+
+- Need: Git project + profile (target) + runner.
+- `dbt debug` checks the connection.
+- Use dev schemas per developer and a separate prod target.
 
 Next: models, `ref()` and the DAG.

@@ -8,6 +8,34 @@ time: 50 min
 
 In [Data Modeling](../06a-data-modeling/08-scd2-in-fabric.html) you hand-wrote SCD Type 2 with hashes, `UPDATE`s, `INSERT`s and the MERGE union trick. dbt does all of that with about ten lines of YAML, called a **snapshot**. Snapshots are also the answer to a very common problem: source systems that **overwrite** data and keep no history at all.
 
+!!! tip "In plain words"
+    A snapshot is **dbt's built-in SCD Type 2**. Each run, dbt compares the source rows with what it saw
+    last time; if a row changed, it closes the old version (`dbt_valid_to`) and inserts a new one.
+    You get full history without writing the MERGE yourself.
+
+<div class="walk" data-title="Play the flow: a snapshot across two runs" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Run 1</span><span class="ar"></span><span class="bx c-ghost">2. Source changes</span><span class="ar"></span><span class="bx c-ghost">3. Detect</span><span class="ar"></span><span class="bx c-ghost">4. Close + insert</span><span class="ar"></span><span class="bx c-ghost">5. Use it</span></div><div class="dg-row"><table class="dt"><tr><th>id</th><th>city</th><th>dbt_valid_from</th><th>dbt_valid_to</th></tr><tr><td>C1</td><td>Pune</td><td>Mar 1</td><td>null</td></tr></table></div></div>
+<p class="say" markdown="1">First run copies every row as the current version.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar hot"></span><span class="bx c-yellow">2. Source changes</span><span class="ar"></span><span class="bx c-ghost">3. Detect</span><span class="ar"></span><span class="bx c-ghost">4. Close + insert</span><span class="ar"></span><span class="bx c-ghost">5. Use it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>C1: Pune → Delhi</code></span></div></div>
+<p class="say" markdown="1">The source row is updated.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Source changes</span><span class="ar hot"></span><span class="bx c-yellow">3. Detect</span><span class="ar"></span><span class="bx c-ghost">4. Close + insert</span><span class="ar"></span><span class="bx c-ghost">5. Use it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>strategy: timestamp (updated_at) or check (cols)</code></span></div></div>
+<p class="say" markdown="1">dbt notices the change by timestamp or by comparing columns.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Source changes</span><span class="ar"></span><span class="bx c-green">3. Detect</span><span class="ar hot"></span><span class="bx c-yellow">4. Close + insert</span><span class="ar"></span><span class="bx c-ghost">5. Use it</span></div><div class="dg-row"><table class="dt"><tr><th>id</th><th>city</th><th>dbt_valid_from</th><th>dbt_valid_to</th></tr><tr><td>C1</td><td>Pune</td><td>Mar 1</td><td>Mar 5</td></tr><tr><td>C1</td><td>Delhi</td><td>Mar 5</td><td>null</td></tr></table></div></div>
+<p class="say" markdown="1">Old row end-dated, new row inserted.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Source changes</span><span class="ar"></span><span class="bx c-green">3. Detect</span><span class="ar"></span><span class="bx c-green">4. Close + insert</span><span class="ar hot"></span><span class="bx c-yellow">5. Use it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dim_customer from {{ ref('snap_customers') }}</code></span></div></div>
+<p class="say" markdown="1">Build an SCD2 dimension on top with surrogate keys.</p>
+</div>
+</div>
+
 ## The problem snapshots solve
 
 <div class="dg">
@@ -139,6 +167,30 @@ left join {{ ref('dim_customer') }} c
 
 If the source offers **change data capture** (every insert/update/delete with a timestamp, for example from mirroring or Debezium), you get **every** change, even several per day. Build SCD2 from the CDC log with an incremental model instead. Snapshots are for sources that only give you "the current state".
 
+## Worked example
+
+```yaml
+# snapshots/snap_customers.yml (dbt 1.9+ YAML style)
+snapshots:
+  - name: snap_customers
+    relation: source('shop_raw', 'customers')
+    config:
+      unique_key: customer_id
+      strategy: timestamp
+      updated_at: updated_at
+```
+
+`dbt snapshot` after Asha moves on Mar 5 → `C1` has two rows (Pune Mar 1–Mar 5, Delhi Mar 5–null). Query current rows with `where dbt_valid_to is null`.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Transforming heavily inside the snapshot | History depends on changing logic | Snapshot raw-ish data; transform downstream |
+| Running snapshots rarely | Multiple changes between runs are missed | Snapshot at least as often as data changes |
+| `check` strategy on all columns of a wide table | Slow and noisy | Prefer `timestamp`; or check only meaningful columns |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -189,5 +241,11 @@ snapshots:
 "With a snapshot on the source table: unique_key is the business key, and either the timestamp strategy on updated_at or the check strategy on the columns I want history for. dbt adds dbt_valid_from, dbt_valid_to and dbt_scd_id, closes changed rows and inserts new versions on each run, and can invalidate hard deletes. Then a dim model on top renames columns, uses dbt_scd_id as the surrogate key, adds an is_current flag and an Unknown member. Snapshots must run on a schedule and are never full-refreshed, because the history only lives there."
 </details>
 </div>
+
+## Recap
+
+- Snapshots implement SCD2: `dbt_valid_from`, `dbt_valid_to`, `dbt_scd_id`.
+- Strategies: timestamp (preferred) or check.
+- Snapshot sources early; build dims on top.
 
 Next: Jinja, macros and packages: writing SQL that writes SQL.

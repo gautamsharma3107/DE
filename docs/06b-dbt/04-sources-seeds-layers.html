@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🧱 dbt (data build tool) › Building models</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="06b-dbt/04-sources-seeds-layers.html"><h1 id="sources-seeds-project-layers">Sources, seeds &amp; project layers</h1>
 <p>A dbt project grows fast. This lesson covers the three habits that keep it understandable: declare raw inputs as <strong>sources</strong>, keep small reference files as <strong>seeds</strong>, and organise models into <strong>staging → intermediate → marts</strong> layers.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p><strong>Sources</strong> are the raw tables dbt didn't create (declared in YAML so you can <code>source()</code> them and test
+freshness). <strong>Seeds</strong> are small CSVs in your repo loaded as tables (country codes, mappings).
+<strong>Layers</strong> (staging → intermediate → marts) keep the project tidy, like medallion inside dbt.</p>
+</div>
+<div class="walk" data-title="Play the flow: sources to marts">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Declare source</span><span class="ar"></span><span class="bx c-ghost">2. Staging</span><span class="ar"></span><span class="bx c-ghost">3. Seed</span><span class="ar"></span><span class="bx c-ghost">4. Intermediate</span><span class="ar"></span><span class="bx c-ghost">5. Marts</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>sources: shop_raw → tables: orders, customers</code></span></div>
+</div>
+<p class="say">YAML tells dbt where raw tables live.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Declare source</span><span class="ar hot"></span><span class="bx c-yellow">2. Staging</span><span class="ar"></span><span class="bx c-ghost">3. Seed</span><span class="ar"></span><span class="bx c-ghost">4. Intermediate</span><span class="ar"></span><span class="bx c-ghost">5. Marts</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>stg_orders: select … from {{ source('shop_raw','orders') }}</code></span></div>
+</div>
+<p class="say">One staging model per source table: rename, cast, light cleaning.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Declare source</span><span class="ar"></span><span class="bx c-green">2. Staging</span><span class="ar hot"></span><span class="bx c-yellow">3. Seed</span><span class="ar"></span><span class="bx c-ghost">4. Intermediate</span><span class="ar"></span><span class="bx c-ghost">5. Marts</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>seeds/country_codes.csv → dbt seed</code></span></div>
+</div>
+<p class="say">Static lookup CSVs become tables.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Declare source</span><span class="ar"></span><span class="bx c-green">2. Staging</span><span class="ar"></span><span class="bx c-green">3. Seed</span><span class="ar hot"></span><span class="bx c-yellow">4. Intermediate</span><span class="ar"></span><span class="bx c-ghost">5. Marts</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>int_orders_enriched: join staging + seed</code></span></div>
+</div>
+<p class="say">Reusable joins and business logic.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Declare source</span><span class="ar"></span><span class="bx c-green">2. Staging</span><span class="ar"></span><span class="bx c-green">3. Seed</span><span class="ar"></span><span class="bx c-green">4. Intermediate</span><span class="ar hot"></span><span class="bx c-yellow">5. Marts</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>dim_customer, fct_orders</code></span></div>
+</div>
+<p class="say">Final, business-facing models for Power BI.</p>
+</div>
+</div>
 <h2 id="sources-declaring-raw-tables">Sources: declaring raw tables</h2>
 <p>Raw tables are created by other tools (a Fabric Copy job, mirroring, a Spark notebook). You tell dbt about them once, in YAML:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># models/staging/shop/_shop__sources.yml</span>
@@ -233,6 +276,33 @@ DE,Germany,EMEA
 <p>Naming: <code>stg_&lt;source&gt;__&lt;table&gt;</code> (double underscore), <code>int_&lt;what&gt;_&lt;verb&gt;</code>, <code>dim_</code>, <code>fct_</code>, <code>rpt_</code>/<code>agg_</code>. YAML files start with <code>_</code> so they sort to the top.</p>
 <h3 id="medallion-vs-dbt-layers">Medallion vs dbt layers</h3>
 <p>They're related but not the same thing. In Fabric, a common mapping is: <strong>Bronze/Silver</strong> in Lakehouses (loaded by pipelines and Spark), and dbt's <strong>staging → intermediate → marts</strong> running on the Warehouse to produce <strong>Gold</strong>. Microsoft's own guidance says the same: treat dbt layers as <em>logical</em> groups, not automatically equal to Bronze/Silver/Gold.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Joining sources directly in marts</td>
+<td>Raw-name mess spreads everywhere</td>
+<td>Every source goes through one staging model</td>
+</tr>
+<tr>
+<td>Large data as seeds</td>
+<td>Slow, bloats the repo</td>
+<td>Seeds only for small static lookups</td>
+</tr>
+<tr>
+<td>No source freshness checks</td>
+<td>Models build on stale data</td>
+<td>Add <code>freshness:</code> with <code>loaded_at_field</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-which-layer-easy">1. Which layer? <span class="tag easy">Easy</span></h4>
@@ -274,6 +344,12 @@ DE,Germany,EMEA
 <p>(a) Seed: small, static, belongs with the code and is reviewed in pull requests. (b) Source: large and changing, so it's loaded by an ingestion pipeline and declared as a source.</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Sources declare raw tables in YAML; read them with <code>source()</code> and check freshness.</li>
+<li>Seeds load small static CSVs from the repo with <code>dbt seed</code>.</li>
+<li>Layers: staging (one per source table, views) → intermediate (reusable joins) → marts (tables for BI).</li>
+</ul>
 <p>Next: materializations: view, table, incremental, ephemeral and clones.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06b-dbt/04-sources-seeds-layers.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06b-dbt/03-models-ref-dag.html">← Models, ref() and the DAG</a><a class="next" href="../06b-dbt/05-materializations.html">Materializations: view, table, incremental, ephemeral →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#sources-declaring-raw-tables">Sources: declaring raw tables</a></li>
@@ -281,7 +357,9 @@ DE,Germany,EMEA
 <li><a href="#layers-staging-intermediate-marts">Layers: staging → intermediate → marts</a></li>
 <li><a href="#watch-the-layers-fill-up">Watch the layers fill up</a></li>
 <li><a href="#a-tidy-folder-structure">A tidy folder structure</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

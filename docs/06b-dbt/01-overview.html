@@ -29,6 +29,49 @@
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🧱 dbt (data build tool) › Foundations</span><span class="time">⏱ 25 min</span></div><article class="lesson" data-lesson="06b-dbt/01-overview.html"><h1 id="dbt-overview-roadmap">dbt: Overview &amp; Roadmap</h1>
 <p><strong>Tool focus: Microsoft Fabric</strong> (dbt jobs in Fabric Data Factory, the <code>dbt-fabric</code> adapter for Fabric Warehouse and <code>dbt-fabricspark</code> for Lakehouses). Everything you learn also works with dbt on Snowflake, Databricks, BigQuery or Postgres, because dbt itself is the same everywhere.</p>
 <p><strong>dbt</strong> (data build tool) lets you build the "T" in ELT, your transformations, as <strong>plain <code>SELECT</code> statements in files</strong>, and then takes care of the rest: creating the tables and views, running them in the right order, testing the results, documenting them and drawing the lineage. It's one of the most requested skills in data engineering and analytics engineering job descriptions.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>dbt lets you build your warehouse with <strong>just SELECT statements</strong>. You write one SELECT per table,
+reference other tables with <code>ref()</code>, and dbt figures out the order, creates the tables/views,
+tests them and documents them. It's software engineering (Git, tests, CI) for SQL.</p>
+</div>
+<div class="walk" data-title="Play the flow: what `dbt build` does">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Read project</span><span class="ar"></span><span class="bx c-ghost">2. Compile</span><span class="ar"></span><span class="bx c-ghost">3. Build the DAG</span><span class="ar"></span><span class="bx c-ghost">4. Run in order</span><span class="ar"></span><span class="bx c-ghost">5. Test</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>models/*.sql, *.yml, dbt_project.yml</code></span></div>
+</div>
+<p class="say">dbt reads your SELECTs and config.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Read project</span><span class="ar hot"></span><span class="bx c-yellow">2. Compile</span><span class="ar"></span><span class="bx c-ghost">3. Build the DAG</span><span class="ar"></span><span class="bx c-ghost">4. Run in order</span><span class="ar"></span><span class="bx c-ghost">5. Test</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>{{ ref('stg_orders') }} → "wh_gold"."staging"."stg_orders"</code></span></div>
+</div>
+<p class="say">Jinja is rendered into plain SQL for the target warehouse.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Read project</span><span class="ar"></span><span class="bx c-green">2. Compile</span><span class="ar hot"></span><span class="bx c-yellow">3. Build the DAG</span><span class="ar"></span><span class="bx c-ghost">4. Run in order</span><span class="ar"></span><span class="bx c-ghost">5. Test</span></div>
+<div class="dg-row"><span class="bx c-blue">stg_orders</span><span class="ar"></span><span class="bx c-blue">fct_orders</span><span class="ar"></span><span class="bx c-blue">rpt_revenue</span></div>
+</div>
+<p class="say"><code>ref()</code> calls become dependency edges.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Read project</span><span class="ar"></span><span class="bx c-green">2. Compile</span><span class="ar"></span><span class="bx c-green">3. Build the DAG</span><span class="ar hot"></span><span class="bx c-yellow">4. Run in order</span><span class="ar"></span><span class="bx c-ghost">5. Test</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>CREATE VIEW / CREATE TABLE AS SELECT … (parallel threads)</code></span></div>
+</div>
+<p class="say">Models are materialised parents-first.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Read project</span><span class="ar"></span><span class="bx c-green">2. Compile</span><span class="ar"></span><span class="bx c-green">3. Build the DAG</span><span class="ar"></span><span class="bx c-green">4. Run in order</span><span class="ar hot"></span><span class="bx c-yellow">5. Test</span></div>
+<div class="dg-row"><span class="bx c-green">unique ✓</span><span class="bx c-green">not_null ✓</span><span class="bx c-red">relationships ✗ → children skipped</span></div>
+</div>
+<p class="say">Tests run after each model; failures stop downstream models.</p>
+</div>
+</div>
 <h2 id="the-problem-dbt-solves">The problem dbt solves</h2>
 <p>You already know how to build a star schema with SQL. Now imagine 200 such SQL scripts:</p>
 <div class="dg">
@@ -177,6 +220,34 @@
 <p class="admonition-title">Before you start</p>
 <p>You'll get the most from this section after <a href="../06a-data-modeling/01-overview.html">Data Modeling</a>: dbt is the tool, dimensional modelling is the design. You'll rebuild the online shop star from that section's project, this time in dbt.</p>
 </div>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thinking dbt extracts or loads data</td>
+<td>Wrong tool expectations</td>
+<td>dbt is the T in ELT; ingest with Copy jobs/pipelines</td>
+</tr>
+<tr>
+<td>Writing CREATE/INSERT in models</td>
+<td>Breaks materializations</td>
+<td>Only SELECT; dbt writes the DDL</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>dbt = transform layer: SELECT-only models, <code>ref()</code>, DAG, tests, docs.</li>
+<li>Runs inside your warehouse (Fabric Warehouse via dbt-fabric).</li>
+<li>Fabric dbt jobs run dbt Core inside Fabric; you can also run it locally/CI.</li>
+</ul>
 <p>Next: setting up dbt, both as a Fabric dbt job and locally in VS Code.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06b-dbt/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06a-data-modeling/13-interview-practice.html">← Interview practice</a><a class="next" href="../06b-dbt/02-setup-fabric.html">Setting up dbt: Fabric dbt job &amp; VS Code →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-problem-dbt-solves">The problem dbt solves</a></li>
@@ -185,6 +256,8 @@
 <li><a href="#dbt-core-dbt-platform-and-dbt-in-fabric">dbt Core, dbt platform and dbt in Fabric</a></li>
 <li><a href="#the-dbt-vocabulary">The dbt vocabulary</a></li>
 <li><a href="#your-learning-path">Your learning path</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

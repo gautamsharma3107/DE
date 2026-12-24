@@ -24,6 +24,34 @@ Dimensions look simple ("a table of descriptive attributes"), but real data thro
 </div>
 </div>
 
+!!! tip "In plain words"
+    Dimension patterns are **named fixes for awkward cases**: one date used for different purposes
+    (role-playing), an ID with no attributes (degenerate), lots of tiny flags (junk), attributes that
+    change too often (mini-dimension), and "unknown" rows so nothing ever falls out of a join.
+
+<div class="walk" data-title="Play the flow: one fact row, five patterns" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Role-playing</span><span class="ar"></span><span class="bx c-ghost">2. Degenerate</span><span class="ar"></span><span class="bx c-ghost">3. Junk</span><span class="ar"></span><span class="bx c-ghost">4. Mini-dimension</span><span class="ar"></span><span class="bx c-ghost">5. Unknown member</span></div><div class="dg-row"><span class="bx c-ghost left"><code>order_date_key, ship_date_key → both dim_date</code></span></div></div>
+<p class="say" markdown="1">One date dimension plays several roles.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Role-playing</span><span class="ar hot"></span><span class="bx c-yellow">2. Degenerate</span><span class="ar"></span><span class="bx c-ghost">3. Junk</span><span class="ar"></span><span class="bx c-ghost">4. Mini-dimension</span><span class="ar"></span><span class="bx c-ghost">5. Unknown member</span></div><div class="dg-row"><span class="bx c-ghost left"><code>order_number stored on the fact, no dim</code></span></div></div>
+<p class="say" markdown="1">An ID with no other attributes stays on the fact.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Role-playing</span><span class="ar"></span><span class="bx c-green">2. Degenerate</span><span class="ar hot"></span><span class="bx c-yellow">3. Junk</span><span class="ar"></span><span class="bx c-ghost">4. Mini-dimension</span><span class="ar"></span><span class="bx c-ghost">5. Unknown member</span></div><div class="dg-row"><span class="bx c-ghost left"><code>junk_key → (is_gift, payment_type, channel)</code></span></div></div>
+<p class="say" markdown="1">Combine low-cardinality flags into one small dimension.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Role-playing</span><span class="ar"></span><span class="bx c-green">2. Degenerate</span><span class="ar"></span><span class="bx c-green">3. Junk</span><span class="ar hot"></span><span class="bx c-yellow">4. Mini-dimension</span><span class="ar"></span><span class="bx c-ghost">5. Unknown member</span></div><div class="dg-row"><span class="bx c-ghost left"><code>customer_profile_key → (age_band, income_band)</code></span></div></div>
+<p class="say" markdown="1">Fast-changing attributes split out to avoid SCD2 explosion.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Role-playing</span><span class="ar"></span><span class="bx c-green">2. Degenerate</span><span class="ar"></span><span class="bx c-green">3. Junk</span><span class="ar"></span><span class="bx c-green">4. Mini-dimension</span><span class="ar hot"></span><span class="bx c-yellow">5. Unknown member</span></div><div class="dg-row"><span class="bx c-ghost left"><code>customer_key = -1 'Unknown'</code></span></div></div>
+<p class="say" markdown="1">Missing references point to a default row instead of null.</p>
+</div>
+</div>
+
 ## Role-playing dimensions
 
 One physical dimension used **several times** by the same fact, each time in a different role. The classic example is dates: an order has an order date, a ship date and a delivery date. You don't build three date tables; you join `dim_date` three times with different aliases.
@@ -178,6 +206,15 @@ dim_date.write.mode("overwrite").format("delta").saveAsTable("gold.dim_date")
 
 In the semantic model, **mark `dim_date` as a date table** so Power BI time-intelligence functions (YTD, same period last year) work.
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Creating one date table per role | Duplicate maintenance | One dim_date, role-played via views or model relationships |
+| Null foreign keys in facts | Rows disappear in inner joins and visuals | Point to -1 Unknown / -2 N/A members |
+| Dozens of flag columns on the fact | Wide, messy fact | Junk dimension |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -223,5 +260,11 @@ A colleague says "just leave `promotion_key` NULL when there's no promotion". Gi
 SCD2 on `dim_customer`: about 30% × 20M = 6M new rows per month, so about **72M new rows a year**: the dimension grows 4× in one year. Mini-dimension: `dim_customer_profile` has at most 6 × 4 = **24 rows, forever**. The fact row stores the profile key that was valid at the sale. If you also need "current profile", add a `current_profile_key` column to `dim_customer` (a Type 1 overwrite).
 </details>
 </div>
+
+## Recap
+
+- Role-playing, degenerate, junk, mini-dimensions, outriggers.
+- Always have Unknown/N/A members; never null FKs.
+- dim_date with useful attributes is mandatory.
 
 Next: every Slowly Changing Dimension type, animated side by side.

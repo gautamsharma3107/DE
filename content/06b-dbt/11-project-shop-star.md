@@ -8,6 +8,34 @@ time: 3–4 hours
 
 In the [Data Modeling project](../06a-data-modeling/12-project-online-shop.html) you built ShopKart's Gold layer by hand with T-SQL stored procedures. Now rebuild it as a **dbt project** running on a **Fabric Warehouse**, and compare. You'll end with tested, documented, version-controlled models, an SCD2 snapshot, an incremental fact, and a Fabric pipeline that runs it every morning.
 
+!!! tip "In plain words"
+    This project rebuilds the online-shop star schema **the dbt way**: sources and staging, a snapshot
+    for customer history, intermediate joins, dimension and fact marts, tests and docs, and finally a
+    scheduled job in Fabric. Compare it with the hand-written version at the end.
+
+<div class="walk" data-title="Play the flow: the project's DAG" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Sources</span><span class="ar"></span><span class="bx c-ghost">2. Staging</span><span class="ar"></span><span class="bx c-ghost">3. Snapshot</span><span class="ar"></span><span class="bx c-ghost">4. Marts</span><span class="ar"></span><span class="bx c-ghost">5. Test + deploy</span></div><div class="dg-row"><span class="bx c-ghost left"><code>shop_raw: orders, order_items, customers, products</code></span></div></div>
+<p class="say" markdown="1">Declare raw tables.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar hot"></span><span class="bx c-yellow">2. Staging</span><span class="ar"></span><span class="bx c-ghost">3. Snapshot</span><span class="ar"></span><span class="bx c-ghost">4. Marts</span><span class="ar"></span><span class="bx c-ghost">5. Test + deploy</span></div><div class="dg-row"><span class="bx c-ghost left"><code>stg_orders, stg_order_items, stg_customers, stg_products (views)</code></span></div></div>
+<p class="say" markdown="1">Rename, cast, clean.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar"></span><span class="bx c-green">2. Staging</span><span class="ar hot"></span><span class="bx c-yellow">3. Snapshot</span><span class="ar"></span><span class="bx c-ghost">4. Marts</span><span class="ar"></span><span class="bx c-ghost">5. Test + deploy</span></div><div class="dg-row"><span class="bx c-ghost left"><code>snap_customers (timestamp strategy)</code></span></div></div>
+<p class="say" markdown="1">Customer history for SCD2.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar"></span><span class="bx c-green">2. Staging</span><span class="ar"></span><span class="bx c-green">3. Snapshot</span><span class="ar hot"></span><span class="bx c-yellow">4. Marts</span><span class="ar"></span><span class="bx c-ghost">5. Test + deploy</span></div><div class="dg-row"><span class="bx c-green">dim_customer</span><span class="bx c-green">dim_product</span><span class="bx c-green">dim_date</span><span class="bx c-yellow">fct_order_lines</span></div></div>
+<p class="say" markdown="1">Tables with surrogate keys; fact incremental.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar"></span><span class="bx c-green">2. Staging</span><span class="ar"></span><span class="bx c-green">3. Snapshot</span><span class="ar"></span><span class="bx c-green">4. Marts</span><span class="ar hot"></span><span class="bx c-yellow">5. Test + deploy</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dbt build --target prod via Fabric dbt job, daily</code></span></div></div>
+<p class="say" markdown="1">All tests as gates, then schedule.</p>
+</div>
+</div>
+
 ## What you'll build
 
 <div class="dg">
@@ -276,6 +304,15 @@ Run `dbt build` a **second time**: `fct_sales` should merge only the lookback wi
 | Dev / prod | Separate scripts or parameters | `--target` |
 | Code review / CI | Possible, but manual | Natural: SQL files in Git + slim CI |
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Skipping the snapshot and using Type 1 customers | Old sales move to new cities | Snapshot customers; build SCD2 dim |
+| Fact joined to dims on natural keys | Wrong history, slow joins | Join to surrogate keys valid at order time |
+| No tests on fact keys | Orphan rows reach Power BI | relationships tests from fact to dims |
+
+
 ## Deliverables
 
 - [ ] Repo with the layered project, passing `dbt build` twice in a row
@@ -285,5 +322,11 @@ Run `dbt build` a **second time**: `fct_sales` should merge only the lookback wi
 - [ ] Docs site with descriptions and an exposure
 - [ ] Fabric pipeline running the dbt job before the semantic model refresh
 - [ ] (Stretch) GitHub Actions slim CI from [lesson 10](10-commands-ci-deployment.html)
+
+## Recap
+
+- Sources → staging → snapshot → marts → tests → schedule.
+- dbt gives lineage, tests and docs for free compared with hand-written SQL.
+- Run it as a Fabric dbt job (or pipeline) against the Warehouse.
 
 Next: 25 dbt interview questions.
