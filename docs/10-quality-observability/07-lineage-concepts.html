@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:300"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../10-quality-observability/index.html">🔍 Quality &amp; Observability</a><i>/</i><span>Lineage</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 7 of 17</span><span class="pill">⏱ 45 min</span><span class="pill">🎬 1 animation</span><span class="pill">🧭 2 diagrams</span><span class="pill">✍ 4 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="10-quality-observability/07-lineage-concepts.html"><h1 id="data-lineage-concepts">Data lineage: concepts</h1>
 <p><strong>Lineage</strong> is the family tree of your data: where each table came from, what transformed it, and everything that depends on it. On a calm day it's documentation. During an incident it's the most useful map you have, because it answers the two questions everyone asks: <em>"what caused this?"</em> and <em>"who else is affected?"</em></p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Lineage is the family tree of your data: which sources fed a table (<strong>upstream</strong>) and which reports and models depend on it (<strong>downstream</strong>). Upstream lineage finds the <strong>root cause</strong> of a problem; downstream lineage shows the <strong>impact</strong> of a change before you make it.</p>
+</div>
 <h2 id="the-lineage-graph">The lineage graph</h2>
 <p>Lineage is a <strong>directed graph</strong>. Nodes are data assets (sources, tables, views, models, reports). Edges are "this was built from that". It's the same DAG idea as orchestration (Section 4), but drawn for <strong>data</strong> rather than for <strong>jobs</strong>.</p>
 <div class="dg">
@@ -181,6 +185,45 @@
 <li>a <strong>criticality</strong> tag (does an exec dashboard depend on it?).</li>
 </ul>
 <p>Fabric workspaces have <strong>contact lists</strong>, and impact analysis can <strong>email the contacts of every affected workspace</strong> in one click (next lesson).</p>
+<h2 id="worked-example-impact-analysis-before-a-change">Worked example: impact analysis before a change</h2>
+<p>You want to rename <code>silver.orders.amt</code> to <code>amount</code>.</p>
+<ol>
+<li>Open downstream lineage for <code>silver.orders</code>: 3 Gold tables, 1 semantic model, 4 reports, 1 ML feature pipeline.</li>
+<li>Column-level lineage shows only <code>gold.fact_sales</code> and the ML pipeline use <code>amt</code>.</li>
+<li>Plan: add <code>amount</code>, keep <code>amt</code> for two weeks, update the two consumers, then drop <code>amt</code>.</li>
+<li>Message the owners shown on each downstream item.</li>
+</ol>
+<p>Without lineage you'd find the consumers when they break.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relying on people's memory for dependencies</td>
+<td>Use automated lineage (Fabric lineage view, Purview, OpenLineage).</td>
+</tr>
+<tr>
+<td>Only table-level lineage for column changes</td>
+<td>Use column-level lineage where available, or search code.</td>
+</tr>
+<tr>
+<td>Lineage without owners</td>
+<td>Pair each node with an owner to know whom to tell.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Upstream = where it came from (root cause); downstream = who uses it (impact).</li>
+<li>Levels: dataset, column, job/run.</li>
+<li>Captured by parsing SQL, runtime events (OpenLineage) or platform metadata.</li>
+<li>Use for debugging, impact analysis, compliance and trust.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-upstream-or-downstream-easy">1. Upstream or downstream? <span class="tag easy">Easy</span></h4>
@@ -220,6 +263,9 @@
 <li><a href="#how-lineage-is-captured">How lineage is captured</a></li>
 <li><a href="#what-lineage-is-used-for">What lineage is used for</a></li>
 <li><a href="#lineage-ownership-actionable">Lineage + ownership = actionable</a></li>
+<li><a href="#worked-example-impact-analysis-before-a-change">Worked example: impact analysis before a change</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

@@ -8,6 +8,10 @@ time: 120 min
 
 Time to put the whole section together. You'll build a small but **production-shaped** platform: a locked-down ADLS Gen2 account, a Key Vault, a Fabric workspace with its own identity, a shortcut that reads through the storage firewall, and a notebook that uses a secret, all described in Terraform. This is a great project to describe in interviews.
 
+!!! tip "In plain words"
+    In this project you build a small but realistic platform: ADLS storage locked away from the internet, secrets in Key Vault, a Fabric workspace that reaches the storage using its own identity, and everything created by Terraform. When you finish you can explain every security decision in an interview because you made each one yourself.
+
+
 ## What you'll build
 
 <div class="dg">
@@ -334,6 +338,34 @@ terraform destroy -var-file=dev.tfvars
 ## How to describe this project in an interview
 
 > "I built a secure ingestion platform on Azure and Fabric, fully in Terraform. The ADLS Gen2 lake had shared keys disabled and a deny-by-default firewall; Fabric accessed it through **trusted workspace access** using the **workspace identity**, so there were **no secrets** for storage at all. API keys lived in **Key Vault** with RBAC and purge protection, read at runtime by the notebook. I applied **least privilege** (Reader at the narrowest scope that trusted access supports), soft delete for recovery, a budget with alerts, and paused the capacity when idle, which kept the dev environment under ₹2,000 a month."
+
+## Worked example: checking your build against the requirements
+
+When you're done, prove each requirement:
+
+1. **No public access**: `az storage account show -n <acct> --query publicNetworkAccess` returns `Disabled` (or selected networks with no IPs).
+2. **No secrets in code**: `grep -ri "password\|key=" .` in your repo finds nothing sensitive.
+3. **Identity-based access**: the shortcut's connection uses the **workspace identity**.
+4. **Least privilege**: the workspace identity has *Storage Blob Data Reader* on one container, *Key Vault Secrets User* on one vault.
+5. **Reproducible**: `terraform destroy` then `terraform apply` rebuilds everything.
+6. **Cost**: budget alert exists on the resource group.
+
+Write these six lines in your README; they're your interview story.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Testing only with your own admin account | Test with the workspace identity path; admins can mask missing permissions. |
+| Closing the firewall before creating the trusted-access rule | Add the resource-instance rule first, then close public access. |
+| Forgetting to destroy the lab | Run `terraform destroy` and pause/delete the capacity when you're done. |
+
+## Recap
+
+- Budget first, then Terraform for Azure and Fabric resources.
+- Workspace identity + RBAC replaces keys; Key Vault holds the one remaining secret.
+- Trusted workspace access lets Fabric through a closed storage firewall.
+- Shortcuts read data in place; the notebook proves the whole chain works.
 
 ## Practice
 

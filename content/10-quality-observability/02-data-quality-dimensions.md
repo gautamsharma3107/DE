@@ -8,6 +8,10 @@ time: 50 min
 
 "The data is bad" isn't something anyone can fix. *"4% of orders since Tuesday have no customer_id"* is. **Data quality dimensions** are the vocabulary that turns a vague complaint into a precise, measurable rule. Every data quality tool you'll ever use (Great Expectations, dbt tests, Purview, Soda, Monte Carlo) is organised around them.
 
+!!! tip "In plain words"
+    "Good data" isn't one thing. It's six questions: is anything **missing** (completeness)? recorded **twice** (uniqueness)? breaking the **rules** (validity)? **wrong** compared with reality (accuracy)? **disagreeing** between systems (consistency)? **late** (timeliness)? Naming the dimension tells you which check to write and how serious a failure is.
+
+
 ## What "good data" means
 
 Good data is data that is **fit for its purpose**. The same table can be good enough for one use and not for another: a marketing dashboard can live with 1% missing emails, but a billing job that emails invoices can't. So quality is always measured **against a rule that someone needs**, never in the abstract.
@@ -255,6 +259,35 @@ Fabric materialized lake views, Great Expectations and dbt all support exactly t
 <div class="dg-col"><span class="bx c-red">Timing<small>late files, outages<br>disabled schedules<br>→ timeliness</small></span></div>
 </div>
 </div>
+
+## Worked example: scoring a customers table
+
+10,000 rows in `silver.customers`.
+
+| Dimension | Check | Result | Score |
+|---|---|---|---|
+| Completeness | `email IS NOT NULL` | 9,700 have email | 97% |
+| Uniqueness | distinct `customer_id` | 9,950 distinct | 99.5% |
+| Validity | email matches pattern | 9,650 of 9,700 | 99.5% |
+| Consistency | country code in `dim_country` | 9,990 match | 99.9% |
+| Timeliness | updated within 24 h | yes | pass |
+
+The 50 duplicate IDs are the most serious (they double-count customers), so uniqueness gets severity **critical** even though its score looks high.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Judging severity by percentage alone | A 0.5% duplicate rate can break every join and total. |
+| Measuring accuracy without a trusted reference | Accuracy needs a source of truth (e.g. finance system totals). |
+| One overall 'quality score' | Report per dimension and per table so owners know what to fix. |
+
+## Recap
+
+- Six dimensions: completeness, uniqueness, validity, accuracy, consistency, timeliness.
+- Each dimension maps to concrete SQL/PySpark checks.
+- Scores = passing rows ÷ total rows; track them over time.
+- Severity depends on business impact, not just the percentage.
 
 ## Practice
 

@@ -8,6 +8,10 @@ time: 40 min
 
 Computers are great at comparing numbers and terrible at comparing meaning. "How do I get my money back?" and "Refund policy" share **no words**, yet a human instantly sees they're about the same thing. **Embeddings** fix this: they turn text (or images, or products) into a list of numbers, arranged so that **things with similar meaning get similar numbers**.
 
+!!! tip "In plain words"
+    An embedding turns text (or an image) into a list of numbers (a vector) such that things with similar **meaning** end up close together. "Refund my order" and "I want my money back" share few words but get nearby vectors. That's what makes search-by-meaning, recommendations and RAG possible.
+
+
 Embeddings power semantic search, RAG chatbots, recommendations, de-duplication and clustering. As a data engineer you'll **generate** them in pipelines, **store** them, and keep them **in sync** with the source data.
 
 ## The idea in one picture
@@ -186,6 +190,36 @@ The embedding table itself is an ordinary Delta table:
 - **Classification features**: feed the embedding of a ticket's text into a classic ML model.
 - **Recommendations**: embed products and users in the same space; recommend the nearest products.
 - **Anomaly detection**: text that's far from every cluster is unusual.
+
+## Worked example: search by meaning in five lines
+
+```python
+from sentence_transformers import SentenceTransformer, util
+m = SentenceTransformer("all-MiniLM-L6-v2")
+docs = ["How to request a refund", "Change delivery address", "Reset your password"]
+d = m.encode(docs, normalize_embeddings=True)
+q = m.encode("I want my money back", normalize_embeddings=True)
+print(util.cos_sim(q, d))   # highest score → "How to request a refund"
+```
+
+1. Each text becomes a 384-number vector.
+2. Cosine similarity compares directions: closer to 1 = more similar.
+3. The refund article wins although no words match.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Mixing vectors from different models | Queries and documents must use the same model (and version). |
+| Re-embedding everything every run | Embed only new or changed content (hash the text). |
+| Ignoring the model's input limit | Chunk long documents before embedding. |
+
+## Recap
+
+- Embedding = vector capturing meaning; similar meaning → close vectors.
+- Similarity: cosine (most common), dot product, Euclidean.
+- Choose a model by quality, dimensions, cost, language and limits.
+- In pipelines: batch, cache by hash, store model name with each vector.
 
 ## Practice
 

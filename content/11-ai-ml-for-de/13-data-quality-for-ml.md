@@ -8,6 +8,10 @@ time: 50 min
 
 In Section 10 you learned that a pipeline can be green and still deliver wrong data. ML makes this worse in two ways. First, models **don't complain**: feed a model garbage and it politely returns garbage scores. Second, data can be perfectly "valid" and still hurt the model, because the **world changed** since it was trained. This lesson adds the ML-specific checks on top of everything you already know.
 
+!!! tip "In plain words"
+    Models fail quietly when their input data changes. Data quality for ML adds three ideas to normal DQ: **feature validation** (are values in expected ranges?), **drift detection** (has the distribution shifted since training?) and **training/serving skew** (are features computed the same way online and offline?). For RAG, quality also means fresh, de-duplicated, permission-correct documents.
+
+
 ## What can go wrong
 
 <div class="dg">
@@ -198,6 +202,35 @@ The same ideas apply to the AI pipelines from Lessons 8–10:
 | **whylogs** | Lightweight statistical profiles of data for drift monitoring |
 | **Azure ML model monitoring, SageMaker Model Monitor, Databricks Lakehouse Monitoring** | Managed drift and performance monitoring |
 | **Fabric** | Notebooks + Delta tables + Activator + Power BI, as in this lesson; Purview data quality for rule-based checks |
+
+## Worked example: catching drift with PSI
+
+Feature `basket_value`: training distribution vs this week.
+
+| Bucket | Train % | This week % |
+|---|---|---|
+| < ₹500 | 40 | 22 |
+| ₹500–2,000 | 45 | 48 |
+| > ₹2,000 | 15 | 30 |
+
+PSI = Σ (actual − expected) × ln(actual ÷ expected) ≈ **0.26**.
+
+Rule of thumb: < 0.1 stable, 0.1–0.25 watch, > 0.25 significant drift → alert the model owner and check whether a sale or a pricing change explains it before retraining.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Monitoring only model accuracy | Labels arrive late; monitor input drift as an early warning. |
+| Different code for training and scoring features | Share feature code; compare online vs offline values. |
+| Retraining automatically on any drift | Investigate first; drift can be a data bug, not a real change. |
+
+## Recap
+
+- Layers: feature validation, drift detection, skew checks, contracts.
+- PSI and KS tests measure drift.
+- RAG quality: freshness, duplicates, permissions, golden-set metrics.
+- Tools: GX, Evidently, whylogs, plus your own Fabric checks.
 
 ## Practice
 

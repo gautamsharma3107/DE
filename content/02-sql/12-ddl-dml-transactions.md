@@ -8,6 +8,12 @@ time: 60 min
 
 So far we've only **read** data. Data engineers also **build tables** and **load** them. The playground lets you run all of this; press **Reset database** whenever you want the original data back.
 
+<div class="keyidea" markdown="1">
+**In plain English:** so far you only *read* data. Now you *build and change* it. DDL creates the containers (tables, columns, constraints). DML fills and edits them (INSERT, UPDATE, DELETE, MERGE). Transactions bundle several changes so they all happen or none do.
+
+**By the end you can:** create tables with constraints, insert/update/delete safely, write an upsert with MERGE, and use transactions to protect your data.
+</div>
+
 <div class="dg">
 <div class="dg-row">
 <span class="bx c-blue"><b>DDL</b><small>shapes the container<br>CREATE · ALTER · DROP</small></span>
@@ -220,6 +226,33 @@ SELECT COUNT(*) AS during_transaction FROM employees;
 ROLLBACK;
 SELECT COUNT(*) AS after_rollback FROM employees;</div>
 
+### Watch a transaction protect your data
+
+A transfer is two updates. Watch what COMMIT and ROLLBACK do.
+
+<div class="walk" data-title="A money transfer inside a transaction" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">BEGIN</span><span class="ar"></span><span class="bx round c-ghost">UPDATE 1</span><span class="ar"></span><span class="bx round c-ghost">UPDATE 2</span><span class="ar"></span><span class="bx round c-ghost">COMMIT or ROLLBACK</span></div><div class="dg-row"><code>BEGIN TRANSACTION;</code></div><div class="dg-row top nowrap"><table class="dt"><caption>accounts (committed)</caption><tr><th>account</th><th>balance</th></tr><tr><td>A (Gautam)</td><td>1000</td></tr><tr><td>B (Priya)</td><td>500</td></tr></table></div></div>
+<p class="say" markdown="1">Move 200 from account A to B. Both updates must happen, or neither. <code>BEGIN</code> opens a transaction.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">BEGIN</span><span class="ar"></span><span class="bx round c-blue">UPDATE 1</span><span class="ar"></span><span class="bx round c-ghost">UPDATE 2</span><span class="ar"></span><span class="bx round c-ghost">COMMIT or ROLLBACK</span></div><div class="dg-row"><code>UPDATE accounts SET balance = balance - 200 WHERE account = &#x27;A&#x27;;</code></div><div class="dg-row top nowrap"><table class="dt"><caption>your session sees</caption><tr><th>account</th><th>balance</th></tr><tr class="hl-y"><td>A (Gautam)</td><td>800</td></tr><tr><td>B (Priya)</td><td>500</td></tr></table></div></div>
+<p class="say" markdown="1">First update: A loses 200. This change is <b>not committed yet</b>: other sessions still see 1000.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">BEGIN</span><span class="ar"></span><span class="bx round c-green">UPDATE 1</span><span class="ar"></span><span class="bx round c-blue">UPDATE 2</span><span class="ar"></span><span class="bx round c-ghost">COMMIT or ROLLBACK</span></div><div class="dg-row"><code>UPDATE accounts SET balance = balance + 200 WHERE account = &#x27;B&#x27;;</code></div><div class="dg-row top nowrap"><table class="dt"><caption>your session sees</caption><tr><th>account</th><th>balance</th></tr><tr class="hl-y"><td>A (Gautam)</td><td>800</td></tr><tr class="hl-y"><td>B (Priya)</td><td>700</td></tr></table></div></div>
+<p class="say" markdown="1">Second update: B gains 200. Still uncommitted.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">BEGIN</span><span class="ar"></span><span class="bx round c-green">UPDATE 1</span><span class="ar"></span><span class="bx round c-green">UPDATE 2</span><span class="ar"></span><span class="bx round c-blue">COMMIT or ROLLBACK</span></div><div class="dg-row"><code>COMMIT;</code></div><div class="dg-row top nowrap"><table class="dt"><caption>after COMMIT</caption><tr><th>account</th><th>balance</th></tr><tr class="hl-g"><td>A (Gautam)</td><td>800</td></tr><tr class="hl-g"><td>B (Priya)</td><td>700</td></tr></table></div></div>
+<p class="say" markdown="1"><code>COMMIT</code> makes both changes permanent and visible to everyone at the same moment. The total is still 1500.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">BEGIN</span><span class="ar"></span><span class="bx round c-green">UPDATE 1</span><span class="ar"></span><span class="bx round c-green">UPDATE 2</span><span class="ar"></span><span class="bx round c-blue">COMMIT or ROLLBACK</span></div><div class="dg-row"><code>ROLLBACK;</code></div><div class="dg-row top nowrap"><table class="dt"><caption>after ROLLBACK</caption><tr><th>account</th><th>balance</th></tr><tr class="hl-r"><td>A (Gautam)</td><td>1000</td></tr><tr><td>B (Priya)</td><td>500</td></tr></table></div></div>
+<p class="say" markdown="1">Alternative ending: the second update failed (say the server crashed). <code>ROLLBACK</code> undoes the first update too, so money never vanishes. That is the <b>A</b> in ACID: atomic, all or nothing.</p>
+</div>
+</div>
+
 ### ACID
 
 | Letter | Means |
@@ -253,6 +286,56 @@ Views store no data; the query runs each time. A **materialized view** stores th
 <div class="dg-col"><span class="dg-label">materialized view</span><span class="bx c-yellow">stores the query + a cached result<small>refreshed on a schedule</small></span></div>
 </div>
 </div>
+
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. UPDATE or DELETE without WHERE
+
+No WHERE means **every row**. This is the most expensive mistake in SQL. The editor here runs on a copy, so try it, then press *Reset DB*.
+
+**❌ Wrong:**
+
+<div class="sqlplay">UPDATE employees SET salary = 0;
+SELECT first_name, salary FROM employees;</div>
+
+**✅ Right:** Write the WHERE first, and check it with a SELECT before you change anything:
+
+<div class="sqlplay">SELECT first_name, salary FROM employees WHERE emp_id = 7;   -- check
+UPDATE employees SET salary = 80000 WHERE emp_id = 7;     -- then change</div>
+
+### 2. INSERT without a column list
+
+`INSERT INTO t VALUES (...)` depends on the column order. Someone adds a column and your insert breaks or puts values in the wrong place. Name the columns.
+
+**❌ Wrong:**
+
+<div class="sqlplay">INSERT INTO departments VALUES ('Finance', 6, 'Delhi');</div>
+
+**✅ Right:**
+
+<div class="sqlplay">INSERT INTO departments (dept_id, dept_name, location) VALUES (6, 'Finance', 'Delhi');
+SELECT * FROM departments;</div>
+
+### 3. Running an UPDATE twice
+
+Non-idempotent changes like `salary = salary + 5000` give a different result each time they run. Pipelines get retried, so prefer statements that are safe to re-run (set to a value, or MERGE).
+
+**❌ Wrong:**
+
+<div class="sqlplay">UPDATE employees SET salary = salary + 5000 WHERE emp_id = 7;
+UPDATE employees SET salary = salary + 5000 WHERE emp_id = 7;   -- retry!
+SELECT first_name, salary FROM employees WHERE emp_id = 7;</div>
+
+**✅ Right:**
+
+<div class="sqlplay">UPDATE employees SET salary = 80000 WHERE emp_id = 7;   -- same result however often it runs
+SELECT first_name, salary FROM employees WHERE emp_id = 7;</div>
+
+### 4. Mixing up DELETE, TRUNCATE and DROP
+
+DELETE removes chosen rows (can have WHERE, can be rolled back). TRUNCATE empties the whole table fast. DROP removes the table itself, structure and all. Pick the smallest one that does the job.
 
 ## Practice
 
@@ -321,3 +404,35 @@ WHERE id NOT IN (SELECT keep_id FROM (SELECT MIN(id) AS keep_id FROM Person GROU
 - Upsert with `ON CONFLICT` or the standard `MERGE` (used heavily in Fabric/Delta).
 - Transactions give ACID guarantees: `BEGIN`, `COMMIT`, `ROLLBACK`.
 - Views save queries; materialized views save results.
+
+### Cheat card
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, name VARCHAR(50) NOT NULL, amt DECIMAL(10,2) CHECK (amt >= 0));
+INSERT INTO t (id, name, amt) VALUES (1, 'a', 10), (2, 'b', 20);
+UPDATE t SET amt = 15 WHERE id = 1;           -- always WHERE
+DELETE FROM t WHERE id = 2;
+MERGE INTO tgt USING src ON tgt.id = src.id
+  WHEN MATCHED THEN UPDATE SET ...
+  WHEN NOT MATCHED THEN INSERT (...) VALUES (...);
+BEGIN TRANSACTION; ...; COMMIT;   -- or ROLLBACK;
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>What does the A in ACID guarantee?</summary>
+
+**Atomicity**: all statements in the transaction succeed together, or none of them take effect.
+</details>
+
+<details class="solution" markdown="1"><summary>Which of DELETE / TRUNCATE / DROP removes the table definition?</summary>
+
+DROP.
+</details>
+
+<details class="solution" markdown="1"><summary>What is an upsert?</summary>
+
+Insert the row if its key is new, update it if the key already exists. MERGE (or `INSERT ... ON CONFLICT` in PostgreSQL/SQLite) does it in one statement.
+</details>

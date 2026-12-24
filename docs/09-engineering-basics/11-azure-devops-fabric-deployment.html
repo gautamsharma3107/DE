@@ -47,6 +47,10 @@
 <li><strong>Azure Pipelines</strong> (YAML): code-first CI/CD, often running the <strong>fabric-cicd</strong> library.</li>
 <li><strong>Variable libraries / parameter files / deployment rules</strong>: so each environment points at <em>its own</em> lakehouse, database and settings.</li>
 </ol>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Real teams keep at least three Fabric workspaces: <strong>Dev</strong> for building, <strong>Test</strong> for checking and <strong>Prod</strong> for users. Moving changes between them is called deployment. You can use Fabric's built-in <strong>deployment pipelines</strong> (click-based, with rules for connections) or a <strong>Git-based</strong> approach with Azure Pipelines or GitHub Actions using <code>fabric-cicd</code>. Either way, nobody edits Prod by hand.</p>
+</div>
 <h2 id="why-separate-environments">Why separate environments?</h2>
 <div class="dg">
 <div class="dg-title">Three workspaces, three purposes</div>
@@ -316,6 +320,44 @@
 <li><strong>Rollback plan:</strong> with Git-based deployment, re-run the deploy for the previous tag/commit. With deployment pipelines, redeploy the previous version from Git into Dev and promote again, or revert the commit.</li>
 <li><strong>Never edit Prod directly.</strong> A hotfix goes through a <code>hotfix/*</code> branch and a fast-track PR, so Prod and Git never drift apart.</li>
 </ul>
+<h2 id="worked-example-promoting-a-notebook-change">Worked example: promoting a notebook change</h2>
+<ol>
+<li>Developer merges a PR into <code>main</code>; Fabric Git integration syncs the <strong>Dev</strong> workspace.</li>
+<li>In the <strong>deployment pipeline</strong>, click <em>Deploy</em> Dev → Test. <strong>Deployment rules</strong> switch the lakehouse binding to the Test lakehouse.</li>
+<li>Run the Test pipeline; data-quality checks pass.</li>
+<li>A release manager approves Test → Prod.</li>
+<li>If something breaks, redeploy the previous version from Git, which is the rollback plan.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hard-coding workspace or lakehouse IDs in notebooks</td>
+<td>Use deployment rules, parameters or <code>fabric-cicd</code> find-and-replace.</td>
+</tr>
+<tr>
+<td>Testing only in Dev</td>
+<td>Test against Test-environment data and capacity before Prod.</td>
+</tr>
+<tr>
+<td>No rollback plan</td>
+<td>Keep releases tagged in Git so you can redeploy the last good version.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Dev → Test → Prod workspaces, each on suitable capacity.</li>
+<li>Deployment pipelines: built-in, with deployment rules.</li>
+<li>Git-based: Azure Pipelines/GitHub Actions + <code>fabric-cicd</code>.</li>
+<li>Parameterise environment differences; approvals before Prod.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-rules-easy">1. Rules <span class="tag easy">Easy</span></h4>
@@ -357,6 +399,9 @@
 <li><a href="#configuration-per-environment-three-tools">Configuration per environment: three tools</a></li>
 <li><a href="#choosing-an-approach">Choosing an approach</a></li>
 <li><a href="#releasing-safely">Releasing safely</a></li>
+<li><a href="#worked-example-promoting-a-notebook-change">Worked example: promoting a notebook change</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

@@ -6,6 +6,13 @@ time: 45 min
 
 # Lists & Tuples
 
+<div class="keyidea" markdown="1">
+**In plain English:** a **list** is an ordered collection you can change: add, remove, sort, replace items (`[3, 1, 2]`). A **tuple** is the same idea but frozen: once made, it can't change (`(3, 1, 2)`). Use a list for "a bunch of things that grows" (rows read from a file) and a tuple for "one fixed record" (a latitude/longitude pair).
+
+**Analogy:** a list is a shopping list on a whiteboard: you add, cross out and reorder. A tuple is a printed receipt: you can read it, but you can't edit it.
+</div>
+
+
 ## Lists: an ordered, changeable collection
 
 A **list** holds many values in order. Think of a column of values or a batch of records.
@@ -255,6 +262,73 @@ Why use tuples?
 | Changeable | Yes | No |
 | Typical use | A collection that grows/shrinks | A fixed record |
 | Can be a dict key | No | Yes |
+
+<!-- selfcontained -->
+## Worked example: keep the top 3 orders by amount
+
+We receive orders as `(order_id, amount)` tuples. We want to drop cancelled ones (amount 0), sort by amount (largest first) and keep the top 3. Watch how the **list** changes in place while each **tuple** stays the same.
+
+<!-- trace: Filtering, sorting and slicing a list of tuples
+orders = [("A1", 250), ("A2", 0), ("A3", 990), ("A4", 120), ("A5", 640)]
+valid = []                                    #> Start with an empty list; we'll append the orders we keep.
+for order in orders:                          #> order is one tuple, e.g. {order}.
+    if order[1] > 0:                          #> order[1] is the amount (index 1 of the tuple): {order[1]}.
+        valid.append(order)                   #> .append() changes the list in place: it now has {valid} .
+valid.sort(key=lambda o: o[1], reverse=True)  #> Sort by the amount (o[1]), biggest first. sort() changes valid itself.
+top3 = valid[:3]                              #> A slice makes a NEW list with the first 3 items.
+print(top3)
+print("ids:", [oid for oid, amount in top3])  #> Tuple unpacking: each (id, amount) pair is split into two names.
+-->
+<div class="viz" data-viz="trace" data-title="Filtering, sorting and slicing a list of tuples" data-trace="{&quot;code&quot;:[&quot;orders = [(\&quot;A1\&quot;, 250), (\&quot;A2\&quot;, 0), (\&quot;A3\&quot;, 990), (\&quot;A4\&quot;, 120), (\&quot;A5\&quot;, 640)]&quot;,&quot;valid = []&quot;,&quot;for order in orders:&quot;,&quot;    if order[1] &gt; 0:&quot;,&quot;        valid.append(order)&quot;,&quot;valid.sort(key=lambda o: o[1], reverse=True)&quot;,&quot;top3 = valid[:3]&quot;,&quot;print(top3)&quot;,&quot;print(\&quot;ids:\&quot;, [oid for oid, amount in top3])&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 1 ran: `orders = [(\&quot;A1\&quot;, 250), (\&quot;A2\&quot;, 0), (\&quot;A3\&quot;, 990), (\&quot;A4\&quot;, 120), (\&quot;A5\&quot;, 640)]`. Now orders = [(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12….&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[]&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Start with an empty list; we&#x27;ll append the orders we keep.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[]&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A1&#x27;, 250)&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;order is one tuple, e.g. (&#x27;A1&#x27;, 250).&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[]&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A1&#x27;, 250)&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;order[1] is the amount (index 1 of the tuple): 250.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A1&#x27;, 250)]&quot;,&quot;changed&quot;],[&quot;order&quot;,&quot;(&#x27;A1&#x27;, 250)&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;.append() changes the list in place: it now has [(&#x27;A1&#x27;, 250)] .&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A1&#x27;, 250)]&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A2&#x27;, 0)&quot;,&quot;changed&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;order is one tuple, e.g. (&#x27;A2&#x27;, 0).&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A1&#x27;, 250)]&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A2&#x27;, 0)&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;order[1] is the amount (index 1 of the tuple): 0.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A1&#x27;, 250)]&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A3&#x27;, 990)&quot;,&quot;changed&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;order is one tuple, e.g. (&#x27;A3&#x27;, 990).&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A1&#x27;, 250)]&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A3&#x27;, 990)&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;order[1] is the amount (index 1 of the tuple): 990.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A3&#x27;, 990)]&quot;,&quot;changed&quot;],[&quot;order&quot;,&quot;(&#x27;A3&#x27;, 990)&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;.append() changes the list in place: it now has [(&#x27;A1&#x27;, 250), (&#x27;A3&#x27;, 990)] .&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A3&#x27;, 990)]&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A4&#x27;, 120)&quot;,&quot;changed&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;order is one tuple, e.g. (&#x27;A4&#x27;, 120).&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A3&#x27;, 990)]&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A4&#x27;, 120)&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;order[1] is the amount (index 1 of the tuple): 120.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 120)]&quot;,&quot;changed&quot;],[&quot;order&quot;,&quot;(&#x27;A4&#x27;, 120)&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;.append() changes the list in place: it now has [(&#x27;A1&#x27;, 250), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 120)] .&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 120)]&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A5&#x27;, 640)&quot;,&quot;changed&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;order is one tuple, e.g. (&#x27;A5&#x27;, 640).&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 120)]&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A5&#x27;, 640)&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;order[1] is the amount (index 1 of the tuple): 640.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 120), (&#x27;A5&#x27;, …&quot;,&quot;changed&quot;],[&quot;order&quot;,&quot;(&#x27;A5&#x27;, 640)&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;.append() changes the list in place: it now has [(&#x27;A1&#x27;, 250), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 120), (&#x27;A5&#x27;, 640)] .&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 120), (&#x27;A5&#x27;, …&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A5&#x27;, 640)&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;The loop has no more items, so it ends. Python jumps past the indented block.&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A3&#x27;, 990), (&#x27;A5&#x27;, 640), (&#x27;A1&#x27;, 250), (&#x27;A4&#x27;, …&quot;,&quot;changed&quot;],[&quot;order&quot;,&quot;(&#x27;A5&#x27;, 640)&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Sort by the amount (o[1]), biggest first. sort() changes valid itself.&quot;},{&quot;line&quot;:7,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A3&#x27;, 990), (&#x27;A5&#x27;, 640), (&#x27;A1&#x27;, 250), (&#x27;A4&#x27;, …&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A5&#x27;, 640)&quot;,&quot;&quot;],[&quot;top3&quot;,&quot;[(&#x27;A3&#x27;, 990), (&#x27;A5&#x27;, 640), (&#x27;A1&#x27;, 250)]&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;A slice makes a NEW list with the first 3 items.&quot;},{&quot;line&quot;:8,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A3&#x27;, 990), (&#x27;A5&#x27;, 640), (&#x27;A1&#x27;, 250), (&#x27;A4&#x27;, …&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A5&#x27;, 640)&quot;,&quot;&quot;],[&quot;top3&quot;,&quot;[(&#x27;A3&#x27;, 990), (&#x27;A5&#x27;, 640), (&#x27;A1&#x27;, 250)]&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;[(&#x27;A3&#x27;, 990), (&#x27;A5&#x27;, 640), (&#x27;A1&#x27;, 250)]&quot;],&quot;msg&quot;:&quot;Line 8 ran: `print(top3)`. It printed: [(&#x27;A3&#x27;, 990), (&#x27;A5&#x27;, 640), (&#x27;A1&#x27;, 250)]&quot;},{&quot;line&quot;:9,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A3&#x27;, 990), (&#x27;A5&#x27;, 640), (&#x27;A1&#x27;, 250), (&#x27;A4&#x27;, …&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A5&#x27;, 640)&quot;,&quot;&quot;],[&quot;top3&quot;,&quot;[(&#x27;A3&#x27;, 990), (&#x27;A5&#x27;, 640), (&#x27;A1&#x27;, 250)]&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;[(&#x27;A3&#x27;, 990), (&#x27;A5&#x27;, 640), (&#x27;A1&#x27;, 250)]&quot;,&quot;ids: [&#x27;A3&#x27;, &#x27;A5&#x27;, &#x27;A1&#x27;]&quot;],&quot;msg&quot;:&quot;Tuple unpacking: each (id, amount) pair is split into two names. It printed: ids: [&#x27;A3&#x27;, &#x27;A5&#x27;, &#x27;A1&#x27;]&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;orders&quot;,&quot;[(&#x27;A1&#x27;, 250), (&#x27;A2&#x27;, 0), (&#x27;A3&#x27;, 990), (&#x27;A4&#x27;, 12…&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;[(&#x27;A3&#x27;, 990), (&#x27;A5&#x27;, 640), (&#x27;A1&#x27;, 250), (&#x27;A4&#x27;, …&quot;,&quot;&quot;],[&quot;order&quot;,&quot;(&#x27;A5&#x27;, 640)&quot;,&quot;&quot;],[&quot;top3&quot;,&quot;[(&#x27;A3&#x27;, 990), (&#x27;A5&#x27;, 640), (&#x27;A1&#x27;, 250)]&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;[(&#x27;A3&#x27;, 990), (&#x27;A5&#x27;, 640), (&#x27;A1&#x27;, 250)]&quot;,&quot;ids: [&#x27;A3&#x27;, &#x27;A5&#x27;, &#x27;A1&#x27;]&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+<div class="dg">
+<div class="dg-title">A list holds references; each tuple is a fixed record</div>
+<div class="dg-row">
+<span class="ntag">valid</span><span class="ar">→</span>
+<span class="cells"><span data-i="0">("A3", 990)</span><span data-i="1">("A5", 640)</span><span data-i="2">("A1", 250)</span><span data-i="3" class="hl-x">("A4", 120)</span></span>
+</div>
+<div class="dg-row"><span class="ntag">top3 = valid[:3]</span><span class="ar">→</span><span class="cells"><span data-i="0" class="hl-g">("A3", 990)</span><span data-i="1" class="hl-g">("A5", 640)</span><span data-i="2" class="hl-g">("A1", 250)</span></span></div>
+<div class="dg-cap"><code>.sort()</code> rearranges the same list; <code>sorted(x)</code> and slices build a new one.</div>
+</div>
+
+## Common mistakes (and how to fix them)
+
+**1. `x = x.sort()` wipes your list.** `.sort()`, `.append()`, `.reverse()` change the list and return `None`.
+
+```python
+nums = [3, 1, 2]
+nums = nums.sort()   # ❌ nums is now None
+nums.sort()          # ✅ sorts in place
+new = sorted(nums)   # ✅ or get a new sorted list
+```
+
+**2. Copying with `=`.** Both names point to the **same** list.
+
+```python
+a = [1, 2]
+b = a           # ❌ not a copy
+b.append(3)
+print(a)        # [1, 2, 3]  surprise!
+b = a.copy()    # ✅ a real (shallow) copy; for nested lists use copy.deepcopy(a)
+```
+
+**3. Removing items while looping over the same list.** Items get skipped because positions shift.
+
+```python
+nums = [0, 0, 1, 0]
+for n in nums:
+    if n == 0:
+        nums.remove(n)    # ❌ leaves [1, 0]
+nums = [n for n in [0, 0, 1, 0] if n != 0]   # ✅ build a new list: [1]
+```
+
+**4. `IndexError` from counting to `len(x)`.** The last index is `len(x) - 1`. Use `x[-1]` for the last item, and loop with `for item in x` instead of indexes when you can.
+
+**5. A one-item tuple without the comma.** `(5)` is just the number 5. `(5,)` is a tuple.
+
+**6. `append` vs `extend`.** `a.append([4, 5])` adds ONE item (a list) → `[1, 2, [4, 5]]`. `a.extend([4, 5])` adds each item → `[1, 2, 4, 5]`.
+
+**7. `[[0] * 3] * 3` for a grid.** All three rows are the *same* list, so changing one changes all. Use `[[0] * 3 for _ in range(3)]`.
 
 ## Practice
 

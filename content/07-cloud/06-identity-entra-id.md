@@ -8,6 +8,10 @@ time: 60 min
 
 In the cloud, **identity is the new perimeter**. There's no office firewall around your data lake; what protects it is *who* is allowed to sign in and *what* each identity may do. This lesson covers the "who". Lesson 7 covers the "what".
 
+!!! tip "In plain words"
+    **Authentication** answers "who are you?" and **authorization** answers "what may you do?". Microsoft Entra ID is Azure's passport office: it checks identities and issues short-lived **tokens**. People have user accounts; apps get **service principals**; Azure resources get **managed identities**, which are service principals whose password Azure manages, so there's nothing for you to leak.
+
+
 ## Authentication vs authorization
 
 <div class="split" markdown="1">
@@ -174,6 +178,36 @@ For an SPN to call Fabric APIs, a Fabric admin must allow it in the tenant setti
 | Service principal | IAM role assumed by an app (or IAM user with access keys, discouraged) | Service account (with keys, discouraged) |
 | Managed identity | IAM role for EC2 (instance profile) / Lambda execution role | Attached service account |
 | Workload identity federation | IAM OIDC identity provider + role | Workload Identity Federation |
+
+## Worked example: replacing a password in a nightly job
+
+Before: an ADF pipeline copies from ADLS using a storage **account key** stored in the linked service.
+
+After, step by step:
+
+1. Turn on ADF's **system-assigned managed identity** (it's created in Entra ID automatically).
+2. On the storage container, give that identity **Storage Blob Data Reader** (RBAC).
+3. Change the linked service authentication to **System-assigned managed identity**.
+4. Test the connection, run the pipeline, then **disable shared key access** on the storage account.
+
+Result: no secret exists anywhere, and the access shows up in logs as the ADF identity, not "someone with the key".
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Confusing authentication with authorization | Entra ID proves identity; RBAC/ACLs/Fabric roles decide permissions. Both must succeed. |
+| Running production pipelines as a person's account | Use a managed identity, workspace identity or service principal. |
+| Long-lived client secrets for CI/CD | Use **federated credentials** (OIDC) so GitHub/Azure DevOps get tokens without a secret. |
+| Assigning roles to individual users | Assign to **groups**; add and remove people from the group. |
+
+## Recap
+
+- Authentication = who you are (Entra ID); authorization = what you may do (RBAC, ACLs, Fabric roles).
+- Identities: users, groups, service principals (apps), managed identities (Azure resources), Fabric workspace identity.
+- Tokens (JWTs) carry identity to services and expire in about an hour.
+- Managed identities and federated credentials remove secrets entirely.
+- `DefaultAzureCredential` and `notebookutils.credentials.getToken` get tokens for you.
 
 ## Practice
 

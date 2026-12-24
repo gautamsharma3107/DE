@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:140"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../09-engineering-basics/index.html">🛠️ Engineering Basics</a><i>/</i><span>The Linux command line</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 7 of 21</span><span class="pill">⏱ 70 min</span><span class="pill">🎬 1 animation</span><span class="pill">🧭 1 diagram</span><span class="pill">✍ 4 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="09-engineering-basics/07-shell-scripting-cron.html"><h1 id="shell-scripting-and-cron">Shell scripting and cron</h1>
 <p>When you catch yourself typing the same five commands every morning, put them in a <strong>shell script</strong>. When it must happen every morning at 06:00 without you, schedule it with <strong>cron</strong>. Bash scripts are everywhere in data engineering: container entrypoints, CI steps, "download yesterday's file and load it" jobs, backup and cleanup tasks.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A shell script is a list of commands saved in a file so you can run them again with one word. Start every script with <code>set -euo pipefail</code> so it stops at the first error instead of carrying on with broken data. <strong>cron</strong> runs scripts on a schedule, like an alarm clock for jobs.</p>
+</div>
 <h2 id="your-first-script">Your first script</h2>
 <div class="highlight"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">Terminal</span></div><pre><span></span><code><span class="ch">#!/usr/bin/env bash</span>
 <span class="c1"># download_orders.sh: fetch yesterday's orders file and unzip it.</span>
@@ -293,6 +297,56 @@ crontab<span class="w"> </span>-l<span class="w">      </span><span class="c1">#
 <li><strong>No retries, no alerts, no dependencies.</strong> Cron just starts things. If the download fails, nobody knows and the next step doesn't wait.</li>
 </ol>
 <p>That last point is why data teams graduate from cron to <strong>orchestrators</strong> (Section 4): Fabric pipelines with schedules, Airflow, Dagster. They use the same cron syntax for schedules but add retries, dependencies, backfills, logs and alerts. Cron remains perfect for small machine-level chores: cleanup, log rotation, a single health check.</p>
+<h2 id="worked-example-a-nightly-download-script">Worked example: a nightly download script</h2>
+<div class="highlight"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">Terminal</span></div><pre><span></span><code><span class="ch">#!/usr/bin/env bash</span>
+<span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+<span class="nv">DAY</span><span class="o">=</span><span class="si">${</span><span class="nv">1</span><span class="k">:-$(</span>date<span class="w"> </span>-d<span class="w"> </span>yesterday<span class="w"> </span>+%F<span class="k">)</span><span class="si">}</span>
+<span class="nv">OUT</span><span class="o">=</span><span class="s2">"/data/raw/rates_</span><span class="si">${</span><span class="nv">DAY</span><span class="si">}</span><span class="s2">.json"</span>
+log<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span><span class="s1">'+%F %T'</span><span class="k">)</span><span class="s2"> </span><span class="nv">$*</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+log<span class="w"> </span><span class="s2">"Downloading rates for </span><span class="nv">$DAY</span><span class="s2">"</span>
+curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">"https://api.example.com/rates?date=</span><span class="nv">$DAY</span><span class="s2">"</span><span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT</span><span class="s2">"</span>
+<span class="o">[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>log<span class="w"> </span><span class="s2">"Empty file"</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+log<span class="w"> </span><span class="s2">"Saved </span><span class="k">$(</span>wc<span class="w"> </span>-c<span class="w"> </span>&lt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT</span><span class="s2">"</span><span class="k">)</span><span class="s2"> bytes"</span>
+</code></pre></div>
+
+<p>Crontab line to run it at 02:15 every day:</p>
+<div class="highlight"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang"></span></div><pre><span></span><code>15 2 * * * /opt/etl/get_rates.sh &gt;&gt; /var/log/etl/rates.log 2&gt;&amp;1
+</code></pre></div>
+
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <code>set -euo pipefail</code></td>
+<td>Without it, a failed <code>curl</code> is ignored and later steps process garbage.</td>
+</tr>
+<tr>
+<td>Unquoted variables</td>
+<td>Quote <code>"$VAR"</code> to survive spaces and empty values.</td>
+</tr>
+<tr>
+<td>Cron jobs with no logging</td>
+<td>Redirect output to a log file (<code>&gt;&gt; log 2&gt;&amp;1</code>).</td>
+</tr>
+<tr>
+<td>Assuming cron has your PATH</td>
+<td>Use full paths or set PATH at the top of the crontab.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Shebang + <code>set -euo pipefail</code> at the top of every script.</li>
+<li>Arguments <code>$1</code>, defaults <code>${1:-x}</code>, conditions <code>[ ]</code>, loops <code>for</code>/<code>while</code>.</li>
+<li>Functions and <code>trap</code> for logging and cleanup.</li>
+<li>Cron format: minute hour day-of-month month day-of-week.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-spot-the-bugs-medium">1. Spot the bugs <span class="tag medium">Medium</span></h4>
@@ -368,6 +422,9 @@ rm<span class="w"> </span>-rf<span class="w"> </span><span class="s2">"</span><s
 <li><a href="#loops">Loops</a></li>
 <li><a href="#functions-logging-and-cleanup">Functions, logging and cleanup</a></li>
 <li><a href="#cron-run-things-on-a-schedule">cron: run things on a schedule</a></li>
+<li><a href="#worked-example-a-nightly-download-script">Worked example: a nightly download script</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

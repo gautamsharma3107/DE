@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:175"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../08-streaming/index.html">🌊 Streaming</a><i>/</i><span>Apache Kafka</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 5 of 19</span><span class="pill">⏱ 75 min</span><span class="pill">▶ 1 step-through</span><span class="pill">🧭 5 diagrams</span><span class="pill">✍ 5 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="08-streaming/05-producers-consumers-python.html"><h1 id="producers-consumers-in-python">Producers &amp; consumers in Python</h1>
 <p>Time to write real code. You'll run Kafka on your laptop, write a <strong>producer</strong> that sends order events, and a <strong>consumer</strong> that reads them safely. Then you'll point the exact same code at <strong>Fabric Eventstream</strong>, because Eventstream's custom endpoint speaks Kafka.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A <strong>producer</strong> is code that sends events; a <strong>consumer</strong> is code that reads them in a loop. With the <code>confluent-kafka</code> Python library, the producer buffers messages and sends them in batches, calling you back when each is safely stored. The consumer repeatedly calls <code>poll()</code>, processes what it got and commits its position. The same code works against Fabric Eventstream's Kafka endpoint by changing the connection settings.</p>
+</div>
 <p>We use <strong><code>confluent-kafka</code></strong>, the most widely used Python client (it wraps the fast C library <code>librdkafka</code>). The config names you'll learn are the same in Java, Go and every other Kafka client.</p>
 <h2 id="step-0-run-kafka-locally">Step 0: run Kafka locally</h2>
 <p>You need Docker. Save this as <code>docker-compose.yml</code>. It starts one Kafka broker in KRaft mode (no ZooKeeper):</p>
@@ -364,6 +368,57 @@ pip<span class="w"> </span>install<span class="w"> </span>confluent-kafka
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example-a-safe-producer-configuration">Worked example: a safe producer configuration</h2>
+<p>You need no lost and no duplicated writes from your producer:</p>
+<div class="highlight"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">Python</span></div><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">confluent_kafka</span><span class="w"> </span><span class="kn">import</span> <span class="n">Producer</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">Producer</span><span class="p">({</span>
+    <span class="s2">"bootstrap.servers"</span><span class="p">:</span> <span class="s2">"localhost:9092"</span><span class="p">,</span>
+    <span class="s2">"acks"</span><span class="p">:</span> <span class="s2">"all"</span><span class="p">,</span>                 <span class="c1"># wait for all in-sync replicas</span>
+    <span class="s2">"enable.idempotence"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>    <span class="c1"># retries don't create duplicates</span>
+    <span class="s2">"linger.ms"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span>               <span class="c1"># small wait to batch messages</span>
+    <span class="s2">"compression.type"</span><span class="p">:</span> <span class="s2">"lz4"</span><span class="p">,</span>
+<span class="p">})</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">done</span><span class="p">(</span><span class="n">err</span><span class="p">,</span> <span class="n">msg</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">err</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"FAILED"</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">produce</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="s2">"C42"</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="s1">'{"order_id": 1}'</span><span class="p">,</span> <span class="n">on_delivery</span><span class="o">=</span><span class="n">done</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>   <span class="c1"># don't exit before the buffer is sent</span>
+</code></pre></div>
+
+<p>Each setting maps to a guarantee: <code>acks=all</code> (durability), idempotence (no duplicates from retries), <code>flush()</code> (nothing left in memory).</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forgetting <code>flush()</code> before the script exits</td>
+<td>Buffered messages are lost; always flush or poll for callbacks.</td>
+</tr>
+<tr>
+<td>Never calling <code>poll()</code> on the producer</td>
+<td>Delivery callbacks only run when you poll; call <code>p.poll(0)</code> in loops.</td>
+</tr>
+<tr>
+<td>Processing for minutes inside the consumer loop</td>
+<td>The group thinks you died and rebalances; keep work short or hand off.</td>
+</tr>
+<tr>
+<td>Not closing the consumer</td>
+<td>Call <code>consumer.close()</code> so the group rebalances cleanly and offsets are committed.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Producer: <code>produce()</code> buffers, background thread sends, callback confirms.</li>
+<li>Consumer: <code>subscribe()</code> → loop <code>poll()</code> → process → commit.</li>
+<li><code>acks=all</code> + idempotence for safe production.</li>
+<li>Switching to Fabric/Event Hubs = new bootstrap server + SASL settings.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-spot-the-bug-easy">1. Spot the bug <span class="tag easy">Easy</span></h4>
@@ -432,6 +487,9 @@ pip<span class="w"> </span>install<span class="w"> </span>confluent-kafka
 <li><a href="#the-consumer-the-poll-loop">The consumer: the poll loop</a></li>
 <li><a href="#send-to-fabric-the-same-producer-new-connection">Send to Fabric: the same producer, new connection</a></li>
 <li><a href="#common-errors-and-what-they-mean">Common errors and what they mean</a></li>
+<li><a href="#worked-example-a-safe-producer-configuration">Worked example: a safe producer configuration</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

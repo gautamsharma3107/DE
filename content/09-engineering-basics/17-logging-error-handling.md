@@ -8,6 +8,10 @@ time: 75 min
 
 When a pipeline fails at 03:00, the **logs** are the only witness. Good logs answer *what ran, on which data, how much, how long, and what went wrong* within a minute. Good error handling makes sure failures are **loud** (the pipeline goes red and someone is alerted) instead of **silent** (the job "succeeds" with missing data and nobody knows for three days).
 
+!!! tip "In plain words"
+    `print()` is fine for experiments, but production code needs **logging**: messages with a time, a level (DEBUG, INFO, WARNING, ERROR) and context, sent somewhere you can search later. **Error handling** means deciding where to catch problems: retry the ones that may fix themselves (network timeouts), and fail loudly on the ones that won't (bad data), never silently swallow them.
+
+
 You learned Python exceptions in Section 1 (Lesson 13). This lesson is about using them, and Python's `logging` module, the way production data code does.
 
 ## print() vs logging
@@ -340,6 +344,44 @@ except Exception as exc:
     log_run("silver_orders", "failed", error=str(exc)[:1000])
     raise                                                  # the pipeline activity goes red → alert
 ```
+
+## Worked example: a notebook main cell with logging and errors
+
+```python
+import logging, time
+log = logging.getLogger("silver_orders")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+
+def with_retry(fn, tries=3):
+    for i in range(1, tries + 1):
+        try:
+            return fn()
+        except TimeoutError as e:
+            log.warning("Attempt %s failed: %s", i, e)
+            time.sleep(2 ** i)
+    raise RuntimeError("Gave up after retries")
+
+log.info("Run started", extra={"run_date": "2026-12-24"})
+rows = with_retry(load_orders)
+log.info("Loaded %s rows", rows)
+```
+
+Transient errors retry with backoff; anything else propagates and fails the pipeline, which triggers the alert.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `except Exception: pass` | Never swallow errors; log and re-raise, or handle a specific error. |
+| Logging secrets or personal data | Log IDs and counts, not passwords, tokens or emails. |
+| Retrying everything | Retry only transient errors, with a limit and backoff. |
+
+## Recap
+
+- Use `logging` with levels and a consistent format.
+- Log start, end, counts, durations and decisions.
+- Catch specific exceptions; retry transient ones; fail loudly otherwise.
+- Fabric: notebook logs, Monitoring hub, and log tables for long-term analysis.
 
 ## Practice
 

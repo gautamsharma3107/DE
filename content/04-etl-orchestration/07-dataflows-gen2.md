@@ -10,6 +10,34 @@ A **Dataflow Gen2** is Fabric's low-code ETL tool. It uses **Power Query**, the 
 
 Data engineers mostly use notebooks for heavy work, but you'll meet dataflows constantly: analysts build them, finance teams love them, and they're the fastest way to tame small messy files. You need to be able to read, fix and orchestrate them.
 
+!!! tip "In plain words"
+    A Dataflow Gen2 is **Excel's Power Query, but for pipelines**. You clean data by clicking, Power
+    Query writes down every click as a step (in a language called M), and Fabric replays those steps
+    each time the dataflow refreshes, then saves the result to a table.
+
+<div class="walk" data-title="Play the flow: a dataflow refresh" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Get data</span><span class="ar"></span><span class="bx c-ghost">2. Applied steps</span><span class="ar"></span><span class="bx c-ghost">3. Query folding</span><span class="ar"></span><span class="bx c-ghost">4. Destination</span><span class="ar"></span><span class="bx c-ghost">5. Refresh</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Source = Sql.Database("srv", "shop")</code></span></div></div>
+<p class="say" markdown="1">Connect to a source.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Get data</span><span class="ar hot"></span><span class="bx c-yellow">2. Applied steps</span><span class="ar"></span><span class="bx c-ghost">3. Query folding</span><span class="ar"></span><span class="bx c-ghost">4. Destination</span><span class="ar"></span><span class="bx c-ghost">5. Refresh</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Removed columns → Filtered rows → Changed type</code></span></div></div>
+<p class="say" markdown="1">Each click becomes a recorded step.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Get data</span><span class="ar"></span><span class="bx c-green">2. Applied steps</span><span class="ar hot"></span><span class="bx c-yellow">3. Query folding</span><span class="ar"></span><span class="bx c-ghost">4. Destination</span><span class="ar"></span><span class="bx c-ghost">5. Refresh</span></div><div class="dg-row"><span class="bx c-ghost left"><code>steps → one SQL query run by the source</code></span></div></div>
+<p class="say" markdown="1">If steps can be translated to SQL, the **source** does the work: fast. Steps that can't fold pull data into the mashup engine.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Get data</span><span class="ar"></span><span class="bx c-green">2. Applied steps</span><span class="ar"></span><span class="bx c-green">3. Query folding</span><span class="ar hot"></span><span class="bx c-yellow">4. Destination</span><span class="ar"></span><span class="bx c-ghost">5. Refresh</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Lakehouse table silver_customers (replace)</code></span></div></div>
+<p class="say" markdown="1">Set a data destination: Lakehouse, Warehouse, and more; replace or append.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Get data</span><span class="ar"></span><span class="bx c-green">2. Applied steps</span><span class="ar"></span><span class="bx c-green">3. Query folding</span><span class="ar"></span><span class="bx c-green">4. Destination</span><span class="ar hot"></span><span class="bx c-yellow">5. Refresh</span></div><div class="dg-row"><span class="bx c-green">refresh ✓ 2m 10s</span></div></div>
+<p class="say" markdown="1">Run manually, on a schedule, or from a pipeline's Dataflow activity.</p>
+</div>
+</div>
+
 ## How a dataflow thinks: a recipe of steps
 
 <div class="walk" data-title="Cleaning a messy vendor CSV, one Applied Step at a time" markdown="1">
@@ -121,6 +149,26 @@ Dataflows can also expose **public parameters** (when the dataflow is in the CI/
 
 A practical rule many teams follow: **dataflows for small, business-owned sources; notebooks for the core pipelines.** Both are orchestrated by the same pipeline.
 
+## Worked example
+
+Folding check on the same three steps:
+
+| Step order | Folds? | What happens |
+|---|---|---|
+| Filter `Country = 'IN'` → Remove columns → Change type | ✅ all | Source runs `SELECT a,b,c FROM t WHERE Country='IN'` |
+| Add custom M column with `Text.Proper` → Filter | ❌ from the custom step | Whole table is pulled, then filtered locally |
+
+Right-click a step → **View data source query**: if it's greyed out, folding stopped there. Put foldable steps (filters, column removal) **first**.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Non-foldable step early in the query | Whole table is downloaded before filtering | Filter and remove columns first, custom logic last |
+| No data destination set | Refresh succeeds but no table is written | Set the destination and check the mapping |
+| Using Dataflows for 100M-row transforms | Slow and capacity-hungry | Use a notebook or Warehouse SQL for heavy work |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -164,3 +212,9 @@ The custom column early in the query **breaks query folding**, so Power Query pu
 "First I'd measure which ones cost the most in the Capacity Metrics app and check the slow ones for broken query folding and full reloads that could be incremental. Quick wins: reorder steps so filters fold, enable incremental refresh for big date-based tables, turn on staging where heavy joins don't fold. For the biggest, most critical flows I'd move the logic to Spark notebooks or Warehouse SQL, which scale better and are easier to test, and keep dataflows for the small, business-owned sources where they shine. All of them would run from pipelines so dependencies and alerts are handled in one place."
 </details>
 </div>
+
+## Recap
+
+- Dataflow Gen2 = Power Query + a destination, low-code ETL.
+- Query folding pushes work to the source; keep foldable steps first.
+- Dataflows can be run from pipelines; notebooks are better for large or complex transforms.

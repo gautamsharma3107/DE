@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:200"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../07-cloud/index.html">☁️ Cloud (Azure, AWS, GCP)</a><i>/</i><span>Operations</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 11 of 22</span><span class="pill">⏱ 65 min</span><span class="pill">▶ 1 step-through</span><span class="pill">🧭 5 diagrams</span><span class="pill">✍ 4 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="07-cloud/10a-terraform-state-modules-environments.html"><h1 id="terraform-deep-dive-state-modules-and-environments">Terraform deep dive: state, modules and environments</h1>
 <p>The last lesson gave you the IaC idea and Terraform basics. This one covers what actually separates "ran terraform once" from "runs Terraform in a team": how state really works, structuring code with modules, and promoting the same code through dev → test → prod.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Terraform has a memory called <strong>state</strong>: a file listing every resource it created and their real IDs. Each <code>plan</code> compares three things: your code, the state and the real cloud. Keep state safe (in a locked remote backend), reuse code with <strong>modules</strong>, and give each environment its own folder and state file so a mistake in dev can't touch prod.</p>
+</div>
 <h2 id="state-terraforms-memory">State: Terraform's memory</h2>
 <p>Terraform's superpower — and its sharpest edge — is the <strong>state file</strong> (<code>terraform.tfstate</code>): a JSON map linking each resource block in your code to the real resource ID in Azure.</p>
 <div class="dg">
@@ -184,6 +188,41 @@ envs/
 </code></pre></div>
 
 <p>The next lesson wires exactly that into CI/CD, including how Fabric itself fits (there is a Microsoft Fabric Terraform provider for workspaces and capacities — and some things it deliberately doesn't manage).</p>
+<h2 id="worked-example-a-drift-incident">Worked example: a drift incident</h2>
+<p>Someone manually changed the storage account to allow public access in the portal.</p>
+<ol>
+<li>Next PR's <code>terraform plan</code> shows: <code>~ public_network_access_enabled = true -&gt; false</code> (1 to change).</li>
+<li>You now decide: was the manual change correct? It wasn't, so <strong>apply</strong>, which puts reality back to match the code.</li>
+<li>If it had been correct, you'd <strong>change the code</strong> to <code>true</code>, and the plan would then show no changes.</li>
+<li>Prevent repeats: remove portal Contributor rights for humans in prod; deploy only via the pipeline identity.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two people running apply at the same time with local state</td>
+<td>Use a remote backend (Azure Storage) with state locking.</td>
+</tr>
+<tr>
+<td>Hand-editing the state file</td>
+<td>Use <code>terraform state mv</code>, <code>import</code> or <code>removed</code> blocks instead.</td>
+</tr>
+<tr>
+<td>One state file for all environments</td>
+<td>One state per environment (and per large component) limits the blast radius.</td>
+</tr>
+<tr>
+<td>Using Terraform workspaces as the only environment separator</td>
+<td>Folder-per-environment makes differences visible and reviewable.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-read-the-plan-easy">1. Read the plan <span class="tag easy">Easy</span></h4>
@@ -231,6 +270,8 @@ envs/
 <li><a href="#modules-stop-copy-pasting-environments">Modules: stop copy-pasting environments</a></li>
 <li><a href="#data-sources-reference-what-you-dont-manage">Data sources: reference what you don't manage</a></li>
 <li><a href="#environments-folders-not-branches">Environments: folders, not branches</a></li>
+<li><a href="#worked-example-a-drift-incident">Worked example: a drift incident</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

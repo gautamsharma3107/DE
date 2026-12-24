@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:200"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../07-cloud/index.html">☁️ Cloud (Azure, AWS, GCP)</a><i>/</i><span>Foundations</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 1 of 22</span><span class="pill">⏱ 15 min</span><span class="pill">▶ 1 step-through</span><span class="pill">🧭 8 diagrams</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="07-cloud/01-overview.html"><h1 id="cloud-for-data-engineers-overview-roadmap">Cloud for Data Engineers: Overview &amp; Roadmap</h1>
 <p><strong>Tool focus: Microsoft Azure and the Azure foundations under Microsoft Fabric.</strong> AWS and Google Cloud are covered too, mapped side by side, so you can talk about all three in interviews.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Think of the cloud as renting a fully equipped kitchen instead of building one. You don't buy ovens (servers) or pay rent when you're not cooking. <strong>Azure</strong> is the building, <strong>Microsoft Fabric</strong> is a ready-made restaurant inside it, and <strong>Entra ID</strong> is the security desk that decides who may enter which room. As a data engineer you mostly need four things: where data is <strong>stored</strong>, what <strong>computes</strong> on it, <strong>who</strong> is allowed to touch it, and <strong>what it costs</strong>.</p>
+</div>
 <p>In Sections 3 and 4 you built notebooks and pipelines inside a Fabric workspace. But where does that workspace actually <em>run</em>? Who pays for it? How does a pipeline read a file from a locked-down storage account without a password in the code? Why did the CFO email about a ₹4 lakh bill? Those are <strong>cloud</strong> questions, and every data engineer is expected to answer them.</p>
 <p>This section teaches the cloud the way a data engineer uses it: <strong>storage</strong> where data lives, <strong>compute</strong> that processes it, <strong>identity</strong> that decides who can touch what, the <strong>network</strong> in between, plus the money and governance that keep it all sustainable.</p>
 <h2 id="the-big-picture">The big picture</h2>
@@ -314,7 +318,81 @@
 <div class="admonition warning">
 <p class="admonition-title">Protect your wallet from day one</p>
 <p>Before you create anything, set a <strong>budget alert</strong> on your subscription (Lesson 11 shows how). Delete or pause what you're not using. The most common beginner cloud story is "I forgot a VM running for a month".</p>
-</div></article><div class="finish-card"><div><b>Done with this lesson?</b><small>Mark it finished to track your progress. It is saved on this device.</small></div><label class="done-toggle"><input type="checkbox" id="done-check" data-lesson="07-cloud/01-overview.html" data-title="Overview &amp; Roadmap"><span class="dt-off">Mark as finished</span><span class="dt-on">✓ Finished</span></label></div><nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="../06b-dbt/12-interview-practice.html"><small>← Previous</small><span>Interview practice</span></a><a class="next" href="../07-cloud/02-cloud-fundamentals.html"><small>Next →</small><span>Cloud computing fundamentals</span></a></nav></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</div>
+<h2 id="worked-example-mapping-a-real-job-ad-to-this-section">Worked example: mapping a real job ad to this section</h2>
+<p>A job ad says: <em>"Build pipelines on Fabric, land data in ADLS Gen2, secure access with managed identities and RBAC, deploy with Terraform, keep costs in check."</em> Here is where each phrase is taught:</p>
+<table>
+<thead>
+<tr>
+<th>Phrase in the ad</th>
+<th>What it means</th>
+<th>Lesson</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"land data in ADLS Gen2"</td>
+<td>store raw files in Azure's data-lake storage</td>
+<td>Azure Storage: Blob and ADLS Gen2</td>
+</tr>
+<tr>
+<td>"managed identities"</td>
+<td>let services log in without passwords</td>
+<td>Identity: Entra ID</td>
+</tr>
+<tr>
+<td>"RBAC"</td>
+<td>give each identity only the access it needs</td>
+<td>Access control</td>
+</tr>
+<tr>
+<td>"Terraform"</td>
+<td>write infrastructure as code, review it like code</td>
+<td>Infrastructure as Code (3 lessons)</td>
+</tr>
+<tr>
+<td>"costs in check"</td>
+<td>budgets, alerts, pausing capacity</td>
+<td>Cost management; Fabric capacity</td>
+</tr>
+</tbody>
+</table>
+<p>Reading ads this way tells you which lessons to revise before each interview.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trying to memorise every Azure service</td>
+<td>Learn the four pillars (storage, compute, identity, cost) deeply; the rest are variations.</td>
+</tr>
+<tr>
+<td>Treating Fabric and Azure as unrelated</td>
+<td>Fabric runs <strong>on</strong> Azure: the capacity is an Azure resource, identities come from Entra ID, shortcuts read ADLS.</td>
+</tr>
+<tr>
+<td>Skipping identity because it feels like 'admin work'</td>
+<td>Identity and access are among the most-asked interview topics for cloud data roles.</td>
+</tr>
+<tr>
+<td>Learning AWS, Azure and GCP equally at the start</td>
+<td>Go deep on Azure + Fabric first, then use the mapping tables to translate.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Cloud = rent compute and storage on demand; pay for what you use.</li>
+<li>Fabric is a SaaS analytics platform that sits on Azure and uses Entra ID for identity.</li>
+<li>The four pillars: storage (ADLS/OneLake), compute (Spark, SQL, Functions), identity (Entra ID, RBAC) and cost.</li>
+<li>Prefer identities over passwords everywhere; it's the single most tested idea.</li>
+<li>Other clouds have the same building blocks with different names.</li>
+</ul></article><div class="finish-card"><div><b>Done with this lesson?</b><small>Mark it finished to track your progress. It is saved on this device.</small></div><label class="done-toggle"><input type="checkbox" id="done-check" data-lesson="07-cloud/01-overview.html" data-title="Overview &amp; Roadmap"><span class="dt-off">Mark as finished</span><span class="dt-on">✓ Finished</span></label></div><nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="../06b-dbt/12-interview-practice.html"><small>← Previous</small><span>Interview practice</span></a><a class="next" href="../07-cloud/02-cloud-fundamentals.html"><small>Next →</small><span>Cloud computing fundamentals</span></a></nav></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-big-picture">The big picture</a></li>
 <li><a href="#iaas-vs-paas-vs-saas-who-manages-what">IaaS vs PaaS vs SaaS: who manages what</a></li>
@@ -323,6 +401,9 @@
 <li><a href="#your-learning-path">Your learning path</a></li>
 <li><a href="#the-three-clouds-side-by-side">The three clouds, side by side</a></li>
 <li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#worked-example-mapping-a-real-job-ad-to-this-section">Worked example: mapping a real job ad to this section</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

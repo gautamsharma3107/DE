@@ -43,6 +43,10 @@
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:140"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../09-engineering-basics/index.html">🛠️ Engineering Basics</a><i>/</i><span>The Linux command line</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 5 of 21</span><span class="pill">⏱ 75 min</span><span class="pill">🎬 1 animation</span><span class="pill">🧭 3 diagrams</span><span class="pill">✍ 5 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="09-engineering-basics/05-linux-filesystem-commands.html"><h1 id="linux-the-file-system-and-essential-commands">Linux: the file system and essential commands</h1>
 <p>Almost every data system runs on <strong>Linux</strong>: Spark clusters (including Fabric's), Airflow workers, Kafka brokers, Docker containers, CI runners. You'll often need to log in to a machine with no graphical interface and <strong>find a file, read a log, check disk space, or fix a config</strong> using only the keyboard. This lesson gets you fluent in the commands you'll use every week.</p>
 <div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>The Linux shell is a text conversation with the computer: you type a command, it answers. Everything lives in one tree starting at <code>/</code>. With about twenty commands (<code>cd</code>, <code>ls</code>, <code>cp</code>, <code>mv</code>, <code>cat</code>, <code>grep</code>, <code>find</code>, <code>head</code>, <code>wc</code>…) and <strong>pipes</strong> (<code>|</code>) that pass one command's output into the next, you can inspect and wrangle data files on any server.</p>
+</div>
+<div class="admonition tip">
 <p class="admonition-title">Where to practise</p>
 <p><strong>Mac:</strong> open Terminal (it's Unix too). <strong>Windows:</strong> run <code>wsl --install</code> in PowerShell, restart, and open "Ubuntu". <strong>Anywhere:</strong> the terminal in VS Code, GitHub Codespaces, or the CI runners you'll meet in Lesson 10. All commands here work in <strong>bash</strong> (and mostly in zsh).</p>
 </div>
@@ -251,6 +255,46 @@ sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> <
 </code></pre></div>
 
 <p><code>sudo</code> runs a command as the administrator (<strong>root</strong>). Use it only when needed. (Red Hat/Fedora use <code>dnf</code>, Alpine Linux in small Docker images uses <code>apk add</code>, macOS uses <code>brew install</code>.)</p>
+<h2 id="worked-example-investigating-a-log-file">Worked example: investigating a log file</h2>
+<p>A job failed overnight. On the server:</p>
+<div class="highlight"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">Terminal</span></div><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/var/log/pipelines
+ls<span class="w"> </span>-lh<span class="w">                                   </span><span class="c1"># which logs exist, how big</span>
+tail<span class="w"> </span>-n<span class="w"> </span><span class="m">50</span><span class="w"> </span>orders_2026-12-24.log<span class="w">         </span><span class="c1"># last 50 lines</span>
+grep<span class="w"> </span>-c<span class="w"> </span>ERROR<span class="w"> </span>orders_2026-12-24.log<span class="w">      </span><span class="c1"># how many errors</span>
+grep<span class="w"> </span>ERROR<span class="w"> </span>orders_2026-12-24.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s1">' '</span><span class="w"> </span>-f5-<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head
+</code></pre></div>
+
+<p>The last line groups identical error messages and shows the most frequent first. In seconds you know the main cause.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rm -rf</code> with a variable path</td>
+<td>If the variable is empty you may delete <code>/</code>; check paths and use <code>set -u</code> in scripts.</td>
+</tr>
+<tr>
+<td>Opening a 10 GB file in an editor</td>
+<td>Use <code>head</code>, <code>tail</code>, <code>less</code>, <code>grep</code> instead.</td>
+</tr>
+<tr>
+<td>Forgetting quotes around paths with spaces</td>
+<td>Quote: <code>cp "my file.csv" data/</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Navigate: <code>pwd</code>, <code>cd</code>, <code>ls</code>. Manage: <code>mkdir</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>.</li>
+<li>Read: <code>cat</code>, <code>head</code>, <code>tail</code>, <code>less</code>, <code>wc</code>. Find: <code>find</code>, <code>grep</code>.</li>
+<li>Pipes <code>|</code> and redirects <code>&gt;</code>, <code>&gt;&gt;</code>, <code>2&gt;</code> chain tools together.</li>
+<li>Check the system: <code>df -h</code>, <code>du -sh</code>, <code>free -h</code>, <code>top</code>.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-navigate-easy">1. Navigate <span class="tag easy">Easy</span></h4>
@@ -307,6 +351,9 @@ sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> <
 <li><a href="#disk-memory-and-system-checks">Disk, memory and system checks</a></li>
 <li><a href="#downloading-and-archives">Downloading and archives</a></li>
 <li><a href="#installing-software">Installing software</a></li>
+<li><a href="#worked-example-investigating-a-log-file">Worked example: investigating a log file</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

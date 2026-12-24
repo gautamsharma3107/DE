@@ -8,6 +8,34 @@ time: 70 min
 
 Joins combine two DataFrames on matching keys. You learned the logic in SQL (Section 2, *JOINs*); here you'll learn the PySpark syntax, two join types SQL hides (**semi** and **anti**), and how Spark physically runs a join across a cluster, which decides whether your job takes 30 seconds or 30 minutes.
 
+!!! tip "In plain words"
+    A join is matching two lists by a shared key, like matching order slips to customer cards by
+    customer number. The join **type** decides what happens to slips with no card (and cards with no
+    slips). In Spark the hard part is physical: matching rows must end up on the same machine.
+
+<div class="walk" data-title="Play the flow: broadcast join vs shuffle join" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Two tables</span><span class="ar"></span><span class="bx c-ghost">2. Is one small?</span><span class="ar"></span><span class="bx c-ghost">3. Broadcast it</span><span class="ar"></span><span class="bx c-ghost">4. Local hash join</span><span class="ar"></span><span class="bx c-ghost">5. Big × big = sort-merge</span></div><div class="dg-row"><span class="bx c-blue">orders: 500 M rows</span><span class="bx c-purple">cities: 300 rows</span></div></div>
+<p class="say" markdown="1">A big fact table and a tiny lookup table.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Two tables</span><span class="ar hot"></span><span class="bx c-yellow">2. Is one small?</span><span class="ar"></span><span class="bx c-ghost">3. Broadcast it</span><span class="ar"></span><span class="bx c-ghost">4. Local hash join</span><span class="ar"></span><span class="bx c-ghost">5. Big × big = sort-merge</span></div><div class="dg-row"><span class="bx c-ghost left"><code>spark.sql.autoBroadcastJoinThreshold (10 MB default)</code></span></div></div>
+<p class="say" markdown="1">If one side is small, Spark can copy it everywhere instead of moving the big side.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Two tables</span><span class="ar"></span><span class="bx c-green">2. Is one small?</span><span class="ar hot"></span><span class="bx c-yellow">3. Broadcast it</span><span class="ar"></span><span class="bx c-ghost">4. Local hash join</span><span class="ar"></span><span class="bx c-ghost">5. Big × big = sort-merge</span></div><div class="dg-row"><span class="bx c-purple">cities copy → every executor</span></div></div>
+<p class="say" markdown="1">The small table is sent once to every executor. The 500 M rows don't move at all.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Two tables</span><span class="ar"></span><span class="bx c-green">2. Is one small?</span><span class="ar"></span><span class="bx c-green">3. Broadcast it</span><span class="ar hot"></span><span class="bx c-yellow">4. Local hash join</span><span class="ar"></span><span class="bx c-ghost">5. Big × big = sort-merge</span></div><div class="dg-row"><span class="bx c-ghost left"><code>each task: look up city in in-memory hash map</code></span></div></div>
+<p class="say" markdown="1">Each task joins its own slice of orders locally. Fast: no shuffle of the big side.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Two tables</span><span class="ar"></span><span class="bx c-green">2. Is one small?</span><span class="ar"></span><span class="bx c-green">3. Broadcast it</span><span class="ar"></span><span class="bx c-green">4. Local hash join</span><span class="ar hot"></span><span class="bx c-yellow">5. Big × big = sort-merge</span></div><div class="dg-row"><span class="bx c-ghost left"><code>shuffle both by key → sort → merge</code></span></div></div>
+<p class="say" markdown="1">If both sides are big, Spark shuffles both by the key, sorts, and merges: correct but much more expensive.</p>
+</div>
+</div>
+
 ## The syntax
 
 ```python
@@ -252,6 +280,39 @@ jan.unionByName(feb, allowMissingColumns=True)   # missing columns become null
 ```
 
 `union` keeps duplicates (it's SQL's `UNION ALL`). Add `.distinct()` for SQL `UNION`. Also available: `intersect`, `subtract` (`EXCEPT DISTINCT`), `exceptAll`.
+
+## Worked example
+
+Orders that have no matching customer (anti join), and the inner join:
+
+```python
+orders = spark.createDataFrame([(1, "c1"), (2, "c2"), (3, "c9")], ["order_id", "cust_id"])
+cust   = spark.createDataFrame([("c1", "Asha"), ("c2", "Ben")], ["cust_id", "name"])
+
+orders.join(cust, "cust_id", "inner").show()
+orders.join(cust, "cust_id", "left_anti").show()
+```
+
+| cust_id | order_id | name |
+|---|---|---|
+| c1 | 1 | Asha |
+| c2 | 2 | Ben |
+
+| cust_id | order_id |
+|---|---|
+| c9 | 3 |
+
+Order 3 points at a customer that doesn't exist: a data-quality issue you'd send to quarantine.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Joining with `df1.id == df2.id` then selecting `id` | "Ambiguous column" error | Join on the name: `df1.join(df2, 'id')`, or alias both sides |
+| Duplicate keys in the dimension | Fact rows multiply and totals inflate | Check `groupBy(key).count().filter('count > 1')` before joining |
+| Null join keys | Rows silently drop out of inner joins | Fill or quarantine nulls first; use `eqNullSafe` if nulls should match |
+| Broadcasting a table that's actually large | Driver/executor out-of-memory | Broadcast only small tables (MBs, not GBs) |
+
 
 ## Practice
 

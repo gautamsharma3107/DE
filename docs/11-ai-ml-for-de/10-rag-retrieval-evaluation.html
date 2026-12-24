@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:350"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../11-ai-ml-for-de/index.html">🤖 AI/ML for Data Engineers</a><i>/</i><span>RAG</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 10 of 16</span><span class="pill">⏱ 45 min</span><span class="pill">🎬 1 animation</span><span class="pill">▶ 1 step-through</span><span class="pill">🧭 8 diagrams</span><span class="pill">✍ 3 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="11-ai-ml-for-de/10-rag-retrieval-evaluation.html"><h1 id="rag-part-2-retrieval-evaluation">RAG Part 2: Retrieval &amp; Evaluation</h1>
 <p>The index is built. Now a question arrives. In the next second the system must find the right chunks, respect who's asking, fit them into a prompt, and get an answer back. Then, the part most teams skip: you must <strong>prove</strong> it works, and notice when it stops working. Retrieval quality is measurable, and measuring it is a natural job for a data engineer.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>When a user asks a question, RAG embeds it, retrieves the most relevant chunks, and puts them into the prompt so the LLM answers from facts. Retrieval quality decides answer quality, so you <strong>measure</strong> it with a <strong>golden set</strong> of questions whose correct sources you know, using metrics like recall@k. Security matters too: users must only retrieve chunks they're allowed to see.</p>
+</div>
 <h2 id="the-question-time-flow">The question-time flow</h2>
 <div class="walk" data-title="What happens when someone asks a question">
 <div class="frame">
@@ -199,6 +203,45 @@
 <div class="dg-cap">Cluster the questions with low scores or thumbs-down (embeddings again!) to find topics where documents are missing, and send that list to the content owners.</div>
 </div>
 
+<h2 id="worked-example-measuring-recall5">Worked example: measuring recall@5</h2>
+<p>Golden set: 50 questions, each with the article that answers it.</p>
+<ol>
+<li>For each question, retrieve the top 5 chunks.</li>
+<li>Hit if any of the 5 come from the correct article.</li>
+<li>Result: 41 hits of 50 → <strong>recall@5 = 82%</strong>.</li>
+<li>Try hybrid (keyword + vector) search: 46/50 → <strong>92%</strong>.</li>
+<li>Keep the better setup and rerun the golden set on every change to chunking or models.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Judging RAG by a few manual chats</td>
+<td>Use a golden set and metrics.</td>
+</tr>
+<tr>
+<td>Filtering permissions after generation</td>
+<td>Filter by permissions at retrieval time, before the LLM sees anything.</td>
+</tr>
+<tr>
+<td>Stuffing 30 chunks into the prompt</td>
+<td>Fewer, better-ranked chunks (rerank) give better answers and cost less.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Question → embed → retrieve (filter by permission) → rerank → prompt → answer with citations.</li>
+<li>Improve retrieval: hybrid search, reranking, query rewriting, better chunks.</li>
+<li>Evaluate retrieval (recall@k, MRR) and answers (faithfulness, relevance).</li>
+<li>Monitor in production: no-answer rate, feedback, latency, cost.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-compute-mrr-easy">1. Compute MRR <span class="tag easy">Easy</span></h4>
@@ -232,6 +275,9 @@
 <li><a href="#evaluating-retrieval-the-golden-set">Evaluating retrieval: the golden set</a></li>
 <li><a href="#evaluating-answers">Evaluating answers</a></li>
 <li><a href="#monitoring-rag-in-production">Monitoring RAG in production</a></li>
+<li><a href="#worked-example-measuring-recall5">Worked example: measuring recall@5</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

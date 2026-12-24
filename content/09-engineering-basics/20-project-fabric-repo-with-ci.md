@@ -8,6 +8,33 @@ time: 3–4 hours
 
 Time to put the whole section together. You'll take the sales pipeline from Sections 3 and 4 and turn it into a **professional repository**: version-controlled Fabric items, a tested Python package, data quality checks, linting, automated CI on every PR, and promotion from Dev to Prod.
 
+!!! tip "In plain words"
+    This project ties the section together: you create a Git repository with tested Python code and Fabric items, add quality gates (ruff, pytest, pre-commit), run CI on GitHub Actions, connect a Fabric workspace to the repo, work through PRs like a team and promote to a Prod workspace. It's the workflow most data teams use daily.
+
+<div class="walk" data-title="What you&#x27;ll build, end to end" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Laptop<small>src/, tests/, notebooks</small></span><span class="ar">git push</span><span class="bx c-green">GitHub repo</span></div></div>
+<p class="say" markdown="1">You create a project with source code, tests and Fabric item definitions, and push it to GitHub.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Pull request</span><span class="ar">triggers</span><span class="bx c-yellow">GitHub Actions<small>ruff · pytest</small></span></div></div>
+<p class="say" markdown="1">Each PR runs linting and tests. Branch protection blocks merging until they pass.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">main branch</span><span class="ar">Fabric Git integration</span><span class="bx c-purple">Dev workspace</span></div></div>
+<p class="say" markdown="1">The Dev workspace is connected to `main`. After merge, you update the workspace from Git.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Dev</span><span class="ar">deployment pipeline / fabric-cicd</span><span class="bx c-purple">Prod workspace</span></div></div>
+<p class="say" markdown="1">A deployment pipeline (or `fabric-cicd` in Actions) promotes the change to Prod with environment-specific settings.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Prod</span><span class="ar">documented in</span><span class="bx c-ghost">README + ADRs<small>your interview story</small></span></div></div>
+<p class="say" markdown="1">You finish with a README and ADRs, so you can explain every decision in an interview.</p>
+</div>
+</div>
+
+
 At the end you'll have something you can show in an interview and explain line by line.
 
 ## What you'll build
@@ -179,3 +206,28 @@ log.info("silver_orders written for %s: %d rows", load_date, silver.count())
 > "I put our Fabric sales pipeline under Git using workspace Git integration with GitHub. Business logic lives in a small Python package with pytest unit tests, packaged as a wheel and installed through a Fabric Environment, so notebooks are just orchestration. Every PR runs pre-commit (ruff, mypy) and tests in GitHub Actions, and main is protected. Data quality checks run inside the pipeline: blocking failures stop the load and alert, bad rows are quarantined with a reason, and results are logged to a Delta table. Changes are developed in feature workspaces, merged via PR, and promoted Dev → Prod with a deployment pipeline that rebinds the default lakehouse. It's documented with a README, ADRs and a runbook."
 
 That paragraph touches every lesson in this section. Practise saying it in under two minutes.
+
+## Worked example: your demo script for an interviewer
+
+1. Show the repo: `src/`, `tests/`, `.github/workflows/ci.yml`, `README.md`.
+2. Open a small PR live; CI turns green in about a minute.
+3. Merge; show the Dev workspace picking up the change from Git.
+4. Deploy to Prod; show the deployment rule swapping the lakehouse.
+5. Point at the ADR explaining why you chose Git integration + deployment pipelines.
+
+Five minutes, and it shows Git, testing, CI/CD and Fabric ALM in one story.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Skipping tests because 'it's just a demo' | The tests and CI are the point of this project. |
+| Connecting Prod directly to Git main | Connect Dev to Git; promote to Prod via deployment. |
+| No README | Reviewers judge the project by its README first. |
+
+## Recap
+
+- Repo + tests + pre-commit + CI = safe changes.
+- Fabric Git integration for Dev; deployment pipelines or fabric-cicd for Test/Prod.
+- PR-based teamwork with branch protection.
+- Document decisions; practise telling the story.

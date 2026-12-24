@@ -8,6 +8,34 @@ time: 50 min
 
 Sometimes no built-in function does what you need: a custom checksum, a business rule with ten branches, a call into a Python library. A **UDF** (user-defined function) lets you run your own Python code on every row. It's powerful, and it's also the most common reason PySpark jobs are slow. This lesson shows how to write UDFs, why they're slow, and the faster alternatives.
 
+!!! tip "In plain words"
+    A UDF is a little Python helper you ask Spark to run on every row. The catch: every row has to
+    leave Spark's fast engine, travel to Python and come back. A **pandas UDF** sends rows in big
+    batches instead of one by one, which is much faster. A **built-in** function skips the trip entirely.
+
+<div class="walk" data-title="Play the flow: the cost of a Python UDF" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Spark JVM</span><span class="ar"></span><span class="bx c-ghost">2. Serialise</span><span class="ar"></span><span class="bx c-ghost">3. Python runs</span><span class="ar"></span><span class="bx c-ghost">4. Send back</span><span class="ar"></span><span class="bx c-ghost">5. pandas UDF</span></div><div class="dg-row"><span class="bx c-ghost left"><code>rows in Tungsten binary format</code></span></div></div>
+<p class="say" markdown="1">Data lives in the fast JVM engine.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Spark JVM</span><span class="ar hot"></span><span class="bx c-yellow">2. Serialise</span><span class="ar"></span><span class="bx c-ghost">3. Python runs</span><span class="ar"></span><span class="bx c-ghost">4. Send back</span><span class="ar"></span><span class="bx c-ghost">5. pandas UDF</span></div><div class="dg-row"><span class="bx c-ghost left"><code>row → pickle → socket</code></span></div></div>
+<p class="say" markdown="1">For a plain UDF each row is converted and sent to a Python worker process.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Spark JVM</span><span class="ar"></span><span class="bx c-green">2. Serialise</span><span class="ar hot"></span><span class="bx c-yellow">3. Python runs</span><span class="ar"></span><span class="bx c-ghost">4. Send back</span><span class="ar"></span><span class="bx c-ghost">5. pandas UDF</span></div><div class="dg-row"><span class="bx c-ghost left"><code>my_func(value)</code></span></div></div>
+<p class="say" markdown="1">Your function runs once per row in Python: slow, and Catalyst can't optimise inside it.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Spark JVM</span><span class="ar"></span><span class="bx c-green">2. Serialise</span><span class="ar"></span><span class="bx c-green">3. Python runs</span><span class="ar hot"></span><span class="bx c-yellow">4. Send back</span><span class="ar"></span><span class="bx c-ghost">5. pandas UDF</span></div><div class="dg-row"><span class="bx c-ghost left"><code>result → pickle → JVM</code></span></div></div>
+<p class="say" markdown="1">The result travels back and is converted again.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Spark JVM</span><span class="ar"></span><span class="bx c-green">2. Serialise</span><span class="ar"></span><span class="bx c-green">3. Python runs</span><span class="ar"></span><span class="bx c-green">4. Send back</span><span class="ar hot"></span><span class="bx c-yellow">5. pandas UDF</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Arrow batch of 10,000 rows → pandas Series → vectorised</code></span></div></div>
+<p class="say" markdown="1">pandas UDFs ship columnar Arrow batches and run vectorised pandas code: often 10× faster or more.</p>
+</div>
+</div>
+
 ## Rule number one
 
 <div class="keyidea" markdown="1">
@@ -210,6 +238,39 @@ df.select(
     F.array_max("scores").alias("best"),
 ).show()
 ```
+
+## Worked example
+
+Same rule three ways: "mask all but the last 4 digits of a phone number".
+
+```python
+df = spark.createDataFrame([("9876543210",)], ["phone"])
+
+# 1) plain UDF (slowest)
+mask = F.udf(lambda s: "*" * (len(s) - 4) + s[-4:], "string")
+# 2) pandas UDF (batches)
+@F.pandas_udf("string")
+def mask_pd(s: pd.Series) -> pd.Series:
+    return s.str[-4:].radd("******")
+# 3) built-in (fastest, no Python at all)
+builtin = F.concat(F.expr("repeat('*', length(phone) - 4)"), F.substring("phone", -4, 4))
+
+df.select(mask("phone").alias("udf"), mask_pd("phone").alias("pandas"), builtin.alias("builtin")).show()
+```
+
+| udf | pandas | builtin |
+|---|---|---|
+| \*\*\*\*\*\*3210 | \*\*\*\*\*\*3210 | \*\*\*\*\*\*3210 |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| UDF for logic a built-in already does | Job is many times slower | Check `F.` functions and `F.expr` first |
+| Wrong return type on the UDF | Silent nulls in the output | Declare the exact return type and test on a sample |
+| Not handling `None` inside a UDF | `TypeError` kills the job on one null row | Guard: `if s is None: return None` |
+| Calling an API per row inside a UDF | Millions of HTTP calls, rate limits, retries | Batch with `mapInPandas` or do lookups before Spark |
+
 
 ## Practice
 

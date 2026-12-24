@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:140"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../09-engineering-basics/index.html">🛠️ Engineering Basics</a><i>/</i><span>Writing professional code</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 18 of 21</span><span class="pill">⏱ 75 min</span><span class="pill">▶ 1 step-through</span><span class="pill">🧭 5 diagrams</span><span class="pill">✍ 4 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="09-engineering-basics/18-project-structure-packaging.html"><h1 id="project-structure-and-packaging">Project structure and packaging</h1>
 <p>A data project usually starts as one notebook. Six months later it's 40 notebooks, each with its own copy of <code>clean_phone_number()</code>, three slightly different date parsers, and no tests. <strong>Structure</strong> fixes that: shared logic lives in one <strong>Python package</strong>, written once, tested once, and installed wherever it's needed: your laptop, CI, an Airflow worker, a container, or a <strong>Fabric Environment</strong>.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>As code grows, a tidy layout keeps it findable: source code in <code>src/</code>, tests in <code>tests/</code>, settings in <code>pyproject.toml</code>. Packaging your code as a <strong>wheel</strong> (<code>.whl</code>) means you can install the same, versioned library on your laptop, in CI and in a Fabric Environment, instead of copy-pasting functions between notebooks.</p>
+</div>
 <h2 id="a-standard-layout">A standard layout</h2>
 <div class="highlight"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang"></span></div><pre><span></span><code>sales-etl/
 ├── README.md                    ← what it is, how to run it (Lesson 19)
@@ -250,6 +254,45 @@ sales-etl<span class="w"> </span>silver<span class="w"> </span>--day<span class=
 <li>No leftover <code>display()</code> of huge DataFrames, no commented-out experiments.</li>
 <li>Name items consistently: <code>nb_</code> notebooks, <code>pl_</code> pipelines, <code>lh_</code> lakehouses, <code>env_</code> environments, <code>sm_</code> semantic models, layer and subject in the name: <code>nb_silver_orders</code>.</li>
 </ul>
+<h2 id="worked-example-sharing-helper-code-with-fabric">Worked example: sharing helper code with Fabric</h2>
+<ol>
+<li>Layout: <code>src/de_utils/clean.py</code>, <code>tests/test_clean.py</code>, <code>pyproject.toml</code> with <code>version = "1.2.0"</code>.</li>
+<li>Build: <code>python -m build</code> → <code>dist/de_utils-1.2.0-py3-none-any.whl</code>.</li>
+<li>Upload the wheel to a Fabric <strong>Environment</strong> item as a custom library; publish.</li>
+<li>Attach the Environment to notebooks; use <code>from de_utils.clean import clean_orders</code>.</li>
+<li>Bug fix → bump to <code>1.2.1</code>, rebuild, update the Environment.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copy-pasting helper functions between notebooks</td>
+<td>Put shared code in a package and install it.</td>
+</tr>
+<tr>
+<td>Not bumping the version</td>
+<td>Follow semantic versioning so users know what changed.</td>
+</tr>
+<tr>
+<td>Importing from the repo root by accident</td>
+<td>Use the <code>src/</code> layout so tests run against the installed package.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Standard layout: <code>src/</code>, <code>tests/</code>, <code>pyproject.toml</code>, <code>README.md</code>.</li>
+<li><code>pyproject.toml</code> describes metadata, dependencies and tools.</li>
+<li>Build wheels with <code>python -m build</code>.</li>
+<li>SemVer: MAJOR.MINOR.PATCH.</li>
+<li>Fabric: install wheels via Environment items.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-where-does-it-go-easy">1. Where does it go? <span class="tag easy">Easy</span></h4>
@@ -292,6 +335,9 @@ sales-etl<span class="w"> </span>silver<span class="w"> </span>--day<span class=
 <li><a href="#versioning-semantic-versions">Versioning: semantic versions</a></li>
 <li><a href="#using-your-package-in-microsoft-fabric">Using your package in Microsoft Fabric</a></li>
 <li><a href="#notebook-hygiene-when-logic-must-stay-in-notebooks">Notebook hygiene (when logic must stay in notebooks)</a></li>
+<li><a href="#worked-example-sharing-helper-code-with-fabric">Worked example: sharing helper code with Fabric</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

@@ -19,6 +19,34 @@ In Section 3 you built three notebooks (`01_bronze`, `02_silver`, `03_gold`) tha
 
 This is the project to describe when an interviewer says "tell me about a pipeline you built".
 
+!!! tip "In plain words"
+    This project turns three notebooks that *work* into a pipeline that *runs itself*: it knows
+    which date to process, checks the data arrived, logs every run, warns without stopping on small
+    issues, stops on big ones, and tells you when something breaks.
+
+<div class="walk" data-title="Play the flow: the production pipeline" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Start + log</span><span class="ar"></span><span class="bx c-ghost">2. Data arrived?</span><span class="ar"></span><span class="bx c-ghost">3. Bronze → Silver → Gold</span><span class="ar"></span><span class="bx c-ghost">4. Checks</span><span class="ar"></span><span class="bx c-ghost">5. Finish</span></div><div class="dg-row"><span class="bx c-ghost left"><code>run_date param → run_log 'running'</code></span></div></div>
+<p class="say" markdown="1">Each run gets a date and a log row.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start + log</span><span class="ar hot"></span><span class="bx c-yellow">2. Data arrived?</span><span class="ar"></span><span class="bx c-ghost">3. Bronze → Silver → Gold</span><span class="ar"></span><span class="bx c-ghost">4. Checks</span><span class="ar"></span><span class="bx c-ghost">5. Finish</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Get Metadata: Files/landing/{run_date}/ exists?</code></span></div></div>
+<p class="say" markdown="1">No file → wait or fail clearly, instead of processing nothing.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start + log</span><span class="ar"></span><span class="bx c-green">2. Data arrived?</span><span class="ar hot"></span><span class="bx c-yellow">3. Bronze → Silver → Gold</span><span class="ar"></span><span class="bx c-ghost">4. Checks</span><span class="ar"></span><span class="bx c-ghost">5. Finish</span></div><div class="dg-row"><span class="bx c-blue">01_bronze</span><span class="ar"></span><span class="bx c-blue">02_silver</span><span class="ar"></span><span class="bx c-blue">03_gold</span></div></div>
+<p class="say" markdown="1">Three Notebook activities, each idempotent for `run_date`, each returning row counts.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start + log</span><span class="ar"></span><span class="bx c-green">2. Data arrived?</span><span class="ar"></span><span class="bx c-green">3. Bronze → Silver → Gold</span><span class="ar hot"></span><span class="bx c-yellow">4. Checks</span><span class="ar"></span><span class="bx c-ghost">5. Finish</span></div><div class="dg-row"><span class="bx c-ghost left"><code>warn if rows < 50% of 7-day avg; fail if 0</code></span></div></div>
+<p class="say" markdown="1">Non-blocking warnings vs blocking failures.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start + log</span><span class="ar"></span><span class="bx c-green">2. Data arrived?</span><span class="ar"></span><span class="bx c-green">3. Bronze → Silver → Gold</span><span class="ar"></span><span class="bx c-green">4. Checks</span><span class="ar hot"></span><span class="bx c-yellow">5. Finish</span></div><div class="dg-row"><span class="bx c-green">run_log 'succeeded'</span><span class="bx c-red">or handler: log + alert + Fail</span></div></div>
+<p class="say" markdown="1">Success updates the log; any failure goes through one handler.</p>
+</div>
+</div>
+
 ## The finished pipeline
 
 <div class="dg">
@@ -279,6 +307,15 @@ To reload a range of days (say after fixing a Silver bug), build `pl_shop_backfi
 
 Because every step is idempotent and keyed on `run_date`, backfilling is just "run the daily pipeline for each day", the same pattern as lesson 13.
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Notebooks that read `today()` instead of `run_date` | Backfills and re-runs process the wrong day | Everything keyed on the `run_date` parameter |
+| Testing only the happy path | First real failure surprises you in prod | Test missing file, bad data, and re-run-twice |
+| Backfill by editing the daily pipeline | Risky changes to production | Separate backfill pipeline that loops dates and calls the daily one |
+
+
 ## Check your understanding
 
 <div class="q" markdown="1">
@@ -314,3 +351,9 @@ Add a **Copy activity** (REST source → `bronze_prices`) after `if_data_arrived
 ## How to talk about this in an interview
 
 > "I orchestrated a Bronze-Silver-Gold pipeline in Microsoft Fabric Data Factory. The run date is a parameter, defaulting to yesterday from the trigger time, so any day can be re-run or backfilled through a ForEach that invokes the same pipeline. Before doing work, a Get Metadata check confirms the day's files have landed, and fails fast with a 'data late' error if not. Three notebooks run with tuned retries and a shared Spark session; each logs Started/Succeeded/Failed rows to a run-log Delta table and returns JSON through its exit value. Silver has a quality gate: hard failure above 25% quarantined rows, a Teams warning above 5%. Gold runs a reconciliation check before the semantic model refresh, so the report never shows partial data. A single failure handler hangs off the last activity on 'failed or skipped', posts the actual error to Teams, then a Fail activity keeps the run red. It's scheduled daily with failure notifications, and weekly OPTIMIZE runs in a separate maintenance pipeline."
+
+## Recap
+
+- A production pipeline = parameters + arrival check + idempotent steps + checks + run log + one failure handler.
+- Backfills = a loop that calls the same daily pipeline for each date.
+- Describe it in interviews with the numbers: run time, rows, SLA, and how failures are handled.

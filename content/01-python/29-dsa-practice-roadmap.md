@@ -8,6 +8,13 @@ time: ongoing
 
 Data engineering coding rounds are usually **LeetCode Easy–Medium** plus Python string/dict manipulation. You don't need to grind 500 problems. Solve the list below well, twice.
 
+<div class="keyidea" markdown="1">
+**In plain English:** you don't need hundreds of problems. You need about 60 well-chosen ones, each solved **twice**: once to learn it, and again a week later from a blank page. Spend at most 25 minutes stuck before reading the solution, then close it and write the code yourself. Track every problem with its **pattern**, so you practise recognising patterns, not memorising answers.
+
+**Analogy:** learning to drive. Ten lessons where you actually drive beat a hundred hours of watching videos. Repeating the tricky junction is what makes it automatic.
+</div>
+
+
 ## How to practise
 
 1. **Set a 25-minute timer** per problem. Stuck at 25? Read the hint/solution, then **close it and re-type it from memory**.
@@ -228,6 +235,54 @@ def check_header(header_line, expected):
 ```
 </details>
 </div>
+
+<!-- selfcontained -->
+## The practice loop for one problem
+
+<div class="walk" data-title="One problem, start to finish (about 45 minutes)" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">0–5 min<small>Understand</small></span><span class="ar">→</span><span class="bx c-grey">restate it · 2 examples by hand · edge cases</span></div></div>
+<p class="say" markdown="1">Read the problem twice. Write the input, the output and two tiny examples **by hand**. Note the constraints (how big is n?).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">5–10 min<small>Match + plan</small></span><span class="ar">→</span><span class="bx c-grey">brute force + its Big-O · name a pattern · plan in plain words</span></div></div>
+<p class="say" markdown="1">Say the brute force out loud and its complexity. Then use the [pattern picker](28d-how-to-identify-the-pattern.html) to name a better approach. Write the plan as 3–5 comment lines.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">10–25 min<small>Code + dry run</small></span><span class="ar">→</span><span class="bx c-grey">code the plan · trace it on the small example · run the tests</span></div></div>
+<p class="say" markdown="1">Code it, then **dry-run** it line by line like the ▶ players in these notes. Only then press Run.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-red">stuck at 25 min?</span><span class="ar">→</span><span class="bx c-grey">read the hint/solution · close it · rewrite from memory</span></div></div>
+<p class="say" markdown="1">Being stuck longer teaches little. Read the idea (not the code if you can avoid it), close the tab and write it yourself. Mark the problem "redo".</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">after<small>Log it</small></span><span class="ar">→</span><span class="bx c-grey">pattern · clue that gave it away · mistake made · redo date (+7 days)</span></div></div>
+<p class="say" markdown="1">One line in your tracker. The **clue** column is what trains recognition. Re-solve every "redo" problem a week later from a blank page.</p>
+</div>
+</div>
+
+## Common mistakes (and how to fix them)
+
+**1. Grinding volume instead of repetition.** 60 problems solved twice beat 200 solved once. Schedule the second attempt.
+
+**2. Reading solutions too early (or too late).** Under 10 minutes you haven't really tried; over 30 you're wasting time. Aim for about 25.
+
+**3. Copying the solution's code.** Read the idea, close it, write your own. If you can't, you don't understand it yet.
+
+**4. Skipping easy problems.** Data engineering rounds are mostly Easy–Medium plus string/dict work. Fluency on Easy is what gets you through.
+
+**5. Only solving, never explaining.** Interviews grade how you talk through the problem. Practise saying the plan and the Big-O out loud.
+
+**6. Ignoring Python fluency.** Many DE screens are "parse this log / group these records" rather than graph theory. Keep doing the data-flavoured questions below.
+
+## Recap
+
+- About 60 core problems, each solved twice (learn it, then redo from blank a week later).
+- Use the loop: understand → match + plan → code + dry run → (stuck at 25 min? read, close, rewrite) → log it.
+- Track the pattern and the clue for every problem.
+- Practise explaining out loud and stating Big-O.
+- Mix in data-engineering-flavoured Python questions; that's what DE interviews lean on.
 
 ## Next step
 

@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:140"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../09-engineering-basics/index.html">🛠️ Engineering Basics</a><i>/</i><span>Containers with Docker</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 8 of 21</span><span class="pill">⏱ 80 min</span><span class="pill">🎬 1 animation</span><span class="pill">🧭 2 diagrams</span><span class="pill">✍ 5 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="09-engineering-basics/08-docker-images-containers.html"><h1 id="docker-images-containers-and-the-dockerfile">Docker: images, containers and the Dockerfile</h1>
 <p>"It works on my machine" is the oldest excuse in software. Your laptop has Python 3.12, pandas 2.2 and a particular ODBC driver; the server has Python 3.9 and pandas 1.5, and the job crashes. <strong>Docker</strong> fixes this by packaging your code <strong>together with everything it needs</strong> (OS libraries, Python version, packages, config) into one <strong>image</strong> that runs identically on your laptop, a CI runner, a VM, or Kubernetes.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Docker packages your code with everything it needs (Python version, libraries, OS tools) into an <strong>image</strong>, like a frozen meal with the recipe built in. A <strong>container</strong> is that image running. Because the image is the same everywhere, "works on my machine" becomes "works on every machine".</p>
+</div>
 <p>In data engineering you'll use Docker to: run Airflow and Postgres locally, package ingestion jobs and APIs, give CI a reproducible environment, and run tools like dbt or Great Expectations. Fabric Spark itself runs in managed containers, so you don't build images for Fabric notebooks, but almost everything around them uses Docker.</p>
 <h2 id="image-vs-container">Image vs container</h2>
 <div class="dg">
@@ -310,6 +314,56 @@ docker<span class="w"> </span>pull<span class="w"> </span>mycompanyacr.azurecr.i
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example-containerising-a-small-ingestion-script">Worked example: containerising a small ingestion script</h2>
+<div class="highlight"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">Dockerfile</span></div><pre><span></span><code><span class="k">FROM</span><span class="w"> </span><span class="s">python:3.12-slim</span>
+<span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
+<span class="k">COPY</span><span class="w"> </span>requirements.txt<span class="w"> </span>.
+<span class="k">RUN</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+<span class="k">COPY</span><span class="w"> </span>src/<span class="w"> </span>./src/
+<span class="k">USER</span><span class="w"> </span><span class="s">1000</span>
+<span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"python"</span><span class="p">,</span><span class="w"> </span><span class="s2">"-m"</span><span class="p">,</span><span class="w"> </span><span class="s2">"src.ingest"</span><span class="p">]</span>
+</code></pre></div>
+
+<div class="highlight"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">Terminal</span></div><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>ingest:1.0<span class="w"> </span>.
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-e<span class="w"> </span><span class="nv">API_URL</span><span class="o">=</span>https://api.example.com<span class="w"> </span>ingest:1.0
+</code></pre></div>
+
+<p>Requirements are copied <strong>before</strong> the code so the slow <code>pip install</code> layer is cached when only code changes.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copying code before installing requirements</td>
+<td>Copy <code>requirements.txt</code> first to reuse the cache.</td>
+</tr>
+<tr>
+<td>Baking secrets into images</td>
+<td>Pass secrets at runtime (env vars, mounted files, Key Vault).</td>
+</tr>
+<tr>
+<td>Using <code>latest</code> tags in production</td>
+<td>Pin versions: <code>python:3.12-slim</code>, <code>ingest:1.0.3</code>.</td>
+</tr>
+<tr>
+<td>Running as root</td>
+<td>Add a non-root <code>USER</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Image = template (layers); container = running instance.</li>
+<li>Dockerfile: FROM, WORKDIR, COPY, RUN, CMD.</li>
+<li>Layer order matters for caching.</li>
+<li>Registries (Docker Hub, Azure Container Registry) store images.</li>
+<li>Fabric runs Spark itself; Docker helps for local dev, APIs and jobs around Fabric.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-image-or-container-easy">1. Image or container? <span class="tag easy">Easy</span></h4>
@@ -378,6 +432,9 @@ docker<span class="w"> </span>pull<span class="w"> </span>mycompanyacr.azurecr.i
 <li><a href="#smaller-safer-images">Smaller, safer images</a></li>
 <li><a href="#sharing-images-registries">Sharing images: registries</a></li>
 <li><a href="#where-docker-fits-around-microsoft-fabric">Where Docker fits around Microsoft Fabric</a></li>
+<li><a href="#worked-example-containerising-a-small-ingestion-script">Worked example: containerising a small ingestion script</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

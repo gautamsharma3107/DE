@@ -8,6 +8,12 @@ time: 50 min
 
 Aggregate functions squash many rows into one summary value. This is how every report and dashboard number is made.
 
+<div class="keyidea" markdown="1">
+**In plain English:** aggregates turn many rows into one number (a count, a total, an average). `GROUP BY` does that *per group*, for example one total per department. `HAVING` then filters those group results, the way WHERE filters rows.
+
+**By the end you can:** answer "how many / how much per X" questions, and know exactly when to use WHERE and when to use HAVING.
+</div>
+
 ## Aggregate functions
 
 | Function | Returns |
@@ -123,6 +129,37 @@ And here is the whole pipeline again — now you can read every step, including 
 
 <div class="viz" data-viz="sql-exec-order"></div>
 
+## Watch the whole pipeline
+
+One query, every step. Watch rows get filtered, bucketed, squashed and filtered again.
+
+<div class="walk" data-title="The whole pipeline: WHERE → GROUP BY → HAVING" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">FROM</span><span class="ar"></span><span class="bx round c-ghost">WHERE</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">aggregate</span><span class="ar"></span><span class="bx round c-ghost">HAVING</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY</span></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>salary</th></tr><tr><td>Priya</td><td>1</td><td>250000</td></tr><tr><td>Rahul</td><td>1</td><td>150000</td></tr><tr><td>Asha</td><td>2</td><td>170000</td></tr><tr><td>Vikram</td><td>2</td><td>120000</td></tr><tr><td>Meena</td><td>2</td><td>120000</td></tr><tr><td>Arjun</td><td>3</td><td>110000</td></tr><tr><td>Kavya</td><td>3</td><td>75000</td></tr><tr><td>Rohan</td><td>3</td><td>80000</td></tr><tr><td>Neha</td><td>4</td><td>90000</td></tr><tr><td>Gautam</td><td><i>NULL</i></td><td>95000</td></tr></table></div></div>
+<p class="say" markdown="1">The query: <code>SELECT dept_id, COUNT(*) AS staff, AVG(salary) AS avg_sal FROM employees WHERE salary &gt; 80000 GROUP BY dept_id HAVING COUNT(*) &gt;= 2 ORDER BY avg_sal DESC</code>. Step 1, FROM: all 10 rows.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-blue">WHERE</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">aggregate</span><span class="ar"></span><span class="bx round c-ghost">HAVING</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY</span></div><div class="dg-row"><code>WHERE salary &gt; 80000</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>salary</th></tr><tr class="hl-g"><td>Priya</td><td>1</td><td>250000</td></tr><tr class="hl-g"><td>Rahul</td><td>1</td><td>150000</td></tr><tr class="hl-g"><td>Asha</td><td>2</td><td>170000</td></tr><tr class="hl-g"><td>Vikram</td><td>2</td><td>120000</td></tr><tr class="hl-g"><td>Meena</td><td>2</td><td>120000</td></tr><tr class="hl-g"><td>Arjun</td><td>3</td><td>110000</td></tr><tr class="hl-r"><td>Kavya</td><td>3</td><td>75000</td></tr><tr class="hl-r"><td>Rohan</td><td>3</td><td>80000</td></tr><tr class="hl-g"><td>Neha</td><td>4</td><td>90000</td></tr><tr class="hl-g"><td>Gautam</td><td><i>NULL</i></td><td>95000</td></tr></table></div></div>
+<p class="say" markdown="1"><b>WHERE filters individual rows</b>, before any grouping. Kavya (75000) and Rohan (80000, not <i>greater than</i> 80000) are dropped.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-blue">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">aggregate</span><span class="ar"></span><span class="bx round c-ghost">HAVING</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY</span></div><div class="dg-row"><code>GROUP BY dept_id</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>salary</th></tr><tr class="hl-b"><td>Priya</td><td>1</td><td>250000</td></tr><tr class="hl-b"><td>Rahul</td><td>1</td><td>150000</td></tr><tr class="hl-y"><td>Asha</td><td>2</td><td>170000</td></tr><tr class="hl-y"><td>Vikram</td><td>2</td><td>120000</td></tr><tr class="hl-y"><td>Meena</td><td>2</td><td>120000</td></tr><tr class="hl-g"><td>Arjun</td><td>3</td><td>110000</td></tr><tr class="hl-p"><td>Neha</td><td>4</td><td>90000</td></tr><tr class="hl-x"><td>Gautam</td><td><i>NULL</i></td><td>95000</td></tr></table></div></div>
+<p class="say" markdown="1"><b>GROUP BY</b> puts rows with the same <code>dept_id</code> into the same bucket (one colour per bucket). NULL forms its own bucket.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-green">GROUP BY</span><span class="ar"></span><span class="bx round c-blue">aggregate</span><span class="ar"></span><span class="bx round c-ghost">HAVING</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY</span></div><div class="dg-row"><code>COUNT(*), AVG(salary)</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>dept_id</th><th>staff</th><th>avg_sal</th></tr><tr class="hl-b"><td>1</td><td>2</td><td>200000</td></tr><tr class="hl-y"><td>2</td><td>3</td><td>136667</td></tr><tr class="hl-g"><td>3</td><td>1</td><td>110000</td></tr><tr class="hl-p"><td>4</td><td>1</td><td>90000</td></tr><tr class="hl-x"><td><i>NULL</i></td><td>1</td><td>95000</td></tr></table></div></div>
+<p class="say" markdown="1">Each bucket is squashed into <b>one row</b> by the aggregate functions. Individual names are gone now, which is why you can't SELECT <code>first_name</code> here.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-green">GROUP BY</span><span class="ar"></span><span class="bx round c-green">aggregate</span><span class="ar"></span><span class="bx round c-blue">HAVING</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY</span></div><div class="dg-row"><code>HAVING COUNT(*) &gt;= 2</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>dept_id</th><th>staff</th><th>avg_sal</th></tr><tr class="hl-g"><td>1</td><td>2</td><td>200000</td></tr><tr class="hl-g"><td>2</td><td>3</td><td>136667</td></tr><tr class="hl-r"><td>3</td><td>1</td><td>110000</td></tr><tr class="hl-r"><td>4</td><td>1</td><td>90000</td></tr><tr class="hl-r"><td><i>NULL</i></td><td>1</td><td>95000</td></tr></table></div></div>
+<p class="say" markdown="1"><b>HAVING filters groups</b>, after aggregation. Only buckets with at least 2 staff stay. (WHERE can't do this: COUNT doesn't exist yet when WHERE runs.)</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-green">GROUP BY</span><span class="ar"></span><span class="bx round c-green">aggregate</span><span class="ar"></span><span class="bx round c-green">HAVING</span><span class="ar"></span><span class="bx round c-green">SELECT</span><span class="ar"></span><span class="bx round c-blue">ORDER BY</span></div><div class="dg-row top nowrap"><table class="dt"><caption>result</caption><tr><th>dept_id</th><th>staff</th><th>avg_sal</th></tr><tr><td>1</td><td>2</td><td>200000</td></tr><tr><td>2</td><td>3</td><td>136667</td></tr></table></div></div>
+<p class="say" markdown="1">SELECT shapes the output and ORDER BY sorts it. Final answer: 2 departments.</p>
+</div>
+</div>
+
 ## Conditional aggregation (very important)
 
 Put a `CASE` **inside** an aggregate to compute many metrics in one pass. This is how you build pivot-style reports:
@@ -157,6 +194,70 @@ FROM order_items oi
 JOIN products p ON p.product_id = oi.product_id
 GROUP BY oi.order_id
 ORDER BY order_value DESC;</div>
+
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. Selecting a column that isn't grouped
+
+After GROUP BY there is one row per group. A column like `first_name` has many values in a group, so which one should it show? PostgreSQL, SQL Server and Fabric throw an error. SQLite and MySQL quietly pick one at random, which is worse.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT dept_id, first_name, COUNT(*) FROM employees GROUP BY dept_id;</div>
+
+**✅ Right:** Every selected column must be in GROUP BY or inside an aggregate:
+
+<div class="sqlplay">SELECT dept_id, COUNT(*) AS staff, MAX(salary) AS top_salary FROM employees GROUP BY dept_id;</div>
+
+### 2. Filtering an aggregate in WHERE
+
+WHERE runs before grouping, so `COUNT(*)` doesn't exist yet. You get an error.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT dept_id, COUNT(*) FROM employees WHERE COUNT(*) > 1 GROUP BY dept_id;</div>
+
+**✅ Right:** Use HAVING for conditions on aggregates:
+
+<div class="sqlplay">SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id HAVING COUNT(*) > 1;</div>
+
+### 3. COUNT(column) vs COUNT(*)
+
+`COUNT(*)` counts rows. `COUNT(email)` counts only rows where email is **not NULL**. That difference is often exactly the bug.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT COUNT(*) AS all_rows, COUNT(email) AS with_email, COUNT(dept_id) AS with_dept FROM employees;</div>
+
+**✅ Right:** Pick deliberately. `COUNT(DISTINCT x)` counts unique non-NULL values.
+
+<div class="sqlplay">SELECT COUNT(DISTINCT dept_id) AS departments_used FROM employees;</div>
+
+### 4. AVG ignores NULLs
+
+AVG, SUM, MIN and MAX skip NULLs. If NULL really means zero, AVG will be too high. Decide what NULL means and say it with COALESCE.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT AVG(bonus) FROM (SELECT 100 AS bonus UNION ALL SELECT NULL UNION ALL SELECT 200);</div>
+
+**✅ Right:** If missing means 0:
+
+<div class="sqlplay">SELECT AVG(COALESCE(bonus, 0)) FROM (SELECT 100 AS bonus UNION ALL SELECT NULL UNION ALL SELECT 200);</div>
+
+### 5. Using HAVING when WHERE would do
+
+HAVING without an aggregate works, but it groups *every* row first and filters later. Filter rows early with WHERE; it's clearer and faster.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id HAVING dept_id IN (1, 2);</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT dept_id, COUNT(*) FROM employees WHERE dept_id IN (1, 2) GROUP BY dept_id;</div>
 
 ## Practice
 
@@ -275,3 +376,37 @@ GROUP BY month, country;
 - `GROUP BY` makes one row per group; every selected column is grouped or aggregated.
 - `WHERE` filters rows before grouping; `HAVING` filters groups after.
 - `SUM(CASE WHEN … THEN 1 ELSE 0 END)` = conditional counts / pivots.
+
+### Cheat card
+
+```sql
+SELECT dept_id,
+       COUNT(*)            AS rows_in_group,
+       COUNT(DISTINCT x)   AS unique_x,
+       SUM(salary), AVG(salary), MIN(salary), MAX(salary),
+       SUM(CASE WHEN salary > 100000 THEN 1 ELSE 0 END) AS high_earners
+FROM employees
+WHERE  <row filter>          -- before grouping
+GROUP BY dept_id
+HAVING <group filter>        -- after grouping, can use aggregates
+-- FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>Which rows does WHERE see, and which does HAVING see?</summary>
+
+WHERE sees individual rows (before grouping). HAVING sees one row per group (after aggregates are computed).
+</details>
+
+<details class="solution" markdown="1"><summary>COUNT(*) gives 10 and COUNT(email) gives 9. Why?</summary>
+
+One employee (Vikram) has a NULL email. COUNT(column) skips NULLs.
+</details>
+
+<details class="solution" markdown="1"><summary>How do you count high earners per department in one query?</summary>
+
+Conditional aggregation: `SUM(CASE WHEN salary > 100000 THEN 1 ELSE 0 END)` with `GROUP BY dept_id`.
+</details>

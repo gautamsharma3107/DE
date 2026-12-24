@@ -8,6 +8,12 @@ time: 45 min
 
 A **subquery** is a query inside another query, written in brackets. It lets you use the result of one question to answer another.
 
+<div class="keyidea" markdown="1">
+**In plain English:** a subquery is a query inside another query, in brackets. The inner one answers a small question ("what's the average salary?") and the outer one uses that answer. A *correlated* subquery re-asks the small question for every outer row.
+
+**By the end you can:** use subqueries that return one value, a list, or a whole table, and know when EXISTS beats IN.
+</div>
+
 ## 1. Scalar subquery: returns one value
 
 "Who earns more than the average?"
@@ -89,6 +95,29 @@ Conceptually it re-runs for every outer row, so it can be slow on large tables. 
 <div class="dg-cap">The inner query can't run alone; it needs a value (<code>e.dept_id</code>) from the current outer row. So, conceptually, it runs once per outer row, like a nested loop in Python. Good optimizers can rewrite it into a join, but don't count on it.</div>
 </div>
 
+### Watch a correlated subquery run
+
+The inner query is re-run for each outer row, using that row's department.
+
+<div class="walk" data-title="Correlated subquery: who earns more than their own department&#x27;s average?" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">outer row</span><span class="ar"></span><span class="bx round c-ghost">inner query (per row)</span><span class="ar"></span><span class="bx round c-ghost">compare</span><span class="ar"></span><span class="bx round c-ghost">result</span></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>salary</th></tr><tr><td>Priya</td><td>1</td><td>250000</td></tr><tr><td>Rahul</td><td>1</td><td>150000</td></tr><tr><td>Asha</td><td>2</td><td>170000</td></tr><tr><td>Vikram</td><td>2</td><td>120000</td></tr><tr><td>Meena</td><td>2</td><td>120000</td></tr><tr><td>Arjun</td><td>3</td><td>110000</td></tr><tr><td>Kavya</td><td>3</td><td>75000</td></tr><tr><td>Rohan</td><td>3</td><td>80000</td></tr><tr><td>Neha</td><td>4</td><td>90000</td></tr></table></div></div>
+<p class="say" markdown="1">Query: <code>SELECT first_name, salary FROM employees e WHERE salary &gt; (SELECT AVG(salary) FROM employees WHERE dept_id = e.dept_id)</code>. The inner query mentions <code>e.dept_id</code> from the outer row, so it must re-run <b>for every outer row</b>.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">outer row</span><span class="ar"></span><span class="bx round c-blue">inner query (per row)</span><span class="ar"></span><span class="bx round c-ghost">compare</span><span class="ar"></span><span class="bx round c-ghost">result</span></div><div class="dg-row"><code>SELECT AVG(salary) FROM employees WHERE dept_id = 1  →  200000</code></div><div class="dg-row top nowrap"><table class="dt"><caption>inner query sees dept 1 only</caption><tr><th>first_name</th><th>dept_id</th><th>salary</th></tr><tr class="hl-b"><td>Priya</td><td>1</td><td>250000</td></tr><tr class="hl-b"><td>Rahul</td><td>1</td><td>150000</td></tr></table></div></div>
+<p class="say" markdown="1">Take Priya (dept 1). The inner query computes the average for dept 1 only: (250000 + 150000) / 2 = 200000.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">outer row</span><span class="ar"></span><span class="bx round c-green">inner query (per row)</span><span class="ar"></span><span class="bx round c-blue">compare</span><span class="ar"></span><span class="bx round c-ghost">result</span></div><div class="dg-row"><code>salary &gt; dept_avg ?</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>salary</th><th>dept_avg</th><th>verdict</th></tr><tr class="hl-g"><td>Priya</td><td>1</td><td>250000</td><td>200000</td><td>keep</td></tr><tr class="hl-r"><td>Rahul</td><td>1</td><td>150000</td><td>200000</td><td>drop</td></tr><tr class="hl-g"><td>Asha</td><td>2</td><td>170000</td><td>136667</td><td>keep</td></tr><tr class="hl-r"><td>Vikram</td><td>2</td><td>120000</td><td>136667</td><td>drop</td></tr><tr class="hl-r"><td>Meena</td><td>2</td><td>120000</td><td>136667</td><td>drop</td></tr><tr class="hl-g"><td>Arjun</td><td>3</td><td>110000</td><td>88333</td><td>keep</td></tr><tr class="hl-r"><td>Kavya</td><td>3</td><td>75000</td><td>88333</td><td>drop</td></tr><tr class="hl-r"><td>Rohan</td><td>3</td><td>80000</td><td>88333</td><td>drop</td></tr><tr class="hl-r"><td>Neha</td><td>4</td><td>90000</td><td>90000</td><td>drop</td></tr></table></div></div>
+<p class="say" markdown="1">Each row gets its <b>own</b> department average to compare against. Green rows beat their department's average.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">outer row</span><span class="ar"></span><span class="bx round c-green">inner query (per row)</span><span class="ar"></span><span class="bx round c-green">compare</span><span class="ar"></span><span class="bx round c-blue">result</span></div><div class="dg-row top nowrap"><table class="dt"><caption>result</caption><tr><th>first_name</th><th>dept_id</th><th>salary</th></tr><tr><td>Priya</td><td>1</td><td>250000</td></tr><tr><td>Asha</td><td>2</td><td>170000</td></tr><tr><td>Arjun</td><td>3</td><td>110000</td></tr></table></div></div>
+<p class="say" markdown="1">Result: 3 people. Gautam never appeared: his <code>dept_id</code> is NULL, so the inner average is NULL and the comparison is UNKNOWN.</p>
+</div>
+</div>
+
 ## 5. EXISTS / NOT EXISTS
 
 `EXISTS (subquery)` is TRUE if the subquery returns at least one row. It stops at the first match.
@@ -130,6 +159,66 @@ Step through all three kinds — pay attention to how many times the inner query
 
 - Many subqueries can be rewritten as joins; optimizers often produce the same plan.
 - Deeply nested subqueries are hard to read. The next lesson's **CTEs** solve that.
+
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. A scalar subquery that returns more than one row
+
+When you write `= (subquery)`, the subquery must return exactly one value. PostgreSQL and SQL Server raise an error if it returns several; SQLite silently uses the first, which hides the bug.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name FROM employees
+WHERE dept_id = (SELECT dept_id FROM departments WHERE location IS NOT NULL);</div>
+
+**✅ Right:** Use IN for a list:
+
+<div class="sqlplay">SELECT first_name FROM employees
+WHERE dept_id IN (SELECT dept_id FROM departments WHERE location IS NOT NULL);</div>
+
+### 2. NOT IN with NULLs from the subquery
+
+If the subquery returns any NULL, `NOT IN` returns nothing. `employees.dept_id` contains a NULL (Gautam).
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT dept_name FROM departments
+WHERE dept_id NOT IN (SELECT dept_id FROM employees);</div>
+
+**✅ Right:** `NOT EXISTS` is NULL-safe and usually just as fast:
+
+<div class="sqlplay">SELECT dept_name FROM departments d
+WHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.dept_id);</div>
+
+### 3. Forgetting the alias on a derived table
+
+A subquery in FROM must have a name in PostgreSQL, SQL Server and Fabric.
+
+**❌ Wrong:**
+
+<div class="sqlplay">-- fails on SQL Server / Fabric:
+-- SELECT AVG(n) FROM (SELECT COUNT(*) AS n FROM orders GROUP BY customer_id);
+SELECT AVG(n) FROM (SELECT COUNT(*) AS n FROM orders GROUP BY customer_id) AS per_customer;</div>
+
+Always give derived tables an alias (as above).
+
+### 4. Using a correlated subquery where a join or window would do
+
+A correlated subquery in SELECT can run once per row. Fine on small tables; slow on millions of rows unless the optimiser rewrites it. A window function computes the same thing in one pass.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name, salary,
+  (SELECT AVG(salary) FROM employees i WHERE i.dept_id = e.dept_id) AS dept_avg
+FROM employees e;</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT first_name, salary,
+  AVG(salary) OVER (PARTITION BY dept_id) AS dept_avg
+FROM employees;</div>
 
 ## Practice
 
@@ -223,3 +312,33 @@ ORDER BY employee_id;
 - Scalar subquery → one value; `IN` subquery → a list; derived table → a temporary table in `FROM`.
 - Correlated subqueries reference the outer row (powerful, can be slow).
 - `EXISTS` / `NOT EXISTS` test for matching rows and are NULL-safe.
+
+### Cheat card
+
+```sql
+WHERE salary > (SELECT AVG(salary) FROM employees)        -- scalar: one value
+WHERE dept_id IN (SELECT dept_id FROM departments ...)     -- list
+FROM (SELECT ... GROUP BY ...) AS t                        -- derived table
+WHERE salary > (SELECT AVG(salary) FROM employees i
+                WHERE i.dept_id = e.dept_id)               -- correlated
+WHERE NOT EXISTS (SELECT 1 FROM b WHERE b.key = a.key)     -- NULL-safe anti-join
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>What makes a subquery *correlated*?</summary>
+
+It refers to a column from the outer query (like `e.dept_id`), so it has to be evaluated per outer row.
+</details>
+
+<details class="solution" markdown="1"><summary>Why prefer NOT EXISTS over NOT IN?</summary>
+
+NOT IN returns no rows if the subquery contains a NULL. NOT EXISTS doesn't have that problem.
+</details>
+
+<details class="solution" markdown="1"><summary>Where can a subquery appear?</summary>
+
+In SELECT (scalar), FROM (derived table), WHERE/HAVING (scalar, IN, EXISTS).
+</details>

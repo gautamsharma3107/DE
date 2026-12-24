@@ -8,6 +8,33 @@ time: 60 min
 
 Google Cloud (GCP) is famous in data circles for **BigQuery**, a serverless warehouse many companies adopt even if the rest of their stack is elsewhere. This lesson covers the core GCP data services and how they map to Azure and Fabric.
 
+!!! tip "In plain words"
+    Google Cloud's data stack centres on **BigQuery**, a serverless warehouse where you just write SQL and Google handles the machines. **Cloud Storage (GCS)** holds files, **IAM with service accounts** controls access, **Dataflow** runs Apache Beam pipelines for batch and streaming, and **Dataproc** gives managed Spark clusters. Projects are the main container, similar to Azure subscriptions.
+
+<div class="walk" data-title="A typical GCP data flow" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Source</span><span class="ar hot">upload</span><span class="bx c-yellow">GCS bucket<small>gs://sales-raw/</small></span></div></div>
+<p class="say" markdown="1">Files land in a Cloud Storage bucket, Google's object storage.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Events stream</span><span class="ar">publish</span><span class="bx c-purple">Pub/Sub topic</span></div></div>
+<p class="say" markdown="1">Real-time events go to **Pub/Sub**, Google's messaging service, roughly like Event Hubs or Kafka.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Pub/Sub + GCS</span><span class="ar">Beam pipeline</span><span class="bx c-green">Dataflow<small>autoscaling workers</small></span></div></div>
+<p class="say" markdown="1">**Dataflow** runs Apache Beam code for both batch and streaming, scaling workers automatically.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Dataflow</span><span class="ar">writes</span><span class="bx c-blue">BigQuery<small>partitioned + clustered tables</small></span></div></div>
+<p class="say" markdown="1">Results land in **BigQuery** tables, partitioned by date and clustered on frequently filtered columns.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Analyst / Looker</span><span class="ar">SQL</span><span class="bx c-blue">BigQuery<small>billed per bytes scanned or slots</small></span></div></div>
+<p class="say" markdown="1">Analysts query with SQL; cost is per bytes scanned (on-demand) or reserved slots.</p>
+</div>
+</div>
+
+
 ## The GCP data stack at a glance
 
 <div class="dg">
@@ -185,6 +212,33 @@ gcloud dataproc batches submit pyspark gs://acme-code/jobs/clean_orders.py \
 | Messaging | Event Hubs | Kinesis / MSK | Pub/Sub |
 | Managed Airflow | Fabric Airflow job | MWAA | Cloud Composer |
 | Catalog / governance | Purview / OneLake catalog | Glue Catalog / Lake Formation | Dataplex |
+
+## Worked example: cutting a BigQuery bill
+
+A dashboard runs `SELECT * FROM events WHERE event_date = CURRENT_DATE()` every 5 minutes on a 5 TB table.
+
+1. **Partition** the table by `event_date`, so each query scans one day instead of 5 TB.
+2. **Select only needed columns** instead of `*`; BigQuery is columnar, so fewer columns means fewer bytes.
+3. **Cluster** by `country` if the dashboard filters on it.
+4. Use the query validator's "This query will process X GB" estimate before saving.
+
+Bytes scanned can fall from terabytes to a few gigabytes per run.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `SELECT *` on large BigQuery tables | Select only the columns you need; you pay for every column read. |
+| No partition filter | Partition tables and set *require partition filter* on big ones. |
+| Using user accounts for pipelines | Use dedicated **service accounts** with narrow roles; avoid downloading service-account keys. |
+| Granting primitive roles (Owner/Editor) | Use predefined roles like *BigQuery Data Viewer*, *Storage Object Viewer*. |
+
+## Recap
+
+- Organization → folders → projects; billing and IAM attach at each level.
+- GCS ≈ Blob/S3; service accounts ≈ managed identities/IAM roles.
+- BigQuery = serverless warehouse; partition + cluster + select fewer columns.
+- Dataflow = Beam batch + streaming; Dataproc = managed Spark; Pub/Sub = messaging.
 
 ## Practice
 

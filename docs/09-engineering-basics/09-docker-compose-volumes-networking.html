@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:140"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../09-engineering-basics/index.html">🛠️ Engineering Basics</a><i>/</i><span>Containers with Docker</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 9 of 21</span><span class="pill">⏱ 70 min</span><span class="pill">▶ 1 step-through</span><span class="pill">🧭 6 diagrams</span><span class="pill">✍ 4 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="09-engineering-basics/09-docker-compose-volumes-networking.html"><h1 id="docker-compose-volumes-and-networking">Docker Compose, volumes and networking</h1>
 <p>Real data stacks are several containers working together: a database, your ETL job, maybe Airflow (which itself is a scheduler, a web server, a database…), maybe MinIO pretending to be cloud storage. Starting each with a long <code>docker run</code> command is painful. <strong>Docker Compose</strong> describes the whole stack in one YAML file and starts it with one command.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Containers are disposable: when one is deleted, its files go with it. <strong>Volumes</strong> keep data outside the container so it survives. Containers on the same Docker <strong>network</strong> can talk to each other by name. <strong>Docker Compose</strong> describes a whole multi-container setup (say Kafka + Postgres + your app) in one YAML file you start with a single command.</p>
+</div>
 <p>Before Compose, you need two concepts: <strong>volumes</strong> (where data survives) and <strong>networks</strong> (how containers find each other).</p>
 <h2 id="volumes-keeping-data-when-containers-die">Volumes: keeping data when containers die</h2>
 <p>A container's filesystem is <strong>temporary</strong>. Delete the container and everything written inside it is gone. For a database, that's your data.</p>
@@ -206,6 +210,56 @@ docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> 
 <li>Use an override file (<code>compose.override.yaml</code>) for developer-only settings like bind mounts; it's merged automatically.</li>
 <li>Compose is for <strong>local dev, CI and small single-host deployments</strong>. For production clusters you'd use Kubernetes (AKS) or a managed service like Azure Container Apps, which take the same images.</li>
 </ul>
+<h2 id="worked-example-local-postgres-loader-with-compose">Worked example: local Postgres + loader with Compose</h2>
+<div class="highlight"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">YAML</span></div><pre><span></span><code><span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">db</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres:16</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">POSTGRES_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dev_only</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">pgdata</span><span class="p p-Indicator">:</span><span class="nv">/var/lib/postgresql/data</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">healthcheck</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">test</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"CMD"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"pg_isready"</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">loader</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">DB_HOST</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">db</span><span class="w">          </span><span class="c1"># service name = hostname</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">db</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="nv">service_healthy</span><span class="p p-Indicator">}</span>
+<span class="nt">volumes</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">pgdata</span><span class="p">:</span>
+</code></pre></div>
+
+<p><code>docker compose up -d</code> starts both; the loader reaches Postgres at host <code>db</code>. <code>docker compose down</code> stops them but keeps <code>pgdata</code>.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connecting to <code>localhost</code> from one container to another</td>
+<td>Use the service name (<code>db</code>) as the hostname.</td>
+</tr>
+<tr>
+<td><code>depends_on</code> without a healthcheck</td>
+<td>Wait for <code>service_healthy</code>, not just 'started'.</td>
+</tr>
+<tr>
+<td><code>docker compose down -v</code> by habit</td>
+<td><code>-v</code> deletes volumes, which means your data.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Volumes persist data; bind mounts map host folders.</li>
+<li>Containers on one network resolve each other by name.</li>
+<li>Compose = services + networks + volumes in YAML.</li>
+<li><code>up -d</code>, <code>logs -f</code>, <code>down</code> are the daily commands.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-connection-refused-medium">1. Connection refused <span class="tag medium">Medium</span></h4>
@@ -267,6 +321,9 @@ docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> 
 <li><a href="#networking-how-containers-talk">Networking: how containers talk</a></li>
 <li><a href="#docker-compose">Docker Compose</a></li>
 <li><a href="#compose-tips">Compose tips</a></li>
+<li><a href="#worked-example-local-postgres-loader-with-compose">Worked example: local Postgres + loader with Compose</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

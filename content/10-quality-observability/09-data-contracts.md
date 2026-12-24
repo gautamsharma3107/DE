@@ -8,6 +8,33 @@ time: 55 min
 
 Most data incidents start with someone upstream changing something in good faith: a developer renames a column, a team adds a new status code, an app starts sending amounts in paise. They didn't know anyone depended on it. A **data contract** fixes that by writing the dependency down, as an agreement between the **producer** of a dataset and its **consumers**, and then checking it automatically.
 
+!!! tip "In plain words"
+    A data contract is a written agreement between a data **producer** (e.g. the app team) and its **consumers** (the data team): which columns, which types, which rules, how fresh, and who to call. It's like an API contract for data. When the producer wants to change something, the contract makes the change visible and negotiated instead of a 3 AM surprise.
+
+<div class="walk" data-title="A contract from agreement to enforcement" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Producer<small>orders app team</small></span><span class="ar">agree</span><span class="bx c-green">Contract YAML<small>schema · rules · SLA · owner</small></span><span class="ar">agree</span><span class="bx c-purple">Consumer<small>data team</small></span></div></div>
+<p class="say" markdown="1">Producer and consumer agree on a contract stored in Git: columns, types, rules (`amount > 0`), freshness and owners.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Contract in Git</span><span class="ar">PR changes</span><span class="bx c-yellow">Review by both sides</span></div></div>
+<p class="say" markdown="1">Changing the contract is a pull request both sides review, so breaking changes are negotiated in advance.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Producer CI</span><span class="ar">validate sample</span><span class="bx c-green">Contract check<small>before release</small></span></div></div>
+<p class="say" markdown="1">The producer's CI checks that new code still produces data that matches the contract.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Data arrives in Bronze</span><span class="ar">enforce</span><span class="bx c-green">Contract checks<small>schema + rules</small></span></div></div>
+<p class="say" markdown="1">On arrival, the pipeline checks the contract. Good rows continue to Silver.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Violation</span><span class="ar hot">quarantine + alert</span><span class="bx c-red">Producer owner notified</span></div></div>
+<p class="say" markdown="1">Violations are quarantined and the **producer** is alerted, because they own the fix.</p>
+</div>
+</div>
+
+
 ## The idea in one picture
 
 <div class="dg">
@@ -225,6 +252,37 @@ Learn the categories once and you can write them in any tool:
 - **Keep it in Git, reviewed like code.** Changes go through pull requests, so both sides see them.
 - **Make violations visible.** A dashboard of contract health per producer (Lesson 13) does more than any policy document.
 - **Don't over-specify.** Only contract what consumers actually rely on. Every rule is a promise someone has to keep.
+
+## Worked example: a small contract
+
+```yaml
+dataset: orders
+version: 2.1.0
+owner: orders-app-team@company.com
+freshness: {max_delay: 1h}
+columns:
+  - {name: order_id, type: string, required: true, unique: true}
+  - {name: amount,   type: decimal(12,2), required: true, rule: "amount > 0"}
+  - {name: currency, type: string, allowed: [INR, USD, EUR]}
+breaking_change_policy: "new major version + 30 days notice"
+```
+
+Adding an optional column → minor version (2.2.0). Removing `currency` → major version (3.0.0) with notice.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Writing contracts nobody enforces | Check them automatically in CI and in the pipeline. |
+| Data team writing contracts alone | Producers must own and agree to them. |
+| Making every field strict at once | Start with critical columns and rules; grow over time. |
+
+## Recap
+
+- Contract = schema + rules + SLA + ownership + versioning.
+- Stored in Git; changed via PR reviewed by both sides.
+- Enforced in producer CI and at ingestion.
+- Violations go to quarantine; the producer is notified.
 
 ## Practice
 

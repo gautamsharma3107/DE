@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:200"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../07-cloud/index.html">☁️ Cloud (Azure, AWS, GCP)</a><i>/</i><span>Architecture &amp; practice</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 21 of 22</span><span class="pill">⏱ 120 min</span><span class="pill">▶ 1 step-through</span><span class="pill">🧭 4 diagrams</span><span class="pill">✍ 2 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="07-cloud/17-project-secure-lakehouse.html"><h1 id="project-a-secure-adls-fabric-platform">Project: a secure ADLS + Fabric platform</h1>
 <p>Time to put the whole section together. You'll build a small but <strong>production-shaped</strong> platform: a locked-down ADLS Gen2 account, a Key Vault, a Fabric workspace with its own identity, a shortcut that reads through the storage firewall, and a notebook that uses a secret, all described in Terraform. This is a great project to describe in interviews.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>In this project you build a small but realistic platform: ADLS storage locked away from the internet, secrets in Key Vault, a Fabric workspace that reaches the storage using its own identity, and everything created by Terraform. When you finish you can explain every security decision in an interview because you made each one yourself.</p>
+</div>
 <h2 id="what-youll-build">What you'll build</h2>
 <div class="dg">
 <div class="dg-title">Target architecture</div>
@@ -370,6 +374,47 @@ terraform<span class="w"> </span>destroy<span class="w"> </span>-var-file<span c
 <blockquote>
 <p>"I built a secure ingestion platform on Azure and Fabric, fully in Terraform. The ADLS Gen2 lake had shared keys disabled and a deny-by-default firewall; Fabric accessed it through <strong>trusted workspace access</strong> using the <strong>workspace identity</strong>, so there were <strong>no secrets</strong> for storage at all. API keys lived in <strong>Key Vault</strong> with RBAC and purge protection, read at runtime by the notebook. I applied <strong>least privilege</strong> (Reader at the narrowest scope that trusted access supports), soft delete for recovery, a budget with alerts, and paused the capacity when idle, which kept the dev environment under ₹2,000 a month."</p>
 </blockquote>
+<h2 id="worked-example-checking-your-build-against-the-requirements">Worked example: checking your build against the requirements</h2>
+<p>When you're done, prove each requirement:</p>
+<ol>
+<li><strong>No public access</strong>: <code>az storage account show -n &lt;acct&gt; --query publicNetworkAccess</code> returns <code>Disabled</code> (or selected networks with no IPs).</li>
+<li><strong>No secrets in code</strong>: <code>grep -ri "password\|key=" .</code> in your repo finds nothing sensitive.</li>
+<li><strong>Identity-based access</strong>: the shortcut's connection uses the <strong>workspace identity</strong>.</li>
+<li><strong>Least privilege</strong>: the workspace identity has <em>Storage Blob Data Reader</em> on one container, <em>Key Vault Secrets User</em> on one vault.</li>
+<li><strong>Reproducible</strong>: <code>terraform destroy</code> then <code>terraform apply</code> rebuilds everything.</li>
+<li><strong>Cost</strong>: budget alert exists on the resource group.</li>
+</ol>
+<p>Write these six lines in your README; they're your interview story.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Testing only with your own admin account</td>
+<td>Test with the workspace identity path; admins can mask missing permissions.</td>
+</tr>
+<tr>
+<td>Closing the firewall before creating the trusted-access rule</td>
+<td>Add the resource-instance rule first, then close public access.</td>
+</tr>
+<tr>
+<td>Forgetting to destroy the lab</td>
+<td>Run <code>terraform destroy</code> and pause/delete the capacity when you're done.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Budget first, then Terraform for Azure and Fabric resources.</li>
+<li>Workspace identity + RBAC replaces keys; Key Vault holds the one remaining secret.</li>
+<li>Trusted workspace access lets Fabric through a closed storage firewall.</li>
+<li>Shortcuts read data in place; the notebook proves the whole chain works.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-why-account-scope-medium">1. Why account scope? <span class="tag medium">Medium</span></h4>
@@ -408,6 +453,9 @@ terraform<span class="w"> </span>destroy<span class="w"> </span>-var-file<span c
 <li><a href="#step-9-operate-and-clean-up">Step 9: Operate and clean up</a></li>
 <li><a href="#extensions">Extensions</a></li>
 <li><a href="#how-to-describe-this-project-in-an-interview">How to describe this project in an interview</a></li>
+<li><a href="#worked-example-checking-your-build-against-the-requirements">Worked example: checking your build against the requirements</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

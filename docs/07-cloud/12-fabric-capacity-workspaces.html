@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:200"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../07-cloud/index.html">☁️ Cloud (Azure, AWS, GCP)</a><i>/</i><span>Operations</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 14 of 22</span><span class="pill">⏱ 70 min</span><span class="pill">🎬 1 animation</span><span class="pill">▶ 1 step-through</span><span class="pill">🧭 5 diagrams</span><span class="pill">✍ 5 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="07-cloud/12-fabric-capacity-workspaces.html"><h1 id="microsoft-fabric-capacity-and-workspace-management">Microsoft Fabric capacity and workspace management</h1>
 <p>In Fabric you don't size clusters; you size <strong>one thing</strong>: the <strong>capacity</strong>. Get it wrong and either you waste money or your users see "capacity limit exceeded" during month-end. This lesson explains how capacity really works (smoothing, bursting, throttling), how to size and operate it, and how to organise workspaces and domains around it.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A Fabric <strong>capacity</strong> is a shared pool of compute power, measured in Capacity Units (CU), that you buy as an F SKU (F2, F4 … F2048). Every notebook, pipeline, warehouse query and report in the workspaces assigned to it draws from that pool. Short spikes can <strong>burst</strong> above the size and are <strong>smoothed</strong> over time; if you keep overspending, Fabric <strong>throttles</strong> (slows, then rejects) work.</p>
+</div>
 <h2 id="capacity-the-pool-everyone-shares">Capacity: the pool everyone shares</h2>
 <p>A <strong>Fabric capacity</strong> is a dedicated pool of compute measured in <strong>Capacity Units (CUs)</strong>. Every operation in every workspace assigned to that capacity (a Spark job, a SQL query, a pipeline copy, a report click) consumes CUs from the same pool.</p>
 <table>
@@ -346,6 +350,50 @@ az<span class="w"> </span>resource<span class="w"> </span>invoke-action<span cla
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example-sizing-a-first-capacity">Worked example: sizing a first capacity</h2>
+<p>A team plans: nightly Spark loads (~1 hour), a Warehouse used by 20 analysts in office hours, and Power BI reports.</p>
+<ol>
+<li>Start a <strong>trial or F4/F8</strong> in dev and run a realistic week of work.</li>
+<li>Open the <strong>Fabric Capacity Metrics app</strong>: look at the CU % line and the throttling tabs.</li>
+<li>If background CU stays below ~70% and there is no interactive delay, keep the size; if it regularly hits 100% with throttling, step up one SKU.</li>
+<li>Split heavy dev experiments onto a separate small capacity so they can't slow prod reports.</li>
+<li>Once usage is steady for months, consider <strong>reserved</strong> pricing for prod.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One capacity for dev, test and prod</td>
+<td>A runaway dev notebook can throttle prod reports; separate capacities (or at least prod) are safer.</td>
+</tr>
+<tr>
+<td>Sizing by guess</td>
+<td>Measure with the Capacity Metrics app during a realistic workload.</td>
+</tr>
+<tr>
+<td>Pausing a capacity that still has users</td>
+<td>Pausing makes all items on it unavailable; schedule only for dev/test.</td>
+</tr>
+<tr>
+<td>Thinking bursting is free extra power</td>
+<td>Burst is borrowed from the future; it's paid back by smoothing and can lead to throttling.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Capacity = shared CU pool bought as an F SKU; workspaces are assigned to a capacity.</li>
+<li>Interactive operations smooth over minutes; background operations smooth over 24 hours.</li>
+<li>Throttling stages: delay interactive → reject interactive → reject everything.</li>
+<li>Workspaces hold items and roles; domains group workspaces for governance.</li>
+<li>Measure with the Capacity Metrics app before resizing.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-smoothing-arithmetic-easy">1. Smoothing arithmetic <span class="tag easy">Easy</span></h4>
@@ -402,6 +450,9 @@ az<span class="w"> </span>resource<span class="w"> </span>invoke-action<span cla
 <li><a href="#workspaces">Workspaces</a></li>
 <li><a href="#domains-and-the-admin-portal">Domains and the admin portal</a></li>
 <li><a href="#same-idea-other-clouds">Same idea, other clouds</a></li>
+<li><a href="#worked-example-sizing-a-first-capacity">Worked example: sizing a first capacity</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

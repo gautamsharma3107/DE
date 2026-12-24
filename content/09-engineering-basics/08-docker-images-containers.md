@@ -8,6 +8,10 @@ time: 80 min
 
 "It works on my machine" is the oldest excuse in software. Your laptop has Python 3.12, pandas 2.2 and a particular ODBC driver; the server has Python 3.9 and pandas 1.5, and the job crashes. **Docker** fixes this by packaging your code **together with everything it needs** (OS libraries, Python version, packages, config) into one **image** that runs identically on your laptop, a CI runner, a VM, or Kubernetes.
 
+!!! tip "In plain words"
+    Docker packages your code with everything it needs (Python version, libraries, OS tools) into an **image**, like a frozen meal with the recipe built in. A **container** is that image running. Because the image is the same everywhere, "works on my machine" becomes "works on every machine".
+
+
 In data engineering you'll use Docker to: run Airflow and Postgres locally, package ingestion jobs and APIs, give CI a reproducible environment, and run tools like dbt or Great Expectations. Fabric Spark itself runs in managed containers, so you don't build images for Fabric notebooks, but almost everything around them uses Docker.
 
 ## Image vs container
@@ -216,6 +220,42 @@ In CI (Lesson 10), the pipeline builds the image, tags it with the Git commit ha
 | A small API/ingestion service that pushes data into OneLake or an Eventstream | Build an image, run on Azure Container Apps |
 | CI/CD running fabric-cicd, pytest, ruff | CI runners often use containers; you can pin a custom image with all tools |
 | Local Spark to unit-test PySpark code | `docker run` a Spark/Jupyter image, or `pip install pyspark` in a venv |
+
+## Worked example: containerising a small ingestion script
+
+```dockerfile
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY src/ ./src/
+USER 1000
+CMD ["python", "-m", "src.ingest"]
+```
+
+```bash
+docker build -t ingest:1.0 .
+docker run --rm -e API_URL=https://api.example.com ingest:1.0
+```
+
+Requirements are copied **before** the code so the slow `pip install` layer is cached when only code changes.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Copying code before installing requirements | Copy `requirements.txt` first to reuse the cache. |
+| Baking secrets into images | Pass secrets at runtime (env vars, mounted files, Key Vault). |
+| Using `latest` tags in production | Pin versions: `python:3.12-slim`, `ingest:1.0.3`. |
+| Running as root | Add a non-root `USER`. |
+
+## Recap
+
+- Image = template (layers); container = running instance.
+- Dockerfile: FROM, WORKDIR, COPY, RUN, CMD.
+- Layer order matters for caching.
+- Registries (Docker Hub, Azure Container Registry) store images.
+- Fabric runs Spark itself; Docker helps for local dev, APIs and jobs around Fabric.
 
 ## Practice
 

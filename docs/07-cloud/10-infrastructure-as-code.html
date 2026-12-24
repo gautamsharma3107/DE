@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:200"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../07-cloud/index.html">☁️ Cloud (Azure, AWS, GCP)</a><i>/</i><span>Operations</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 10 of 22</span><span class="pill">⏱ 70 min</span><span class="pill">🎬 1 animation</span><span class="pill">🧭 2 diagrams</span><span class="pill">✍ 4 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="07-cloud/10-infrastructure-as-code.html"><h1 id="infrastructure-as-code-arm-bicep-and-terraform">Infrastructure as Code: ARM, Bicep and Terraform</h1>
 <p>Clicking in the portal is fine for learning. In a real team, <strong>every environment is built from code</strong>: the storage account, its containers, the Key Vault, role assignments, the Fabric capacity and workspaces. That code lives in Git, is reviewed in pull requests and is deployed by CI/CD. That's <strong>Infrastructure as Code (IaC)</strong>.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Infrastructure as Code (IaC) means describing your cloud setup in text files instead of clicking in the portal. Like a recipe, the same file always produces the same kitchen, in dev or prod. Because it's text, you can review it in a pull request, keep its history in Git and rebuild everything after a disaster. <strong>Terraform</strong> is the most common tool; <strong>Bicep</strong> is Azure's own.</p>
+</div>
 <h2 id="why-iac">Why IaC?</h2>
 <div class="split">
 <div>
@@ -426,6 +430,51 @@ terraform<span class="w"> </span>apply<span class="w"> </span>tfplan
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example-adding-a-new-container-through-iac">Worked example: adding a new container through IaC</h2>
+<p>A teammate asks for a new <code>bronze</code> container in dev.</p>
+<ol>
+<li>Edit <code>main.tf</code>: add an <code>azurerm_storage_container "bronze"</code> block pointing at the existing account.</li>
+<li><code>terraform fmt</code> and <code>terraform validate</code> locally.</li>
+<li><code>terraform plan -var-file=env/dev.tfvars</code> shows <strong>1 to add, 0 to change, 0 to destroy</strong>. Read it!</li>
+<li>Open a PR; CI posts the same plan as a comment; a reviewer approves.</li>
+<li>On merge, the pipeline runs <code>terraform apply</code> for dev. For prod, the same code runs with <code>prod.tfvars</code> after an approval gate.</li>
+</ol>
+<p>No one clicked in the portal, so dev and prod stay identical.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clicking changes in the portal after using IaC</td>
+<td>Portal edits cause <strong>drift</strong>; make every change in code, or import it.</td>
+</tr>
+<tr>
+<td>Running <code>apply</code> without reading the plan</td>
+<td>Always read the plan, especially lines that say <em>destroy</em> or <em>must be replaced</em>.</td>
+</tr>
+<tr>
+<td>Committing <code>terraform.tfstate</code> or <code>.tfvars</code> with secrets</td>
+<td>Keep state in a remote backend; get secrets from Key Vault or pipeline variables.</td>
+</tr>
+<tr>
+<td>Copy-pasting the whole config per environment</td>
+<td>Use variables and modules; one codebase, many <code>.tfvars</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>IaC = infrastructure in version-controlled text: repeatable, reviewable, recoverable.</li>
+<li>Azure options: ARM JSON (low level), Bicep (Azure-native), Terraform (multi-cloud).</li>
+<li>Terraform loop: write → <code>init</code> → <code>plan</code> → <code>apply</code>; state remembers what exists.</li>
+<li>Variables + <code>.tfvars</code> per environment; never hard-code secrets.</li>
+<li>Run IaC from CI/CD so every change goes through a PR.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-read-the-plan-easy">1. Read the plan <span class="tag easy">Easy</span></h4>
@@ -472,6 +521,9 @@ terraform<span class="w"> </span>apply<span class="w"> </span>tfplan
 <li><a href="#terraform-basics">Terraform basics</a></li>
 <li><a href="#iac-in-cicd">IaC in CI/CD</a></li>
 <li><a href="#same-idea-other-clouds">Same idea, other clouds</a></li>
+<li><a href="#worked-example-adding-a-new-container-through-iac">Worked example: adding a new container through IaC</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

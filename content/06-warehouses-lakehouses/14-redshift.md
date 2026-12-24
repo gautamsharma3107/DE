@@ -8,6 +8,34 @@ time: 55 min
 
 Amazon Redshift is AWS's data warehouse and one of the oldest cloud warehouses (2012). It's an **MPP** (massively parallel processing) engine, and unlike BigQuery or Fabric, it historically made **you** decide how data is physically laid out across nodes. Those design choices, **distribution style** and **sort key**, are classic interview topics, and the ideas (co-locating joins, sorting for skipping) apply everywhere.
 
+!!! tip "In plain words"
+    Redshift is a **team of workers each with their own shelf**. You choose how rows are placed on
+    shelves (distribution style) and how each shelf is sorted (sort key). Choose well and joins happen
+    locally and scans skip blocks; choose badly and data is shuffled around for every query.
+
+<div class="walk" data-title="Play the flow: why distribution matters for a join" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Two tables</span><span class="ar"></span><span class="bx c-ghost">2. DISTKEY customer_id</span><span class="ar"></span><span class="bx c-ghost">3. Local join</span><span class="ar"></span><span class="bx c-ghost">4. Mismatched keys</span><span class="ar"></span><span class="bx c-ghost">5. Sort key</span></div><div class="dg-row"><span class="bx c-ghost left"><code>orders (2 B rows), customers (5 M rows)</code></span></div></div>
+<p class="say" markdown="1">A big fact and a medium dimension.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Two tables</span><span class="ar hot"></span><span class="bx c-yellow">2. DISTKEY customer_id</span><span class="ar"></span><span class="bx c-ghost">3. Local join</span><span class="ar"></span><span class="bx c-ghost">4. Mismatched keys</span><span class="ar"></span><span class="bx c-ghost">5. Sort key</span></div><div class="dg-row"><span class="bx c-green">node 1: orders + customers for ids 1–1000</span><span class="bx c-green">node 2: ids 1001–2000</span></div></div>
+<p class="say" markdown="1">Both distributed on the join key → matching rows on the same node.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Two tables</span><span class="ar"></span><span class="bx c-green">2. DISTKEY customer_id</span><span class="ar hot"></span><span class="bx c-yellow">3. Local join</span><span class="ar"></span><span class="bx c-ghost">4. Mismatched keys</span><span class="ar"></span><span class="bx c-ghost">5. Sort key</span></div><div class="dg-row"><span class="bx c-ghost left"><code>no data movement</code></span></div></div>
+<p class="say" markdown="1">Each node joins its own rows.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Two tables</span><span class="ar"></span><span class="bx c-green">2. DISTKEY customer_id</span><span class="ar"></span><span class="bx c-green">3. Local join</span><span class="ar hot"></span><span class="bx c-yellow">4. Mismatched keys</span><span class="ar"></span><span class="bx c-ghost">5. Sort key</span></div><div class="dg-row"><span class="bx c-red">DS_DIST_BOTH / DS_BCAST_INNER in EXPLAIN</span></div></div>
+<p class="say" markdown="1">Different keys force redistribution or broadcast at query time.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Two tables</span><span class="ar"></span><span class="bx c-green">2. DISTKEY customer_id</span><span class="ar"></span><span class="bx c-green">3. Local join</span><span class="ar"></span><span class="bx c-green">4. Mismatched keys</span><span class="ar hot"></span><span class="bx c-yellow">5. Sort key</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SORTKEY (order_date) → zone maps skip blocks</code></span></div></div>
+<p class="say" markdown="1">Sorted blocks let date filters skip most of the table.</p>
+</div>
+</div>
+
 ## Architecture
 
 <div class="dg">
@@ -170,6 +198,14 @@ GROUP BY 1 ORDER BY 1;
 | Spectrum + Glue Catalog | OneLake shortcuts to S3 |
 | Zero-ETL | Mirroring |
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| DISTKEY on a skewed column | One node does most work | Choose a high-cardinality, evenly spread key, or AUTO |
+| Many small INSERTs | Slow, unsorted data | Use COPY from S3 in bulk |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -210,5 +246,11 @@ Compound `SORTKEY(sale_date, store_id)`. The leading column `sale_date` matches 
 "I'd start with EXPLAIN and look at the join step labels. DS_BCAST_INNER or DS_DIST_BOTH means data is moving between nodes. If both tables are large and joined on one key, I'd make that column the DISTKEY on both so the join is local, checking it has high cardinality and no skew. Small dimensions become DISTSTYLE ALL. Then I'd check sort keys match the common filters so zone maps skip blocks, make sure statistics are fresh with ANALYZE and the unsorted region is small, and select only needed columns. If the slowness is queuing rather than execution, I'd look at WLM queues and concurrency scaling. For rarely used history I'd move it to S3 and query it with Spectrum."
 </details>
 </div>
+
+## Recap
+
+- MPP: leader node + compute nodes with slices.
+- Distribution styles: AUTO, EVEN, KEY, ALL; sort keys enable block skipping.
+- Load with COPY; query S3 with Spectrum; serverless option removes cluster sizing.
 
 Next: Azure Synapse Analytics, Fabric's predecessor.

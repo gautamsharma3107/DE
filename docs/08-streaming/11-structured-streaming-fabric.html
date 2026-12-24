@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:175"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../08-streaming/index.html">🌊 Streaming</a><i>/</i><span>Stream processing</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 11 of 19</span><span class="pill">⏱ 90 min</span><span class="pill">▶ 1 step-through</span><span class="pill">🧭 4 diagrams</span><span class="pill">✍ 5 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="08-streaming/11-structured-streaming-fabric.html"><h1 id="structured-streaming-in-fabric-windows-merge-production">Structured Streaming in Fabric: windows, MERGE &amp; production</h1>
 <p>Lesson 10 gave you the mechanics. Now you'll build what Fabric data engineers actually ship: read events from <strong>Event Hubs or Eventstream</strong>, land them in <strong>Bronze</strong>, de-duplicate and clean them into <strong>Silver</strong> with <strong>MERGE</strong>, compute <strong>windowed aggregates with watermarks</strong> for Gold, and run it all reliably as a <strong>Spark job definition</strong>.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>This lesson builds a full streaming medallion in Fabric: Event Hubs or Eventstream feeds a <strong>Bronze</strong> Delta table (raw, replayable), a <code>foreachBatch</code> <strong>MERGE</strong> builds de-duplicated <strong>Silver</strong>, and a watermarked window builds <strong>Gold</strong> aggregates. You'll run it as a Spark Job Definition or notebook with retries, so it survives restarts.</p>
+</div>
 <div class="dg">
 <div class="dg-title">What you'll build in this lesson</div>
 <div class="dg-row"><span class="bx c-grey">Event Hubs /<br>Eventstream<small>Kafka endpoint</small></span><span class="ar">query 1</span><span class="bx c-yellow">🥉 bronze_orders<small>raw JSON + metadata<br>append</small></span><span class="ar">query 2<br>foreachBatch</span><span class="bx c-blue">🥈 silver_orders<small>parsed, deduped<br>MERGE</small></span><span class="ar">query 3<br>window + watermark</span><span class="bx c-green">🥇 gold_sales_5min<small>revenue per store<br>per 5 minutes</small></span></div>
@@ -320,6 +324,48 @@
 <li>[ ] <strong>Monitoring</strong>: Monitoring hub → Structured Streaming tab (input vs process rate, batch duration); alert on job failure and on "no new rows for X minutes" (freshness).</li>
 <li>[ ] Event Hubs: Spark keeps its offsets in the <strong>checkpoint</strong>, not in a consumer group, so lag tools won't show it. Event Hubs limits concurrent readers per partition per consumer group (5), so don't pile every app onto <code>$Default</code>: give other readers their own consumer groups.</li>
 </ul>
+<h2 id="worked-example-tracing-one-order-through-the-layers">Worked example: tracing one order through the layers</h2>
+<p>Event: <code>{"order_id": "A1", "amount": 500, "event_time": "10:01"}</code> sent twice by a retry.</p>
+<ol>
+<li><strong>Bronze</strong> appends both copies, plus <code>ingest_time</code> and the Event Hubs offset, exactly as received.</li>
+<li><strong>Silver</strong> <code>foreachBatch</code>: <code>dropDuplicates(["order_id"])</code>, then <code>MERGE ... ON order_id</code>. Result: one row for A1.</li>
+<li><strong>Gold</strong>: 5-minute window 10:00–10:05 now has <code>orders = 1, revenue = 500</code>.</li>
+<li>A late correction (<code>amount = 450</code>, same <code>order_id</code>) arrives: Silver MERGE <strong>updates</strong> the row; Gold is recomputed from Silver for that window.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Doing MERGE directly in a streaming write</td>
+<td>Use <code>foreachBatch</code> and MERGE inside it.</td>
+</tr>
+<tr>
+<td>Skipping Bronze</td>
+<td>Without raw events you can't replay after a logic bug.</td>
+</tr>
+<tr>
+<td>Running streams in an interactive notebook for production</td>
+<td>Use a Spark Job Definition with retry policy, or a scheduled <code>availableNow</code> job.</td>
+</tr>
+<tr>
+<td>One checkpoint folder for several queries</td>
+<td>Each query needs its own checkpoint.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Bronze: append raw + metadata; Silver: foreachBatch + MERGE; Gold: watermarked windows.</li>
+<li>Stream-static joins enrich with reference data; stream-stream joins need watermarks.</li>
+<li>Run in production as a Spark Job Definition with retries and monitoring.</li>
+<li><code>trigger(availableNow=True)</code> gives cheap scheduled 'streaming as batch'.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-why-three-queries-easy">1. Why three queries? <span class="tag easy">Easy</span></h4>
@@ -381,6 +427,9 @@ Fix: <code>batch_df.persist()</code>; MERGE into <code>silver_orders</code> on <
 <li><a href="#step-4-gold-windowed-aggregates-with-a-watermark">Step 4: Gold, windowed aggregates with a watermark</a></li>
 <li><a href="#joins-in-streaming">Joins in streaming</a></li>
 <li><a href="#step-5-run-it-in-production">Step 5: run it in production</a></li>
+<li><a href="#worked-example-tracing-one-order-through-the-layers">Worked example: tracing one order through the layers</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

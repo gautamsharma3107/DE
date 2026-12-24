@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:140"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../09-engineering-basics/index.html">🛠️ Engineering Basics</a><i>/</i><span>Version control with Git</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 2 of 21</span><span class="pill">⏱ 60 min</span><span class="pill">🎬 1 animation</span><span class="pill">🧭 4 diagrams</span><span class="pill">✍ 6 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="09-engineering-basics/02-git-basics.html"><h1 id="git-basics-commits-history-and-undo">Git basics: commits, history and undo</h1>
 <p><strong>Git</strong> is a tool that saves snapshots of a folder over time. Each snapshot is called a <strong>commit</strong>. With Git you can see exactly what changed, who changed it and why, go back to any earlier version, and work on several ideas at once without them interfering.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Git is a time machine for your project folder. You make changes in the <strong>working directory</strong>, choose which ones to save by <strong>staging</strong> them (<code>git add</code>), and save a snapshot with a message (<code>git commit</code>). Every snapshot is kept forever, so you can see who changed what, when and why, and go back if something breaks.</p>
+</div>
 <p>Every data team uses it. Your notebooks, SQL scripts, pipeline definitions, Dockerfiles and tests all live in a Git <strong>repository</strong> ("repo"), and in Fabric you connect a whole workspace to one (Lesson 4).</p>
 <div class="admonition note">
 <p class="admonition-title">Git vs GitHub</p>
@@ -303,6 +307,54 @@ git<span class="w"> </span>pull<span class="w">                               </
 </code></pre></div>
 
 <p>Because notebooks are stored as <code>.py</code> text, <code>git diff</code> shows exactly which lines of PySpark changed, and code review works just like for any Python file. Only the item <strong>definitions</strong> go into Git, never the data in the Lakehouse tables.</p>
+<h2 id="worked-example-your-first-day-with-a-repo">Worked example: your first day with a repo</h2>
+<div class="highlight"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">Terminal</span></div><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/acme/sales-pipelines.git
+<span class="nb">cd</span><span class="w"> </span>sales-pipelines
+git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>feature/add-country-column
+<span class="c1"># edit transform.py</span>
+git<span class="w"> </span>status<span class="w">                 </span><span class="c1"># see what changed</span>
+git<span class="w"> </span>diff<span class="w">                   </span><span class="c1"># see exactly how</span>
+git<span class="w"> </span>add<span class="w"> </span>transform.py
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Add country column to silver orders"</span>
+git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>feature/add-country-column
+</code></pre></div>
+
+<p>Then open a pull request on GitHub. Read <code>git status</code> before every <code>add</code> and <code>commit</code>; it tells you exactly where your files are.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git add .</code> without checking</td>
+<td>Run <code>git status</code> first; you may stage secrets, data files or notebooks' outputs.</td>
+</tr>
+<tr>
+<td>Vague messages like 'fix'</td>
+<td>Write what and why: 'Handle null discounts in silver orders'.</td>
+</tr>
+<tr>
+<td>Committing data files or <code>.env</code></td>
+<td>Add them to <code>.gitignore</code> before the first commit.</td>
+</tr>
+<tr>
+<td>Using <code>git reset --hard</code> to undo</td>
+<td>It deletes uncommitted work; prefer <code>git restore</code> or <code>git revert</code> for shared history.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Three areas: working directory → staging area → repository.</li>
+<li>Daily loop: <code>status</code> → <code>add</code> → <code>commit</code> → <code>push</code>/<code>pull</code>.</li>
+<li><code>log</code>, <code>diff</code>, <code>show</code> read history.</li>
+<li><code>.gitignore</code> keeps secrets and data out.</li>
+<li>Undo: <code>restore</code> (files), <code>revert</code> (shared commits), <code>reset</code> (local only).</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-name-the-area-easy">1. Name the area <span class="tag easy">Easy</span></h4>
@@ -374,6 +426,9 @@ __pycache__/
 <li><a href="#undoing-things-the-most-useful-table-in-this-lesson">Undoing things (the most useful table in this lesson)</a></li>
 <li><a href="#remotes-in-one-minute">Remotes in one minute</a></li>
 <li><a href="#how-this-looks-in-fabric">How this looks in Fabric</a></li>
+<li><a href="#worked-example-your-first-day-with-a-repo">Worked example: your first day with a repo</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

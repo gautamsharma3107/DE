@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:350"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../11-ai-ml-for-de/index.html">🤖 AI/ML for Data Engineers</a><i>/</i><span>Feeding models</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 3 of 16</span><span class="pill">⏱ 45 min</span><span class="pill">🎬 1 animation</span><span class="pill">🧭 4 diagrams</span><span class="pill">✍ 4 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="11-ai-ml-for-de/03-feature-pipelines.html"><h1 id="features-feature-pipelines">Features &amp; Feature Pipelines</h1>
 <p>A <strong>feature</strong> is a measurable fact about an entity that might help predict something. A <strong>feature pipeline</strong> is the scheduled job that computes those facts from raw data and stores them in a <strong>feature table</strong>. If you've built Gold tables, you're already 80% of the way there. This lesson covers the other 20%, which is where ML projects quietly fail: <strong>time</strong>.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A feature pipeline turns raw events (orders, clicks, tickets) into the numbers a model learns from, such as "orders in the last 30 days". The golden rule is <strong>no peeking into the future</strong>: a feature for 1 November may only use data that existed on 1 November. The <strong>point-in-time join</strong> enforces that rule when building training data.</p>
+</div>
 <h2 id="from-raw-events-to-features">From raw events to features</h2>
 <div class="dg">
 <div class="dg-title">The same raw data, shaped three ways</div>
@@ -244,6 +248,51 @@
 <li><strong>Quality checks</strong> run after each load: row count ≈ number of active entities, null rates, value ranges (Lesson 13).</li>
 <li>Training and scoring read the <strong>same table</strong>.</li>
 </ul>
+<h2 id="worked-example-a-30-day-order-count-without-leakage">Worked example: a 30-day order count without leakage</h2>
+<div class="highlight"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">Python</span></div><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">functions</span> <span class="k">as</span> <span class="n">F</span><span class="p">,</span> <span class="n">Window</span>
+<span class="n">daily</span> <span class="o">=</span> <span class="p">(</span><span class="n">orders</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">to_date</span><span class="p">(</span><span class="s2">"order_ts"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"d"</span><span class="p">))</span>
+               <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"n"</span><span class="p">)))</span>
+<span class="n">w</span> <span class="o">=</span> <span class="p">(</span><span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"d"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"long"</span><span class="p">))</span>
+           <span class="o">.</span><span class="n">rangeBetween</span><span class="p">(</span><span class="o">-</span><span class="mi">29</span> <span class="o">*</span> <span class="mi">86400</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="n">features</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"orders_30d"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"n"</span><span class="p">)</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+</code></pre></div>
+
+<ol>
+<li>Aggregate to one row per customer per day.</li>
+<li>Window covers the <strong>current day and 29 days before</strong>, never after.</li>
+<li>Training labels on date <em>T</em> join to the feature row with the latest <code>d ≤ T</code> (point-in-time join).</li>
+<li>Save as <code>features.customer_daily</code> with <code>feature_date</code>, so the same table serves training and scoring.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plain joins on customer_id for training</td>
+<td>Use point-in-time joins on (key, date ≤ label date).</td>
+</tr>
+<tr>
+<td>Computing features with today's snapshot for old labels</td>
+<td>Store feature history by date.</td>
+</tr>
+<tr>
+<td>No documentation of feature definitions</td>
+<td>Write each feature's definition, window and source.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Features: counts, sums, ratios, recency, categorical encodings, embeddings.</li>
+<li>No future data: windows end at the feature date.</li>
+<li>Point-in-time join = latest feature row at or before the label time.</li>
+<li>Batch features daily; streaming features for real-time needs.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-write-the-feature-easy">1. Write the feature <span class="tag easy">Easy</span></h4>
@@ -291,6 +340,9 @@
 <li><a href="#the-point-in-time-join-in-code">The point-in-time join, in code</a></li>
 <li><a href="#batch-vs-streaming-features">Batch vs streaming features</a></li>
 <li><a href="#feature-pipeline-checklist">Feature pipeline checklist</a></li>
+<li><a href="#worked-example-a-30-day-order-count-without-leakage">Worked example: a 30-day order count without leakage</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

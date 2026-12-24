@@ -8,6 +8,13 @@ time: 60 min
 
 This lesson goes deeper into three function topics that the functions lesson only touched:
 
+<div class="keyidea" markdown="1">
+**In plain English:** three ideas in one lesson. (1) `*args` and `**kwargs` let a function accept any number of arguments. (2) **Scope** is the rule for *where Python looks up a name*: first inside the current function (Local), then any function around it (Enclosing), then the file (Global), then Python's built-ins. That's the **LEGB** rule. (3) A **closure** is an inner function that remembers variables from the function that made it, even after that function has finished.
+
+**Analogy for scope:** looking for your keys. First your pocket (local), then your bag (enclosing), then the house (global), then the lost-and-found at the station (built-ins). You stop at the first place you find them.
+</div>
+
+
 1. **Flexible parameters**: `*args`, `**kwargs`, keyword-only and positional-only parameters, and unpacking when you call.
 2. **Scope**: when you use a name, *where* does Python look for it? (The LEGB rule, `global` and `nonlocal`.)
 3. **Closures**: functions that remember variables from the place they were created. Closures are the secret behind decorators, callbacks and the lambda-in-a-loop surprise.
@@ -350,6 +357,71 @@ funcs = [make_multiplier(i) for i in range(3)]  # fix 2: a factory gives each it
 
 </div>
 </div>
+
+<!-- selfcontained -->
+## Worked example: a counter that remembers (closure + nonlocal)
+
+`make_counter` builds and returns a little function. Each time we call that function, it adds 1 to a variable that lives in `make_counter`'s scope, which is already finished. Watch the call stack: `make_counter()` appears once and disappears, but its `count` lives on inside `tick`.
+
+<!-- trace: A closure keeps its own variable alive
+def make_counter(start):
+    count = start
+    def tick():
+        nonlocal count
+        count += 1                #> Because of 'nonlocal count', this updates make_counter's remembered count (not a new local): count = {count}.
+        return count
+    return tick                   #> make_counter returns the inner function itself (not a call). tick keeps a link to count.
+orders = make_counter(100)        #> orders is now the tick function, with count = 100 remembered.
+print(orders())
+print(orders())
+-->
+<div class="viz" data-viz="trace" data-title="A closure keeps its own variable alive" data-trace="{&quot;code&quot;:[&quot;def make_counter(start):&quot;,&quot;    count = start&quot;,&quot;    def tick():&quot;,&quot;        nonlocal count&quot;,&quot;        count += 1&quot;,&quot;        return count&quot;,&quot;    return tick&quot;,&quot;orders = make_counter(100)&quot;,&quot;print(orders())&quot;,&quot;print(orders())&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;make_counter&quot;,&quot;function make_counter()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 1 defines the function make_counter(). Nothing inside it runs yet: Python only remembers it under the name make_counter.&quot;},{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;start&quot;,&quot;100&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;make_counter()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling make_counter(). A new frame is created with its own variables: start = 100.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;start&quot;,&quot;100&quot;,&quot;&quot;],[&quot;count&quot;,&quot;100&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;make_counter()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 2 ran: `count = start`. Now count = 100.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;start&quot;,&quot;100&quot;,&quot;&quot;],[&quot;tick&quot;,&quot;function tick()&quot;,&quot;new&quot;],[&quot;count&quot;,&quot;100&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;make_counter()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 3 defines the function tick(). Nothing inside it runs yet: Python only remembers it under the name tick.&quot;},{&quot;line&quot;:7,&quot;vars&quot;:[[&quot;start&quot;,&quot;100&quot;,&quot;&quot;],[&quot;tick&quot;,&quot;function tick()&quot;,&quot;&quot;],[&quot;count&quot;,&quot;100&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;make_counter()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;make_counter returns the inner function itself (not a call). tick keeps a link to count.&quot;},{&quot;line&quot;:7,&quot;vars&quot;:[[&quot;start&quot;,&quot;100&quot;,&quot;&quot;],[&quot;tick&quot;,&quot;function tick()&quot;,&quot;&quot;],[&quot;count&quot;,&quot;100&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;make_counter()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;make_counter() returns function tick() and its frame is thrown away.&quot;},{&quot;line&quot;:8,&quot;vars&quot;:[[&quot;make_counter&quot;,&quot;function make_counter()&quot;,&quot;&quot;],[&quot;orders&quot;,&quot;function tick()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;orders is now the tick function, with count = 100 remembered.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;count&quot;,&quot;100&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;tick()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling tick(). A new frame is created with its own variables: count = 100.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;count&quot;,&quot;101&quot;,&quot;changed&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;tick()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Because of &#x27;nonlocal count&#x27;, this updates make_counter&#x27;s remembered count (not a new local): count = 101.&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;count&quot;,&quot;101&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;tick()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;tick() returns 101 and its frame is thrown away.&quot;},{&quot;line&quot;:9,&quot;vars&quot;:[[&quot;make_counter&quot;,&quot;function make_counter()&quot;,&quot;&quot;],[&quot;orders&quot;,&quot;function tick()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;101&quot;],&quot;msg&quot;:&quot;Line 9 ran: `print(orders())`. It printed: 101&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;count&quot;,&quot;101&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;tick()&quot;],&quot;out&quot;:[&quot;101&quot;],&quot;msg&quot;:&quot;Calling tick(). A new frame is created with its own variables: count = 101.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;count&quot;,&quot;102&quot;,&quot;changed&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;tick()&quot;],&quot;out&quot;:[&quot;101&quot;],&quot;msg&quot;:&quot;Because of &#x27;nonlocal count&#x27;, this updates make_counter&#x27;s remembered count (not a new local): count = 102.&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;count&quot;,&quot;102&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;tick()&quot;],&quot;out&quot;:[&quot;101&quot;],&quot;msg&quot;:&quot;tick() returns 102 and its frame is thrown away.&quot;},{&quot;line&quot;:10,&quot;vars&quot;:[[&quot;make_counter&quot;,&quot;function make_counter()&quot;,&quot;&quot;],[&quot;orders&quot;,&quot;function tick()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;101&quot;,&quot;102&quot;],&quot;msg&quot;:&quot;Line 10 ran: `print(orders())`. It printed: 102&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;make_counter&quot;,&quot;function make_counter()&quot;,&quot;&quot;],[&quot;orders&quot;,&quot;function tick()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;101&quot;,&quot;102&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+And here is the most common scope surprise. Assigning to a name anywhere in a function makes that name **local for the whole function**:
+
+<!-- trace: Why reading a global then assigning to it fails
+total = 10
+def add_five():
+    total = total + 5             #> Python decided at definition time that total is LOCAL (it is assigned here), so reading it before it has a value fails.
+    return total
+try:
+    add_five()
+except UnboundLocalError as e:
+    print("error:", e)
+-->
+<div class="viz" data-viz="trace" data-title="Why reading a global then assigning to it fails" data-trace="{&quot;code&quot;:[&quot;total = 10&quot;,&quot;def add_five():&quot;,&quot;    total = total + 5&quot;,&quot;    return total&quot;,&quot;try:&quot;,&quot;    add_five()&quot;,&quot;except UnboundLocalError as e:&quot;,&quot;    print(\&quot;error:\&quot;, e)&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;total&quot;,&quot;10&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 1 ran: `total = 10`. Now total = 10.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;total&quot;,&quot;10&quot;,&quot;&quot;],[&quot;add_five&quot;,&quot;function add_five()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 2 defines the function add_five(). Nothing inside it runs yet: Python only remembers it under the name add_five.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;total&quot;,&quot;10&quot;,&quot;&quot;],[&quot;add_five&quot;,&quot;function add_five()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 5 enters a try block. If any line inside fails, Python jumps to the matching except.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[],&quot;glob&quot;:[[&quot;total&quot;,&quot;10&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;add_five()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling add_five(). A new frame is created with its own variables: none.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[],&quot;glob&quot;:[[&quot;total&quot;,&quot;10&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;add_five()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;💥 Line 3 raised UnboundLocalError: cannot access local variable &#x27;total&#x27; where it is not associated with a value. Python stops this line and looks for an except block. Python decided at definition time that total is LOCAL (it is assigned here), so reading it before it has a value fails.&quot;,&quot;err&quot;:true},{&quot;line&quot;:3,&quot;vars&quot;:[],&quot;glob&quot;:[[&quot;total&quot;,&quot;10&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;add_five()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;add_five() stops early because of the error. Its frame is thrown away and the error travels up to whoever called it.&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;total&quot;,&quot;10&quot;,&quot;&quot;],[&quot;add_five&quot;,&quot;function add_five()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 6 did not finish: the error came up from the function it called. Python jumps to the matching except block.&quot;,&quot;err&quot;:true},{&quot;line&quot;:7,&quot;vars&quot;:[[&quot;total&quot;,&quot;10&quot;,&quot;&quot;],[&quot;add_five&quot;,&quot;function add_five()&quot;,&quot;&quot;],[&quot;e&quot;,&quot;UnboundLocalError(\&quot;cannot access local variable…&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 7: the error matches `except UnboundLocalError as e`, so this block runs instead of crashing. e = UnboundLocalError(\&quot;cannot access local variable….&quot;},{&quot;line&quot;:8,&quot;vars&quot;:[[&quot;total&quot;,&quot;10&quot;,&quot;&quot;],[&quot;add_five&quot;,&quot;function add_five()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;error: cannot access local variable &#x27;total&#x27; where it is not associated with a value&quot;],&quot;msg&quot;:&quot;Line 8 ran: `print(\&quot;error:\&quot;, e)`. It printed: error: cannot access local variable &#x27;total&#x27; where it is not associated with a value&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;total&quot;,&quot;10&quot;,&quot;&quot;],[&quot;add_five&quot;,&quot;function add_five()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;error: cannot access local variable &#x27;total&#x27; where it is not associated with a value&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+<div class="dg">
+<div class="dg-title">LEGB: where Python looks for a name</div>
+<div class="dg-row"><span class="bx c-green">L: Local<small>inside the running function</small></span><span class="ar">not found?</span><span class="bx c-blue">E: Enclosing<small>the function around it</small></span><span class="ar">not found?</span><span class="bx c-yellow">G: Global<small>the .py file</small></span><span class="ar">not found?</span><span class="bx c-purple">B: Built-in<small>len, print, …</small></span></div>
+<div class="dg-cap">Reading uses LEGB. <b>Assigning</b> always creates a local name unless you write <code>global</code> or <code>nonlocal</code>.</div>
+</div>
+
+## Common mistakes (and how to fix them)
+
+**1. `UnboundLocalError` when updating a global.** (Shown above.) Best fix: pass the value in and return the new value. Use `global` only for real module-level settings.
+
+```python
+def add_five(total):
+    return total + 5     # ✅ no global needed
+total = add_five(total)
+```
+
+**2. Wrong parameter order.** The order is fixed: `def f(pos, /, normal, *args, kw_only, **kwargs)`. A parameter with a default can't come before one without.
+
+**3. Forgetting `*` / `**` when forwarding.**
+
+```python
+def wrapper(*args, **kwargs):
+    return inner(args, kwargs)       # ❌ passes ONE tuple and ONE dict
+    return inner(*args, **kwargs)    # ✅ unpacks them back into separate arguments
+```
+
+**4. Late binding in closures made in a loop.** All closures see the final value of the loop variable. Freeze it with a default argument (`def f(i=i)`) or a factory function.
+
+**5. Shadowing a built-in.** A local or global called `list`, `sum`, `id`, `type` hides the built-in for that scope (the B in LEGB is checked last).
+
+**6. Thinking `nonlocal` reaches globals.** `nonlocal` only looks in enclosing *functions*. For module-level names, it's `global`.
 
 ## Practice
 

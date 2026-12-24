@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:300"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../10-quality-observability/index.html">🔍 Quality &amp; Observability</a><i>/</i><span>Detecting problems</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 5 of 17</span><span class="pill">⏱ 60 min</span><span class="pill">▶ 1 step-through</span><span class="pill">🧭 5 diagrams</span><span class="pill">✍ 5 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="10-quality-observability/05-volume-schema-changes.html"><h1 id="volume-checks-and-schema-change-detection">Volume checks and schema-change detection</h1>
 <p>Two of the cheapest checks catch a huge share of real incidents at the front door, in Bronze: <strong>did the right amount of data arrive?</strong> and <strong>did its shape change?</strong> Catch these early and the problem never reaches Silver, Gold or a dashboard.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Two very common silent failures: the <strong>amount</strong> of data is wrong (half the rows, double the rows, zero rows) and the <strong>shape</strong> changed (a column renamed, removed or changed type). Volume checks compare today's row count with the normal range; schema checks compare today's columns with yesterday's (or a contract) and alert on differences.</p>
+</div>
 <h2 id="part-1-volume-checks">Part 1: Volume checks</h2>
 <h3 id="what-volume-problems-look-like">What volume problems look like</h3>
 <div class="dg">
@@ -357,6 +361,51 @@ when writing to the Delta table
          <span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/landing/orders/2026-11-02/"</span><span class="p">))</span>
 </code></pre></div>
 
+<h2 id="worked-example-catching-a-renamed-column">Worked example: catching a renamed column</h2>
+<p>Yesterday Bronze had <code>cust_id</code>; today the vendor sends <code>customer_id</code>.</p>
+<div class="highlight"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">Python</span></div><pre><span></span><code><span class="n">expected</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"order_id"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span> <span class="s2">"cust_id"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">:</span> <span class="s2">"double"</span><span class="p">}</span>
+<span class="n">actual</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"bronze_orders"</span><span class="p">)</span><span class="o">.</span><span class="n">dtypes</span><span class="p">)</span>
+<span class="n">added</span>   <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span>     <span class="c1"># {'customer_id'}</span>
+<span class="n">removed</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span>     <span class="c1"># {'cust_id'}</span>
+<span class="k">if</span> <span class="n">removed</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Breaking schema change, removed: </span><span class="si">{</span><span class="n">removed</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+
+<ol>
+<li>Removed columns are <strong>breaking</strong> → fail and alert.</li>
+<li>Added columns are <strong>non-breaking</strong> → log and notify.</li>
+<li>Volume check also flags 0 rows in Silver's <code>cust_id</code> join, confirming the impact.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fixed row-count thresholds</td>
+<td>Compare with a rolling baseline (same weekday, last N weeks).</td>
+</tr>
+<tr>
+<td>Letting Delta <code>mergeSchema</code> silently accept everything</td>
+<td>Detect and review schema changes; only auto-accept additive ones.</td>
+</tr>
+<tr>
+<td>Checking only row counts, not keys</td>
+<td>Also check distinct keys and null rates after joins.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Volume: compare counts with history; watch zero and double loads.</li>
+<li>Schema: compare columns and types with a baseline or contract.</li>
+<li>Added = usually safe; removed/renamed/type-changed = breaking.</li>
+<li>Delta history and <code>DESCRIBE</code> give cheap metadata.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-breaking-or-not-easy">1. Breaking or not? <span class="tag easy">Easy</span></h4>
@@ -416,6 +465,9 @@ when writing to the Delta table
 <ul>
 <li><a href="#part-1-volume-checks">Part 1: Volume checks</a></li>
 <li><a href="#part-2-schema-change-detection">Part 2: Schema-change detection</a></li>
+<li><a href="#worked-example-catching-a-renamed-column">Worked example: catching a renamed column</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

@@ -8,6 +8,10 @@ time: 60 min
 
 "Design a pipeline that gets our orders data into dashboards." Forty minutes, a whiteboard, and an interviewer watching *how you think*. The secret: every data pipeline design is the **same eight questions** asked in the same order. Learn the skeleton once; only the answers change per problem.
 
+!!! tip "In plain words"
+    System design questions ("design a pipeline for X") feel open-ended, but you can answer every one with the same eight steps: **requirements**, then the data's journey (**ingestion, storage, processing, serving**), then the wrapper (**orchestration, quality, security and cost**). Following the steps out loud keeps you calm, covers what interviewers score and leaves time for trade-offs.
+
+
 <div class="dg">
 <div class="dg-title">The 8 steps — also your whiteboard layout</div>
 <div class="dg-row nowrap"><span class="bx c-yellow">1 requirements</span><span class="ar"></span><span class="bx c-blue">2 ingestion</span><span class="ar"></span><span class="bx c-green">3 storage</span><span class="ar"></span><span class="bx c-purple">4 processing</span><span class="ar"></span><span class="bx c-blue">5 serving</span></div>
@@ -75,6 +79,29 @@ Design interviews score *judgement*, shown by comparing alternatives. The patter
 ## The 40-minute clock
 
 5 min requirements → 2 min skeleton (draw the 8 boxes) → 20 min journey (steps 2–5, deepest where the interviewer leans in) → 8 min wrapper (6–8) → 5 min trade-offs, failure modes, "what I'd do with more time". If the interviewer drills into one step, follow them — depth on demand beats finishing your tour.
+
+## Worked example: the framework on a tiny prompt
+
+Prompt: *"Design a pipeline for a gym chain's daily membership dashboard."*
+
+1. **Requirements**: 120 gyms, ~10 MB/day, fresh by 8 AM, 30 managers read it.
+2. **Ingestion**: nightly Copy job from the membership SQL database (incremental on `updated_at`).
+3. **Storage**: Fabric Lakehouse, Bronze/Silver/Gold Delta tables.
+4. **Processing**: notebook Silver (dedupe, conform), Gold star (fact_visits, dim_member, dim_gym, dim_date).
+5. **Serving**: Direct Lake semantic model + Power BI report.
+6. **Orchestration**: pipeline at 02:00 with retries.
+7. **Quality**: freshness by 07:30, row-count anomaly, unique member_id.
+8. **Security/cost**: managers see only their gym (RLS); F2/F4 capacity paused outside hours in dev.
+
+Trade-off to say: "Batch is enough here; streaming would add cost without value."
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Jumping to tools before requirements | Spend the first 5 minutes on requirements and numbers. |
+| Forgetting the wrapper steps | Orchestration, quality, security and cost are often where points are won. |
+| No trade-offs | For each big choice, say the alternative and why you didn't pick it. |
 
 ## Practice
 

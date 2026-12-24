@@ -10,6 +10,34 @@ time: 25 min
 
 **dbt** (data build tool) lets you build the "T" in ELT, your transformations, as **plain `SELECT` statements in files**, and then takes care of the rest: creating the tables and views, running them in the right order, testing the results, documenting them and drawing the lineage. It's one of the most requested skills in data engineering and analytics engineering job descriptions.
 
+!!! tip "In plain words"
+    dbt lets you build your warehouse with **just SELECT statements**. You write one SELECT per table,
+    reference other tables with `ref()`, and dbt figures out the order, creates the tables/views,
+    tests them and documents them. It's software engineering (Git, tests, CI) for SQL.
+
+<div class="walk" data-title="Play the flow: what `dbt build` does" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Read project</span><span class="ar"></span><span class="bx c-ghost">2. Compile</span><span class="ar"></span><span class="bx c-ghost">3. Build the DAG</span><span class="ar"></span><span class="bx c-ghost">4. Run in order</span><span class="ar"></span><span class="bx c-ghost">5. Test</span></div><div class="dg-row"><span class="bx c-ghost left"><code>models/*.sql, *.yml, dbt_project.yml</code></span></div></div>
+<p class="say" markdown="1">dbt reads your SELECTs and config.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read project</span><span class="ar hot"></span><span class="bx c-yellow">2. Compile</span><span class="ar"></span><span class="bx c-ghost">3. Build the DAG</span><span class="ar"></span><span class="bx c-ghost">4. Run in order</span><span class="ar"></span><span class="bx c-ghost">5. Test</span></div><div class="dg-row"><span class="bx c-ghost left"><code>{{ ref('stg_orders') }} → "wh_gold"."staging"."stg_orders"</code></span></div></div>
+<p class="say" markdown="1">Jinja is rendered into plain SQL for the target warehouse.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read project</span><span class="ar"></span><span class="bx c-green">2. Compile</span><span class="ar hot"></span><span class="bx c-yellow">3. Build the DAG</span><span class="ar"></span><span class="bx c-ghost">4. Run in order</span><span class="ar"></span><span class="bx c-ghost">5. Test</span></div><div class="dg-row"><span class="bx c-blue">stg_orders</span><span class="ar"></span><span class="bx c-blue">fct_orders</span><span class="ar"></span><span class="bx c-blue">rpt_revenue</span></div></div>
+<p class="say" markdown="1">`ref()` calls become dependency edges.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read project</span><span class="ar"></span><span class="bx c-green">2. Compile</span><span class="ar"></span><span class="bx c-green">3. Build the DAG</span><span class="ar hot"></span><span class="bx c-yellow">4. Run in order</span><span class="ar"></span><span class="bx c-ghost">5. Test</span></div><div class="dg-row"><span class="bx c-ghost left"><code>CREATE VIEW / CREATE TABLE AS SELECT … (parallel threads)</code></span></div></div>
+<p class="say" markdown="1">Models are materialised parents-first.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read project</span><span class="ar"></span><span class="bx c-green">2. Compile</span><span class="ar"></span><span class="bx c-green">3. Build the DAG</span><span class="ar"></span><span class="bx c-green">4. Run in order</span><span class="ar hot"></span><span class="bx c-yellow">5. Test</span></div><div class="dg-row"><span class="bx c-green">unique ✓</span><span class="bx c-green">not_null ✓</span><span class="bx c-red">relationships ✗ → children skipped</span></div></div>
+<p class="say" markdown="1">Tests run after each model; failures stop downstream models.</p>
+</div>
+</div>
+
 ## The problem dbt solves
 
 You already know how to build a star schema with SQL. Now imagine 200 such SQL scripts:
@@ -108,5 +136,19 @@ From all the `ref()` calls, dbt builds a **DAG** (directed acyclic graph) and ru
 
 !!! tip "Before you start"
     You'll get the most from this section after [Data Modeling](../06a-data-modeling/01-overview.html): dbt is the tool, dimensional modelling is the design. You'll rebuild the online shop star from that section's project, this time in dbt.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Thinking dbt extracts or loads data | Wrong tool expectations | dbt is the T in ELT; ingest with Copy jobs/pipelines |
+| Writing CREATE/INSERT in models | Breaks materializations | Only SELECT; dbt writes the DDL |
+
+
+## Recap
+
+- dbt = transform layer: SELECT-only models, `ref()`, DAG, tests, docs.
+- Runs inside your warehouse (Fabric Warehouse via dbt-fabric).
+- Fabric dbt jobs run dbt Core inside Fabric; you can also run it locally/CI.
 
 Next: setting up dbt, both as a Fabric dbt job and locally in VS Code.

@@ -8,6 +8,34 @@ time: 90 min
 
 This lesson pulls the whole section together: a playbook you can follow on any slow job, five realistic case studies to practise diagnosis, and interview questions with model answers.
 
+!!! tip "In plain words"
+    Tuning is detective work with a fixed routine: **find the slow stage, name the cause, apply the
+    matching fix, measure again**. Almost every case is one of six causes: too much read, too many
+    shuffles, bad join strategy, skew, spill, or small files.
+
+<div class="walk" data-title="Play the flow: the playbook in five moves" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Reproduce</span><span class="ar"></span><span class="bx c-ghost">2. Locate</span><span class="ar"></span><span class="bx c-ghost">3. Diagnose</span><span class="ar"></span><span class="bx c-ghost">4. Fix one thing</span><span class="ar"></span><span class="bx c-ghost">5. Verify</span></div><div class="dg-row"><span class="bx c-ghost left"><code>same input, same pool, note baseline</code></span></div></div>
+<p class="say" markdown="1">Get a stable baseline time and CU cost.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Reproduce</span><span class="ar hot"></span><span class="bx c-yellow">2. Locate</span><span class="ar"></span><span class="bx c-ghost">3. Diagnose</span><span class="ar"></span><span class="bx c-ghost">4. Fix one thing</span><span class="ar"></span><span class="bx c-ghost">5. Verify</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Spark UI: slowest job → stage → tasks</code></span></div></div>
+<p class="say" markdown="1">Find where the time is.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Reproduce</span><span class="ar"></span><span class="bx c-green">2. Locate</span><span class="ar hot"></span><span class="bx c-yellow">3. Diagnose</span><span class="ar"></span><span class="bx c-ghost">4. Fix one thing</span><span class="ar"></span><span class="bx c-ghost">5. Verify</span></div><div class="dg-row"><span class="bx c-blue">read</span><span class="bx c-blue">shuffle</span><span class="bx c-blue">join</span><span class="bx c-blue">skew</span><span class="bx c-blue">spill</span><span class="bx c-blue">files</span></div></div>
+<p class="say" markdown="1">Match the symptom to one of six causes.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Reproduce</span><span class="ar"></span><span class="bx c-green">2. Locate</span><span class="ar"></span><span class="bx c-green">3. Diagnose</span><span class="ar hot"></span><span class="bx c-yellow">4. Fix one thing</span><span class="ar"></span><span class="bx c-ghost">5. Verify</span></div><div class="dg-row"><span class="bx c-ghost left"><code>e.g. broadcast(dim) or OPTIMIZE or salt</code></span></div></div>
+<p class="say" markdown="1">Apply the fix for that cause only.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Reproduce</span><span class="ar"></span><span class="bx c-green">2. Locate</span><span class="ar"></span><span class="bx c-green">3. Diagnose</span><span class="ar"></span><span class="bx c-green">4. Fix one thing</span><span class="ar hot"></span><span class="bx c-yellow">5. Verify</span></div><div class="dg-row"><span class="bx c-ghost left"><code>baseline 18 min → 4 min, CU −70%</code></span></div></div>
+<p class="say" markdown="1">Measure again and write down the result: that's your interview story.</p>
+</div>
+</div>
+
 ## The tuning playbook
 
 <div class="dg">
@@ -353,6 +381,15 @@ Possible reasons: the filter is in a Python UDF or on a cast/expression of the c
 Compare a good run and a bad run (Fabric run series and Spark UI for both): input sizes and file counts (data growth, small files), the slowest stage's metrics (new skew from a new hot key, spill), the plan (did a join switch from broadcast to sort-merge because a dimension crossed the threshold or stats changed?), the Environment/config (someone changed a setting, runtime upgrade), and the compute (fewer nodes, queueing, capacity throttling, NEE fallback). Fix the specific difference and add monitoring (duration and input size alerts) so it's caught earlier next time.
 </details>
 </div>
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Guessing the fix before looking | Wasted runs and wrong changes | Always locate the slow stage first |
+| Telling a tuning story without numbers | Unconvincing in interviews | Before/after time, data size and cost |
+| Fixing symptoms (more memory) not causes (skew) | Costs go up, problem returns | Name the cause, then fix it |
+
 
 ## Recap of the whole section
 

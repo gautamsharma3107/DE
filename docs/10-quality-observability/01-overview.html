@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:300"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../10-quality-observability/index.html">🔍 Quality &amp; Observability</a><i>/</i><span>Foundations</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 1 of 17</span><span class="pill">⏱ 15 min</span><span class="pill">🎬 2 animations</span><span class="pill">🧭 4 diagrams</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="10-quality-observability/01-overview.html"><h1 id="quality-observability-overview-roadmap">Quality &amp; Observability: Overview &amp; Roadmap</h1>
 <p><strong>Tool focus: Microsoft Fabric</strong> (Monitoring hub, Activator, materialized lake view constraints, lineage view, Microsoft Purview). Great Expectations, dbt tests and the big observability platforms (Monte Carlo, Soda and friends) are covered too, so you can talk about all of them in interviews.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A pipeline can finish with a green tick and still deliver wrong data: zero rows, duplicates, yesterday's file again. <strong>Data quality</strong> is about rules the data must follow; <strong>observability</strong> is about continuously watching data health (freshness, volume, schema, distribution, lineage) so you notice problems before your users do. Think of it as smoke detectors for your data platform.</p>
+</div>
 <p>By now you can build pipelines that land data in Bronze, clean it into Silver and model it into Gold, on a schedule, with retries and alerts. But there's an uncomfortable truth every data engineer learns the hard way:</p>
 <blockquote>
 <p><strong>A pipeline can finish green and still deliver wrong data.</strong></p>
@@ -246,7 +250,46 @@
 <li>PySpark DataFrames and Delta tables in a Fabric Lakehouse (Section 3).</li>
 <li>Fabric pipelines, failure paths and the run log from Section 4, especially <em>Retries, error handling and alerting</em> and <em>Monitoring and logging</em>.</li>
 </ul>
-<p>Get a free <strong>Microsoft Fabric trial</strong> at <a href="https://app.fabric.microsoft.com/">app.fabric.microsoft.com</a> to follow along. Official references: <a href="https://learn.microsoft.com/fabric/governance/lineage">Lineage in Fabric</a>, <a href="https://learn.microsoft.com/fabric/data-engineering/materialized-lake-views/data-quality">Data quality in materialized lake views</a> and <a href="https://learn.microsoft.com/purview/unified-catalog-data-quality-fabric-lakehouse">Microsoft Purview data quality</a>.</p></article><div class="finish-card"><div><b>Done with this lesson?</b><small>Mark it finished to track your progress. It is saved on this device.</small></div><label class="done-toggle"><input type="checkbox" id="done-check" data-lesson="10-quality-observability/01-overview.html" data-title="Overview &amp; Roadmap"><span class="dt-off">Mark as finished</span><span class="dt-on">✓ Finished</span></label></div><nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="../09-engineering-basics/21-interview-practice.html"><small>← Previous</small><span>Interview practice: engineering basics</span></a><a class="next" href="../10-quality-observability/02-data-quality-dimensions.html"><small>Next →</small><span>Data quality dimensions</span></a></nav></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<p>Get a free <strong>Microsoft Fabric trial</strong> at <a href="https://app.fabric.microsoft.com/">app.fabric.microsoft.com</a> to follow along. Official references: <a href="https://learn.microsoft.com/fabric/governance/lineage">Lineage in Fabric</a>, <a href="https://learn.microsoft.com/fabric/data-engineering/materialized-lake-views/data-quality">Data quality in materialized lake views</a> and <a href="https://learn.microsoft.com/purview/unified-catalog-data-quality-fabric-lakehouse">Microsoft Purview data quality</a>.</p>
+<h2 id="worked-example-a-successful-run-that-was-wrong">Worked example: a 'successful' run that was wrong</h2>
+<p>The nightly pipeline succeeded at 02:40. At 09:15 the sales head asks why yesterday's revenue is ₹0.</p>
+<p>What observability would have caught, and when:</p>
+<ol>
+<li><strong>Volume</strong>: Silver received 0 rows versus ~48,000 normally → alert at 02:41.</li>
+<li><strong>Freshness</strong>: <code>max(order_date)</code> in Gold is two days old → alert at 06:00 SLA check.</li>
+<li><strong>Lineage</strong>: shows the Bronze source file was empty, which points straight to the vendor's export.</li>
+</ol>
+<p>With these checks, the data team knows at 02:41, pauses the Gold refresh and messages the business before they open the report.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Treating 'pipeline succeeded' as 'data is good'</td>
+<td>Add data checks; job status only says the code ran.</td>
+</tr>
+<tr>
+<td>Alerting on everything</td>
+<td>Start with freshness and volume on your most important tables.</td>
+</tr>
+<tr>
+<td>No owner per table</td>
+<td>Every monitored table needs someone who acts on its alerts.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Data quality = rules; observability = continuous health watching.</li>
+<li>Five pillars: freshness, volume, schema, distribution, lineage.</li>
+<li>Checks live at each medallion layer; gates stop bad data reaching Gold.</li>
+<li>Fabric tools: notebooks, Delta constraints, materialized lake views, Purview DQ, Activator.</li>
+</ul></article><div class="finish-card"><div><b>Done with this lesson?</b><small>Mark it finished to track your progress. It is saved on this device.</small></div><label class="done-toggle"><input type="checkbox" id="done-check" data-lesson="10-quality-observability/01-overview.html" data-title="Overview &amp; Roadmap"><span class="dt-off">Mark as finished</span><span class="dt-on">✓ Finished</span></label></div><nav class="pager" aria-label="Previous and next lesson"><a class="prev" href="../09-engineering-basics/21-interview-practice.html"><small>← Previous</small><span>Interview practice: engineering basics</span></a><a class="next" href="../10-quality-observability/02-data-quality-dimensions.html"><small>Next →</small><span>Data quality dimensions</span></a></nav></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#two-ideas-one-goal">Two ideas, one goal</a></li>
 <li><a href="#see-it-a-successful-load-full-of-problems">See it: a "successful" load full of problems</a></li>
@@ -256,6 +299,9 @@
 <li><a href="#your-learning-path">Your learning path</a></li>
 <li><a href="#other-tools-mapped-to-microsoft-fabric">Other tools, mapped to Microsoft Fabric</a></li>
 <li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#worked-example-a-successful-run-that-was-wrong">Worked example: a 'successful' run that was wrong</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

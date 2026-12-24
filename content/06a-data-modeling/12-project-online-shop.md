@@ -8,6 +8,34 @@ time: 3–4 hours
 
 Time to use everything from this section on one realistic project. You'll go from business requirements to a working Gold layer in a **Fabric Warehouse** with SCD2 dimensions, two fact tables, a bridge table, quality checks and a Direct Lake semantic model. A browser version at the end lets you rehearse the core SQL without a Fabric account.
 
+!!! tip "In plain words"
+    This project is the whole section in one go: read a brief, plan the stars with a bus matrix,
+    declare grains, choose SCD rules, build it in a Fabric Warehouse, test it, and publish a semantic
+    model. Follow the steps in order: each decision feeds the next.
+
+<div class="walk" data-title="Play the flow: project roadmap" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Brief → bus matrix</span><span class="ar"></span><span class="bx c-ghost">2. Grains</span><span class="ar"></span><span class="bx c-ghost">3. Dimensions + SCD</span><span class="ar"></span><span class="bx c-ghost">4. Build in Warehouse</span><span class="ar"></span><span class="bx c-ghost">5. Test + serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>sales, returns × date, customer, product, promo</code></span></div></div>
+<p class="say" markdown="1">Turn requirements into processes and shared dimensions.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Brief → bus matrix</span><span class="ar hot"></span><span class="bx c-yellow">2. Grains</span><span class="ar"></span><span class="bx c-ghost">3. Dimensions + SCD</span><span class="ar"></span><span class="bx c-ghost">4. Build in Warehouse</span><span class="ar"></span><span class="bx c-ghost">5. Test + serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>fact_sales: one row per order line</code></span></div></div>
+<p class="say" markdown="1">Declare each fact's grain.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Brief → bus matrix</span><span class="ar"></span><span class="bx c-green">2. Grains</span><span class="ar hot"></span><span class="bx c-yellow">3. Dimensions + SCD</span><span class="ar"></span><span class="bx c-ghost">4. Build in Warehouse</span><span class="ar"></span><span class="bx c-ghost">5. Test + serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dim_customer SCD2 (city, segment)</code></span></div></div>
+<p class="say" markdown="1">Pick SCD type per attribute.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Brief → bus matrix</span><span class="ar"></span><span class="bx c-green">2. Grains</span><span class="ar"></span><span class="bx c-green">3. Dimensions + SCD</span><span class="ar hot"></span><span class="bx c-yellow">4. Build in Warehouse</span><span class="ar"></span><span class="bx c-ghost">5. Test + serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>CREATE TABLE … ; MERGE …</code></span></div></div>
+<p class="say" markdown="1">T-SQL loads with surrogate keys and unknown members.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Brief → bus matrix</span><span class="ar"></span><span class="bx c-green">2. Grains</span><span class="ar"></span><span class="bx c-green">3. Dimensions + SCD</span><span class="ar"></span><span class="bx c-green">4. Build in Warehouse</span><span class="ar hot"></span><span class="bx c-yellow">5. Test + serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>row counts reconcile; Direct Lake model</code></span></div></div>
+<p class="say" markdown="1">Quality checks, then the semantic model.</p>
+</div>
+</div>
+
 ## The brief
 
 > **ShopKart** sells electronics and home goods online across India. Leadership wants:
@@ -268,6 +296,14 @@ SELECT 'revenue mismatch', CASE WHEN ABS(
    (SELECT SUM(oi.quantity * p.unit_price) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id
       JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled')) > 0.01 THEN 1 ELSE 0 END;</div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Building before agreeing grains | Rework later | Write down grains first |
+| No reconciliation tests | Silent wrong totals | Compare Gold totals to Silver |
+
+
 ## Deliverables checklist
 
 - [ ] Bus matrix and grain statements written down (a README in the repo)
@@ -284,5 +320,11 @@ SELECT 'revenue mismatch', CASE WHEN ABS(
 1. Add a **periodic snapshot** `fact_inventory_daily` and a conformed `dim_warehouse`; build a "days of stock left" measure.
 2. Add a `dim_customer_profile` **mini-dimension** for loyalty tier.
 3. Rebuild the same model with **dbt** in the next section and compare the amount of code.
+
+## Recap
+
+- Bus matrix → grains → dimensions/SCD → build → test → semantic model.
+- Use surrogate keys, unknown members, SCD2 where history matters, bridge for many-to-many.
+- Reconcile Gold against Silver before publishing.
 
 Next: 25 interview questions on data modeling.

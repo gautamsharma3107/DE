@@ -8,6 +8,12 @@ time: ongoing
 
 ## How to practise
 
+<div class="keyidea" markdown="1">
+**In plain English:** interviews test whether you can turn a business question into correct SQL, *and talk through it*. The same 6 or 7 patterns (top-N per group, de-dup, running totals, gaps and islands, anti-joins, conditional aggregation, self-joins) cover most questions. Practise them until they're automatic.
+
+**By the end you can:** recognise the pattern in a question, solve it step by step out loud, and check your edge cases.
+</div>
+
 1. Do the **practice questions inside each lesson** first (they use the live editor).
 2. Then work through [LeetCode's "SQL 50" study plan](https://leetcode.com/studyplan/top-sql-50/) and the [HackerRank SQL track](https://www.hackerrank.com/domains/sql). Lists below are grouped by topic so you can match them to lessons.
 3. For each problem: write the query, then ask "what if there are NULLs? ties? duplicates? no rows?"
@@ -25,6 +31,29 @@ time: ongoing
 <div class="dg-row top">
 <div class="dg-col"><span class="dg-label">GROUP BY collapses rows</span><table class="dt"><tr><th>dept</th><th>total</th></tr><tr><td>Sales</td><td>210</td></tr><tr><td>IT</td><td>180</td></tr></table><small>"One row per department"</small></div>
 <div class="dg-col"><span class="dg-label">window keeps every row</span><table class="dt"><tr><th>name</th><th>dept</th><th>dept_total</th></tr><tr><td>Asha</td><td>Sales</td><td class="hl-y">210</td></tr><tr><td>Ravi</td><td>Sales</td><td class="hl-y">210</td></tr><tr><td>Meena</td><td>IT</td><td class="hl-g">180</td></tr></table><small>"For each employee, show … of their group"</small></div>
+</div>
+</div>
+
+## Watch the method on a real question
+
+Use this four-step routine on every question. Interviewers score the reasoning as much as the final query.
+
+<div class="walk" data-title="Solving &quot;second-highest salary in each department&quot; out loud" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">read the tables</span><span class="ar"></span><span class="bx round c-ghost">rank inside group</span><span class="ar"></span><span class="bx round c-ghost">filter</span><span class="ar"></span><span class="bx round c-ghost">check edge cases</span></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>salary</th></tr><tr class="hl-b"><td>Priya</td><td>1</td><td>250000</td></tr><tr class="hl-b"><td>Rahul</td><td>1</td><td>150000</td></tr><tr class="hl-y"><td>Asha</td><td>2</td><td>170000</td></tr><tr class="hl-y"><td>Vikram</td><td>2</td><td>120000</td></tr><tr class="hl-y"><td>Meena</td><td>2</td><td>120000</td></tr><tr class="hl-g"><td>Arjun</td><td>3</td><td>110000</td></tr><tr class="hl-g"><td>Rohan</td><td>3</td><td>80000</td></tr><tr class="hl-g"><td>Kavya</td><td>3</td><td>75000</td></tr><tr class="hl-p"><td>Neha</td><td>4</td><td>90000</td></tr></table></div></div>
+<p class="say" markdown="1"><b>Step 1: look at the data and restate the question.</b> "For each department, the employee with the 2nd-highest salary. If two people tie, both count." Ask: what if a department has only one person? (Neha in HR.)</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">read the tables</span><span class="ar"></span><span class="bx round c-blue">rank inside group</span><span class="ar"></span><span class="bx round c-ghost">filter</span><span class="ar"></span><span class="bx round c-ghost">check edge cases</span></div><div class="dg-row"><code>DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC)</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>salary</th><th>rnk</th></tr><tr class="hl-b"><td>Priya</td><td>1</td><td>250000</td><td>1</td></tr><tr class="hl-b"><td>Rahul</td><td>1</td><td>150000</td><td>2</td></tr><tr class="hl-y"><td>Asha</td><td>2</td><td>170000</td><td>1</td></tr><tr class="hl-y"><td>Vikram</td><td>2</td><td>120000</td><td>2</td></tr><tr class="hl-y"><td>Meena</td><td>2</td><td>120000</td><td>2</td></tr><tr class="hl-g"><td>Arjun</td><td>3</td><td>110000</td><td>1</td></tr><tr class="hl-g"><td>Rohan</td><td>3</td><td>80000</td><td>2</td></tr><tr class="hl-g"><td>Kavya</td><td>3</td><td>75000</td><td>3</td></tr><tr class="hl-p"><td>Neha</td><td>4</td><td>90000</td><td>1</td></tr></table></div></div>
+<p class="say" markdown="1"><b>Step 2: rank inside each department.</b> Ties should share a rank, so use <code>DENSE_RANK</code>, not ROW_NUMBER.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">read the tables</span><span class="ar"></span><span class="bx round c-green">rank inside group</span><span class="ar"></span><span class="bx round c-blue">filter</span><span class="ar"></span><span class="bx round c-ghost">check edge cases</span></div><div class="dg-row top nowrap"><table class="dt"><caption>result</caption><tr><th>first_name</th><th>dept_id</th><th>salary</th><th>rnk</th></tr><tr class="hl-b"><td>Rahul</td><td>1</td><td>150000</td><td>2</td></tr><tr class="hl-y"><td>Vikram</td><td>2</td><td>120000</td><td>2</td></tr><tr class="hl-y"><td>Meena</td><td>2</td><td>120000</td><td>2</td></tr><tr class="hl-g"><td>Rohan</td><td>3</td><td>80000</td><td>2</td></tr></table></div></div>
+<p class="say" markdown="1"><b>Step 3: filter outside</b> with a CTE: <code>WHERE rnk = 2</code>. Vikram and Meena tie, so both are returned.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">read the tables</span><span class="ar"></span><span class="bx round c-green">rank inside group</span><span class="ar"></span><span class="bx round c-green">filter</span><span class="ar"></span><span class="bx round c-blue">check edge cases</span></div></div>
+<p class="say" markdown="1"><b>Step 4: say the edge cases out loud.</b> HR has one person, so it has no row here; if the interviewer wants NULL for HR, LEFT JOIN the result back to <code>departments</code>. Employees with NULL dept were excluded on purpose. Interviewers score this reasoning as much as the SQL.</p>
 </div>
 </div>
 
@@ -210,6 +239,43 @@ WHERE rn = 1;
 </details>
 </div>
 
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. Jumping straight into code
+
+Restate the question, ask about ties, NULLs and empty groups, and name the grain of the output ("one row per department") before writing anything.
+
+### 2. Ignoring ties
+
+"Highest salary" questions almost always have a tie hidden in the data. Say which ranking function you're using and why.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name, salary FROM employees WHERE dept_id = 2 ORDER BY salary DESC LIMIT 1 OFFSET 1;</div>
+
+**✅ Right:** That returns one of Vikram/Meena. With DENSE_RANK both come back:
+
+<div class="sqlplay">WITH r AS (SELECT first_name, salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk FROM employees WHERE dept_id = 2)
+SELECT * FROM r WHERE rnk = 2;</div>
+
+### 3. Not handling "no answer"
+
+"Second highest salary" on LeetCode must return NULL if there isn't one, not zero rows. Wrapping the query in a scalar subquery does that.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT salary FROM employees WHERE dept_id = 4 ORDER BY salary DESC LIMIT 1 OFFSET 1;</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT (SELECT salary FROM employees WHERE dept_id = 4 ORDER BY salary DESC LIMIT 1 OFFSET 1) AS second_highest;</div>
+
+### 4. Not testing your query
+
+Run it, check the row count, and eyeball a couple of rows by hand. If an interviewer gives you sample data, trace one row through your query out loud.
+
 ## SQL interview checklist
 
 - [ ] Explain the logical order of execution.
@@ -223,3 +289,36 @@ WHERE rn = 1;
 - [ ] Indexes, sargable predicates, reading a plan.
 - [ ] Normalisation (1NF–3NF) vs star schema; fact vs dimension; grain; SCD Type 1 vs 2.
 - [ ] MERGE / upsert for incremental loads.
+
+## Recap
+
+### Cheat card
+
+```sql
+Top-N per group     ROW_NUMBER/DENSE_RANK OVER (PARTITION BY g ORDER BY x DESC) → WHERE rn <= N
+De-dup latest       ROW_NUMBER OVER (PARTITION BY key ORDER BY ts DESC) → WHERE rn = 1
+Running total       SUM(x) OVER (ORDER BY d ROWS UNBOUNDED PRECEDING)
+Month-over-month    x - LAG(x) OVER (ORDER BY month)
+No match            LEFT JOIN ... WHERE b.key IS NULL   /  NOT EXISTS
+Pivot / counts      SUM(CASE WHEN cond THEN 1 ELSE 0 END) ... GROUP BY
+Islands             date - ROW_NUMBER() OVER (ORDER BY date) = group id
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>Which pattern answers "latest record per customer"?</summary>
+
+ROW_NUMBER partitioned by customer, ordered by timestamp DESC, keep rn = 1.
+</details>
+
+<details class="solution" markdown="1"><summary>Which function for "Nth highest, ties count as one"?</summary>
+
+DENSE_RANK.
+</details>
+
+<details class="solution" markdown="1"><summary>Name three edge cases to mention out loud.</summary>
+
+Ties, NULLs (in keys and values), and groups with no rows / no answer.
+</details>

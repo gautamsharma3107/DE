@@ -8,6 +8,34 @@ time: 55 min
 
 BigQuery is Google Cloud's data warehouse, and it's the most **serverless** of all: there are no clusters or warehouses to create, size or suspend. You load data and run SQL; Google decides how much compute to use. That makes two things very important for a data engineer: **understanding slots**, and **designing tables so queries scan as few bytes as possible**, because bytes scanned is often what you pay for.
 
+!!! tip "In plain words"
+    BigQuery is **pay-per-question** (in on-demand mode): no clusters to manage, but every query is
+    billed by the bytes it scans. So the data engineer's job is to make queries scan less: partition,
+    cluster, and never `SELECT *`.
+
+<div class="walk" data-title="Play the flow: how a query is billed" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Write query</span><span class="ar"></span><span class="bx c-ghost">2. Dry run</span><span class="ar"></span><span class="bx c-ghost">3. Partition prune</span><span class="ar"></span><span class="bx c-ghost">4. Columnar read</span><span class="ar"></span><span class="bx c-ghost">5. Slots run it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SELECT user_id, amount FROM sales WHERE dt = '2026-03-05'</code></span></div></div>
+<p class="say" markdown="1">Only two columns and one day.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write query</span><span class="ar hot"></span><span class="bx c-yellow">2. Dry run</span><span class="ar"></span><span class="bx c-ghost">3. Partition prune</span><span class="ar"></span><span class="bx c-ghost">4. Columnar read</span><span class="ar"></span><span class="bx c-ghost">5. Slots run it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>This query will process 1.2 GB</code></span></div></div>
+<p class="say" markdown="1">The UI/dry run estimates bytes before running.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write query</span><span class="ar"></span><span class="bx c-green">2. Dry run</span><span class="ar hot"></span><span class="bx c-yellow">3. Partition prune</span><span class="ar"></span><span class="bx c-ghost">4. Columnar read</span><span class="ar"></span><span class="bx c-ghost">5. Slots run it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>partitioned by dt → 1 of 365 partitions</code></span></div></div>
+<p class="say" markdown="1">Partitioning limits the scan to one day.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write query</span><span class="ar"></span><span class="bx c-green">2. Dry run</span><span class="ar"></span><span class="bx c-green">3. Partition prune</span><span class="ar hot"></span><span class="bx c-yellow">4. Columnar read</span><span class="ar"></span><span class="bx c-ghost">5. Slots run it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>only user_id, amount columns</code></span></div></div>
+<p class="say" markdown="1">Storage is columnar: unused columns aren't billed.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write query</span><span class="ar"></span><span class="bx c-green">2. Dry run</span><span class="ar"></span><span class="bx c-green">3. Partition prune</span><span class="ar"></span><span class="bx c-green">4. Columnar read</span><span class="ar hot"></span><span class="bx c-yellow">5. Slots run it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>on-demand: $ per TB scanned / editions: slots reserved</code></span></div></div>
+<p class="say" markdown="1">Slots are the compute units; pricing is per bytes (on-demand) or per slot capacity (editions).</p>
+</div>
+</div>
+
 ## Architecture
 
 <div class="dg">
@@ -171,6 +199,14 @@ SELECT * FROM shop.sales.orders FOR SYSTEM_TIME AS OF TIMESTAMP_SUB(CURRENT_TIME
 | BI Engine | Direct Lake / VertiPaq |
 | Dataform / scheduled queries | Pipelines, notebooks, stored procedures (dbt also works with Fabric) |
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| `SELECT *` with `LIMIT 10` to preview | Still scans every column fully | Use table preview or select columns |
+| No partition filter required | Accidental full scans | Set `require_partition_filter = TRUE` |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -217,5 +253,11 @@ Or `FROM orders_nested o, UNNEST(o.items) i GROUP BY o.order_id` with `COUNT(DIS
 "On-demand charges per TiB scanned and gives a shared pool of slots, which is ideal for small or unpredictable workloads, but costs can spike when someone runs SELECT * on huge tables. Capacity pricing, through editions, charges for slot-hours with a baseline reservation plus autoscaling, so cost is predictable and you can assign reservations to teams and workloads. I'd look at the INFORMATION_SCHEMA jobs views to see total bytes and slot usage: if steady heavy usage makes on-demand more expensive than an equivalent reservation, switch to capacity, often keeping ad-hoc projects on on-demand. Either way, partitioning, clustering, column pruning and custom quotas keep costs down."
 </details>
 </div>
+
+## Recap
+
+- Serverless; slots = compute; on-demand bills bytes scanned.
+- Partition and cluster to reduce scanned bytes.
+- Nested/repeated fields (STRUCT/ARRAY) avoid joins for hierarchical data.
 
 Next: Amazon Redshift, where you choose how rows are spread across nodes.

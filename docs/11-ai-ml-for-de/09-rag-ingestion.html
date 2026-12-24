@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:350"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../11-ai-ml-for-de/index.html">🤖 AI/ML for Data Engineers</a><i>/</i><span>RAG</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 9 of 16</span><span class="pill">⏱ 50 min</span><span class="pill">🎬 3 animations</span><span class="pill">🧭 2 diagrams</span><span class="pill">✍ 3 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="11-ai-ml-for-de/09-rag-ingestion.html"><h1 id="rag-part-1-the-ingestion-pipeline">RAG Part 1: The Ingestion Pipeline</h1>
 <p>An LLM knows a lot about the world, but nothing about <strong>your</strong> refund policy, <strong>your</strong> product manuals or <strong>yesterday's</strong> incident report. And it can't be retrained every time a document changes. <strong>Retrieval-Augmented Generation (RAG)</strong> solves this: at question time, we <em>retrieve</em> the most relevant pieces of our documents and paste them into the prompt, so the model <em>generates</em> an answer grounded in them.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>RAG (retrieval-augmented generation) lets an AI answer from <strong>your</strong> documents. Before any question is asked, an ingestion pipeline must load the documents, clean them, split them into chunks, embed each chunk and store the vectors with metadata. This lesson is about that pipeline, which is a classic incremental data pipeline with a vector index at the end.</p>
+</div>
 <p>RAG has two halves. This lesson is about the half that is pure data engineering: the <strong>ingestion pipeline</strong> that turns a pile of documents into a clean, searchable, up-to-date index. If this half is wrong, no prompt engineering can save the answers.</p>
 <h2 id="the-whole-picture-first">The whole picture first</h2>
 <div class="viz" data-viz="rag-flow"></div>
@@ -236,6 +240,46 @@
 <div class="dg-cap">On failure, send a Teams alert (Section 4). Track: documents processed, chunks added/updated/deleted, embedding tokens used, docs with zero chunks, and index freshness (newest <code>last_modified</code> in the index vs in the source).</div>
 </div>
 
+<h2 id="worked-example-incremental-re-embedding">Worked example: incremental re-embedding</h2>
+<p>500 help articles; 12 changed today.</p>
+<ol>
+<li>Load articles with <code>updated_at</code>; compute <code>content_hash</code> per article.</li>
+<li>Compare with yesterday's hashes in <code>rag.documents</code>: 12 changed, 1 deleted, 487 unchanged.</li>
+<li>For the 12 changed: delete their old chunks, re-chunk, embed (~60 chunks), upsert.</li>
+<li>For the deleted one: delete its chunks from the index.</li>
+<li>Log counts: 60 embedded, 1 deleted, cost ≈ 60 × tokens.</li>
+</ol>
+<p>Re-embedding all 500 daily would cost ~40× more for the same result.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Re-embedding everything nightly</td>
+<td>Use hashes to process only changed documents.</td>
+</tr>
+<tr>
+<td>Chunks with no source metadata</td>
+<td>Keep doc ID, title, URL, section and permissions on each chunk.</td>
+</tr>
+<tr>
+<td>Ignoring tables and headings when parsing</td>
+<td>Use a parser that preserves structure; it improves retrieval.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Load → parse/clean → chunk → embed → index, incrementally.</li>
+<li>Chunk by structure with overlap; keep metadata.</li>
+<li>Hash content to embed only changes; sync deletes.</li>
+<li>Schedule and monitor like any pipeline.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-chunk-size-trade-off-easy">1. Chunk size trade-off <span class="tag easy">Easy</span></h4>
@@ -269,6 +313,9 @@
 <li><a href="#stage-4-embed-only-what-changed">Stage 4: embed only what changed</a></li>
 <li><a href="#stage-5-keep-the-index-in-sync">Stage 5: keep the index in sync</a></li>
 <li><a href="#schedule-and-monitor-it-like-any-pipeline">Schedule and monitor it like any pipeline</a></li>
+<li><a href="#worked-example-incremental-re-embedding">Worked example: incremental re-embedding</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

@@ -42,6 +42,10 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:140"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../09-engineering-basics/index.html">🛠️ Engineering Basics</a><i>/</i><span>CI/CD and testing</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 10 of 21</span><span class="pill">⏱ 80 min</span><span class="pill">🎬 1 animation</span><span class="pill">▶ 1 step-through</span><span class="pill">🧭 6 diagrams</span><span class="pill">✍ 5 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="09-engineering-basics/10-cicd-github-actions.html"><h1 id="cicd-concepts-and-github-actions">CI/CD concepts and GitHub Actions</h1>
 <p><strong>CI/CD</strong> turns "I hope it works" into "a machine checked it". Every time someone pushes code, an automated pipeline lints it, tests it and, once approved, deploys it the same way every time.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p><strong>Continuous Integration (CI)</strong> automatically checks every change (lint, tests) when you push. <strong>Continuous Delivery/Deployment (CD)</strong> automatically ships checked changes to environments. GitHub Actions runs these steps on GitHub's machines, defined in YAML files under <code>.github/workflows/</code>. For Fabric, the <code>fabric-cicd</code> Python library deploys items from your repo to workspaces.</p>
+</div>
 <ul>
 <li><strong>CI, Continuous Integration:</strong> every change is <strong>automatically built and tested</strong> as soon as it's pushed, so problems surface within minutes, while the change is small and fresh in your head.</li>
 <li><strong>CD, Continuous Delivery / Deployment:</strong> tested changes are <strong>automatically promoted</strong> through environments (Dev → Test → Prod). <em>Delivery</em> = ready to release with one approval click. <em>Deployment</em> = released to prod automatically with no human step.</li>
@@ -341,6 +345,52 @@
 </code></pre></div>
 
 <p>A <code>parameter.yml</code> in the repository directory swaps environment-specific values (lakehouse IDs, connection strings) during deployment, so the notebook committed from Dev points at the Test lakehouse when deployed to Test. Lesson 11 builds the full Dev → Test → Prod flow.</p>
+<h2 id="worked-example-a-minimal-ci-workflow">Worked example: a minimal CI workflow</h2>
+<div class="highlight"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">YAML</span></div><pre><span></span><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ci</span>
+<span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">pull_request</span><span class="p p-Indicator">]</span>
+<span class="nt">jobs</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">test</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+<span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/setup-python@v5</span>
+<span class="w">        </span><span class="nt">with</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">python-version</span><span class="p">:</span><span class="w"> </span><span class="s">"3.12"</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pip install -r requirements-dev.txt</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ruff check .</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pytest -q</span>
+</code></pre></div>
+
+<p>Every PR now shows a green tick or a red cross. Turn on branch protection to require it before merging.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Secrets in workflow files</td>
+<td>Use GitHub secrets or, better, OIDC federation to Azure.</td>
+</tr>
+<tr>
+<td>CI that takes 30 minutes</td>
+<td>Cache dependencies, run fast unit tests on every PR and slow tests nightly.</td>
+</tr>
+<tr>
+<td>Deploying to prod on every push</td>
+<td>Use environments with required reviewers for prod.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Workflow → jobs → steps; triggers like <code>push</code>, <code>pull_request</code>, <code>schedule</code>.</li>
+<li>CI: lint, test, build. CD: deploy to Dev → Test → Prod.</li>
+<li>Use OIDC for Azure login; environments for approvals.</li>
+<li><code>fabric-cicd</code> deploys Fabric items from Git to workspaces.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-ci-or-cd-easy">1. CI or CD? <span class="tag easy">Easy</span></h4>
@@ -406,6 +456,9 @@
 <li><a href="#useful-workflow-features">Useful workflow features</a></li>
 <li><a href="#what-a-data-projects-ci-should-check">What a data project's CI should check</a></li>
 <li><a href="#fabric-github-actions-deploying-with-fabric-cicd">Fabric + GitHub Actions: deploying with fabric-cicd</a></li>
+<li><a href="#worked-example-a-minimal-ci-workflow">Worked example: a minimal CI workflow</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>
