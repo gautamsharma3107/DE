@@ -32,7 +32,7 @@
 
   // ---------- Progress tracking ----------
   function doneList() { try { return JSON.parse(store("done") || "[]"); } catch (e) { return []; } }
-  var allLessons = (window.SEARCH_INDEX || []).map(function (x) { return x.u; });
+  var allLessons = (window.SEARCH_INDEX || []).filter(function (x) { return !x.r; }).map(function (x) { return x.u; });
   function setRing(el, frac) {
     var len = el.getTotalLength ? el.getTotalLength() : 100;
     el.style.strokeDasharray = len;
@@ -284,4 +284,55 @@
     bReset.onclick = function () { stop(); go(0); };
     go(0);
   });
+})();
+
+// ---------- Quick reference: print button + glossary filter ----------
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll(".js-print"), function (b) { b.onclick = function () { window.print(); }; });
+
+  var q = document.getElementById("gl-q");
+  if (!q) return;
+  var terms = Array.prototype.slice.call(document.querySelectorAll(".gl-term"));
+  var letters = Array.prototype.slice.call(document.querySelectorAll(".gl-letter"));
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".gl-chip"));
+  var count = document.getElementById("gl-count"), none = document.getElementById("gl-none");
+  var cat = "";
+  function apply() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+    terms.forEach(function (t) {
+      var text = t.getAttribute("data-text");
+      var ok = (!cat || t.getAttribute("data-cat") === cat) && words.every(function (w) { return text.indexOf(w) !== -1; });
+      t.hidden = !ok;
+      if (ok) shown++;
+    });
+    letters.forEach(function (l) { l.hidden = !l.querySelector(".gl-term:not([hidden])"); });
+    var az = document.querySelectorAll(".gl-az a");
+    Array.prototype.forEach.call(az, function (a) {
+      var sec = document.getElementById(a.getAttribute("href").slice(1));
+      a.classList.toggle("off", !sec || sec.hidden);
+    });
+    count.textContent = (words.length || cat) ? shown + " of " + terms.length : terms.length + " terms";
+    none.hidden = shown > 0;
+  }
+  q.addEventListener("input", apply);
+  chips.forEach(function (c) {
+    c.onclick = function () {
+      cat = c.getAttribute("data-cat");
+      chips.forEach(function (x) { x.classList.toggle("on", x === c); });
+      apply();
+    };
+  });
+  // "/" focuses the glossary search box
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement !== q && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
+  });
+  // Opening glossary.html#t-term from search: make sure the term is visible and flash it
+  function flash() {
+    var id = location.hash.slice(1), el = id && document.getElementById(id);
+    if (!el || !el.classList.contains("gl-term")) return;
+    if (el.hidden) { q.value = ""; cat = ""; chips.forEach(function (x, n) { x.classList.toggle("on", n === 0); }); apply(); el.scrollIntoView(); }
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  }
+  window.addEventListener("hashchange", flash);
+  apply(); flash();
 })();
