@@ -20,6 +20,34 @@ There are three different "partitionings" in Spark, and mixing them up is the mo
 <div class="dg-cap">1 and 2 are in memory and last for one job. 3 is permanent table layout that decides how future queries read. Section 3 Lesson 15 introduced them; here we go deeper.</div>
 </div>
 
+!!! tip "In plain words"
+    Partitions are **slices of a pizza** shared among people (cores). Too few slices and some people
+    sit idle; too many tiny slices and you spend all your time cutting. Aim for slices of about
+    100–200 MB, and make sure slices are roughly the same size.
+
+<div class="walk" data-title="Play the flow: choosing the right partition count" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Measure size</span><span class="ar"></span><span class="bx c-ghost">2. Target size</span><span class="ar"></span><span class="bx c-ghost">3. Compute count</span><span class="ar"></span><span class="bx c-ghost">4. Check cores</span><span class="ar"></span><span class="bx c-ghost">5. Let AQE help</span></div><div class="dg-row"><span class="bx c-ghost left"><code>shuffle write = 60 GB</code></span></div></div>
+<p class="say" markdown="1">Look at how much data the stage handles (Spark UI).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Measure size</span><span class="ar hot"></span><span class="bx c-yellow">2. Target size</span><span class="ar"></span><span class="bx c-ghost">3. Compute count</span><span class="ar"></span><span class="bx c-ghost">4. Check cores</span><span class="ar"></span><span class="bx c-ghost">5. Let AQE help</span></div><div class="dg-row"><span class="bx c-ghost left"><code>~128–200 MB per partition</code></span></div></div>
+<p class="say" markdown="1">A practical target per task.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Measure size</span><span class="ar"></span><span class="bx c-green">2. Target size</span><span class="ar hot"></span><span class="bx c-yellow">3. Compute count</span><span class="ar"></span><span class="bx c-ghost">4. Check cores</span><span class="ar"></span><span class="bx c-ghost">5. Let AQE help</span></div><div class="dg-row"><span class="bx c-ghost left"><code>60 GB / 150 MB ≈ 400 partitions</code></span></div></div>
+<p class="say" markdown="1">Divide total size by target size.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Measure size</span><span class="ar"></span><span class="bx c-green">2. Target size</span><span class="ar"></span><span class="bx c-green">3. Compute count</span><span class="ar hot"></span><span class="bx c-yellow">4. Check cores</span><span class="ar"></span><span class="bx c-ghost">5. Let AQE help</span></div><div class="dg-row"><span class="bx c-ghost left"><code>400 tasks / 64 cores ≈ 6 waves</code></span></div></div>
+<p class="say" markdown="1">A multiple of the core count keeps waves full.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Measure size</span><span class="ar"></span><span class="bx c-green">2. Target size</span><span class="ar"></span><span class="bx c-green">3. Compute count</span><span class="ar"></span><span class="bx c-green">4. Check cores</span><span class="ar hot"></span><span class="bx c-yellow">5. Let AQE help</span></div><div class="dg-row"><span class="bx c-ghost left"><code>spark.sql.shuffle.partitions=400 + AQE coalesce</code></span></div></div>
+<p class="say" markdown="1">Set a generous starting number; AQE merges small partitions at runtime.</p>
+</div>
+</div>
+
 ## 1. Input partitions: how Spark splits files
 
 When Spark reads Parquet/Delta, it packs file pieces into partitions of at most **`spark.sql.files.maxPartitionBytes`** (128 MB by default). Each file also costs **`spark.sql.files.openCostInBytes`** (4 MB) "virtual" bytes, so many tiny files get packed together.
@@ -164,6 +192,27 @@ When should you partition a Delta table on disk at all?
 ## Bucketing (know it, rarely use it in Fabric)
 
 `bucketBy(n, col)` pre-shuffles a **Hive/Parquet** table into n buckets by key and saves that, so later joins on the key skip the shuffle. Delta tables don't support bucketing; the Delta answer is broadcast joins, liquid clustering and AQE.
+
+## Worked example
+
+`repartition` vs `coalesce` on 200 partitions → 10:
+
+| Call | Shuffle? | Result |
+|---|---|---|
+| `df.coalesce(10)` | No | Merges neighbouring partitions; sizes may be uneven; fast |
+| `df.repartition(10)` | Yes (full) | Evenly sized, round-robin; costs a shuffle |
+| `df.repartition(10, "country")` | Yes | Rows of a country together; skew if one country is huge |
+
+Use `coalesce` to reduce output files cheaply, `repartition` when you need even sizes or key grouping.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Default 200 shuffle partitions for 2 TB | Each task gets 10 GB → spill/OOM | Raise shuffle partitions to fit the data size |
+| `coalesce(1)` on a large DataFrame | Upstream work also collapses to 1 task | Repartition, or write multiple files |
+| Disk-partitioning by a high-cardinality column | Millions of tiny files | Partition by low-cardinality columns (date); cluster by IDs |
+
 
 ## Practice
 

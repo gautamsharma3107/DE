@@ -13,6 +13,34 @@ Why is DataFrame code so much faster than an RDD with Python lambdas, even thoug
 
 And in Fabric, a third: the **Native Execution Engine**, which replaces parts of Tungsten with vectorised C++.
 
+!!! tip "In plain words"
+    **Catalyst** is the editor who rewrites your query into a shorter, smarter version before it runs.
+    **Tungsten** is the engine that runs it with compact memory and machine-generated code instead of
+    general-purpose interpretation. You get both for free, as long as you use DataFrames and built-ins.
+
+<div class="walk" data-title="Play the flow: Catalyst's four phases" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Parsed</span><span class="ar"></span><span class="bx c-ghost">2. Analyzed</span><span class="ar"></span><span class="bx c-ghost">3. Optimized</span><span class="ar"></span><span class="bx c-ghost">4. Physical</span><span class="ar"></span><span class="bx c-ghost">5. Codegen</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Unresolved: 'filter('amount > 100)</code></span></div></div>
+<p class="say" markdown="1">Your code/SQL becomes a tree; names aren't checked yet.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Parsed</span><span class="ar hot"></span><span class="bx c-yellow">2. Analyzed</span><span class="ar"></span><span class="bx c-ghost">3. Optimized</span><span class="ar"></span><span class="bx c-ghost">4. Physical</span><span class="ar"></span><span class="bx c-ghost">5. Codegen</span></div><div class="dg-row"><span class="bx c-ghost left"><code>amount#12: decimal(10,2)</code></span></div></div>
+<p class="say" markdown="1">Columns and tables are resolved against the catalog; types assigned.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Parsed</span><span class="ar"></span><span class="bx c-green">2. Analyzed</span><span class="ar hot"></span><span class="bx c-yellow">3. Optimized</span><span class="ar"></span><span class="bx c-ghost">4. Physical</span><span class="ar"></span><span class="bx c-ghost">5. Codegen</span></div><div class="dg-row"><span class="bx c-ghost left"><code>filter pushed into scan, unused columns pruned, constants folded</code></span></div></div>
+<p class="say" markdown="1">Rule-based rewrites make the logical plan cheaper.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Parsed</span><span class="ar"></span><span class="bx c-green">2. Analyzed</span><span class="ar"></span><span class="bx c-green">3. Optimized</span><span class="ar hot"></span><span class="bx c-yellow">4. Physical</span><span class="ar"></span><span class="bx c-ghost">5. Codegen</span></div><div class="dg-row"><span class="bx c-ghost left"><code>FileScan parquet [PushedFilters: amount>100] → HashAggregate</code></span></div></div>
+<p class="say" markdown="1">Concrete operators and join strategies are chosen (with cost info).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Parsed</span><span class="ar"></span><span class="bx c-green">2. Analyzed</span><span class="ar"></span><span class="bx c-green">3. Optimized</span><span class="ar"></span><span class="bx c-green">4. Physical</span><span class="ar hot"></span><span class="bx c-yellow">5. Codegen</span></div><div class="dg-row"><span class="bx c-ghost left"><code>*(1) WholeStageCodegen</code></span></div></div>
+<p class="say" markdown="1">Tungsten fuses operators into one generated Java function per stage: fewer virtual calls, tight loops.</p>
+</div>
+</div>
+
 ## Catalyst: four phases
 
 <div class="dg">
@@ -196,6 +224,30 @@ How to tell it's working:
 | Notebook **Spark advisor** | A warning when a cell fell back to JVM, with the reason |
 
 NEE works best on Parquet/Delta with heavy joins, aggregations and sorts. It doesn't accelerate JSON/XML/CSV reading or structured streaming, and some functions fall back. Benchmark your job with it on and off (Lesson 15).
+
+## Worked example
+
+Spot the optimisation in `explain("formatted")`:
+
+```python
+spark.table("sales").select("id", "amount", "country") \
+     .filter("country = 'IN' AND 1 = 1").select("id").explain("formatted")
+```
+
+| You wrote | Catalyst produced |
+|---|---|
+| select 3 columns, then 1 | reads only `id`, `country` (column pruning) |
+| `1 = 1` | removed (constant folding) |
+| filter after select | `PushedFilters: [EqualTo(country,IN)]` in the scan (predicate pushdown) |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Python UDF in the middle of a plan | Breaks codegen and pushdown around it | Use built-in functions |
+| Filtering on a computed column | Filter can't be pushed into the scan | Filter on raw columns where possible |
+| Ignoring `*(n)` markers in plans | You miss where codegen stopped | Look for operators outside WholeStageCodegen |
+
 
 ## Practice
 

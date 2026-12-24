@@ -20,6 +20,35 @@ Four tools, four different jobs:
 </div>
 </div>
 
+!!! tip "In plain words"
+    File **size** is about how many boxes you have; file **layout** is about what's in each box. If all
+    of March's rows are in a few files, a March query opens only those files and skips the rest.
+    Clustering (Z-order, liquid clustering) puts similar rows together; V-Order arranges each file so
+    Power BI and SQL read it fast.
+
+<div class="walk" data-title="Play the flow: how data skipping works" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. File stats</span><span class="ar"></span><span class="bx c-ghost">2. Query</span><span class="ar"></span><span class="bx c-ghost">3. Skip</span><span class="ar"></span><span class="bx c-ghost">4. Unclustered = no skipping</span><span class="ar"></span><span class="bx c-ghost">5. Cluster</span></div><div class="dg-row"><table class="dt"><tr><th>file</th><th>min date</th><th>max date</th></tr><tr><td>f1</td><td>Jan 1</td><td>Jan 31</td></tr><tr><td>f2</td><td>Feb 1</td><td>Feb 28</td></tr><tr><td>f3</td><td>Mar 1</td><td>Mar 31</td></tr></table></div></div>
+<p class="say" markdown="1">Delta stores min/max per column for each file in the log.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. File stats</span><span class="ar hot"></span><span class="bx c-yellow">2. Query</span><span class="ar"></span><span class="bx c-ghost">3. Skip</span><span class="ar"></span><span class="bx c-ghost">4. Unclustered = no skipping</span><span class="ar"></span><span class="bx c-ghost">5. Cluster</span></div><div class="dg-row"><span class="bx c-ghost left"><code>WHERE order_date = '2026-03-14'</code></span></div></div>
+<p class="say" markdown="1">A selective filter.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. File stats</span><span class="ar"></span><span class="bx c-green">2. Query</span><span class="ar hot"></span><span class="bx c-yellow">3. Skip</span><span class="ar"></span><span class="bx c-ghost">4. Unclustered = no skipping</span><span class="ar"></span><span class="bx c-ghost">5. Cluster</span></div><div class="dg-row"><span class="bx c-ghost">f1 skipped</span><span class="bx c-ghost">f2 skipped</span><span class="bx c-green">f3 read</span></div></div>
+<p class="say" markdown="1">Files whose range can't contain the value are never opened.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. File stats</span><span class="ar"></span><span class="bx c-green">2. Query</span><span class="ar"></span><span class="bx c-green">3. Skip</span><span class="ar hot"></span><span class="bx c-yellow">4. Unclustered = no skipping</span><span class="ar"></span><span class="bx c-ghost">5. Cluster</span></div><div class="dg-row"><span class="bx c-ghost left"><code>every file: Jan 1 – Mar 31</code></span></div></div>
+<p class="say" markdown="1">If rows are randomly spread, every file's range covers everything: nothing is skipped.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. File stats</span><span class="ar"></span><span class="bx c-green">2. Query</span><span class="ar"></span><span class="bx c-green">3. Skip</span><span class="ar"></span><span class="bx c-green">4. Unclustered = no skipping</span><span class="ar hot"></span><span class="bx c-yellow">5. Cluster</span></div><div class="dg-row"><span class="bx c-ghost left"><code>ALTER TABLE t CLUSTER BY (order_date) / OPTIMIZE t ZORDER BY (customer_id)</code></span></div></div>
+<p class="say" markdown="1">Clustering rewrites files so ranges are tight again.</p>
+</div>
+</div>
+
 ## Data skipping: the engine behind all of this
 
 When Delta writes a file, it records **statistics** in the transaction log: row count, and **min / max / null count** for the first 32 columns (configurable). Before reading, Spark compares your filter with those stats and **skips** files that can't match.
@@ -157,6 +186,26 @@ Then check what you got:
 DESCRIBE DETAIL gold_daily_sales;        -- numFiles, sizeInBytes, clusteringColumns
 DESCRIBE HISTORY gold_daily_sales;       -- OPTIMIZE metrics
 ```
+
+## Worked example
+
+Which layout tool when (Fabric):
+
+| Goal | Tool |
+|---|---|
+| Filters on a low-cardinality column (date) on a huge table | `partitionBy(date)` or liquid clustering |
+| Filters on high-cardinality columns (customer_id) | Liquid clustering / `ZORDER BY` |
+| Power BI Direct Lake and SQL endpoint reads | **V-Order** on Gold tables (`readHeavyForPBI` profile) |
+| Lots of writes, few reads (Bronze) | V-Order off (the `writeHeavy` default) for faster writes |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Z-ordering on many columns | Each extra column weakens clustering | Pick 1–3 columns you filter on most |
+| V-Order on write-heavy Bronze | Slower ingestion for little gain | Use V-Order where reads dominate (Gold) |
+| Partitioning and clustering on the same column | Redundant work | Partition by date, cluster by another filter column |
+
 
 ## Practice
 

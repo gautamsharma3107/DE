@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🚀 Processing at Scale › Memory &amp; Data Problems</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="05-processing-at-scale/08-memory-management-spill.html"><h1 id="memory-management-spill-to-disk-and-out-of-memory-errors">Memory management, spill to disk and out-of-memory errors</h1>
 <p>Two of the most common Spark complaints are "my job is slow and the Spark UI says <strong>spill</strong>" and "my job died with <strong>OutOfMemoryError</strong> / <strong>exit code 137</strong>". Both come from the same place: how an executor divides its memory, and what happens when a task needs more than it has.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Each executor's memory is a <strong>desk</strong>. Part is for working (execution: joins, sorts, aggregations),
+part for keeping things (storage: cache). When a task's papers don't fit on the desk, it puts some
+on the floor (spills to disk): slower, but it survives. If even that fails, the executor dies (OOM).</p>
+</div>
+<div class="walk" data-title="Play the flow: from enough memory to OOM">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Fits</span><span class="ar"></span><span class="bx c-ghost">2. Grows</span><span class="ar"></span><span class="bx c-ghost">3. Spill</span><span class="ar"></span><span class="bx c-ghost">4. Overhead blows up</span><span class="ar"></span><span class="bx c-ghost">5. Fix</span></div>
+<div class="dg-row"><span class="bx c-green">task: 150 MB, desk: 2 GB</span></div>
+</div>
+<p class="say">Sorting/aggregating in memory: fast.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Fits</span><span class="ar hot"></span><span class="bx c-yellow">2. Grows</span><span class="ar"></span><span class="bx c-ghost">3. Spill</span><span class="ar"></span><span class="bx c-ghost">4. Overhead blows up</span><span class="ar"></span><span class="bx c-ghost">5. Fix</span></div>
+<div class="dg-row"><span class="bx c-yellow">task: 2.5 GB, desk: 2 GB</span></div>
+</div>
+<p class="say">The partition is bigger than the execution memory available.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Fits</span><span class="ar"></span><span class="bx c-green">2. Grows</span><span class="ar hot"></span><span class="bx c-yellow">3. Spill</span><span class="ar"></span><span class="bx c-ghost">4. Overhead blows up</span><span class="ar"></span><span class="bx c-ghost">5. Fix</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>spill (memory) 2.5 GB, spill (disk) 900 MB</code></span></div>
+</div>
+<p class="say">Spark writes sorted chunks to disk and merges them later. Slower but OK.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Fits</span><span class="ar"></span><span class="bx c-green">2. Grows</span><span class="ar"></span><span class="bx c-green">3. Spill</span><span class="ar hot"></span><span class="bx c-yellow">4. Overhead blows up</span><span class="ar"></span><span class="bx c-ghost">5. Fix</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>container killed: exit code 137</code></span></div>
+</div>
+<p class="say">Off-heap/Python memory beyond the limit gets the container killed.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Fits</span><span class="ar"></span><span class="bx c-green">2. Grows</span><span class="ar"></span><span class="bx c-green">3. Spill</span><span class="ar"></span><span class="bx c-green">4. Overhead blows up</span><span class="ar hot"></span><span class="bx c-yellow">5. Fix</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>more, smaller partitions; fix skew; avoid collect()</code></span></div>
+</div>
+<p class="say">Usually: smaller partitions, not more memory.</p>
+</div>
+</div>
 <h2 id="whats-inside-an-executors-memory">What's inside an executor's memory</h2>
 <p>An executor is a JVM process inside a container on a worker node. Its memory has several regions:</p>
 <div class="dg">
@@ -202,6 +245,62 @@
 <p class="admonition-title">Fix the data before buying memory</p>
 <p>Doubling the node size doubles the CU cost. In most real cases, the job spills because of a few huge partitions or skewed keys, and splitting them (free) beats buying bigger nodes (expensive). Look at the <strong>max vs median</strong> task metrics first.</p>
 </div>
+<h2 id="worked-example">Worked example</h2>
+<p>Reading the Stages tab for a slow sort:</p>
+<table>
+<thead>
+<tr>
+<th>Metric (median / max task)</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shuffle read</td>
+<td>180 MB / <strong>6.2 GB</strong></td>
+</tr>
+<tr>
+<td>Spill (memory)</td>
+<td>0 / <strong>9.8 GB</strong></td>
+</tr>
+<tr>
+<td>Spill (disk)</td>
+<td>0 / <strong>3.1 GB</strong></td>
+</tr>
+<tr>
+<td>Duration</td>
+<td>15 s / <strong>14 min</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Only the max task spills: this is <strong>skew</strong>, not a memory shortage. Fix the skewed key (Lesson 10), don't just give executors more memory.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Answering spill with bigger nodes</td>
+<td>Higher cost, skew still there</td>
+<td>Check median vs max first</td>
+</tr>
+<tr>
+<td><code>collect()</code> / <code>toPandas()</code> on big data</td>
+<td>Driver OOM</td>
+<td>Aggregate first or write to a table</td>
+</tr>
+<tr>
+<td>Caching huge DataFrames</td>
+<td>Storage memory squeezes execution memory</td>
+<td>Cache only what you reuse, <code>unpersist()</code> after</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-unified-memory-arithmetic-medium">1. Unified memory arithmetic <span class="tag medium">Medium</span></h4>
@@ -246,6 +345,8 @@
 <li><a href="#whats-inside-an-executors-memory">What's inside an executor's memory</a></li>
 <li><a href="#spill-when-data-doesnt-fit">Spill: when data doesn't fit</a></li>
 <li><a href="#out-of-memory-errors-a-field-guide">Out-of-memory errors: a field guide</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

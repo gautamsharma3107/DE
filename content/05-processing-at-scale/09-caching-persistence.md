@@ -8,6 +8,34 @@ time: 40 min
 
 Spark is **lazy** and **forgetful**: every action recomputes its DataFrame from the source, all the way back through every join and filter. Caching tells Spark "keep this result around, I'll use it again". Done right it saves minutes; done wrong it wastes memory, causes spill, and makes jobs *slower*.
 
+!!! tip "In plain words"
+    Caching is **writing an answer on a sticky note** so you don't recompute it. Great if you'll look
+    at it many times; wasteful if you use it once. And the note takes space on the desk (memory) that
+    your joins and sorts also need.
+
+<div class="walk" data-title="Play the flow: when a cache actually helps" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Expensive DataFrame</span><span class="ar"></span><span class="bx c-ghost">2. Mark for cache</span><span class="ar"></span><span class="bx c-ghost">3. First action fills it</span><span class="ar"></span><span class="bx c-ghost">4. Reuse</span><span class="ar"></span><span class="bx c-ghost">5. Release</span></div><div class="dg-row"><span class="bx c-ghost left"><code>silver = big_join(...).filter(...)</code></span></div></div>
+<p class="say" markdown="1">A DataFrame that took real work to compute.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Expensive DataFrame</span><span class="ar hot"></span><span class="bx c-yellow">2. Mark for cache</span><span class="ar"></span><span class="bx c-ghost">3. First action fills it</span><span class="ar"></span><span class="bx c-ghost">4. Reuse</span><span class="ar"></span><span class="bx c-ghost">5. Release</span></div><div class="dg-row"><span class="bx c-ghost left"><code>silver.cache()</code></span></div></div>
+<p class="say" markdown="1">Lazy: nothing is stored yet.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Expensive DataFrame</span><span class="ar"></span><span class="bx c-green">2. Mark for cache</span><span class="ar hot"></span><span class="bx c-yellow">3. First action fills it</span><span class="ar"></span><span class="bx c-ghost">4. Reuse</span><span class="ar"></span><span class="bx c-ghost">5. Release</span></div><div class="dg-row"><span class="bx c-ghost left"><code>silver.count()  # computes + stores</code></span></div></div>
+<p class="say" markdown="1">The first action computes and stores partitions.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Expensive DataFrame</span><span class="ar"></span><span class="bx c-green">2. Mark for cache</span><span class="ar"></span><span class="bx c-green">3. First action fills it</span><span class="ar hot"></span><span class="bx c-yellow">4. Reuse</span><span class="ar"></span><span class="bx c-ghost">5. Release</span></div><div class="dg-row"><span class="bx c-ghost left"><code>silver → 3 different aggregations</code></span></div></div>
+<p class="say" markdown="1">Later actions read from memory instead of recomputing the join.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Expensive DataFrame</span><span class="ar"></span><span class="bx c-green">2. Mark for cache</span><span class="ar"></span><span class="bx c-green">3. First action fills it</span><span class="ar"></span><span class="bx c-green">4. Reuse</span><span class="ar hot"></span><span class="bx c-yellow">5. Release</span></div><div class="dg-row"><span class="bx c-ghost left"><code>silver.unpersist()</code></span></div></div>
+<p class="say" markdown="1">Free the memory when done.</p>
+</div>
+</div>
+
 ## Why recomputation happens
 
 <div class="walk" data-title="Three actions on one DataFrame" markdown="1">
@@ -122,6 +150,27 @@ by_store.write.mode("overwrite").saveAsTable("gold_store_revenue")
 by_cust.write.mode("overwrite").saveAsTable("gold_customer_ltv")
 silver.unpersist()
 ```
+
+## Worked example
+
+Timings for a notebook that builds three Gold tables from one Silver join:
+
+| Approach | Join computed | Total time |
+|---|---|---|
+| No cache | 3 times | 3 × 6 min = 18 min |
+| `cache()` + `count()` then 3 writes | once | 6 + 3 × 1 min = 9 min |
+| Cache a DataFrame used once | once | 6 min + cache overhead (**slower**) |
+
+Rule: cache only when a result is used **2+ times** *and* is expensive to recompute.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| `df.cache()` without an action | Nothing is cached; next use recomputes anyway | Follow with an action, or rely on the first real use |
+| Caching the raw table read | Little saved; reading Parquet is already fast | Cache after expensive joins/filters |
+| Never unpersisting | Memory pressure, spill elsewhere | `unpersist()` when finished |
+
 
 ## Practice
 

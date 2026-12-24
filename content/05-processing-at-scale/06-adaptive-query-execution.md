@@ -10,6 +10,34 @@ Spark's optimizer plans a query **before** it reads any data, using estimates. E
 
 AQE is on by default in Spark 3.2+ and in every Fabric runtime. Your job is to understand what it does, recognise it in plans, and know when it *can't* help.
 
+!!! tip "In plain words"
+    AQE is Spark **changing its mind halfway through** with better information. The plan was made
+    with guesses; after each shuffle Spark knows the real sizes, so it can merge tiny partitions, switch
+    to a broadcast join, or split a giant skewed partition.
+
+<div class="walk" data-title="Play the flow: AQE re-plans at a shuffle boundary" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Initial plan</span><span class="ar"></span><span class="bx c-ghost">2. Stage finishes</span><span class="ar"></span><span class="bx c-ghost">3. Coalesce</span><span class="ar"></span><span class="bx c-ghost">4. Switch join</span><span class="ar"></span><span class="bx c-ghost">5. Split skew</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SortMergeJoin, 400 shuffle partitions</code></span></div></div>
+<p class="say" markdown="1">Plan made from estimates before reading data.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Initial plan</span><span class="ar hot"></span><span class="bx c-yellow">2. Stage finishes</span><span class="ar"></span><span class="bx c-ghost">3. Coalesce</span><span class="ar"></span><span class="bx c-ghost">4. Switch join</span><span class="ar"></span><span class="bx c-ghost">5. Split skew</span></div><div class="dg-row"><span class="bx c-ghost left"><code>real stats: dim side = 4 MB, most partitions < 1 MB</code></span></div></div>
+<p class="say" markdown="1">After the shuffle, Spark sees exact sizes.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Initial plan</span><span class="ar"></span><span class="bx c-green">2. Stage finishes</span><span class="ar hot"></span><span class="bx c-yellow">3. Coalesce</span><span class="ar"></span><span class="bx c-ghost">4. Switch join</span><span class="ar"></span><span class="bx c-ghost">5. Split skew</span></div><div class="dg-row"><span class="bx c-ghost left"><code>400 → 18 partitions</code></span></div></div>
+<p class="say" markdown="1">Tiny partitions are merged so tasks are sensibly sized.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Initial plan</span><span class="ar"></span><span class="bx c-green">2. Stage finishes</span><span class="ar"></span><span class="bx c-green">3. Coalesce</span><span class="ar hot"></span><span class="bx c-yellow">4. Switch join</span><span class="ar"></span><span class="bx c-ghost">5. Split skew</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SortMergeJoin → BroadcastHashJoin</code></span></div></div>
+<p class="say" markdown="1">A side turned out small, so the join is converted.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Initial plan</span><span class="ar"></span><span class="bx c-green">2. Stage finishes</span><span class="ar"></span><span class="bx c-green">3. Coalesce</span><span class="ar"></span><span class="bx c-green">4. Switch join</span><span class="ar hot"></span><span class="bx c-yellow">5. Split skew</span></div><div class="dg-row"><span class="bx c-ghost left"><code>partition 7 (9 GB) → 12 sub-tasks</code></span></div></div>
+<p class="say" markdown="1">Skew join handling splits an oversized partition.</p>
+</div>
+</div>
+
 ## How AQE works
 
 <div class="walk" data-title="Plan, run a stage, measure, re-plan" markdown="1">
@@ -134,6 +162,29 @@ AdaptiveSparkPlan isFinalPlan=true
 
 !!! note "Why AQE sometimes refuses to switch"
     AQE won't broadcast a side that's mostly **empty partitions**: if fewer than 20% of its shuffle partitions contain data (`spark.sql.adaptive.nonEmptyPartitionRatioForBroadcastJoin`), it keeps the sort-merge join. Try the demo with `filter("store_id < 5")` (5 rows in 200 partitions) and you'll see the join stay a SortMergeJoin. It also uses `spark.sql.adaptive.autoBroadcastJoinThreshold`, which defaults to the normal threshold, so setting `autoBroadcastJoinThreshold = -1` turns the runtime switch off as well unless you set the adaptive one explicitly.
+
+## Worked example
+
+What you see in `explain()` after an action, with AQE on:
+
+```text
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   BroadcastHashJoin [store_id] ...          <- was SortMergeJoin in the initial plan
+   +- AQEShuffleRead coalesced               <- 400 partitions merged into 18
+   +- BroadcastQueryStage ...
+```
+
+`isFinalPlan=false` means the query hasn't run yet; run an action, then look again (or check the SQL tab in the Spark UI).
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Turning AQE off "for predictability" | Lose coalescing, join switching and skew handling | Keep AQE on (default) |
+| Expecting AQE to fix everything | Skew in non-join operations or bad file layout remains | Still fix data layout and obvious skew |
+| Reading `explain()` before running | You see the initial plan, not the final one | Look after an action or in the Spark UI |
+
 
 ## Practice
 

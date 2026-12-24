@@ -10,6 +10,34 @@ A **shuffle** is Spark redistributing rows across the cluster so that rows with 
 
 Shuffles are not bad (you can't group without one), but they are the **most expensive** thing Spark does. Most tuning is about having fewer of them, and making the ones you keep smaller.
 
+!!! tip "In plain words"
+    A shuffle is **sorting post into pigeonholes across many post offices**. Each office sorts its
+    own letters by destination, writes them to boxes on disk, and then every office drives over to
+    collect the boxes addressed to it. Slow because of sorting, disk and all that driving.
+
+<div class="walk" data-title="Play the flow: anatomy of one shuffle" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Map side</span><span class="ar"></span><span class="bx c-ghost">2. Partition by hash</span><span class="ar"></span><span class="bx c-ghost">3. Write shuffle files</span><span class="ar"></span><span class="bx c-ghost">4. Fetch</span><span class="ar"></span><span class="bx c-ghost">5. Reduce</span></div><div class="dg-row"><span class="bx c-blue">task 0: rows A,B,C,A</span><span class="bx c-blue">task 1: rows B,C,A</span></div></div>
+<p class="say" markdown="1">Stage N tasks hold rows with mixed keys.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Map side</span><span class="ar hot"></span><span class="bx c-yellow">2. Partition by hash</span><span class="ar"></span><span class="bx c-ghost">3. Write shuffle files</span><span class="ar"></span><span class="bx c-ghost">4. Fetch</span><span class="ar"></span><span class="bx c-ghost">5. Reduce</span></div><div class="dg-row"><span class="bx c-ghost left"><code>hash(key) % 3 → bucket 0, 1, 2</code></span></div></div>
+<p class="say" markdown="1">Each task decides which reduce partition every row belongs to.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Map side</span><span class="ar"></span><span class="bx c-green">2. Partition by hash</span><span class="ar hot"></span><span class="bx c-yellow">3. Write shuffle files</span><span class="ar"></span><span class="bx c-ghost">4. Fetch</span><span class="ar"></span><span class="bx c-ghost">5. Reduce</span></div><div class="dg-row"><span class="bx c-ghost left"><code>local disk: shuffle_0_0.data, shuffle_0_1.data …</code></span></div></div>
+<p class="say" markdown="1">Rows are serialised and written to local disk, grouped by bucket.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Map side</span><span class="ar"></span><span class="bx c-green">2. Partition by hash</span><span class="ar"></span><span class="bx c-green">3. Write shuffle files</span><span class="ar hot"></span><span class="bx c-yellow">4. Fetch</span><span class="ar"></span><span class="bx c-ghost">5. Reduce</span></div><div class="dg-row"><span class="bx c-ghost left"><code>reduce task 0 fetches bucket 0 from every map task</code></span></div></div>
+<p class="say" markdown="1">In the next stage, each reduce task pulls its bucket over the network from all map tasks.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Map side</span><span class="ar"></span><span class="bx c-green">2. Partition by hash</span><span class="ar"></span><span class="bx c-green">3. Write shuffle files</span><span class="ar"></span><span class="bx c-green">4. Fetch</span><span class="ar hot"></span><span class="bx c-yellow">5. Reduce</span></div><div class="dg-row"><span class="bx c-green">all A rows together</span><span class="bx c-green">all B rows</span><span class="bx c-green">all C rows</span></div></div>
+<p class="say" markdown="1">Now equal keys are together and the aggregation/join can finish.</p>
+</div>
+</div>
+
 ## Why a shuffle is needed
 
 <div class="dg">
@@ -182,6 +210,34 @@ spark.conf.get("spark.sql.adaptive.advisoryPartitionSizeInBytes")   # 64 MB by d
 ```
 
 Too few shuffle partitions → huge partitions → spill and OOM. Too many (without AQE) → thousands of tiny tasks and tiny output files.
+
+## Worked example
+
+Count the shuffles in a pipeline by reading `explain()`:
+
+```python
+(orders.join(customers, "customer_id")          # big × big → Exchange on both sides
+       .groupBy("customer_id").agg(F.sum("amount"))   # same key → reuses partitioning
+       .orderBy(F.desc("sum(amount)"))           # global sort → Exchange rangepartitioning
+       .explain())
+```
+
+| Exchange | Why |
+|---|---|
+| `hashpartitioning(customer_id)` × 2 | sort-merge join needs both sides by key |
+| *(none)* for groupBy | already partitioned by `customer_id` |
+| `rangepartitioning(sum DESC)` | `orderBy` needs a global order |
+
+3 Exchanges. Broadcasting `customers` (if small) removes 2; dropping the unnecessary `orderBy` removes the last.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| `orderBy` before writing a table | A full global-sort shuffle nobody needs | Sort only for final small outputs |
+| `distinct()` to "be safe" | Extra shuffle of the whole dataset | Dedupe once, on the key, where needed |
+| Joining before filtering | Shuffles rows you'll throw away | Filter and select columns first |
+
 
 ## Practice
 

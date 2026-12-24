@@ -8,6 +8,34 @@ time: 60 min
 
 Every previous lesson ended with "check it in the Spark UI". This lesson teaches you to actually do that: where to click in Fabric, what each tab shows, and a step-by-step method to find **why** a job is slow.
 
+!!! tip "In plain words"
+    The Spark UI is the job's **flight recorder**. It tells you which stage was slow, which task in
+    that stage was slow, and why (too much data, spill, skew, waiting on a shuffle). Read it top-down:
+    Jobs → Stages → Tasks → SQL plan.
+
+<div class="walk" data-title="Play the flow: the 5-click diagnosis" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Jobs tab</span><span class="ar"></span><span class="bx c-ghost">2. Stages</span><span class="ar"></span><span class="bx c-ghost">3. Task summary</span><span class="ar"></span><span class="bx c-ghost">4. SQL tab</span><span class="ar"></span><span class="bx c-ghost">5. Fix + recheck</span></div><div class="dg-row"><span class="bx c-ghost left"><code>job 7: 18 min (others < 1 min)</code></span></div></div>
+<p class="say" markdown="1">Find the slowest job.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Jobs tab</span><span class="ar hot"></span><span class="bx c-yellow">2. Stages</span><span class="ar"></span><span class="bx c-ghost">3. Task summary</span><span class="ar"></span><span class="bx c-ghost">4. SQL tab</span><span class="ar"></span><span class="bx c-ghost">5. Fix + recheck</span></div><div class="dg-row"><span class="bx c-ghost left"><code>stage 23: 17 min, shuffle read 120 GB</code></span></div></div>
+<p class="say" markdown="1">Open it, find the slowest stage and note input/shuffle sizes.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Jobs tab</span><span class="ar"></span><span class="bx c-green">2. Stages</span><span class="ar hot"></span><span class="bx c-yellow">3. Task summary</span><span class="ar"></span><span class="bx c-ghost">4. SQL tab</span><span class="ar"></span><span class="bx c-ghost">5. Fix + recheck</span></div><div class="dg-row"><table class="dt"><tr><th>metric</th><th>median</th><th>max</th></tr><tr><td>duration</td><td>20 s</td><td>16 min</td></tr><tr><td>shuffle read</td><td>300 MB</td><td>40 GB</td></tr></table></div></div>
+<p class="say" markdown="1">Compare median vs max. Big gap = skew; all large = partitions too big.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Jobs tab</span><span class="ar"></span><span class="bx c-green">2. Stages</span><span class="ar"></span><span class="bx c-green">3. Task summary</span><span class="ar hot"></span><span class="bx c-yellow">4. SQL tab</span><span class="ar"></span><span class="bx c-ghost">5. Fix + recheck</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SortMergeJoin ← Exchange ← Scan (rows: 2.1 B)</code></span></div></div>
+<p class="say" markdown="1">Map the stage to the plan operators and row counts.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Jobs tab</span><span class="ar"></span><span class="bx c-green">2. Stages</span><span class="ar"></span><span class="bx c-green">3. Task summary</span><span class="ar"></span><span class="bx c-green">4. SQL tab</span><span class="ar hot"></span><span class="bx c-yellow">5. Fix + recheck</span></div><div class="dg-row"><span class="bx c-ghost left"><code>broadcast dim / salt key / raise partitions</code></span></div></div>
+<p class="say" markdown="1">Apply one fix, re-run, compare the same metrics.</p>
+</div>
+</div>
+
 ## Where to look in Fabric
 
 <div class="dg">
@@ -151,6 +179,27 @@ Checklist while reading:
 | Full scan for a selective query | 12 Delta optimization |
 | `BatchEvalPython` in the plan | 7 Catalyst (avoid UDFs) |
 | Executors dying (exit 137) | 8 Memory |
+
+## Worked example
+
+Two stage summaries, two different diagnoses:
+
+| Metric | Stage A (median / max) | Stage B (median / max) |
+|---|---|---|
+| Duration | 3 s / **11 min** | 9 min / 10 min |
+| Shuffle read | 50 MB / **18 GB** | 4 GB / 4.2 GB |
+| Spill | 0 / 25 GB | 6 GB / 6.5 GB |
+
+**A** = skew (one task has everything) → salt or AQE skew join. **B** = partitions too big everywhere → raise `spark.sql.shuffle.partitions`.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Looking only at total duration | You don't know where the time went | Drill down to stage and task metrics |
+| Ignoring median vs max | Miss skew completely | Always compare the two |
+| Reading plans bottom-up only in text | Hard to connect to stages | Use the SQL tab's graph with row counts |
+
 
 ## Practice
 

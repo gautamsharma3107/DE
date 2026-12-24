@@ -8,6 +8,34 @@ time: 50 min
 
 "I changed the shuffle partitions and it got faster" is not evidence. Maybe the second run was faster because the files were already in Fabric's intelligent cache, or because the capacity was quieter, or because autoscale had already added nodes. **Benchmarking** is how you prove a change helped; **profiling** is how you find out where the time goes in the first place.
 
+!!! tip "In plain words"
+    Benchmarking is a **fair race**: same track, same weather, several laps, and you compare the
+    typical lap time, not one lucky lap. Profiling is the **lap breakdown** that shows which corner
+    cost the time.
+
+<div class="walk" data-title="Play the flow: a fair benchmark" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Fix the setup</span><span class="ar"></span><span class="bx c-ghost">2. Warm up</span><span class="ar"></span><span class="bx c-ghost">3. Repeat</span><span class="ar"></span><span class="bx c-ghost">4. Compare medians</span><span class="ar"></span><span class="bx c-ghost">5. Profile the winner</span></div><div class="dg-row"><span class="bx c-ghost left"><code>same pool, same data snapshot, same settings</code></span></div></div>
+<p class="say" markdown="1">Change only the thing you're testing.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Fix the setup</span><span class="ar hot"></span><span class="bx c-yellow">2. Warm up</span><span class="ar"></span><span class="bx c-ghost">3. Repeat</span><span class="ar"></span><span class="bx c-ghost">4. Compare medians</span><span class="ar"></span><span class="bx c-ghost">5. Profile the winner</span></div><div class="dg-row"><span class="bx c-ghost left"><code>1 discarded run</code></span></div></div>
+<p class="say" markdown="1">First runs pay for session start and cold caches.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Fix the setup</span><span class="ar"></span><span class="bx c-green">2. Warm up</span><span class="ar hot"></span><span class="bx c-yellow">3. Repeat</span><span class="ar"></span><span class="bx c-ghost">4. Compare medians</span><span class="ar"></span><span class="bx c-ghost">5. Profile the winner</span></div><div class="dg-row"><span class="bx c-ghost left"><code>5 runs each: baseline and change</code></span></div></div>
+<p class="say" markdown="1">Collect several timings for each variant.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Fix the setup</span><span class="ar"></span><span class="bx c-green">2. Warm up</span><span class="ar"></span><span class="bx c-green">3. Repeat</span><span class="ar hot"></span><span class="bx c-yellow">4. Compare medians</span><span class="ar"></span><span class="bx c-ghost">5. Profile the winner</span></div><div class="dg-row"><table class="dt"><tr><th>variant</th><th>median</th><th>spread</th></tr><tr><td>baseline</td><td>212 s</td><td>±9 s</td></tr><tr><td>broadcast</td><td>74 s</td><td>±5 s</td></tr></table></div></div>
+<p class="say" markdown="1">Use the median and look at spread; small differences inside the noise aren't real.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Fix the setup</span><span class="ar"></span><span class="bx c-green">2. Warm up</span><span class="ar"></span><span class="bx c-green">3. Repeat</span><span class="ar"></span><span class="bx c-green">4. Compare medians</span><span class="ar hot"></span><span class="bx c-yellow">5. Profile the winner</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Spark UI + CU usage</code></span></div></div>
+<p class="say" markdown="1">Confirm *why* it's faster and that it's cheaper, not just quicker.</p>
+</div>
+</div>
+
 ## The rules of a fair benchmark
 
 <div class="dg">
@@ -189,6 +217,35 @@ fake_orders = spark.range(N).select(
 skewed = fake_orders.withColumn(
     "customer_id", F.when(F.rand(5) < 0.3, F.lit(42)).otherwise(F.col("customer_id")))
 ```
+
+## Worked example
+
+Timing a write properly in a notebook:
+
+```python
+import time, statistics
+def bench(fn, runs=5):
+    fn()                                   # warm-up, discarded
+    times = []
+    for _ in range(runs):
+        t = time.perf_counter(); fn(); times.append(time.perf_counter() - t)
+    return statistics.median(times), max(times) - min(times)
+
+base = bench(lambda: big.join(dim, "k").write.mode("overwrite").format("noop").save())
+fast = bench(lambda: big.join(F.broadcast(dim), "k").write.mode("overwrite").format("noop").save())
+print(base, fast)    # e.g. (212.4, 18.1) (74.2, 9.8)
+```
+
+The `noop` format runs the whole job but writes nothing, so you time the computation, not storage.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Comparing one run vs one run | Noise looks like improvement | Repeat and compare medians |
+| Timing with `show()` | Spark only computes 20 rows | Time a full action like `write` or `count` |
+| Benchmarking on a different data size than prod | Conclusions don't transfer | Use production-sized samples |
+
 
 ## Practice
 
