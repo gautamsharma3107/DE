@@ -28,6 +28,42 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🛠️ Engineering Basics › Version control with Git</span><span class="time">⏱ 70 min</span></div><article class="lesson" data-lesson="09-engineering-basics/04-pull-requests-workflows.html"><h1 id="pull-requests-git-flow-and-fabric-git-integration">Pull requests, Git Flow and Fabric Git integration</h1>
 <p>Git on your laptop saves <em>your</em> history. A team needs more: a place to <strong>propose</strong> a change, let a colleague <strong>review</strong> it, let automation <strong>test</strong> it, and only then <strong>merge</strong> it. That's a <strong>pull request</strong> (GitHub's name) or <strong>merge request</strong> (GitLab's name). Azure DevOps also calls it a pull request.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>A pull request (PR) is a request to merge your branch, plus a conversation about it. Teammates review the code, CI runs tests, and only when both are happy does the change go in. <strong>Branch protection</strong> makes these rules automatic, and Fabric's <strong>Git integration</strong> connects workspaces to branches so notebook and pipeline changes go through the same review.</p>
+</div>
+<div class="walk" data-title="The life of a pull request">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Your branch<small>fix/null-discount</small></span><span class="ar hot">open PR</span><span class="bx c-green">Pull request<small>description: what, why, how tested</small></span></div>
+</div>
+<p class="say">You push your branch and open a PR with a clear description: what changed, why, how you tested it and any risk.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">PR</span><span class="ar">triggers</span><span class="bx c-yellow">CI checks<small>lint · tests · build</small></span></div>
+</div>
+<p class="say">CI runs automatically. Red checks block merging until fixed.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">PR</span><span class="ar">request</span><span class="bx c-purple">Reviewer<small>comments, suggestions</small></span></div>
+</div>
+<p class="say">A reviewer reads the diff and comments. You reply, push fixes, and the PR updates.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-ghost">Branch protection</span><span class="ar">requires</span><span class="bx c-green">1 approval + green CI</span></div>
+</div>
+<p class="say">Branch protection on <code>main</code> enforces the rules: required reviews, passing checks, no direct pushes.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Approved + green</span><span class="ar hot">squash merge</span><span class="bx c-blue">main</span><span class="ar">deploy</span><span class="bx c-purple">Fabric Dev workspace</span></div>
+</div>
+<p class="say">The PR merges (often squashed into one commit) and the change flows to the Dev workspace via Git integration.</p>
+</div>
+</div>
 <p>This lesson covers PRs and code review, the branching strategies teams use (GitHub Flow, Git Flow, trunk-based), branch protection, and how all of it works with a <strong>Microsoft Fabric workspace connected to Git</strong>.</p>
 <h2 id="anatomy-of-a-pull-request">Anatomy of a pull request</h2>
 <div class="dg">
@@ -282,6 +318,56 @@ Changes row counts in silver/gold. Gold reports will drop slightly; finance info
 </div>
 <h3 id="conflicts-in-fabric">Conflicts in Fabric</h3>
 <p>If the same item changed in the workspace <strong>and</strong> in the branch, Fabric marks it <strong>Conflict</strong>. You can resolve in the UI by choosing the workspace version or the Git version, or, for anything non-trivial, branch out, resolve in Git with the normal conflict process (Lesson 3), and update the workspace.</p>
+<h2 id="worked-example-a-good-pr-description">Worked example: a good PR description</h2>
+<div class="highlight"><pre><span></span><code><span class="gu">## What</span>
+Keep orders with null discount in silver.orders (treat as 0).
+
+<span class="gu">## Why</span>
+~2% of orders were silently dropped since 12 Dec (ticket DATA-231).
+
+<span class="gu">## How I tested</span>
+<span class="k">-</span><span class="w"> </span>New unit test test_null_discount_kept
+<span class="k">-</span><span class="w"> </span>Ran on Dev: silver row count now matches bronze (48,210 = 48,210)
+
+<span class="gu">## Risk / rollout</span>
+Low. Backfill 12–24 Dec after merge.
+</code></pre></div>
+
+<p>A reviewer can approve this in minutes because every question is already answered.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Huge PRs touching 40 files</td>
+<td>Keep PRs small and focused; split refactors from features.</td>
+</tr>
+<tr>
+<td>Empty PR descriptions</td>
+<td>Write what, why, how tested and risk.</td>
+</tr>
+<tr>
+<td>Taking review comments personally</td>
+<td>Reviews are about the code; ask questions and explain choices.</td>
+</tr>
+<tr>
+<td>Pushing directly to main</td>
+<td>Protect main: require PRs, approvals and passing checks.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>PR = branch + description + review + checks.</li>
+<li>Branch protection automates the rules.</li>
+<li>Strategies: trunk-based (short branches, main always releasable) or GitFlow (more branches, slower).</li>
+<li>Fabric Git integration syncs workspace items with a branch (Azure DevOps or GitHub).</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-review-this-pr-medium">1. Review this PR <span class="tag medium">Medium</span></h4>
@@ -330,6 +416,9 @@ Changes row counts in silver/gold. Gold reports will drop slightly; finance info
 <li><a href="#branch-protection-make-the-rules-automatic">Branch protection: make the rules automatic</a></li>
 <li><a href="#branching-strategies">Branching strategies</a></li>
 <li><a href="#fabric-git-integration">Fabric Git integration</a></li>
+<li><a href="#worked-example-a-good-pr-description">Worked example: a good PR description</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

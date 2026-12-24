@@ -8,6 +8,29 @@ time: 80 min
 
 In Lesson 13 you wrote data quality checks by hand. That works, but every team ends up reinventing the same things: a list of rules, a way to run them, a results format, a report. Two tools are named in job descriptions again and again because they standardise exactly this:
 
+!!! note "In plain words"
+    Instead of hand-writing every check, you can use tools. **Great Expectations (GX)** lets you declare expectations in Python ("column `order_id` is never null") and produces readable reports. **dbt tests** declare checks in YAML next to your SQL models (`unique`, `not_null`, `relationships`). Pick the one that matches where your transformations live.
+
+<div class="walk" data-title="A Great Expectations run, step by step" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Data Context</span><span class="ar">register</span><span class="bx c-green">Data source + asset<small>Spark DataFrame: silver_orders</small></span></div></div>
+<p class="say" markdown="1">GX starts from a **context**. You register where data comes from: here a Spark DataFrame in a Fabric notebook.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Batch</span><span class="ar">validate against</span><span class="bx c-yellow">Expectation suite<small>not null · unique · between 0 and 1e6</small></span></div></div>
+<p class="say" markdown="1">An **expectation suite** lists the rules, like `ExpectColumnValuesToNotBeNull('order_id')`.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Validation definition</span><span class="ar hot">run</span><span class="bx c-purple">Results<small>3 of 4 passed</small></span></div></div>
+<p class="say" markdown="1">A **validation definition** pairs data with the suite. Running it returns pass/fail per expectation with examples of bad values.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Checkpoint</span><span class="ar">actions</span><span class="bx c-red">Fail pipeline / alert</span></div><div class="dg-row"><span class="bx c-purple">Checkpoint</span><span class="ar">actions</span><span class="bx c-ghost">Save results / Data Docs</span></div></div>
+<p class="say" markdown="1">A **checkpoint** runs validations and triggers actions: fail the run, send a message and save results.</p>
+</div>
+</div>
+
+
 - **Great Expectations (GX)**: a Python library where rules are called **expectations**. Works on pandas, Spark and SQL data. Fits naturally in **Fabric notebooks**.
 - **dbt tests**: if your transformations are SQL models built with **dbt**, tests are declared in YAML right next to the model. Fits **Fabric Warehouse** (and Lakehouse SQL via Spark adapters).
 
@@ -262,6 +285,40 @@ unit_tests:
 | Small team, few tables, want zero new dependencies | Plain PySpark/SQL checks from Lesson 13 |
 
 Other names you may see: **Soda** (checks in YAML, SodaCL), **pandera** (DataFrame schemas with checks for pandas/polars/PySpark), **Deequ / PyDeequ** (Spark-native checks from AWS), and Microsoft Purview **data quality** for governed, no-code rules across Fabric.
+
+## Worked example: the same rule in both tools
+
+Rule: `order_id` must be unique and not null; `amount` between 0 and 1,000,000.
+
+**Great Expectations (Python):**
+
+```python
+suite.add_expectation(gx.expectations.ExpectColumnValuesToNotBeNull(column="order_id"))
+suite.add_expectation(gx.expectations.ExpectColumnValuesToBeUnique(column="order_id"))
+suite.add_expectation(gx.expectations.ExpectColumnValuesToBeBetween(
+    column="amount", min_value=0, max_value=1_000_000))
+```
+
+**dbt (YAML):**
+
+```yaml
+models:
+  - name: silver_orders
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: amount
+        data_tests:
+          - dbt_utils.accepted_range: {min_value: 0, max_value: 1000000}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Using GX and dbt tests for the same checks | Put checks where the transformation lives to avoid duplication. |
+| Hundreds of expectations no one reviews | Start with critical columns; add rules after real incidents. |
+| Tests that only warn and are ignored | Decide severity deliberately; warnings need an owner. |
 
 ## Practice
 

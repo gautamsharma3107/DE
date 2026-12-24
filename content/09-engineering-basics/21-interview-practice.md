@@ -8,6 +8,29 @@ time: 90 min
 
 Data engineering interviews almost always include a "software engineering hygiene" block: Git, Linux, Docker, CI/CD, testing and data quality. Interviewers aren't checking whether you memorised flags. They're checking whether you've **worked in a team** and **run things in production**. Answer with a concrete example whenever you can ("In my project, …").
 
+!!! note "In plain words"
+    These questions check whether you work like a professional engineer, not just whether you can write a query. Answer aloud first, then compare. Interviewers like concrete examples: a conflict you resolved, a test that caught a bug, a CI pipeline you built. Tie each answer back to Fabric where you can.
+
+<div class="walk" data-title="Answering a &#x27;how do you deploy?&#x27; question" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Q: 'How do you get a change to production?'</span><span class="ar hot">1. flow</span><span class="bx c-green">Branch → PR → CI → merge</span></div></div>
+<p class="say" markdown="1">Start with the flow: feature branch, pull request, automated checks, review, merge.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Flow</span><span class="ar">2. environments</span><span class="bx c-yellow">Dev → Test → Prod workspaces</span></div></div>
+<p class="say" markdown="1">Explain environments and how changes move: Git integration for Dev, deployment pipelines or fabric-cicd onwards.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Environments</span><span class="ar">3. safety</span><span class="bx c-red">Tests · DQ checks · approvals · rollback</span></div></div>
+<p class="say" markdown="1">Name the safety nets: unit tests, data-quality gates, approval for Prod, rollback by redeploying a tag.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-red">Safety</span><span class="ar">4. example</span><span class="bx c-blue">'Last month CI caught…'</span></div></div>
+<p class="say" markdown="1">Finish with a real or project example. Specifics beat theory.</p>
+</div>
+</div>
+
+
 Try each question out loud first, then open the model answer.
 
 <div class="dg">
@@ -275,3 +298,19 @@ Use the project from Lesson 20: feature branch (or feature workspace) → commit
 ## Next steps
 
 Revisit any lesson where your answer felt vague. Then continue to **Section 10: Quality & Observability**, which builds on Lessons 13, 14 and 17 to add freshness monitoring, schema-change alerts, lineage and anomaly detection across your whole Fabric platform.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Describing tools without a workflow | Explain how the tools connect: branch → PR → CI → deploy. |
+| Saying you test 'manually' | Mention automated unit tests and data-quality checks. |
+| Forgetting rollback | Always say how you'd undo a bad release. |
+
+## Recap
+
+- Git: branches, merge vs rebase, conflicts, PRs.
+- Linux: files, permissions, processes, scripts, cron.
+- Docker: images, layers, volumes, Compose.
+- CI/CD: Actions/Azure Pipelines, fabric-cicd, deployment pipelines.
+- Testing and DQ: pyramid, fixtures, mocks, GX, dbt tests.

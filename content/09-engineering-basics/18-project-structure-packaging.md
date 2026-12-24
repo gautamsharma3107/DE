@@ -8,6 +8,10 @@ time: 75 min
 
 A data project usually starts as one notebook. Six months later it's 40 notebooks, each with its own copy of `clean_phone_number()`, three slightly different date parsers, and no tests. **Structure** fixes that: shared logic lives in one **Python package**, written once, tested once, and installed wherever it's needed: your laptop, CI, an Airflow worker, a container, or a **Fabric Environment**.
 
+!!! note "In plain words"
+    As code grows, a tidy layout keeps it findable: source code in `src/`, tests in `tests/`, settings in `pyproject.toml`. Packaging your code as a **wheel** (`.whl`) means you can install the same, versioned library on your laptop, in CI and in a Fabric Environment, instead of copy-pasting functions between notebooks.
+
+
 ## A standard layout
 
 ```text
@@ -183,6 +187,30 @@ Other ways to share code in Fabric, and when they fit:
 - One step per cell, each with a short markdown title.
 - No leftover `display()` of huge DataFrames, no commented-out experiments.
 - Name items consistently: `nb_` notebooks, `pl_` pipelines, `lh_` lakehouses, `env_` environments, `sm_` semantic models, layer and subject in the name: `nb_silver_orders`.
+
+## Worked example: sharing helper code with Fabric
+
+1. Layout: `src/de_utils/clean.py`, `tests/test_clean.py`, `pyproject.toml` with `version = "1.2.0"`.
+2. Build: `python -m build` → `dist/de_utils-1.2.0-py3-none-any.whl`.
+3. Upload the wheel to a Fabric **Environment** item as a custom library; publish.
+4. Attach the Environment to notebooks; use `from de_utils.clean import clean_orders`.
+5. Bug fix → bump to `1.2.1`, rebuild, update the Environment.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Copy-pasting helper functions between notebooks | Put shared code in a package and install it. |
+| Not bumping the version | Follow semantic versioning so users know what changed. |
+| Importing from the repo root by accident | Use the `src/` layout so tests run against the installed package. |
+
+## Recap
+
+- Standard layout: `src/`, `tests/`, `pyproject.toml`, `README.md`.
+- `pyproject.toml` describes metadata, dependencies and tools.
+- Build wheels with `python -m build`.
+- SemVer: MAJOR.MINOR.PATCH.
+- Fabric: install wheels via Environment items.
 
 ## Practice
 

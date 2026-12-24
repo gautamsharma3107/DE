@@ -8,6 +8,10 @@ time: 70 min
 
 Code is read far more often than it's written. A pipeline you wrote in a hurry today will be debugged by someone else (or a sleepy you) at 2 a.m. in six months. Four cheap tools make code easier to read and catch bugs **before** it runs:
 
+!!! note "In plain words"
+    Code quality tools are spell-checkers for code. A **formatter** (ruff format, Black) makes every file look the same so reviews focus on logic. A **linter** (ruff) spots bugs and bad habits. **Type hints** say what each function expects. **pre-commit** runs all of these automatically before each commit, so quality never depends on remembering.
+
+
 <div class="dg">
 <div class="dg-title">Four tools, four jobs</div>
 <div class="dg-row top">
@@ -271,6 +275,45 @@ pre-commit autoupdate         # bump the rev: versions to the latest releases
 - With Git integration, notebooks are stored as `notebook-content.py` files, so **ruff and SQLFluff can lint them in CI** like any Python file (add `# noqa` where Fabric's generated metadata lines trip a rule, or exclude specific rules for `*.Notebook/` folders).
 - Keep **business logic in a package** (`src/`) that's fully linted, typed and tested; keep notebooks as thin orchestration (Lessons 12 and 18).
 - In the notebook editor, use **Format** in the cell menu, and keep cells short with a markdown cell explaining each step.
+
+## Worked example: setting up pre-commit in five minutes
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.0
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.8.1
+    hooks:
+      - id: nbstripout      # remove notebook outputs before commit
+```
+
+```bash
+pip install pre-commit && pre-commit install
+git commit -m "..."   # hooks now run automatically
+```
+
+Pin `rev` to the latest release when you set it up.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Arguing about style in reviews | Let the formatter decide; review logic instead. |
+| Committing notebook outputs | Strip outputs (nbstripout) to avoid leaking data and noisy diffs. |
+| Turning off lint rules to silence warnings | Fix the code or disable a rule only with a comment explaining why. |
+
+## Recap
+
+- Formatter = consistent style; linter = bugs and smells; type hints = clear contracts.
+- ruff does linting and formatting fast.
+- pre-commit runs checks before every commit; CI runs them again.
+- In Fabric: keep logic in modules/wheels and notebooks thin.
 
 ## Practice
 

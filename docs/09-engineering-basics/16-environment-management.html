@@ -28,6 +28,42 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🛠️ Engineering Basics › Writing professional code</span><span class="time">⏱ 70 min</span></div><article class="lesson" data-lesson="09-engineering-basics/16-environment-management.html"><h1 id="environment-management-venv-pip-pyenv-poetry-uv-and-fabric-environments">Environment management: venv, pip, pyenv, Poetry, uv and Fabric environments</h1>
 <p>Project A needs <code>pandas 1.5</code>; project B needs <code>pandas 2.2</code>. Your laptop has Python 3.10; production runs 3.12. If you <code>pip install</code> everything into one global Python, sooner or later something breaks and nobody can say which versions the code actually needs.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Different projects need different library versions. A <strong>virtual environment</strong> is a private box of packages for one project, so upgrading pandas for project A doesn't break project B. Tools like <strong>pip + requirements.txt</strong>, <strong>Poetry</strong> and <strong>uv</strong> create these boxes and record exact versions (lock files) so everyone, including CI and Fabric, installs the same thing.</p>
+</div>
+<div class="walk" data-title="From a fresh laptop to a reproducible environment">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">New project folder</span><span class="ar">python -m venv .venv</span><span class="bx c-green">.venv<small>private Python + pip</small></span></div>
+</div>
+<p class="say">Create a virtual environment inside the project. It has its own Python and its own packages.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Activate .venv</span><span class="ar">pip install pandas pyspark</span><span class="bx c-yellow">Packages installed<small>only in .venv</small></span></div>
+</div>
+<p class="say">After activation, installs go into <code>.venv</code>, not your system Python.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Installed</span><span class="ar">freeze / lock</span><span class="bx c-purple">requirements.txt or uv.lock<small>exact versions</small></span></div>
+</div>
+<p class="say">Record exact versions in a requirements or lock file and commit it to Git.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">Lock file</span><span class="ar">CI installs same versions</span><span class="bx c-green">GitHub Actions</span></div>
+</div>
+<p class="say">CI recreates the identical environment from the lock file, so tests match your laptop.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">Same versions</span><span class="ar">Fabric Environment item</span><span class="bx c-blue">Notebooks in Fabric</span></div>
+</div>
+<p class="say">In Fabric, an <strong>Environment</strong> item pins the libraries and Spark settings for notebooks and jobs.</p>
+</div>
+</div>
 <p><strong>Environment management</strong> solves three separate problems. Keep them apart in your head:</p>
 <div class="dg">
 <div class="dg-title">Three layers, three tools</div>
@@ -224,6 +260,50 @@ uv<span class="w"> </span>build<span class="w">                          </span>
 <p>Inline <code>%pip</code> is handy for trying a package, but it reinstalls on every session start (slow), it's easy to forget a version pin, and different notebooks can drift apart. For anything scheduled, put libraries in an <strong>Environment</strong>.</p>
 <h3 id="matching-local-and-fabric">Matching local and Fabric</h3>
 <p>Your local virtual environment should mirror the Fabric runtime you deploy to: same <strong>Python minor version</strong> and same <strong>PySpark/Delta versions</strong>, pinned in <code>requirements-dev.txt</code>. Then a unit test that passes locally (Lesson 12) behaves the same in Fabric. Check the runtime's versions on the <a href="https://learn.microsoft.com/fabric/data-engineering/runtime">Fabric runtime documentation page</a> and update them together when you upgrade the runtime.</p>
+<h2 id="worked-example-upgrading-a-library-safely">Worked example: upgrading a library safely</h2>
+<p>Project pins <code>pandas==2.1.4</code>; you need a 2.2 feature.</p>
+<ol>
+<li>Branch: <code>git switch -c chore/pandas-2.2</code>.</li>
+<li><code>uv add "pandas&gt;=2.2,&lt;2.3"</code> (or edit requirements and <code>pip install -r</code>).</li>
+<li>Run all tests; fix any deprecation warnings.</li>
+<li>Commit the updated lock file.</li>
+<li>Update the Fabric <strong>Environment</strong> item in Dev, publish it, and run the notebooks.</li>
+<li>Promote to Test/Prod with the rest of the change.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Installing packages into the system Python</td>
+<td>Always use a virtual environment.</td>
+</tr>
+<tr>
+<td>Unpinned versions in requirements</td>
+<td>Pin or lock exact versions for reproducible builds.</td>
+</tr>
+<tr>
+<td><code>%pip install</code> at the top of every production notebook</td>
+<td>Use a Fabric Environment item; inline installs slow every run and drift.</td>
+</tr>
+<tr>
+<td>Committing the <code>.venv</code> folder</td>
+<td>Add it to <code>.gitignore</code>; commit only the lock/requirements file.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>venv = isolated packages per project.</li>
+<li>pip + requirements.txt (simple), Poetry (deps + packaging), uv (fast all-in-one).</li>
+<li>Lock files make installs reproducible.</li>
+<li>Fabric Environments pin libraries and Spark settings.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-fix-the-setup-easy">1. Fix the setup <span class="tag easy">Easy</span></h4>
@@ -266,6 +346,9 @@ uv<span class="w"> </span>build<span class="w">                          </span>
 <li><a href="#uv-the-fast-all-in-one-newcomer">uv: the fast all-in-one newcomer</a></li>
 <li><a href="#which-one-should-i-use">Which one should I use?</a></li>
 <li><a href="#fabric-environments">Fabric environments</a></li>
+<li><a href="#worked-example-upgrading-a-library-safely">Worked example: upgrading a library safely</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

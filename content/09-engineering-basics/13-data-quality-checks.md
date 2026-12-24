@@ -8,6 +8,10 @@ time: 85 min
 
 Your code can be perfect and the output still wrong, because **the data coming in is wrong**: a source system sends duplicates, a vendor file arrives half-empty, someone types `-40` into an amount field, a timezone bug puts orders in 2027. Data quality checks are **automated rules that run on every load** and stop bad data from silently flowing into Silver, Gold and the CEO's dashboard.
 
+!!! note "In plain words"
+    Tests check your **code**; data-quality checks check the **data** every time the pipeline runs. Is anything missing? Duplicated? Out of range? Late? You place checks at each medallion layer and decide what happens on failure: stop the pipeline, quarantine bad rows, or just warn.
+
+
 ## The six dimensions of data quality
 
 Interviewers often ask you to name them. Each one becomes a family of checks:
@@ -226,6 +230,39 @@ For each table, ask:
 7. For each rule: **block, quarantine or warn**? Who gets alerted?
 
 Then put the rules in **configuration** (a YAML/JSON file or a control table) instead of hard-coding them, so adding a rule doesn't need a code change. Tools like Great Expectations and dbt tests (next lesson) are exactly that: a standard format for these rules.
+
+## Worked example: a three-check gate in PySpark
+
+```python
+df = spark.table("silver_orders")
+checks = {
+  "no_null_ids": df.filter("order_id IS NULL").count() == 0,
+  "unique_ids":  df.count() == df.select("order_id").distinct().count(),
+  "positive_amounts": df.filter("amount <= 0").count() == 0,
+}
+failed = [k for k, ok in checks.items() if not ok]
+if failed:
+    raise ValueError(f"DQ failed: {failed}")   # pipeline stops, Gold not refreshed
+```
+
+1. Run after building Silver.
+2. If any check fails the notebook raises, the pipeline's next activity (Gold) doesn't run, and an alert fires.
+3. Users keep seeing yesterday's correct Gold instead of today's wrong one.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Checking only at the end (Gold) | Check early (Bronze/Silver) so bad data doesn't spread. |
+| Every check blocks the pipeline | Use severities: block for critical, warn for minor. |
+| Silent quarantine | Count and alert on quarantined rows. |
+
+## Recap
+
+- Dimensions: completeness, uniqueness, validity, accuracy, consistency, timeliness.
+- Bronze: schema/freshness; Silver: nulls, uniqueness, ranges; Gold: reconciliation.
+- On failure: stop, quarantine or warn.
+- Same checks work in PySpark or SQL.
 
 ## Practice
 

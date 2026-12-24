@@ -8,6 +8,10 @@ time: 75 min
 
 Almost every data system runs on **Linux**: Spark clusters (including Fabric's), Airflow workers, Kafka brokers, Docker containers, CI runners. You'll often need to log in to a machine with no graphical interface and **find a file, read a log, check disk space, or fix a config** using only the keyboard. This lesson gets you fluent in the commands you'll use every week.
 
+!!! note "In plain words"
+    The Linux shell is a text conversation with the computer: you type a command, it answers. Everything lives in one tree starting at `/`. With about twenty commands (`cd`, `ls`, `cp`, `mv`, `cat`, `grep`, `find`, `head`, `wc`…) and **pipes** (`|`) that pass one command's output into the next, you can inspect and wrangle data files on any server.
+
+
 !!! tip "Where to practise"
     **Mac:** open Terminal (it's Unix too). **Windows:** run `wsl --install` in PowerShell, restart, and open "Ubuntu". **Anywhere:** the terminal in VS Code, GitHub Codespaces, or the CI runners you'll meet in Lesson 10. All commands here work in **bash** (and mostly in zsh).
 
@@ -217,6 +221,35 @@ sudo apt install -y git jq htop    # install packages
 ```
 
 `sudo` runs a command as the administrator (**root**). Use it only when needed. (Red Hat/Fedora use `dnf`, Alpine Linux in small Docker images uses `apk add`, macOS uses `brew install`.)
+
+## Worked example: investigating a log file
+
+A job failed overnight. On the server:
+
+```bash
+cd /var/log/pipelines
+ls -lh                                   # which logs exist, how big
+tail -n 50 orders_2026-12-24.log         # last 50 lines
+grep -c ERROR orders_2026-12-24.log      # how many errors
+grep ERROR orders_2026-12-24.log | cut -d' ' -f5- | sort | uniq -c | sort -rn | head
+```
+
+The last line groups identical error messages and shows the most frequent first. In seconds you know the main cause.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `rm -rf` with a variable path | If the variable is empty you may delete `/`; check paths and use `set -u` in scripts. |
+| Opening a 10 GB file in an editor | Use `head`, `tail`, `less`, `grep` instead. |
+| Forgetting quotes around paths with spaces | Quote: `cp "my file.csv" data/`. |
+
+## Recap
+
+- Navigate: `pwd`, `cd`, `ls`. Manage: `mkdir`, `cp`, `mv`, `rm`.
+- Read: `cat`, `head`, `tail`, `less`, `wc`. Find: `find`, `grep`.
+- Pipes `|` and redirects `>`, `>>`, `2>` chain tools together.
+- Check the system: `df -h`, `du -sh`, `free -h`, `top`.
 
 ## Practice
 

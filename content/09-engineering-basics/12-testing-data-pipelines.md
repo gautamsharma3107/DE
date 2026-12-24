@@ -8,6 +8,33 @@ time: 85 min
 
 A **test** is a small piece of code that runs your code with known input and checks the output. Tests are what make CI (Lesson 10) meaningful: without them, a green CI run only proves the code *imports*.
 
+!!! note "In plain words"
+    Tests are small programs that check your code does what you think. For data pipelines, the trick is to put transformation logic in **plain functions** (input DataFrame → output DataFrame) so you can feed them tiny, hand-made data and check the result. Most tests should be fast **unit tests**; a few **integration tests** check the pieces work together in Fabric.
+
+<div class="walk" data-title="From untestable notebook to tested function" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-red">Notebook cell<small>reads table, transforms, writes, all mixed</small></span><span class="ar hot">hard to test</span><span class="bx c-ghost">Only test: run everything</span></div></div>
+<p class="say" markdown="1">When reading, transforming and writing are mixed in one cell, the only way to test is to run the whole pipeline on real data.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">read()</span><span class="ar">df</span><span class="bx c-green">transform(df)<small>pure function</small></span><span class="ar">df</span><span class="bx c-blue">write(df)</span></div></div>
+<p class="say" markdown="1">Split it: I/O at the edges, logic in a **pure function** that takes a DataFrame and returns one.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Test: 3 hand-made rows</span><span class="ar">call</span><span class="bx c-green">transform(df)</span><span class="ar">compare</span><span class="bx c-yellow">Expected 3 rows</span></div></div>
+<p class="say" markdown="1">A unit test builds a tiny DataFrame by hand, calls the function and compares with the expected result.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">pytest</span><span class="ar">runs 40 tests in 20 s</span><span class="bx c-green">All pass ✓</span></div></div>
+<p class="say" markdown="1">`pytest` runs all tests in seconds, locally and in CI on every PR.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Few integration tests</span><span class="ar">run in Fabric Dev</span><span class="bx c-green">Pipeline end to end on sample data</span></div></div>
+<p class="say" markdown="1">On top, a few integration tests run the real pipeline in a Dev workspace on a small sample.</p>
+</div>
+</div>
+
+
 Data engineers test two different things, and confusing them is common:
 
 <div class="split" markdown="1">
@@ -345,6 +372,44 @@ counts = spark.sql("""
 assert counts.rows > 0, "silver_orders is empty for the test day"
 assert counts.rows == counts.keys, f"{counts.rows - counts.keys} duplicate order_ids"
 ```
+
+## Worked example: testing a cleaning function
+
+```python
+# src/clean.py
+from pyspark.sql import functions as F
+def clean_orders(df):
+    return (df.dropDuplicates(["order_id"])
+              .withColumn("discount", F.coalesce("discount", F.lit(0.0)))
+              .filter(F.col("amount") > 0))
+
+# tests/test_clean.py
+def test_clean_orders(spark):
+    df = spark.createDataFrame(
+        [("A", 100.0, None), ("A", 100.0, None), ("B", -5.0, 0.1)],
+        "order_id string, amount double, discount double")
+    out = clean_orders(df).collect()
+    assert len(out) == 1                 # duplicate + negative removed
+    assert out[0].discount == 0.0        # null discount → 0
+```
+
+Three rows test three rules: de-duplication, null handling and filtering.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Testing against production data | Use small, hand-made fixtures; they're fast and show intent. |
+| Only testing the happy path | Add nulls, duplicates, empty input and wrong types. |
+| Creating a SparkSession per test | Use a session-scoped pytest fixture. |
+| Chasing 100% coverage | Cover business rules and edge cases; coverage is a hint, not a goal. |
+
+## Recap
+
+- Pyramid: many unit tests, some integration, few end-to-end.
+- Make logic testable: pure functions, I/O at the edges.
+- pytest: `test_` functions, `assert`, fixtures, parametrize.
+- Mock external APIs; measure coverage with `pytest-cov`.
 
 ## Practice
 

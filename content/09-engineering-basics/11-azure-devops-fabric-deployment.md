@@ -8,6 +8,10 @@ time: 85 min
 
 Many companies that use Microsoft Fabric also use **Azure DevOps**: *Azure Repos* for Git, *Azure Boards* for tickets, and *Azure Pipelines* for CI/CD. This lesson shows how to move Fabric items safely from **Dev → Test → Prod**, using:
 
+!!! note "In plain words"
+    Real teams keep at least three Fabric workspaces: **Dev** for building, **Test** for checking and **Prod** for users. Moving changes between them is called deployment. You can use Fabric's built-in **deployment pipelines** (click-based, with rules for connections) or a **Git-based** approach with Azure Pipelines or GitHub Actions using `fabric-cicd`. Either way, nobody edits Prod by hand.
+
+
 1. **Fabric deployment pipelines**: Fabric's built-in, click-based promotion between workspaces.
 2. **Azure Pipelines** (YAML): code-first CI/CD, often running the **fabric-cicd** library.
 3. **Variable libraries / parameter files / deployment rules**: so each environment points at *its own* lakehouse, database and settings.
@@ -221,6 +225,29 @@ Many teams **combine** them: Git integration on Dev, CI tests on every PR, then 
 - **Schedules:** deploy pipelines with schedules disabled in Dev/Test, enabled only in Prod (or control them via variable library values).
 - **Rollback plan:** with Git-based deployment, re-run the deploy for the previous tag/commit. With deployment pipelines, redeploy the previous version from Git into Dev and promote again, or revert the commit.
 - **Never edit Prod directly.** A hotfix goes through a `hotfix/*` branch and a fast-track PR, so Prod and Git never drift apart.
+
+## Worked example: promoting a notebook change
+
+1. Developer merges a PR into `main`; Fabric Git integration syncs the **Dev** workspace.
+2. In the **deployment pipeline**, click *Deploy* Dev → Test. **Deployment rules** switch the lakehouse binding to the Test lakehouse.
+3. Run the Test pipeline; data-quality checks pass.
+4. A release manager approves Test → Prod.
+5. If something breaks, redeploy the previous version from Git, which is the rollback plan.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Hard-coding workspace or lakehouse IDs in notebooks | Use deployment rules, parameters or `fabric-cicd` find-and-replace. |
+| Testing only in Dev | Test against Test-environment data and capacity before Prod. |
+| No rollback plan | Keep releases tagged in Git so you can redeploy the last good version. |
+
+## Recap
+
+- Dev → Test → Prod workspaces, each on suitable capacity.
+- Deployment pipelines: built-in, with deployment rules.
+- Git-based: Azure Pipelines/GitHub Actions + `fabric-cicd`.
+- Parameterise environment differences; approvals before Prod.
 
 ## Practice
 

@@ -8,6 +8,33 @@ time: 60 min
 
 Documentation is how your work survives your absence. A pipeline nobody understands gets rewritten (expensive) or left alone until it breaks (more expensive). Data teams need a few specific kinds of docs, each answering a different person's question:
 
+!!! note "In plain words"
+    Documentation is a letter to your future self and new teammates. A **README** explains what the project does and how to run it; **docstrings** explain functions; a **data dictionary** explains every table and column; **ADRs** (Architecture Decision Records) explain why big choices were made. Good docs make you look senior in interviews and save hours every week.
+
+<div class="walk" data-title="Which document answers which question?" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">New teammate<small>'What is this repo and how do I run it?'</small></span><span class="ar">reads</span><span class="bx c-green">README.md</span></div></div>
+<p class="say" markdown="1">The README answers the first question anyone has: what this is and how to start.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Developer<small>'What does this function expect?'</small></span><span class="ar">reads</span><span class="bx c-green">Docstring</span></div></div>
+<p class="say" markdown="1">Docstrings sit next to the code and explain inputs, outputs and side effects.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Analyst<small>'What does net_amount mean?'</small></span><span class="ar">reads</span><span class="bx c-green">Data dictionary<small>in Fabric item descriptions / catalog</small></span></div></div>
+<p class="say" markdown="1">The data dictionary defines tables and columns in business language. Fabric descriptions and the OneLake catalog are good homes.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Architect<small>'Why Lakehouse, not Warehouse?'</small></span><span class="ar">reads</span><span class="bx c-green">ADR-0003</span></div></div>
+<p class="say" markdown="1">An ADR records a decision, the options considered and the consequences, so no one re-argues it blindly.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Docs in Git</span><span class="ar">reviewed in PRs</span><span class="bx c-green">Always up to date</span></div></div>
+<p class="say" markdown="1">Keep docs in the same repo and update them in the same PR as the code.</p>
+</div>
+</div>
+
+
 <div class="dg">
 <div class="dg-title">Who reads what</div>
 <div class="dg-row top">
@@ -181,6 +208,41 @@ All steps are idempotent per `load_date`. Re-running a day overwrites that day o
 - Prefer docs generated from code where possible: docstrings → API docs (MkDocs + mkdocstrings, Sphinx), dbt descriptions → dbt docs, Purview scans → lineage.
 - Diagrams as code (Mermaid in Markdown, which GitHub and Azure DevOps render) so diagrams are versioned and easy to update.
 - Review the runbook after every incident: what was missing?
+
+## Worked example: writing an ADR
+
+```markdown
+# ADR-0003: Use a Fabric Lakehouse for Silver
+
+## Context
+Silver tables are built with PySpark; 40 GB/day; analysts query via SQL.
+
+## Options considered
+1. Fabric Warehouse (T-SQL ETL)
+2. Fabric Lakehouse (Spark + SQL analytics endpoint)
+
+## Decision
+Lakehouse: the team writes PySpark, and the SQL endpoint covers analyst reads.
+
+## Consequences
++ One engine for ETL; Delta tables usable by Direct Lake.
+− Writes need Spark; T-SQL DML is not available on the endpoint.
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Docs in a separate wiki nobody updates | Keep docs in the repo; update them in the same PR. |
+| Comments that repeat the code | Explain *why*, not *what*. |
+| No data dictionary | Describe tables and columns in Fabric item descriptions or the catalog. |
+
+## Recap
+
+- README: what, why, how to run, how to change.
+- Docstrings for functions; comments for 'why'.
+- Data dictionary for tables and columns.
+- ADRs for decisions: context, options, decision, consequences.
 
 ## Practice
 

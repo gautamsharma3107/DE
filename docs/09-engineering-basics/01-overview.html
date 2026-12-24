@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🛠️ Engineering Basics › Foundations</span><span class="time">⏱ 15 min</span></div><article class="lesson" data-lesson="09-engineering-basics/01-overview.html"><h1 id="engineering-basics-overview-roadmap">Engineering Basics: Overview &amp; Roadmap</h1>
 <p><strong>Tool focus: Git, Linux, Docker, CI/CD and data quality, applied to Microsoft Fabric</strong> (Fabric Git integration, deployment pipelines, Fabric environments and notebooks).</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Engineering basics are the habits that make your data code safe to change. <strong>Git</strong> remembers every version, <strong>Linux</strong> and the shell are where code runs, <strong>Docker</strong> packages code so it runs the same everywhere, <strong>CI/CD</strong> checks and deploys every change automatically, and <strong>tests and data-quality checks</strong> catch mistakes before users do. Together they turn "it works on my laptop" into "it works in production, every day".</p>
+</div>
 <p>You can already write PySpark notebooks (Section 3) and orchestrate them with pipelines (Section 4). So why do so many data engineering job descriptions also ask for "Git, Linux, Docker, CI/CD, testing"?</p>
 <p>Because <strong>data pipelines are software</strong>. They change every week, several people edit them at once, they run on servers you never log in to, and when they break, real people see wrong numbers. This section teaches the habits software engineers use to keep that under control, translated for data work. None of it is hard. It's a set of small tools, each solving one specific pain.</p>
 <h2 id="the-pain-each-tool-removes">The pain each tool removes</h2>
@@ -294,7 +298,49 @@
 <div class="admonition tip">
 <p class="admonition-title">How to study this section</p>
 <p>Type every command yourself. These are muscle-memory skills: reading about <code>git rebase</code> teaches you much less than doing it, breaking it, and fixing it in a throwaway folder. Each lesson ends with practice questions; do them before peeking at the solutions.</p>
-</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="09-engineering-basics/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../08-streaming/19-interview-practice.html">← Streaming interview practice</a><a class="next" href="../09-engineering-basics/02-git-basics.html">Git basics: commits, history and undo →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</div>
+<h2 id="worked-example-one-change-all-the-tools">Worked example: one change, all the tools</h2>
+<p>You need to fix a bug in the Silver notebook that drops orders with null discounts.</p>
+<ol>
+<li><strong>Git</strong>: <code>git switch -c fix/null-discount</code>, edit, commit.</li>
+<li><strong>Test</strong>: add a pytest case with a null discount; run <code>pytest</code> locally.</li>
+<li><strong>Code quality</strong>: <code>ruff check</code> and <code>ruff format</code> via pre-commit.</li>
+<li><strong>Pull request</strong>: a teammate reviews; <strong>CI</strong> (GitHub Actions) reruns tests.</li>
+<li><strong>Merge</strong> → Fabric Git integration updates the Dev workspace; a deployment pipeline promotes to Test, then Prod.</li>
+<li><strong>Data quality</strong> check after the run confirms no null-discount rows are missing.</li>
+</ol>
+<p>Every tool in this section appears once in this single fix.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Editing production notebooks directly</td>
+<td>Change in Dev through Git and promote; production should only receive reviewed changes.</td>
+</tr>
+<tr>
+<td>Treating tests as optional for data work</td>
+<td>Pipelines break silently; tests and checks are your early warning.</td>
+</tr>
+<tr>
+<td>Learning every tool at once</td>
+<td>Follow the path: Git → Linux → Docker → CI/CD → testing → quality.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Git = history and collaboration; PRs = review.</li>
+<li>Linux/shell = where pipelines run; scripts automate tasks.</li>
+<li>Docker = same environment everywhere.</li>
+<li>CI/CD = automatic checks and deployments (fabric-cicd, deployment pipelines).</li>
+<li>Tests check code; data-quality checks check data.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="09-engineering-basics/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../08-streaming/19-interview-practice.html">← Streaming interview practice</a><a class="next" href="../09-engineering-basics/02-git-basics.html">Git basics: commits, history and undo →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-pain-each-tool-removes">The pain each tool removes</a></li>
 <li><a href="#the-big-picture-one-change-from-your-laptop-to-production">The big picture: one change, from your laptop to production</a></li>
@@ -302,6 +348,9 @@
 <li><a href="#your-learning-path">Your learning path</a></li>
 <li><a href="#other-tools-mapped-to-microsoft-fabric">Other tools, mapped to Microsoft Fabric</a></li>
 <li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#worked-example-one-change-all-the-tools">Worked example: one change, all the tools</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

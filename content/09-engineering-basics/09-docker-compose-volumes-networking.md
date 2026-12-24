@@ -8,6 +8,10 @@ time: 70 min
 
 Real data stacks are several containers working together: a database, your ETL job, maybe Airflow (which itself is a scheduler, a web server, a database…), maybe MinIO pretending to be cloud storage. Starting each with a long `docker run` command is painful. **Docker Compose** describes the whole stack in one YAML file and starts it with one command.
 
+!!! note "In plain words"
+    Containers are disposable: when one is deleted, its files go with it. **Volumes** keep data outside the container so it survives. Containers on the same Docker **network** can talk to each other by name. **Docker Compose** describes a whole multi-container setup (say Kafka + Postgres + your app) in one YAML file you start with a single command.
+
+
 Before Compose, you need two concepts: **volumes** (where data survives) and **networks** (how containers find each other).
 
 ## Volumes: keeping data when containers die
@@ -164,6 +168,44 @@ Your `./dags` folder is **bind-mounted**, so editing a DAG file on your laptop s
 - Use **profiles** to make optional services: `profiles: ["ui"]` on adminer, then `docker compose --profile ui up`.
 - Use an override file (`compose.override.yaml`) for developer-only settings like bind mounts; it's merged automatically.
 - Compose is for **local dev, CI and small single-host deployments**. For production clusters you'd use Kubernetes (AKS) or a managed service like Azure Container Apps, which take the same images.
+
+## Worked example: local Postgres + loader with Compose
+
+```yaml
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: dev_only
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready"]
+  loader:
+    build: .
+    environment:
+      DB_HOST: db          # service name = hostname
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  pgdata:
+```
+
+`docker compose up -d` starts both; the loader reaches Postgres at host `db`. `docker compose down` stops them but keeps `pgdata`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Connecting to `localhost` from one container to another | Use the service name (`db`) as the hostname. |
+| `depends_on` without a healthcheck | Wait for `service_healthy`, not just 'started'. |
+| `docker compose down -v` by habit | `-v` deletes volumes, which means your data. |
+
+## Recap
+
+- Volumes persist data; bind mounts map host folders.
+- Containers on one network resolve each other by name.
+- Compose = services + networks + volumes in YAML.
+- `up -d`, `logs -f`, `down` are the daily commands.
 
 ## Practice
 

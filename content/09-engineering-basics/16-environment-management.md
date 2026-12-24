@@ -8,6 +8,33 @@ time: 70 min
 
 Project A needs `pandas 1.5`; project B needs `pandas 2.2`. Your laptop has Python 3.10; production runs 3.12. If you `pip install` everything into one global Python, sooner or later something breaks and nobody can say which versions the code actually needs.
 
+!!! note "In plain words"
+    Different projects need different library versions. A **virtual environment** is a private box of packages for one project, so upgrading pandas for project A doesn't break project B. Tools like **pip + requirements.txt**, **Poetry** and **uv** create these boxes and record exact versions (lock files) so everyone, including CI and Fabric, installs the same thing.
+
+<div class="walk" data-title="From a fresh laptop to a reproducible environment" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">New project folder</span><span class="ar">python -m venv .venv</span><span class="bx c-green">.venv<small>private Python + pip</small></span></div></div>
+<p class="say" markdown="1">Create a virtual environment inside the project. It has its own Python and its own packages.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Activate .venv</span><span class="ar">pip install pandas pyspark</span><span class="bx c-yellow">Packages installed<small>only in .venv</small></span></div></div>
+<p class="say" markdown="1">After activation, installs go into `.venv`, not your system Python.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Installed</span><span class="ar">freeze / lock</span><span class="bx c-purple">requirements.txt or uv.lock<small>exact versions</small></span></div></div>
+<p class="say" markdown="1">Record exact versions in a requirements or lock file and commit it to Git.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Lock file</span><span class="ar">CI installs same versions</span><span class="bx c-green">GitHub Actions</span></div></div>
+<p class="say" markdown="1">CI recreates the identical environment from the lock file, so tests match your laptop.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Same versions</span><span class="ar">Fabric Environment item</span><span class="bx c-blue">Notebooks in Fabric</span></div></div>
+<p class="say" markdown="1">In Fabric, an **Environment** item pins the libraries and Spark settings for notebooks and jobs.</p>
+</div>
+</div>
+
+
 **Environment management** solves three separate problems. Keep them apart in your head:
 
 <div class="dg">
@@ -192,6 +219,33 @@ Inline `%pip` is handy for trying a package, but it reinstalls on every session 
 ### Matching local and Fabric
 
 Your local virtual environment should mirror the Fabric runtime you deploy to: same **Python minor version** and same **PySpark/Delta versions**, pinned in `requirements-dev.txt`. Then a unit test that passes locally (Lesson 12) behaves the same in Fabric. Check the runtime's versions on the [Fabric runtime documentation page](https://learn.microsoft.com/fabric/data-engineering/runtime) and update them together when you upgrade the runtime.
+
+## Worked example: upgrading a library safely
+
+Project pins `pandas==2.1.4`; you need a 2.2 feature.
+
+1. Branch: `git switch -c chore/pandas-2.2`.
+2. `uv add "pandas>=2.2,<2.3"` (or edit requirements and `pip install -r`).
+3. Run all tests; fix any deprecation warnings.
+4. Commit the updated lock file.
+5. Update the Fabric **Environment** item in Dev, publish it, and run the notebooks.
+6. Promote to Test/Prod with the rest of the change.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Installing packages into the system Python | Always use a virtual environment. |
+| Unpinned versions in requirements | Pin or lock exact versions for reproducible builds. |
+| `%pip install` at the top of every production notebook | Use a Fabric Environment item; inline installs slow every run and drift. |
+| Committing the `.venv` folder | Add it to `.gitignore`; commit only the lock/requirements file. |
+
+## Recap
+
+- venv = isolated packages per project.
+- pip + requirements.txt (simple), Poetry (deps + packaging), uv (fast all-in-one).
+- Lock files make installs reproducible.
+- Fabric Environments pin libraries and Spark settings.
 
 ## Practice
 

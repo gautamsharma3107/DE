@@ -8,6 +8,10 @@ time: 60 min
 
 **Git** is a tool that saves snapshots of a folder over time. Each snapshot is called a **commit**. With Git you can see exactly what changed, who changed it and why, go back to any earlier version, and work on several ideas at once without them interfering.
 
+!!! note "In plain words"
+    Git is a time machine for your project folder. You make changes in the **working directory**, choose which ones to save by **staging** them (`git add`), and save a snapshot with a message (`git commit`). Every snapshot is kept forever, so you can see who changed what, when and why, and go back if something breaks.
+
+
 Every data team uses it. Your notebooks, SQL scripts, pipeline definitions, Dockerfiles and tests all live in a Git **repository** ("repo"), and in Fabric you connect a whole workspace to one (Lesson 4).
 
 !!! note "Git vs GitHub"
@@ -233,6 +237,39 @@ sales-workspace/
 ```
 
 Because notebooks are stored as `.py` text, `git diff` shows exactly which lines of PySpark changed, and code review works just like for any Python file. Only the item **definitions** go into Git, never the data in the Lakehouse tables.
+
+## Worked example: your first day with a repo
+
+```bash
+git clone https://github.com/acme/sales-pipelines.git
+cd sales-pipelines
+git switch -c feature/add-country-column
+# edit transform.py
+git status                 # see what changed
+git diff                   # see exactly how
+git add transform.py
+git commit -m "Add country column to silver orders"
+git push -u origin feature/add-country-column
+```
+
+Then open a pull request on GitHub. Read `git status` before every `add` and `commit`; it tells you exactly where your files are.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `git add .` without checking | Run `git status` first; you may stage secrets, data files or notebooks' outputs. |
+| Vague messages like 'fix' | Write what and why: 'Handle null discounts in silver orders'. |
+| Committing data files or `.env` | Add them to `.gitignore` before the first commit. |
+| Using `git reset --hard` to undo | It deletes uncommitted work; prefer `git restore` or `git revert` for shared history. |
+
+## Recap
+
+- Three areas: working directory → staging area → repository.
+- Daily loop: `status` → `add` → `commit` → `push`/`pull`.
+- `log`, `diff`, `show` read history.
+- `.gitignore` keeps secrets and data out.
+- Undo: `restore` (files), `revert` (shared commits), `reset` (local only).
 
 ## Practice
 

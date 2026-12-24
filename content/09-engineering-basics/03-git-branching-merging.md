@@ -8,6 +8,10 @@ time: 75 min
 
 A **branch** lets you work on a change without disturbing anyone else. You make commits on your branch; `main` stays clean and deployable. When your work is ready, you **combine** it back into `main` by merging, rebasing or squashing. This lesson shows each one visually, then how to handle the scary part: **merge conflicts**.
 
+!!! note "In plain words"
+    A **branch** is just a movable label pointing at a commit, a safe copy of the project's timeline where you can work without disturbing others. When your work is ready you **merge** it back. If two people changed the same lines, Git asks you to choose in a **merge conflict**, which is normal and fixable.
+
+
 ## What a branch really is
 
 A branch is **just a name pointing at one commit**. Creating a branch doesn't copy any files; it writes a 41-byte file. That's why branches are cheap and you should use them for everything.
@@ -184,6 +188,38 @@ git diff main...feature/dedupe-orders           # changes since the branches spl
 </div>
 
 A common, safe combination: **rebase your own feature branch on `main`** to keep it up to date and tidy, then **merge (or squash-merge) via a pull request**.
+
+## Worked example: resolving a conflict
+
+You and a teammate both edited the same line in `config.yaml`.
+
+```text
+<<<<<<< HEAD
+batch_size: 500
+=======
+batch_size: 1000
+>>>>>>> feature/bigger-batches
+```
+
+1. Talk to your teammate or read the PR: which value is right? Say 1000.
+2. Edit the file to keep `batch_size: 1000` and delete the markers.
+3. `git add config.yaml` then `git commit` (or `git rebase --continue` if rebasing).
+4. Run tests again before pushing.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Rebasing a branch others are using | Only rebase your own unpublished branches; merge shared ones. |
+| Long-lived feature branches | Merge small changes often to avoid huge conflicts. |
+| Resolving conflicts without running tests | Re-run tests; a conflict resolution can compile but still be wrong. |
+
+## Recap
+
+- Branch = pointer to a commit; HEAD = where you are.
+- Fast-forward, merge commit, squash, rebase are the four ways to combine.
+- Conflicts happen when the same lines change; edit, add, commit.
+- Merge preserves history; rebase rewrites it into a straight line.
 
 ## Practice
 

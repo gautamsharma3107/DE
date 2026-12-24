@@ -8,6 +8,10 @@ time: 70 min
 
 Lesson 5 taught you to move around and read files. This lesson covers the four things that cause most "it doesn't work on the server" problems:
 
+!!! note "In plain words"
+    Every file in Linux has an **owner**, a **group** and permission bits saying who may **read**, **write** or **execute** it. Every running program is a **process** with an ID you can inspect and stop. **Environment variables** pass settings to programs, and **SSH** lets you log in to remote servers securely with keys instead of passwords.
+
+
 1. **Permissions:** "Permission denied" when running a script or reading a file.
 2. **Processes:** a job that hangs, eats all memory, or must keep running after you log out.
 3. **Environment variables:** where configuration and secrets come from.
@@ -206,6 +210,36 @@ Host etl-vm
 ```
 
 Now `ssh etl-vm` is enough. In Azure, you'd often connect through **Azure Bastion** instead of exposing port 22 to the internet.
+
+## Worked example: making a script runnable and safe
+
+```bash
+ls -l run_etl.sh          # -rw-r--r--  (not executable)
+chmod 750 run_etl.sh      # owner rwx, group r-x, others none
+ls -l run_etl.sh          # -rwxr-x---
+chmod 600 .env            # secrets: only the owner can read/write
+./run_etl.sh &            # run in the background
+ps aux | grep run_etl     # find its PID
+kill <PID>                # stop it politely (SIGTERM)
+```
+
+750 = owner 7 (4+2+1), group 5 (4+1), others 0.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `chmod 777` to fix a permission error | Grant only what's needed to the right user or group. |
+| `kill -9` as the first try | Use plain `kill` (SIGTERM) first so the program can clean up. |
+| Password SSH logins on servers | Use SSH keys and disable password login. |
+
+## Recap
+
+- Permissions: r=4, w=2, x=1 for owner, group, others.
+- `chmod`, `chown`, `sudo` change permissions, ownership and privilege.
+- `ps`, `top`, `kill`, `&`, `nohup` manage processes.
+- `export VAR=value` sets environment variables.
+- SSH keys: `ssh-keygen`, `ssh-copy-id`, `~/.ssh/config`.
 
 ## Practice
 

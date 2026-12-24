@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🛠️ Engineering Basics › Writing professional code</span><span class="time">⏱ 75 min</span></div><article class="lesson" data-lesson="09-engineering-basics/17-logging-error-handling.html"><h1 id="logging-and-error-handling-best-practices">Logging and error handling best practices</h1>
 <p>When a pipeline fails at 03:00, the <strong>logs</strong> are the only witness. Good logs answer <em>what ran, on which data, how much, how long, and what went wrong</em> within a minute. Good error handling makes sure failures are <strong>loud</strong> (the pipeline goes red and someone is alerted) instead of <strong>silent</strong> (the job "succeeds" with missing data and nobody knows for three days).</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p><code>print()</code> is fine for experiments, but production code needs <strong>logging</strong>: messages with a time, a level (DEBUG, INFO, WARNING, ERROR) and context, sent somewhere you can search later. <strong>Error handling</strong> means deciding where to catch problems: retry the ones that may fix themselves (network timeouts), and fail loudly on the ones that won't (bad data), never silently swallow them.</p>
+</div>
 <p>You learned Python exceptions in Section 1 (Lesson 13). This lesson is about using them, and Python's <code>logging</code> module, the way production data code does.</p>
 <h2 id="print-vs-logging">print() vs logging</h2>
 <div class="split">
@@ -362,6 +366,56 @@ WARNING fetch_page attempt 2/4 failed (HTTP 503); retrying in 11.7s
     <span class="k">raise</span>                                                  <span class="c1"># the pipeline activity goes red → alert</span>
 </code></pre></div>
 
+<h2 id="worked-example-a-notebook-main-cell-with-logging-and-errors">Worked example: a notebook main cell with logging and errors</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span><span class="o">,</span><span class="w"> </span><span class="nn">time</span>
+<span class="n">log</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"silver_orders"</span><span class="p">)</span>
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"</span><span class="si">%(asctime)s</span><span class="s2"> </span><span class="si">%(levelname)s</span><span class="s2"> </span><span class="si">%(name)s</span><span class="s2"> </span><span class="si">%(message)s</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">with_retry</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="n">tries</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">tries</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">fn</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">TimeoutError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Attempt </span><span class="si">%s</span><span class="s2"> failed: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="n">i</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Gave up after retries"</span><span class="p">)</span>
+
+<span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Run started"</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="p">{</span><span class="s2">"run_date"</span><span class="p">:</span> <span class="s2">"2026-12-24"</span><span class="p">})</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="n">with_retry</span><span class="p">(</span><span class="n">load_orders</span><span class="p">)</span>
+<span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Loaded </span><span class="si">%s</span><span class="s2"> rows"</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Transient errors retry with backoff; anything else propagates and fails the pipeline, which triggers the alert.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>except Exception: pass</code></td>
+<td>Never swallow errors; log and re-raise, or handle a specific error.</td>
+</tr>
+<tr>
+<td>Logging secrets or personal data</td>
+<td>Log IDs and counts, not passwords, tokens or emails.</td>
+</tr>
+<tr>
+<td>Retrying everything</td>
+<td>Retry only transient errors, with a limit and backoff.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Use <code>logging</code> with levels and a consistent format.</li>
+<li>Log start, end, counts, durations and decisions.</li>
+<li>Catch specific exceptions; retry transient ones; fail loudly otherwise.</li>
+<li>Fabric: notebook logs, Monitoring hub, and log tables for long-term analysis.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-the-level-easy">1. Pick the level <span class="tag easy">Easy</span></h4>
@@ -435,6 +489,9 @@ WARNING fetch_page attempt 2/4 failed (HTTP 503); retrying in 11.7s
 <li><a href="#logging-in-microsoft-fabric">Logging in Microsoft Fabric</a></li>
 <li><a href="#error-handling-fail-loudly-in-the-right-place">Error handling: fail loudly, in the right place</a></li>
 <li><a href="#putting-it-together-a-notebooks-main-cell">Putting it together: a notebook's main cell</a></li>
+<li><a href="#worked-example-a-notebook-main-cell-with-logging-and-errors">Worked example: a notebook main cell with logging and errors</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>
