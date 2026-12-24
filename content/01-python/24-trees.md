@@ -8,11 +8,10 @@ time: 70 min
 
 A **tree** is a hierarchy: one **root** at the top, and each node has **children**. Nodes with no children are **leaves**. Examples: folder structures, org charts, JSON, HTML, and database indexes.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **tree** is made of nodes where each node can have children, and there's one top node, the **root**. In a **binary tree** each node has at most a left and a right child. Almost every tree question is solved with the same recipe: handle the empty node (`None`), ask the same question of the left and right subtrees (recursion), then combine their answers. A **binary search tree** (BST) keeps smaller values on the left and bigger on the right, so searching is like binary search.
+!!! tip "In plain words"
+    A **tree** is made of nodes where each node can have children, and there's one top node, the **root**. In a **binary tree** each node has at most a left and a right child. Almost every tree question is solved with the same recipe: handle the empty node (`None`), ask the same question of the left and right subtrees (recursion), then combine their answers. A **binary search tree** (BST) keeps smaller values on the left and bigger on the right, so searching is like binary search.
 
-**Analogy:** a company org chart. To count everyone, each manager asks their direct reports "how many people are under you?", adds them up, and adds 1 for themselves.
-</div>
+    **Analogy:** a company org chart. To count everyone, each manager asks their direct reports "how many people are under you?", adds them up, and adds 1 for themselves.
 
 
 <div class="dg">

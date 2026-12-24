@@ -42,8 +42,9 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:212"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../01-python/index.html">🐍 Python &amp; DSA</a><i>/</i><span>APIs &amp; FastAPI</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 47 of 50</span><span class="pill">⏱ 50 min</span><span class="pill">🎬 1 animation</span><span class="pill">🧭 4 diagrams</span><span class="pill">✍ 3 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="01-python/33-fastapi-models.html"><h1 id="fastapi-2-request-response-models-with-pydantic">FastAPI 2: Request &amp; Response Models with Pydantic</h1>
 <p><strong>Pydantic</strong> models describe the shape of your data with type hints. FastAPI uses them to:</p>
-<div class="keyidea">
-<p><strong>In plain English:</strong> a <strong>Pydantic model</strong> is a class that describes what valid data looks like: field names, types and rules (<code>amount: float = Field(gt=0)</code>). When JSON arrives in a request, FastAPI hands it to your model; Pydantic <strong>converts</strong> what it can (<code>"12.5"</code> → <code>12.5</code>), <strong>rejects</strong> what's wrong with a precise error message (status 422), and gives your function a clean, typed object. A <strong>response model</strong> controls which fields go back out.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A <strong>Pydantic model</strong> is a class that describes what valid data looks like: field names, types and rules (<code>amount: float = Field(gt=0)</code>). When JSON arrives in a request, FastAPI hands it to your model; Pydantic <strong>converts</strong> what it can (<code>"12.5"</code> → <code>12.5</code>), <strong>rejects</strong> what's wrong with a precise error message (status 422), and gives your function a clean, typed object. A <strong>response model</strong> controls which fields go back out.</p>
 <p><strong>Analogy:</strong> a customs officer with a checklist. Every parcel (request body) is checked against the form: right fields, right types, sensible values. Anything wrong is sent back with a note saying exactly which box was wrong.</p>
 </div>
 <ol>

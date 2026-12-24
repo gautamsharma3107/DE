@@ -42,8 +42,9 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:212"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../01-python/index.html">🐍 Python &amp; DSA</a><i>/</i><span>Python Basics</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 12 of 50</span><span class="pill">⏱ 60 min</span><span class="pill">🎬 3 animations</span><span class="pill">▶ 1 step-through</span><span class="pill">🧭 10 diagrams</span><span class="pill">✍ 7 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="01-python/08b-args-scope-closures.html"><h1 id="args-kwargs-scope-legb-closures">*args &amp; **kwargs, scope (LEGB) &amp; closures</h1>
 <p>This lesson goes deeper into three function topics that the functions lesson only touched:</p>
-<div class="keyidea">
-<p><strong>In plain English:</strong> three ideas in one lesson. (1) <code>*args</code> and <code>**kwargs</code> let a function accept any number of arguments. (2) <strong>Scope</strong> is the rule for <em>where Python looks up a name</em>: first inside the current function (Local), then any function around it (Enclosing), then the file (Global), then Python's built-ins. That's the <strong>LEGB</strong> rule. (3) A <strong>closure</strong> is an inner function that remembers variables from the function that made it, even after that function has finished.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Three ideas in one lesson. (1) <code>*args</code> and <code>**kwargs</code> let a function accept any number of arguments. (2) <strong>Scope</strong> is the rule for <em>where Python looks up a name</em>: first inside the current function (Local), then any function around it (Enclosing), then the file (Global), then Python's built-ins. That's the <strong>LEGB</strong> rule. (3) A <strong>closure</strong> is an inner function that remembers variables from the function that made it, even after that function has finished.</p>
 <p><strong>Analogy for scope:</strong> looking for your keys. First your pocket (local), then your bag (enclosing), then the house (global), then the lost-and-found at the station (built-ins). You stop at the first place you find them.</p>
 </div>
 <ol>

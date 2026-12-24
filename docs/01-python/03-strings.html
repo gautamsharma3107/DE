@@ -42,8 +42,9 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:212"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../01-python/index.html">🐍 Python &amp; DSA</a><i>/</i><span>Python Basics</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 4 of 50</span><span class="pill">⏱ 45 min</span><span class="pill">🎬 1 animation</span><span class="pill">▶ 2 step-throughs</span><span class="pill">🧭 14 diagrams</span><span class="pill">✍ 6 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="01-python/03-strings.html"><h1 id="strings">Strings</h1>
 <p>A <strong>string</strong> (<code>str</code>) is text. In data engineering you clean strings all day: trimming spaces, fixing case, splitting CSV lines, building file paths and SQL.</p>
-<div class="keyidea">
-<p><strong>In plain English:</strong> a <strong>string</strong> is text: a row of characters, each with a position number (<strong>index</strong>) starting at 0. You can read one character (<code>s[0]</code>), cut out a piece (<code>s[2:5]</code>), and call <strong>methods</strong> that return a <em>new</em>, cleaned-up string (<code>.strip()</code>, <code>.lower()</code>, <code>.replace()</code>). Strings can never be changed in place, so always store the result: <code>s = s.strip()</code>.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A <strong>string</strong> is text: a row of characters, each with a position number (<strong>index</strong>) starting at 0. You can read one character (<code>s[0]</code>), cut out a piece (<code>s[2:5]</code>), and call <strong>methods</strong> that return a <em>new</em>, cleaned-up string (<code>.strip()</code>, <code>.lower()</code>, <code>.replace()</code>). Strings can never be changed in place, so always store the result: <code>s = s.strip()</code>.</p>
 <p><strong>Analogy:</strong> a string is a row of numbered Scrabble tiles glued to a board. You can read any tile or photocopy a section, but to "change" it you lay out a fresh row.</p>
 </div>
 <h2 id="creating-strings">Creating strings</h2>

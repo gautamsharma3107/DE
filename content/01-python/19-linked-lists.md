@@ -8,11 +8,10 @@ time: 50 min
 
 A **linked list** is a chain of **nodes**. Each node holds a value and a pointer (`next`) to the next node. The last node points to `None`.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **linked list** is a chain of small boxes (**nodes**). Each node holds a value and an arrow (`next`) to the following node. The list itself only remembers the first node (`head`). You can't jump to the 5th item directly; you follow arrows one by one. But inserting or removing a node is cheap: you just re-point an arrow.
+!!! tip "In plain words"
+    A **linked list** is a chain of small boxes (**nodes**). Each node holds a value and an arrow (`next`) to the following node. The list itself only remembers the first node (`head`). You can't jump to the 5th item directly; you follow arrows one by one. But inserting or removing a node is cheap: you just re-point an arrow.
 
-**Analogy:** a treasure hunt. Each clue tells you where the next clue is. To reach clue 5 you must visit clues 1 to 4, but adding a new clue in the middle only means changing one note.
-</div>
+    **Analogy:** a treasure hunt. Each clue tells you where the next clue is. To reach clue 5 you must visit clues 1 to 4, but adding a new clue in the middle only means changing one note.
 
 
 <div class="dg">

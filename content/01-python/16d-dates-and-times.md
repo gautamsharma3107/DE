@@ -8,11 +8,10 @@ time: 65 min
 
 Almost every table a data engineer touches has a date or a timestamp: order dates, event times, load times, partition keys. Getting them wrong produces the nastiest kind of bug: the pipeline runs fine, but the numbers are off by a day or by five and a half hours, and nobody notices for weeks.
 
-<div class="keyidea" markdown="1">
-**In plain English:** text like `"2026-03-29 01:30"` is not a date until you **parse** it into a `datetime` object (`strptime`). Then you can compare it, add or subtract time (`timedelta`), and **format** it back to text (`strftime`). The big trap is **time zones**: a time without a zone ("naive") is ambiguous. Store and compare in **UTC**, and convert to local time only for display.
+!!! tip "In plain words"
+    Text like `"2026-03-29 01:30"` is not a date until you **parse** it into a `datetime` object (`strptime`). Then you can compare it, add or subtract time (`timedelta`), and **format** it back to text (`strftime`). The big trap is **time zones**: a time without a zone ("naive") is ambiguous. Store and compare in **UTC**, and convert to local time only for display.
 
-**Analogy:** a meeting at "9 o'clock" means nothing to a team in Pune and London until you say *whose* 9 o'clock. UTC is the one clock everyone agrees on.
-</div>
+    **Analogy:** a meeting at "9 o'clock" means nothing to a team in Pune and London until you say *whose* 9 o'clock. UTC is the one clock everyone agrees on.
 
 
 This lesson covers Python's `datetime` module thoroughly: the four main types, parsing and formatting, date arithmetic, Unix timestamps, time zones and daylight saving time, plus the recipes you need for partitions and backfills.

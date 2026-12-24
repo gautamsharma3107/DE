@@ -6,11 +6,10 @@ time: 30 min
 
 # Getting Started with Python
 
-<div class="keyidea" markdown="1">
-**In plain English:** a Python program is a list of instructions in a text file. Python reads it **from the top line to the bottom line**, one line at a time, and does what each line says. That's all "running a program" means.
+!!! tip "In plain words"
+    A Python program is a list of instructions in a text file. Python reads it **from the top line to the bottom line**, one line at a time, and does what each line says. That's all "running a program" means.
 
-**Analogy:** a recipe. You follow step 1, then step 2, then step 3. If a step is written wrong ("add 2 cups of flour" with a typo), the cook stops and tells you which step confused them. Python does the same: it stops and prints an error that names the line.
-</div>
+    **Analogy:** a recipe. You follow step 1, then step 2, then step 3. If a step is written wrong ("add 2 cups of flour" with a typo), the cook stops and tells you which step confused them. Python does the same: it stops and prints an error that names the line.
 
 
 ## Why Python for data engineering?

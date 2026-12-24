@@ -8,11 +8,10 @@ time: 75 min
 
 **Dynamic programming (DP)** solves a big problem by solving smaller overlapping subproblems **once** and reusing the answers. It sounds scary but follows a recipe.
 
-<div class="keyidea" markdown="1">
-**In plain English:** **dynamic programming** (DP) is for problems where the same smaller questions come up again and again. Instead of re-solving them, you solve each small question **once**, write the answer in a table, and build bigger answers from smaller ones. If a recursive solution would call `f(3)` hundreds of times, DP calls it once.
+!!! tip "In plain words"
+    **Dynamic programming** (DP) is for problems where the same smaller questions come up again and again. Instead of re-solving them, you solve each small question **once**, write the answer in a table, and build bigger answers from smaller ones. If a recursive solution would call `f(3)` hundreds of times, DP calls it once.
 
-**Analogy:** someone asks "what's 1+1+1+1+1+1+1+1?" You count: 8. They add "+1". You don't recount; you say 9, because you remembered 8. That remembering is DP.
-</div>
+    **Analogy:** someone asks "what's 1+1+1+1+1+1+1+1?" You count: 8. They add "+1". You don't recount; you say 9, because you remembered 8. That remembering is DP.
 
 
 ## When to use DP

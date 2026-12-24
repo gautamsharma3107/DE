@@ -8,11 +8,10 @@ time: 45 min
 
 You now know the data structures and the main algorithms. The next skill is the one interviews actually test: **sitting in front of a problem you have never seen and finding a way in.** This lesson gives you a repeatable method, so you never stare at a blank editor again.
 
-<div class="keyidea" markdown="1">
-**In plain English:** when you face a new problem, don't start typing code. Follow the same six steps every time: **U**nderstand it (restate, try small examples), **M**atch it to a pattern you know, **P**lan in plain words, **I**mplement, **R**eview by tracing your code on an example, **E**valuate the time and space cost. Most "I froze in the interview" moments come from skipping the first and fifth steps.
+!!! tip "In plain words"
+    When you face a new problem, don't start typing code. Follow the same six steps every time: **U**nderstand it (restate, try small examples), **M**atch it to a pattern you know, **P**lan in plain words, **I**mplement, **R**eview by tracing your code on an example, **E**valuate the time and space cost. Most "I froze in the interview" moments come from skipping the first and fifth steps.
 
-**Analogy:** a doctor doesn't operate first and ask questions later. Listen (understand), diagnose (match), plan treatment, operate (code), check the patient (review), and note the cost (Big-O).
-</div>
+    **Analogy:** a doctor doesn't operate first and ask questions later. Listen (understand), diagnose (match), plan treatment, operate (code), check the patient (review), and note the cost (Big-O).
 
 
 The next two lessons give you the **patterns** (the tools), and the one after that teaches you **how to pick the right pattern** for a problem.

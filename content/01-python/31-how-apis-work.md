@@ -8,11 +8,10 @@ time: 50 min
 
 An **API** (Application Programming Interface) lets one program talk to another. When a data pipeline pulls orders from Shopify, weather from a weather service, or sends data to a dashboard, it uses an API. Most APIs today are **REST APIs over HTTP**, and they send data as **JSON**.
 
-<div class="keyidea" markdown="1">
-**In plain English:** an **API** is a door that one program opens for another. Your code (the **client**) sends a **request** to a URL: a **method** (GET = read, POST = create, PUT/PATCH = update, DELETE = remove), maybe some headers (like an API key) and maybe a JSON body. The **server** sends back a **response**: a **status code** (200 OK, 404 Not Found, 500 Server Error…) and usually a JSON body.
+!!! tip "In plain words"
+    An **API** is a door that one program opens for another. Your code (the **client**) sends a **request** to a URL: a **method** (GET = read, POST = create, PUT/PATCH = update, DELETE = remove), maybe some headers (like an API key) and maybe a JSON body. The **server** sends back a **response**: a **status code** (200 OK, 404 Not Found, 500 Server Error…) and usually a JSON body.
 
-**Analogy:** a restaurant. You (client) give your order (request) to the waiter (API). The kitchen (server) prepares it and the waiter brings back your food, or says "sorry, we're out of that" (404).
-</div>
+    **Analogy:** a restaurant. You (client) give your order (request) to the waiter (API). The kitchen (server) prepares it and the waiter brings back your food, or says "sorry, we're out of that" (404).
 
 
 ## The restaurant analogy

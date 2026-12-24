@@ -6,11 +6,10 @@ time: 45 min
 
 # Searching & Binary Search
 
-<div class="keyidea" markdown="1">
-**In plain English:** **linear search** checks items one by one: O(n). **Binary search** works only on **sorted** data: look at the middle item; if your target is bigger, throw away the left half, otherwise throw away the right half; repeat. Each step halves what's left, so a million items need only about 20 checks: O(log n). The same idea, "binary search on the answer", also finds the smallest value that makes a yes/no test pass.
+!!! tip "In plain words"
+    **Linear search** checks items one by one: O(n). **Binary search** works only on **sorted** data: look at the middle item; if your target is bigger, throw away the left half, otherwise throw away the right half; repeat. Each step halves what's left, so a million items need only about 20 checks: O(log n). The same idea, "binary search on the answer", also finds the smallest value that makes a yes/no test pass.
 
-**Analogy:** the number-guessing game. "Is it higher or lower than 50?" Each answer cuts the possibilities in half.
-</div>
+    **Analogy:** the number-guessing game. "Is it higher or lower than 50?" Each answer cuts the possibilities in half.
 
 
 ## Linear search: O(n)

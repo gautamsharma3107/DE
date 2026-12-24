@@ -8,11 +8,10 @@ time: 55 min
 
 Every program does three things: it takes something **in**, works on it, and sends something **out**. In this lesson you learn the two built-in doors to the outside world:
 
-<div class="keyidea" markdown="1">
-**In plain English:** `print(...)` shows something on the screen. `input()` waits for the user to type a line and press Enter, then hands you that line **as text** (always a `str`, even if they typed a number). Most bugs in this lesson come from forgetting that second part.
+!!! tip "In plain words"
+    `print(...)` shows something on the screen. `input()` waits for the user to type a line and press Enter, then hands you that line **as text** (always a `str`, even if they typed a number). Most bugs in this lesson come from forgetting that second part.
 
-**Analogy:** `input()` is a letterbox: whatever arrives is an envelope of text. You have to open it (`int(...)`, `.split()`) before you can use what's inside.
-</div>
+    **Analogy:** `input()` is a letterbox: whatever arrives is an envelope of text. You have to open it (`int(...)`, `.split()`) before you can use what's inside.
 
 
 - `print()` sends text **out** to the screen.

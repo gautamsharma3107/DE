@@ -8,11 +8,10 @@ time: 50 min
 
 These two are the most important tools for fast lookups. Both use **hashing** under the hood, so checking "is X in here?" is instant even with millions of items.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **dictionary** (`dict`) stores pairs: a **key** you look things up by, and the **value** stored under it (`{"IN": "India"}`). A **set** stores unique values with no duplicates and no order (`{"IN", "US"}`). Both answer "is this here?" and "what's stored under this key?" almost instantly, even with millions of items, because they use hashing.
+!!! tip "In plain words"
+    A **dictionary** (`dict`) stores pairs: a **key** you look things up by, and the **value** stored under it (`{"IN": "India"}`). A **set** stores unique values with no duplicates and no order (`{"IN", "US"}`). Both answer "is this here?" and "what's stored under this key?" almost instantly, even with millions of items, because they use hashing.
 
-**Analogy:** a dict is a phone book (name → number). A set is a guest list at the door: the bouncer only cares whether your name is on it, and each name appears once.
-</div>
+    **Analogy:** a dict is a phone book (name → number). A set is a guest list at the door: the bouncer only cares whether your name is on it, and each name appears once.
 
 
 ## How hashing makes lookups instant

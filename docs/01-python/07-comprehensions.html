@@ -42,8 +42,9 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:212"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../01-python/index.html">🐍 Python &amp; DSA</a><i>/</i><span>Python Basics</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 9 of 50</span><span class="pill">⏱ 30 min</span><span class="pill">🎬 1 animation</span><span class="pill">▶ 1 step-through</span><span class="pill">🧭 10 diagrams</span><span class="pill">✍ 4 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="01-python/07-comprehensions.html"><h1 id="comprehensions">Comprehensions</h1>
 <p>A <strong>comprehension</strong> builds a new list, dict or set in one readable line. It replaces the common "make empty list → loop → append" pattern.</p>
-<div class="keyidea">
-<p><strong>In plain English:</strong> a <strong>comprehension</strong> is a one-line way to build a new list (or dict, or set) from an existing one. <code>[x * 2 for x in nums if x &gt; 0]</code> reads as: "for each x in nums, if x is positive, put x * 2 into the new list." It does exactly what a 4-line <code>for</code> loop with <code>.append()</code> does, just shorter.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A <strong>comprehension</strong> is a one-line way to build a new list (or dict, or set) from an existing one. <code>[x * 2 for x in nums if x &gt; 0]</code> reads as: "for each x in nums, if x is positive, put x * 2 into the new list." It does exactly what a 4-line <code>for</code> loop with <code>.append()</code> does, just shorter.</p>
 <p><strong>Analogy:</strong> a cookie cutter on a conveyor belt. Each item passes by (<code>for x in nums</code>), a guard rejects bad ones (<code>if x &gt; 0</code>), and the rest get stamped into a new shape (<code>x * 2</code>).</p>
 </div>
 <h2 id="list-comprehensions">List comprehensions</h2>

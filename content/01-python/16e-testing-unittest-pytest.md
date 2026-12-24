@@ -8,11 +8,10 @@ time: 70 min
 
 A **test** is a small piece of code that runs your code with a known input and checks that the output is what you expect. Tests let you change a transformation on Friday afternoon and know within seconds whether you broke something.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **test** is a tiny program that calls your function with a known input and checks (`assert`) the answer is what you expect. If the check fails, the test fails and tells you exactly what was different. **pytest** finds every function named `test_...` in files named `test_*.py`, runs them all, and reports pass/fail. You write tests once and run them in seconds every time you change code.
+!!! tip "In plain words"
+    A **test** is a tiny program that calls your function with a known input and checks (`assert`) the answer is what you expect. If the check fails, the test fails and tells you exactly what was different. **pytest** finds every function named `test_...` in files named `test_*.py`, runs them all, and reports pass/fail. You write tests once and run them in seconds every time you change code.
 
-**Analogy:** a checklist a pilot runs before every flight. Each item is quick, and it catches the mistake on the ground instead of in the air (or in production).
-</div>
+    **Analogy:** a checklist a pilot runs before every flight. Each item is quick, and it catches the mistake on the ground instead of in the air (or in production).
 
 
 For data engineers, tests catch the bugs that are otherwise found by a business user three weeks later: a cleaning function that drops valid rows, a date parser that swaps day and month, a join key that is suddenly `None`. CI/CD (section 9) runs your tests automatically on every pull request.

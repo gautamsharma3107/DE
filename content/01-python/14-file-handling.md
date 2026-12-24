@@ -8,11 +8,10 @@ time: 50 min
 
 Reading and writing files is the bread and butter of data engineering.
 
-<div class="keyidea" markdown="1">
-**In plain English:** to use a file you **open** it (choosing read `"r"`, write `"w"` or append `"a"`), read or write it, and **close** it. `with open(...) as f:` closes it for you automatically, even if an error happens. Files hold **text**; modules like `csv` and `json` turn that text into Python lists and dicts (and back).
+!!! tip "In plain words"
+    To use a file you **open** it (choosing read `"r"`, write `"w"` or append `"a"`), read or write it, and **close** it. `with open(...) as f:` closes it for you automatically, even if an error happens. Files hold **text**; modules like `csv` and `json` turn that text into Python lists and dicts (and back).
 
-**Analogy:** a library book. `with` is the library's rule that the book goes back on the shelf when you leave the room, even if you leave in a hurry.
-</div>
+    **Analogy:** a library book. `with` is the library's rule that the book goes back on the shelf when you leave the room, even if you leave in a hurry.
 
 
 ## Opening files with `with`

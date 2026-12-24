@@ -8,11 +8,10 @@ time: 50 min
 
 **Recursion** is when a function calls itself on a smaller version of the same problem.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **recursive** function solves a problem by calling itself on a **smaller** version of the same problem, until it reaches a case so small the answer is obvious (the **base case**). Each call waits on the call stack for the smaller one to finish, then uses its answer. **Backtracking** is recursion that tries a choice, explores everything after it, then **undoes** the choice and tries the next one.
+!!! tip "In plain words"
+    A **recursive** function solves a problem by calling itself on a **smaller** version of the same problem, until it reaches a case so small the answer is obvious (the **base case**). Each call waits on the call stack for the smaller one to finish, then uses its answer. **Backtracking** is recursion that tries a choice, explores everything after it, then **undoes** the choice and tries the next one.
 
-**Analogy:** Russian dolls. To count the dolls, open one and ask "how many are inside this smaller doll?" When a doll is solid (base case), the answer is 1. Then each answer is passed back out.
-</div>
+    **Analogy:** Russian dolls. To count the dolls, open one and ask "how many are inside this smaller doll?" When a doll is solid (base case), the answer is 1. Then each answer is passed back out.
 
 
 Every recursive function needs:

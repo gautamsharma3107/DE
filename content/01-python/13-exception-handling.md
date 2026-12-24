@@ -8,11 +8,10 @@ time: 40 min
 
 Pipelines meet bad data, network timeouts and missing files every day. **Exceptions** let your code handle problems gracefully instead of crashing, and fail loudly when it should.
 
-<div class="keyidea" markdown="1">
-**In plain English:** an **exception** is Python's way of saying "I can't do this line" (dividing by zero, a missing key, bad text for `int()`). If nothing handles it, the program stops. `try:` marks risky code; `except SomeError:` says what to do if that error happens; `else:` runs only if nothing failed; `finally:` always runs (great for cleanup). `raise` lets you signal your own errors.
+!!! tip "In plain words"
+    An **exception** is Python's way of saying "I can't do this line" (dividing by zero, a missing key, bad text for `int()`). If nothing handles it, the program stops. `try:` marks risky code; `except SomeError:` says what to do if that error happens; `else:` runs only if nothing failed; `finally:` always runs (great for cleanup). `raise` lets you signal your own errors.
 
-**Analogy:** a safety net under a trapeze. `try` is the trick, `except` is the net that catches a fall, `finally` is the crew who tidy up the ring whether the trick worked or not.
-</div>
+    **Analogy:** a safety net under a trapeze. `try` is the trick, `except` is the net that catches a fall, `finally` is the crew who tidy up the ring whether the trick worked or not.
 
 
 ## try / except

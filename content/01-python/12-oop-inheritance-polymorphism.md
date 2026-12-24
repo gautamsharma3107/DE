@@ -6,11 +6,10 @@ time: 60 min
 
 # OOP 2: Inheritance, Polymorphism & Magic Methods
 
-<div class="keyidea" markdown="1">
-**In plain English:** **inheritance** lets a new class (**child**) start with everything another class (**parent**) has, then add or change parts. **Polymorphism** means different classes can have a method with the same name, so one piece of code can call `.read()` on a CSV reader, a JSON reader or an API reader without caring which one it has.
+!!! tip "In plain words"
+    **Inheritance** lets a new class (**child**) start with everything another class (**parent**) has, then add or change parts. **Polymorphism** means different classes can have a method with the same name, so one piece of code can call `.read()` on a CSV reader, a JSON reader or an API reader without caring which one it has.
 
-**Analogy:** every vehicle has a `start()` button. A car, a bike and a truck each start differently, but the driver presses the same button. The driver's code works for any vehicle.
-</div>
+    **Analogy:** every vehicle has a `start()` button. A car, a bike and a truck each start differently, but the driver presses the same button. The driver's code works for any vehicle.
 
 
 ## Inheritance: reuse a parent class

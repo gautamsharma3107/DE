@@ -6,11 +6,10 @@ time: 75 min
 
 # FastAPI 4: Dependencies, Middleware & Authentication
 
-<div class="keyidea" markdown="1">
-**In plain English:** three tools for code that should run around your endpoints. A **dependency** (`Depends(...)`) is a function FastAPI runs *before* your endpoint to supply something it needs: a database session, the current user, a checked API key. **Middleware** wraps *every* request and response (timing, logging, CORS headers). **Authentication** answers "who are you?" (API key, JWT token); **authorization** answers "are you allowed to do this?" (roles, scopes).
+!!! tip "In plain words"
+    Three tools for code that should run around your endpoints. A **dependency** (`Depends(...)`) is a function FastAPI runs *before* your endpoint to supply something it needs: a database session, the current user, a checked API key. **Middleware** wraps *every* request and response (timing, logging, CORS headers). **Authentication** answers "who are you?" (API key, JWT token); **authorization** answers "are you allowed to do this?" (roles, scopes).
 
-**Analogy:** an office building. Middleware is the front door that logs everyone in and out. A dependency is the security desk for one particular floor, checking your badge before you reach that room. Authentication is showing your ID; authorization is whether your badge opens *this* door.
-</div>
+    **Analogy:** an office building. Middleware is the front door that logs everyone in and out. A dependency is the security desk for one particular floor, checking your badge before you reach that room. Authentication is showing your ID; authorization is whether your badge opens *this* door.
 
 
 ## Dependencies (`Depends`)

@@ -8,11 +8,10 @@ time: 40 min
 
 **DSA** = Data Structures (ways to organise data) and Algorithms (step-by-step methods to solve problems). Data engineering interviews almost always include a coding round, usually LeetCode Easy/Medium level. The same thinking helps you write pipelines that scale.
 
-<div class="keyidea" markdown="1">
-**In plain English:** **Big-O** describes how the amount of work grows when the input grows. O(1): same work no matter the size (looking up a dict key). O(n): double the data, double the work (one loop). O(n²): double the data, **four times** the work (a loop inside a loop). O(log n): the work barely grows (halving the search space each step, like binary search). Interviewers ask "what's the complexity?" for every solution.
+!!! tip "In plain words"
+    **Big-O** describes how the amount of work grows when the input grows. O(1): same work no matter the size (looking up a dict key). O(n): double the data, double the work (one loop). O(n²): double the data, **four times** the work (a loop inside a loop). O(log n): the work barely grows (halving the search space each step, like binary search). Interviewers ask "what's the complexity?" for every solution.
 
-**Analogy:** finding a friend's name. O(1) = you know their seat number. O(n) = you walk past every seat. O(n²) = for every person, you compare them with every other person. O(log n) = an alphabetical phone book you keep opening in the middle.
-</div>
+    **Analogy:** finding a friend's name. O(1) = you know their seat number. O(n) = you walk past every seat. O(n²) = for every person, you compare them with every other person. O(log n) = an alphabetical phone book you keep opening in the middle.
 
 
 ## Big-O: how does the work grow?

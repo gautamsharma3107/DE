@@ -8,11 +8,10 @@ time: 30 min
 
 A **comprehension** builds a new list, dict or set in one readable line. It replaces the common "make empty list → loop → append" pattern.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **comprehension** is a one-line way to build a new list (or dict, or set) from an existing one. `[x * 2 for x in nums if x > 0]` reads as: "for each x in nums, if x is positive, put x * 2 into the new list." It does exactly what a 4-line `for` loop with `.append()` does, just shorter.
+!!! tip "In plain words"
+    A **comprehension** is a one-line way to build a new list (or dict, or set) from an existing one. `[x * 2 for x in nums if x > 0]` reads as: "for each x in nums, if x is positive, put x * 2 into the new list." It does exactly what a 4-line `for` loop with `.append()` does, just shorter.
 
-**Analogy:** a cookie cutter on a conveyor belt. Each item passes by (`for x in nums`), a guard rejects bad ones (`if x > 0`), and the rest get stamped into a new shape (`x * 2`).
-</div>
+    **Analogy:** a cookie cutter on a conveyor belt. Each item passes by (`for x in nums`), a guard rejects bad ones (`if x > 0`), and the rest get stamped into a new shape (`x * 2`).
 
 
 ## List comprehensions

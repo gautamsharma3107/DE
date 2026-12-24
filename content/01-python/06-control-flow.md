@@ -8,11 +8,10 @@ time: 45 min
 
 Control flow decides **which** code runs and **how many times**.
 
-<div class="keyidea" markdown="1">
-**In plain English:** normally Python runs lines top to bottom. **Control flow** lets you change that: `if` runs a block only when a condition is true (a fork in the road), `for` repeats a block once for each item (a conveyor belt), and `while` repeats a block as long as a condition stays true (keep stirring until it boils). `break` leaves a loop early; `continue` skips to the next round.
+!!! tip "In plain words"
+    Normally Python runs lines top to bottom. **Control flow** lets you change that: `if` runs a block only when a condition is true (a fork in the road), `for` repeats a block once for each item (a conveyor belt), and `while` repeats a block as long as a condition stays true (keep stirring until it boils). `break` leaves a loop early; `continue` skips to the next round.
 
-**Analogy:** a sorting worker at a warehouse belt. For each parcel (`for`), check the label (`if`): fragile parcels go left, others go right. Skip damaged ones (`continue`). Stop the belt if a fire alarm rings (`break`).
-</div>
+    **Analogy:** a sorting worker at a warehouse belt. For each parcel (`for`), check the label (`if`): fragile parcels go left, others go right. Skip damaged ones (`continue`). Stop the belt if a fire alarm rings (`break`).
 
 
 ## if / elif / else

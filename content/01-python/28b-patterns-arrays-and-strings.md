@@ -8,11 +8,10 @@ time: 60 min
 
 Thousands of LeetCode problems are built from about **15 patterns**. Learn the patterns and a "new" problem usually turns into "oh, this is just a sliding window with a dictionary".
 
-<div class="keyidea" markdown="1">
-**In plain English:** most array and string problems are one of a handful of **patterns**: count with a dict, two pointers moving toward each other, a sliding window that grows and shrinks, prefix sums for range totals, fast/slow pointers, binary search, monotonic stacks, intervals. Each pattern turns an O(n²) "try every pair" idea into a single O(n) pass. Learn what each pattern's **state** is (what you remember as you walk), and the code mostly writes itself.
+!!! tip "In plain words"
+    Most array and string problems are one of a handful of **patterns**: count with a dict, two pointers moving toward each other, a sliding window that grows and shrinks, prefix sums for range totals, fast/slow pointers, binary search, monotonic stacks, intervals. Each pattern turns an O(n²) "try every pair" idea into a single O(n) pass. Learn what each pattern's **state** is (what you remember as you walk), and the code mostly writes itself.
 
-**Analogy:** a carpenter doesn't invent a new joint for every table. They recognise "this needs a dovetail" and use the joint they've practised.
-</div>
+    **Analogy:** a carpenter doesn't invent a new joint for every table. They recognise "this needs a dovetail" and use the joint they've practised.
 
 
 This lesson covers the patterns that walk along a **line** of data (an array, a string or a linked list). [Part 2](28c-patterns-recursion-greedy-dp.html) covers the patterns that **branch** (recursion, divide and conquer, backtracking, greedy, DP, graphs).

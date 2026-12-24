@@ -8,11 +8,10 @@ time: 50 min
 
 **Pydantic** models describe the shape of your data with type hints. FastAPI uses them to:
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **Pydantic model** is a class that describes what valid data looks like: field names, types and rules (`amount: float = Field(gt=0)`). When JSON arrives in a request, FastAPI hands it to your model; Pydantic **converts** what it can (`"12.5"` → `12.5`), **rejects** what's wrong with a precise error message (status 422), and gives your function a clean, typed object. A **response model** controls which fields go back out.
+!!! tip "In plain words"
+    A **Pydantic model** is a class that describes what valid data looks like: field names, types and rules (`amount: float = Field(gt=0)`). When JSON arrives in a request, FastAPI hands it to your model; Pydantic **converts** what it can (`"12.5"` → `12.5`), **rejects** what's wrong with a precise error message (status 422), and gives your function a clean, typed object. A **response model** controls which fields go back out.
 
-**Analogy:** a customs officer with a checklist. Every parcel (request body) is checked against the form: right fields, right types, sensible values. Anything wrong is sent back with a note saying exactly which box was wrong.
-</div>
+    **Analogy:** a customs officer with a checklist. Every parcel (request body) is checked against the form: right fields, right types, sensible values. Anything wrong is sent back with a note saying exactly which box was wrong.
 
 
 1. **Validate** incoming JSON (wrong types → automatic 422 error).

@@ -8,11 +8,10 @@ time: 65 min
 
 Modern Python code, and almost every data-engineering library you will use (FastAPI, Pydantic, Airflow, dbt's Python models, Fabric notebooks with Copilot), leans on three features:
 
-<div class="keyidea" markdown="1">
-**In plain English:** **type hints** (`def load(rows: list[dict]) -> int:`) are labels saying what type each value should be. Python itself ignores them at runtime, but your editor, tools like mypy, and libraries like FastAPI/Pydantic read them to catch mistakes. A **dataclass** writes the boring parts of a class (`__init__`, `__repr__`, `__eq__`) for you from a list of typed fields. An **enum** is a fixed set of named choices (`Status.SUCCESS`, `Status.FAILED`) so typos like `"sucess"` become impossible.
+!!! tip "In plain words"
+    **Type hints** (`def load(rows: list[dict]) -> int:`) are labels saying what type each value should be. Python itself ignores them at runtime, but your editor, tools like mypy, and libraries like FastAPI/Pydantic read them to catch mistakes. A **dataclass** writes the boring parts of a class (`__init__`, `__repr__`, `__eq__`) for you from a list of typed fields. An **enum** is a fixed set of named choices (`Status.SUCCESS`, `Status.FAILED`) so typos like `"sucess"` become impossible.
 
-**Analogy:** hints are labels on storage boxes, a dataclass is a pre-printed form with named blanks, and an enum is a drop-down menu instead of a free-text box.
-</div>
+    **Analogy:** hints are labels on storage boxes, a dataclass is a pre-printed form with named blanks, and an enum is a drop-down menu instead of a free-text box.
 
 
 - **Type hints** describe what kind of value a variable, parameter or return value holds.
