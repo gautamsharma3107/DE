@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › SQL Basics</span><span class="time">⏱ 30 min</span></div><article class="lesson" data-lesson="02-sql/01-what-is-sql.html"><h1 id="what-is-sql">What is SQL?</h1>
 <p><strong>SQL</strong> (Structured Query Language, said "S-Q-L" or "sequel") is the language for working with data stored in <strong>tables</strong>. It's the single most important skill for a data engineer: you'll write SQL in databases, data warehouses, Spark, and Microsoft Fabric every day.</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> a database is a set of spreadsheets (tables) that a program guards for you. SQL is the language you use to <em>ask</em> it questions ("who earns the most?") and to <em>change</em> what's stored. You describe the answer you want; the database works out how to get it.</p>
+<p><strong>By the end you can:</strong> explain tables, rows, columns and keys, name the kinds of SQL statements, and run your first query in the built-in editor.</p>
+</div>
 <h2 id="databases-and-tables">Databases and tables</h2>
 <p>A <strong>database</strong> holds <strong>tables</strong>. A table is like a spreadsheet:</p>
 <ul>
@@ -164,6 +168,49 @@
 <div class="dg-cap">SQL is <b>declarative</b>: you describe the result, not the steps. The database figures out the fastest way to get it. In Python you'd write the loop yourself; in SQL you don't.</div>
 </div>
 
+<h3 id="watch-a-query-run">Watch a query run</h3>
+<p>Press <strong>▶ Play</strong> (or <strong>Next</strong>) to follow one query from your keyboard to the result grid.</p>
+<div class="walk" data-title="What happens when you press Run">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-blue">You write SQL</span><span class="ar"></span><span class="bx round c-ghost">Parse</span><span class="ar"></span><span class="bx round c-ghost">Plan</span><span class="ar"></span><span class="bx round c-ghost">Execute</span><span class="ar"></span><span class="bx round c-ghost">Result grid</span></div>
+<div class="dg-row"><code>SELECT first_name, salary FROM employees WHERE dept_id = 2;</code></div>
+</div>
+<p class="say">You type a query in plain text. SQL is <b>declarative</b>: you describe <i>what</i> you want (names and salaries of the Data team), not <i>how</i> to find it.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">You write SQL</span><span class="ar"></span><span class="bx round c-blue">Parse</span><span class="ar"></span><span class="bx round c-ghost">Plan</span><span class="ar"></span><span class="bx round c-ghost">Execute</span><span class="ar"></span><span class="bx round c-ghost">Result grid</span></div>
+<div class="dg-row"><code>SELECT first_name, salary FROM employees WHERE dept_id = 2;</code></div>
+</div>
+<p class="say">The <b>parser</b> checks the grammar and that <code>employees</code>, <code>first_name</code>, <code>salary</code> and <code>dept_id</code> really exist. A typo like <code>SELEC</code> or a wrong column name stops here with an error.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">You write SQL</span><span class="ar"></span><span class="bx round c-green">Parse</span><span class="ar"></span><span class="bx round c-blue">Plan</span><span class="ar"></span><span class="bx round c-ghost">Execute</span><span class="ar"></span><span class="bx round c-ghost">Result grid</span></div>
+<div class="dg-row"><code>Plan: SCAN employees → keep rows where dept_id = 2 → return 2 columns</code></div>
+</div>
+<p class="say">The <b>optimiser</b> picks a plan: read the whole table, or jump straight to the matching rows through an index? You never write this part; the database decides.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">You write SQL</span><span class="ar"></span><span class="bx round c-green">Parse</span><span class="ar"></span><span class="bx round c-green">Plan</span><span class="ar"></span><span class="bx round c-blue">Execute</span><span class="ar"></span><span class="bx round c-ghost">Result grid</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>employees (stored on disk)</caption><tr><th>emp_id</th><th>first_name</th><th>dept_id</th><th>salary</th></tr><tr class="hl-x"><td>1</td><td>Priya</td><td>1</td><td>250000</td></tr><tr class="hl-x"><td>2</td><td>Rahul</td><td>1</td><td>150000</td></tr><tr class="hl-g"><td>3</td><td>Asha</td><td>2</td><td>170000</td></tr><tr class="hl-g"><td>4</td><td>Vikram</td><td>2</td><td>120000</td></tr><tr class="hl-g"><td>5</td><td>Meena</td><td>2</td><td>120000</td></tr><tr class="hl-x"><td>6</td><td>Arjun</td><td>3</td><td>110000</td></tr><tr class="hl-x"><td>7</td><td>Kavya</td><td>3</td><td>75000</td></tr><tr class="hl-x"><td>8</td><td>Rohan</td><td>3</td><td>80000</td></tr><tr class="hl-x"><td>9</td><td>Neha</td><td>4</td><td>90000</td></tr><tr class="hl-x"><td>10</td><td>Gautam</td><td><i>NULL</i></td><td>95000</td></tr></table>
+</div>
+</div>
+<p class="say">The <b>engine</b> reads the stored rows. Green rows match <code>dept_id = 2</code>; the rest are skipped.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">You write SQL</span><span class="ar"></span><span class="bx round c-green">Parse</span><span class="ar"></span><span class="bx round c-green">Plan</span><span class="ar"></span><span class="bx round c-green">Execute</span><span class="ar"></span><span class="bx round c-blue">Result grid</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>result</caption><tr><th>first_name</th><th>salary</th></tr><tr><td>Asha</td><td>170000</td></tr><tr><td>Vikram</td><td>120000</td></tr><tr><td>Meena</td><td>120000</td></tr></table>
+</div>
+</div>
+<p class="say">You get back a small <b>result grid</b>: only the matching rows and only the columns you asked for. The original table is untouched; a SELECT never changes data.</p>
+</div>
+</div>
 <h2 id="the-kinds-of-sql-statements">The kinds of SQL statements</h2>
 <table>
 <thead>
@@ -235,13 +282,64 @@ products (product_id PK, product_name, category, unit_price)
 <p class="admonition-title">Where Microsoft Fabric fits</p>
 <p>In Fabric you'll write SQL in the <strong>Warehouse</strong> (full T-SQL, read/write) and the <strong>SQL analytics endpoint</strong> of a Lakehouse (read-only T-SQL over Delta tables). Everything you learn here transfers directly. Sections 6 and onward cover Fabric itself.</p>
 </div>
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p>Every query here really runs. Press <strong>Run</strong> on the wrong version to see the problem, then run the fix. (If you change data, press <strong>Reset DB</strong> afterwards.)</p>
+<h3 id="1-expecting-the-table-to-change-after-a-select">1. Expecting the table to change after a SELECT</h3>
+<p>A <code>SELECT</code> only <em>reads</em>. It builds a brand-new result grid and leaves the stored table exactly as it was. Only <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> (and DDL like <code>CREATE</code>/<code>DROP</code>) change data.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT first_name, salary * 2 AS doubled FROM employees;</div>
+
+<p><strong>✅ Right:</strong> Run this second query afterwards: the salaries are still the originals.</p>
+<div class="sqlplay">SELECT first_name, salary FROM employees;</div>
+
+<h3 id="2-using-double-quotes-for-text">2. Using double quotes for text</h3>
+<p>In standard SQL, <code>'single quotes'</code> mean a text value and <code>"double quotes"</code> mean a <em>name</em> (a column or table). SQLite is forgiving, but PostgreSQL and Fabric will say <em>column "Pune" does not exist</em>.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT dept_name FROM departments WHERE location = "Pune";</div>
+
+<p><strong>✅ Right:</strong> Always use single quotes for text and dates.</p>
+<div class="sqlplay">SELECT dept_name FROM departments WHERE location = 'Pune';</div>
+
+<h3 id="3-forgetting-that-names-must-match-exactly">3. Forgetting that names must match exactly</h3>
+<p>Misspelt table or column names stop the query at the <em>parse</em> step. Read the error: it tells you which name it couldn't find. Use the schema reference in the playground lesson.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT firstname FROM employees;</div>
+
+<p><strong>✅ Right:</strong> The column is called <code>first_name</code>.</p>
+<div class="sqlplay">SELECT first_name FROM employees;</div>
+
 <h2 id="recap">Recap</h2>
 <ul>
 <li>Data lives in tables of rows and columns; each column has a type.</li>
 <li>Primary keys identify rows; foreign keys link tables.</li>
 <li><code>SELECT</code> reads, DML changes rows, DDL changes structure.</li>
 <li>Use the live editors on every page to practise.</li>
-</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/01-what-is-sql.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/36-fastapi-testing-project.html">← FastAPI 5: Testing, Project Structure &amp; Deployment</a><a class="next" href="../02-sql/02-select-from.html">SELECT and FROM →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</ul>
+<h3 id="cheat-card">Cheat card</h3>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Every query you write in this section has this shape</span>
+<span class="k">SELECT</span><span class="w">   </span><span class="n">columns</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">expressions</span><span class="w">      </span><span class="c1">-- what to show</span>
+<span class="k">FROM</span><span class="w">     </span><span class="k">table</span><span class="w">                       </span><span class="c1">-- where the rows come from</span>
+<span class="k">WHERE</span><span class="w">    </span><span class="n">condition</span><span class="w">                   </span><span class="c1">-- which rows to keep</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">columns</span><span class="w">                     </span><span class="c1">-- make one row per group</span>
+<span class="k">HAVING</span><span class="w">   </span><span class="n">condition</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">groups</span><span class="w">         </span><span class="c1">-- which groups to keep</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">columns</span><span class="w"> </span><span class="p">[</span><span class="k">DESC</span><span class="p">]</span><span class="w">              </span><span class="c1">-- sort</span>
+<span class="k">LIMIT</span><span class="w">    </span><span class="n">n</span><span class="p">;</span><span class="w">                          </span><span class="c1">-- how many rows (T-SQL: SELECT TOP n)</span>
+</code></pre></div>
+
+<h3 id="check-yourself">Check yourself</h3>
+<p>Answer in your head first, then open the answer.</p>
+<details class="solution">
+<summary>What is the difference between a row and a column?</summary>
+<p>A <strong>column</strong> is one kind of information with a data type (e.g. <code>salary</code>). A <strong>row</strong> is one record, one value per column (e.g. one employee).</p>
+</details>
+<details class="solution">
+<summary>What does a primary key guarantee?</summary>
+<p>Every row has a value in that column (NOT NULL) and no two rows share it (UNIQUE), so each row can be identified exactly.</p>
+</details>
+<details class="solution">
+<summary>Which kind of statement is UPDATE: DDL, DML, DCL or TCL?</summary>
+<p><strong>DML</strong> (data manipulation language). It changes rows. DDL changes structure (<code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>).</p>
+</details></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/01-what-is-sql.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../01-python/36-fastapi-testing-project.html">← FastAPI 5: Testing, Project Structure &amp; Deployment</a><a class="next" href="../02-sql/02-select-from.html">SELECT and FROM →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#databases-and-tables">Databases and tables</a></li>
 <li><a href="#common-data-types">Common data types</a></li>
@@ -250,6 +348,7 @@ products (product_id PK, product_name, category, unit_price)
 <li><a href="#sql-dialects">SQL "dialects"</a></li>
 <li><a href="#how-to-practise-the-built-in-playground">How to practise: the built-in playground</a></li>
 <li><a href="#the-practice-database">The practice database</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>
 </div>

@@ -34,6 +34,49 @@
 <div class="dg-cap">Draw while you talk: fact in the middle, dimensions around it, write the grain sentence above the fact.</div>
 </div>
 
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Modelling interviews are mostly <strong>"design a star for X"</strong> plus definitions (grain, SCD types,
+conformed dimensions, fact types). Use the Kimball four steps out loud every time; it shows a method,
+not memorisation.</p>
+</div>
+<div a="a" class="walk" data-title="Play the flow: answering " design="design" for="for" model="model" x""="x&quot;&quot;">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Clarify</span><span class="ar"></span><span class="bx c-ghost">2. Process + grain</span><span class="ar"></span><span class="bx c-ghost">3. Dimensions</span><span class="ar"></span><span class="bx c-ghost">4. Facts</span><span class="ar"></span><span class="bx c-ghost">5. Trade-offs</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>which questions? which sources? history needed?</code></span></div>
+</div>
+<p class="say">Ask what the business wants to know.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Clarify</span><span class="ar hot"></span><span class="bx c-yellow">2. Process + grain</span><span class="ar"></span><span class="bx c-ghost">3. Dimensions</span><span class="ar"></span><span class="bx c-ghost">4. Facts</span><span class="ar"></span><span class="bx c-ghost">5. Trade-offs</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>ride trips: one row per trip</code></span></div>
+</div>
+<p class="say">Pick the process and grain.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Clarify</span><span class="ar"></span><span class="bx c-green">2. Process + grain</span><span class="ar hot"></span><span class="bx c-yellow">3. Dimensions</span><span class="ar"></span><span class="bx c-ghost">4. Facts</span><span class="ar"></span><span class="bx c-ghost">5. Trade-offs</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>rider, driver, date, time, location (role-playing)</code></span></div>
+</div>
+<p class="say">List dimensions with SCD choices.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Clarify</span><span class="ar"></span><span class="bx c-green">2. Process + grain</span><span class="ar"></span><span class="bx c-green">3. Dimensions</span><span class="ar hot"></span><span class="bx c-yellow">4. Facts</span><span class="ar"></span><span class="bx c-ghost">5. Trade-offs</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>fare, distance, duration, tip</code></span></div>
+</div>
+<p class="say">Measures and their additivity.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Clarify</span><span class="ar"></span><span class="bx c-green">2. Process + grain</span><span class="ar"></span><span class="bx c-green">3. Dimensions</span><span class="ar"></span><span class="bx c-green">4. Facts</span><span class="ar hot"></span><span class="bx c-yellow">5. Trade-offs</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>SCD2 on driver rating? snapshot table for daily stats?</code></span></div>
+</div>
+<p class="say">Mention alternatives and why.</p>
+</div>
+</div>
 <h2 id="concepts">Concepts</h2>
 <div class="q">
 <h4 id="1-what-is-a-fact-table-and-what-is-a-dimension-table-easy">1. What is a fact table and what is a dimension table? <span class="tag easy">Easy</span></h4>
@@ -222,6 +265,28 @@
 <p>Suspect a fan-out. (1) Check the grain of every table in the query: count rows per expected key before and after each join. (2) Look for a dimension with duplicate keys (two current SCD2 rows, missing is_current filter) or a 1:N join to a lower grain (order → order lines, account → owners). (3) Check for a many-to-many without a bridge weight. (4) Fix at the model level: dedupe the dimension and add a uniqueness test, aggregate before joining, or use a weighted bridge. (5) Add a reconciliation test comparing Gold totals with Silver so it can't silently happen again.</p>
 </details>
 </div>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drawing tables before stating the grain</td>
+<td>Interviewer can't follow</td>
+<td>Say the grain first</td>
+</tr>
+<tr>
+<td>Forgetting history requirements</td>
+<td>Model breaks the first time data changes</td>
+<td>Ask and pick SCD types</td>
+</tr>
+</tbody>
+</table>
 <h2 id="self-check">Self-check</h2>
 <table>
 <thead>
@@ -265,6 +330,12 @@
 </tr>
 </tbody>
 </table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Use the four steps aloud: process, grain, dimensions, facts.</li>
+<li>Know SCD 0–7, fact types, dimension patterns, bridge tables.</li>
+<li>Explain Kimball vs Inmon vs Data Vault with trade-offs.</li>
+</ul>
 <p><strong>Next section:</strong> dbt, the tool most teams use to build these models as tested, version-controlled SQL.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06a-data-modeling/13-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06a-data-modeling/12-project-online-shop.html">← Project: model an online shop end to end in Fabric</a><a class="next" href="../06b-dbt/01-overview.html">Overview &amp; Roadmap →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#concepts">Concepts</a></li>
@@ -272,7 +343,9 @@
 <li><a href="#relationships-architecture">Relationships &amp; architecture</a></li>
 <li><a href="#microsoft-fabric">Microsoft Fabric</a></li>
 <li><a href="#design-problems">Design problems</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#self-check">Self-check</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

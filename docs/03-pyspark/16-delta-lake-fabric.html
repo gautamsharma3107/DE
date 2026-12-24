@@ -28,6 +28,64 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Performance &amp; Delta</span><span class="time">⏱ 75 min</span></div><article class="lesson" data-lesson="03-pyspark/16-delta-lake-fabric.html"><h1 id="delta-lake-in-fabric-writing-merge-time-travel-and-maintenance">Delta Lake in Fabric: writing, MERGE, time travel and maintenance</h1>
 <p>Every table in a Fabric Lakehouse is a <strong>Delta table</strong>. Delta turns a folder of Parquet files into something that behaves like a database table: safe concurrent writes, updates and deletes, schema enforcement and a full history. This lesson covers everything you'll do with Delta day to day.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A Delta table is a folder of Parquet files <strong>plus a diary</strong> (<code>_delta_log</code>). Every change writes
+a new diary entry saying which files were added or removed. Readers follow the diary, so they
+always see a complete version, and you can flip back to old pages (time travel).</p>
+</div>
+<div class="walk" data-title="Play the flow: what a MERGE does to a Delta table">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Version 0</span><span class="ar"></span><span class="bx c-ghost">2. Updates arrive</span><span class="ar"></span><span class="bx c-ghost">3. Rewrite affected files</span><span class="ar"></span><span class="bx c-ghost">4. Commit to the log</span><span class="ar"></span><span class="bx c-ghost">5. Time travel</span></div>
+<div class="dg-row"><span class="bx c-blue">part-001.parquet (id 1, 2)</span></div>
+</div>
+<p class="say">The table starts with one file; <code>_delta_log/000.json</code> lists it.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Version 0</span><span class="ar hot"></span><span class="bx c-yellow">2. Updates arrive</span><span class="ar"></span><span class="bx c-ghost">3. Rewrite affected files</span><span class="ar"></span><span class="bx c-ghost">4. Commit to the log</span><span class="ar"></span><span class="bx c-ghost">5. Time travel</span></div>
+<div class="dg-row nowrap">
+<table class="dt">
+<tr>
+<th>id</th>
+<th>change</th>
+</tr>
+<tr>
+<td>2</td>
+<td>update</td>
+</tr>
+<tr>
+<td>3</td>
+<td>insert</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">A batch with one changed row and one new row.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Version 0</span><span class="ar"></span><span class="bx c-green">2. Updates arrive</span><span class="ar hot"></span><span class="bx c-yellow">3. Rewrite affected files</span><span class="ar"></span><span class="bx c-ghost">4. Commit to the log</span><span class="ar"></span><span class="bx c-ghost">5. Time travel</span></div>
+<div class="dg-row"><span class="bx c-ghost">part-001 (removed)</span><span class="bx c-green">part-002 (id 1, 2′, 3)</span></div>
+</div>
+<p class="say">Parquet files can't be edited, so MERGE writes new files and marks the old ones removed.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Version 0</span><span class="ar"></span><span class="bx c-green">2. Updates arrive</span><span class="ar"></span><span class="bx c-green">3. Rewrite affected files</span><span class="ar hot"></span><span class="bx c-yellow">4. Commit to the log</span><span class="ar"></span><span class="bx c-ghost">5. Time travel</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>_delta_log/001.json: add part-002, remove part-001</code></span></div>
+</div>
+<p class="say">One atomic commit. Readers see version 0 or version 1, never half of it.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Version 0</span><span class="ar"></span><span class="bx c-green">2. Updates arrive</span><span class="ar"></span><span class="bx c-green">3. Rewrite affected files</span><span class="ar"></span><span class="bx c-green">4. Commit to the log</span><span class="ar hot"></span><span class="bx c-yellow">5. Time travel</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>SELECT * FROM t VERSION AS OF 0</code></span></div>
+</div>
+<p class="say">The old file is still there until VACUUM, so you can read or restore version 0.</p>
+</div>
+</div>
 <h2 id="what-a-delta-table-really-is">What a Delta table really is</h2>
 <div class="dg">
 <div class="dg-title">Tables/dbo/orders/ on OneLake</div>
@@ -410,6 +468,85 @@
 </code></pre></div>
 
 <p><code>numFiles</code> divided into <code>sizeInBytes</code> tells you the average file size. If it's a few MB, it's time to <code>OPTIMIZE</code>.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>An upsert you can run as-is:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">delta.tables</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeltaTable</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"Asha"</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"Ben"</span><span class="p">)],</span> <span class="p">[</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">])</span> \
+     <span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"delta"</span><span class="p">)</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"dim_person"</span><span class="p">)</span>
+
+<span class="n">updates</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"Benjamin"</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s2">"Chen"</span><span class="p">)],</span> <span class="p">[</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">])</span>
+<span class="p">(</span><span class="n">DeltaTable</span><span class="o">.</span><span class="n">forName</span><span class="p">(</span><span class="n">spark</span><span class="p">,</span> <span class="s2">"dim_person"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"t"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">updates</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"s"</span><span class="p">),</span> <span class="s2">"t.id = s.id"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">whenMatchedUpdateAll</span><span class="p">()</span><span class="o">.</span><span class="n">whenNotMatchedInsertAll</span><span class="p">()</span><span class="o">.</span><span class="n">execute</span><span class="p">())</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>name (v0)</th>
+<th>→</th>
+<th>id</th>
+<th>name (v1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Asha</td>
+<td></td>
+<td>1</td>
+<td>Asha</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ben</td>
+<td></td>
+<td>2</td>
+<td>Benjamin</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>3</td>
+<td>Chen</td>
+</tr>
+</tbody>
+</table>
+<p><code>DESCRIBE HISTORY dim_person</code> now shows version 0 (CREATE) and version 1 (MERGE).</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Duplicate keys in the MERGE source</td>
+<td>Error: multiple source rows matched</td>
+<td>Dedupe the source to one row per key first</td>
+</tr>
+<tr>
+<td><code>VACUUM</code> with a very short retention</td>
+<td>Time travel and running readers break</td>
+<td>Keep the default 7 days unless you know why</td>
+</tr>
+<tr>
+<td><code>mode('overwrite')</code> to change one day</td>
+<td>The whole table is replaced</td>
+<td>Use <code>replaceWhere</code> for partial overwrite</td>
+</tr>
+<tr>
+<td>Never running OPTIMIZE on streaming/append tables</td>
+<td>Thousands of small files, slow reads</td>
+<td>Schedule OPTIMIZE (or enable auto compaction)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-the-write-mode-easy">1. Pick the write mode <span class="tag easy">Easy</span></h4>
@@ -488,6 +625,8 @@
 <li><a href="#keeping-tables-healthy-optimize-and-vacuum">Keeping tables healthy: OPTIMIZE and VACUUM</a></li>
 <li><a href="#fabric-specific-v-order-optimize-write-liquid-clustering">Fabric-specific: V-Order, optimize write, liquid clustering</a></li>
 <li><a href="#inspecting-a-table">Inspecting a table</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

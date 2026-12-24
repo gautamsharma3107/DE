@@ -28,6 +28,67 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Fabric Data Factory</span><span class="time">⏱ 75 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html"><h1 id="parameters-expressions-and-control-flow">Parameters, expressions and control flow</h1>
 <p>A pipeline with everything hard-coded loads one table. A pipeline built with <strong>parameters</strong>, <strong>expressions</strong> and <strong>control-flow activities</strong> can load fifty tables, any date, in dev or prod, from one design. This lesson is where pipelines start to feel like programming, and it ends with the pattern every data team uses: the <strong>metadata-driven pipeline</strong>.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Parameters turn a pipeline into a <strong>function</strong>: instead of "load the orders table", it becomes
+"load table X for date Y". Expressions (<code>@...</code>) are the formulas that fill in those blanks, and
+control-flow activities (Lookup, ForEach, If) are the loops and if-statements.</p>
+</div>
+<div class="walk" data-title="Play the flow: a metadata-driven ingestion">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Control table</span><span class="ar"></span><span class="bx c-ghost">2. Lookup</span><span class="ar"></span><span class="bx c-ghost">3. ForEach</span><span class="ar"></span><span class="bx c-ghost">4. Copy per item</span><span class="ar"></span><span class="bx c-ghost">5. Add a table = add a row</span></div>
+<div class="dg-row nowrap">
+<table class="dt">
+<tr>
+<th>source_table</th>
+<th>target</th>
+<th>enabled</th>
+</tr>
+<tr>
+<td>orders</td>
+<td>bronze_orders</td>
+<td>1</td>
+</tr>
+<tr>
+<td>customers</td>
+<td>bronze_customers</td>
+<td>1</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">A table lists what to load.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Control table</span><span class="ar hot"></span><span class="bx c-yellow">2. Lookup</span><span class="ar"></span><span class="bx c-ghost">3. ForEach</span><span class="ar"></span><span class="bx c-ghost">4. Copy per item</span><span class="ar"></span><span class="bx c-ghost">5. Add a table = add a row</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>SELECT * FROM control WHERE enabled = 1</code></span></div>
+</div>
+<p class="say">Lookup activity reads the list into the pipeline.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Control table</span><span class="ar"></span><span class="bx c-green">2. Lookup</span><span class="ar hot"></span><span class="bx c-yellow">3. ForEach</span><span class="ar"></span><span class="bx c-ghost">4. Copy per item</span><span class="ar"></span><span class="bx c-ghost">5. Add a table = add a row</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>items: @activity('Lookup').output.value</code></span></div>
+</div>
+<p class="say">ForEach loops over each row (in parallel by default).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Control table</span><span class="ar"></span><span class="bx c-green">2. Lookup</span><span class="ar"></span><span class="bx c-green">3. ForEach</span><span class="ar hot"></span><span class="bx c-yellow">4. Copy per item</span><span class="ar"></span><span class="bx c-ghost">5. Add a table = add a row</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>source: @item().source_table  sink: @item().target</code></span></div>
+</div>
+<p class="say">Inside the loop, one Copy uses the current row's values.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Control table</span><span class="ar"></span><span class="bx c-green">2. Lookup</span><span class="ar"></span><span class="bx c-green">3. ForEach</span><span class="ar"></span><span class="bx c-green">4. Copy per item</span><span class="ar hot"></span><span class="bx c-yellow">5. Add a table = add a row</span></div>
+<div class="dg-row"><span class="bx c-green">no pipeline change needed</span></div>
+</div>
+<p class="say">Onboarding a new table means inserting a row in the control table: no new pipeline.</p>
+</div>
+</div>
 <h2 id="three-kinds-of-values">Three kinds of values</h2>
 <table>
 <thead>
@@ -334,6 +395,66 @@ WHERE @{item().watermark_column} &gt;  '@{item().last_watermark}'
 <p class="admonition-title">One failed table</p>
 <p>If <code>customers</code> fails, the other iterations still run (they're independent), and the ForEach is marked <strong>Failed</strong> at the end, so downstream steps on its success path don't run. Only <code>customers</code>' watermark stays put, so tomorrow's run catches it up automatically. That's the power of per-table state.</p>
 </div>
+<h2 id="worked-example">Worked example</h2>
+<p>Evaluate these expressions for a run started on 2026-03-05 with parameter <code>days_back = 1</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@pipeline().parameters.days_back</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>@formatDateTime(addDays(utcNow(), -1), 'yyyy-MM-dd')</code></td>
+<td><code>2026-03-04</code></td>
+</tr>
+<tr>
+<td><code>@concat('Files/raw/orders_', formatDateTime(utcNow(), 'yyyyMMdd'), '.csv')</code></td>
+<td><code>Files/raw/orders_20260305.csv</code></td>
+</tr>
+<tr>
+<td><code>@if(equals(pipeline().parameters.days_back, 0), 'full', 'incremental')</code></td>
+<td><code>incremental</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hard-coding table names and dates</td>
+<td>One pipeline per table, painful backfills</td>
+<td>Use parameters and a control table</td>
+</tr>
+<tr>
+<td>ForEach with too much parallelism</td>
+<td>Source throttled, copies fail</td>
+<td>Set the batch count (e.g. 4–8)</td>
+</tr>
+<tr>
+<td>Setting a variable inside a parallel ForEach</td>
+<td>Race conditions: values overwrite each other</td>
+<td>Run sequentially, or avoid shared variables</td>
+</tr>
+<tr>
+<td>Lookup on huge results</td>
+<td>Lookup has row/size limits</td>
+<td>Look up a list of tables, not the data itself</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-write-the-expressions-easy">1. Write the expressions <span class="tag easy">Easy</span></h4>
@@ -384,13 +505,22 @@ The If activity succeeds either way, so the pipeline shows Succeeded.</li>
 <p>Advantages: adding a table is a row insert, not development; one pattern means consistent logging and error handling; easy to enable/disable tables; scales to hundreds of tables.</p>
 <p>Risks: one bug affects every table; debugging is harder because everything is dynamic; parallelism must be tuned so the source isn't overloaded; the control table becomes critical config that needs access control, versioning and validation. I mitigate with audit logging per table and run ID, sensible batch counts, a per-table failure that doesn't block others, and keeping the config in source control."</p>
 </details>
-</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/08-notebook-sql-activities.html">← Running notebooks and SQL from pipelines</a><a class="next" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Parameters = inputs; variables = values set during the run; expressions start with <code>@</code>.</li>
+<li>Lookup → ForEach → Copy is the metadata-driven ingestion pattern.</li>
+<li>If Condition / Switch branch; Until + Wait poll; Fail stops the run with a clear message.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/09-parameters-expressions-control-flow.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/08-notebook-sql-activities.html">← Running notebooks and SQL from pipelines</a><a class="next" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">Scheduling, triggers and cron expressions →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#three-kinds-of-values">Three kinds of values</a></li>
 <li><a href="#expressions-the-pipelines-formula-language">Expressions: the pipeline's formula language</a></li>
 <li><a href="#control-flow-activities">Control-flow activities</a></li>
 <li><a href="#putting-it-together-a-metadata-driven-ingestion-pipeline">Putting it together: a metadata-driven ingestion pipeline</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

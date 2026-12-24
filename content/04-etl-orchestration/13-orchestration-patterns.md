@@ -8,6 +8,34 @@ time: 60 min
 
 You now know the building blocks. This lesson is the **pattern catalogue**: proven shapes for combining them that you'll recognise in every company's pipelines and can name in interviews. Each pattern is shown in Fabric terms, with the Airflow/Dagster equivalent where it helps.
 
+!!! tip "In plain words"
+    Patterns are **ready-made shapes** for pipelines, like Lego instructions: a chain, parallel
+    branches, fan-out/fan-in, parent/child, wait-for-data, quality gate. Knowing their names lets you
+    design faster and explain your design clearly in interviews.
+
+<div class="walk" data-title="Play the flow: fan-out / fan-in with a quality gate" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Start</span><span class="ar"></span><span class="bx c-ghost">2. Fan out</span><span class="ar"></span><span class="bx c-ghost">3. Fan in</span><span class="ar"></span><span class="bx c-ghost">4. Quality gate</span><span class="ar"></span><span class="bx c-ghost">5. Publish or stop</span></div><div class="dg-row"><span class="bx c-blue">Get list of 20 regions</span></div></div>
+<p class="say" markdown="1">A Lookup returns the work items.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar hot"></span><span class="bx c-yellow">2. Fan out</span><span class="ar"></span><span class="bx c-ghost">3. Fan in</span><span class="ar"></span><span class="bx c-ghost">4. Quality gate</span><span class="ar"></span><span class="bx c-ghost">5. Publish or stop</span></div><div class="dg-row"><span class="bx c-yellow">region 1</span><span class="bx c-yellow">region 2</span><span class="bx c-yellow">… region 20</span></div></div>
+<p class="say" markdown="1">ForEach runs one child per region, 5 at a time.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar"></span><span class="bx c-green">2. Fan out</span><span class="ar hot"></span><span class="bx c-yellow">3. Fan in</span><span class="ar"></span><span class="bx c-ghost">4. Quality gate</span><span class="ar"></span><span class="bx c-ghost">5. Publish or stop</span></div><div class="dg-row"><span class="bx c-green">all 20 done</span></div></div>
+<p class="say" markdown="1">The next step waits for all branches.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar"></span><span class="bx c-green">2. Fan out</span><span class="ar"></span><span class="bx c-green">3. Fan in</span><span class="ar hot"></span><span class="bx c-yellow">4. Quality gate</span><span class="ar"></span><span class="bx c-ghost">5. Publish or stop</span></div><div class="dg-row"><span class="bx c-ghost left"><code>row counts match source? no null keys?</code></span></div></div>
+<p class="say" markdown="1">Check the combined result before publishing.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar"></span><span class="bx c-green">2. Fan out</span><span class="ar"></span><span class="bx c-green">3. Fan in</span><span class="ar"></span><span class="bx c-green">4. Quality gate</span><span class="ar hot"></span><span class="bx c-yellow">5. Publish or stop</span></div><div class="dg-row"><span class="bx c-green">refresh report</span><span class="bx c-red">or Fail + alert</span></div></div>
+<p class="say" markdown="1">Only good data reaches consumers (circuit breaker).</p>
+</div>
+</div>
+
 ## 1. Sequential chain
 
 <div class="dg">
@@ -175,6 +203,15 @@ The `@range` expression produces `[0, 1, 2, …, N]` (the number of days between
 | SLA | Check pipeline + alert | Deadline alerts / callbacks | Freshness policies / checks |
 | Backfill | Parameterised child + ForEach over dates | `airflow backfill` / catchup | Partition backfills |
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Everything in one huge pipeline | Hard to test, re-run or reuse | Parent pipeline calling child pipelines |
+| Unlimited parallelism | Source and capacity throttled | Cap concurrency (ForEach batch count, pipeline concurrency) |
+| Publishing before the quality check | Bad numbers reach the business | Gate, then publish |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -226,3 +263,9 @@ Worst case without retries: 70 + 80 + 10 = 160 min. Allowing one full retry of t
 "I'd layer it. Ingestion: one metadata-driven pipeline (or Copy jobs) per source system, event-triggered where the source can signal readiness, otherwise scheduled with a readiness check; all incremental and idempotent, logging to a shared run-log table. Silver: per-domain transformation pipelines that start when their required Bronze sources have succeeded for the processing date (job event triggers or run conditions keyed on the date), so one late source only delays the domains that need it. Gold and serving: per domain, behind a quality gate, ending with semantic model refreshes. A thin master pipeline or the dependency rules connect layers; each domain's pipeline can be rerun independently. Cross-cutting: retries and timeouts on every activity, a generic failure handler with Teams alerts, SLA checks per domain before business hours, freshness monitoring, Git-backed workspaces with dev/test/prod deployment pipelines and variable libraries for environment settings."
 </details>
 </div>
+
+## Recap
+
+- Know the names: sequential, parallel, fan-out/fan-in, parent/child, sensor, quality gate, concurrency control, SLA, backfill.
+- Combine them: e.g. Lookup → ForEach (fan-out) → gate → publish.
+- Name the pattern when you describe a design in an interview.

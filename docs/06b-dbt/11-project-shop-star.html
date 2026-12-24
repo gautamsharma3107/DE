@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🧱 dbt (data build tool) › Practice</span><span class="time">⏱ 3–4 hours</span></div><article class="lesson" data-lesson="06b-dbt/11-project-shop-star.html"><h1 id="project-build-the-shop-star-schema-with-dbt-on-fabric">Project: build the shop star schema with dbt on Fabric</h1>
 <p>In the <a href="../06a-data-modeling/12-project-online-shop.html">Data Modeling project</a> you built ShopKart's Gold layer by hand with T-SQL stored procedures. Now rebuild it as a <strong>dbt project</strong> running on a <strong>Fabric Warehouse</strong>, and compare. You'll end with tested, documented, version-controlled models, an SCD2 snapshot, an incremental fact, and a Fabric pipeline that runs it every morning.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>This project rebuilds the online-shop star schema <strong>the dbt way</strong>: sources and staging, a snapshot
+for customer history, intermediate joins, dimension and fact marts, tests and docs, and finally a
+scheduled job in Fabric. Compare it with the hand-written version at the end.</p>
+</div>
+<div class="walk" data-title="Play the flow: the project's DAG">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Sources</span><span class="ar"></span><span class="bx c-ghost">2. Staging</span><span class="ar"></span><span class="bx c-ghost">3. Snapshot</span><span class="ar"></span><span class="bx c-ghost">4. Marts</span><span class="ar"></span><span class="bx c-ghost">5. Test + deploy</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>shop_raw: orders, order_items, customers, products</code></span></div>
+</div>
+<p class="say">Declare raw tables.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar hot"></span><span class="bx c-yellow">2. Staging</span><span class="ar"></span><span class="bx c-ghost">3. Snapshot</span><span class="ar"></span><span class="bx c-ghost">4. Marts</span><span class="ar"></span><span class="bx c-ghost">5. Test + deploy</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>stg_orders, stg_order_items, stg_customers, stg_products (views)</code></span></div>
+</div>
+<p class="say">Rename, cast, clean.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar"></span><span class="bx c-green">2. Staging</span><span class="ar hot"></span><span class="bx c-yellow">3. Snapshot</span><span class="ar"></span><span class="bx c-ghost">4. Marts</span><span class="ar"></span><span class="bx c-ghost">5. Test + deploy</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>snap_customers (timestamp strategy)</code></span></div>
+</div>
+<p class="say">Customer history for SCD2.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar"></span><span class="bx c-green">2. Staging</span><span class="ar"></span><span class="bx c-green">3. Snapshot</span><span class="ar hot"></span><span class="bx c-yellow">4. Marts</span><span class="ar"></span><span class="bx c-ghost">5. Test + deploy</span></div>
+<div class="dg-row"><span class="bx c-green">dim_customer</span><span class="bx c-green">dim_product</span><span class="bx c-green">dim_date</span><span class="bx c-yellow">fct_order_lines</span></div>
+</div>
+<p class="say">Tables with surrogate keys; fact incremental.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar"></span><span class="bx c-green">2. Staging</span><span class="ar"></span><span class="bx c-green">3. Snapshot</span><span class="ar"></span><span class="bx c-green">4. Marts</span><span class="ar hot"></span><span class="bx c-yellow">5. Test + deploy</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>dbt build --target prod via Fabric dbt job, daily</code></span></div>
+</div>
+<p class="say">All tests as gates, then schedule.</p>
+</div>
+</div>
 <h2 id="what-youll-build">What you'll build</h2>
 <div class="dg">
 <div class="dg-title">The DAG you're aiming for</div>
@@ -305,6 +348,33 @@ dbt<span class="w"> </span>docs<span class="w"> </span>generate<span class="w"> 
 </tr>
 </tbody>
 </table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Skipping the snapshot and using Type 1 customers</td>
+<td>Old sales move to new cities</td>
+<td>Snapshot customers; build SCD2 dim</td>
+</tr>
+<tr>
+<td>Fact joined to dims on natural keys</td>
+<td>Wrong history, slow joins</td>
+<td>Join to surrogate keys valid at order time</td>
+</tr>
+<tr>
+<td>No tests on fact keys</td>
+<td>Orphan rows reach Power BI</td>
+<td>relationships tests from fact to dims</td>
+</tr>
+</tbody>
+</table>
 <h2 id="deliverables">Deliverables</h2>
 <ul>
 <li>[ ] Repo with the layered project, passing <code>dbt build</code> twice in a row</li>
@@ -314,6 +384,12 @@ dbt<span class="w"> </span>docs<span class="w"> </span>generate<span class="w"> 
 <li>[ ] Docs site with descriptions and an exposure</li>
 <li>[ ] Fabric pipeline running the dbt job before the semantic model refresh</li>
 <li>[ ] (Stretch) GitHub Actions slim CI from <a href="10-commands-ci-deployment.html">lesson 10</a></li>
+</ul>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Sources → staging → snapshot → marts → tests → schedule.</li>
+<li>dbt gives lineage, tests and docs for free compared with hand-written SQL.</li>
+<li>Run it as a Fabric dbt job (or pipeline) against the Warehouse.</li>
 </ul>
 <p>Next: 25 dbt interview questions.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06b-dbt/11-project-shop-star.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06b-dbt/10-commands-ci-deployment.html">← Commands, environments, CI/CD &amp; running in production</a><a class="next" href="../06b-dbt/12-interview-practice.html">Interview practice →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
@@ -327,7 +403,9 @@ dbt<span class="w"> </span>docs<span class="w"> </span>generate<span class="w"> 
 <li><a href="#step-6-run-it">Step 6: run it</a></li>
 <li><a href="#step-7-production-in-fabric">Step 7: production in Fabric</a></li>
 <li><a href="#compare-with-the-hand-written-version">Compare with the hand-written version</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#deliverables">Deliverables</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

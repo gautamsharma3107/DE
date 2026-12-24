@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Spark Foundations</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="03-pyspark/04-fabric-notebooks-lakehouse.html"><h1 id="fabric-notebooks-lakehouses">Fabric notebooks &amp; Lakehouses</h1>
 <p>This is your workbench for the rest of the section. By the end you'll have a workspace, a Lakehouse, a notebook attached to it, and you'll know exactly which path to use for which kind of read or write.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A <strong>Lakehouse</strong> is a folder in OneLake with two drawers: <strong>Files</strong> (any raw files, like a shared
+drive) and <strong>Tables</strong> (Delta tables that SQL and Power BI understand). A <strong>notebook</strong> is where you
+write PySpark; attach it to a Lakehouse and that Lakehouse becomes its default place to read and write.</p>
+</div>
+<div class="walk" data-title="Play the flow: setting up your Fabric workbench">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Workspace</span><span class="ar"></span><span class="bx c-ghost">2. Lakehouse</span><span class="ar"></span><span class="bx c-ghost">3. Upload a file</span><span class="ar"></span><span class="bx c-ghost">4. Notebook + attach</span><span class="ar"></span><span class="bx c-ghost">5. Read → write table</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>ws-de-learning</code></span></div>
+</div>
+<p class="say">Create a workspace (on a Fabric or trial capacity). Everything else lives inside it.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Workspace</span><span class="ar hot"></span><span class="bx c-yellow">2. Lakehouse</span><span class="ar"></span><span class="bx c-ghost">3. Upload a file</span><span class="ar"></span><span class="bx c-ghost">4. Notebook + attach</span><span class="ar"></span><span class="bx c-ghost">5. Read → write table</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>lh_learning → Files/ + Tables/</code></span></div>
+</div>
+<p class="say">Create a Lakehouse. You get a <strong>Files</strong> area for raw data and a <strong>Tables</strong> area for Delta tables, plus a SQL analytics endpoint.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Workspace</span><span class="ar"></span><span class="bx c-green">2. Lakehouse</span><span class="ar hot"></span><span class="bx c-yellow">3. Upload a file</span><span class="ar"></span><span class="bx c-ghost">4. Notebook + attach</span><span class="ar"></span><span class="bx c-ghost">5. Read → write table</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Files/raw/orders.csv</code></span></div>
+</div>
+<p class="say">Upload a CSV to Files. It's just a file; nothing is a table yet.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Workspace</span><span class="ar"></span><span class="bx c-green">2. Lakehouse</span><span class="ar"></span><span class="bx c-green">3. Upload a file</span><span class="ar hot"></span><span class="bx c-yellow">4. Notebook + attach</span><span class="ar"></span><span class="bx c-ghost">5. Read → write table</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>default lakehouse = lh_learning</code></span></div>
+</div>
+<p class="say">Create a notebook and attach the Lakehouse. Relative paths like <code>Files/...</code> now point to it.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Workspace</span><span class="ar"></span><span class="bx c-green">2. Lakehouse</span><span class="ar"></span><span class="bx c-green">3. Upload a file</span><span class="ar"></span><span class="bx c-green">4. Notebook + attach</span><span class="ar hot"></span><span class="bx c-yellow">5. Read → write table</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>spark.read.csv('Files/raw/orders.csv').write.saveAsTable('orders')</code></span></div>
+</div>
+<p class="say">Read the file and save it as a Delta table. It appears under <strong>Tables</strong> and is instantly queryable with SQL.</p>
+</div>
+</div>
 <h2 id="the-pieces-of-fabric-youll-touch">The pieces of Fabric you'll touch</h2>
 <div class="dg">
 <div class="dg-title">From tenant to table</div>
@@ -262,6 +305,66 @@
 <li><strong>Pipeline</strong>: add a <em>Notebook</em> activity in a Data pipeline to chain steps, pass parameters, retry on failure and alert (Section 4).</li>
 <li><strong>Spark job definition</strong>: run a <code>.py</code> file as a batch job (no notebook UI); uses ABFS paths.</li>
 </ul>
+<h2 id="worked-example">Worked example</h2>
+<p>Your first real cell, with what you should see:</p>
+<div class="highlight"><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"inferSchema"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/orders.csv"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span> <span class="s2">"rows"</span><span class="p">)</span>          <span class="c1"># 4 rows</span>
+<span class="n">df</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">"overwrite"</span><span class="p">)</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"delta"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"bronze_orders"</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">spark</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">"SELECT status, COUNT(*) n FROM bronze_orders GROUP BY status"</span><span class="p">))</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>status</th>
+<th>n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>paid</td>
+<td>3</td>
+</tr>
+<tr>
+<td>refunded</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Refresh the Lakehouse explorer: <code>bronze_orders</code> now sits under <strong>Tables</strong> with a small triangle icon (Delta).</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No default lakehouse attached</td>
+<td><code>Files/...</code> paths fail with "path not found"</td>
+<td>Attach a Lakehouse in the notebook's explorer, or use the full <code>abfss://</code> path</td>
+</tr>
+<tr>
+<td>Saving tables with spaces or capitals in names</td>
+<td>Names are awkward in SQL and some tools</td>
+<td>Use lower_snake_case: <code>silver_orders</code></td>
+</tr>
+<tr>
+<td>Putting cleaned data in <strong>Files</strong> as Parquet</td>
+<td>It's not a table: no SQL endpoint, no Direct Lake</td>
+<td>Write Delta tables with <code>saveAsTable</code></td>
+</tr>
+<tr>
+<td>Leaving sessions running</td>
+<td>Your capacity keeps burning CUs</td>
+<td>Stop the session when done; scheduled runs stop on their own</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-which-path-easy">1. Which path? <span class="tag easy">Easy</span></h4>
@@ -314,6 +417,8 @@
 <li><a href="#notebook-essentials">Notebook essentials</a></li>
 <li><a href="#your-first-end-to-end-cell">Your first end-to-end cell</a></li>
 <li><a href="#scheduling-and-running-notebooks-in-production">Scheduling and running notebooks in production</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

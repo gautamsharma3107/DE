@@ -8,6 +8,12 @@ time: 45 min
 
 A **CTE** (Common Table Expression) gives a subquery a **name** at the top of your query. It makes complex SQL read like a series of steps: exactly how data engineers write transformation logic (and how dbt models are structured).
 
+<div class="keyidea" markdown="1">
+**In plain English:** a CTE (`WITH name AS (...)`) gives a subquery a name, so you can write a long query as a series of small, readable steps, like a recipe. A *recursive* CTE keeps calling itself, which lets SQL walk trees such as an org chart.
+
+**By the end you can:** break a complex query into named steps, and use WITH RECURSIVE for hierarchies and number/date sequences.
+</div>
+
 ```sql
 WITH step_name AS (
     SELECT ...
@@ -79,6 +85,25 @@ ORDER BY s.lifetime_value DESC;</div>
 
 !!! tip "Debugging tip"
     To check an intermediate step, change the final `SELECT` to `SELECT * FROM order_totals`. Building queries step by step like this is how professionals avoid mistakes.
+
+## Watch a CTE pipeline
+
+Each CTE is a named step. Watch the data change shape from one step to the next.
+
+<div class="walk" data-title="A CTE pipeline, one named step at a time" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">CTE 1: order_totals</span><span class="ar"></span><span class="bx round c-ghost">CTE 2: customer_totals</span><span class="ar"></span><span class="bx round c-ghost">final SELECT</span></div><div class="dg-row"><code>order_totals: order_id, SUM(quantity * unit_price)</code></div><div class="dg-row top nowrap"><table class="dt"><caption>order_totals</caption><tr><th>order_id</th><th>order_value</th></tr><tr><td>101</td><td>111400</td></tr><tr><td>102</td><td>1500</td></tr><tr><td>103</td><td>40500</td></tr><tr><td>104</td><td>55000</td></tr><tr><td>105</td><td>9200</td></tr><tr><td>106</td><td>335000</td></tr><tr><td>107</td><td>1400</td></tr><tr><td>108</td><td>17000</td></tr><tr><td>109</td><td>15000</td></tr><tr><td>110</td><td>55000</td></tr><tr><td>111</td><td>40000</td></tr><tr><td>112</td><td>24000</td></tr></table></div></div>
+<p class="say" markdown="1"><code>WITH order_totals AS (…)</code> computes the value of each order (quantity × price). Think of it as a temporary, named table that only exists while this query runs.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">CTE 1: order_totals</span><span class="ar"></span><span class="bx round c-blue">CTE 2: customer_totals</span><span class="ar"></span><span class="bx round c-ghost">final SELECT</span></div><div class="dg-row"><code>customer_totals: FROM order_totals JOIN orders … GROUP BY customer_id</code></div><div class="dg-row top nowrap"><table class="dt"><caption>customer_totals</caption><tr><th>customer_id</th><th>orders</th><th>total_spent</th></tr><tr><td>1</td><td>3</td><td>206900</td></tr><tr><td>2</td><td>2</td><td>2900</td></tr><tr><td>3</td><td>1</td><td>24000</td></tr><tr><td>4</td><td>1</td><td>9200</td></tr><tr><td>5</td><td>2</td><td>375000</td></tr><tr><td>6</td><td>1</td><td>17000</td></tr><tr><td>7</td><td>1</td><td>15000</td></tr></table></div></div>
+<p class="say" markdown="1">The second CTE reads the <b>first one by name</b>, joins to <code>orders</code> to find the customer, skips cancelled orders and adds up per customer.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">CTE 1: order_totals</span><span class="ar"></span><span class="bx round c-green">CTE 2: customer_totals</span><span class="ar"></span><span class="bx round c-blue">final SELECT</span></div><div class="dg-row"><code>WHERE total_spent &gt; 50000</code></div><div class="dg-row top nowrap"><table class="dt"><caption>result</caption><tr><th>name</th><th>orders</th><th>total_spent</th></tr><tr><td>Green Leaf Pvt Ltd</td><td>2</td><td>375000</td></tr><tr><td>Anil Traders</td><td>3</td><td>206900</td></tr></table></div></div>
+<p class="say" markdown="1">The final SELECT joins to <code>customers</code> for names and keeps the big spenders. Each step is small and readable, and you can test each one on its own.</p>
+</div>
+</div>
 
 ## CTE vs subquery vs temp table
 
@@ -165,6 +190,58 @@ In T-SQL (Fabric/SQL Server) write `WITH org AS (...)` without the word `RECURSI
 !!! warning "Always have a stop condition"
     A recursive CTE with no stop (or a cycle in the data) runs until the database's recursion limit (SQL Server default: 100 levels, change with `OPTION (MAXRECURSION n)`).
 
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. A comma after the last CTE, or WITH twice
+
+Several CTEs share **one** `WITH`, separated by commas, and there is no comma before the final SELECT.
+
+**❌ Wrong:**
+
+<div class="sqlplay">WITH a AS (SELECT 1 AS x),
+WITH b AS (SELECT 2 AS y)
+SELECT * FROM a, b;</div>
+
+**✅ Right:**
+
+<div class="sqlplay">WITH a AS (SELECT 1 AS x),
+     b AS (SELECT 2 AS y)
+SELECT * FROM a, b;</div>
+
+### 2. Using a CTE in a later, separate statement
+
+A CTE only lives for the one statement it belongs to. If you need it again, repeat it, or create a view/temp table.
+
+**❌ Wrong:**
+
+<div class="sqlplay">WITH big AS (SELECT * FROM employees WHERE salary > 150000)
+SELECT COUNT(*) FROM big;
+SELECT * FROM big;</div>
+
+**✅ Right:** Each statement needs its own WITH:
+
+<div class="sqlplay">WITH big AS (SELECT * FROM employees WHERE salary > 150000)
+SELECT first_name FROM big;</div>
+
+### 3. A recursive CTE with no stopping condition
+
+If the recursive part never stops producing rows, the query runs forever (or until the database's recursion limit). Always include a condition that eventually produces no new rows.
+
+**❌ Wrong:**
+
+<div class="sqlplay">-- DON'T run: never stops
+-- WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n) SELECT * FROM n;
+WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x &lt; 5)
+SELECT * FROM n;</div>
+
+The `WHERE x < 5` is the brake. In SQL Server, `OPTION (MAXRECURSION n)` is a safety net.
+
+### 4. Expecting a CTE to be computed once
+
+Many engines (SQL Server, Fabric Warehouse) inline a CTE everywhere it's referenced, so referencing a heavy CTE three times may compute it three times. If it's expensive and reused, materialise it into a temp table.
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -241,3 +318,37 @@ SELECT steps, first_name FROM up WHERE steps > 0 ORDER BY steps;
 - `WITH name AS (…)` names a step; chain several for pipeline-style SQL.
 - Recursive CTE = anchor `UNION ALL` recursive step + stop condition.
 - Use them for number/date spines, org charts and other hierarchies.
+
+### Cheat card
+
+```sql
+WITH step1 AS (SELECT ...),
+     step2 AS (SELECT ... FROM step1 ...)
+SELECT ... FROM step2;
+
+WITH RECURSIVE tree AS (
+    SELECT ..., 1 AS level FROM t WHERE parent_id IS NULL    -- anchor
+    UNION ALL
+    SELECT c.., tree.level + 1 FROM t c JOIN tree ON c.parent_id = tree.id   -- recursive step
+)
+SELECT * FROM tree;          -- T-SQL: plain WITH (no RECURSIVE keyword)
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>Can a later CTE read an earlier one?</summary>
+
+Yes. CTEs are evaluated in order and each one can reference the ones before it.
+</details>
+
+<details class="solution" markdown="1"><summary>What are the two parts of a recursive CTE?</summary>
+
+The **anchor** (starting rows) and the **recursive member** (joins back to the CTE), combined with UNION ALL.
+</details>
+
+<details class="solution" markdown="1"><summary>CTE vs temp table: when would you pick a temp table?</summary>
+
+When the intermediate result is expensive and reused several times, or across several statements.
+</details>

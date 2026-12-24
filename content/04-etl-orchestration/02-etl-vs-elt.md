@@ -8,6 +8,35 @@ time: 35 min
 
 Every pipeline does three jobs: **E**xtract data from a source, **T**ransform it into something useful, and **L**oad it somewhere people can query it. The only question is the **order** of the last two letters, and that one choice changes your tools, your costs and how easy it is to fix mistakes.
 
+!!! tip "In plain words"
+    **ETL** cleans the data *before* it reaches the warehouse, like washing vegetables at the farm.
+    **ELT** loads the raw data first and cleans it *inside* the warehouse/lakehouse, like washing them in
+    your own kitchen where you have more room and better tools. Modern cloud platforms (including Fabric)
+    mostly use ELT.
+
+<div class="walk" data-title="Play the flow: ETL vs ELT, step by step" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Source</span><span class="ar"></span><span class="bx c-ghost">2. ETL: transform outside</span><span class="ar"></span><span class="bx c-ghost">3. ELT: load raw first</span><span class="ar"></span><span class="bx c-ghost">4. ELT: transform inside</span><span class="ar"></span><span class="bx c-ghost">5. Why ELT wins</span></div><div class="dg-row"><span class="bx c-ghost left"><code>orders from an app database</code></span></div></div>
+<p class="say" markdown="1">Both approaches start from the same source.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar hot"></span><span class="bx c-yellow">2. ETL: transform outside</span><span class="ar"></span><span class="bx c-ghost">3. ELT: load raw first</span><span class="ar"></span><span class="bx c-ghost">4. ELT: transform inside</span><span class="ar"></span><span class="bx c-ghost">5. Why ELT wins</span></div><div class="dg-row"><span class="bx c-purple">ETL server cleans + joins</span><span class="ar"></span><span class="bx c-blue">warehouse gets clean data only</span></div></div>
+<p class="say" markdown="1">In ETL, a separate engine transforms data **in flight**; raw data is never stored.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar"></span><span class="bx c-green">2. ETL: transform outside</span><span class="ar hot"></span><span class="bx c-yellow">3. ELT: load raw first</span><span class="ar"></span><span class="bx c-ghost">4. ELT: transform inside</span><span class="ar"></span><span class="bx c-ghost">5. Why ELT wins</span></div><div class="dg-row"><span class="bx c-blue">Lakehouse bronze = raw copy</span></div></div>
+<p class="say" markdown="1">In ELT, the raw data lands first, untouched.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar"></span><span class="bx c-green">2. ETL: transform outside</span><span class="ar"></span><span class="bx c-green">3. ELT: load raw first</span><span class="ar hot"></span><span class="bx c-yellow">4. ELT: transform inside</span><span class="ar"></span><span class="bx c-ghost">5. Why ELT wins</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Spark / SQL: bronze → silver → gold</code></span></div></div>
+<p class="say" markdown="1">The platform's own compute transforms it into clean tables.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar"></span><span class="bx c-green">2. ETL: transform outside</span><span class="ar"></span><span class="bx c-green">3. ELT: load raw first</span><span class="ar"></span><span class="bx c-green">4. ELT: transform inside</span><span class="ar hot"></span><span class="bx c-yellow">5. Why ELT wins</span></div><div class="dg-row"><span class="bx c-ghost left"><code>rules changed? re-run silver from bronze</code></span></div></div>
+<p class="say" markdown="1">Because raw data is kept, you can fix a bug and rebuild history without re-extracting from the source.</p>
+</div>
+</div>
+
 ## The kitchen analogy
 
 Think of a restaurant receiving vegetables.
@@ -144,6 +173,15 @@ More steps, but every raw order is still in Bronze, test orders are flagged (aud
 <div class="dg-row"><span class="bx c-yellow">ETL<small>transform first</small></span><span class="ar ar-both"></span><span class="bx c-blue">EtLT<small>light clean, then load</small></span><span class="ar ar-both"></span><span class="bx c-green">ELT<small>load raw, transform inside</small></span><span class="ar ar-both"></span><span class="bx c-purple">Zero-ETL / Mirroring<small>platform replicates for you</small></span></div>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Saying ELT means "no transformation" | Wrong in interviews | ELT still transforms, just after loading, inside the platform |
+| Throwing away raw data after transforming | Can't replay history when a rule was wrong | Keep a bronze copy of what you received |
+| Loading sensitive raw data with ELT without controls | PII exposed to everyone with lakehouse access | Mask/encrypt in flight or restrict bronze access (that's a valid reason for ETL) |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -195,5 +233,12 @@ An interviewer asks: "ETL is dead, right? Everyone does ELT now." Give a balance
 "ELT is the default on cloud platforms like Fabric, Snowflake and Databricks because storage is cheap, compute scales on demand, and keeping raw data lets us replay transformations. But ETL isn't dead. When data must be masked before it lands (PII, PCI), when the destination can't run transformations, or when aggregating at the edge massively reduces volume, transforming first is still right. In practice most pipelines are 'EtLT': light cleanup on the way in, heavy modelling inside the platform. I choose per source based on privacy, volume and how stable the requirements are."
 </details>
 </div>
+
+## Recap
+
+- ETL = transform before loading; ELT = load raw, transform inside the platform.
+- Fabric is ELT-first: Copy job lands raw data, notebooks/SQL/dbt transform it.
+- ETL still fits when data must be masked before storage or the target is small/strict.
+- Keeping raw data (bronze) is ELT's big advantage: you can always rebuild.
 
 Next: how to design batch loads that are safe to run twice.

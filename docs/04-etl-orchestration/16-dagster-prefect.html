@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Other orchestrators</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/16-dagster-prefect.html"><h1 id="dagster-and-prefect-and-choosing-an-orchestrator">Dagster and Prefect, and choosing an orchestrator</h1>
 <p>Airflow isn't the only code-first orchestrator. Two newer ones come up often in job posts and interviews: <strong>Dagster</strong> and <strong>Prefect</strong>. You don't need to master them. You need to understand the <em>idea</em> each one is built around, read their code, and be able to compare all the tools sensibly. This lesson does exactly that.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Airflow thinks in <strong>tasks</strong> ("do this, then that"). Dagster thinks in <strong>assets</strong> ("this table
+should exist and be fresh"). Prefect thinks in <strong>plain Python functions</strong> with retries and
+logging added by decorators. Same job, three mindsets.</p>
+</div>
+<div class="walk" data-title="Play the flow: three ways to say the same pipeline">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. The goal</span><span class="ar"></span><span class="bx c-ghost">2. Airflow: tasks</span><span class="ar"></span><span class="bx c-ghost">3. Dagster: assets</span><span class="ar"></span><span class="bx c-ghost">4. Prefect: flows</span><span class="ar"></span><span class="bx c-ghost">5. Fabric equivalent</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>raw_orders → clean_orders → daily_revenue</code></span></div>
+</div>
+<p class="say">Three tables, each built from the previous one.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. The goal</span><span class="ar hot"></span><span class="bx c-yellow">2. Airflow: tasks</span><span class="ar"></span><span class="bx c-ghost">3. Dagster: assets</span><span class="ar"></span><span class="bx c-ghost">4. Prefect: flows</span><span class="ar"></span><span class="bx c-ghost">5. Fabric equivalent</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>extract &gt;&gt; clean &gt;&gt; aggregate</code></span></div>
+</div>
+<p class="say">You describe the steps and their order.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. The goal</span><span class="ar"></span><span class="bx c-green">2. Airflow: tasks</span><span class="ar hot"></span><span class="bx c-yellow">3. Dagster: assets</span><span class="ar"></span><span class="bx c-ghost">4. Prefect: flows</span><span class="ar"></span><span class="bx c-ghost">5. Fabric equivalent</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>@asset def daily_revenue(clean_orders): ...</code></span></div>
+</div>
+<p class="say">You describe the tables; dependencies come from function arguments. Dagster knows what is stale.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. The goal</span><span class="ar"></span><span class="bx c-green">2. Airflow: tasks</span><span class="ar"></span><span class="bx c-green">3. Dagster: assets</span><span class="ar hot"></span><span class="bx c-yellow">4. Prefect: flows</span><span class="ar"></span><span class="bx c-ghost">5. Fabric equivalent</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>@flow def pipeline(): aggregate(clean(extract()))</code></span></div>
+</div>
+<p class="say">You write normal Python; <code>@task</code> adds retries, caching and logs.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. The goal</span><span class="ar"></span><span class="bx c-green">2. Airflow: tasks</span><span class="ar"></span><span class="bx c-green">3. Dagster: assets</span><span class="ar"></span><span class="bx c-green">4. Prefect: flows</span><span class="ar hot"></span><span class="bx c-yellow">5. Fabric equivalent</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>pipeline: Copy → Notebook → Notebook</code></span></div>
+</div>
+<p class="say">In Fabric you'd build the same thing with a pipeline (or an Airflow job).</p>
+</div>
+</div>
 <h2 id="the-big-idea-of-each-tool">The big idea of each tool</h2>
 <div class="dg">
 <div class="dg-title">Three ways to think about a pipeline</div>
@@ -277,6 +320,28 @@ silver_orders_not_empty True {'rows': 2}
 <div class="keyidea">
 <p><strong>The skills are the same everywhere.</strong> Idempotent tasks, incremental loads with watermarks, retries with backoff, clear dependencies, fan-out/fan-in, quality gates, alerts and backfills. If you can explain those, you can learn any orchestrator in a week.</p>
 </div>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Saying one tool is "best"</td>
+<td>Sounds inexperienced in interviews</td>
+<td>Compare by mental model, team skills, hosting and existing stack</td>
+</tr>
+<tr>
+<td>Treating Dagster assets like tasks</td>
+<td>You miss lineage and freshness features</td>
+<td>Model each table as an asset</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-name-the-mindset-easy">1. Name the mindset <span class="tag easy">Easy</span></h4>
@@ -309,13 +374,21 @@ silver_orders_not_empty True {'rows': 2}
 <summary>Show solution</summary>
 <p>"Fabric Data Factory. The data already lives in OneLake, so pipelines, Copy job and notebooks plug straight into the lakehouse and warehouse, and the Semantic model refresh activity finishes the chain into Power BI. A small team benefits from low-code authoring, built-in monitoring and Teams/Outlook alerts without running servers. For 40 tables I'd use a metadata-driven pattern: a config table, Lookup, ForEach with Copy job or Copy activity, then Silver and Gold notebooks with a quality gate. I'd only add Fabric's Apache Airflow job if orchestration logic grew too complex for the canvas or we inherited Airflow DAGs. Dagster or Prefect would add a separate platform to run and secure without a clear benefit here."</p>
 </details>
-</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/16-dagster-prefect.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/15-apache-airflow.html">← Apache Airflow: DAGs, operators, sensors and XComs</a><a class="next" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Airflow = task-centric; Dagster = asset-centric; Prefect = Python-first flows.</li>
+<li>All three are code-first; Fabric pipelines are low-code.</li>
+<li>Choose based on the team and stack, and be able to explain the trade-offs.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/16-dagster-prefect.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/15-apache-airflow.html">← Apache Airflow: DAGs, operators, sensors and XComs</a><a class="next" href="../04-etl-orchestration/17-project-medallion-orchestration.html">Project: orchestrate the medallion pipeline in Fabric →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-big-idea-of-each-tool">The big idea of each tool</a></li>
 <li><a href="#dagster-software-defined-assets">Dagster: software-defined assets</a></li>
 <li><a href="#prefect-python-first">Prefect: Python first</a></li>
 <li><a href="#comparing-all-the-orchestrators">Comparing all the orchestrators</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

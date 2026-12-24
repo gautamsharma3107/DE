@@ -8,6 +8,34 @@ time: 55 min
 
 A pipeline nobody starts is just a drawing. This lesson covers every way to start pipelines automatically: **schedules** (time-based), **event triggers** (something happened), and **dependencies on other pipelines and data**. Then you'll learn to read and write **cron expressions**, the scheduling language used by Airflow, Linux, Kubernetes, Dagster, Prefect and most of the data world.
 
+!!! tip "In plain words"
+    A pipeline can start three ways: **an alarm clock** (schedule), **a doorbell** (an event such as a
+    file arriving), or **a relay baton** (another pipeline finishing). Cron is a compact way of writing
+    alarm-clock times like "every weekday at 6:30".
+
+<div class="walk" data-title="Play the flow: reading a cron expression" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Five fields</span><span class="ar"></span><span class="bx c-ghost">2. Minute + hour</span><span class="ar"></span><span class="bx c-ghost">3. Day + month</span><span class="ar"></span><span class="bx c-ghost">4. Day of week</span><span class="ar"></span><span class="bx c-ghost">5. Result</span></div><div class="dg-row"><span class="bx c-ghost left"><code>30 6 * * 1-5</code></span></div></div>
+<p class="say" markdown="1">Cron has five fields: minute, hour, day-of-month, month, day-of-week.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Five fields</span><span class="ar hot"></span><span class="bx c-yellow">2. Minute + hour</span><span class="ar"></span><span class="bx c-ghost">3. Day + month</span><span class="ar"></span><span class="bx c-ghost">4. Day of week</span><span class="ar"></span><span class="bx c-ghost">5. Result</span></div><div class="dg-row"><span class="bx c-ghost left"><code>30 6 → at 06:30</code></span></div></div>
+<p class="say" markdown="1">The first two fields say the time of day.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Five fields</span><span class="ar"></span><span class="bx c-green">2. Minute + hour</span><span class="ar hot"></span><span class="bx c-yellow">3. Day + month</span><span class="ar"></span><span class="bx c-ghost">4. Day of week</span><span class="ar"></span><span class="bx c-ghost">5. Result</span></div><div class="dg-row"><span class="bx c-ghost left"><code>* * → every day of every month</code></span></div></div>
+<p class="say" markdown="1">`*` means "any".</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Five fields</span><span class="ar"></span><span class="bx c-green">2. Minute + hour</span><span class="ar"></span><span class="bx c-green">3. Day + month</span><span class="ar hot"></span><span class="bx c-yellow">4. Day of week</span><span class="ar"></span><span class="bx c-ghost">5. Result</span></div><div class="dg-row"><span class="bx c-ghost left"><code>1-5 → Monday to Friday</code></span></div></div>
+<p class="say" markdown="1">0 or 7 is Sunday, 1 is Monday.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Five fields</span><span class="ar"></span><span class="bx c-green">2. Minute + hour</span><span class="ar"></span><span class="bx c-green">3. Day + month</span><span class="ar"></span><span class="bx c-green">4. Day of week</span><span class="ar hot"></span><span class="bx c-yellow">5. Result</span></div><div class="dg-row"><span class="bx c-green">06:30 every weekday</span></div></div>
+<p class="say" markdown="1">Always check the **time zone** the scheduler uses (UTC vs local).</p>
+</div>
+</div>
+
 ## Three ways to start a pipeline
 
 <div class="dg">
@@ -169,6 +197,29 @@ Try it. Type any expression (or a shortcut like `@daily`) and step through the e
 
 **Process windows, not "now".** Pass the window (or the date) into the pipeline and filter by it. Then a late, retried or backfilled run processes exactly the data it should (Lesson 3).
 
+## Worked example
+
+Ready-to-use schedules (cron, five fields):
+
+| Need | Cron | Note |
+|---|---|---|
+| Every 15 minutes | `*/15 * * * *` | |
+| Daily at 02:00 | `0 2 * * *` | |
+| Weekdays at 06:30 | `30 6 * * 1-5` | |
+| 1st of every month at 03:00 | `0 3 1 * *` | |
+| Every hour, 9 to 17, Mon–Fri | `0 9-17 * * 1-5` | 9 runs per day |
+
+In Fabric you set the same thing with the schedule UI (repeat by minute/hour/day/week, time zone, start and end).
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Forgetting the time zone | Pipeline runs 5h30m early or late (UTC vs IST) | Set the schedule's time zone explicitly |
+| Scheduling downstream "30 minutes after" upstream | Breaks the day upstream runs long | Chain pipelines or use an event/data check |
+| Runs overlapping | Two runs write the same table at once | Limit concurrency or make the run check for an active run |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -220,3 +271,10 @@ For each, choose a fixed schedule, interval-based schedule, event trigger, or a 
 "I wouldn't pick a fixed time and hope. Best is to trigger on readiness: an event when the export lands (file event, or a job event if the export is a Fabric job), or a run condition/sensor that waits for a 'done' marker. If only schedules are possible, I'd start at, say, 00:45 with a readiness check: an Until loop polling a status table or marker file every 10 minutes, with a timeout at 04:00 that alerts. The pipeline itself takes ~1 hour, so even a 03:00 export finishes before 06:00 with room for one retry. I'd add a freshness check at 05:30 that alerts if Gold isn't updated yet, so the business hears from us before they notice. And the pipeline processes 'the export for date X' passed as a parameter, so a late or rerun day is still correct."
 </details>
 </div>
+
+## Recap
+
+- Three ways to start: schedule, event trigger, or another pipeline/data dependency.
+- Cron = minute hour day-of-month month day-of-week; always confirm the time zone.
+- Chain dependent pipelines instead of guessing gaps between schedules.
+- Prevent overlapping runs on the same tables.

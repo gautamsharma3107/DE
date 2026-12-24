@@ -8,6 +8,34 @@ time: 60 min
 
 In Section 3 (lesson 16) you **used** Delta tables from PySpark: write, MERGE, time travel. This lesson opens the box. Once you understand the transaction log, every Delta feature (ACID, time travel, OPTIMIZE, VACUUM, schema enforcement, clustering) stops being magic and becomes common sense. Every table in a Fabric Lakehouse **and** Warehouse is a Delta table, so this is the foundation for the rest of the section.
 
+!!! tip "In plain words"
+    Delta is a **bank ledger for files**. The Parquet files are the cash in the vault; the
+    `_delta_log` is the ledger listing every deposit and withdrawal. The table "right now" is whatever
+    the ledger says, which is how Delta gets transactions, history and safe concurrent writers.
+
+<div class="walk" data-title="Play the flow: two writers, one table" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Both read v5</span><span class="ar"></span><span class="bx c-ghost">2. Both write files</span><span class="ar"></span><span class="bx c-ghost">3. A commits first</span><span class="ar"></span><span class="bx c-ghost">4. B tries v6</span><span class="ar"></span><span class="bx c-ghost">5. B checks + retries</span></div><div class="dg-row"><span class="bx c-blue">writer A sees v5</span><span class="bx c-purple">writer B sees v5</span></div></div>
+<p class="say" markdown="1">Two jobs start from the same version.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Both read v5</span><span class="ar hot"></span><span class="bx c-yellow">2. Both write files</span><span class="ar"></span><span class="bx c-ghost">3. A commits first</span><span class="ar"></span><span class="bx c-ghost">4. B tries v6</span><span class="ar"></span><span class="bx c-ghost">5. B checks + retries</span></div><div class="dg-row"><span class="bx c-ghost left"><code>A: part-a.parquet   B: part-b.parquet</code></span></div></div>
+<p class="say" markdown="1">Each writes new data files (invisible until committed).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Both read v5</span><span class="ar"></span><span class="bx c-green">2. Both write files</span><span class="ar hot"></span><span class="bx c-yellow">3. A commits first</span><span class="ar"></span><span class="bx c-ghost">4. B tries v6</span><span class="ar"></span><span class="bx c-ghost">5. B checks + retries</span></div><div class="dg-row"><span class="bx c-ghost left"><code>_delta_log/00006.json created by A</code></span></div></div>
+<p class="say" markdown="1">A atomically creates version 6.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Both read v5</span><span class="ar"></span><span class="bx c-green">2. Both write files</span><span class="ar"></span><span class="bx c-green">3. A commits first</span><span class="ar hot"></span><span class="bx c-yellow">4. B tries v6</span><span class="ar"></span><span class="bx c-ghost">5. B checks + retries</span></div><div class="dg-row"><span class="bx c-red">00006.json already exists</span></div></div>
+<p class="say" markdown="1">B's commit fails because 6 is taken: optimistic concurrency.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Both read v5</span><span class="ar"></span><span class="bx c-green">2. Both write files</span><span class="ar"></span><span class="bx c-green">3. A commits first</span><span class="ar"></span><span class="bx c-green">4. B tries v6</span><span class="ar hot"></span><span class="bx c-yellow">5. B checks + retries</span></div><div class="dg-row"><span class="bx c-ghost left"><code>no conflict with A's files → commit as 00007.json</code></span></div></div>
+<p class="say" markdown="1">If A's changes don't conflict with B's, B retries as v7; otherwise B fails with a conflict error.</p>
+</div>
+</div>
+
 ## The folder on disk
 
 Open any Lakehouse table in OneLake (or with the OneLake file explorer) and you'll see something like this:
@@ -209,6 +237,15 @@ Newer features (deletion vectors, liquid clustering, column mapping, timestamp w
 
 The formats are converging. **Delta UniForm** writes Iceberg metadata alongside Delta, and Fabric can expose Iceberg tables through shortcuts (OneLake "metadata virtualisation"), so one copy of data can be read as either format.
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Deleting Parquet files by hand | Table breaks: log points to missing files | Use DELETE / VACUUM, never `rm` |
+| Expecting time travel after VACUUM | Old versions' files are gone | Keep retention long enough for your recovery needs |
+| Two jobs MERGEing the same partition at once | ConcurrentModification conflicts | Serialise writers or partition the work |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -263,5 +300,12 @@ A 3 TB `events` table is filtered by `event_date` (always) and often by `user_id
 "Data files are immutable Parquet files. Every change writes new files and then an atomic commit file in `_delta_log` that lists files added and removed. A version only exists once its commit file is created, and storage guarantees only one writer can create a given commit number, so writes are all-or-nothing. Readers rebuild a consistent snapshot from the latest checkpoint plus newer commits, so they never see half-written data. Concurrent writers use optimistic concurrency: the loser of a race checks for conflicts and either retries as the next version or fails. Schema and constraints in the log provide consistency, and old files kept until VACUUM give time travel."
 </details>
 </div>
+
+## Recap
+
+- Delta = Parquet files + `_delta_log` of JSON commits (+ checkpoints).
+- ACID comes from atomic commits and optimistic concurrency.
+- Stats in the log enable data skipping; clustering keeps stats useful.
+- Deletion vectors make deletes/updates cheaper; VACUUM removes old files.
 
 Next: where these Delta tables live in Fabric, OneLake.

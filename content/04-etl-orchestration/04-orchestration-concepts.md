@@ -8,6 +8,34 @@ time: 45 min
 
 Before learning any specific tool, learn the ideas that **all** orchestrators share. Once you understand DAGs, dependencies, task states and the scheduler, Fabric pipelines, Airflow, Dagster and Prefect stop being four things to learn and become four spellings of one thing.
 
+!!! tip "In plain words"
+    An orchestrator is a **to-do list that does itself**: it knows which tasks depend on which,
+    starts each one as soon as its parents are done, retries the flaky ones and tells you what failed.
+    The to-do list is drawn as a **DAG**: boxes with arrows and no loops.
+
+<div class="walk" data-title="Play the flow: how an orchestrator walks a DAG" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Load DAG</span><span class="ar"></span><span class="bx c-ghost">2. Run roots in parallel</span><span class="ar"></span><span class="bx c-ghost">3. Wait for parents</span><span class="ar"></span><span class="bx c-ghost">4. Retry on failure</span><span class="ar"></span><span class="bx c-ghost">5. Finish or stop</span></div><div class="dg-row"><span class="bx c-blue">extract_a</span><span class="bx c-blue">extract_b</span><span class="ar"></span><span class="bx c-blue">join</span><span class="ar"></span><span class="bx c-blue">report</span></div></div>
+<p class="say" markdown="1">The orchestrator reads the graph of tasks and dependencies.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Load DAG</span><span class="ar hot"></span><span class="bx c-yellow">2. Run roots in parallel</span><span class="ar"></span><span class="bx c-ghost">3. Wait for parents</span><span class="ar"></span><span class="bx c-ghost">4. Retry on failure</span><span class="ar"></span><span class="bx c-ghost">5. Finish or stop</span></div><div class="dg-row"><span class="bx c-yellow">extract_a running</span><span class="bx c-yellow">extract_b running</span></div></div>
+<p class="say" markdown="1">Tasks with no parents start together.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Load DAG</span><span class="ar"></span><span class="bx c-green">2. Run roots in parallel</span><span class="ar hot"></span><span class="bx c-yellow">3. Wait for parents</span><span class="ar"></span><span class="bx c-ghost">4. Retry on failure</span><span class="ar"></span><span class="bx c-ghost">5. Finish or stop</span></div><div class="dg-row"><span class="bx c-green">extract_a ✓</span><span class="bx c-yellow">extract_b running</span><span class="bx c-ghost">join waiting</span></div></div>
+<p class="say" markdown="1">`join` must wait for **both** parents to succeed.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Load DAG</span><span class="ar"></span><span class="bx c-green">2. Run roots in parallel</span><span class="ar"></span><span class="bx c-green">3. Wait for parents</span><span class="ar hot"></span><span class="bx c-yellow">4. Retry on failure</span><span class="ar"></span><span class="bx c-ghost">5. Finish or stop</span></div><div class="dg-row"><span class="bx c-ghost left"><code>extract_b failed → retry 1 of 3 after 60 s → ✓</code></span></div></div>
+<p class="say" markdown="1">A transient failure is retried automatically before anyone is paged.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Load DAG</span><span class="ar"></span><span class="bx c-green">2. Run roots in parallel</span><span class="ar"></span><span class="bx c-green">3. Wait for parents</span><span class="ar"></span><span class="bx c-green">4. Retry on failure</span><span class="ar hot"></span><span class="bx c-yellow">5. Finish or stop</span></div><div class="dg-row"><span class="bx c-green">join ✓</span><span class="bx c-green">report ✓</span></div></div>
+<p class="say" markdown="1">Downstream tasks run in order. If a task finally fails, its children are skipped (upstream_failed) and an alert fires.</p>
+</div>
+</div>
+
 ## Why not just use cron?
 
 The simplest "orchestrator" is a timer: Linux `cron`, Windows Task Scheduler, or a notebook's own schedule. Many teams start like this:
@@ -162,6 +190,30 @@ There's a second split among code-first tools:
 4. **Parameterise the period.** Tasks process "the run's date", not "whatever today is".
 5. **Fail loudly.** A task that catches every error and reports success hides problems. Let it fail; let the orchestrator retry and alert.
 
+## Worked example
+
+Critical path: how long will this DAG take?
+
+| Task | Duration | Depends on |
+|---|---|---|
+| extract_orders | 10 min | – |
+| extract_customers | 3 min | – |
+| silver_orders | 6 min | extract_orders |
+| silver_customers | 2 min | extract_customers |
+| gold_sales | 5 min | silver_orders, silver_customers |
+
+Paths: orders = 10 + 6 + 5 = **21 min**; customers = 3 + 2 + 5 = 10 min. The pipeline takes **21 minutes** (the longest path). Speeding up `extract_customers` saves nothing; speeding up `extract_orders` saves time directly.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| One giant task doing everything | A failure at minute 50 restarts the whole hour | Split into small, re-runnable tasks |
+| Hidden dependencies ("B reads A's table" but no arrow) | B runs on old or half-written data | Draw every data dependency as an edge |
+| Retrying non-transient errors | Same failure 3×, alert comes later | Retry timeouts/throttling; fail fast on bad data or bad code |
+| Tasks that aren't idempotent | Retries create duplicates | Make every task safe to re-run |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -215,3 +267,10 @@ Give a crisp answer in 3–4 sentences.
 "An orchestrator runs pipelines as DAGs, so each step starts when its dependencies have actually succeeded, not when a timer guesses they're done. It runs independent steps in parallel, retries transient failures, skips downstream work when something breaks, and alerts people. It also keeps a full history of runs with parameters and logs, which makes debugging, re-running failed parts and backfilling history straightforward. Cron gives you none of that."
 </details>
 </div>
+
+## Recap
+
+- A DAG = tasks + dependencies, no cycles. The orchestrator runs each task once its parents succeed.
+- Task states: queued, running, success, failed, skipped/upstream_failed, retrying.
+- Pipelines start from schedules, events or other pipelines.
+- Critical path = longest chain; it sets the total run time.

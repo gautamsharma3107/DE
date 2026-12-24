@@ -11,6 +11,34 @@ Copy pipelines are the classic way to get data into a lakehouse (Section 4). But
 - **Shortcuts:** leave the data where it is and **point** at it. Zero copies.
 - **Mirroring:** let Fabric **continuously replicate** a database into OneLake for you. One managed copy, kept in sync in near real time.
 
+!!! tip "In plain words"
+    A **shortcut** is a desktop shortcut to a folder: the data stays where it is, you just see it in
+    your Lakehouse. **Mirroring** is a live photocopy: Fabric keeps a replica of a database in OneLake,
+    updated continuously. Both save you from writing copy pipelines.
+
+<div class="walk" data-title="Play the flow: shortcut vs mirroring" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Shortcut created</span><span class="ar"></span><span class="bx c-ghost">2. Query through it</span><span class="ar"></span><span class="bx c-ghost">3. Mirroring set up</span><span class="ar"></span><span class="bx c-ghost">4. Changes flow</span><span class="ar"></span><span class="bx c-ghost">5. Use like any table</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Tables/orders → adls://finance/orders (Delta)</code></span></div></div>
+<p class="say" markdown="1">A pointer is added to your Lakehouse.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Shortcut created</span><span class="ar hot"></span><span class="bx c-yellow">2. Query through it</span><span class="ar"></span><span class="bx c-ghost">3. Mirroring set up</span><span class="ar"></span><span class="bx c-ghost">4. Changes flow</span><span class="ar"></span><span class="bx c-ghost">5. Use like any table</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SELECT * FROM orders</code></span></div></div>
+<p class="say" markdown="1">Spark/SQL read the files at the source location. No copy, no schedule.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Shortcut created</span><span class="ar"></span><span class="bx c-green">2. Query through it</span><span class="ar hot"></span><span class="bx c-yellow">3. Mirroring set up</span><span class="ar"></span><span class="bx c-ghost">4. Changes flow</span><span class="ar"></span><span class="bx c-ghost">5. Use like any table</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Azure SQL DB → mirrored database in OneLake</code></span></div></div>
+<p class="say" markdown="1">Fabric takes an initial snapshot of the source tables.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Shortcut created</span><span class="ar"></span><span class="bx c-green">2. Query through it</span><span class="ar"></span><span class="bx c-green">3. Mirroring set up</span><span class="ar hot"></span><span class="bx c-yellow">4. Changes flow</span><span class="ar"></span><span class="bx c-ghost">5. Use like any table</span></div><div class="dg-row"><span class="bx c-ghost left"><code>source INSERT/UPDATE → change feed → Delta in OneLake</code></span></div></div>
+<p class="say" markdown="1">Changes are replicated continuously, in near real time.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Shortcut created</span><span class="ar"></span><span class="bx c-green">2. Query through it</span><span class="ar"></span><span class="bx c-green">3. Mirroring set up</span><span class="ar"></span><span class="bx c-green">4. Changes flow</span><span class="ar hot"></span><span class="bx c-yellow">5. Use like any table</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SQL endpoint + Direct Lake</code></span></div></div>
+<p class="say" markdown="1">Both appear as Delta tables you can join with your own data.</p>
+</div>
+</div>
+
 ## Shortcuts: a link, not a copy
 
 A shortcut is like a shortcut on your desktop: it looks like a folder or table in your Lakehouse, but the data lives somewhere else. Reading through it reads the source directly.
@@ -142,6 +170,26 @@ Shortcuts work when the source is already **files** in a lake. But much of a com
 **Mirroring gives you the current state, not history.** If finance needs "what did this order look like last Tuesday?", you still need a Silver/Gold process (for example SCD Type 2 in lesson 10) that captures changes from the mirrored tables over time.
 </div>
 
+## Worked example
+
+Pick the right option:
+
+| Situation | Choose | Why |
+|---|---|---|
+| Finance already keeps Delta tables in ADLS Gen2 | **Shortcut** | Data is already in a readable format; just link it |
+| Azure SQL DB used by the app; analysts need fresh copies | **Mirroring** | Continuous replication, no pipeline |
+| Daily CSV export from a vendor's SFTP | **Copy job / pipeline** | Needs moving and parsing; shortcuts can't reach SFTP |
+| Team B needs team A's Gold table | **OneLake shortcut** | One copy, shared, permissions respected |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Shortcut to CSV folders and expecting a table | Only Delta folders appear as tables | Shortcut under Files and load, or convert to Delta |
+| Deleting a shortcut's target | The shortcut breaks | Coordinate ownership of shared data |
+| Mirroring every table "just in case" | Extra capacity use and clutter | Mirror only tables you need |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -183,5 +231,11 @@ If the shortcut's connection has delete permission on S3, the files are **delete
 "First I'd check whether **Mirroring** supports the database tier. If yes, I'd mirror the 40 tables: no pipelines to build, near-real-time freshness, replication compute is free and storage is free up to the capacity's allowance. The mirrored database is my Bronze. I'd shortcut it into a Silver lakehouse and build Silver/Gold with notebooks or Warehouse stored procedures, orchestrated by a pipeline, and add SCD2 where history matters since mirroring only keeps the current state. If mirroring isn't possible (unsupported tier, network rules, need to filter columns for privacy), I'd use a **metadata-driven Copy job or pipeline** with incremental watermark loads, as in Section 4."
 </details>
 </div>
+
+## Recap
+
+- Shortcut = link, no copy; works for OneLake, ADLS, S3, GCS and more.
+- Mirroring = managed, near-real-time replica of a database into OneLake.
+- Use copy pipelines when data must be moved or transformed on the way in.
 
 Next: the Fabric Lakehouse item in detail.

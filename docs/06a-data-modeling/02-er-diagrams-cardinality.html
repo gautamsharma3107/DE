@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">📐 Data Modeling › Foundations</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="06a-data-modeling/02-er-diagrams-cardinality.html"><h1 id="er-diagrams-keys-cardinality">ER diagrams, keys &amp; cardinality</h1>
 <p>Before you build any table you should be able to <strong>draw</strong> the data. An <strong>Entity-Relationship (ER) diagram</strong> is that drawing. It's the language data engineers, analysts and application developers use to agree on what the data looks like. In interviews you'll often be asked to "sketch the model" on a whiteboard, and this lesson teaches exactly that.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>An ER diagram is a <strong>map of things and how they connect</strong>: boxes are things (Customer, Order),
+lines are relationships, and the little symbols at the line ends (crow's feet) say "one" or
+"many" and "optional" or "required".</p>
+</div>
+<div class="walk" data-title="Play the flow: reading one crow's-foot line">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Two entities</span><span class="ar"></span><span class="bx c-ghost">2. Customer end</span><span class="ar"></span><span class="bx c-ghost">3. Order end</span><span class="ar"></span><span class="bx c-ghost">4. Keys</span><span class="ar"></span><span class="bx c-ghost">5. Join choice</span></div>
+<div class="dg-row"><span class="bx c-blue">Customer</span><span class="ar"></span><span class="bx c-blue">Order</span></div>
+</div>
+<p class="say">A line connects Customer and Order.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Two entities</span><span class="ar hot"></span><span class="bx c-yellow">2. Customer end</span><span class="ar"></span><span class="bx c-ghost">3. Order end</span><span class="ar"></span><span class="bx c-ghost">4. Keys</span><span class="ar"></span><span class="bx c-ghost">5. Join choice</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>||  = exactly one</code></span></div>
+</div>
+<p class="say">Each order belongs to exactly one customer.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Two entities</span><span class="ar"></span><span class="bx c-green">2. Customer end</span><span class="ar hot"></span><span class="bx c-yellow">3. Order end</span><span class="ar"></span><span class="bx c-ghost">4. Keys</span><span class="ar"></span><span class="bx c-ghost">5. Join choice</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>o&lt;  = zero or many</code></span></div>
+</div>
+<p class="say">A customer can have zero, one or many orders.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Two entities</span><span class="ar"></span><span class="bx c-green">2. Customer end</span><span class="ar"></span><span class="bx c-green">3. Order end</span><span class="ar hot"></span><span class="bx c-yellow">4. Keys</span><span class="ar"></span><span class="bx c-ghost">5. Join choice</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Order.customer_id (FK) → Customer.customer_id (PK)</code></span></div>
+</div>
+<p class="say">The "many" side holds the foreign key.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Two entities</span><span class="ar"></span><span class="bx c-green">2. Customer end</span><span class="ar"></span><span class="bx c-green">3. Order end</span><span class="ar"></span><span class="bx c-green">4. Keys</span><span class="ar hot"></span><span class="bx c-yellow">5. Join choice</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>orders INNER JOIN customers; customers LEFT JOIN orders</code></span></div>
+</div>
+<p class="say">Mandatory/optional decides inner vs left joins and whether counts include zero-order customers.</p>
+</div>
+</div>
 <h2 id="entities-attributes-relationships">Entities, attributes, relationships</h2>
 <ul>
 <li>An <strong>entity</strong> is a thing you store data about: <code>Customer</code>, <code>Order</code>, <code>Product</code>. It becomes a table.</li>
@@ -230,6 +273,58 @@ Table order_items {
 }
 </code></pre></div>
 
+<h2 id="worked-example">Worked example</h2>
+<p>Count customers per number of orders: optionality changes the answer.</p>
+<table>
+<thead>
+<tr>
+<th>customer</th>
+<th>orders</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Ben</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Chen</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><code>customers INNER JOIN orders</code> → 2 customers (Ben vanishes). <code>customers LEFT JOIN orders</code> → 3 customers, Ben with 0. Because Customer → Order is <strong>optional (zero or many)</strong>, a "customers by order count" report needs the LEFT join.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Many-to-many drawn directly</td>
+<td>Can't be built as two tables</td>
+<td>Add a junction (bridge) table</td>
+</tr>
+<tr>
+<td>FK on the "one" side</td>
+<td>Repeating groups, broken design</td>
+<td>Foreign key goes on the "many" side</td>
+</tr>
+<tr>
+<td>Ignoring optionality</td>
+<td>Inner joins silently drop rows</td>
+<td>Mark optional ends and use LEFT joins accordingly</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-name-the-cardinality-easy">1. Name the cardinality <span class="tag easy">Easy</span></h4>
@@ -277,6 +372,12 @@ Table order_items {
 <p>The insert <strong>succeeds</strong>: <code>NOT ENFORCED</code> constraints are not checked. You catch it with a test after each load, for example <code>SELECT customer_key, COUNT(*) FROM dim_customer GROUP BY customer_key HAVING COUNT(*) &gt; 1</code> must return no rows (a dbt <code>unique</code> test does exactly this). Duplicate keys in a dimension cause fan-out in every fact join.</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Entities, attributes, relationships; PK/FK connect them.</li>
+<li>Cardinality: 1:1, 1:N, M:N (M:N needs a junction table).</li>
+<li>Crow's foot symbols show max (one/many) and min (zero/one).</li>
+</ul>
 <p>Next: why application databases and analytics databases are modelled so differently.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06a-data-modeling/02-er-diagrams-cardinality.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06a-data-modeling/01-overview.html">← Overview &amp; Roadmap</a><a class="next" href="../06a-data-modeling/03-oltp-vs-olap.html">OLTP vs OLAP: normalised vs dimensional →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#entities-attributes-relationships">Entities, attributes, relationships</a></li>
@@ -286,7 +387,10 @@ Table order_items {
 <li><a href="#why-cardinality-matters-for-data-engineers">Why cardinality matters for data engineers</a></li>
 <li><a href="#optional-vs-mandatory-why-it-decides-your-join-type">Optional vs mandatory: why it decides your join type</a></li>
 <li><a href="#tools-for-drawing">Tools for drawing</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

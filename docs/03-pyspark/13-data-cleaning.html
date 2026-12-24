@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Clean &amp; Customise</span><span class="time">⏱ 65 min</span></div><article class="lesson" data-lesson="03-pyspark/13-data-cleaning.html"><h1 id="handling-nulls-duplicates-and-dirty-data">Handling nulls, duplicates and dirty data</h1>
 <p>Real data is messy: missing values, the same customer typed three ways, duplicate events from a retrying API, <code>"N/A"</code> in a number column. Turning <strong>Bronze</strong> (raw) into <strong>Silver</strong> (clean, trustworthy) is mostly the work in this lesson.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Cleaning is turning a messy drawer into a labelled one: same spelling for the same thing,
+numbers stored as numbers, no duplicates, and bad items put aside (quarantined) instead of
+thrown away. Do it in a fixed order and the steps stay simple.</p>
+</div>
+<div class="walk" data-title="Play the flow: Bronze to Silver cleaning">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Profile</span><span class="ar"></span><span class="bx c-ghost">2. Standardise text</span><span class="ar"></span><span class="bx c-ghost">3. Fix types</span><span class="ar"></span><span class="bx c-ghost">4. Dedupe</span><span class="ar"></span><span class="bx c-ghost">5. Validate + quarantine</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>nulls, distinct values, min/max</code></span></div>
+</div>
+<p class="say">Look before you touch: count nulls, list odd values, check ranges.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Profile</span><span class="ar hot"></span><span class="bx c-yellow">2. Standardise text</span><span class="ar"></span><span class="bx c-ghost">3. Fix types</span><span class="ar"></span><span class="bx c-ghost">4. Dedupe</span><span class="ar"></span><span class="bx c-ghost">5. Validate + quarantine</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>trim, lower/initcap, map 'N/A' → null</code></span></div>
+</div>
+<p class="say">Make the same value look the same everywhere.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Profile</span><span class="ar"></span><span class="bx c-green">2. Standardise text</span><span class="ar hot"></span><span class="bx c-yellow">3. Fix types</span><span class="ar"></span><span class="bx c-ghost">4. Dedupe</span><span class="ar"></span><span class="bx c-ghost">5. Validate + quarantine</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>try_cast(amount AS DECIMAL(10,2))</code></span></div>
+</div>
+<p class="say">Convert text to proper types; failures become null you can catch.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Profile</span><span class="ar"></span><span class="bx c-green">2. Standardise text</span><span class="ar"></span><span class="bx c-green">3. Fix types</span><span class="ar hot"></span><span class="bx c-yellow">4. Dedupe</span><span class="ar"></span><span class="bx c-ghost">5. Validate + quarantine</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>row_number() over (partition by id order by updated_at desc) = 1</code></span></div>
+</div>
+<p class="say">Keep the latest version of each record.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Profile</span><span class="ar"></span><span class="bx c-green">2. Standardise text</span><span class="ar"></span><span class="bx c-green">3. Fix types</span><span class="ar"></span><span class="bx c-green">4. Dedupe</span><span class="ar hot"></span><span class="bx c-yellow">5. Validate + quarantine</span></div>
+<div class="dg-row"><span class="bx c-green">good rows → silver</span><span class="bx c-red">bad rows → quarantine</span></div>
+</div>
+<p class="say">Rule-check every row; split good from bad and assert the counts.</p>
+</div>
+</div>
 <h2 id="a-messy-sample">A messy sample</h2>
 <div class="highlight"><pre><span></span><code><span class="n">raw</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([</span>
     <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">" Asha "</span><span class="p">,</span>  <span class="s2">"pune"</span><span class="p">,</span>      <span class="s2">"asha@x.com"</span><span class="p">,</span>  <span class="s2">"120.50"</span><span class="p">,</span> <span class="s2">"2026-01-05"</span><span class="p">),</span>
@@ -320,6 +363,95 @@ rows: 7 | distinct rows: 6 | distinct ids: 5
 </code></pre></div>
 
 <p>Small, pure functions like this (DataFrame in, DataFrame out) are easy to test with a 5-row DataFrame, which is exactly what Section 9 (CI/CD) will do.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Three raw rows, one pass of cleaning:</p>
+<table>
+<thead>
+<tr>
+<th>raw id</th>
+<th>raw city</th>
+<th>raw amount</th>
+<th>→</th>
+<th>id</th>
+<th>city</th>
+<th>amount</th>
+<th>where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>" pune"</td>
+<td>"10.50"</td>
+<td></td>
+<td>1</td>
+<td>Pune</td>
+<td>10.50</td>
+<td>silver</td>
+</tr>
+<tr>
+<td>1</td>
+<td>"Pune"</td>
+<td>"10.50"</td>
+<td></td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>duplicate, dropped</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"N/A"</td>
+<td>"abc"</td>
+<td></td>
+<td>2</td>
+<td>null</td>
+<td>null</td>
+<td>quarantine (amount invalid)</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">clean</span> <span class="o">=</span> <span class="p">(</span><span class="n">raw</span>
+  <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"city"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">initcap</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">trim</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">when</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"city"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"N/A"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">otherwise</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"city"</span><span class="p">)))))</span>
+  <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">expr</span><span class="p">(</span><span class="s2">"try_cast(amount AS DECIMAL(10,2))"</span><span class="p">))</span>
+  <span class="o">.</span><span class="n">dropDuplicates</span><span class="p">([</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">]))</span>
+<span class="n">good</span> <span class="o">=</span> <span class="n">clean</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span><span class="o">.</span><span class="n">isNotNull</span><span class="p">())</span>
+<span class="n">bad</span>  <span class="o">=</span> <span class="n">clean</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span><span class="o">.</span><span class="n">isNull</span><span class="p">())</span>
+<span class="k">assert</span> <span class="n">good</span><span class="o">.</span><span class="n">count</span><span class="p">()</span> <span class="o">+</span> <span class="n">bad</span><span class="o">.</span><span class="n">count</span><span class="p">()</span> <span class="o">==</span> <span class="n">clean</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+</code></pre></div>
+
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dropping bad rows silently</td>
+<td>Data disappears and nobody knows why totals moved</td>
+<td>Quarantine them with a reason column</td>
+</tr>
+<tr>
+<td><code>dropDuplicates()</code> on all columns</td>
+<td>Near-duplicates (different <code>ingested_at</code>) survive</td>
+<td>Dedupe on the business key, ordered by latest timestamp</td>
+</tr>
+<tr>
+<td>Filling every null with 0</td>
+<td>Averages and counts become wrong</td>
+<td>Fill only where 0 truly means zero; leave unknowns null</td>
+</tr>
+<tr>
+<td>Cleaning before profiling</td>
+<td>You fix the wrong things and miss real problems</td>
+<td>Profile first, then write rules</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-duplicate-emails-easy">1. Duplicate Emails <span class="tag easy">Easy</span></h4>
@@ -402,6 +534,8 @@ rows: 7 | distinct rows: 6 | distinct ids: 5
 <li><a href="#step-6-validate-with-rules-and-quarantine">Step 6: validate with rules and quarantine</a></li>
 <li><a href="#step-7-assert-so-pipelines-fail-loudly">Step 7: assert, so pipelines fail loudly</a></li>
 <li><a href="#the-whole-thing-as-one-reusable-function">The whole thing as one reusable function</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

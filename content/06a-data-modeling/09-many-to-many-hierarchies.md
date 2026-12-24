@@ -8,6 +8,34 @@ time: 60 min
 
 A star schema assumes each fact row points at **exactly one** member of each dimension. Real life breaks that rule: a bank account has two owners, a patient has three diagnoses, a sale credits two sales reps, an employee reports to a manager who reports to a manager. This lesson covers the two structures that handle it: **bridge tables** and **hierarchies**.
 
+!!! tip "In plain words"
+    A star assumes each sale has **one** customer, **one** product. When a sale has two sales reps or an
+    account has two owners, you add a **bridge table** in between (with weights so totals don't double).
+    Hierarchies (manager → employee) are trees you flatten so reports can roll up.
+
+<div class="walk" data-title="Play the flow: a bridge table without double counting" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Problem</span><span class="ar"></span><span class="bx c-ghost">2. Bridge</span><span class="ar"></span><span class="bx c-ghost">3. Naive sum</span><span class="ar"></span><span class="bx c-ghost">4. Weighted sum</span><span class="ar"></span><span class="bx c-ghost">5. Impact view</span></div><div class="dg-row"><span class="bx c-ghost left"><code>account A1 (balance 1,000) has owners Asha and Ben</code></span></div></div>
+<p class="say" markdown="1">One fact row, two customers.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Problem</span><span class="ar hot"></span><span class="bx c-yellow">2. Bridge</span><span class="ar"></span><span class="bx c-ghost">3. Naive sum</span><span class="ar"></span><span class="bx c-ghost">4. Weighted sum</span><span class="ar"></span><span class="bx c-ghost">5. Impact view</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>group</th><th>customer</th><th>weight</th></tr><tr><td>G1</td><td>Asha</td><td>0.5</td></tr><tr><td>G1</td><td>Ben</td><td>0.5</td></tr></table></div></div>
+<p class="say" markdown="1">Fact points to an owner group; the bridge lists members and weights.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Problem</span><span class="ar"></span><span class="bx c-green">2. Bridge</span><span class="ar hot"></span><span class="bx c-yellow">3. Naive sum</span><span class="ar"></span><span class="bx c-ghost">4. Weighted sum</span><span class="ar"></span><span class="bx c-ghost">5. Impact view</span></div><div class="dg-row"><span class="bx c-red">Asha 1,000 + Ben 1,000 = 2,000</span></div></div>
+<p class="say" markdown="1">Summing without weights double-counts.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Problem</span><span class="ar"></span><span class="bx c-green">2. Bridge</span><span class="ar"></span><span class="bx c-green">3. Naive sum</span><span class="ar hot"></span><span class="bx c-yellow">4. Weighted sum</span><span class="ar"></span><span class="bx c-ghost">5. Impact view</span></div><div class="dg-row"><span class="bx c-green">Asha 500 + Ben 500 = 1,000</span></div></div>
+<p class="say" markdown="1">`SUM(balance * weight)` gives correct totals.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Problem</span><span class="ar"></span><span class="bx c-green">2. Bridge</span><span class="ar"></span><span class="bx c-green">3. Naive sum</span><span class="ar"></span><span class="bx c-green">4. Weighted sum</span><span class="ar hot"></span><span class="bx c-yellow">5. Impact view</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SUM(balance) per customer = 1,000 each</code></span></div></div>
+<p class="say" markdown="1">Sometimes you *want* the full amount per person ("accounts I touch"): just not in the grand total.</p>
+</div>
+</div>
+
 ## The problem: multi-valued dimensions
 
 <div class="dg">
@@ -177,6 +205,14 @@ In a Fabric Lakehouse you'd compute the same thing with a loop of DataFrame join
 !!! tip "Hierarchies change too"
     When someone changes manager, should last year's sales roll up to the old or the new manager? That's an SCD question again. Track `manager_id` as a Type 2 attribute and rebuild the flattened hierarchy per version, or snapshot the hierarchy monthly.
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Joining a bridge without weights in totals | Totals inflate | Use weights or distinct-sum logic |
+| Recursive CTEs inside every report | Slow and complex | Flatten hierarchies in ETL (path or level columns) |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -222,5 +258,11 @@ SELECT name, level FROM org WHERE level = (SELECT MAX(level) FROM org);</div>
 "With a bridge table. The fact keeps a single group key, the bridge has one row per group member with a weighting factor, and the dimension hangs off the bridge. Weighted sums split each fact across members so grand totals stay correct; unweighted 'impact' sums give each member full credit but over-count totals, so they must be labelled. In Power BI that's a many-to-many relationship through the bridge with bidirectional filtering limited to the bridge, and the weighting done in a measure."
 </details>
 </div>
+
+## Recap
+
+- Multi-valued dimensions → bridge tables (with weighting factors).
+- Hierarchies: parent-child, flattened levels, or path strings.
+- Power BI: bridge needs careful relationship directions; flatten hierarchies for PATH functions.
 
 Next: Kimball vs Inmon vs Data Vault: three architectures for the whole warehouse.

@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🏛️ Warehouses &amp; Lakehouses › Other Platforms</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="06-warehouses-lakehouses/11-snowflake.html"><h1 id="snowflake-architecture-virtual-warehouses-time-travel-and-cloning">Snowflake: architecture, virtual warehouses, time travel and cloning</h1>
 <p>Snowflake is the cloud data warehouse you'll see most often in job posts next to Databricks. It runs on AWS, Azure or GCP and is famous for one idea it popularised: <strong>completely separating storage from compute</strong>, so many teams can query the same data with their own independent compute, and you pay for compute by the second only while it runs.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Snowflake is a <strong>building with one shared library (storage) and as many reading rooms (virtual
+warehouses) as you like</strong>. Each team gets its own room that can be resized or switched off, and you
+pay for rooms only while the lights are on.</p>
+</div>
+<div class="walk" data-title="Play the flow: what happens when you run a query">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Cloud services</span><span class="ar"></span><span class="bx c-ghost">2. Pick warehouse</span><span class="ar"></span><span class="bx c-ghost">3. Prune</span><span class="ar"></span><span class="bx c-ghost">4. Scan + compute</span><span class="ar"></span><span class="bx c-ghost">5. Suspend</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>parse, optimise, check result cache</code></span></div>
+</div>
+<p class="say">The services layer plans the query (and may return a cached result instantly).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Cloud services</span><span class="ar hot"></span><span class="bx c-yellow">2. Pick warehouse</span><span class="ar"></span><span class="bx c-ghost">3. Prune</span><span class="ar"></span><span class="bx c-ghost">4. Scan + compute</span><span class="ar"></span><span class="bx c-ghost">5. Suspend</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>USE WAREHOUSE wh_bi (size M, auto-resume)</code></span></div>
+</div>
+<p class="say">The virtual warehouse resumes if suspended.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Cloud services</span><span class="ar"></span><span class="bx c-green">2. Pick warehouse</span><span class="ar hot"></span><span class="bx c-yellow">3. Prune</span><span class="ar"></span><span class="bx c-ghost">4. Scan + compute</span><span class="ar"></span><span class="bx c-ghost">5. Suspend</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>micro-partition metadata: 3,200 → 40 partitions</code></span></div>
+</div>
+<p class="say">Min/max metadata skips most micro-partitions.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Cloud services</span><span class="ar"></span><span class="bx c-green">2. Pick warehouse</span><span class="ar"></span><span class="bx c-green">3. Prune</span><span class="ar hot"></span><span class="bx c-yellow">4. Scan + compute</span><span class="ar"></span><span class="bx c-ghost">5. Suspend</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>read columns from storage, local SSD cache</code></span></div>
+</div>
+<p class="say">Compute nodes read only needed columns and partitions.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Cloud services</span><span class="ar"></span><span class="bx c-green">2. Pick warehouse</span><span class="ar"></span><span class="bx c-green">3. Prune</span><span class="ar"></span><span class="bx c-green">4. Scan + compute</span><span class="ar hot"></span><span class="bx c-yellow">5. Suspend</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>AUTO_SUSPEND = 60 s</code></span></div>
+</div>
+<p class="say">Idle warehouses suspend so you stop paying.</p>
+</div>
+</div>
 <h2 id="three-layer-architecture">Three-layer architecture</h2>
 <div class="dg">
 <div class="dg-title">Snowflake's three layers</div>
@@ -340,6 +383,33 @@
 </tr>
 </tbody>
 </table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Auto-suspend left at long values</td>
+<td>Paying for idle warehouses</td>
+<td>60–300 s auto-suspend for most warehouses</td>
+</tr>
+<tr>
+<td>Scaling up for concurrency</td>
+<td>Bigger isn't more parallel users</td>
+<td>Use multi-cluster warehouses for concurrency</td>
+</tr>
+<tr>
+<td>Assuming Fabric = Snowflake terms</td>
+<td>Confusing "warehouse" meanings</td>
+<td>Snowflake warehouse = compute; Fabric Warehouse = an item with data</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-up-or-out-easy">1. Up or out? <span class="tag easy">Easy</span></h4>
@@ -378,6 +448,12 @@
 <p>"Snowflake has three layers. Storage keeps all data in compressed columnar micro-partitions on cloud object storage, billed per TB. Compute is virtual warehouses, independent clusters you size from XS upward and pay for per second while running, with auto-suspend and auto-resume, and multi-cluster for concurrency. The cloud services layer handles metadata, optimisation, security and transactions. Because storage and compute are separate, ETL, BI and data science each get their own warehouse on the same data without contention. Metadata on micro-partitions enables pruning, and the immutable storage enables Time Travel, UNDROP and zero-copy cloning."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Storage, compute (virtual warehouses) and cloud services are separate.</li>
+<li>Micro-partitions + pruning; three caches; Time Travel + Fail-safe; zero-copy clones.</li>
+<li>Fabric can mirror Snowflake or use Iceberg interop to work with it.</li>
+</ul>
 <p>Next: Databricks, the company that created Delta Lake.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/11-snowflake.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">← Gold layer: star schema &amp; Direct Lake</a><a class="next" href="../06-warehouses-lakehouses/12-databricks.html">Databricks →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#three-layer-architecture">Three-layer architecture</a></li>
@@ -391,7 +467,9 @@
 <li><a href="#secure-data-sharing">Secure data sharing</a></li>
 <li><a href="#snowflake-and-fabric-together">Snowflake and Fabric together</a></li>
 <li><a href="#snowflake-fabric-mapping">Snowflake → Fabric mapping</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

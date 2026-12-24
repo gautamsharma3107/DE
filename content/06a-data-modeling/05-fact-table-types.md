@@ -8,6 +8,34 @@ time: 50 min
 
 Not every business process produces simple "one row per event" data. Kimball defines **four types of fact table**. Choosing the right one decides whether questions like "how many orders are stuck in shipping?" or "what was the stock level on Friday?" are easy or impossible.
 
+!!! tip "In plain words"
+    Fact tables come in four shapes: a **receipt** per event (transaction), a **photo** taken at regular
+    times (periodic snapshot), a **checklist** updated as an item moves through stages (accumulating
+    snapshot), and a **register of who showed up** with no numbers (factless).
+
+<div class="walk" data-title="Play the flow: same order, three fact types" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Transaction</span><span class="ar"></span><span class="bx c-ghost">2. Periodic snapshot</span><span class="ar"></span><span class="bx c-ghost">3. Accumulating</span><span class="ar"></span><span class="bx c-ghost">4. Factless</span><span class="ar"></span><span class="bx c-ghost">5. Additivity</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>order</th><th>event</th><th>amount</th></tr><tr><td>o1</td><td>placed</td><td>50</td></tr></table></div></div>
+<p class="say" markdown="1">One row per event, inserted once, never changed.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Transaction</span><span class="ar hot"></span><span class="bx c-yellow">2. Periodic snapshot</span><span class="ar"></span><span class="bx c-ghost">3. Accumulating</span><span class="ar"></span><span class="bx c-ghost">4. Factless</span><span class="ar"></span><span class="bx c-ghost">5. Additivity</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>date</th><th>product</th><th>stock</th></tr><tr><td>Mon</td><td>A</td><td>120</td></tr><tr><td>Tue</td><td>A</td><td>95</td></tr></table></div></div>
+<p class="say" markdown="1">One row per item per period: a regular photo of a level.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Transaction</span><span class="ar"></span><span class="bx c-green">2. Periodic snapshot</span><span class="ar hot"></span><span class="bx c-yellow">3. Accumulating</span><span class="ar"></span><span class="bx c-ghost">4. Factless</span><span class="ar"></span><span class="bx c-ghost">5. Additivity</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>order</th><th>placed</th><th>shipped</th><th>delivered</th></tr><tr><td>o1</td><td>Mar 1</td><td>Mar 2</td><td>—</td></tr></table></div></div>
+<p class="say" markdown="1">One row per process instance, UPDATED as milestones happen.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Transaction</span><span class="ar"></span><span class="bx c-green">2. Periodic snapshot</span><span class="ar"></span><span class="bx c-green">3. Accumulating</span><span class="ar hot"></span><span class="bx c-yellow">4. Factless</span><span class="ar"></span><span class="bx c-ghost">5. Additivity</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>date</th><th>student</th><th>class</th></tr><tr><td>Mar 1</td><td>S7</td><td>Maths</td></tr></table></div></div>
+<p class="say" markdown="1">Records that something happened (attendance), no measures.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Transaction</span><span class="ar"></span><span class="bx c-green">2. Periodic snapshot</span><span class="ar"></span><span class="bx c-green">3. Accumulating</span><span class="ar"></span><span class="bx c-green">4. Factless</span><span class="ar hot"></span><span class="bx c-yellow">5. Additivity</span></div><div class="dg-row"><span class="bx c-ghost left"><code>sum sales ✓; sum stock across days ✗</code></span></div></div>
+<p class="say" markdown="1">Snapshot levels are semi-additive: don't add them across time.</p>
+</div>
+</div>
+
 ## The four types at a glance
 
 <div class="dg">
@@ -139,6 +167,32 @@ Many teams build **both** a transaction fact and a periodic snapshot from the sa
 - **Accumulating snapshots:** `MERGE` on the process key (order_id), as shown above. Delta `MERGE` in a notebook works the same way.
 - **Semi-additive measures:** define them as DAX measures in the Direct Lake semantic model, so every report gets the right total.
 
+## Worked example
+
+"How many orders are shipped but not delivered right now?"
+
+| order_id | placed_date_key | shipped_date_key | delivered_date_key |
+|---|---|---|---|
+| o1 | 20260301 | 20260302 | -1 (not yet) |
+| o2 | 20260301 | 20260303 | 20260305 |
+| o3 | 20260304 | -1 | -1 |
+
+```sql
+SELECT COUNT(*) FROM fact_order_fulfilment
+WHERE shipped_date_key <> -1 AND delivered_date_key = -1;   -- 1 (o1)
+```
+
+With only a transaction fact you'd need to find each order's latest event first; the accumulating snapshot answers it with one filter.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Summing a balance/stock across dates | Totals are meaningless | Use last/avg over time (semi-additive) |
+| Updating transaction facts | History is rewritten | Insert corrections as new rows |
+| Nulls for missing milestones | Joins to dim_date drop rows | Use a special "not yet" date key (e.g. -1) |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -179,5 +233,11 @@ Grain: one row per claim. Columns: `claim_id` (degenerate), `customer_key`, `pol
 "A transaction fact has one row per event, insert-only, and answers 'what happened': sales, payments, clicks. A periodic snapshot has one row per entity per period, like stock per product per day, and answers 'what was the state at time T' without summing all history. Snapshot measures are usually semi-additive: you can sum stock across warehouses but not across days, so you take the closing value or the average over time."
 </details>
 </div>
+
+## Recap
+
+- Transaction, periodic snapshot, accumulating snapshot, factless.
+- Additive, semi-additive (balances), non-additive (ratios) measures.
+- Pick the type from the question you need to answer.
 
 Next: dimension patterns: role-playing, junk, degenerate, mini-dimensions and the "Unknown" member.

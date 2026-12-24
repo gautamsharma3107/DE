@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🚀 Processing at Scale › Memory &amp; Data Problems</span><span class="time">⏱ 40 min</span></div><article class="lesson" data-lesson="05-processing-at-scale/09-caching-persistence.html"><h1 id="caching-and-persistence-levels">Caching and persistence levels</h1>
 <p>Spark is <strong>lazy</strong> and <strong>forgetful</strong>: every action recomputes its DataFrame from the source, all the way back through every join and filter. Caching tells Spark "keep this result around, I'll use it again". Done right it saves minutes; done wrong it wastes memory, causes spill, and makes jobs <em>slower</em>.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Caching is <strong>writing an answer on a sticky note</strong> so you don't recompute it. Great if you'll look
+at it many times; wasteful if you use it once. And the note takes space on the desk (memory) that
+your joins and sorts also need.</p>
+</div>
+<div class="walk" data-title="Play the flow: when a cache actually helps">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Expensive DataFrame</span><span class="ar"></span><span class="bx c-ghost">2. Mark for cache</span><span class="ar"></span><span class="bx c-ghost">3. First action fills it</span><span class="ar"></span><span class="bx c-ghost">4. Reuse</span><span class="ar"></span><span class="bx c-ghost">5. Release</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>silver = big_join(...).filter(...)</code></span></div>
+</div>
+<p class="say">A DataFrame that took real work to compute.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Expensive DataFrame</span><span class="ar hot"></span><span class="bx c-yellow">2. Mark for cache</span><span class="ar"></span><span class="bx c-ghost">3. First action fills it</span><span class="ar"></span><span class="bx c-ghost">4. Reuse</span><span class="ar"></span><span class="bx c-ghost">5. Release</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>silver.cache()</code></span></div>
+</div>
+<p class="say">Lazy: nothing is stored yet.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Expensive DataFrame</span><span class="ar"></span><span class="bx c-green">2. Mark for cache</span><span class="ar hot"></span><span class="bx c-yellow">3. First action fills it</span><span class="ar"></span><span class="bx c-ghost">4. Reuse</span><span class="ar"></span><span class="bx c-ghost">5. Release</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>silver.count()  # computes + stores</code></span></div>
+</div>
+<p class="say">The first action computes and stores partitions.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Expensive DataFrame</span><span class="ar"></span><span class="bx c-green">2. Mark for cache</span><span class="ar"></span><span class="bx c-green">3. First action fills it</span><span class="ar hot"></span><span class="bx c-yellow">4. Reuse</span><span class="ar"></span><span class="bx c-ghost">5. Release</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>silver → 3 different aggregations</code></span></div>
+</div>
+<p class="say">Later actions read from memory instead of recomputing the join.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Expensive DataFrame</span><span class="ar"></span><span class="bx c-green">2. Mark for cache</span><span class="ar"></span><span class="bx c-green">3. First action fills it</span><span class="ar"></span><span class="bx c-green">4. Reuse</span><span class="ar hot"></span><span class="bx c-yellow">5. Release</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>silver.unpersist()</code></span></div>
+</div>
+<p class="say">Free the memory when done.</p>
+</div>
+</div>
 <h2 id="why-recomputation-happens">Why recomputation happens</h2>
 <div class="walk" data-title="Three actions on one DataFrame">
 <div class="frame">
@@ -231,6 +274,62 @@
 <span class="n">silver</span><span class="o">.</span><span class="n">unpersist</span><span class="p">()</span>
 </code></pre></div>
 
+<h2 id="worked-example">Worked example</h2>
+<p>Timings for a notebook that builds three Gold tables from one Silver join:</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Join computed</th>
+<th>Total time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No cache</td>
+<td>3 times</td>
+<td>3 × 6 min = 18 min</td>
+</tr>
+<tr>
+<td><code>cache()</code> + <code>count()</code> then 3 writes</td>
+<td>once</td>
+<td>6 + 3 × 1 min = 9 min</td>
+</tr>
+<tr>
+<td>Cache a DataFrame used once</td>
+<td>once</td>
+<td>6 min + cache overhead (<strong>slower</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: cache only when a result is used <strong>2+ times</strong> <em>and</em> is expensive to recompute.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>df.cache()</code> without an action</td>
+<td>Nothing is cached; next use recomputes anyway</td>
+<td>Follow with an action, or rely on the first real use</td>
+</tr>
+<tr>
+<td>Caching the raw table read</td>
+<td>Little saved; reading Parquet is already fast</td>
+<td>Cache after expensive joins/filters</td>
+</tr>
+<tr>
+<td>Never unpersisting</td>
+<td>Memory pressure, spill elsewhere</td>
+<td><code>unpersist()</code> when finished</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-cache-or-not-easy">1. Cache or not? <span class="tag easy">Easy</span></h4>
@@ -277,6 +376,8 @@
 <li><a href="#caching-vs-checkpointing-vs-writing-a-table">Caching vs checkpointing vs writing a table</a></li>
 <li><a href="#fabrics-intelligent-cache">Fabric's intelligent cache</a></li>
 <li><a href="#see-your-cache">See your cache</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

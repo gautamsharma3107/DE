@@ -44,6 +44,49 @@
 </div>
 </div>
 
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Dimension patterns are <strong>named fixes for awkward cases</strong>: one date used for different purposes
+(role-playing), an ID with no attributes (degenerate), lots of tiny flags (junk), attributes that
+change too often (mini-dimension), and "unknown" rows so nothing ever falls out of a join.</p>
+</div>
+<div class="walk" data-title="Play the flow: one fact row, five patterns">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Role-playing</span><span class="ar"></span><span class="bx c-ghost">2. Degenerate</span><span class="ar"></span><span class="bx c-ghost">3. Junk</span><span class="ar"></span><span class="bx c-ghost">4. Mini-dimension</span><span class="ar"></span><span class="bx c-ghost">5. Unknown member</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>order_date_key, ship_date_key → both dim_date</code></span></div>
+</div>
+<p class="say">One date dimension plays several roles.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Role-playing</span><span class="ar hot"></span><span class="bx c-yellow">2. Degenerate</span><span class="ar"></span><span class="bx c-ghost">3. Junk</span><span class="ar"></span><span class="bx c-ghost">4. Mini-dimension</span><span class="ar"></span><span class="bx c-ghost">5. Unknown member</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>order_number stored on the fact, no dim</code></span></div>
+</div>
+<p class="say">An ID with no other attributes stays on the fact.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Role-playing</span><span class="ar"></span><span class="bx c-green">2. Degenerate</span><span class="ar hot"></span><span class="bx c-yellow">3. Junk</span><span class="ar"></span><span class="bx c-ghost">4. Mini-dimension</span><span class="ar"></span><span class="bx c-ghost">5. Unknown member</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>junk_key → (is_gift, payment_type, channel)</code></span></div>
+</div>
+<p class="say">Combine low-cardinality flags into one small dimension.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Role-playing</span><span class="ar"></span><span class="bx c-green">2. Degenerate</span><span class="ar"></span><span class="bx c-green">3. Junk</span><span class="ar hot"></span><span class="bx c-yellow">4. Mini-dimension</span><span class="ar"></span><span class="bx c-ghost">5. Unknown member</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>customer_profile_key → (age_band, income_band)</code></span></div>
+</div>
+<p class="say">Fast-changing attributes split out to avoid SCD2 explosion.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Role-playing</span><span class="ar"></span><span class="bx c-green">2. Degenerate</span><span class="ar"></span><span class="bx c-green">3. Junk</span><span class="ar"></span><span class="bx c-green">4. Mini-dimension</span><span class="ar hot"></span><span class="bx c-yellow">5. Unknown member</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>customer_key = -1 'Unknown'</code></span></div>
+</div>
+<p class="say">Missing references point to a default row instead of null.</p>
+</div>
+</div>
 <h2 id="role-playing-dimensions">Role-playing dimensions</h2>
 <p>One physical dimension used <strong>several times</strong> by the same fact, each time in a different role. The classic example is dates: an order has an order date, a ship date and a delivery date. You don't build three date tables; you join <code>dim_date</code> three times with different aliases.</p>
 <div class="dg">
@@ -204,6 +247,33 @@ GROUP BY o.status, c.segment;</div>
 </code></pre></div>
 
 <p>In the semantic model, <strong>mark <code>dim_date</code> as a date table</strong> so Power BI time-intelligence functions (YTD, same period last year) work.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creating one date table per role</td>
+<td>Duplicate maintenance</td>
+<td>One dim_date, role-played via views or model relationships</td>
+</tr>
+<tr>
+<td>Null foreign keys in facts</td>
+<td>Rows disappear in inner joins and visuals</td>
+<td>Point to -1 Unknown / -2 N/A members</td>
+</tr>
+<tr>
+<td>Dozens of flag columns on the fact</td>
+<td>Wide, messy fact</td>
+<td>Junk dimension</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-name-the-pattern-easy">1. Name the pattern <span class="tag easy">Easy</span></h4>
@@ -243,6 +313,12 @@ WHERE od.day_type = 'Weekday' AND sd.day_type IN ('Sat', 'Sun');</div>
 <p>SCD2 on <code>dim_customer</code>: about 30% × 20M = 6M new rows per month, so about <strong>72M new rows a year</strong>: the dimension grows 4× in one year. Mini-dimension: <code>dim_customer_profile</code> has at most 6 × 4 = <strong>24 rows, forever</strong>. The fact row stores the profile key that was valid at the sale. If you also need "current profile", add a <code>current_profile_key</code> column to <code>dim_customer</code> (a Type 1 overwrite).</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Role-playing, degenerate, junk, mini-dimensions, outriggers.</li>
+<li>Always have Unknown/N/A members; never null FKs.</li>
+<li>dim_date with useful attributes is mandatory.</li>
+</ul>
 <p>Next: every Slowly Changing Dimension type, animated side by side.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06a-data-modeling/06-dimension-patterns.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06a-data-modeling/05-fact-table-types.html">← Fact table types &amp; additivity</a><a class="next" href="../06a-data-modeling/07-scd-types.html">Slowly Changing Dimensions: every type, animated →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#role-playing-dimensions">Role-playing dimensions</a></li>
@@ -252,7 +328,9 @@ WHERE od.day_type = 'Weekday' AND sd.day_type IN ('Sat', 'Sun');</div>
 <li><a href="#outriggers">Outriggers</a></li>
 <li><a href="#unknown-na-and-not-yet-members">Unknown, N/A and "not yet" members</a></li>
 <li><a href="#date-and-time-dimensions">Date and time dimensions</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

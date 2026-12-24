@@ -14,6 +14,34 @@ Everything you learned about orchestration in lessons 4 and 9–13 applies here.
 **Fabric pipeline vs Airflow DAG in one sentence:** a Fabric pipeline is drawn on a canvas and stored as JSON; an Airflow DAG is a Python file in a folder, and the boxes and arrows are created by the code.
 </div>
 
+!!! tip "In plain words"
+    Airflow lets you write your pipeline as a **Python file**. Each function or operator is a task,
+    `>>` draws the arrows between them, and Airflow's scheduler runs the file on schedule, retrying
+    and logging every task in a web UI.
+
+<div class="walk" data-title="Play the flow: from DAG file to finished run" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Write the DAG</span><span class="ar"></span><span class="bx c-ghost">2. Parse</span><span class="ar"></span><span class="bx c-ghost">3. Schedule</span><span class="ar"></span><span class="bx c-ghost">4. Execute tasks</span><span class="ar"></span><span class="bx c-ghost">5. Observe</span></div><div class="dg-row"><span class="bx c-ghost left"><code>@dag(schedule='@daily') … extract() >> transform() >> load()</code></span></div></div>
+<p class="say" markdown="1">A Python file in the `dags/` folder defines tasks and order.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write the DAG</span><span class="ar hot"></span><span class="bx c-yellow">2. Parse</span><span class="ar"></span><span class="bx c-ghost">3. Schedule</span><span class="ar"></span><span class="bx c-ghost">4. Execute tasks</span><span class="ar"></span><span class="bx c-ghost">5. Observe</span></div><div class="dg-row"><span class="bx c-ghost left"><code>DAG processor reads dags/*.py</code></span></div></div>
+<p class="say" markdown="1">Airflow parses the file and stores the DAG structure.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write the DAG</span><span class="ar"></span><span class="bx c-green">2. Parse</span><span class="ar hot"></span><span class="bx c-yellow">3. Schedule</span><span class="ar"></span><span class="bx c-ghost">4. Execute tasks</span><span class="ar"></span><span class="bx c-ghost">5. Observe</span></div><div class="dg-row"><span class="bx c-ghost left"><code>logical date 2026-03-04 → run at end of interval</code></span></div></div>
+<p class="say" markdown="1">The scheduler creates a DAG run for each interval (logical date).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write the DAG</span><span class="ar"></span><span class="bx c-green">2. Parse</span><span class="ar"></span><span class="bx c-green">3. Schedule</span><span class="ar hot"></span><span class="bx c-yellow">4. Execute tasks</span><span class="ar"></span><span class="bx c-ghost">5. Observe</span></div><div class="dg-row"><span class="bx c-green">extract ✓</span><span class="bx c-yellow">transform running</span><span class="bx c-ghost">load</span></div></div>
+<p class="say" markdown="1">Workers run each task when its upstream tasks succeed, retrying as configured.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write the DAG</span><span class="ar"></span><span class="bx c-green">2. Parse</span><span class="ar"></span><span class="bx c-green">3. Schedule</span><span class="ar"></span><span class="bx c-green">4. Execute tasks</span><span class="ar hot"></span><span class="bx c-yellow">5. Observe</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Grid view, task logs, XComs</code></span></div></div>
+<p class="say" markdown="1">The UI shows every run, task state and log.</p>
+</div>
+</div>
+
 ## Vocabulary map
 
 | Fabric Data Factory | Airflow | Meaning |
@@ -449,6 +477,16 @@ Fabric has an **Apache Airflow job** item (the next generation of ADF's Workflow
 
 When would a Fabric team use it? When the orchestration logic is complex enough to want real code (heavy branching, many dynamic tasks, reuse across teams) or when the company already has Airflow DAGs to migrate. For most Fabric-native ELT, Data Factory pipelines are simpler.
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Heavy code at DAG top level | Slow parsing; runs on every parse | Put work inside tasks |
+| Passing DataFrames through XCom | Metadata DB bloats, tasks crash | Pass paths/IDs; store data in OneLake/S3 |
+| Using `datetime.now()` inside tasks | Backfills process today, not the logical date | Use the logical date / data interval |
+| `catchup=True` by accident on an old start date | Hundreds of runs start at once | Set `catchup=False` unless you want backfills |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -542,3 +580,10 @@ regional()
 `publish` has the default `all_success` rule, so it runs only when every mapped `process` instance succeeded.
 </details>
 </div>
+
+## Recap
+
+- Airflow DAGs are Python; tasks are operators or `@task` functions; `>>` sets order.
+- Runs are tied to a logical date/data interval, which makes backfills safe.
+- XComs pass small values; sensors wait; dynamic task mapping is Airflow's ForEach.
+- Fabric offers Apache Airflow jobs to run Airflow inside Fabric.

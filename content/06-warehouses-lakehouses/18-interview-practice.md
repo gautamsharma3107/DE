@@ -13,6 +13,34 @@ time: 75 min
 <div class="dg-row"><span class="bx c-yellow">1. Clarify<small>volume, freshness,<br>users, constraints</small></span><span class="ar"></span><span class="bx c-blue">2. Sources &amp; ingest<small>mirror / shortcut / copy</small></span><span class="ar"></span><span class="bx c-purple">3. Layers<small>Bronze · Silver · Gold<br>which item each</small></span><span class="ar"></span><span class="bx c-green">4. Serve<small>star schema,<br>Direct Lake, security</small></span><span class="ar"></span><span class="bx c-red">5. Operate<small>orchestration, quality,<br>monitoring, cost</small></span></div>
 </div>
 
+!!! tip "In plain words"
+    Warehouse/lakehouse interviews test whether you can **pick and justify** a storage design: which
+    item (Lakehouse or Warehouse), which layers, which model (star), and how it stays fast and cheap.
+    Lead with the requirement, then the design, then the trade-off.
+
+<div class="walk" data-title="Play the flow: structure for a design answer" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Requirement</span><span class="ar"></span><span class="bx c-ghost">2. Storage</span><span class="ar"></span><span class="bx c-ghost">3. Model</span><span class="ar"></span><span class="bx c-ghost">4. Performance + cost</span><span class="ar"></span><span class="bx c-ghost">5. Trade-off</span></div><div class="dg-row"><span class="bx c-ghost left"><code>who uses it, how fresh, how big</code></span></div></div>
+<p class="say" markdown="1">Restate the needs.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Requirement</span><span class="ar hot"></span><span class="bx c-yellow">2. Storage</span><span class="ar"></span><span class="bx c-ghost">3. Model</span><span class="ar"></span><span class="bx c-ghost">4. Performance + cost</span><span class="ar"></span><span class="bx c-ghost">5. Trade-off</span></div><div class="dg-row"><span class="bx c-ghost left"><code>OneLake: Lakehouse bronze/silver, Warehouse gold</code></span></div></div>
+<p class="say" markdown="1">Pick items and layers.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Requirement</span><span class="ar"></span><span class="bx c-green">2. Storage</span><span class="ar hot"></span><span class="bx c-yellow">3. Model</span><span class="ar"></span><span class="bx c-ghost">4. Performance + cost</span><span class="ar"></span><span class="bx c-ghost">5. Trade-off</span></div><div class="dg-row"><span class="bx c-ghost left"><code>star schema, grain, SCD2</code></span></div></div>
+<p class="say" markdown="1">Describe Gold.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Requirement</span><span class="ar"></span><span class="bx c-green">2. Storage</span><span class="ar"></span><span class="bx c-green">3. Model</span><span class="ar hot"></span><span class="bx c-yellow">4. Performance + cost</span><span class="ar"></span><span class="bx c-ghost">5. Trade-off</span></div><div class="dg-row"><span class="bx c-ghost left"><code>V-Order, clustering, Direct Lake, incremental</code></span></div></div>
+<p class="say" markdown="1">How it stays fast and cheap.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Requirement</span><span class="ar"></span><span class="bx c-green">2. Storage</span><span class="ar"></span><span class="bx c-green">3. Model</span><span class="ar"></span><span class="bx c-green">4. Performance + cost</span><span class="ar hot"></span><span class="bx c-yellow">5. Trade-off</span></div><div class="dg-row"><span class="bx c-ghost left"><code>"I chose X over Y because…"</code></span></div></div>
+<p class="say" markdown="1">Show judgement.</p>
+</div>
+</div>
+
 ## Concepts
 
 <div class="q" markdown="1">
@@ -238,6 +266,14 @@ A company runs a 15 TB Synapse dedicated pool (DW3000c, 24×7), ADF pipelines an
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Listing features without a decision | No clear answer | Make a recommendation |
+| Skipping the grain | Model looks vague | State the fact grain explicitly |
+
+
 ## Self-check
 
 Before moving on, make sure you can explain each of these without notes:
@@ -251,5 +287,11 @@ Before moving on, make sure you can explain each of these without notes:
 | ☐ | Bronze/Silver/Gold rules, SCD2, surrogate keys, Direct Lake |
 | ☐ | Snowflake virtual warehouses, Databricks Unity Catalog, BigQuery slots and partitioning, Redshift dist/sort keys, Synapse pools |
 | ☐ | Five cost levers that work on any platform |
+
+## Recap
+
+- Answer: requirement → storage → model → performance/cost → trade-off.
+- Know Delta internals, OneLake, shortcuts/mirroring, Lakehouse vs Warehouse, medallion and Direct Lake.
+- Be able to map Fabric to Snowflake, Databricks, BigQuery, Redshift and Synapse.
 
 **Next section:** Data Modeling: every pattern behind the Gold layer, from grain and SCDs to bridge tables and Data Vault.

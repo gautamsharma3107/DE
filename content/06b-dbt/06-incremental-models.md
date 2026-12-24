@@ -8,6 +8,34 @@ time: 60 min
 
 When a fact table reaches hundreds of millions of rows, rebuilding it every night wastes hours and capacity. An **incremental model** builds the table once, then on each later run processes **only new or changed rows** and merges them in. It's the most important performance tool in dbt, and the most common source of subtle bugs. This lesson shows both.
 
+!!! tip "In plain words"
+    An incremental model **only processes what's new** since the last run, then merges it into the
+    existing table. The first run builds everything; later runs filter with `is_incremental()` and
+    upsert by `unique_key`.
+
+<div class="walk" data-title="Play the flow: run 1 vs run 2 of an incremental model" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Run 1</span><span class="ar"></span><span class="bx c-ghost">2. Run 2 starts</span><span class="ar"></span><span class="bx c-ghost">3. Filter new rows</span><span class="ar"></span><span class="bx c-ghost">4. Merge</span><span class="ar"></span><span class="bx c-ghost">5. Full refresh</span></div><div class="dg-row"><span class="bx c-ghost left"><code>table doesn't exist → CREATE TABLE AS full SELECT</code></span></div></div>
+<p class="say" markdown="1">First run builds all history.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar hot"></span><span class="bx c-yellow">2. Run 2 starts</span><span class="ar"></span><span class="bx c-ghost">3. Filter new rows</span><span class="ar"></span><span class="bx c-ghost">4. Merge</span><span class="ar"></span><span class="bx c-ghost">5. Full refresh</span></div><div class="dg-row"><span class="bx c-ghost left"><code>is_incremental() = true</code></span></div></div>
+<p class="say" markdown="1">The table exists, so the incremental filter turns on.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Run 2 starts</span><span class="ar hot"></span><span class="bx c-yellow">3. Filter new rows</span><span class="ar"></span><span class="bx c-ghost">4. Merge</span><span class="ar"></span><span class="bx c-ghost">5. Full refresh</span></div><div class="dg-row"><span class="bx c-ghost left"><code>where updated_at > (select max(updated_at) from {{ this }})</code></span></div></div>
+<p class="say" markdown="1">Only rows newer than the table's latest are selected.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Run 2 starts</span><span class="ar"></span><span class="bx c-green">3. Filter new rows</span><span class="ar hot"></span><span class="bx c-yellow">4. Merge</span><span class="ar"></span><span class="bx c-ghost">5. Full refresh</span></div><div class="dg-row"><span class="bx c-ghost left"><code>MERGE target USING tmp ON order_id (unique_key)</code></span></div></div>
+<p class="say" markdown="1">New rows inserted, changed rows updated.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Run 2 starts</span><span class="ar"></span><span class="bx c-green">3. Filter new rows</span><span class="ar"></span><span class="bx c-green">4. Merge</span><span class="ar hot"></span><span class="bx c-yellow">5. Full refresh</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dbt run --full-refresh -s fct_orders</code></span></div></div>
+<p class="say" markdown="1">Rebuild from scratch when logic changes.</p>
+</div>
+</div>
+
 ## The anatomy of an incremental model
 
 ```sql
@@ -154,6 +182,33 @@ Pair it with a `unique` test on `order_id` (lesson 9).
 - The logic needs **all history** for each row (running totals over all time, "first order ever" flags): an incremental batch only sees new rows, so the results go wrong. Use a table, or restructure.
 - Upstream data is regularly **rewritten** in the past (corrections months back): you'll need wide lookbacks or frequent full refreshes anyway.
 
+## Worked example
+
+```sql
+{{ config(materialized='incremental', unique_key='order_id', incremental_strategy='merge') }}
+
+select order_id, customer_id, amount, updated_at
+from {{ ref('stg_orders') }}
+{% if is_incremental() %}
+  where updated_at > (select max(updated_at) from {{ this }})
+{% endif %}
+```
+
+| Run | Rows selected | Table after |
+|---|---|---|
+| 1 (empty table) | 1,000,000 (all) | 1,000,000 |
+| 2 (next day) | 12,400 (10,000 new + 2,400 updated) | 1,010,000 |
+| 2 again (re-run) | 0 | 1,010,000 (idempotent) |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| No `unique_key` with merge | Updated rows duplicated | Set `unique_key` to the business key |
+| Strict `>` with late-arriving data | Late rows skipped forever | Use a lookback window (e.g. `> max - 3 days`) with merge |
+| Changing logic without `--full-refresh` | Old rows keep the old logic | Full refresh after logic changes |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -191,5 +246,11 @@ No `unique_key`, so the strategy behaves like append, and the filter uses `order
 "By default they don't: a filter on max(timestamp) skips rows that arrive with an older timestamp. I add a lookback window, for example reprocessing the last three days, and rely on merge with a unique key to make that idempotent. Where possible I filter on ingestion time instead of business time. In dbt 1.9+ microbatch does this with a lookback setting and lets me backfill or retry single days. I also schedule an occasional full refresh and keep a unique test on the key."
 </details>
 </div>
+
+## Recap
+
+- `is_incremental()` + `{{ this }}` filter new rows; `unique_key` enables upserts.
+- Strategies: append, merge, delete+insert (adapter-dependent).
+- Handle late data with a lookback; full-refresh after logic changes.
 
 Next: snapshots, dbt's built-in SCD Type 2.

@@ -8,6 +8,34 @@ time: 60 min
 
 Dimension attributes change: customers move, products get re-categorised, sales reps change region. A **Slowly Changing Dimension (SCD)** strategy decides what happens to history when that happens. The [SQL star schema lesson](../02-sql/15-star-schema-facts-dimensions.html) introduced Types 0–3. Here you'll see **all** the types (0, 1, 2, 3, 4, 6 and 7), watch each one handle the *same* changes, and learn how to pick one per attribute.
 
+!!! tip "In plain words"
+    When a customer moves city, do you **overwrite** the old city (Type 1), **keep both** as separate
+    rows with dates (Type 2), or **keep a "previous city" column** (Type 3)? That choice decides
+    whether old sales stay with the old city or jump to the new one.
+
+<div class="walk" data-title="Play the flow: Asha moves from Pune to Delhi" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Before</span><span class="ar"></span><span class="bx c-ghost">2. Type 1</span><span class="ar"></span><span class="bx c-ghost">3. Type 2</span><span class="ar"></span><span class="bx c-ghost">4. Type 3</span><span class="ar"></span><span class="bx c-ghost">5. Choose per attribute</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>key</th><th>id</th><th>city</th></tr><tr><td>1</td><td>C1</td><td>Pune</td></tr></table></div></div>
+<p class="say" markdown="1">Asha lives in Pune; her old sales point at key 1.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Before</span><span class="ar hot"></span><span class="bx c-yellow">2. Type 1</span><span class="ar"></span><span class="bx c-ghost">3. Type 2</span><span class="ar"></span><span class="bx c-ghost">4. Type 3</span><span class="ar"></span><span class="bx c-ghost">5. Choose per attribute</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>key</th><th>id</th><th>city</th></tr><tr><td>1</td><td>C1</td><td>Delhi</td></tr></table></div></div>
+<p class="say" markdown="1">Overwrite. History lost: old sales now show Delhi.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Before</span><span class="ar"></span><span class="bx c-green">2. Type 1</span><span class="ar hot"></span><span class="bx c-yellow">3. Type 2</span><span class="ar"></span><span class="bx c-ghost">4. Type 3</span><span class="ar"></span><span class="bx c-ghost">5. Choose per attribute</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>key</th><th>id</th><th>city</th><th>valid_to</th><th>current</th></tr><tr><td>1</td><td>C1</td><td>Pune</td><td>2026-03-05</td><td>N</td></tr><tr><td>2</td><td>C1</td><td>Delhi</td><td>9999-12-31</td><td>Y</td></tr></table></div></div>
+<p class="say" markdown="1">New row with a new surrogate key; old sales stay on key 1 (Pune), new sales use key 2.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Before</span><span class="ar"></span><span class="bx c-green">2. Type 1</span><span class="ar"></span><span class="bx c-green">3. Type 2</span><span class="ar hot"></span><span class="bx c-yellow">4. Type 3</span><span class="ar"></span><span class="bx c-ghost">5. Choose per attribute</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>key</th><th>id</th><th>city</th><th>prev_city</th></tr><tr><td>1</td><td>C1</td><td>Delhi</td><td>Pune</td></tr></table></div></div>
+<p class="say" markdown="1">One previous value kept in a column; only one step of history.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Before</span><span class="ar"></span><span class="bx c-green">2. Type 1</span><span class="ar"></span><span class="bx c-green">3. Type 2</span><span class="ar"></span><span class="bx c-green">4. Type 3</span><span class="ar hot"></span><span class="bx c-yellow">5. Choose per attribute</span></div><div class="dg-row"><span class="bx c-ghost left"><code>city: Type 2; email: Type 1; birth date: Type 0</code></span></div></div>
+<p class="say" markdown="1">Mix types in one dimension depending on each attribute's needs.</p>
+</div>
+</div>
+
 ## The story we'll replay
 
 Customer **Anil Traders** (`C-1`) is in **Mumbai** in the **Retail** segment.
@@ -143,6 +171,27 @@ For a normal daily load the current version is usually right, but **late-arrivin
 
 2. **At query time**, analysts just join on `customer_key`. The history is already baked in. For "current" views they filter `is_current = 1` or use Type 6/7 columns.
 
+## Worked example
+
+Sales by city for March, under Type 1 vs Type 2 (Asha bought ₹100 in Feb in Pune, ₹50 in March in Delhi):
+
+| Report | Type 1 | Type 2 |
+|---|---|---|
+| Feb sales, Pune | 0 (moved to Delhi!) | 100 |
+| Feb sales, Delhi | 100 | 0 |
+| Mar sales, Delhi | 50 | 50 |
+
+Type 1 rewrites February's report. Type 2 keeps it as it was, which is usually what finance expects.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Type 2 on every attribute | Dimension explodes with rows | Type 2 only where history matters |
+| Joining facts on the natural key with Type 2 | Fact rows multiply | Join on surrogate key (or natural key + date range) |
+| Overlapping valid_from/valid_to ranges | Double counting | End-date the old row exactly when the new starts |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -183,5 +232,11 @@ Key **27** (Pune): it's valid from 2026-03-15 to 2026-06-09 inclusive. Condition
 "Type 2 keeps full history by adding a new dimension row with a new surrogate key whenever a tracked attribute changes, and closing the old row with valid_to and is_current = 0. Facts keep the key that was valid when they happened, so historical reports don't change. Type 6 adds a Type 1 'current value' column to every version of the row, so one join lets users group either by the value at the time or by today's value, for example sales by the customer's region then vs now. I'd use Type 6 when the business explicitly needs both views; otherwise plain Type 2 plus an is_current filter is simpler."
 </details>
 </div>
+
+## Recap
+
+- Type 0 fixed, 1 overwrite, 2 new row, 3 previous column; 4–7 are hybrids.
+- Choose per attribute.
+- Facts store the surrogate key valid at the time of the event.
 
 Next: building Type 2 for real in Fabric, with T-SQL MERGE and Delta Lake MERGE.

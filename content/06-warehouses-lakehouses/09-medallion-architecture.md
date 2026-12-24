@@ -8,6 +8,34 @@ time: 55 min
 
 A lakehouse can hold anything, which is exactly why it can turn into a mess. The **medallion architecture** is a simple, widely used convention for organising it into three layers of increasing quality: **🥉 Bronze → 🥈 Silver → 🥇 Gold**. Microsoft recommends it for Fabric, Databricks invented the name, and you'll be asked about it in almost every data engineering interview.
 
+!!! tip "In plain words"
+    Bronze, Silver, Gold are **quality levels**, like raw ore → refined metal → finished jewellery.
+    Bronze keeps exactly what arrived, Silver makes it clean and trustworthy, Gold shapes it for a
+    specific use (usually a star schema for reports).
+
+<div class="walk" data-title="Play the flow: one order through the layers" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Source</span><span class="ar"></span><span class="bx c-ghost">2. Bronze</span><span class="ar"></span><span class="bx c-ghost">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Consumers</span></div><div class="dg-row"><span class="bx c-ghost left"><code>{"id":"o-17","cust":" C9 ","amt":"12.50","ts":"2026-03-05T10:02Z"}</code></span></div></div>
+<p class="say" markdown="1">An order arrives as JSON.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar hot"></span><span class="bx c-yellow">2. Bronze</span><span class="ar"></span><span class="bx c-ghost">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Consumers</span></div><div class="dg-row"><span class="bx c-ghost left"><code>bronze_orders: raw JSON + _ingested_at + _source_file</code></span></div></div>
+<p class="say" markdown="1">Stored as received (append-only), with audit columns.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar hot"></span><span class="bx c-yellow">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Consumers</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>order_id</th><th>customer_id</th><th>amount</th><th>order_ts</th></tr><tr><td>o-17</td><td>C9</td><td>12.50</td><td>2026-03-05 10:02</td></tr></table></div></div>
+<p class="say" markdown="1">Typed, trimmed, deduped and MERGEd by key.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar"></span><span class="bx c-green">3. Silver</span><span class="ar hot"></span><span class="bx c-yellow">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Consumers</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>date_key</th><th>customer_key</th><th>amount</th></tr><tr><td>20260305</td><td>4412</td><td>12.50</td></tr></table></div></div>
+<p class="say" markdown="1">Fact row with surrogate keys to dimensions.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar"></span><span class="bx c-green">3. Silver</span><span class="ar"></span><span class="bx c-green">4. Gold</span><span class="ar hot"></span><span class="bx c-yellow">5. Consumers</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Power BI, ML features, APIs</code></span></div></div>
+<p class="say" markdown="1">Each consumer reads the layer it needs (usually Gold).</p>
+</div>
+</div>
+
 ## The three layers
 
 <div class="dg">
@@ -186,5 +214,11 @@ You discover Silver parsed dates as MM/dd instead of dd/MM for three months. Des
 "It's a layered way to organise a lakehouse. Bronze holds raw data exactly as received, append-only with ingestion metadata, so we can always replay. Silver is cleaned and conformed: real data types, standard names, deduplicated to one row per entity, validated with bad rows quarantined, and upserted with MERGE so loads are idempotent. Gold is business-ready: star schemas and aggregates in business terms that Power BI and analysts use, with reconciliation tests. In Fabric I usually use lakehouses for Bronze and Silver with Spark notebooks, and a Warehouse or Lakehouse for Gold, orchestrated by a pipeline, with reports only allowed to read Gold."
 </details>
 </div>
+
+## Recap
+
+- Bronze = raw + audit columns, Silver = clean/conformed, Gold = business-ready (often a star).
+- Use separate Lakehouses/Warehouses or schemas per layer.
+- It's a guideline: add or skip layers when it makes sense.
 
 Next: designing the Gold layer as a star schema and serving it with Direct Lake.

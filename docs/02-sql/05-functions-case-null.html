@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › SQL Basics</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="02-sql/05-functions-case-null.html"><h1 id="functions-case-null-handling">Functions, CASE &amp; NULL Handling</h1>
 <p>Functions transform values in each row. Names vary a little between databases; the table shows SQLite (playground) and T-SQL (Fabric Warehouse).</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> functions are little tools that transform one value into another: make text upper-case, round a number, pull the year out of a date. <code>CASE</code> is SQL's if/else. <code>COALESCE</code> swaps a missing value (NULL) for a default. All of them work <strong>row by row</strong>.</p>
+<p><strong>By the end you can:</strong> clean text, do date maths, convert types with CAST, label rows with CASE, and handle NULLs safely.</p>
+</div>
 <h2 id="text-functions">Text functions</h2>
 <table>
 <thead>
@@ -243,6 +247,186 @@ FROM employees;</div>
        'abc' || NULL    AS b,
        COALESCE(5 + NULL, 0) AS c;</div>
 
+<h2 id="watch-functions-work-row-by-row">Watch functions work row by row</h2>
+<p>All the tools from this lesson in one place. Each one runs separately on every row.</p>
+<div class="walk" data-title="Functions run once per row">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-blue">FROM</span><span class="ar"></span><span class="bx round c-ghost">functions, row by row</span><span class="ar"></span><span class="bx round c-ghost">result</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>input rows</caption><tr><th>first_name</th><th>email</th><th>salary</th><th>hire_date</th></tr><tr><td>Priya</td><td>priya@corp.in</td><td>250000</td><td>2015-03-01</td></tr><tr><td>Asha</td><td>asha@corp.in</td><td>170000</td><td>2017-01-10</td></tr><tr><td>Vikram</td><td><i>NULL</i></td><td>120000</td><td>2020-11-23</td></tr><tr><td>Kavya</td><td>kavya@corp.in</td><td>75000</td><td>2022-02-14</td></tr><tr><td>Gautam</td><td>gautam@corp.in</td><td>95000</td><td>2024-01-08</td></tr></table>
+</div>
+</div>
+<p class="say">Start with four raw columns. Notice Vikram has no email (<code>NULL</code>).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-blue">functions, row by row</span><span class="ar"></span><span class="bx round c-ghost">result</span></div>
+<div class="dg-row"><code>UPPER(first_name), COALESCE(email, &#x27;(none)&#x27;)</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>name</th>
+<th>email</th>
+</tr>
+<tr>
+<td>PRIYA</td>
+<td>priya@corp.in</td>
+</tr>
+<tr>
+<td>ASHA</td>
+<td>asha@corp.in</td>
+</tr>
+<tr class="hl-y">
+<td>VIKRAM</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td>KAVYA</td>
+<td>kavya@corp.in</td>
+</tr>
+<tr>
+<td>GAUTAM</td>
+<td>gautam@corp.in</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say"><code>UPPER(first_name)</code> and <code>COALESCE(email, '(none)')</code> are applied to <b>each row separately</b>. COALESCE returns the first non-NULL value, so Vikram gets a placeholder.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-blue">functions, row by row</span><span class="ar"></span><span class="bx round c-ghost">result</span></div>
+<div class="dg-row"><code>strftime(&#x27;%Y&#x27;, hire_date) AS hire_year</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>first_name</th>
+<th>hire_date</th>
+<th>hire_year</th>
+</tr>
+<tr>
+<td>Priya</td>
+<td>2015-03-01</td>
+<td>2015</td>
+</tr>
+<tr>
+<td>Asha</td>
+<td>2017-01-10</td>
+<td>2017</td>
+</tr>
+<tr>
+<td>Vikram</td>
+<td>2020-11-23</td>
+<td>2020</td>
+</tr>
+<tr>
+<td>Kavya</td>
+<td>2022-02-14</td>
+<td>2022</td>
+</tr>
+<tr>
+<td>Gautam</td>
+<td>2024-01-08</td>
+<td>2024</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Date functions pull pieces out of a date. <code>strftime('%Y', hire_date)</code> (T-SQL: <code>YEAR(hire_date)</code>) gives the year.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">functions, row by row</span><span class="ar"></span><span class="bx round c-blue">result</span></div>
+<div class="dg-row"><code>CASE WHEN salary &gt;= 150000 THEN &#x27;Senior&#x27; WHEN salary &gt;= 100000 THEN &#x27;Mid&#x27; ELSE &#x27;Junior&#x27; END</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>first_name</th>
+<th>salary</th>
+<th>band</th>
+</tr>
+<tr class="hl-p">
+<td>Priya</td>
+<td>250000</td>
+<td>Senior</td>
+</tr>
+<tr class="hl-p">
+<td>Asha</td>
+<td>170000</td>
+<td>Senior</td>
+</tr>
+<tr class="hl-b">
+<td>Vikram</td>
+<td>120000</td>
+<td>Mid</td>
+</tr>
+<tr class="hl-g">
+<td>Kavya</td>
+<td>75000</td>
+<td>Junior</td>
+</tr>
+<tr class="hl-g">
+<td>Gautam</td>
+<td>95000</td>
+<td>Junior</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say"><code>CASE</code> checks the WHEN lines from top to bottom and stops at the first TRUE one. Each row gets exactly one label.</p>
+</div>
+</div>
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p>Every query here really runs. Press <strong>Run</strong> on the wrong version to see the problem, then run the fix. (If you change data, press <strong>Reset DB</strong> afterwards.)</p>
+<h3 id="1-null-in-arithmetic-or-string-concatenation">1. NULL in arithmetic or string concatenation</h3>
+<p>Anything combined with NULL becomes NULL. Vikram has no email, so his whole contact string disappears.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT first_name || ' &lt;' || email || '>' AS contact FROM employees WHERE emp_id IN (3, 4);</div>
+
+<p><strong>✅ Right:</strong> Wrap the nullable column in COALESCE:</p>
+<div class="sqlplay">SELECT first_name || ' &lt;' || COALESCE(email, 'no email') || '>' AS contact FROM employees WHERE emp_id IN (3, 4);</div>
+
+<h3 id="2-case-conditions-in-the-wrong-order">2. CASE conditions in the wrong order</h3>
+<p>CASE stops at the <strong>first</strong> TRUE branch. Put the most specific condition first, or the broad one swallows everything.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT first_name, salary,
+  CASE WHEN salary >= 100000 THEN 'Mid'
+       WHEN salary >= 150000 THEN 'Senior'
+       ELSE 'Junior' END AS band
+FROM employees;</div>
+
+<p><strong>✅ Right:</strong> Check the highest band first. (In the wrong version nobody is ever 'Senior'.)</p>
+<div class="sqlplay">SELECT first_name, salary,
+  CASE WHEN salary >= 150000 THEN 'Senior'
+       WHEN salary >= 100000 THEN 'Mid'
+       ELSE 'Junior' END AS band
+FROM employees;</div>
+
+<h3 id="3-forgetting-else">3. Forgetting ELSE</h3>
+<p>With no ELSE, rows that match nothing get NULL, which then disappears from filters and counts.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT first_name, CASE WHEN dept_id = 1 THEN 'Eng' WHEN dept_id = 2 THEN 'Data' END AS team FROM employees;</div>
+
+<p><strong>✅ Right:</strong> Add an ELSE so every row gets a label:</p>
+<div class="sqlplay">SELECT first_name, CASE WHEN dept_id = 1 THEN 'Eng' WHEN dept_id = 2 THEN 'Data' ELSE 'Other' END AS team FROM employees;</div>
+
+<h3 id="4-dividing-by-zero">4. Dividing by zero</h3>
+<p>In SQL Server and Fabric, dividing by zero is an error that stops the whole query (SQLite and MySQL quietly return NULL). <code>NULLIF(x, 0)</code> turns a zero into NULL, and dividing by NULL gives NULL instead of crashing.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT 100 / 0 AS boom;   -- error on SQL Server / Fabric</div>
+
+<p><strong>✅ Right:</strong></p>
+<div class="sqlplay">SELECT 100 / NULLIF(0, 0) AS safe;</div>
+
+<h3 id="5-comparing-dates-stored-as-text-in-the-wrong-format">5. Comparing dates stored as text in the wrong format</h3>
+<p>Text dates only compare correctly in <code>YYYY-MM-DD</code> form. <code>'03/01/2024' &gt; '12/31/2023'</code> is FALSE as text. Store real DATE types, or convert with CAST/TO_DATE first.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT '03/01/2024' > '12/31/2023' AS looks_right;</div>
+
+<p><strong>✅ Right:</strong></p>
+<div class="sqlplay">SELECT '2024-03-01' > '2023-12-31' AS iso_dates_work;</div>
+
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-clean-customer-names-easy">1. Clean customer names <span class="tag easy">Easy</span></h4>
@@ -336,7 +520,31 @@ FROM employees;</div>
 <li><code>CAST</code> / <code>TRY_CAST</code> change types.</li>
 <li><code>CASE WHEN … THEN … ELSE … END</code> is SQL's if/else.</li>
 <li><code>COALESCE</code> replaces NULLs; <code>NULLIF</code> avoids divide-by-zero; NULL in maths gives NULL.</li>
-</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/05-functions-case-null.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/04-order-by-limit.html">← ORDER BY, LIMIT &amp; TOP</a><a class="next" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</ul>
+<h3 id="cheat-card">Cheat card</h3>
+<div class="highlight"><pre><span></span><code><span class="k">UPPER</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w">  </span><span class="k">LOWER</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w">  </span><span class="k">TRIM</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w">  </span><span class="k">LENGTH</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w">  </span><span class="n">SUBSTR</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="k">start</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">)</span><span class="w">  </span><span class="k">REPLACE</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span>
+<span class="n">ROUND</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w">  </span><span class="k">ABS</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w">  </span><span class="k">CAST</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">INTEGER</span><span class="p">)</span>
+<span class="c1">-- dates: SQLite strftime('%Y', d) / date(d, '+7 days')</span>
+<span class="c1">--        T-SQL  YEAR(d), DATEADD(day, 7, d), DATEDIFF(day, a, b)</span>
+<span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">cond1</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">cond2</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">END</span><span class="w">   </span><span class="c1">-- first TRUE wins</span>
+<span class="k">COALESCE</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="k">default</span><span class="p">)</span><span class="w">        </span><span class="c1">-- first non-NULL</span>
+<span class="k">NULLIF</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w">                </span><span class="c1">-- x, or NULL if x = 0 (safe division)</span>
+</code></pre></div>
+
+<h3 id="check-yourself">Check yourself</h3>
+<p>Answer in your head first, then open the answer.</p>
+<details class="solution">
+<summary>What does COALESCE(NULL, NULL, 'c', 'd') return?</summary>
+<p><code>'c'</code>, the first non-NULL argument.</p>
+</details>
+<details class="solution">
+<summary>What is 10 + NULL?</summary>
+<p>NULL. Any arithmetic with NULL gives NULL.</p>
+</details>
+<details class="solution">
+<summary>If two WHEN branches are both TRUE for a row, which result does CASE return?</summary>
+<p>The first one, top to bottom.</p>
+</details></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/05-functions-case-null.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/04-order-by-limit.html">← ORDER BY, LIMIT &amp; TOP</a><a class="next" href="../02-sql/06-aggregates-group-by.html">Aggregates, GROUP BY &amp; HAVING →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#text-functions">Text functions</a></li>
 <li><a href="#number-functions">Number functions</a></li>
@@ -344,6 +552,8 @@ FROM employees;</div>
 <li><a href="#cast-change-data-types">CAST: change data types</a></li>
 <li><a href="#case-ifelse-inside-sql">CASE: if/else inside SQL</a></li>
 <li><a href="#null-handling-functions">NULL-handling functions</a></li>
+<li><a href="#watch-functions-work-row-by-row">Watch functions work row by row</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

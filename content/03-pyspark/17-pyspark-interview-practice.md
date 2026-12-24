@@ -12,6 +12,34 @@ Twenty problems in the style of real data-engineering interviews and LeetCode's 
 **How to practise:** build the input with `spark.createDataFrame(...)` (copy the example from the LeetCode page), write your answer, then compare with `.show()`. Say out loud which operations shuffle. Interviewers care as much about *why* as about the code.
 </div>
 
+!!! tip "In plain words"
+    Interviewers want to see a **method**, not just an answer: restate the problem, pick the pattern
+    (filter, aggregate, join, window), write it, then sanity-check edge cases like nulls, ties and
+    duplicates. Practise saying those steps out loud.
+
+<div class="walk" data-title="Play the flow: solving any PySpark interview problem" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Restate</span><span class="ar"></span><span class="bx c-ghost">2. Pick pattern</span><span class="ar"></span><span class="bx c-ghost">3. Write it</span><span class="ar"></span><span class="bx c-ghost">4. Edge cases</span><span class="ar"></span><span class="bx c-ghost">5. Talk performance</span></div><div class="dg-row"><span class="bx c-ghost left"><code>"one row per customer, their latest order"</code></span></div></div>
+<p class="say" markdown="1">Say the output grain in one sentence: what is one row of the answer?</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar hot"></span><span class="bx c-yellow">2. Pick pattern</span><span class="ar"></span><span class="bx c-ghost">3. Write it</span><span class="ar"></span><span class="bx c-ghost">4. Edge cases</span><span class="ar"></span><span class="bx c-ghost">5. Talk performance</span></div><div class="dg-row"><span class="bx c-blue">filter</span><span class="bx c-blue">groupBy</span><span class="bx c-blue">join</span><span class="bx c-blue">window</span></div></div>
+<p class="say" markdown="1">Most problems are one or two of these four patterns.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar"></span><span class="bx c-green">2. Pick pattern</span><span class="ar hot"></span><span class="bx c-yellow">3. Write it</span><span class="ar"></span><span class="bx c-ghost">4. Edge cases</span><span class="ar"></span><span class="bx c-ghost">5. Talk performance</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Window.partitionBy('cust').orderBy(desc('ts'))</code></span></div></div>
+<p class="say" markdown="1">Write the smallest correct code, chaining clear steps.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar"></span><span class="bx c-green">2. Pick pattern</span><span class="ar"></span><span class="bx c-green">3. Write it</span><span class="ar hot"></span><span class="bx c-yellow">4. Edge cases</span><span class="ar"></span><span class="bx c-ghost">5. Talk performance</span></div><div class="dg-row"><span class="bx c-ghost left"><code>nulls? ties? duplicates? empty input?</code></span></div></div>
+<p class="say" markdown="1">Walk through the tricky inputs out loud.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar"></span><span class="bx c-green">2. Pick pattern</span><span class="ar"></span><span class="bx c-green">3. Write it</span><span class="ar"></span><span class="bx c-green">4. Edge cases</span><span class="ar hot"></span><span class="bx c-yellow">5. Talk performance</span></div><div class="dg-row"><span class="bx c-ghost left"><code>shuffles, broadcast, skew</code></span></div></div>
+<p class="say" markdown="1">Finish with one sentence on how it scales: interviewers love this.</p>
+</div>
+</div>
+
 ## Setup
 
 ```python
@@ -461,6 +489,16 @@ A Fabric item storing data in OneLake with a `Files/` area for any files and a `
 
 Use MERGE on a business key (or `replaceWhere` for a date slice) instead of plain append, deduplicate the batch, and track processed files/watermarks in a control table.
 </details>
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Jumping to code without stating the output grain | You solve the wrong problem | Say "one row per X" before writing code |
+| Using `collect()` or Python loops | Signals you don't think distributed | Stay in DataFrame operations |
+| Ignoring ties in "top N" questions | Wrong count of rows returned | Ask about ties; choose `row_number` vs `dense_rank` on purpose |
+| Not mentioning performance | Answer seems junior | Mention shuffles, broadcast joins and skew in one line |
+
 
 ## Recap
 

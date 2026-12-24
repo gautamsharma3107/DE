@@ -8,6 +8,34 @@ time: 50 min
 
 Cloud platforms make it easy to start and just as easy to overspend. A data engineer who can say "I cut our platform bill by 35% without slowing anything down" is very employable. The good news: the same handful of ideas work on every platform. This lesson teaches the universal levers first, then Fabric in detail, then a cheat sheet for the others.
 
+!!! tip "In plain words"
+    Cloud cost is **electricity**: you pay for what's switched on (compute) and what you keep (storage).
+    Most savings come from switching off what's idle, doing less work per run (read less, process only
+    changes), and right-sizing what's left.
+
+<div class="walk" data-title="Play the flow: a cost review loop" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Measure</span><span class="ar"></span><span class="bx c-ghost">2. Remove waste</span><span class="ar"></span><span class="bx c-ghost">3. Do less work</span><span class="ar"></span><span class="bx c-ghost">4. Right-size</span><span class="ar"></span><span class="bx c-ghost">5. Track</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Capacity Metrics app: top items by CU</code></span></div></div>
+<p class="say" markdown="1">Find the few items using most of the capacity.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar hot"></span><span class="bx c-yellow">2. Remove waste</span><span class="ar"></span><span class="bx c-ghost">3. Do less work</span><span class="ar"></span><span class="bx c-ghost">4. Right-size</span><span class="ar"></span><span class="bx c-ghost">5. Track</span></div><div class="dg-row"><span class="bx c-ghost left"><code>idle sessions, duplicate refreshes, unused tables</code></span></div></div>
+<p class="say" markdown="1">Turn off what nobody needs.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar"></span><span class="bx c-green">2. Remove waste</span><span class="ar hot"></span><span class="bx c-yellow">3. Do less work</span><span class="ar"></span><span class="bx c-ghost">4. Right-size</span><span class="ar"></span><span class="bx c-ghost">5. Track</span></div><div class="dg-row"><span class="bx c-ghost left"><code>incremental loads, partition pruning, Direct Lake</code></span></div></div>
+<p class="say" markdown="1">Process only changes; read only needed data.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar"></span><span class="bx c-green">2. Remove waste</span><span class="ar"></span><span class="bx c-green">3. Do less work</span><span class="ar hot"></span><span class="bx c-yellow">4. Right-size</span><span class="ar"></span><span class="bx c-ghost">5. Track</span></div><div class="dg-row"><span class="bx c-ghost left"><code>F64 → F32 + schedule heavy jobs off-peak</code></span></div></div>
+<p class="say" markdown="1">Fit capacity to actual use; smooth peaks.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar"></span><span class="bx c-green">2. Remove waste</span><span class="ar"></span><span class="bx c-green">3. Do less work</span><span class="ar"></span><span class="bx c-green">4. Right-size</span><span class="ar hot"></span><span class="bx c-yellow">5. Track</span></div><div class="dg-row"><span class="bx c-ghost left"><code>monthly cost dashboard + owners</code></span></div></div>
+<p class="say" markdown="1">Keep a dashboard and an owner per workload.</p>
+</div>
+</div>
+
 ## Where the money goes
 
 <div class="dg">
@@ -158,6 +186,26 @@ FROM queryinsights.exec_requests_history
 ORDER BY total_elapsed_time_ms DESC;
 ```
 
+## Worked example
+
+Monthly cost before and after three changes (illustrative):
+
+| Change | Before | After |
+|---|---|---|
+| Full reload of 40 tables nightly → incremental Copy job | 6 h CU/day | 1.2 h |
+| Import-mode refresh 8×/day → Direct Lake | 8 refreshes | 0 refreshes |
+| Interactive sessions left open → session timeout 20 min | ~30% idle | ~5% |
+| **Result** | **F64 at 95% peak** | **fits F32** (half the SKU price) |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Buying a bigger SKU first | Bill doubles; waste remains | Find and remove waste first |
+| Optimising tiny workloads | Effort with no impact | Start with the top 3 consumers |
+| No owner for each workload | Nobody acts on cost reports | Assign owners and review monthly |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -200,5 +248,11 @@ Every overwrite writes a full new copy and keeps the old files for time travel, 
 "I start by measuring: break cost down by workload, team and item using the platform's usage data, like the Fabric Capacity Metrics app or Snowflake account usage, and find the top few items, because usually 20% of jobs drive 80% of cost. Then I apply the standard levers: make queries read less with columnar formats, column selection, partitioning or clustering and compaction; process incrementally instead of full reloads; precompute aggregates for dashboards; right-size compute and make sure nothing idles, with auto-suspend, pausing dev capacities and job clusters; avoid copies with shortcuts or mirroring; and clean up storage with VACUUM and retention. Finally I put guardrails in place, budgets, alerts, quotas and a cost dashboard, so savings stick."
 </details>
 </div>
+
+## Recap
+
+- Pay for compute and storage; compute is usually the big one.
+- Levers: switch off idle, process less, read less, right-size, schedule off-peak.
+- In Fabric: Capacity Metrics app, incremental loads, Direct Lake, session timeouts, pausing capacity.
 
 Next: test yourself with interview questions across the whole section.

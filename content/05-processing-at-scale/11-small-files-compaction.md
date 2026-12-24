@@ -8,6 +8,34 @@ time: 50 min
 
 A Delta table made of 50,000 files of 200 KB holds the same data as one made of 80 files of 128 MB. The second one can be **10–100× faster to read**. This is the **small file problem**, and in lakehouses it's the most common reason a table "got slow over time".
 
+!!! tip "In plain words"
+    Small files are like storing a book as **50,000 loose pages** instead of 80 chapters. The content
+    is the same, but finding and opening each page takes time. Compaction staples the pages back into
+    proper chapters (~128 MB–1 GB files).
+
+<div class="walk" data-title="Play the flow: how small files happen and get fixed" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Frequent appends</span><span class="ar"></span><span class="bx c-ghost">2. Table grows</span><span class="ar"></span><span class="bx c-ghost">3. Slow reads</span><span class="ar"></span><span class="bx c-ghost">4. OPTIMIZE</span><span class="ar"></span><span class="bx c-ghost">5. Prevent</span></div><div class="dg-row"><span class="bx c-ghost left"><code>every 5 min: write 200 KB × 16 tasks</code></span></div></div>
+<p class="say" markdown="1">Streaming and micro-batches write many tiny files.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Frequent appends</span><span class="ar hot"></span><span class="bx c-yellow">2. Table grows</span><span class="ar"></span><span class="bx c-ghost">3. Slow reads</span><span class="ar"></span><span class="bx c-ghost">4. OPTIMIZE</span><span class="ar"></span><span class="bx c-ghost">5. Prevent</span></div><div class="dg-row"><span class="bx c-ghost left"><code>after a month: 140,000 files</code></span></div></div>
+<p class="say" markdown="1">Every read must list and open all of them.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Frequent appends</span><span class="ar"></span><span class="bx c-green">2. Table grows</span><span class="ar hot"></span><span class="bx c-yellow">3. Slow reads</span><span class="ar"></span><span class="bx c-ghost">4. OPTIMIZE</span><span class="ar"></span><span class="bx c-ghost">5. Prevent</span></div><div class="dg-row"><span class="bx c-ghost left"><code>file open overhead > actual reading</code></span></div></div>
+<p class="say" markdown="1">Metadata and open costs dominate; queries slow down.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Frequent appends</span><span class="ar"></span><span class="bx c-green">2. Table grows</span><span class="ar"></span><span class="bx c-green">3. Slow reads</span><span class="ar hot"></span><span class="bx c-yellow">4. OPTIMIZE</span><span class="ar"></span><span class="bx c-ghost">5. Prevent</span></div><div class="dg-row"><span class="bx c-ghost left"><code>OPTIMIZE sales</code></span></div></div>
+<p class="say" markdown="1">Rewrites small files into large ones (bin-packing) in a new Delta version.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Frequent appends</span><span class="ar"></span><span class="bx c-green">2. Table grows</span><span class="ar"></span><span class="bx c-green">3. Slow reads</span><span class="ar"></span><span class="bx c-green">4. OPTIMIZE</span><span class="ar hot"></span><span class="bx c-yellow">5. Prevent</span></div><div class="dg-row"><span class="bx c-ghost left"><code>optimize write + auto compaction</code></span></div></div>
+<p class="say" markdown="1">Write fewer, larger files in the first place, and compact automatically.</p>
+</div>
+</div>
+
 ## Why small files hurt
 
 Every file has a fixed cost before any useful row is read:
@@ -140,6 +168,26 @@ DESCRIBE HISTORY silver_orders;             -- see OPTIMIZE / VACUUM operations 
 | **Gold** | Overwrite / MERGE, read by Power BI | Optimize write + **V-Order**; OPTIMIZE (+ VORDER) after loads |
 
 Schedule `OPTIMIZE`/`VACUUM` **after** nightly loads, not during them: concurrent compaction and writes to the same files can conflict.
+
+## Worked example
+
+Before and after `OPTIMIZE` on a 40 GB table:
+
+| | Files | Avg size | `SELECT COUNT(*) WHERE day = …` |
+|---|---|---|---|
+| Before | 62,000 | 650 KB | 95 s |
+| After `OPTIMIZE` | 320 | 128 MB | 7 s |
+
+Check file counts with `DESCRIBE DETAIL sales` (`numFiles`, `sizeInBytes`). Old files remain until `VACUUM` removes them after the retention period.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Running OPTIMIZE after every tiny append | Wasted compute rewriting the same data | Schedule it (e.g. nightly) or use auto compaction |
+| VACUUM right after OPTIMIZE with 0 retention | Breaks time travel and running readers | Keep the default retention |
+| `repartition(1000)` before writing small data | 1000 tiny files | Size output by data volume, or rely on optimize write |
+
 
 ## Practice
 

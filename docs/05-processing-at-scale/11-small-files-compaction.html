@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🚀 Processing at Scale › Memory &amp; Data Problems</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="05-processing-at-scale/11-small-files-compaction.html"><h1 id="the-small-file-problem-and-compaction">The small file problem and compaction</h1>
 <p>A Delta table made of 50,000 files of 200 KB holds the same data as one made of 80 files of 128 MB. The second one can be <strong>10–100× faster to read</strong>. This is the <strong>small file problem</strong>, and in lakehouses it's the most common reason a table "got slow over time".</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Small files are like storing a book as <strong>50,000 loose pages</strong> instead of 80 chapters. The content
+is the same, but finding and opening each page takes time. Compaction staples the pages back into
+proper chapters (~128 MB–1 GB files).</p>
+</div>
+<div class="walk" data-title="Play the flow: how small files happen and get fixed">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Frequent appends</span><span class="ar"></span><span class="bx c-ghost">2. Table grows</span><span class="ar"></span><span class="bx c-ghost">3. Slow reads</span><span class="ar"></span><span class="bx c-ghost">4. OPTIMIZE</span><span class="ar"></span><span class="bx c-ghost">5. Prevent</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>every 5 min: write 200 KB × 16 tasks</code></span></div>
+</div>
+<p class="say">Streaming and micro-batches write many tiny files.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Frequent appends</span><span class="ar hot"></span><span class="bx c-yellow">2. Table grows</span><span class="ar"></span><span class="bx c-ghost">3. Slow reads</span><span class="ar"></span><span class="bx c-ghost">4. OPTIMIZE</span><span class="ar"></span><span class="bx c-ghost">5. Prevent</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>after a month: 140,000 files</code></span></div>
+</div>
+<p class="say">Every read must list and open all of them.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Frequent appends</span><span class="ar"></span><span class="bx c-green">2. Table grows</span><span class="ar hot"></span><span class="bx c-yellow">3. Slow reads</span><span class="ar"></span><span class="bx c-ghost">4. OPTIMIZE</span><span class="ar"></span><span class="bx c-ghost">5. Prevent</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>file open overhead &gt; actual reading</code></span></div>
+</div>
+<p class="say">Metadata and open costs dominate; queries slow down.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Frequent appends</span><span class="ar"></span><span class="bx c-green">2. Table grows</span><span class="ar"></span><span class="bx c-green">3. Slow reads</span><span class="ar hot"></span><span class="bx c-yellow">4. OPTIMIZE</span><span class="ar"></span><span class="bx c-ghost">5. Prevent</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>OPTIMIZE sales</code></span></div>
+</div>
+<p class="say">Rewrites small files into large ones (bin-packing) in a new Delta version.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Frequent appends</span><span class="ar"></span><span class="bx c-green">2. Table grows</span><span class="ar"></span><span class="bx c-green">3. Slow reads</span><span class="ar"></span><span class="bx c-green">4. OPTIMIZE</span><span class="ar hot"></span><span class="bx c-yellow">5. Prevent</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>optimize write + auto compaction</code></span></div>
+</div>
+<p class="say">Write fewer, larger files in the first place, and compact automatically.</p>
+</div>
+</div>
 <h2 id="why-small-files-hurt">Why small files hurt</h2>
 <p>Every file has a fixed cost before any useful row is read:</p>
 <div class="dg">
@@ -256,6 +299,60 @@
 </tbody>
 </table>
 <p>Schedule <code>OPTIMIZE</code>/<code>VACUUM</code> <strong>after</strong> nightly loads, not during them: concurrent compaction and writes to the same files can conflict.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Before and after <code>OPTIMIZE</code> on a 40 GB table:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Files</th>
+<th>Avg size</th>
+<th><code>SELECT COUNT(*) WHERE day = …</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before</td>
+<td>62,000</td>
+<td>650 KB</td>
+<td>95 s</td>
+</tr>
+<tr>
+<td>After <code>OPTIMIZE</code></td>
+<td>320</td>
+<td>128 MB</td>
+<td>7 s</td>
+</tr>
+</tbody>
+</table>
+<p>Check file counts with <code>DESCRIBE DETAIL sales</code> (<code>numFiles</code>, <code>sizeInBytes</code>). Old files remain until <code>VACUUM</code> removes them after the retention period.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Running OPTIMIZE after every tiny append</td>
+<td>Wasted compute rewriting the same data</td>
+<td>Schedule it (e.g. nightly) or use auto compaction</td>
+</tr>
+<tr>
+<td>VACUUM right after OPTIMIZE with 0 retention</td>
+<td>Breaks time travel and running readers</td>
+<td>Keep the default retention</td>
+</tr>
+<tr>
+<td><code>repartition(1000)</code> before writing small data</td>
+<td>1000 tiny files</td>
+<td>Size output by data volume, or rely on optimize write</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-diagnose-easy">1. Diagnose <span class="tag easy">Easy</span></h4>
@@ -294,6 +391,8 @@
 <li><a href="#three-lines-of-defence">Three lines of defence</a></li>
 <li><a href="#vacuum-deleting-the-old-files">VACUUM: deleting the old files</a></li>
 <li><a href="#a-maintenance-plan-by-layer">A maintenance plan by layer</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

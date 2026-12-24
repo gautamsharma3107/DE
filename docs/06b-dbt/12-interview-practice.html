@@ -33,6 +33,49 @@
 <div class="dg-row"><span class="bx c-ghost">sources +<br>freshness</span><span class="ar"></span><span class="bx c-blue">staging<small>1:1 clean-up</small></span><span class="ar"></span><span class="bx c-purple">intermediate<small>shared logic</small></span><span class="ar"></span><span class="bx c-yellow">marts<small>stars, incremental,<br>snapshots</small></span><span class="ar"></span><span class="bx c-green">tests + docs + CI<small>build gates, slim CI,<br>Fabric pipeline</small></span></div>
 </div>
 
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>dbt interviews check that you understand <strong>why</strong> dbt exists (SQL as software: refs, DAG, tests, CI),
+the trade-offs between materializations, how incremental models and snapshots work, and how you'd
+run dbt in production.</p>
+</div>
+<div class="walk" data-title="Play the flow: answering a dbt scenario question">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Restate</span><span class="ar"></span><span class="bx c-ghost">2. Diagnose</span><span class="ar"></span><span class="bx c-ghost">3. Propose</span><span class="ar"></span><span class="bx c-ghost">4. Protect</span><span class="ar"></span><span class="bx c-ghost">5. Operate</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>"fct_events rebuild takes 2 hours"</code></span></div>
+</div>
+<p class="say">Say the problem in one line.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar hot"></span><span class="bx c-yellow">2. Diagnose</span><span class="ar"></span><span class="bx c-ghost">3. Propose</span><span class="ar"></span><span class="bx c-ghost">4. Protect</span><span class="ar"></span><span class="bx c-ghost">5. Operate</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>table materialization on 900 M rows</code></span></div>
+</div>
+<p class="say">Name the cause.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar"></span><span class="bx c-green">2. Diagnose</span><span class="ar hot"></span><span class="bx c-yellow">3. Propose</span><span class="ar"></span><span class="bx c-ghost">4. Protect</span><span class="ar"></span><span class="bx c-ghost">5. Operate</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>incremental + merge + 3-day lookback</code></span></div>
+</div>
+<p class="say">Give the dbt-native fix.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar"></span><span class="bx c-green">2. Diagnose</span><span class="ar"></span><span class="bx c-green">3. Propose</span><span class="ar hot"></span><span class="bx c-yellow">4. Protect</span><span class="ar"></span><span class="bx c-ghost">5. Operate</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>unique + not_null tests, full-refresh plan</code></span></div>
+</div>
+<p class="say">Add tests and an escape hatch.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar"></span><span class="bx c-green">2. Diagnose</span><span class="ar"></span><span class="bx c-green">3. Propose</span><span class="ar"></span><span class="bx c-green">4. Protect</span><span class="ar hot"></span><span class="bx c-yellow">5. Operate</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>slim CI, scheduled dbt build, alerts</code></span></div>
+</div>
+<p class="say">Explain how it runs safely in prod.</p>
+</div>
+</div>
 <h2 id="fundamentals">Fundamentals</h2>
 <div class="q">
 <h4 id="1-what-is-dbt-and-what-problem-does-it-solve-easy">1. What is dbt and what problem does it solve? <span class="tag easy">Easy</span></h4>
@@ -216,6 +259,28 @@
 </ol>
 </details>
 </div>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Describing dbt as an ETL tool</td>
+<td>It doesn't extract or load</td>
+<td>"The transformation layer in ELT"</td>
+</tr>
+<tr>
+<td>Not knowing <code>ref</code> vs <code>source</code></td>
+<td>Basic gap</td>
+<td>ref = dbt models; source = raw tables</td>
+</tr>
+</tbody>
+</table>
 <h2 id="self-check">Self-check</h2>
 <table>
 <thead>
@@ -263,6 +328,12 @@
 </tr>
 </tbody>
 </table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Know: models/ref/DAG, sources, materializations, incremental, snapshots, tests, Jinja, CI.</li>
+<li>Answer scenarios: restate → diagnose → propose → protect → operate.</li>
+<li>Fabric specifics: dbt-fabric targets the Warehouse; dbt jobs run inside Fabric.</li>
+</ul>
 <p><strong>Next section:</strong> Cloud: storage, compute, identity and networking, the foundation all of this runs on.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06b-dbt/12-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06b-dbt/11-project-shop-star.html">← Project: build the shop star schema with dbt on Fabric</a><a class="next" href="../07-cloud/01-overview.html">Overview &amp; Roadmap →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#fundamentals">Fundamentals</a></li>
@@ -271,7 +342,9 @@
 <li><a href="#testing-quality">Testing &amp; quality</a></li>
 <li><a href="#engineering-operations">Engineering &amp; operations</a></li>
 <li><a href="#scenarios">Scenarios</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#self-check">Self-check</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

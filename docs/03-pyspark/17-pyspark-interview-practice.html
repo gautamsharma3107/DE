@@ -31,6 +31,49 @@
 <div class="keyidea">
 <p><strong>How to practise:</strong> build the input with <code>spark.createDataFrame(...)</code> (copy the example from the LeetCode page), write your answer, then compare with <code>.show()</code>. Say out loud which operations shuffle. Interviewers care as much about <em>why</em> as about the code.</p>
 </div>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Interviewers want to see a <strong>method</strong>, not just an answer: restate the problem, pick the pattern
+(filter, aggregate, join, window), write it, then sanity-check edge cases like nulls, ties and
+duplicates. Practise saying those steps out loud.</p>
+</div>
+<div class="walk" data-title="Play the flow: solving any PySpark interview problem">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Restate</span><span class="ar"></span><span class="bx c-ghost">2. Pick pattern</span><span class="ar"></span><span class="bx c-ghost">3. Write it</span><span class="ar"></span><span class="bx c-ghost">4. Edge cases</span><span class="ar"></span><span class="bx c-ghost">5. Talk performance</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>"one row per customer, their latest order"</code></span></div>
+</div>
+<p class="say">Say the output grain in one sentence: what is one row of the answer?</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar hot"></span><span class="bx c-yellow">2. Pick pattern</span><span class="ar"></span><span class="bx c-ghost">3. Write it</span><span class="ar"></span><span class="bx c-ghost">4. Edge cases</span><span class="ar"></span><span class="bx c-ghost">5. Talk performance</span></div>
+<div class="dg-row"><span class="bx c-blue">filter</span><span class="bx c-blue">groupBy</span><span class="bx c-blue">join</span><span class="bx c-blue">window</span></div>
+</div>
+<p class="say">Most problems are one or two of these four patterns.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar"></span><span class="bx c-green">2. Pick pattern</span><span class="ar hot"></span><span class="bx c-yellow">3. Write it</span><span class="ar"></span><span class="bx c-ghost">4. Edge cases</span><span class="ar"></span><span class="bx c-ghost">5. Talk performance</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Window.partitionBy('cust').orderBy(desc('ts'))</code></span></div>
+</div>
+<p class="say">Write the smallest correct code, chaining clear steps.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar"></span><span class="bx c-green">2. Pick pattern</span><span class="ar"></span><span class="bx c-green">3. Write it</span><span class="ar hot"></span><span class="bx c-yellow">4. Edge cases</span><span class="ar"></span><span class="bx c-ghost">5. Talk performance</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>nulls? ties? duplicates? empty input?</code></span></div>
+</div>
+<p class="say">Walk through the tricky inputs out loud.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar"></span><span class="bx c-green">2. Pick pattern</span><span class="ar"></span><span class="bx c-green">3. Write it</span><span class="ar"></span><span class="bx c-green">4. Edge cases</span><span class="ar hot"></span><span class="bx c-yellow">5. Talk performance</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>shuffles, broadcast, skew</code></span></div>
+</div>
+<p class="say">Finish with one sentence on how it scales: interviewers love this.</p>
+</div>
+</div>
 <h2 id="setup">Setup</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">functions</span> <span class="k">as</span> <span class="n">F</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql.window</span><span class="w"> </span><span class="kn">import</span> <span class="n">Window</span>
@@ -457,6 +500,38 @@
 <summary>10. How would you make a daily load idempotent?</summary>
 <p>Use MERGE on a business key (or <code>replaceWhere</code> for a date slice) instead of plain append, deduplicate the batch, and track processed files/watermarks in a control table.</p>
 </details>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jumping to code without stating the output grain</td>
+<td>You solve the wrong problem</td>
+<td>Say "one row per X" before writing code</td>
+</tr>
+<tr>
+<td>Using <code>collect()</code> or Python loops</td>
+<td>Signals you don't think distributed</td>
+<td>Stay in DataFrame operations</td>
+</tr>
+<tr>
+<td>Ignoring ties in "top N" questions</td>
+<td>Wrong count of rows returned</td>
+<td>Ask about ties; choose <code>row_number</code> vs <code>dense_rank</code> on purpose</td>
+</tr>
+<tr>
+<td>Not mentioning performance</td>
+<td>Answer seems junior</td>
+<td>Mention shuffles, broadcast joins and skew in one line</td>
+</tr>
+</tbody>
+</table>
 <h2 id="recap">Recap</h2>
 <p>You now have patterns for: filtering and projecting, conditional aggregation, as-of joins, top-N with ties, gaps and islands, sessionisation, flattening JSON, reconciliation, and idempotent incremental loads. Next, put it all together in a real Fabric project.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="03-pyspark/17-pyspark-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../03-pyspark/16-delta-lake-fabric.html">← Delta Lake in Fabric: write, MERGE, time travel</a><a class="next" href="../03-pyspark/18-project-medallion-pipeline.html">Project: Bronze → Silver → Gold in Fabric →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
@@ -465,6 +540,7 @@
 <li><a href="#core-medium">Core (Medium)</a></li>
 <li><a href="#data-engineering-scenarios-mediumhard">Data-engineering scenarios (Medium/Hard)</a></li>
 <li><a href="#quick-fire-concept-questions">Quick-fire concept questions</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>
 </div>

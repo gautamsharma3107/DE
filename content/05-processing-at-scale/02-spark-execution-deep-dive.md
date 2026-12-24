@@ -8,6 +8,34 @@ time: 60 min
 
 Section 3 gave you the cast: a **driver** that plans and **executors** that do the work. This lesson follows a single query from the moment you press Run until the last task finishes, so you can reason about *why* a job takes the time it does.
 
+!!! tip "In plain words"
+    When you run a query, Spark acts like a **project manager**: it writes a plan, splits it into
+    phases (stages) wherever data must be exchanged, and hands out one small work order (task) per chunk
+    of data to the workers. Knowing this lets you predict how long a job will take.
+
+<div class="walk" data-title="Play the flow: from one line of code to tasks" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Action</span><span class="ar"></span><span class="bx c-ghost">2. Plan</span><span class="ar"></span><span class="bx c-ghost">3. Stages</span><span class="ar"></span><span class="bx c-ghost">4. Tasks</span><span class="ar"></span><span class="bx c-ghost">5. Waves</span></div><div class="dg-row"><span class="bx c-ghost left"><code>df.groupBy('country').agg(sum('amt')).write.saveAsTable('t')</code></span></div></div>
+<p class="say" markdown="1">An action creates a **job**.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Action</span><span class="ar hot"></span><span class="bx c-yellow">2. Plan</span><span class="ar"></span><span class="bx c-ghost">3. Stages</span><span class="ar"></span><span class="bx c-ghost">4. Tasks</span><span class="ar"></span><span class="bx c-ghost">5. Waves</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Parsed → Analyzed → Optimized → Physical</code></span></div></div>
+<p class="say" markdown="1">Catalyst produces the best physical plan it can.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Action</span><span class="ar"></span><span class="bx c-green">2. Plan</span><span class="ar hot"></span><span class="bx c-yellow">3. Stages</span><span class="ar"></span><span class="bx c-ghost">4. Tasks</span><span class="ar"></span><span class="bx c-ghost">5. Waves</span></div><div class="dg-row"><span class="bx c-blue">Stage 0: scan + partial agg</span><span class="ar">Exchange</span><span class="bx c-purple">Stage 1: final agg + write</span></div></div>
+<p class="say" markdown="1">Each Exchange (shuffle) splits the job into stages.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Action</span><span class="ar"></span><span class="bx c-green">2. Plan</span><span class="ar"></span><span class="bx c-green">3. Stages</span><span class="ar hot"></span><span class="bx c-yellow">4. Tasks</span><span class="ar"></span><span class="bx c-ghost">5. Waves</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Stage 0: 64 tasks (64 file splits); Stage 1: 12 tasks (after AQE)</code></span></div></div>
+<p class="say" markdown="1">One task per partition. Tasks run in waves across available cores.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Action</span><span class="ar"></span><span class="bx c-green">2. Plan</span><span class="ar"></span><span class="bx c-green">3. Stages</span><span class="ar"></span><span class="bx c-green">4. Tasks</span><span class="ar hot"></span><span class="bx c-yellow">5. Waves</span></div><div class="dg-row"><span class="bx c-ghost left"><code>64 tasks / 16 cores = 4 waves</code></span></div></div>
+<p class="say" markdown="1">Run time ≈ waves × task time, plus shuffle and scheduling overhead.</p>
+</div>
+</div>
+
 ## The full cast, with their jobs
 
 <div class="dg">
@@ -150,6 +178,30 @@ With dynamic allocation, when many tasks are pending, Spark requests more execut
 
 !!! note "Driver vs executor sizing"
     The driver rarely needs to be big. It only needs memory for the plan, task metadata, broadcast variables it builds, and whatever you `collect()`. Size **executors** for the data; size the **driver** for what you bring back.
+
+## Worked example
+
+Estimate a run before you press the button:
+
+| Fact | Value |
+|---|---|
+| Input | 8 GB Parquet → ~64 splits of 128 MB |
+| Cores | 2 executors × 8 cores = 16 |
+| Stage 0 | 64 tasks ÷ 16 cores = **4 waves** × ~20 s ≈ 80 s |
+| Shuffle | ~1.5 GB written |
+| Stage 1 | AQE coalesces to ~12 tasks → 1 wave × ~30 s |
+| **Estimate** | **≈ 2 minutes** |
+
+If the real run takes 15 minutes, something's off: a skewed task, spill, or a stage you didn't expect. That's your next investigation.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Confusing jobs, stages and tasks | You misread the Spark UI | Job = action; stage = between shuffles; task = one partition |
+| Too few partitions for the cores | Most cores idle | Have at least 2–3× as many tasks as cores |
+| Hidden actions (`count()` for logging) | Extra full jobs that double run time | Remove debug actions, or cache if you need them |
+
 
 ## Practice
 

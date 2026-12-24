@@ -8,6 +8,34 @@ time: 60 min
 
 Snowflake is the cloud data warehouse you'll see most often in job posts next to Databricks. It runs on AWS, Azure or GCP and is famous for one idea it popularised: **completely separating storage from compute**, so many teams can query the same data with their own independent compute, and you pay for compute by the second only while it runs.
 
+!!! tip "In plain words"
+    Snowflake is a **building with one shared library (storage) and as many reading rooms (virtual
+    warehouses) as you like**. Each team gets its own room that can be resized or switched off, and you
+    pay for rooms only while the lights are on.
+
+<div class="walk" data-title="Play the flow: what happens when you run a query" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Cloud services</span><span class="ar"></span><span class="bx c-ghost">2. Pick warehouse</span><span class="ar"></span><span class="bx c-ghost">3. Prune</span><span class="ar"></span><span class="bx c-ghost">4. Scan + compute</span><span class="ar"></span><span class="bx c-ghost">5. Suspend</span></div><div class="dg-row"><span class="bx c-ghost left"><code>parse, optimise, check result cache</code></span></div></div>
+<p class="say" markdown="1">The services layer plans the query (and may return a cached result instantly).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Cloud services</span><span class="ar hot"></span><span class="bx c-yellow">2. Pick warehouse</span><span class="ar"></span><span class="bx c-ghost">3. Prune</span><span class="ar"></span><span class="bx c-ghost">4. Scan + compute</span><span class="ar"></span><span class="bx c-ghost">5. Suspend</span></div><div class="dg-row"><span class="bx c-ghost left"><code>USE WAREHOUSE wh_bi (size M, auto-resume)</code></span></div></div>
+<p class="say" markdown="1">The virtual warehouse resumes if suspended.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Cloud services</span><span class="ar"></span><span class="bx c-green">2. Pick warehouse</span><span class="ar hot"></span><span class="bx c-yellow">3. Prune</span><span class="ar"></span><span class="bx c-ghost">4. Scan + compute</span><span class="ar"></span><span class="bx c-ghost">5. Suspend</span></div><div class="dg-row"><span class="bx c-ghost left"><code>micro-partition metadata: 3,200 → 40 partitions</code></span></div></div>
+<p class="say" markdown="1">Min/max metadata skips most micro-partitions.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Cloud services</span><span class="ar"></span><span class="bx c-green">2. Pick warehouse</span><span class="ar"></span><span class="bx c-green">3. Prune</span><span class="ar hot"></span><span class="bx c-yellow">4. Scan + compute</span><span class="ar"></span><span class="bx c-ghost">5. Suspend</span></div><div class="dg-row"><span class="bx c-ghost left"><code>read columns from storage, local SSD cache</code></span></div></div>
+<p class="say" markdown="1">Compute nodes read only needed columns and partitions.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Cloud services</span><span class="ar"></span><span class="bx c-green">2. Pick warehouse</span><span class="ar"></span><span class="bx c-green">3. Prune</span><span class="ar"></span><span class="bx c-green">4. Scan + compute</span><span class="ar hot"></span><span class="bx c-yellow">5. Suspend</span></div><div class="dg-row"><span class="bx c-ghost left"><code>AUTO_SUSPEND = 60 s</code></span></div></div>
+<p class="say" markdown="1">Idle warehouses suspend so you stop paying.</p>
+</div>
+</div>
+
 ## Three-layer architecture
 
 <div class="dg">
@@ -204,6 +232,15 @@ Many companies run both. Two Fabric options:
 | Snowpark | Spark notebooks |
 | Secure Data Sharing | Shortcuts, external data sharing |
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Auto-suspend left at long values | Paying for idle warehouses | 60–300 s auto-suspend for most warehouses |
+| Scaling up for concurrency | Bigger isn't more parallel users | Use multi-cluster warehouses for concurrency |
+| Assuming Fabric = Snowflake terms | Confusing "warehouse" meanings | Snowflake warehouse = compute; Fabric Warehouse = an item with data |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -250,5 +287,11 @@ Each use keeps it running ~10 min + 60 min idle ≈ 70 min. 6 × 70 min = 7 hour
 "Snowflake has three layers. Storage keeps all data in compressed columnar micro-partitions on cloud object storage, billed per TB. Compute is virtual warehouses, independent clusters you size from XS upward and pay for per second while running, with auto-suspend and auto-resume, and multi-cluster for concurrency. The cloud services layer handles metadata, optimisation, security and transactions. Because storage and compute are separate, ETL, BI and data science each get their own warehouse on the same data without contention. Metadata on micro-partitions enables pruning, and the immutable storage enables Time Travel, UNDROP and zero-copy cloning."
 </details>
 </div>
+
+## Recap
+
+- Storage, compute (virtual warehouses) and cloud services are separate.
+- Micro-partitions + pruning; three caches; Time Travel + Fail-safe; zero-copy clones.
+- Fabric can mirror Snowflake or use Iceberg interop to work with it.
 
 Next: Databricks, the company that created Delta Lake.
