@@ -8,6 +8,12 @@ time: 90 min
 
 Window functions are the most important "advanced" SQL topic for data engineers and come up in almost every interview.
 
+<div class="keyidea" markdown="1">
+**In plain English:** a window function does a calculation across a group of related rows ("rank within my department", "running total so far", "previous month's value") **without collapsing the rows**, unlike GROUP BY. Every row keeps its identity and gains a new column.
+
+**By the end you can:** rank and number rows, get top-N per group, de-duplicate, compute running totals and moving averages, and compare a row with the previous one.
+</div>
+
 **The key idea:** `GROUP BY` collapses rows into one per group. A **window function** computes across a group of rows **but keeps every row**.
 
 <div class="dg">
@@ -71,6 +77,33 @@ ORDER BY dept_id;</div>
 FROM employees;</div>
 
 Look at Vikram and Meena (both 120000) to see how ties are treated.
+
+### Watch a window function work
+
+PARTITION splits, ORDER sorts, the function numbers. Nothing gets squashed.
+
+<div class="walk" data-title="ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC)" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">FROM</span><span class="ar"></span><span class="bx round c-ghost">PARTITION BY</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY (inside)</span><span class="ar"></span><span class="bx round c-ghost">number the rows</span><span class="ar"></span><span class="bx round c-ghost">filter outside</span></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>salary</th></tr><tr><td>Priya</td><td>1</td><td>250000</td></tr><tr><td>Rahul</td><td>1</td><td>150000</td></tr><tr><td>Asha</td><td>2</td><td>170000</td></tr><tr><td>Vikram</td><td>2</td><td>120000</td></tr><tr><td>Meena</td><td>2</td><td>120000</td></tr><tr><td>Arjun</td><td>3</td><td>110000</td></tr><tr><td>Kavya</td><td>3</td><td>75000</td></tr><tr><td>Rohan</td><td>3</td><td>80000</td></tr><tr><td>Neha</td><td>4</td><td>90000</td></tr></table></div></div>
+<p class="say" markdown="1">Start with the employees who have a department.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-blue">PARTITION BY</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY (inside)</span><span class="ar"></span><span class="bx round c-ghost">number the rows</span><span class="ar"></span><span class="bx round c-ghost">filter outside</span></div><div class="dg-row"><code>PARTITION BY dept_id</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>salary</th></tr><tr class="hl-b"><td>Priya</td><td>1</td><td>250000</td></tr><tr class="hl-b"><td>Rahul</td><td>1</td><td>150000</td></tr><tr class="hl-y"><td>Asha</td><td>2</td><td>170000</td></tr><tr class="hl-y"><td>Vikram</td><td>2</td><td>120000</td></tr><tr class="hl-y"><td>Meena</td><td>2</td><td>120000</td></tr><tr class="hl-g"><td>Arjun</td><td>3</td><td>110000</td></tr><tr class="hl-g"><td>Kavya</td><td>3</td><td>75000</td></tr><tr class="hl-g"><td>Rohan</td><td>3</td><td>80000</td></tr><tr class="hl-p"><td>Neha</td><td>4</td><td>90000</td></tr></table></div></div>
+<p class="say" markdown="1"><b>PARTITION BY dept_id</b> splits rows into groups (colours), like GROUP BY, but <b>nothing is squashed</b>: all 9 rows stay.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">PARTITION BY</span><span class="ar"></span><span class="bx round c-blue">ORDER BY (inside)</span><span class="ar"></span><span class="bx round c-ghost">number the rows</span><span class="ar"></span><span class="bx round c-ghost">filter outside</span></div><div class="dg-row"><code>ORDER BY salary DESC</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>salary</th></tr><tr class="hl-b"><td>Priya</td><td>1</td><td>250000</td></tr><tr class="hl-b"><td>Rahul</td><td>1</td><td>150000</td></tr><tr class="hl-y"><td>Asha</td><td>2</td><td>170000</td></tr><tr class="hl-y"><td>Vikram</td><td>2</td><td>120000</td></tr><tr class="hl-y"><td>Meena</td><td>2</td><td>120000</td></tr><tr class="hl-g"><td>Arjun</td><td>3</td><td>110000</td></tr><tr class="hl-g"><td>Rohan</td><td>3</td><td>80000</td></tr><tr class="hl-g"><td>Kavya</td><td>3</td><td>75000</td></tr><tr class="hl-p"><td>Neha</td><td>4</td><td>90000</td></tr></table></div></div>
+<p class="say" markdown="1"><b>ORDER BY salary DESC</b> sorts the rows <i>inside each partition</i>.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">PARTITION BY</span><span class="ar"></span><span class="bx round c-green">ORDER BY (inside)</span><span class="ar"></span><span class="bx round c-blue">number the rows</span><span class="ar"></span><span class="bx round c-ghost">filter outside</span></div><div class="dg-row"><code>ROW_NUMBER() / RANK() / DENSE_RANK()</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>salary</th><th>rn</th><th>rnk</th><th>drnk</th></tr><tr class="hl-b"><td>Priya</td><td>1</td><td>250000</td><td>1</td><td>1</td><td>1</td></tr><tr class="hl-b"><td>Rahul</td><td>1</td><td>150000</td><td>2</td><td>2</td><td>2</td></tr><tr class="hl-y"><td>Asha</td><td>2</td><td>170000</td><td>1</td><td>1</td><td>1</td></tr><tr class="hl-y"><td>Vikram</td><td>2</td><td>120000</td><td>2</td><td>2</td><td>2</td></tr><tr class="hl-y"><td>Meena</td><td>2</td><td>120000</td><td>3</td><td>2</td><td>2</td></tr><tr class="hl-g"><td>Arjun</td><td>3</td><td>110000</td><td>1</td><td>1</td><td>1</td></tr><tr class="hl-g"><td>Rohan</td><td>3</td><td>80000</td><td>2</td><td>2</td><td>2</td></tr><tr class="hl-g"><td>Kavya</td><td>3</td><td>75000</td><td>3</td><td>3</td><td>3</td></tr><tr class="hl-p"><td>Neha</td><td>4</td><td>90000</td><td>1</td><td>1</td><td>1</td></tr></table></div></div>
+<p class="say" markdown="1">The function numbers rows 1, 2, 3… and <b>restarts at 1</b> in each partition. Compare RANK and DENSE_RANK on the Vikram/Meena tie: ROW_NUMBER breaks it arbitrarily, RANK gives both 2 then skips to 4, DENSE_RANK gives both 2 with no gap.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">PARTITION BY</span><span class="ar"></span><span class="bx round c-green">ORDER BY (inside)</span><span class="ar"></span><span class="bx round c-green">number the rows</span><span class="ar"></span><span class="bx round c-blue">filter outside</span></div><div class="dg-row top nowrap"><table class="dt"><caption>WHERE rn = 1 (outside)</caption><tr><th>first_name</th><th>dept_id</th><th>salary</th><th>rn</th></tr><tr class="hl-b"><td>Priya</td><td>1</td><td>250000</td><td>1</td></tr><tr class="hl-y"><td>Asha</td><td>2</td><td>170000</td><td>1</td></tr><tr class="hl-g"><td>Arjun</td><td>3</td><td>110000</td><td>1</td></tr><tr class="hl-p"><td>Neha</td><td>4</td><td>90000</td><td>1</td></tr></table></div></div>
+<p class="say" markdown="1">Window functions run <b>after</b> WHERE, so you can't write <code>WHERE rn = 1</code> in the same query. Wrap it in a CTE or subquery and filter outside. Result: the top earner of each department.</p>
+</div>
+</div>
 
 ### Top N per group (classic interview question)
 
@@ -194,6 +227,73 @@ FROM → WHERE → GROUP BY → HAVING → window functions → SELECT → ORDER
 ```
 
 So you can use a window over grouped results (`SUM(SUM(x)) OVER ()`), but you can't filter on a window in `WHERE`/`HAVING`; use a CTE.
+
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. Filtering a window function in WHERE
+
+Window functions run after WHERE (and after GROUP BY/HAVING), so the column doesn't exist yet.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name, ROW_NUMBER() OVER (ORDER BY salary DESC) AS rn
+FROM employees WHERE rn &lt;= 3;</div>
+
+**✅ Right:** Compute it in a CTE, filter outside. (Snowflake, Databricks and BigQuery also offer `QUALIFY`; Fabric Warehouse does not.)
+
+<div class="sqlplay">WITH r AS (
+  SELECT first_name, ROW_NUMBER() OVER (ORDER BY salary DESC) AS rn FROM employees
+)
+SELECT * FROM r WHERE rn &lt;= 3;</div>
+
+### 2. ROW_NUMBER when you need ties
+
+ROW_NUMBER always gives unique numbers, so tied rows get different ranks at random. For "highest salary" questions use DENSE_RANK (or RANK).
+
+**❌ Wrong:**
+
+<div class="sqlplay">WITH r AS (SELECT first_name, dept_id, salary, ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn FROM employees)
+SELECT * FROM r WHERE dept_id = 2 AND rn = 2;</div>
+
+**✅ Right:** Vikram and Meena tie, so both are 2nd:
+
+<div class="sqlplay">WITH r AS (SELECT first_name, dept_id, salary, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk FROM employees)
+SELECT * FROM r WHERE dept_id = 2 AND rnk = 2;</div>
+
+### 3. LAST_VALUE returns the current row
+
+With ORDER BY, the default frame stops at the **current row**, so LAST_VALUE just returns the row itself. Say the frame explicitly.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name, salary,
+  LAST_VALUE(first_name) OVER (ORDER BY salary) AS lowest_paid_wrong
+FROM employees;</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT first_name, salary,
+  LAST_VALUE(first_name) OVER (ORDER BY salary
+    ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS top_paid
+FROM employees;</div>
+
+### 4. Running total that jumps on ties
+
+With `ORDER BY` and no frame, the default is `RANGE`, which treats tied values as one step. Two people on 120000 both get the same running total. Use `ROWS` for a row-by-row total.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name, salary,
+  SUM(salary) OVER (ORDER BY salary) AS running
+FROM employees;</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT first_name, salary,
+  SUM(salary) OVER (ORDER BY salary, emp_id ROWS UNBOUNDED PRECEDING) AS running
+FROM employees;</div>
 
 ## Practice
 
@@ -354,3 +454,35 @@ LEFT JOIN Activity a
 - `SUM/AVG … OVER (ORDER BY …)` for running totals and moving averages; set the frame with `ROWS BETWEEN`.
 - `LAG`/`LEAD` compare with previous/next rows.
 - Filter on window results using a CTE (or `QUALIFY` where supported).
+
+### Cheat card
+
+```sql
+fn() OVER (PARTITION BY grp ORDER BY col ROWS BETWEEN ... AND ...)
+ROW_NUMBER()   1,2,3,4   (unique)
+RANK()         1,2,2,4   (ties share, then gap)
+DENSE_RANK()   1,2,2,3   (ties share, no gap)
+SUM(x) OVER (ORDER BY d ROWS UNBOUNDED PRECEDING)          -- running total
+AVG(x) OVER (ORDER BY d ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)  -- 3-row moving avg
+LAG(x, 1) OVER (ORDER BY d)   LEAD(x, 1) OVER (ORDER BY d)
+-- filter results in an outer query / CTE (no WHERE on window columns)
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>GROUP BY dept_id vs PARTITION BY dept_id: what's the difference in row count?</summary>
+
+GROUP BY returns one row per department. PARTITION BY keeps every row.
+</details>
+
+<details class="solution" markdown="1"><summary>Salaries 300, 200, 200, 100: what are RANK and DENSE_RANK?</summary>
+
+RANK: 1, 2, 2, 4. DENSE_RANK: 1, 2, 2, 3.
+</details>
+
+<details class="solution" markdown="1"><summary>How do you keep only the latest row per customer?</summary>
+
+`ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC)` in a CTE, then `WHERE rn = 1`.
+</details>

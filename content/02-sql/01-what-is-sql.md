@@ -8,6 +8,12 @@ time: 30 min
 
 **SQL** (Structured Query Language, said "S-Q-L" or "sequel") is the language for working with data stored in **tables**. It's the single most important skill for a data engineer: you'll write SQL in databases, data warehouses, Spark, and Microsoft Fabric every day.
 
+<div class="keyidea" markdown="1">
+**In plain English:** a database is a set of spreadsheets (tables) that a program guards for you. SQL is the language you use to *ask* it questions ("who earns the most?") and to *change* what's stored. You describe the answer you want; the database works out how to get it.
+
+**By the end you can:** explain tables, rows, columns and keys, name the kinds of SQL statements, and run your first query in the built-in editor.
+</div>
+
 ## Databases and tables
 
 A **database** holds **tables**. A table is like a spreadsheet:
@@ -80,6 +86,33 @@ Text and dates go in **single quotes**: `'Delhi'`, `'2024-01-15'`.
 <div class="dg-cap">SQL is <b>declarative</b>: you describe the result, not the steps. The database figures out the fastest way to get it. In Python you'd write the loop yourself; in SQL you don't.</div>
 </div>
 
+### Watch a query run
+
+Press **▶ Play** (or **Next**) to follow one query from your keyboard to the result grid.
+
+<div class="walk" data-title="What happens when you press Run" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">You write SQL</span><span class="ar"></span><span class="bx round c-ghost">Parse</span><span class="ar"></span><span class="bx round c-ghost">Plan</span><span class="ar"></span><span class="bx round c-ghost">Execute</span><span class="ar"></span><span class="bx round c-ghost">Result grid</span></div><div class="dg-row"><code>SELECT first_name, salary FROM employees WHERE dept_id = 2;</code></div></div>
+<p class="say" markdown="1">You type a query in plain text. SQL is <b>declarative</b>: you describe <i>what</i> you want (names and salaries of the Data team), not <i>how</i> to find it.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">You write SQL</span><span class="ar"></span><span class="bx round c-blue">Parse</span><span class="ar"></span><span class="bx round c-ghost">Plan</span><span class="ar"></span><span class="bx round c-ghost">Execute</span><span class="ar"></span><span class="bx round c-ghost">Result grid</span></div><div class="dg-row"><code>SELECT first_name, salary FROM employees WHERE dept_id = 2;</code></div></div>
+<p class="say" markdown="1">The <b>parser</b> checks the grammar and that <code>employees</code>, <code>first_name</code>, <code>salary</code> and <code>dept_id</code> really exist. A typo like <code>SELEC</code> or a wrong column name stops here with an error.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">You write SQL</span><span class="ar"></span><span class="bx round c-green">Parse</span><span class="ar"></span><span class="bx round c-blue">Plan</span><span class="ar"></span><span class="bx round c-ghost">Execute</span><span class="ar"></span><span class="bx round c-ghost">Result grid</span></div><div class="dg-row"><code>Plan: SCAN employees → keep rows where dept_id = 2 → return 2 columns</code></div></div>
+<p class="say" markdown="1">The <b>optimiser</b> picks a plan: read the whole table, or jump straight to the matching rows through an index? You never write this part; the database decides.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">You write SQL</span><span class="ar"></span><span class="bx round c-green">Parse</span><span class="ar"></span><span class="bx round c-green">Plan</span><span class="ar"></span><span class="bx round c-blue">Execute</span><span class="ar"></span><span class="bx round c-ghost">Result grid</span></div><div class="dg-row top nowrap"><table class="dt"><caption>employees (stored on disk)</caption><tr><th>emp_id</th><th>first_name</th><th>dept_id</th><th>salary</th></tr><tr class="hl-x"><td>1</td><td>Priya</td><td>1</td><td>250000</td></tr><tr class="hl-x"><td>2</td><td>Rahul</td><td>1</td><td>150000</td></tr><tr class="hl-g"><td>3</td><td>Asha</td><td>2</td><td>170000</td></tr><tr class="hl-g"><td>4</td><td>Vikram</td><td>2</td><td>120000</td></tr><tr class="hl-g"><td>5</td><td>Meena</td><td>2</td><td>120000</td></tr><tr class="hl-x"><td>6</td><td>Arjun</td><td>3</td><td>110000</td></tr><tr class="hl-x"><td>7</td><td>Kavya</td><td>3</td><td>75000</td></tr><tr class="hl-x"><td>8</td><td>Rohan</td><td>3</td><td>80000</td></tr><tr class="hl-x"><td>9</td><td>Neha</td><td>4</td><td>90000</td></tr><tr class="hl-x"><td>10</td><td>Gautam</td><td><i>NULL</i></td><td>95000</td></tr></table></div></div>
+<p class="say" markdown="1">The <b>engine</b> reads the stored rows. Green rows match <code>dept_id = 2</code>; the rest are skipped.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">You write SQL</span><span class="ar"></span><span class="bx round c-green">Parse</span><span class="ar"></span><span class="bx round c-green">Plan</span><span class="ar"></span><span class="bx round c-green">Execute</span><span class="ar"></span><span class="bx round c-blue">Result grid</span></div><div class="dg-row top nowrap"><table class="dt"><caption>result</caption><tr><th>first_name</th><th>salary</th></tr><tr><td>Asha</td><td>170000</td></tr><tr><td>Vikram</td><td>120000</td></tr><tr><td>Meena</td><td>120000</td></tr></table></div></div>
+<p class="say" markdown="1">You get back a small <b>result grid</b>: only the matching rows and only the columns you asked for. The original table is untouched; a SELECT never changes data.</p>
+</div>
+</div>
+
 ## The kinds of SQL statements
 
 | Group | Purpose | Statements |
@@ -135,9 +168,81 @@ Want to use it in another tool? Download [practice_db.sql](../assets/practice_db
 !!! note "Where Microsoft Fabric fits"
     In Fabric you'll write SQL in the **Warehouse** (full T-SQL, read/write) and the **SQL analytics endpoint** of a Lakehouse (read-only T-SQL over Delta tables). Everything you learn here transfers directly. Sections 6 and onward cover Fabric itself.
 
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. Expecting the table to change after a SELECT
+
+A `SELECT` only *reads*. It builds a brand-new result grid and leaves the stored table exactly as it was. Only `INSERT`, `UPDATE`, `DELETE` (and DDL like `CREATE`/`DROP`) change data.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name, salary * 2 AS doubled FROM employees;</div>
+
+**✅ Right:** Run this second query afterwards: the salaries are still the originals.
+
+<div class="sqlplay">SELECT first_name, salary FROM employees;</div>
+
+### 2. Using double quotes for text
+
+In standard SQL, `'single quotes'` mean a text value and `"double quotes"` mean a *name* (a column or table). SQLite is forgiving, but PostgreSQL and Fabric will say *column "Pune" does not exist*.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT dept_name FROM departments WHERE location = "Pune";</div>
+
+**✅ Right:** Always use single quotes for text and dates.
+
+<div class="sqlplay">SELECT dept_name FROM departments WHERE location = 'Pune';</div>
+
+### 3. Forgetting that names must match exactly
+
+Misspelt table or column names stop the query at the *parse* step. Read the error: it tells you which name it couldn't find. Use the schema reference in the playground lesson.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT firstname FROM employees;</div>
+
+**✅ Right:** The column is called `first_name`.
+
+<div class="sqlplay">SELECT first_name FROM employees;</div>
+
 ## Recap
 
 - Data lives in tables of rows and columns; each column has a type.
 - Primary keys identify rows; foreign keys link tables.
 - `SELECT` reads, DML changes rows, DDL changes structure.
 - Use the live editors on every page to practise.
+
+### Cheat card
+
+```sql
+-- Every query you write in this section has this shape
+SELECT   columns or expressions      -- what to show
+FROM     table                       -- where the rows come from
+WHERE    condition                   -- which rows to keep
+GROUP BY columns                     -- make one row per group
+HAVING   condition on groups         -- which groups to keep
+ORDER BY columns [DESC]              -- sort
+LIMIT    n;                          -- how many rows (T-SQL: SELECT TOP n)
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>What is the difference between a row and a column?</summary>
+
+A **column** is one kind of information with a data type (e.g. `salary`). A **row** is one record, one value per column (e.g. one employee).
+</details>
+
+<details class="solution" markdown="1"><summary>What does a primary key guarantee?</summary>
+
+Every row has a value in that column (NOT NULL) and no two rows share it (UNIQUE), so each row can be identified exactly.
+</details>
+
+<details class="solution" markdown="1"><summary>Which kind of statement is UPDATE: DDL, DML, DCL or TCL?</summary>
+
+**DML** (data manipulation language). It changes rows. DDL changes structure (`CREATE`, `ALTER`, `DROP`).
+</details>

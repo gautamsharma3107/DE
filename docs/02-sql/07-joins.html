@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › SQL Core</span><span class="time">⏱ 70 min</span></div><article class="lesson" data-lesson="02-sql/07-joins.html"><h1 id="joins">JOINs</h1>
 <p>A <strong>join</strong> combines rows from two tables using a matching condition, usually a foreign key = primary key.</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> data is split across tables to avoid repeating it (customers in one, orders in another). A JOIN glues them back together by matching a key, for example <code>orders.customer_id = customers.customer_id</code>. The join type decides what happens to rows that have <strong>no</strong> match.</p>
+<p><strong>By the end you can:</strong> choose between INNER, LEFT, FULL and CROSS joins, find rows with no match, and avoid the two classic join bugs (fan-out and the WHERE-kills-LEFT-JOIN bug).</p>
+</div>
 <div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="p">...</span>
 <span class="k">FROM</span><span class="w"> </span><span class="n">table_a</span><span class="w"> </span><span class="n">a</span>
 <span class="k">JOIN</span><span class="w"> </span><span class="n">table_b</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="k">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="k">key</span><span class="p">;</span>
@@ -83,6 +87,60 @@ LEFT JOIN departments d ON e.dept_id = d.dept_id;</div>
 </div>
 
 <p><code>LEFT JOIN</code> is the most used join in data engineering: "keep all my orders, and add customer info <strong>if</strong> we have it".</p>
+<h3 id="watch-a-left-join-row-by-row">Watch a LEFT JOIN, row by row</h3>
+<p>Each left row looks for partners on the right. Watch one row turn into three, and one row with no partner survive anyway.</p>
+<div class="walk" data-title="LEFT JOIN, one customer at a time">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-blue">FROM customers</span><span class="ar"></span><span class="bx round c-ghost">LEFT JOIN orders ON …</span><span class="ar"></span><span class="bx round c-ghost">result</span></div>
+<div class="dg-row top">
+<table class="dt"><caption>customers (left)</caption><tr><th>customer_id</th><th>name</th></tr><tr><td>1</td><td>Anil Traders</td></tr><tr><td>2</td><td>Sunita Kumar</td></tr><tr><td>4</td><td>Farhan Ali</td></tr><tr><td>8</td><td>Zara Khan</td></tr></table>
+<table class="dt"><caption>orders (right)</caption><tr><th>order_id</th><th>customer_id</th><th>status</th></tr><tr><td>101</td><td>1</td><td>delivered</td></tr><tr><td>102</td><td>2</td><td>delivered</td></tr><tr><td>103</td><td>1</td><td>delivered</td></tr><tr><td>105</td><td>4</td><td>delivered</td></tr><tr><td>107</td><td>2</td><td>delivered</td></tr><tr><td>110</td><td>1</td><td>shipped</td></tr></table>
+</div>
+</div>
+<p class="say">Two tables. We want <b>every</b> customer with their orders, even customers who never ordered. (Showing 4 customers to keep it small.)</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM customers</span><span class="ar"></span><span class="bx round c-blue">LEFT JOIN orders ON …</span><span class="ar"></span><span class="bx round c-ghost">result</span></div>
+<div class="dg-row"><code>ON o.customer_id = c.customer_id</code></div>
+<div class="dg-row top">
+<table class="dt"><caption>customers</caption><tr><th>customer_id</th><th>name</th></tr><tr class="hl-b"><td>1</td><td>Anil Traders</td></tr><tr><td>2</td><td>Sunita Kumar</td></tr><tr><td>4</td><td>Farhan Ali</td></tr><tr><td>8</td><td>Zara Khan</td></tr></table>
+<table class="dt"><caption>orders</caption><tr><th>order_id</th><th>customer_id</th><th>status</th></tr><tr class="hl-b"><td>101</td><td>1</td><td>delivered</td></tr><tr><td>102</td><td>2</td><td>delivered</td></tr><tr class="hl-b"><td>103</td><td>1</td><td>delivered</td></tr><tr><td>105</td><td>4</td><td>delivered</td></tr><tr><td>107</td><td>2</td><td>delivered</td></tr><tr class="hl-b"><td>110</td><td>1</td><td>shipped</td></tr></table>
+</div>
+</div>
+<p class="say">Anil Traders (id 1) matches <b>three</b> orders, so Anil appears <b>three times</b> in the result. One left row can become many: this is called <b>fan-out</b>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM customers</span><span class="ar"></span><span class="bx round c-blue">LEFT JOIN orders ON …</span><span class="ar"></span><span class="bx round c-ghost">result</span></div>
+<div class="dg-row top">
+<table class="dt"><caption>customers</caption><tr><th>customer_id</th><th>name</th></tr><tr><td>1</td><td>Anil Traders</td></tr><tr class="hl-y"><td>2</td><td>Sunita Kumar</td></tr><tr class="hl-g"><td>4</td><td>Farhan Ali</td></tr><tr><td>8</td><td>Zara Khan</td></tr></table>
+<table class="dt"><caption>orders</caption><tr><th>order_id</th><th>customer_id</th><th>status</th></tr><tr><td>101</td><td>1</td><td>delivered</td></tr><tr class="hl-y"><td>102</td><td>2</td><td>delivered</td></tr><tr><td>103</td><td>1</td><td>delivered</td></tr><tr class="hl-g"><td>105</td><td>4</td><td>delivered</td></tr><tr class="hl-y"><td>107</td><td>2</td><td>delivered</td></tr><tr><td>110</td><td>1</td><td>shipped</td></tr></table>
+</div>
+</div>
+<p class="say">Sunita (id 2) matches two orders and Farhan (id 4) matches one.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM customers</span><span class="ar"></span><span class="bx round c-blue">LEFT JOIN orders ON …</span><span class="ar"></span><span class="bx round c-ghost">result</span></div>
+<div class="dg-row top">
+<table class="dt"><caption>customers</caption><tr><th>customer_id</th><th>name</th></tr><tr><td>1</td><td>Anil Traders</td></tr><tr><td>2</td><td>Sunita Kumar</td></tr><tr><td>4</td><td>Farhan Ali</td></tr><tr class="hl-r"><td>8</td><td>Zara Khan</td></tr></table>
+<table class="dt"><caption>orders</caption><tr><th>order_id</th><th>customer_id</th><th>status</th></tr><tr><td>101</td><td>1</td><td>delivered</td></tr><tr><td>102</td><td>2</td><td>delivered</td></tr><tr><td>103</td><td>1</td><td>delivered</td></tr><tr><td>105</td><td>4</td><td>delivered</td></tr><tr><td>107</td><td>2</td><td>delivered</td></tr><tr><td>110</td><td>1</td><td>shipped</td></tr></table>
+</div>
+</div>
+<p class="say">Zara (id 8) matches <b>nothing</b>. An INNER JOIN would drop her. A LEFT JOIN keeps her and fills the order columns with <code>NULL</code>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM customers</span><span class="ar"></span><span class="bx round c-green">LEFT JOIN orders ON …</span><span class="ar"></span><span class="bx round c-blue">result</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>result</caption><tr><th>customer_id</th><th>name</th><th>order_id</th><th>status</th></tr><tr class="hl-b"><td>1</td><td>Anil Traders</td><td>101</td><td>delivered</td></tr><tr class="hl-b"><td>1</td><td>Anil Traders</td><td>103</td><td>delivered</td></tr><tr class="hl-b"><td>1</td><td>Anil Traders</td><td>110</td><td>shipped</td></tr><tr class="hl-y"><td>2</td><td>Sunita Kumar</td><td>102</td><td>delivered</td></tr><tr class="hl-y"><td>2</td><td>Sunita Kumar</td><td>107</td><td>delivered</td></tr><tr class="hl-g"><td>4</td><td>Farhan Ali</td><td>105</td><td>delivered</td></tr><tr class="hl-r"><td>8</td><td>Zara Khan</td><td><i>NULL</i></td><td><i>NULL</i></td></tr></table>
+</div>
+</div>
+<p class="say">Result: 7 rows. Every customer is present; the NULL row is how you spot "customers with no orders" (<code>WHERE o.order_id IS NULL</code>, the anti-join).</p>
+</div>
+</div>
 <h3 id="anti-join-rows-with-no-match">Anti-join: rows with NO match</h3>
 <p>LEFT JOIN + <code>WHERE right.key IS NULL</code> finds rows that are missing on the other side. Perfect for data quality checks:</p>
 <div class="sqlplay">-- Customers who never placed an order
@@ -267,6 +325,58 @@ LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'delivered';<
 <p class="say">Each table is read only <strong>once</strong>: O(n + m) instead of the O(n × m) of comparing every pair. This is the Python "set lookup instead of inner loop" trick from the Big-O lesson, inside the database.</p>
 </div>
 </div>
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p>Every query here really runs. Press <strong>Run</strong> on the wrong version to see the problem, then run the fix. (If you change data, press <strong>Reset DB</strong> afterwards.)</p>
+<h3 id="1-filtering-the-right-table-in-where-after-a-left-join">1. Filtering the right table in WHERE after a LEFT JOIN</h3>
+<p>WHERE runs after the join. Customers with no orders have <code>o.status = NULL</code>, which fails the filter, so your LEFT JOIN silently becomes an INNER JOIN.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT c.name, o.order_id FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE o.status = 'delivered';</div>
+
+<p><strong>✅ Right:</strong> Put conditions on the right-hand table <strong>in the ON clause</strong>. Now every customer stays:</p>
+<div class="sqlplay">SELECT c.name, o.order_id FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'delivered';</div>
+
+<h3 id="2-summing-after-a-fan-out">2. Summing after a fan-out</h3>
+<p>Joining orders to order_items repeats each order once per item. Sum an order-level value after that join and it gets counted several times.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">-- each customer counted once per order ITEM, not per order
+SELECT c.name, COUNT(*) AS orders FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+GROUP BY c.name;</div>
+
+<p><strong>✅ Right:</strong> Count distinct orders (or aggregate items first in a CTE, then join):</p>
+<div class="sqlplay">SELECT c.name, COUNT(DISTINCT o.order_id) AS orders FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+GROUP BY c.name;</div>
+
+<h3 id="3-forgetting-the-join-condition">3. Forgetting the join condition</h3>
+<p>No ON clause (or a comma between tables with no WHERE) gives a CROSS JOIN: every row times every row. 10 employees × 5 departments = 50 rows of nonsense.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT COUNT(*) FROM employees, departments;</div>
+
+<p><strong>✅ Right:</strong> Always join on the key:</p>
+<div class="sqlplay">SELECT COUNT(*) FROM employees e JOIN departments d ON d.dept_id = e.dept_id;</div>
+
+<h3 id="4-ambiguous-column-names">4. Ambiguous column names</h3>
+<p>When both tables have a <code>customer_id</code>, the database doesn't know which one you mean. Prefix every column with a table alias.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT customer_id, name, order_id FROM customers JOIN orders ON orders.customer_id = customers.customer_id;</div>
+
+<p><strong>✅ Right:</strong></p>
+<div class="sqlplay">SELECT c.customer_id, c.name, o.order_id FROM customers c JOIN orders o ON o.customer_id = c.customer_id;</div>
+
+<h3 id="5-count-after-a-left-join">5. COUNT(*) after a LEFT JOIN</h3>
+<p>A customer with no orders still has one row (full of NULLs), so <code>COUNT(*)</code> says 1. Count a column from the right table instead.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT c.name, COUNT(*) AS orders FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.name ORDER BY orders;</div>
+
+<p><strong>✅ Right:</strong></p>
+<div class="sqlplay">SELECT c.name, COUNT(o.order_id) AS orders FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.name ORDER BY orders;</div>
+
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-employees-with-location-easy">1. Employees with location <span class="tag easy">Easy</span></h4>
@@ -390,7 +500,31 @@ LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'delivered';<
 <li>LEFT JOIN + <code>IS NULL</code> = anti-join ("what's missing?").</li>
 <li>Filters on the right table of a LEFT JOIN belong in <code>ON</code>, not <code>WHERE</code>.</li>
 <li>Know the grain before joining; watch out for fan-out duplicates.</li>
-</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/07-joins.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/06-aggregates-group-by.html">← Aggregates, GROUP BY &amp; HAVING</a><a class="next" href="../02-sql/08-subqueries.html">Subqueries →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</ul>
+<h3 id="cheat-card">Cheat card</h3>
+<div class="highlight"><pre><span></span><code><span class="k">FROM</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">b</span><span class="w">       </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="k">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="k">key</span><span class="w">   </span><span class="c1">-- only matches</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">b</span><span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="k">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="k">key</span><span class="w">   </span><span class="c1">-- all of a, NULLs where no match</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">FULL</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">b</span><span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="k">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="k">key</span><span class="w">   </span><span class="c1">-- all of both</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">CROSS</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">b</span><span class="w">                    </span><span class="c1">-- every combination</span>
+<span class="c1">-- anti-join: a rows with no b</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="k">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="k">key</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="k">key</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span>
+<span class="c1">-- right-table filters on a LEFT JOIN go in ON, not WHERE</span>
+</code></pre></div>
+
+<h3 id="check-yourself">Check yourself</h3>
+<p>Answer in your head first, then open the answer.</p>
+<details class="solution">
+<summary>A customer has 3 orders. How many rows does it produce in customers JOIN orders?</summary>
+<p>3, one per matching order (fan-out).</p>
+</details>
+<details class="solution">
+<summary>How do you find customers who never ordered?</summary>
+<p><code>LEFT JOIN orders</code> and keep rows <code>WHERE o.order_id IS NULL</code> (or use NOT EXISTS).</p>
+</details>
+<details class="solution">
+<summary>Why does WHERE o.status = 'x' break a LEFT JOIN?</summary>
+<p>Unmatched rows have NULL in o.status, the condition is UNKNOWN, and WHERE drops them, which is exactly what an INNER JOIN would do.</p>
+</details></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/07-joins.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/06-aggregates-group-by.html">← Aggregates, GROUP BY &amp; HAVING</a><a class="next" href="../02-sql/08-subqueries.html">Subqueries →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-join-family-at-a-glance">The join family at a glance</a></li>
 <li><a href="#see-it-first">See it first</a></li>
@@ -405,6 +539,7 @@ LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'delivered';<
 <li><a href="#duplicates-from-joins-fan-out">Duplicates from joins ("fan-out")</a></li>
 <li><a href="#other-join-syntax-youll-see">Other join syntax you'll see</a></li>
 <li><a href="#how-databases-execute-joins-for-interviews">How databases execute joins (for interviews)</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

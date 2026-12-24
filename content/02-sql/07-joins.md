@@ -8,6 +8,12 @@ time: 70 min
 
 A **join** combines rows from two tables using a matching condition, usually a foreign key = primary key.
 
+<div class="keyidea" markdown="1">
+**In plain English:** data is split across tables to avoid repeating it (customers in one, orders in another). A JOIN glues them back together by matching a key, for example `orders.customer_id = customers.customer_id`. The join type decides what happens to rows that have **no** match.
+
+**By the end you can:** choose between INNER, LEFT, FULL and CROSS joins, find rows with no match, and avoid the two classic join bugs (fan-out and the WHERE-kills-LEFT-JOIN bug).
+</div>
+
 ```sql
 SELECT ...
 FROM table_a a
@@ -73,6 +79,33 @@ Now Gautam appears with `dept_name = NULL`.
 </div>
 
 `LEFT JOIN` is the most used join in data engineering: "keep all my orders, and add customer info **if** we have it".
+
+### Watch a LEFT JOIN, row by row
+
+Each left row looks for partners on the right. Watch one row turn into three, and one row with no partner survive anyway.
+
+<div class="walk" data-title="LEFT JOIN, one customer at a time" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">FROM customers</span><span class="ar"></span><span class="bx round c-ghost">LEFT JOIN orders ON …</span><span class="ar"></span><span class="bx round c-ghost">result</span></div><div class="dg-row top"><table class="dt"><caption>customers (left)</caption><tr><th>customer_id</th><th>name</th></tr><tr><td>1</td><td>Anil Traders</td></tr><tr><td>2</td><td>Sunita Kumar</td></tr><tr><td>4</td><td>Farhan Ali</td></tr><tr><td>8</td><td>Zara Khan</td></tr></table><table class="dt"><caption>orders (right)</caption><tr><th>order_id</th><th>customer_id</th><th>status</th></tr><tr><td>101</td><td>1</td><td>delivered</td></tr><tr><td>102</td><td>2</td><td>delivered</td></tr><tr><td>103</td><td>1</td><td>delivered</td></tr><tr><td>105</td><td>4</td><td>delivered</td></tr><tr><td>107</td><td>2</td><td>delivered</td></tr><tr><td>110</td><td>1</td><td>shipped</td></tr></table></div></div>
+<p class="say" markdown="1">Two tables. We want <b>every</b> customer with their orders, even customers who never ordered. (Showing 4 customers to keep it small.)</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM customers</span><span class="ar"></span><span class="bx round c-blue">LEFT JOIN orders ON …</span><span class="ar"></span><span class="bx round c-ghost">result</span></div><div class="dg-row"><code>ON o.customer_id = c.customer_id</code></div><div class="dg-row top"><table class="dt"><caption>customers</caption><tr><th>customer_id</th><th>name</th></tr><tr class="hl-b"><td>1</td><td>Anil Traders</td></tr><tr><td>2</td><td>Sunita Kumar</td></tr><tr><td>4</td><td>Farhan Ali</td></tr><tr><td>8</td><td>Zara Khan</td></tr></table><table class="dt"><caption>orders</caption><tr><th>order_id</th><th>customer_id</th><th>status</th></tr><tr class="hl-b"><td>101</td><td>1</td><td>delivered</td></tr><tr><td>102</td><td>2</td><td>delivered</td></tr><tr class="hl-b"><td>103</td><td>1</td><td>delivered</td></tr><tr><td>105</td><td>4</td><td>delivered</td></tr><tr><td>107</td><td>2</td><td>delivered</td></tr><tr class="hl-b"><td>110</td><td>1</td><td>shipped</td></tr></table></div></div>
+<p class="say" markdown="1">Anil Traders (id 1) matches <b>three</b> orders, so Anil appears <b>three times</b> in the result. One left row can become many: this is called <b>fan-out</b>.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM customers</span><span class="ar"></span><span class="bx round c-blue">LEFT JOIN orders ON …</span><span class="ar"></span><span class="bx round c-ghost">result</span></div><div class="dg-row top"><table class="dt"><caption>customers</caption><tr><th>customer_id</th><th>name</th></tr><tr><td>1</td><td>Anil Traders</td></tr><tr class="hl-y"><td>2</td><td>Sunita Kumar</td></tr><tr class="hl-g"><td>4</td><td>Farhan Ali</td></tr><tr><td>8</td><td>Zara Khan</td></tr></table><table class="dt"><caption>orders</caption><tr><th>order_id</th><th>customer_id</th><th>status</th></tr><tr><td>101</td><td>1</td><td>delivered</td></tr><tr class="hl-y"><td>102</td><td>2</td><td>delivered</td></tr><tr><td>103</td><td>1</td><td>delivered</td></tr><tr class="hl-g"><td>105</td><td>4</td><td>delivered</td></tr><tr class="hl-y"><td>107</td><td>2</td><td>delivered</td></tr><tr><td>110</td><td>1</td><td>shipped</td></tr></table></div></div>
+<p class="say" markdown="1">Sunita (id 2) matches two orders and Farhan (id 4) matches one.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM customers</span><span class="ar"></span><span class="bx round c-blue">LEFT JOIN orders ON …</span><span class="ar"></span><span class="bx round c-ghost">result</span></div><div class="dg-row top"><table class="dt"><caption>customers</caption><tr><th>customer_id</th><th>name</th></tr><tr><td>1</td><td>Anil Traders</td></tr><tr><td>2</td><td>Sunita Kumar</td></tr><tr><td>4</td><td>Farhan Ali</td></tr><tr class="hl-r"><td>8</td><td>Zara Khan</td></tr></table><table class="dt"><caption>orders</caption><tr><th>order_id</th><th>customer_id</th><th>status</th></tr><tr><td>101</td><td>1</td><td>delivered</td></tr><tr><td>102</td><td>2</td><td>delivered</td></tr><tr><td>103</td><td>1</td><td>delivered</td></tr><tr><td>105</td><td>4</td><td>delivered</td></tr><tr><td>107</td><td>2</td><td>delivered</td></tr><tr><td>110</td><td>1</td><td>shipped</td></tr></table></div></div>
+<p class="say" markdown="1">Zara (id 8) matches <b>nothing</b>. An INNER JOIN would drop her. A LEFT JOIN keeps her and fills the order columns with <code>NULL</code>.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM customers</span><span class="ar"></span><span class="bx round c-green">LEFT JOIN orders ON …</span><span class="ar"></span><span class="bx round c-blue">result</span></div><div class="dg-row top nowrap"><table class="dt"><caption>result</caption><tr><th>customer_id</th><th>name</th><th>order_id</th><th>status</th></tr><tr class="hl-b"><td>1</td><td>Anil Traders</td><td>101</td><td>delivered</td></tr><tr class="hl-b"><td>1</td><td>Anil Traders</td><td>103</td><td>delivered</td></tr><tr class="hl-b"><td>1</td><td>Anil Traders</td><td>110</td><td>shipped</td></tr><tr class="hl-y"><td>2</td><td>Sunita Kumar</td><td>102</td><td>delivered</td></tr><tr class="hl-y"><td>2</td><td>Sunita Kumar</td><td>107</td><td>delivered</td></tr><tr class="hl-g"><td>4</td><td>Farhan Ali</td><td>105</td><td>delivered</td></tr><tr class="hl-r"><td>8</td><td>Zara Khan</td><td><i>NULL</i></td><td><i>NULL</i></td></tr></table></div></div>
+<p class="say" markdown="1">Result: 7 rows. Every customer is present; the NULL row is how you spot "customers with no orders" (<code>WHERE o.order_id IS NULL</code>, the anti-join).</p>
+</div>
+</div>
 
 ### Anti-join: rows with NO match
 
@@ -253,6 +286,80 @@ In Spark (Step 3) you'll meet the same ideas as **broadcast hash join** and **so
 </div>
 </div>
 
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. Filtering the right table in WHERE after a LEFT JOIN
+
+WHERE runs after the join. Customers with no orders have `o.status = NULL`, which fails the filter, so your LEFT JOIN silently becomes an INNER JOIN.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT c.name, o.order_id FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE o.status = 'delivered';</div>
+
+**✅ Right:** Put conditions on the right-hand table **in the ON clause**. Now every customer stays:
+
+<div class="sqlplay">SELECT c.name, o.order_id FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'delivered';</div>
+
+### 2. Summing after a fan-out
+
+Joining orders to order_items repeats each order once per item. Sum an order-level value after that join and it gets counted several times.
+
+**❌ Wrong:**
+
+<div class="sqlplay">-- each customer counted once per order ITEM, not per order
+SELECT c.name, COUNT(*) AS orders FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+GROUP BY c.name;</div>
+
+**✅ Right:** Count distinct orders (or aggregate items first in a CTE, then join):
+
+<div class="sqlplay">SELECT c.name, COUNT(DISTINCT o.order_id) AS orders FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+GROUP BY c.name;</div>
+
+### 3. Forgetting the join condition
+
+No ON clause (or a comma between tables with no WHERE) gives a CROSS JOIN: every row times every row. 10 employees × 5 departments = 50 rows of nonsense.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT COUNT(*) FROM employees, departments;</div>
+
+**✅ Right:** Always join on the key:
+
+<div class="sqlplay">SELECT COUNT(*) FROM employees e JOIN departments d ON d.dept_id = e.dept_id;</div>
+
+### 4. Ambiguous column names
+
+When both tables have a `customer_id`, the database doesn't know which one you mean. Prefix every column with a table alias.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT customer_id, name, order_id FROM customers JOIN orders ON orders.customer_id = customers.customer_id;</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT c.customer_id, c.name, o.order_id FROM customers c JOIN orders o ON o.customer_id = c.customer_id;</div>
+
+### 5. COUNT(*) after a LEFT JOIN
+
+A customer with no orders still has one row (full of NULLs), so `COUNT(*)` says 1. Count a column from the right table instead.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT c.name, COUNT(*) AS orders FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.name ORDER BY orders;</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT c.name, COUNT(o.order_id) AS orders FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.name ORDER BY orders;</div>
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -395,3 +502,34 @@ ORDER BY s.student_id, sub.subject_name;
 - LEFT JOIN + `IS NULL` = anti-join ("what's missing?").
 - Filters on the right table of a LEFT JOIN belong in `ON`, not `WHERE`.
 - Know the grain before joining; watch out for fan-out duplicates.
+
+### Cheat card
+
+```sql
+FROM a JOIN b       ON b.key = a.key   -- only matches
+FROM a LEFT JOIN b  ON b.key = a.key   -- all of a, NULLs where no match
+FROM a FULL JOIN b  ON b.key = a.key   -- all of both
+FROM a CROSS JOIN b                    -- every combination
+-- anti-join: a rows with no b
+FROM a LEFT JOIN b ON b.key = a.key WHERE b.key IS NULL
+-- right-table filters on a LEFT JOIN go in ON, not WHERE
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>A customer has 3 orders. How many rows does it produce in customers JOIN orders?</summary>
+
+3, one per matching order (fan-out).
+</details>
+
+<details class="solution" markdown="1"><summary>How do you find customers who never ordered?</summary>
+
+`LEFT JOIN orders` and keep rows `WHERE o.order_id IS NULL` (or use NOT EXISTS).
+</details>
+
+<details class="solution" markdown="1"><summary>Why does WHERE o.status = 'x' break a LEFT JOIN?</summary>
+
+Unmatched rows have NULL in o.status, the condition is UNKNOWN, and WHERE drops them, which is exactly what an INNER JOIN would do.
+</details>

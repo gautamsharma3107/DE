@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › Practice</span><span class="time">⏱ ongoing</span></div><article class="lesson" data-lesson="02-sql/16-sql-interview-practice.html"><h1 id="sql-interview-practice">SQL Interview Practice</h1>
 <h2 id="how-to-practise">How to practise</h2>
+<div class="keyidea">
+<p><strong>In plain English:</strong> interviews test whether you can turn a business question into correct SQL, <em>and talk through it</em>. The same 6 or 7 patterns (top-N per group, de-dup, running totals, gaps and islands, anti-joins, conditional aggregation, self-joins) cover most questions. Practise them until they're automatic.</p>
+<p><strong>By the end you can:</strong> recognise the pattern in a question, solve it step by step out loud, and check your edge cases.</p>
+</div>
 <ol>
 <li>Do the <strong>practice questions inside each lesson</strong> first (they use the live editor).</li>
 <li>Then work through <a href="https://leetcode.com/studyplan/top-sql-50/">LeetCode's "SQL 50" study plan</a> and the <a href="https://www.hackerrank.com/domains/sql">HackerRank SQL track</a>. Lists below are grouped by topic so you can match them to lessons.</li>
@@ -48,6 +52,156 @@
 </div>
 </div>
 
+<h2 id="watch-the-method-on-a-real-question">Watch the method on a real question</h2>
+<p>Use this four-step routine on every question. Interviewers score the reasoning as much as the final query.</p>
+<div class="walk" data-title="Solving &quot;second-highest salary in each department&quot; out loud">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-blue">read the tables</span><span class="ar"></span><span class="bx round c-ghost">rank inside group</span><span class="ar"></span><span class="bx round c-ghost">filter</span><span class="ar"></span><span class="bx round c-ghost">check edge cases</span></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>first_name</th>
+<th>dept_id</th>
+<th>salary</th>
+</tr>
+<tr class="hl-b">
+<td>Priya</td>
+<td>1</td>
+<td>250000</td>
+</tr>
+<tr class="hl-b">
+<td>Rahul</td>
+<td>1</td>
+<td>150000</td>
+</tr>
+<tr class="hl-y">
+<td>Asha</td>
+<td>2</td>
+<td>170000</td>
+</tr>
+<tr class="hl-y">
+<td>Vikram</td>
+<td>2</td>
+<td>120000</td>
+</tr>
+<tr class="hl-y">
+<td>Meena</td>
+<td>2</td>
+<td>120000</td>
+</tr>
+<tr class="hl-g">
+<td>Arjun</td>
+<td>3</td>
+<td>110000</td>
+</tr>
+<tr class="hl-g">
+<td>Rohan</td>
+<td>3</td>
+<td>80000</td>
+</tr>
+<tr class="hl-g">
+<td>Kavya</td>
+<td>3</td>
+<td>75000</td>
+</tr>
+<tr class="hl-p">
+<td>Neha</td>
+<td>4</td>
+<td>90000</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say"><b>Step 1: look at the data and restate the question.</b> "For each department, the employee with the 2nd-highest salary. If two people tie, both count." Ask: what if a department has only one person? (Neha in HR.)</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">read the tables</span><span class="ar"></span><span class="bx round c-blue">rank inside group</span><span class="ar"></span><span class="bx round c-ghost">filter</span><span class="ar"></span><span class="bx round c-ghost">check edge cases</span></div>
+<div class="dg-row"><code>DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC)</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>first_name</th>
+<th>dept_id</th>
+<th>salary</th>
+<th>rnk</th>
+</tr>
+<tr class="hl-b">
+<td>Priya</td>
+<td>1</td>
+<td>250000</td>
+<td>1</td>
+</tr>
+<tr class="hl-b">
+<td>Rahul</td>
+<td>1</td>
+<td>150000</td>
+<td>2</td>
+</tr>
+<tr class="hl-y">
+<td>Asha</td>
+<td>2</td>
+<td>170000</td>
+<td>1</td>
+</tr>
+<tr class="hl-y">
+<td>Vikram</td>
+<td>2</td>
+<td>120000</td>
+<td>2</td>
+</tr>
+<tr class="hl-y">
+<td>Meena</td>
+<td>2</td>
+<td>120000</td>
+<td>2</td>
+</tr>
+<tr class="hl-g">
+<td>Arjun</td>
+<td>3</td>
+<td>110000</td>
+<td>1</td>
+</tr>
+<tr class="hl-g">
+<td>Rohan</td>
+<td>3</td>
+<td>80000</td>
+<td>2</td>
+</tr>
+<tr class="hl-g">
+<td>Kavya</td>
+<td>3</td>
+<td>75000</td>
+<td>3</td>
+</tr>
+<tr class="hl-p">
+<td>Neha</td>
+<td>4</td>
+<td>90000</td>
+<td>1</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say"><b>Step 2: rank inside each department.</b> Ties should share a rank, so use <code>DENSE_RANK</code>, not ROW_NUMBER.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">read the tables</span><span class="ar"></span><span class="bx round c-green">rank inside group</span><span class="ar"></span><span class="bx round c-blue">filter</span><span class="ar"></span><span class="bx round c-ghost">check edge cases</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>result</caption><tr><th>first_name</th><th>dept_id</th><th>salary</th><th>rnk</th></tr><tr class="hl-b"><td>Rahul</td><td>1</td><td>150000</td><td>2</td></tr><tr class="hl-y"><td>Vikram</td><td>2</td><td>120000</td><td>2</td></tr><tr class="hl-y"><td>Meena</td><td>2</td><td>120000</td><td>2</td></tr><tr class="hl-g"><td>Rohan</td><td>3</td><td>80000</td><td>2</td></tr></table>
+</div>
+</div>
+<p class="say"><b>Step 3: filter outside</b> with a CTE: <code>WHERE rnk = 2</code>. Vikram and Meena tie, so both are returned.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">read the tables</span><span class="ar"></span><span class="bx round c-green">rank inside group</span><span class="ar"></span><span class="bx round c-green">filter</span><span class="ar"></span><span class="bx round c-blue">check edge cases</span></div>
+</div>
+<p class="say"><b>Step 4: say the edge cases out loud.</b> HR has one person, so it has no row here; if the interviewer wants NULL for HR, LEFT JOIN the result back to <code>departments</code>. Employees with NULL dept were excluded on purpose. Interviewers score this reasoning as much as the SQL.</p>
+</div>
+</div>
 <h2 id="hackerrank-start-here-easier-builds-fluency">HackerRank (start here: easier, builds fluency)</h2>
 <table>
 <thead>
@@ -295,6 +449,29 @@ SELECT * FROM feed;</div>
 </div>
 </details>
 </div>
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p>Every query here really runs. Press <strong>Run</strong> on the wrong version to see the problem, then run the fix. (If you change data, press <strong>Reset DB</strong> afterwards.)</p>
+<h3 id="1-jumping-straight-into-code">1. Jumping straight into code</h3>
+<p>Restate the question, ask about ties, NULLs and empty groups, and name the grain of the output ("one row per department") before writing anything.</p>
+<h3 id="2-ignoring-ties">2. Ignoring ties</h3>
+<p>"Highest salary" questions almost always have a tie hidden in the data. Say which ranking function you're using and why.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT first_name, salary FROM employees WHERE dept_id = 2 ORDER BY salary DESC LIMIT 1 OFFSET 1;</div>
+
+<p><strong>✅ Right:</strong> That returns one of Vikram/Meena. With DENSE_RANK both come back:</p>
+<div class="sqlplay">WITH r AS (SELECT first_name, salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk FROM employees WHERE dept_id = 2)
+SELECT * FROM r WHERE rnk = 2;</div>
+
+<h3 id="3-not-handling-no-answer">3. Not handling "no answer"</h3>
+<p>"Second highest salary" on LeetCode must return NULL if there isn't one, not zero rows. Wrapping the query in a scalar subquery does that.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT salary FROM employees WHERE dept_id = 4 ORDER BY salary DESC LIMIT 1 OFFSET 1;</div>
+
+<p><strong>✅ Right:</strong></p>
+<div class="sqlplay">SELECT (SELECT salary FROM employees WHERE dept_id = 4 ORDER BY salary DESC LIMIT 1 OFFSET 1) AS second_highest;</div>
+
+<h3 id="4-not-testing-your-query">4. Not testing your query</h3>
+<p>Run it, check the row count, and eyeball a couple of rows by hand. If an interviewer gives you sample data, trace one row through your query out loud.</p>
 <h2 id="sql-interview-checklist">SQL interview checklist</h2>
 <ul>
 <li>[ ] Explain the logical order of execution.</li>
@@ -308,13 +485,41 @@ SELECT * FROM feed;</div>
 <li>[ ] Indexes, sargable predicates, reading a plan.</li>
 <li>[ ] Normalisation (1NF–3NF) vs star schema; fact vs dimension; grain; SCD Type 1 vs 2.</li>
 <li>[ ] MERGE / upsert for incremental loads.</li>
-</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/16-sql-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/15-star-schema-facts-dimensions.html">← Star Schema, Fact &amp; Dimension Tables, SCDs</a><a class="next" href="../02-sql/17-sql-playground.html">SQL Playground (free practice) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</ul>
+<h2 id="recap">Recap</h2>
+<h3 id="cheat-card">Cheat card</h3>
+<div class="highlight"><pre><span></span><code><span class="n">Top</span><span class="o">-</span><span class="n">N</span><span class="w"> </span><span class="n">per</span><span class="w"> </span><span class="k">group</span><span class="w">     </span><span class="n">ROW_NUMBER</span><span class="o">/</span><span class="n">DENSE_RANK</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">g</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">rn</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">N</span>
+<span class="n">De</span><span class="o">-</span><span class="n">dup</span><span class="w"> </span><span class="n">latest</span><span class="w">       </span><span class="n">ROW_NUMBER</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">key</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">ts</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">rn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="n">Running</span><span class="w"> </span><span class="n">total</span><span class="w">       </span><span class="k">SUM</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">ROWS</span><span class="w"> </span><span class="n">UNBOUNDED</span><span class="w"> </span><span class="n">PRECEDING</span><span class="p">)</span>
+<span class="k">Month</span><span class="o">-</span><span class="n">over</span><span class="o">-</span><span class="k">month</span><span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">LAG</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">month</span><span class="p">)</span>
+<span class="k">No</span><span class="w"> </span><span class="k">match</span><span class="w">            </span><span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="k">key</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="w">   </span><span class="o">/</span><span class="w">  </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span>
+<span class="n">Pivot</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">counts</span><span class="w">      </span><span class="k">SUM</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">cond</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span>
+<span class="n">Islands</span><span class="w">             </span><span class="nb">date</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ROW_NUMBER</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="nb">date</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="n">id</span>
+</code></pre></div>
+
+<h3 id="check-yourself">Check yourself</h3>
+<p>Answer in your head first, then open the answer.</p>
+<details class="solution">
+<summary>Which pattern answers "latest record per customer"?</summary>
+<p>ROW_NUMBER partitioned by customer, ordered by timestamp DESC, keep rn = 1.</p>
+</details>
+<details class="solution">
+<summary>Which function for "Nth highest, ties count as one"?</summary>
+<p>DENSE_RANK.</p>
+</details>
+<details class="solution">
+<summary>Name three edge cases to mention out loud.</summary>
+<p>Ties, NULLs (in keys and values), and groups with no rows / no answer.</p>
+</details></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/16-sql-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/15-star-schema-facts-dimensions.html">← Star Schema, Fact &amp; Dimension Tables, SCDs</a><a class="next" href="../02-sql/17-sql-playground.html">SQL Playground (free practice) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#how-to-practise">How to practise</a></li>
+<li><a href="#watch-the-method-on-a-real-question">Watch the method on a real question</a></li>
 <li><a href="#hackerrank-start-here-easier-builds-fluency">HackerRank (start here: easier, builds fluency)</a></li>
 <li><a href="#leetcode-interview-level">LeetCode (interview level)</a></li>
 <li><a href="#data-engineering-style-problems-try-in-the-editor">Data engineering style problems (try in the editor)</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
 <li><a href="#sql-interview-checklist">SQL interview checklist</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>
