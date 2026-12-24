@@ -8,6 +8,34 @@ time: 60 min
 
 Databricks was founded by the creators of Apache Spark, and it created Delta Lake and the word "lakehouse". If you've followed Sections 3 and this one, Databricks will feel familiar: Spark notebooks, Delta tables, medallion layers. The main new things to learn are **how compute is organised**, **Unity Catalog** (governance), and **Delta Live Tables** (declarative pipelines, now called **Lakeflow Declarative Pipelines**).
 
+!!! tip "In plain words"
+    Databricks is the **Spark company's platform**: notebooks, Delta tables, jobs and ML in one place,
+    running in your cloud account. If you know Fabric notebooks and Lakehouses, you already know most
+    of it; the new parts are clusters/serverless compute and Unity Catalog governance.
+
+<div class="walk" data-title="Play the flow: a Databricks pipeline" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Ingest</span><span class="ar"></span><span class="bx c-ghost">2. Govern</span><span class="ar"></span><span class="bx c-ghost">3. Transform</span><span class="ar"></span><span class="bx c-ghost">4. Orchestrate</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Auto Loader: cloudFiles from S3/ADLS</code></span></div></div>
+<p class="say" markdown="1">Incrementally pick up new files.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Ingest</span><span class="ar hot"></span><span class="bx c-yellow">2. Govern</span><span class="ar"></span><span class="bx c-ghost">3. Transform</span><span class="ar"></span><span class="bx c-ghost">4. Orchestrate</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Unity Catalog: catalog.schema.table</code></span></div></div>
+<p class="say" markdown="1">Every table lives in a three-level namespace with central permissions and lineage.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Ingest</span><span class="ar"></span><span class="bx c-green">2. Govern</span><span class="ar hot"></span><span class="bx c-yellow">3. Transform</span><span class="ar"></span><span class="bx c-ghost">4. Orchestrate</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Lakeflow Declarative Pipelines (was DLT)</code></span></div></div>
+<p class="say" markdown="1">Declare tables and expectations; Databricks runs and monitors them.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Ingest</span><span class="ar"></span><span class="bx c-green">2. Govern</span><span class="ar"></span><span class="bx c-green">3. Transform</span><span class="ar hot"></span><span class="bx c-yellow">4. Orchestrate</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Lakeflow Jobs (was Workflows)</code></span></div></div>
+<p class="say" markdown="1">Schedule notebooks, pipelines and SQL tasks.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Ingest</span><span class="ar"></span><span class="bx c-green">2. Govern</span><span class="ar"></span><span class="bx c-green">3. Transform</span><span class="ar"></span><span class="bx c-green">4. Orchestrate</span><span class="ar hot"></span><span class="bx c-yellow">5. Serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Databricks SQL warehouse → BI</code></span></div></div>
+<p class="say" markdown="1">SQL warehouses serve BI tools; Fabric can read via mirroring or shortcuts.</p>
+</div>
+</div>
+
 ## Architecture: control plane and compute plane
 
 <div class="dg">
@@ -174,6 +202,14 @@ Azure Databricks and Fabric are often used side by side:
 | Workflows | Data Factory pipelines |
 | DBUs | Capacity Units |
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| All-purpose clusters for scheduled jobs | Higher cost | Use job compute or serverless for jobs |
+| Tables outside Unity Catalog | No central governance or lineage | Register everything in UC |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -219,5 +255,11 @@ For each rule choose `EXPECT` (keep + log), `EXPECT … ON VIOLATION DROP ROW`, 
 "Unity Catalog is Databricks' central governance layer for all data and AI assets across workspaces. It gives a three-level namespace, catalog.schema.table, standard SQL GRANTs inherited down the hierarchy, row filters and column masks, automatic column-level lineage, and audit logs. It also controls access to cloud storage through storage credentials and external locations, so users never handle keys. Before UC, each workspace had its own Hive metastore and permissions were inconsistent; UC makes one place to define who can see what, and it supports Delta Sharing for sharing data outside the company."
 </details>
 </div>
+
+## Recap
+
+- Databricks = Spark + Delta lakehouse platform; Unity Catalog governs it.
+- Auto Loader ingests, Lakeflow pipelines transform, Lakeflow Jobs orchestrate.
+- Fabric connects via mirroring of Unity Catalog or OneLake shortcuts.
 
 Next: Google BigQuery, a completely serverless warehouse.

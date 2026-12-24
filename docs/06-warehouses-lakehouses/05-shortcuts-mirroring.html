@@ -32,6 +32,49 @@
 <li><strong>Shortcuts:</strong> leave the data where it is and <strong>point</strong> at it. Zero copies.</li>
 <li><strong>Mirroring:</strong> let Fabric <strong>continuously replicate</strong> a database into OneLake for you. One managed copy, kept in sync in near real time.</li>
 </ul>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A <strong>shortcut</strong> is a desktop shortcut to a folder: the data stays where it is, you just see it in
+your Lakehouse. <strong>Mirroring</strong> is a live photocopy: Fabric keeps a replica of a database in OneLake,
+updated continuously. Both save you from writing copy pipelines.</p>
+</div>
+<div class="walk" data-title="Play the flow: shortcut vs mirroring">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Shortcut created</span><span class="ar"></span><span class="bx c-ghost">2. Query through it</span><span class="ar"></span><span class="bx c-ghost">3. Mirroring set up</span><span class="ar"></span><span class="bx c-ghost">4. Changes flow</span><span class="ar"></span><span class="bx c-ghost">5. Use like any table</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Tables/orders → adls://finance/orders (Delta)</code></span></div>
+</div>
+<p class="say">A pointer is added to your Lakehouse.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Shortcut created</span><span class="ar hot"></span><span class="bx c-yellow">2. Query through it</span><span class="ar"></span><span class="bx c-ghost">3. Mirroring set up</span><span class="ar"></span><span class="bx c-ghost">4. Changes flow</span><span class="ar"></span><span class="bx c-ghost">5. Use like any table</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>SELECT * FROM orders</code></span></div>
+</div>
+<p class="say">Spark/SQL read the files at the source location. No copy, no schedule.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Shortcut created</span><span class="ar"></span><span class="bx c-green">2. Query through it</span><span class="ar hot"></span><span class="bx c-yellow">3. Mirroring set up</span><span class="ar"></span><span class="bx c-ghost">4. Changes flow</span><span class="ar"></span><span class="bx c-ghost">5. Use like any table</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Azure SQL DB → mirrored database in OneLake</code></span></div>
+</div>
+<p class="say">Fabric takes an initial snapshot of the source tables.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Shortcut created</span><span class="ar"></span><span class="bx c-green">2. Query through it</span><span class="ar"></span><span class="bx c-green">3. Mirroring set up</span><span class="ar hot"></span><span class="bx c-yellow">4. Changes flow</span><span class="ar"></span><span class="bx c-ghost">5. Use like any table</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>source INSERT/UPDATE → change feed → Delta in OneLake</code></span></div>
+</div>
+<p class="say">Changes are replicated continuously, in near real time.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Shortcut created</span><span class="ar"></span><span class="bx c-green">2. Query through it</span><span class="ar"></span><span class="bx c-green">3. Mirroring set up</span><span class="ar"></span><span class="bx c-green">4. Changes flow</span><span class="ar hot"></span><span class="bx c-yellow">5. Use like any table</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>SQL endpoint + Direct Lake</code></span></div>
+</div>
+<p class="say">Both appear as Delta tables you can join with your own data.</p>
+</div>
+</div>
 <h2 id="shortcuts-a-link-not-a-copy">Shortcuts: a link, not a copy</h2>
 <p>A shortcut is like a shortcut on your desktop: it looks like a folder or table in your Lakehouse, but the data lives somewhere else. Reading through it reads the source directly.</p>
 <div class="dg">
@@ -270,6 +313,66 @@
 <div class="keyidea">
 <p><strong>Mirroring gives you the current state, not history.</strong> If finance needs "what did this order look like last Tuesday?", you still need a Silver/Gold process (for example SCD Type 2 in lesson 10) that captures changes from the mirrored tables over time.</p>
 </div>
+<h2 id="worked-example">Worked example</h2>
+<p>Pick the right option:</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Choose</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Finance already keeps Delta tables in ADLS Gen2</td>
+<td><strong>Shortcut</strong></td>
+<td>Data is already in a readable format; just link it</td>
+</tr>
+<tr>
+<td>Azure SQL DB used by the app; analysts need fresh copies</td>
+<td><strong>Mirroring</strong></td>
+<td>Continuous replication, no pipeline</td>
+</tr>
+<tr>
+<td>Daily CSV export from a vendor's SFTP</td>
+<td><strong>Copy job / pipeline</strong></td>
+<td>Needs moving and parsing; shortcuts can't reach SFTP</td>
+</tr>
+<tr>
+<td>Team B needs team A's Gold table</td>
+<td><strong>OneLake shortcut</strong></td>
+<td>One copy, shared, permissions respected</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shortcut to CSV folders and expecting a table</td>
+<td>Only Delta folders appear as tables</td>
+<td>Shortcut under Files and load, or convert to Delta</td>
+</tr>
+<tr>
+<td>Deleting a shortcut's target</td>
+<td>The shortcut breaks</td>
+<td>Coordinate ownership of shared data</td>
+</tr>
+<tr>
+<td>Mirroring every table "just in case"</td>
+<td>Extra capacity use and clutter</td>
+<td>Mirror only tables you need</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-the-method-easy">1. Pick the method <span class="tag easy">Easy</span></h4>
@@ -305,12 +408,21 @@
 <p>"First I'd check whether <strong>Mirroring</strong> supports the database tier. If yes, I'd mirror the 40 tables: no pipelines to build, near-real-time freshness, replication compute is free and storage is free up to the capacity's allowance. The mirrored database is my Bronze. I'd shortcut it into a Silver lakehouse and build Silver/Gold with notebooks or Warehouse stored procedures, orchestrated by a pipeline, and add SCD2 where history matters since mirroring only keeps the current state. If mirroring isn't possible (unsupported tier, network rules, need to filter columns for privacy), I'd use a <strong>metadata-driven Copy job or pipeline</strong> with incremental watermark loads, as in Section 4."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Shortcut = link, no copy; works for OneLake, ADLS, S3, GCS and more.</li>
+<li>Mirroring = managed, near-real-time replica of a database into OneLake.</li>
+<li>Use copy pipelines when data must be moved or transformed on the way in.</li>
+</ul>
 <p>Next: the Fabric Lakehouse item in detail.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/05-shortcuts-mirroring.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/04-onelake-architecture.html">← OneLake architecture</a><a class="next" href="../06-warehouses-lakehouses/06-fabric-lakehouse.html">Fabric Lakehouse →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#shortcuts-a-link-not-a-copy">Shortcuts: a link, not a copy</a></li>
 <li><a href="#mirroring-a-managed-always-fresh-replica">Mirroring: a managed, always-fresh replica</a></li>
 <li><a href="#shortcut-vs-mirroring-vs-copy-choosing">Shortcut vs Mirroring vs Copy: choosing</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

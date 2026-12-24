@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🏛️ Warehouses &amp; Lakehouses › Other Platforms</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="06-warehouses-lakehouses/14-redshift.html"><h1 id="amazon-redshift-distribution-styles-sort-keys-and-spectrum">Amazon Redshift: distribution styles, sort keys and Spectrum</h1>
 <p>Amazon Redshift is AWS's data warehouse and one of the oldest cloud warehouses (2012). It's an <strong>MPP</strong> (massively parallel processing) engine, and unlike BigQuery or Fabric, it historically made <strong>you</strong> decide how data is physically laid out across nodes. Those design choices, <strong>distribution style</strong> and <strong>sort key</strong>, are classic interview topics, and the ideas (co-locating joins, sorting for skipping) apply everywhere.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Redshift is a <strong>team of workers each with their own shelf</strong>. You choose how rows are placed on
+shelves (distribution style) and how each shelf is sorted (sort key). Choose well and joins happen
+locally and scans skip blocks; choose badly and data is shuffled around for every query.</p>
+</div>
+<div class="walk" data-title="Play the flow: why distribution matters for a join">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Two tables</span><span class="ar"></span><span class="bx c-ghost">2. DISTKEY customer_id</span><span class="ar"></span><span class="bx c-ghost">3. Local join</span><span class="ar"></span><span class="bx c-ghost">4. Mismatched keys</span><span class="ar"></span><span class="bx c-ghost">5. Sort key</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>orders (2 B rows), customers (5 M rows)</code></span></div>
+</div>
+<p class="say">A big fact and a medium dimension.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Two tables</span><span class="ar hot"></span><span class="bx c-yellow">2. DISTKEY customer_id</span><span class="ar"></span><span class="bx c-ghost">3. Local join</span><span class="ar"></span><span class="bx c-ghost">4. Mismatched keys</span><span class="ar"></span><span class="bx c-ghost">5. Sort key</span></div>
+<div class="dg-row"><span class="bx c-green">node 1: orders + customers for ids 1–1000</span><span class="bx c-green">node 2: ids 1001–2000</span></div>
+</div>
+<p class="say">Both distributed on the join key → matching rows on the same node.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Two tables</span><span class="ar"></span><span class="bx c-green">2. DISTKEY customer_id</span><span class="ar hot"></span><span class="bx c-yellow">3. Local join</span><span class="ar"></span><span class="bx c-ghost">4. Mismatched keys</span><span class="ar"></span><span class="bx c-ghost">5. Sort key</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>no data movement</code></span></div>
+</div>
+<p class="say">Each node joins its own rows.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Two tables</span><span class="ar"></span><span class="bx c-green">2. DISTKEY customer_id</span><span class="ar"></span><span class="bx c-green">3. Local join</span><span class="ar hot"></span><span class="bx c-yellow">4. Mismatched keys</span><span class="ar"></span><span class="bx c-ghost">5. Sort key</span></div>
+<div class="dg-row"><span class="bx c-red">DS_DIST_BOTH / DS_BCAST_INNER in EXPLAIN</span></div>
+</div>
+<p class="say">Different keys force redistribution or broadcast at query time.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Two tables</span><span class="ar"></span><span class="bx c-green">2. DISTKEY customer_id</span><span class="ar"></span><span class="bx c-green">3. Local join</span><span class="ar"></span><span class="bx c-green">4. Mismatched keys</span><span class="ar hot"></span><span class="bx c-yellow">5. Sort key</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>SORTKEY (order_date) → zone maps skip blocks</code></span></div>
+</div>
+<p class="say">Sorted blocks let date filters skip most of the table.</p>
+</div>
+</div>
 <h2 id="architecture">Architecture</h2>
 <div class="dg">
 <div class="dg-title">A provisioned RA3 cluster</div>
@@ -297,6 +340,28 @@
 </tr>
 </tbody>
 </table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DISTKEY on a skewed column</td>
+<td>One node does most work</td>
+<td>Choose a high-cardinality, evenly spread key, or AUTO</td>
+</tr>
+<tr>
+<td>Many small INSERTs</td>
+<td>Slow, unsorted data</td>
+<td>Use COPY from S3 in bulk</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-the-style-easy">1. Pick the style <span class="tag easy">Easy</span></h4>
@@ -329,6 +394,12 @@
 <p>"I'd start with EXPLAIN and look at the join step labels. DS_BCAST_INNER or DS_DIST_BOTH means data is moving between nodes. If both tables are large and joined on one key, I'd make that column the DISTKEY on both so the join is local, checking it has high cardinality and no skew. Small dimensions become DISTSTYLE ALL. Then I'd check sort keys match the common filters so zone maps skip blocks, make sure statistics are fresh with ANALYZE and the unsorted region is small, and select only needed columns. If the slowness is queuing rather than execution, I'd look at WLM queues and concurrency scaling. For rarely used history I'd move it to S3 and query it with Spectrum."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>MPP: leader node + compute nodes with slices.</li>
+<li>Distribution styles: AUTO, EVEN, KEY, ALL; sort keys enable block skipping.</li>
+<li>Load with COPY; query S3 with Spectrum; serverless option removes cluster sizing.</li>
+</ul>
 <p>Next: Azure Synapse Analytics, Fabric's predecessor.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/14-redshift.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/13-bigquery.html">← BigQuery</a><a class="next" href="../06-warehouses-lakehouses/15-azure-synapse.html">Azure Synapse Analytics →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#architecture">Architecture</a></li>
@@ -338,7 +409,9 @@
 <li><a href="#redshift-spectrum-query-s3-without-loading">Redshift Spectrum: query S3 without loading</a></li>
 <li><a href="#other-features">Other features</a></li>
 <li><a href="#redshift-fabric-mapping">Redshift → Fabric mapping</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

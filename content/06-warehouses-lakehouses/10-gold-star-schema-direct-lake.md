@@ -8,6 +8,34 @@ time: 60 min
 
 Section 2 (lesson 15) taught you what facts, dimensions and star schemas are in SQL. This lesson is about **building and serving them in a lakehouse**: choosing the grain, generating surrogate keys, keeping history with SCD Type 2, and serving the result to Power BI through **Direct Lake** without importing a copy.
 
+!!! tip "In plain words"
+    Gold is the **shop window**: facts (what happened, with numbers) in the middle, dimensions (who,
+    what, when, where) around it like a star. Direct Lake lets Power BI read those Delta tables
+    directly, so reports are fast without copying data into Power BI.
+
+<div class="walk" data-title="Play the flow: from Silver to a Direct Lake report" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Choose grain</span><span class="ar"></span><span class="bx c-ghost">2. Build dimensions</span><span class="ar"></span><span class="bx c-ghost">3. Build fact</span><span class="ar"></span><span class="bx c-ghost">4. Semantic model</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>one row per order line</code></span></div></div>
+<p class="say" markdown="1">Decide what one fact row means before anything else.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Choose grain</span><span class="ar hot"></span><span class="bx c-yellow">2. Build dimensions</span><span class="ar"></span><span class="bx c-ghost">3. Build fact</span><span class="ar"></span><span class="bx c-ghost">4. Semantic model</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dim_customer (SCD2), dim_product, dim_date</code></span></div></div>
+<p class="say" markdown="1">Give each dimension a surrogate key; keep history where needed.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Choose grain</span><span class="ar"></span><span class="bx c-green">2. Build dimensions</span><span class="ar hot"></span><span class="bx c-yellow">3. Build fact</span><span class="ar"></span><span class="bx c-ghost">4. Semantic model</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>fact_sales: date_key, customer_key, product_key, qty, amount</code></span></div></div>
+<p class="say" markdown="1">Look up surrogate keys; keep numeric measures.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Choose grain</span><span class="ar"></span><span class="bx c-green">2. Build dimensions</span><span class="ar"></span><span class="bx c-green">3. Build fact</span><span class="ar hot"></span><span class="bx c-yellow">4. Semantic model</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>relationships: fact → dims (many-to-one)</code></span></div></div>
+<p class="say" markdown="1">Create a Direct Lake semantic model on the Gold tables.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Choose grain</span><span class="ar"></span><span class="bx c-green">2. Build dimensions</span><span class="ar"></span><span class="bx c-green">3. Build fact</span><span class="ar"></span><span class="bx c-green">4. Semantic model</span><span class="ar hot"></span><span class="bx c-yellow">5. Report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Direct Lake: reads Delta columns into memory on demand</code></span></div></div>
+<p class="say" markdown="1">Visuals query the model; no scheduled import refresh needed.</p>
+</div>
+</div>
+
 ## Step 1: decide the grain
 
 The **grain** is "what does one row of the fact table mean?". Decide it before anything else, and write it down.
@@ -180,6 +208,27 @@ Direct Lake tips:
 | Hide salary/email columns | Column-level security, dynamic data masking, or simply don't put them in Gold |
 | Certified data | Endorse ("Certified") the Gold semantic model so users know which one to trust |
 
+## Worked example
+
+Fact table rows at the "order line" grain:
+
+| date_key | customer_key | product_key | qty | amount |
+|---|---|---|---|---|
+| 20260305 | 4412 | 88 | 2 | 25.00 |
+| 20260305 | 4412 | 91 | 1 | 7.50 |
+| 20260306 | 1003 | 88 | 1 | 12.50 |
+
+`SUM(amount)` by `dim_customer.city` for March works because every row has exactly one customer key and one date key, and amounts are additive at this grain.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Mixing grains in one fact table | Double-counting in reports | One grain per fact table |
+| Using natural keys as relationships when history matters | Old sales jump to the customer's new city | Surrogate keys + SCD2 |
+| Gold tables as views | Direct Lake falls back to DirectQuery (slow) | Materialise Gold as Delta tables |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -222,5 +271,11 @@ Add a reconciliation test: count(Silver lines) = count(Gold facts) per date.
 "Import copies data into the model: fastest queries but refreshes copy everything and data is stale between refreshes. DirectQuery sends a query to the source for every visual: always fresh but slower and it loads the source. Direct Lake, which is Fabric-specific, reads the Delta Parquet columns directly from OneLake into the VertiPaq engine, so you get close to Import performance without a data copy, and a refresh just reframes to the latest Delta version. I'd default to Direct Lake on a Gold star schema with V-Ordered tables, use Import for small models or sources outside OneLake, and DirectQuery only when sub-minute freshness from an operational source is required."
 </details>
 </div>
+
+## Recap
+
+- Grain first, then dimensions with surrogate keys, then the fact.
+- SCD Type 2 keeps history for changing attributes.
+- Direct Lake reads Delta directly; keep Gold as V-Ordered tables.
 
 Next: the first of the other platforms you'll meet in job posts, Snowflake.

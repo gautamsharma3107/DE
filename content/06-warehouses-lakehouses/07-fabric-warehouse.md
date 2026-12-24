@@ -8,6 +8,34 @@ time: 60 min
 
 The **Fabric Warehouse** (Fabric Data Warehouse) is a full SQL data warehouse where you create tables, load and change data entirely in **T-SQL**, the same language as SQL Server. Under the hood it stores every table as **Delta Parquet in OneLake**, so Spark, other warehouses and Power BI can read the same data. If your team are SQL people, or you're migrating from SQL Server, Synapse dedicated pools or another warehouse, this is usually where Gold lives.
 
+!!! tip "In plain words"
+    The Fabric Warehouse is **SQL Server for analytics, stored in OneLake**. You do everything in
+    T-SQL (CREATE, INSERT, UPDATE, MERGE, transactions), and under the hood every table is Delta, so
+    Spark and Power BI can read it too.
+
+<div class="walk" data-title="Play the flow: loading a Warehouse with T-SQL" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Create table</span><span class="ar"></span><span class="bx c-ghost">2. Load</span><span class="ar"></span><span class="bx c-ghost">3. Cross-database read</span><span class="ar"></span><span class="bx c-ghost">4. Upsert</span><span class="ar"></span><span class="bx c-ghost">5. Delta in OneLake</span></div><div class="dg-row"><span class="bx c-ghost left"><code>CREATE TABLE dbo.dim_customer (customer_key BIGINT IDENTITY, ...)</code></span></div></div>
+<p class="say" markdown="1">Define tables in T-SQL.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Create table</span><span class="ar hot"></span><span class="bx c-yellow">2. Load</span><span class="ar"></span><span class="bx c-ghost">3. Cross-database read</span><span class="ar"></span><span class="bx c-ghost">4. Upsert</span><span class="ar"></span><span class="bx c-ghost">5. Delta in OneLake</span></div><div class="dg-row"><span class="bx c-ghost left"><code>COPY INTO dbo.stg_orders FROM 'https://.../orders/*.parquet'</code></span></div></div>
+<p class="say" markdown="1">COPY INTO, INSERT…SELECT, CTAS or pipelines load data.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Create table</span><span class="ar"></span><span class="bx c-green">2. Load</span><span class="ar hot"></span><span class="bx c-yellow">3. Cross-database read</span><span class="ar"></span><span class="bx c-ghost">4. Upsert</span><span class="ar"></span><span class="bx c-ghost">5. Delta in OneLake</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SELECT * FROM lh_silver.dbo.orders</code></span></div></div>
+<p class="say" markdown="1">Read Lakehouse tables in the same workspace directly by three-part name.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Create table</span><span class="ar"></span><span class="bx c-green">2. Load</span><span class="ar"></span><span class="bx c-green">3. Cross-database read</span><span class="ar hot"></span><span class="bx c-yellow">4. Upsert</span><span class="ar"></span><span class="bx c-ghost">5. Delta in OneLake</span></div><div class="dg-row"><span class="bx c-ghost left"><code>MERGE dbo.fact_sales USING dbo.stg_orders ...</code></span></div></div>
+<p class="say" markdown="1">MERGE and multi-table transactions keep Gold consistent.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Create table</span><span class="ar"></span><span class="bx c-green">2. Load</span><span class="ar"></span><span class="bx c-green">3. Cross-database read</span><span class="ar"></span><span class="bx c-green">4. Upsert</span><span class="ar hot"></span><span class="bx c-yellow">5. Delta in OneLake</span></div><div class="dg-row"><span class="bx c-ghost left"><code>wh_gold.Warehouse/Tables/dbo/fact_sales/_delta_log</code></span></div></div>
+<p class="say" markdown="1">Each committed change is published as Delta for other engines.</p>
+</div>
+</div>
+
 ## How it's built
 
 <div class="dg">
@@ -235,6 +263,32 @@ WITH (STATE = ON);
 4. Keep statistics fresh (automatic, but `UPDATE STATISTICS` after huge loads helps).
 5. Read the **query insights** views (`queryinsights.exec_requests_history`, `long_running_queries`) to find slow and expensive queries.
 
+## Worked example
+
+A typical Gold load, fully in T-SQL:
+
+```sql
+BEGIN TRANSACTION;
+  DELETE FROM dbo.fact_sales WHERE order_date = '2026-03-05';
+  INSERT INTO dbo.fact_sales (order_id, customer_key, order_date, amount)
+  SELECT o.order_id, c.customer_key, o.order_date, o.amount
+  FROM   lh_silver.dbo.orders o
+  JOIN   dbo.dim_customer c ON c.customer_id = o.customer_id
+  WHERE  o.order_date = '2026-03-05';
+COMMIT;
+```
+
+Both statements succeed together or not at all: readers never see a day with its rows deleted but not reinserted.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| `IDENTITY` as INT | Not supported: Fabric Warehouse IDENTITY must be BIGINT | Use `BIGINT IDENTITY` |
+| Writing to Warehouse tables from Spark | Spark can only read Warehouse tables | Write with T-SQL (or use a Lakehouse) |
+| Row-by-row inserts | Very slow; many tiny files | Load in batches with COPY INTO / INSERT…SELECT |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -305,5 +359,11 @@ Then fix the procedure and re-run it for the day.
 "Synapse dedicated pools are provisioned MPP clusters: you pick DWUs, choose hash/round-robin/replicated distributions, manage columnstore indexes and pause the pool to save money, and data is stored in a proprietary format. Fabric Warehouse is serverless from the user's point of view: compute autoscales from the Fabric capacity, there are no distributions or indexes to tune, and tables are stored as open Delta Parquet in OneLake so Spark and Power BI Direct Lake read the same data without copies. It adds zero-copy clones, time travel and cross-database queries with lakehouses. Most T-SQL carries over, with type differences such as varchar instead of nvarchar, and there's a migration assistant for moving dedicated pool schemas."
 </details>
 </div>
+
+## Recap
+
+- Warehouse = full T-SQL read/write, stored as Delta in OneLake.
+- Load with COPY INTO, INSERT…SELECT, CTAS or pipelines; upsert with MERGE.
+- Multi-table transactions, time travel and zero-copy clones are built in.
 
 Next: when to choose a Lakehouse, a Warehouse, or both.

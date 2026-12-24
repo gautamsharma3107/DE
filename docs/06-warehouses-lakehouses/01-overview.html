@@ -30,6 +30,49 @@
 <p><strong>Tool focus: Microsoft Fabric (OneLake, Lakehouse, Warehouse, Mirroring).</strong> Snowflake, Databricks, BigQuery, Redshift and Azure Synapse are covered too, so you can read any job description and talk about any platform in an interview.</p>
 <p>In Sections 3 and 4 you wrote PySpark notebooks and pipelines that move data into "a Lakehouse". This section answers the bigger questions behind that: <strong>where should analytics data live, in what format, and how should it be organised</strong> so that it is fast, cheap, trustworthy and easy for analysts to use?</p>
 <p>Every company that does analytics has some version of the same problem. Their apps (orders, payments, website clicks) run on <strong>operational databases</strong> that are built for thousands of tiny writes per second. Asking those databases "what was revenue per region per month for the last 3 years?" makes them slow for customers. So data engineers copy the data into a separate <strong>analytical store</strong> that is built for big reads: a <strong>data warehouse</strong>, a <strong>data lake</strong>, or (today) a <strong>lakehouse</strong>.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A warehouse or lakehouse is the <strong>library</strong> of a company's data: everything is catalogued,
+organised and ready to read. In Fabric the library's single building is <strong>OneLake</strong>; Lakehouses and
+Warehouses are different reading rooms in it, and Power BI is the front desk.</p>
+</div>
+<div class="walk" data-title="Play the flow: data's journey through Fabric storage">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Sources</span><span class="ar"></span><span class="bx c-ghost">2. Into OneLake</span><span class="ar"></span><span class="bx c-ghost">3. Lakehouse (Spark)</span><span class="ar"></span><span class="bx c-ghost">4. Warehouse (T-SQL)</span><span class="ar"></span><span class="bx c-ghost">5. Power BI</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>apps, files, SaaS, other clouds</code></span></div>
+</div>
+<p class="say">Data starts outside Fabric.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar hot"></span><span class="bx c-yellow">2. Into OneLake</span><span class="ar"></span><span class="bx c-ghost">3. Lakehouse (Spark)</span><span class="ar"></span><span class="bx c-ghost">4. Warehouse (T-SQL)</span><span class="ar"></span><span class="bx c-ghost">5. Power BI</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Copy job / mirroring / shortcuts</code></span></div>
+</div>
+<p class="say">It's copied, replicated, or linked into OneLake.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar"></span><span class="bx c-green">2. Into OneLake</span><span class="ar hot"></span><span class="bx c-yellow">3. Lakehouse (Spark)</span><span class="ar"></span><span class="bx c-ghost">4. Warehouse (T-SQL)</span><span class="ar"></span><span class="bx c-ghost">5. Power BI</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>bronze → silver Delta tables</code></span></div>
+</div>
+<p class="say">Engineers clean it with notebooks in a Lakehouse.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar"></span><span class="bx c-green">2. Into OneLake</span><span class="ar"></span><span class="bx c-green">3. Lakehouse (Spark)</span><span class="ar hot"></span><span class="bx c-yellow">4. Warehouse (T-SQL)</span><span class="ar"></span><span class="bx c-ghost">5. Power BI</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>gold star schema</code></span></div>
+</div>
+<p class="say">Gold can live in a Lakehouse or a Warehouse; both store Delta in OneLake.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar"></span><span class="bx c-green">2. Into OneLake</span><span class="ar"></span><span class="bx c-green">3. Lakehouse (Spark)</span><span class="ar"></span><span class="bx c-green">4. Warehouse (T-SQL)</span><span class="ar hot"></span><span class="bx c-yellow">5. Power BI</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Direct Lake semantic model</code></span></div>
+</div>
+<p class="say">Reports read the Delta files directly: no import copy.</p>
+</div>
+</div>
 <h2 id="the-big-picture">The big picture</h2>
 <div class="dg">
 <div class="dg-title">Operational systems vs analytical platform</div>
@@ -273,13 +316,43 @@
 <li>Writing DataFrames to Delta tables in a Fabric notebook (Section 3).</li>
 <li>The idea of Bronze → Silver → Gold pipelines (Section 4).</li>
 </ul>
-<p>Get a free <strong>Microsoft Fabric trial</strong> at <a href="https://app.fabric.microsoft.com/">app.fabric.microsoft.com</a> so you can click along. The official reference is the <a href="https://learn.microsoft.com/fabric/">Microsoft Fabric documentation</a>.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../05-processing-at-scale/16-tuning-playbook-interview.html">← Tuning playbook, case studies &amp; interview practice</a><a class="next" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<p>Get a free <strong>Microsoft Fabric trial</strong> at <a href="https://app.fabric.microsoft.com/">app.fabric.microsoft.com</a> so you can click along. The official reference is the <a href="https://learn.microsoft.com/fabric/">Microsoft Fabric documentation</a>.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thinking Lakehouse and Warehouse are separate storage</td>
+<td>You plan unnecessary copies</td>
+<td>Both store Delta in OneLake and can query each other</td>
+</tr>
+<tr>
+<td>Learning every platform in depth first</td>
+<td>Overwhelm</td>
+<td>Master Fabric; learn the others as "same idea, different names"</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>OneLake is the single lake; Lakehouse and Warehouse are items on top of it.</li>
+<li>Data gets in by copy, mirroring or shortcuts; Power BI reads Gold via Direct Lake.</li>
+<li>Snowflake, Databricks, BigQuery, Redshift and Synapse map onto the same ideas.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../05-processing-at-scale/16-tuning-playbook-interview.html">← Tuning playbook, case studies &amp; interview practice</a><a class="next" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">Warehouse vs lake vs lakehouse →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-big-picture">The big picture</a></li>
 <li><a href="#microsoft-fabric-everything-sits-on-onelake">Microsoft Fabric: everything sits on OneLake</a></li>
 <li><a href="#your-learning-path">Your learning path</a></li>
 <li><a href="#other-tools-mapped-to-microsoft-fabric">Other tools, mapped to Microsoft Fabric</a></li>
 <li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

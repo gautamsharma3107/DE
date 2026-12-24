@@ -8,6 +8,34 @@ time: 55 min
 
 A **Lakehouse** is the Fabric item for Spark-first data engineering. It's a OneLake folder with two halves (**Files** for anything, **Tables** for Delta tables), plus a free, automatic **SQL analytics endpoint** so SQL users and Power BI can query the tables without touching Spark. You used it in Sections 3 and 4; this lesson covers how it works and how to use it well.
 
+!!! tip "In plain words"
+    The Lakehouse is your **Spark workshop**: drop any file into **Files**, turn the good stuff into
+    Delta tables under **Tables**, and Fabric automatically gives SQL users a read-only window (the SQL
+    analytics endpoint) onto those tables.
+
+<div class="walk" data-title="Play the flow: from file to SQL query" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Upload / land</span><span class="ar"></span><span class="bx c-ghost">2. Load to table</span><span class="ar"></span><span class="bx c-ghost">3. Metadata sync</span><span class="ar"></span><span class="bx c-ghost">4. Query with T-SQL</span><span class="ar"></span><span class="bx c-ghost">5. Model + report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Files/raw/products.csv</code></span></div></div>
+<p class="say" markdown="1">Raw files go to Files.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Upload / land</span><span class="ar hot"></span><span class="bx c-yellow">2. Load to table</span><span class="ar"></span><span class="bx c-ghost">3. Metadata sync</span><span class="ar"></span><span class="bx c-ghost">4. Query with T-SQL</span><span class="ar"></span><span class="bx c-ghost">5. Model + report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>df.write.saveAsTable('products')</code></span></div></div>
+<p class="say" markdown="1">Spark (or "Load to table") writes a Delta table under Tables.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Upload / land</span><span class="ar"></span><span class="bx c-green">2. Load to table</span><span class="ar hot"></span><span class="bx c-yellow">3. Metadata sync</span><span class="ar"></span><span class="bx c-ghost">4. Query with T-SQL</span><span class="ar"></span><span class="bx c-ghost">5. Model + report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SQL endpoint discovers new table</code></span></div></div>
+<p class="say" markdown="1">The SQL analytics endpoint picks up Delta tables automatically (usually within seconds to minutes).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Upload / land</span><span class="ar"></span><span class="bx c-green">2. Load to table</span><span class="ar"></span><span class="bx c-green">3. Metadata sync</span><span class="ar hot"></span><span class="bx c-yellow">4. Query with T-SQL</span><span class="ar"></span><span class="bx c-ghost">5. Model + report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SELECT TOP 10 * FROM dbo.products</code></span></div></div>
+<p class="say" markdown="1">Analysts query with SQL, read-only.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Upload / land</span><span class="ar"></span><span class="bx c-green">2. Load to table</span><span class="ar"></span><span class="bx c-green">3. Metadata sync</span><span class="ar"></span><span class="bx c-green">4. Query with T-SQL</span><span class="ar hot"></span><span class="bx c-yellow">5. Model + report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Direct Lake semantic model</code></span></div></div>
+<p class="say" markdown="1">Power BI reads the same tables directly.</p>
+</div>
+</div>
+
 ## Anatomy of a Lakehouse
 
 <div class="dg">
@@ -182,6 +210,15 @@ Not everything needs Spark. Fabric **Python notebooks** (single machine, no clus
 - **OneLake security** roles restrict folders/tables (and rows/columns) consistently across Spark, SQL and Power BI.
 - **SQL endpoint permissions** (`GRANT`, RLS, CLS, masking) apply only to queries that come through SQL.
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Trying to INSERT/UPDATE via the SQL endpoint | It's read-only | Write with Spark, or use a Warehouse for T-SQL writes |
+| Expecting non-Delta files to show up as tables | They don't appear in the SQL endpoint | Convert to Delta |
+| Querying right after a write and seeing old data | Endpoint metadata sync lag | Wait/refresh, or trigger a metadata refresh before dependent steps |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -223,5 +260,11 @@ A pipeline runs a notebook that rebuilds `gold.fact_sales`, then immediately run
 The SQL analytics endpoint learns about new Delta versions through a background **metadata sync**, which can lag behind the Spark commit. Fixes: trigger a metadata refresh of the SQL endpoint (UI or REST API) as a pipeline step before the SQL step, or run the downstream logic in Spark, or build Gold in a **Warehouse**, where T-SQL writes are visible immediately.
 </details>
 </div>
+
+## Recap
+
+- Lakehouse = Files (anything) + Tables (Delta) + automatic read-only SQL endpoint.
+- Write with Spark, Dataflows, pipelines or Copy jobs; read with Spark, SQL or Power BI.
+- Keep tables healthy with OPTIMIZE and VACUUM.
 
 Next: the Fabric Warehouse, for teams who think in T-SQL.

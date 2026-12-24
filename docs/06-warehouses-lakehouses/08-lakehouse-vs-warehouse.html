@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🏛️ Warehouses &amp; Lakehouses › Microsoft Fabric</span><span class="time">⏱ 35 min</span></div><article class="lesson" data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html"><h1 id="lakehouse-vs-warehouse-which-one-and-when-to-use-both">Lakehouse vs Warehouse: which one, and when to use both</h1>
 <p>"Should we use a Lakehouse or a Warehouse?" is one of the most common Fabric interview and design questions. The good news: because <strong>both store Delta Parquet in OneLake and can query each other</strong>, it's not a one-way door. The choice is mostly about <strong>who writes the data and in which language</strong>.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Ask one question: <strong>who writes the data, and in what language?</strong> Spark/Python people → Lakehouse.
+T-SQL people → Warehouse. Since both store Delta in OneLake and can read each other, picking one is
+not a one-way door.</p>
+</div>
+<div class="walk" data-title="Play the flow: the decision in four questions">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Who writes?</span><span class="ar"></span><span class="bx c-ghost">2. Data types?</span><span class="ar"></span><span class="bx c-ghost">3. Need T-SQL writes / transactions?</span><span class="ar"></span><span class="bx c-ghost">4. Mix them</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div>
+<div class="dg-row"><span class="bx c-blue">Python/Spark engineers</span><span class="bx c-purple">SQL developers</span></div>
+</div>
+<p class="say">The team's skills matter most.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Who writes?</span><span class="ar hot"></span><span class="bx c-yellow">2. Data types?</span><span class="ar"></span><span class="bx c-ghost">3. Need T-SQL writes / transactions?</span><span class="ar"></span><span class="bx c-ghost">4. Mix them</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>files, JSON, images → Lakehouse</code></span></div>
+</div>
+<p class="say">Unstructured or semi-structured data fits a Lakehouse.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Who writes?</span><span class="ar"></span><span class="bx c-green">2. Data types?</span><span class="ar hot"></span><span class="bx c-yellow">3. Need T-SQL writes / transactions?</span><span class="ar"></span><span class="bx c-ghost">4. Mix them</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>multi-table transactions, stored procs → Warehouse</code></span></div>
+</div>
+<p class="say">Warehouse supports full DML and multi-table transactions.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Who writes?</span><span class="ar"></span><span class="bx c-green">2. Data types?</span><span class="ar"></span><span class="bx c-green">3. Need T-SQL writes / transactions?</span><span class="ar hot"></span><span class="bx c-yellow">4. Mix them</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Lakehouse bronze/silver → Warehouse gold</code></span></div>
+</div>
+<p class="say">A common pattern: Spark for ingestion and cleaning, Warehouse for the Gold star.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Who writes?</span><span class="ar"></span><span class="bx c-green">2. Data types?</span><span class="ar"></span><span class="bx c-green">3. Need T-SQL writes / transactions?</span><span class="ar"></span><span class="bx c-green">4. Mix them</span><span class="ar hot"></span><span class="bx c-yellow">5. Serve</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>both → Direct Lake</code></span></div>
+</div>
+<p class="say">Power BI reads either one the same way.</p>
+</div>
+</div>
 <h2 id="the-one-sentence-rule">The one-sentence rule</h2>
 <div class="keyidea">
 <p><strong>Spark/Python people writing the data → Lakehouse. T-SQL people writing the data → Warehouse.</strong> Reading works from both: SQL users can read Lakehouse tables through its SQL analytics endpoint, and Spark can read Warehouse tables from OneLake.</p>
@@ -155,6 +198,28 @@
 </tr>
 </tbody>
 </table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Choosing by brand of feature, not by team</td>
+<td>Team fights the tool</td>
+<td>Start from who writes the data</td>
+</tr>
+<tr>
+<td>Copying Lakehouse data into the Warehouse</td>
+<td>Duplicate storage and drift</td>
+<td>Read across with three-part names</td>
+</tr>
+</tbody>
+</table>
 <h2 id="scenario-drills">Scenario drills</h2>
 <div class="q">
 <h4 id="1-five-quick-picks-easy">1. Five quick picks <span class="tag easy">Easy</span></h4>
@@ -194,6 +259,12 @@
 <p>"Both store Delta tables in OneLake and can query each other, so it's mainly about who writes the data. If the team writes in Spark or Python, or we have files and semi-structured data, I use a Lakehouse, and SQL users still read it through the SQL analytics endpoint. If the team works in T-SQL, needs multi-table transactions, T-SQL MERGE, fine-grained SQL security, or we're migrating from a SQL warehouse, I use a Warehouse. Very often I combine them: Lakehouse for Bronze and Silver where engineers use Spark, Warehouse for the Gold star schema that BI developers own."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Lakehouse = Spark-first, any data, SQL endpoint read-only.</li>
+<li>Warehouse = T-SQL-first, full DML and transactions.</li>
+<li>Both are Delta in OneLake; mixing them is normal.</li>
+</ul>
 <p>Next: organising all of this into Bronze, Silver and Gold layers.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">← Fabric Warehouse</a><a class="next" href="../06-warehouses-lakehouses/09-medallion-architecture.html">Medallion architecture →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-one-sentence-rule">The one-sentence rule</a></li>
@@ -201,7 +272,9 @@
 <li><a href="#decision-guide">Decision guide</a></li>
 <li><a href="#three-common-architectures">Three common architectures</a></li>
 <li><a href="#other-fabric-data-items-you-might-pick-instead">Other Fabric data items you might pick instead</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#scenario-drills">Scenario drills</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🏛️ Warehouses &amp; Lakehouses › Foundations</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html"><h1 id="delta-lake-format-deep-dive">Delta Lake format deep dive</h1>
 <p>In Section 3 (lesson 16) you <strong>used</strong> Delta tables from PySpark: write, MERGE, time travel. This lesson opens the box. Once you understand the transaction log, every Delta feature (ACID, time travel, OPTIMIZE, VACUUM, schema enforcement, clustering) stops being magic and becomes common sense. Every table in a Fabric Lakehouse <strong>and</strong> Warehouse is a Delta table, so this is the foundation for the rest of the section.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Delta is a <strong>bank ledger for files</strong>. The Parquet files are the cash in the vault; the
+<code>_delta_log</code> is the ledger listing every deposit and withdrawal. The table "right now" is whatever
+the ledger says, which is how Delta gets transactions, history and safe concurrent writers.</p>
+</div>
+<div class="walk" data-title="Play the flow: two writers, one table">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Both read v5</span><span class="ar"></span><span class="bx c-ghost">2. Both write files</span><span class="ar"></span><span class="bx c-ghost">3. A commits first</span><span class="ar"></span><span class="bx c-ghost">4. B tries v6</span><span class="ar"></span><span class="bx c-ghost">5. B checks + retries</span></div>
+<div class="dg-row"><span class="bx c-blue">writer A sees v5</span><span class="bx c-purple">writer B sees v5</span></div>
+</div>
+<p class="say">Two jobs start from the same version.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Both read v5</span><span class="ar hot"></span><span class="bx c-yellow">2. Both write files</span><span class="ar"></span><span class="bx c-ghost">3. A commits first</span><span class="ar"></span><span class="bx c-ghost">4. B tries v6</span><span class="ar"></span><span class="bx c-ghost">5. B checks + retries</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>A: part-a.parquet   B: part-b.parquet</code></span></div>
+</div>
+<p class="say">Each writes new data files (invisible until committed).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Both read v5</span><span class="ar"></span><span class="bx c-green">2. Both write files</span><span class="ar hot"></span><span class="bx c-yellow">3. A commits first</span><span class="ar"></span><span class="bx c-ghost">4. B tries v6</span><span class="ar"></span><span class="bx c-ghost">5. B checks + retries</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>_delta_log/00006.json created by A</code></span></div>
+</div>
+<p class="say">A atomically creates version 6.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Both read v5</span><span class="ar"></span><span class="bx c-green">2. Both write files</span><span class="ar"></span><span class="bx c-green">3. A commits first</span><span class="ar hot"></span><span class="bx c-yellow">4. B tries v6</span><span class="ar"></span><span class="bx c-ghost">5. B checks + retries</span></div>
+<div class="dg-row"><span class="bx c-red">00006.json already exists</span></div>
+</div>
+<p class="say">B's commit fails because 6 is taken: optimistic concurrency.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Both read v5</span><span class="ar"></span><span class="bx c-green">2. Both write files</span><span class="ar"></span><span class="bx c-green">3. A commits first</span><span class="ar"></span><span class="bx c-green">4. B tries v6</span><span class="ar hot"></span><span class="bx c-yellow">5. B checks + retries</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>no conflict with A's files → commit as 00007.json</code></span></div>
+</div>
+<p class="say">If A's changes don't conflict with B's, B retries as v7; otherwise B fails with a conflict error.</p>
+</div>
+</div>
 <h2 id="the-folder-on-disk">The folder on disk</h2>
 <p>Open any Lakehouse table in OneLake (or with the OneLake file explorer) and you'll see something like this:</p>
 <div class="dg">
@@ -323,6 +366,33 @@
 </tbody>
 </table>
 <p>The formats are converging. <strong>Delta UniForm</strong> writes Iceberg metadata alongside Delta, and Fabric can expose Iceberg tables through shortcuts (OneLake "metadata virtualisation"), so one copy of data can be read as either format.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deleting Parquet files by hand</td>
+<td>Table breaks: log points to missing files</td>
+<td>Use DELETE / VACUUM, never <code>rm</code></td>
+</tr>
+<tr>
+<td>Expecting time travel after VACUUM</td>
+<td>Old versions' files are gone</td>
+<td>Keep retention long enough for your recovery needs</td>
+</tr>
+<tr>
+<td>Two jobs MERGEing the same partition at once</td>
+<td>ConcurrentModification conflicts</td>
+<td>Serialise writers or partition the work</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-reconstruct-the-version-easy">1. Reconstruct the version <span class="tag easy">Easy</span></h4>
@@ -369,6 +439,13 @@
 <p>"Data files are immutable Parquet files. Every change writes new files and then an atomic commit file in <code>_delta_log</code> that lists files added and removed. A version only exists once its commit file is created, and storage guarantees only one writer can create a given commit number, so writes are all-or-nothing. Readers rebuild a consistent snapshot from the latest checkpoint plus newer commits, so they never see half-written data. Concurrent writers use optimistic concurrency: the loser of a race checks for conflicts and either retries as the next version or fails. Schema and constraints in the log provide consistency, and old files kept until VACUUM give time travel."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Delta = Parquet files + <code>_delta_log</code> of JSON commits (+ checkpoints).</li>
+<li>ACID comes from atomic commits and optimistic concurrency.</li>
+<li>Stats in the log enable data skipping; clustering keeps stats useful.</li>
+<li>Deletion vectors make deletes/updates cheaper; VACUUM removes old files.</li>
+</ul>
 <p>Next: where these Delta tables live in Fabric, OneLake.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/03-delta-lake-deep-dive.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html">← Warehouse vs lake vs lakehouse</a><a class="next" href="../06-warehouses-lakehouses/04-onelake-architecture.html">OneLake architecture →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-folder-on-disk">The folder on disk</a></li>
@@ -382,7 +459,9 @@
 <li><a href="#time-travel-and-restore">Time travel and restore</a></li>
 <li><a href="#table-features-and-protocol-versions">Table features and protocol versions</a></li>
 <li><a href="#delta-vs-iceberg-vs-hudi">Delta vs Iceberg vs Hudi</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

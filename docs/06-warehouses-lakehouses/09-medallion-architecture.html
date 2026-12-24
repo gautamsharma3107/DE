@@ -28,6 +28,77 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🏛️ Warehouses &amp; Lakehouses › Data Modelling</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html"><h1 id="data-modelling-for-lakehouses-the-medallion-architecture">Data modelling for lakehouses: the medallion architecture</h1>
 <p>A lakehouse can hold anything, which is exactly why it can turn into a mess. The <strong>medallion architecture</strong> is a simple, widely used convention for organising it into three layers of increasing quality: <strong>🥉 Bronze → 🥈 Silver → 🥇 Gold</strong>. Microsoft recommends it for Fabric, Databricks invented the name, and you'll be asked about it in almost every data engineering interview.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Bronze, Silver, Gold are <strong>quality levels</strong>, like raw ore → refined metal → finished jewellery.
+Bronze keeps exactly what arrived, Silver makes it clean and trustworthy, Gold shapes it for a
+specific use (usually a star schema for reports).</p>
+</div>
+<div class="walk" data-title="Play the flow: one order through the layers">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Source</span><span class="ar"></span><span class="bx c-ghost">2. Bronze</span><span class="ar"></span><span class="bx c-ghost">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Consumers</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>{"id":"o-17","cust":" C9 ","amt":"12.50","ts":"2026-03-05T10:02Z"}</code></span></div>
+</div>
+<p class="say">An order arrives as JSON.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar hot"></span><span class="bx c-yellow">2. Bronze</span><span class="ar"></span><span class="bx c-ghost">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Consumers</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>bronze_orders: raw JSON + _ingested_at + _source_file</code></span></div>
+</div>
+<p class="say">Stored as received (append-only), with audit columns.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar hot"></span><span class="bx c-yellow">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Consumers</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>order_id</th>
+<th>customer_id</th>
+<th>amount</th>
+<th>order_ts</th>
+</tr>
+<tr>
+<td>o-17</td>
+<td>C9</td>
+<td>12.50</td>
+<td>2026-03-05 10:02</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Typed, trimmed, deduped and MERGEd by key.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar"></span><span class="bx c-green">3. Silver</span><span class="ar hot"></span><span class="bx c-yellow">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Consumers</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>date_key</th>
+<th>customer_key</th>
+<th>amount</th>
+</tr>
+<tr>
+<td>20260305</td>
+<td>4412</td>
+<td>12.50</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Fact row with surrogate keys to dimensions.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar"></span><span class="bx c-green">3. Silver</span><span class="ar"></span><span class="bx c-green">4. Gold</span><span class="ar hot"></span><span class="bx c-yellow">5. Consumers</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Power BI, ML features, APIs</code></span></div>
+</div>
+<p class="say">Each consumer reads the layer it needs (usually Gold).</p>
+</div>
+</div>
 <h2 id="the-three-layers">The three layers</h2>
 <div class="dg">
 <div class="dg-title">Quality goes up, volume and number of tables go down</div>
@@ -382,6 +453,12 @@
 <p>"It's a layered way to organise a lakehouse. Bronze holds raw data exactly as received, append-only with ingestion metadata, so we can always replay. Silver is cleaned and conformed: real data types, standard names, deduplicated to one row per entity, validated with bad rows quarantined, and upserted with MERGE so loads are idempotent. Gold is business-ready: star schemas and aggregates in business terms that Power BI and analysts use, with reconciliation tests. In Fabric I usually use lakehouses for Bronze and Silver with Spark notebooks, and a Warehouse or Lakehouse for Gold, orchestrated by a pipeline, with reports only allowed to read Gold."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Bronze = raw + audit columns, Silver = clean/conformed, Gold = business-ready (often a star).</li>
+<li>Use separate Lakehouses/Warehouses or schemas per layer.</li>
+<li>It's a guideline: add or skip layers when it makes sense.</li>
+</ul>
 <p>Next: designing the Gold layer as a star schema and serving it with Direct Lake.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/09-medallion-architecture.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/08-lakehouse-vs-warehouse.html">← Lakehouse vs Warehouse: which to choose</a><a class="next" href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">Gold layer: star schema &amp; Direct Lake →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-three-layers">The three layers</a></li>
@@ -391,6 +468,7 @@
 <li><a href="#medallion-is-a-guideline-not-a-law">Medallion is a guideline, not a law</a></li>
 <li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>
