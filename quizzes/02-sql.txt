@@ -1,0 +1,667 @@
+# 01-what-is-sql
+Q: How is data stored in a relational database?
+- As one long text file
++ In tables made of rows and columns, where each column has a data type
+- As Python dictionaries
+- As images
+= Each row is one record (for example one employee) and each column is one attribute.
+
+Q: What does a primary key do?
+- Links to another table
++ Uniquely identifies each row in a table
+- Speeds up every query automatically
+- Encrypts the row
+= No two rows can share a primary key value, and it can't be NULL.
+
+Q: What does a foreign key do?
+- Stores data in another country
++ Points to the primary key of another table, linking the two
+- Makes a column unique
+- Deletes rows
+= `employees.dept_id` referencing `departments.dept_id` links each employee to a department.
+
+Q: Which kind of statement is `CREATE TABLE`?
+- DML (data manipulation)
++ DDL (data definition)
+- DQL (query)
+- DCL (permissions)
+= DDL changes structure (CREATE, ALTER, DROP). DML changes rows (INSERT, UPDATE, DELETE).
+
+Q: What is a SQL "dialect"?
+- A spoken accent
++ A database's own flavour of SQL, like T-SQL in Fabric Warehouse or Spark SQL
+- A type of index
+- A syntax error
+= The core is the same everywhere; small things like `LIMIT` vs `TOP` differ.
+
+# 02-select-from
+Q: What does `SELECT *` return?
+- Only the first column
++ Every column of the table
+- Only the primary key
+- The row count
+= Good for exploring. In real pipelines, list the columns you need.
+
+Q: What does `AS` do in `SELECT salary / 12 AS monthly`?
+- Filters rows
++ Gives the calculated column the name `monthly`
+- Converts the type
+- Sorts the result
+= Aliases make output readable and let you name expressions.
+
+Q: What does `SELECT DISTINCT dept_id FROM employees` return?
+- Every employee's department, with repeats
++ Each department id once
+- The number of departments
+- Departments with one employee
+= `DISTINCT` removes duplicate rows from the result.
+
+Q: In which order does SQL logically run `SELECT … FROM …`?
+- SELECT first, then FROM
++ FROM first, then SELECT
+- Both at once
+- Alphabetical order
+= The database first finds the rows (FROM), then picks and calculates columns (SELECT).
+
+Q: What is `SELECT 'active' AS status FROM employees`?
+- An error
++ A constant column with the text `active` on every row
+- A filter on status
+- A new table
+= Literal values are repeated on every row.
+
+# 03-where
+Q: Which rows does `WHERE dept_id <> 2` return for an employee whose `dept_id` is NULL?
+- It returns them
++ It leaves them out, because `NULL <> 2` is UNKNOWN, not TRUE
+- It raises an error
+- It returns them twice
+= WHERE keeps only TRUE rows. Add `OR dept_id IS NULL` to include them.
+
+Q: How do you check for missing values?
+- `WHERE col = NULL`
++ `WHERE col IS NULL`
+- `WHERE col == NULL`
+- `WHERE col = ''`
+= `= NULL` is never true. Always use `IS NULL` / `IS NOT NULL`.
+
+Q: Is `BETWEEN 1 AND 5` inclusive?
++ Yes, both 1 and 5 are included
+- No, neither end is included
+- Only 1 is included
+- Only 5 is included
+= It's the same as `>= 1 AND <= 5`.
+
+Q: Which is evaluated first when you mix them without brackets?
++ AND
+- OR
+- Whichever comes first
+- They can't be mixed
+= AND binds tighter than OR, so always add brackets when you mix them.
+
+Q: What does `WHERE name LIKE 'A%'` match?
+- Names that are exactly "A%"
++ Names starting with A
+- Names ending with A
+- Names containing a percent sign
+= `%` means any number of characters; `_` means exactly one.
+
+Q: What is a shorter way to write `dept_id = 1 OR dept_id = 2 OR dept_id = 3`?
+- `dept_id BETWEEN (1, 2, 3)`
++ `dept_id IN (1, 2, 3)`
+- `dept_id LIKE '1,2,3'`
+- `dept_id = ANY 1, 2, 3`
+= `IN` matches any value in a list.
+
+# 04-order-by-limit
+Q: If a query has no `ORDER BY`, what order do rows come back in?
+- Primary key order, always
++ No guaranteed order
+- Alphabetical order
+- Insert order, always
+= Only `ORDER BY` guarantees order. Any other order is luck.
+
+Q: What does `ORDER BY dept_id ASC, salary DESC` do?
+- Sorts by salary only
++ Sorts by department, then by highest salary first inside each department
+- Sorts by both columns descending
+- Raises an error
+= Later columns break ties of earlier ones; each column has its own direction.
+
+Q: What is the T-SQL (Fabric Warehouse) way to get the first 10 rows?
+- `LIMIT 10`
++ `SELECT TOP 10 …` (or `OFFSET … FETCH`)
+- `FIRST 10`
+- `ROWNUM 10`
+= `LIMIT` is SQLite/PostgreSQL/MySQL; T-SQL uses `TOP`.
+
+Q: What does `LIMIT 10 OFFSET 20` return?
+- Rows 1 to 10
+- Rows 10 to 20
++ Rows 21 to 30
+- 30 rows
+= Skip 20 rows, then return the next 10.
+
+Q: What's the full logical order of a query?
+- SELECT → FROM → WHERE → ORDER BY
++ FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
+- WHERE → FROM → SELECT → GROUP BY
+- ORDER BY → SELECT → FROM
+= This is why you can use a SELECT alias in ORDER BY but not in WHERE.
+
+# 05-functions-case-null
+Q: What's `CASE` in SQL?
+- A loop
++ SQL's if/else: `CASE WHEN … THEN … ELSE … END`
+- A join type
+- A table type
+= It returns a value per row based on conditions.
+
+Q: What does `COALESCE(phone, 'unknown')` return when `phone` is NULL?
+- NULL
++ `'unknown'`
+- An error
+- An empty string
+= `COALESCE` returns the first non-NULL value in its list.
+
+Q: What is `10 + NULL`?
+- 10
++ NULL
+- 0
+- An error
+= Any arithmetic with NULL gives NULL. Wrap with `COALESCE` if needed.
+
+Q: Why use `NULLIF(qty, 0)` in `total / NULLIF(qty, 0)`?
+- To round the result
++ To avoid divide-by-zero: a 0 becomes NULL, so the result is NULL instead of an error
+- To convert text to numbers
+- To remove NULLs
+= `NULLIF(a, b)` returns NULL when a equals b.
+
+Q: What's the difference between `CAST` and `TRY_CAST`?
+- No difference
++ `CAST` fails on a bad value; `TRY_CAST` returns NULL instead
+- `TRY_CAST` is slower and always fails
+- `CAST` only works on dates
+= `TRY_CAST` is great for messy source data.
+
+# 06-aggregates-group-by
+Q: What's the difference between `COUNT(*)` and `COUNT(email)`?
+- No difference
++ `COUNT(*)` counts all rows; `COUNT(email)` skips rows where email is NULL
+- `COUNT(email)` counts unique emails
+- `COUNT(*)` skips NULLs
+= Aggregates ignore NULLs, except `COUNT(*)`, which counts rows.
+
+Q: What's the rule for columns in a `GROUP BY` query's SELECT?
+- Any column is fine
++ Every selected column must be in the GROUP BY or inside an aggregate
+- Only aggregates are allowed
+- Only one column is allowed
+= Otherwise the database wouldn't know which value to show for the group.
+
+Q: WHERE vs HAVING: which filters groups after aggregation?
+- WHERE
++ HAVING
+- Both
+- Neither
+= WHERE filters rows before grouping; HAVING filters groups, e.g. `HAVING COUNT(*) > 5`.
+
+Q: What does `SUM(CASE WHEN status = 'shipped' THEN 1 ELSE 0 END)` compute?
+- Total sales
++ The number of shipped rows (a conditional count)
+- The average status
+- An error
+= Conditional aggregation also builds pivots: one SUM(CASE…) per column.
+
+Q: Why does `WHERE COUNT(*) > 5` fail?
+- COUNT doesn't exist
++ WHERE runs before grouping, so aggregates aren't available yet; use HAVING
+- You need brackets
+- 5 must be a string
+= Logical order: FROM → WHERE → GROUP BY → HAVING.
+
+Q: What does `AVG(bonus)` do with NULL bonuses?
+- Counts them as 0
++ Ignores them; it averages only non-NULL values
+- Returns NULL
+- Raises an error
+= If NULL should mean 0, use `AVG(COALESCE(bonus, 0))`.
+
+# 07-joins
+Q: Which join keeps only rows that match in both tables?
++ INNER JOIN
+- LEFT JOIN
+- FULL OUTER JOIN
+- CROSS JOIN
+= Unmatched rows from either side disappear.
+
+Q: A LEFT JOIN from customers to orders: what happens to a customer with no orders?
+- They are dropped
++ They're kept, with NULLs in the order columns
+- They appear twice
+- An error is raised
+= LEFT keeps every row of the left table.
+
+Q: How do you find customers who have NEVER ordered (an anti-join)?
+- INNER JOIN orders
++ LEFT JOIN orders, then `WHERE o.order_id IS NULL`
+- CROSS JOIN orders
+- `WHERE orders = 0`
+= The NULLs from the LEFT JOIN are exactly the customers with no match. `NOT EXISTS` also works.
+
+Q: You LEFT JOIN orders and add `WHERE o.status = 'paid'`. What goes wrong?
+- Nothing
++ Customers with no orders get NULL status, so WHERE drops them and it behaves like an INNER JOIN
+- It returns all orders twice
+- It's a syntax error
+= Put filters on the right table into the `ON` clause to keep the LEFT JOIN behaviour.
+
+Q: A table of 3 colours CROSS JOINs a table of 4 sizes. How many rows?
+- 7
++ 12
+- 4
+- 3
+= CROSS JOIN gives every combination: 3 × 4.
+
+Q: Row counts jump after a join. What's the likely cause?
+- The database is broken
++ Fan-out: a key matches several rows on the other side
+- The ORDER BY clause
+- NULLs in unrelated columns
+= Know each table's grain before joining, and check `COUNT(*)` after each join.
+
+Q: What is a self join used for?
+- Joining a table to a backup
++ Comparing rows in the same table, like employees to their managers
+- Removing duplicates
+- Speeding up queries
+= Use two aliases of the same table: `employees e JOIN employees m ON e.manager_id = m.emp_id`.
+
+# 08-subqueries
+Q: What does a scalar subquery return?
++ Exactly one value
+- A list of values
+- A whole table
+- Nothing
+= For example `WHERE salary > (SELECT AVG(salary) FROM employees)`.
+
+Q: What's a correlated subquery?
+- A subquery with no FROM
++ A subquery that refers to the outer query's current row, so it runs per row
+- A subquery in ORDER BY
+- A subquery that returns a table
+= Powerful but can be slow; a JOIN or window function is often faster.
+
+Q: Why is `NOT IN (subquery)` dangerous?
+- It's always slow
++ If the subquery returns any NULL, NOT IN returns no rows at all
+- It only works with numbers
+- It can't be used in WHERE
+= `NOT EXISTS` is NULL-safe; prefer it for "what's missing" checks.
+
+Q: What is a derived table?
+- A table made by a CREATE statement
++ A subquery in the FROM clause that acts like a temporary table
+- A table copied from another database
+- A view
+= It needs an alias: `FROM (SELECT …) AS t`.
+
+Q: What does `EXISTS (subquery)` check?
+- The number of rows
++ Whether the subquery returns at least one row
+- Whether a table exists
+- Whether a column is NULL
+= It stops as soon as it finds one match.
+
+# 09-ctes
+Q: What does `WITH name AS (…)` create?
+- A permanent table
++ A named, temporary result (a CTE) you can use in the rest of the query
+- An index
+- A stored procedure
+= CTEs make SQL read like a pipeline of named steps.
+
+Q: How do you chain several CTEs?
+- Write `WITH` before each one
++ Separate them with commas after one `WITH`: `WITH a AS (…), b AS (SELECT … FROM a)`
+- Nest them inside each other
+- You can't
+= Each CTE can use the ones defined before it.
+
+Q: What are the parts of a recursive CTE?
+- A loop and a counter
++ An anchor query, `UNION ALL`, and a recursive step that joins to the CTE itself, plus a stop condition
+- Two separate CTEs
+- A trigger
+= The anchor seeds the rows; the recursive step adds the next level until nothing new appears.
+
+Q: What's a common use of a recursive CTE?
+- Counting rows
++ Walking an org chart or generating a date spine
+- Creating indexes
+- Deleting duplicates
+= Hierarchies and sequences of numbers or dates are the classic uses.
+
+Q: What happens if a recursive CTE has no stop condition?
+- It stops after one level
++ It can run forever (or until the database's recursion limit)
+- It returns no rows
+- It becomes a normal CTE
+= Always add something like `WHERE level < 10` or a date limit.
+
+# 10-set-operations
+Q: What's the difference between `UNION` and `UNION ALL`?
+- No difference
++ `UNION ALL` keeps duplicates (fast); `UNION` removes them (extra work)
+- `UNION` keeps duplicates
+- `UNION ALL` sorts the result
+= Pipelines usually want `UNION ALL` unless duplicates must go.
+
+Q: What does `INTERSECT` return?
++ Rows that appear in both queries
+- Rows in the first query only
+- All rows from both
+- Rows in neither
+= `EXCEPT` returns rows in the first query but not the second.
+
+Q: What must be true of two queries combined with UNION?
+- Same table
++ Same number of columns, with compatible types, in the same order
+- Same WHERE clause
+- Same number of rows
+= Columns are matched by position, not name.
+
+Q: How can `EXCEPT` help when testing a pipeline?
+- It speeds it up
++ Running `source EXCEPT target` and `target EXCEPT source` shows rows that don't match
+- It deletes bad rows
+- It creates backups
+= Both directions empty = the two tables hold the same rows.
+
+Q: Where does `ORDER BY` go in a UNION query?
+- After each SELECT
++ Once, at the very end
+- Before the first SELECT
+- It isn't allowed
+= It sorts the combined result.
+
+# 11-window-functions
+Q: What's the key difference between a window function and GROUP BY?
+- Window functions are slower
++ Window functions keep every row; GROUP BY collapses rows into one per group
+- GROUP BY keeps every row
+- There is none
+= `SUM(x) OVER (PARTITION BY dept)` adds the dept total to each row.
+
+Q: Salaries are 100, 90, 90, 80. What does `RANK()` give the 80?
+- 3
++ 4
+- 2
+- 1
+= RANK skips after ties (1, 2, 2, 4). DENSE_RANK doesn't skip (1, 2, 2, 3).
+
+Q: Which function is best for "keep the latest record per customer"?
++ `ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC)` then keep `rn = 1`
+- `COUNT(*)`
+- `DENSE_RANK()` without ORDER BY
+- `LAG()`
+= ROW_NUMBER gives exactly one row number 1 per customer, even with ties.
+
+Q: What does `LAG(amount) OVER (ORDER BY day)` return?
+- The next day's amount
++ The previous row's amount (NULL for the first row)
+- The total amount
+- The average amount
+= LAG looks back; LEAD looks forward. Great for day-over-day change.
+
+Q: How do you compute a running total?
+- `SUM(amount)` with GROUP BY day
++ `SUM(amount) OVER (ORDER BY day)`
+- `COUNT(amount) OVER ()`
+- `MAX(amount) OVER (PARTITION BY day)`
+= With ORDER BY inside OVER, the window grows row by row.
+
+Q: Why can't you write `WHERE ROW_NUMBER() OVER (...) = 1`?
+- ROW_NUMBER doesn't exist
++ Window functions run after WHERE, so you must filter in an outer query or CTE (or QUALIFY where supported)
+- You need GROUP BY
+- It works fine
+= Compute `rn` in a CTE, then `WHERE rn = 1` outside.
+
+# 12-ddl-dml-transactions
+Q: What's the difference between DELETE, TRUNCATE and DROP?
+- They're the same
++ DELETE removes chosen rows; TRUNCATE empties the table fast; DROP removes the table itself
+- DROP removes rows; DELETE removes the table
+- TRUNCATE removes one column
+= DROP is the most destructive: the structure is gone too.
+
+Q: Before running an UPDATE or DELETE, what's a safe habit?
+- Run it twice
++ Run the same WHERE as a SELECT first to see which rows will change
+- Turn off the database
+- Remove the WHERE clause
+= An UPDATE without WHERE changes every row.
+
+Q: What does MERGE do?
+- Combines two databases
++ Inserts new rows and updates (or deletes) matching rows in one statement: an upsert
+- Joins tables for reading
+- Merges two columns
+= MERGE is used heavily for loading Delta tables in Fabric.
+
+Q: What does ROLLBACK do inside a transaction?
+- Saves the changes
++ Undoes all changes made since the transaction began
+- Deletes the table
+- Repeats the last statement
+= Transactions are all-or-nothing: COMMIT keeps everything, ROLLBACK keeps nothing.
+
+Q: What does a `CHECK (amount >= 0)` constraint do?
+- Speeds up queries
++ Rejects any row where amount is negative
+- Rounds the amount
+- Converts amount to positive
+= Constraints let the database enforce data rules for you.
+
+Q: What does the A in ACID stand for?
++ Atomicity: all of a transaction happens, or none of it
+- Availability
+- Accuracy
+- Aggregation
+= ACID = Atomicity, Consistency, Isolation, Durability.
+
+# 13-indexes-execution-plans
+Q: What does an index do, like the index at the back of a book?
+- Stores a backup
++ Lets the database find matching rows quickly instead of scanning the whole table
+- Sorts query output
+- Compresses the table
+= It turns a full scan into a seek.
+
+Q: What's the cost of adding many indexes?
+- None
++ Inserts, updates and deletes get slower and storage grows
+- SELECTs get slower
+- The table can't be joined
+= Every index must be updated when data changes.
+
+Q: A composite index is on `(last_name, first_name)`. Which filter can use it well?
++ `WHERE last_name = 'Shah'`
+- `WHERE first_name = 'Ravi'` only
+- `WHERE salary > 100`
+- None
+= The leftmost-prefix rule: the index is sorted by last_name first.
+
+Q: Why is `WHERE YEAR(order_date) = 2024` slow on an indexed date column?
+- YEAR doesn't exist
++ Wrapping the column in a function makes it non-sargable, so the index can't be used
+- Dates can't be indexed
+- 2024 must be quoted
+= Write `WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01'`.
+
+Q: How do columnar warehouses like Fabric usually speed up queries instead of B-tree indexes?
+- They don't; they are always slow
++ Reading only needed columns, skipping files using min/max stats, and clustering data
+- By adding more B-tree indexes
+- By caching every row in RAM
+= Selecting fewer columns matters even more in a columnar engine.
+
+Q: What is an execution plan?
+- The project schedule
++ The steps the optimizer chose to run your query (scans, seeks, joins, sorts)
+- A list of users
+- A backup policy
+= Reading plans shows where time goes, such as a full scan or a huge sort.
+
+# 14-normalisation
+Q: What does First Normal Form (1NF) require?
+- No foreign keys
++ Atomic values (no lists in a cell) and no repeating groups
+- Every table has exactly two columns
+- No NULLs anywhere
+= A cell like `"pen, book, lamp"` breaks 1NF.
+
+Q: What does 2NF remove?
+- Lists in cells
++ Partial dependencies: columns that depend on only part of a composite key
+- Transitive dependencies
+- All duplicates
+= If `product_name` depends only on `product_id` in an `(order_id, product_id)` table, move it out.
+
+Q: What does 3NF remove?
+- Partial dependencies
++ Transitive dependencies: a non-key column depending on another non-key column
+- Primary keys
+- Indexes
+= If `customer_city` depends on `customer_id` (not the order key), move it to a customers table.
+
+Q: Why normalise a database?
+- To make reads faster always
++ To avoid repeated data and update mistakes (anomalies)
+- To use more storage
+- To remove foreign keys
+= Each fact lives in one place, so an update happens once.
+
+Q: Why do analytics warehouses often denormalise on purpose?
+- They don't know better
++ Fewer joins make reporting queries simpler and faster
+- Denormalised data is always correct
+- Normalisation is illegal there
+= Star schemas trade some repetition for read speed.
+
+# 15-star-schema-facts-dimensions
+Q: What does a fact table hold?
+- Descriptions like names and categories
++ Measurable events with numbers (like sales amounts) plus keys to dimensions
+- Only dates
+- Passwords
+= Dimensions hold the "by what?" context: customer, product, date.
+
+Q: What should you decide FIRST when designing a fact table?
+- The colours of the dashboard
++ The grain: what one row means
+- The index names
+- The number of columns
+= For example "one row per order line". Everything else follows from it.
+
+Q: What's a surrogate key?
+- The business ID from the source system
++ A system-generated key (like an integer) used to join facts and dimensions
+- A password
+- A foreign key to another database
+= It stays stable even if business IDs change, and it enables SCD Type 2.
+
+Q: How does a snowflake schema differ from a star schema?
+- It has no fact table
++ Its dimensions are normalised into further tables
+- It's only for weather data
+- It has no dimensions
+= Stars are usually preferred for simpler, faster reporting.
+
+Q: SCD Type 2 handles a customer moving city by:
+- Overwriting the old city
++ Adding a new version row with `valid_from`, `valid_to` and `is_current`
+- Deleting the customer
+- Ignoring the change
+= Type 1 overwrites (no history); Type 2 keeps full history.
+
+Q: In a medallion lakehouse, which layer holds star schemas?
+- Bronze
+- Silver
++ Gold
+- None
+= Bronze = raw, Silver = cleaned, Gold = business-ready models.
+
+# 16-sql-interview-practice
+Q: Which pattern answers "latest record per customer"?
++ ROW_NUMBER partitioned by customer, ordered by timestamp DESC, keep rn = 1
+- MAX over the whole table
+- A CROSS JOIN
+- UNION ALL
+= It's one of the most asked SQL interview patterns.
+
+Q: "Nth highest salary, ties count as one." Which function?
+- ROW_NUMBER
+- RANK
++ DENSE_RANK
+- NTILE
+= DENSE_RANK gives tied values the same rank and no gaps.
+
+Q: Which edge cases should you mention out loud in a SQL interview?
+- None; just write the query
++ Ties, NULLs in keys and values, and groups with no rows
+- Only performance
+- Only column names
+= Mentioning edge cases shows you think like a production engineer.
+
+Q: "Find users active on 3 consecutive days" is an example of which pattern?
+- Anti-join
++ Gaps and islands
+- Pivot
+- Top-N
+= Subtract a ROW_NUMBER from the date; consecutive days share the same group value.
+
+Q: What's the recommended order when building an interview query?
+- Write the whole query at once
++ FROM and JOINs first, check rows, then WHERE, GROUP BY, SELECT, ORDER BY
+- SELECT first, then guess the tables
+- ORDER BY first
+= Building step by step, checking counts as you go, avoids fan-out surprises.
+
+# 17-sql-playground
+Q: You add a JOIN and the row count jumps from 12 to 40. What's the likely cause?
+- The editor is broken
++ Fan-out from one row matching many, or a missing/wrong join condition
+- ORDER BY added rows
+- NULLs were removed
+= Check the grain of each table and the ON clause.
+
+Q: How do you undo changes you made to the practice data?
+- Reinstall the site
++ Press Reset DB in any editor
+- Run DROP DATABASE
+- You can't
+= The practice database reloads to its original state.
+
+Q: Why run `SELECT COUNT(*)` after each join while building a query?
+- It's required
++ To catch fan-out or lost rows early
+- To make the query faster
+- To create an index
+= Row counts are the fastest sanity check.
+
+Q: Which engine does the in-browser playground run?
+- Fabric Warehouse
++ SQLite, running in the browser
+- PostgreSQL on a server
+- Spark SQL
+= That's why it works offline; some syntax (like `TOP`) differs from T-SQL.
+
+Q: Where do you start reading a SQL error message?
+- Ignore it and retry
++ The message text and the word or line it points at, often near the real mistake
+- Only the error code
+- The last query you ran yesterday
+= Errors like "no such column" usually mean a typo or a missing alias.
