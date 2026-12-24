@@ -21,10 +21,10 @@ Q: In a Fabric medallion lakehouse, where does the dimensional (star) model usua
 = Silver is often normalised-ish; Gold is dimensional.
 
 Q: Why does data modelling matter for a data engineer?
-- It doesn't
+- It doesn't; the reporting tool fixes any layout for you
+- Only analysts model data, so engineers can skip it
+- It only matters for databases built in the 1990s
 + It decides how easy, fast and correct every report and query will be
-- Only analysts model data
-- It's only for databases from the 1990s
 = Bad models give wrong numbers and slow dashboards.
 
 Q: Which word means "what one row of a table represents"?
@@ -36,10 +36,10 @@ Q: Which word means "what one row of a table represents"?
 
 # 02-er-diagrams-cardinality
 Q: In an ER diagram, what is an entity?
+- A single column, like email or price
 + A thing the business cares about, like Customer or Order
-- A column
-- A SQL query
-- A chart
+- A SQL query that joins two tables
+- A chart that shows how tables link
 = Entities become tables; attributes become columns.
 
 Q: One customer can place many orders. What's the cardinality?
@@ -64,10 +64,10 @@ Q: In crow's foot notation, what does the "crow's foot" (three lines) mean?
 = A bar means one, a circle means zero (optional).
 
 Q: A relationship is optional (an order may have no coupon). What does that suggest for joins?
-- Always use INNER JOIN
+- Always use INNER JOIN so only real coupons show up
+- Use a CROSS JOIN so every order meets every coupon
 + Use a LEFT JOIN, or you'll lose orders without a coupon
-- Use a CROSS JOIN
-- Don't join at all
+- Don't join at all; read the coupon table on its own
 = Optional vs mandatory decides your join type.
 
 # 03-oltp-vs-olap
@@ -86,10 +86,10 @@ Q: What storage layout suits OLAP best?
 = Analytical queries read a few columns across many rows.
 
 Q: Why are OLTP databases normalised?
-- To make reports faster
 + So each fact is stored once, making writes safe and consistent
-- To use more storage
-- Because SQL requires it
+- To make big reports and dashboards run faster
+- To use more storage so backups are safer
+- Because SQL won't run on unnormalised tables
 = An address change happens in one place only.
 
 Q: Which Fabric items fit OLAP workloads?
@@ -100,46 +100,46 @@ Q: Which Fabric items fit OLAP workloads?
 = OLTP sources can be Fabric SQL database or mirrored databases.
 
 Q: When should you NOT fully denormalise?
-- Never; always denormalise everything
+- Never; always denormalise everything into one table, whatever the size or change rate
 + When it causes huge duplication or hard-to-maintain fan-out, e.g. very wide, fast-changing attributes
-- When using columnar storage
-- When using Power BI
+- When using columnar storage, because columnar files can't hold repeated values well
+- When using Power BI, because it refuses to load tables with more than 20 columns
 = Stars are the balance point: denormalised dimensions, but separate facts.
 
 # 04-kimball-four-steps-bus-matrix
 Q: What are Kimball's four steps, in order?
+- Identify facts → identify dimensions → declare the grain → choose the process
+- Draw the diagram → write the code → test the loads → deploy to production
+- Load Bronze → clean into Silver → build Gold → publish to Power BI
 + Choose the business process → declare the grain → identify dimensions → identify facts
-- Facts → dimensions → grain → process
-- Draw → code → test → deploy
-- Bronze → Silver → Gold → Power BI
 = Grain comes before dimensions and facts.
 
 Q: Why prefer the atomic (lowest) grain?
-- It uses less storage
+- It always uses less storage than a summary table does
 + It gives the most flexibility: you can always roll up, never drill below your grain
-- Power BI requires it
-- It's faster to load
+- Power BI requires atomic facts to build any visual
+- It's faster to load, because there are fewer rows
 = Summary grains block questions you didn't predict.
 
 Q: What does the bus matrix show?
-- Bus routes
+- The bus routes staff use, for a transport data mart
+- The network buses linking servers in the data centre
+- The order SQL clauses run in, from FROM to ORDER BY
 + Business processes as rows and the dimensions each uses as columns
-- Server network buses
-- The order of SQL clauses
 = It plans many stars that share dimensions.
 
 Q: What is a conformed dimension?
-- A dimension with no columns
+- A dimension with no columns other than its surrogate key and a load date
+- A temporary table built during a load and dropped once the facts are in
+- A dimension that only one fact table uses, so it can be shaped to fit it
 + One dimension (like dim_customer) shared by several fact tables with the same keys and meaning
-- A temporary table
-- A dimension used only once
 = It makes numbers agree across reports.
 
 Q: Which is a good requirements question to ask business users?
 + "Which questions do you need to answer, and by what do you slice the numbers?"
-- "Which database do you like?"
-- "How many columns do you want?"
-- "Should we use Python?"
+- "Which database engine would you like us to use for this?"
+- "How many columns do you want in each of the tables?"
+- "Should we write the pipelines in Python or in Scala?"
 = Slicers become dimensions; numbers become facts.
 
 # 05-fact-table-types
@@ -208,17 +208,17 @@ Q: Several low-cardinality flags (is_gift, payment_type, channel) combined into 
 = It keeps the fact table narrow.
 
 Q: Why add "Unknown" and "N/A" members to dimensions?
-- For decoration
 + So fact rows never have null foreign keys and always join
-- To increase row counts
-- Power BI needs them for colours
+- For decoration, so slicers look fuller in reports
+- To increase row counts so the table looks complete
+- Power BI needs them to pick colours for visuals
 = Missing lookups map to key -1 (Unknown) instead of NULL.
 
 Q: Which dimension does every star schema need?
+- A weather dimension with temperature and rainfall by day
 + A date dimension with useful attributes (year, month, weekday, holiday…)
-- A weather dimension
-- A user-password dimension
-- A junk dimension
+- A user-password dimension for row-level security checks
+- A junk dimension holding every leftover yes/no flag
 = Date functions on raw timestamps are no substitute.
 
 # 07-scd-types
@@ -230,67 +230,67 @@ Q: What does SCD Type 1 do when an attribute changes?
 = Good for correcting typos.
 
 Q: What does SCD Type 2 do?
-- Overwrites
+- Overwrites the old value in place, keeping no history
+- Deletes the old row and inserts the new one with the same key
+- Writes each change to a separate log file outside the table
 + Adds a new row version with valid-from/valid-to dates and a current flag
-- Deletes the old row
-- Stores changes in a log file
 = Facts keep pointing at the version valid at the time.
 
 Q: What does SCD Type 0 mean?
+- No dimension table at all; attributes live on the fact
+- The value is always overwritten whenever the source changes
+- The row is deleted and reloaded from scratch every day
 + The value never changes once loaded (e.g. original sign-up date)
-- No table at all
-- Always overwritten
-- Deleted every day
 = "Retain original".
 
 Q: What does SCD Type 3 store?
-- Full history
+- The full history, one new row for every change
+- Nothing; changes are ignored after the first load
 + The current value plus one previous value in an extra column
-- Nothing
-- Only the first value
+- Only the very first value, never the current one
 = Limited history: good for "before and after a reorganisation".
 
 Q: Should you choose the SCD type per table or per attribute?
-- Per table
 + Per attribute: e.g. Type 1 for name spelling, Type 2 for city
-- Per database
-- Per user
+- Per table: every column in a dimension must share one type
+- Per database: one SCD type for every dimension you build
+- Per user: each report reader picks the history they want
 = Different columns need different history rules.
 
 Q: Which surrogate key should a fact row store for a Type 2 customer?
-- The newest version's key always
 + The key of the version that was valid when the event happened
-- The business ID only
-- No key
+- Always the newest version's key, updated on every load
+- The business ID only, since surrogate keys change
+- No key; facts join to customers by name instead
 = That's how old sales stay attributed to the old city.
 
 # 08-scd2-in-fabric
 Q: What are the steps of the SCD Type 2 load algorithm?
+- Delete every row in the dimension → reload all rows from the source
+- Insert every incoming row as a new version, whether it changed or not
 + Detect new/changed/unchanged rows → expire the old versions → insert the new versions
-- Delete all → reload all
-- Insert only
-- Update only
+- Update changed rows in place → leave new rows for the next load
 = Unchanged rows are left alone.
 
 Q: Why compare a row hash instead of every column?
-- Hashes are prettier
+- Hashes look neater in the table than many columns do
 + One hash comparison detects any change in the tracked columns quickly and simply
-- Fabric requires hashes
-- To encrypt data
+- Fabric requires a hash column on every Delta table
+- To encrypt the tracked columns so no one can read them
 = Compute the hash over only the Type 2 columns.
 
 Q: What is the "union trick" for a single MERGE?
-- Merging two databases
 + Stage changed rows twice: once to match and expire the old row, once with a null key so it's inserted as new
-- Using UNION instead of MERGE
-- Running MERGE twice
+- Merging two databases into one so a single MERGE statement can see both of them
+- Using UNION ALL instead of MERGE, since Delta tables don't support MERGE at all
+- Running the same MERGE twice in a row so the second run picks up any missed rows
 = A single MERGE can then both expire and insert.
 
 Q: Why use one load timestamp for the whole run?
+- It's faster to type one variable than many calls
+- Delta requires a single timestamp per commit
 + So expired rows' valid_to and new rows' valid_from line up exactly with no gaps or overlaps
-- It's faster to type
-- Delta requires it
-- To avoid time zones
+- To avoid time zones, which differ per row
 = Calling now() per row can produce tiny gaps.
 
 Q: What should happen if you re-run the same SCD2 load?
@@ -309,67 +309,67 @@ Q: A bank account can have several owners. What's that kind of dimension called?
 = It needs a bridge table.
 
 Q: What does a weighting factor in a bridge table do?
-- Sorts rows
 + Splits a fact's amount across the group members so totals don't double-count
-- Encrypts data
-- Adds history
+- Sorts rows so the biggest members come first
+- Encrypts amounts so only owners can see them
+- Adds history so changes in a group are kept
 = Weights for a group sum to 1.
 
 Q: What happens if you join facts through a bridge without weights and sum?
-- Nothing
+- Nothing; the totals stay exactly the same
 + Amounts are counted once per member: double counting
-- Totals become zero
-- The query fails
+- The totals all become zero for every group
+- The query fails with a join cardinality error
 = Sometimes that's wanted ("impact" view), but you must know which you're showing.
 
 Q: How can a parent-child hierarchy (manager → employee) be made easy for reports?
 + Flatten it into level columns (level 1, level 2, …) or path strings
-- Delete the parent column
-- Store it as an image
-- Only use recursion in Power BI
+- Delete the parent column so each employee row stands on its own
+- Store the org chart as an image and show it next to the report
+- Leave it as is and only use recursive measures inside Power BI
 = Flattened levels make drill-down simple.
 
 Q: What's the risk with bridge tables in Power BI?
-- None
+- None; Power BI detects bridge tables and weights them for you automatically
+- Bridge tables can't be loaded into a semantic model at all, so they need SQL views
 + Relationship directions (bi-directional filters) must be set carefully, or numbers are wrong or ambiguous
-- Bridges can't be loaded
-- They hide all data
+- They hide all the data from report users unless row-level security is switched off
 = Test totals carefully after modelling bridges.
 
 # 10-kimball-inmon-data-vault
 Q: Kimball's approach is…
+- Top-down: a normalised enterprise warehouse first, marts later
+- Only hubs, links and satellites, with no star schemas at all
 + Bottom-up: build stars per business process, joined by conformed dimensions
-- Top-down: a normalised enterprise warehouse first
-- Only hubs and links
-- No modelling
+- No up-front modelling; tables are shaped as reports need them
 = Fast to deliver value.
 
 Q: Inmon's approach is…
-- Bottom-up stars only
+- Bottom-up: star schemas per business process only, no central warehouse
+- Data Vault: hubs, links and satellites loaded from every source system
+- Schema-less: raw JSON in a lake, with structure applied at query time
 + Top-down: a normalised enterprise data warehouse first, then data marts built from it
-- Data Vault
-- Schema-less
 = More upfront design, one integrated source of truth.
 
 Q: What are the three building blocks of Data Vault 2.0?
+- Facts (numbers), dimensions (context), bridges (many-to-many)
+- Bronze (raw), Silver (clean), Gold (business-ready) layers
+- Tables (data), views (queries), indexes (fast lookups)
 + Hubs (business keys), links (relationships), satellites (descriptive history)
-- Facts, dimensions, bridges
-- Bronze, Silver, Gold
-- Tables, views, indexes
 = Satellites hold attributes with load dates.
 
 Q: What is Data Vault especially good at?
-- Fast simple reporting directly
+- Fast, simple reporting straight from the vault tables
+- Using very little storage compared with a star schema
 + Auditability and adding new sources without redesigning existing tables
-- Using little storage
-- Being easy for business users to query
+- Being easy for business users to query on their own
 = Usually a star layer is built on top for reporting.
 
 Q: How do these map onto Fabric medallion layers commonly?
+- Bronze = Kimball stars; Silver = raw files; Gold = Data Vault
 + Silver ≈ integration layer (normalised or Data Vault); Gold = Kimball stars
-- Bronze = stars
-- Gold = Data Vault only
-- They can't be used in Fabric
+- Gold = Data Vault only; Kimball stars are never built in Fabric
+- They can't be used in Fabric; medallion replaces all three
 = The layers give each approach a home.
 
 # 11-modelling-in-fabric
@@ -381,39 +381,39 @@ Q: Which works best for Direct Lake semantic models?
 = Views make Direct Lake fall back to DirectQuery.
 
 Q: Star schema vs One Big Table (OBT): what's the star's advantage for Power BI?
-- More columns
 + Smaller, cleaner models with reusable dimensions and better compression
-- No relationships needed
-- No grain decision
+- More columns in each table, so fewer joins
+- No relationships to manage in the model
+- No grain decision is needed up front
 = OBT can be handy for simple tools but repeats data heavily.
 
 Q: Why limit columns in Gold tables used by Direct Lake?
-- Fabric allows only 10
+- Fabric allows only 10 columns per Direct Lake table
+- Each column costs a fixed fee per month in Fabric
+- It hides data from users who shouldn't see it
 + Fewer, tidier columns load faster and use less memory
-- Columns cost money each
-- It hides data from users
 = Only include what reports need.
 
 Q: What audit columns are recommended on every Gold table?
 + Load timestamps and the pipeline run ID (and source)
-- Users' passwords
-- Random numbers
-- None
+- Users' passwords and their login times
+- Random numbers used as row checksums
+- None; audit data belongs in the logs only
 = They help trace where every row came from.
 
 Q: Where should row-level security for reports usually live?
-- In every SQL query by hand
+- In every SQL query, written by hand by each analyst
+- Nowhere; reports should show all rows to all users
+- In the file names of the Delta tables in OneLake
 + In the semantic model (and/or SQL/OneLake security)
-- Nowhere
-- In the file names
 = Security belongs in the model too, not just in the app.
 
 # 12-project-online-shop
 Q: What's the first artefact of the shop project?
+- A Power BI report showing monthly sales
+- A Python script that loads the raw orders
+- A logo and colour theme for the dashboards
 + A bus matrix of business processes and dimensions
-- A Power BI report
-- A Python script
-- A logo
 = Planning comes first.
 
 Q: Which dimension change rule fits customer city (history matters for regional sales)?
@@ -447,35 +447,35 @@ Q: What keeps fact foreign keys from ever being null?
 # 13-interview-practice
 Q: In an interview, how should you start a modelling design question?
 + Walk through the four steps aloud: process, grain, dimensions, facts
-- Draw tables straight away
-- Ask about the salary
-- Name a tool
+- Draw the tables straight away and explain later
+- Ask about the salary and team size first
+- Name a tool, like Fabric or Snowflake, first
 = The structure shows clear thinking.
 
 Q: Explain SCD Type 1 vs Type 2 in one line.
-- Type 1 keeps history; Type 2 overwrites
+- Type 1 keeps history in new rows; Type 2 overwrites the old value in place
+- Both overwrite the old value; Type 2 just also logs the change to a file
 + Type 1 overwrites with no history; Type 2 adds a new versioned row to keep history
-- Both overwrite
-- Both add rows
+- Both add new rows; Type 1 simply doesn't store valid-from/valid-to dates
 = The most common modelling interview question.
 
 Q: Kimball vs Inmon in one line?
+- They're identical methods; the names just come from two authors of the same book
+- Inmon is only for Fabric lakehouses; Kimball is only for on-premises SQL Server
 + Kimball builds dimensional marts bottom-up; Inmon builds a normalised enterprise warehouse top-down first
-- They're identical
-- Inmon is only for Fabric
-- Kimball never uses facts
+- Kimball never uses fact tables; Inmon puts all the facts into one huge table
 = Mention the trade-off: speed of delivery vs upfront integration.
 
 Q: A metric looks doubled after adding a dimension to a report. What's a likely modelling cause?
-- Fonts
+- The report's fonts and number formats are doubling the displayed values
 + A many-to-many or fan-out relationship (e.g. through a bridge) double-counting the facts
-- Too few columns
-- V-Order
+- The fact table has too few columns, so Power BI repeats rows to fill gaps
+- V-Order is switched on, which duplicates rows when files are rewritten
 = Check grain and relationships.
 
 Q: How would you describe a semi-additive measure with an example?
+- It never adds across any dimension, e.g. a customer's email
 + It adds across some dimensions but not time, e.g. inventory level or account balance
-- It never adds
-- It adds across everything
-- A text column
+- It adds across everything, including time, e.g. sales amount
+- It's a text column that is summed by length, e.g. city name
 = Use last-value or average over time.

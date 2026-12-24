@@ -1,9 +1,9 @@
 # 01-overview
 Q: What is OneLake?
-- A Power BI report
+- A Power BI report that lists every table in the tenant
+- A SQL Server database that each workspace gets by default
 + The single, tenant-wide data lake that every Fabric item stores data in
-- A SQL Server database
-- A Spark cluster
+- A shared Spark cluster that all notebooks in Fabric run on
 = Lakehouses and Warehouses are items on top of the same OneLake.
 
 Q: Which of these is NOT a way to get data into OneLake?
@@ -14,32 +14,32 @@ Q: Which of these is NOT a way to get data into OneLake?
 = Copy moves data, mirroring replicates databases, shortcuts link to data in place.
 
 Q: How does Power BI usually read Gold tables in Fabric?
+- By exporting each table to Excel first, then importing it
+- Through CSV downloads that refresh on a nightly schedule
 + Direct Lake mode, reading the Delta files directly
-- By exporting to Excel first
-- Through CSV downloads
-- It can't
+- It can't; Gold must be copied into a separate SQL database
 = Direct Lake avoids both import refreshes and slow DirectQuery.
 
 Q: Which other platforms does this section map onto Fabric?
-- Only Excel
+- Excel, Access and SharePoint lists
 + Snowflake, Databricks, BigQuery, Redshift and Synapse
-- MySQL and MongoDB only
-- None
+- MySQL, MongoDB and PostgreSQL only
+- None; it only covers Fabric itself
 = Job posts mention these, so it helps to know how they compare.
 
 Q: What do a Fabric Lakehouse and Warehouse have in common?
-- Nothing
+- Nothing; they use different storage and formats
 + Both store their tables as Delta in OneLake
-- Both are read-only
-- Both run only Python
+- Both are read-only and need Spark to load data
+- Both can only be queried with Python notebooks
 = The difference is mainly the engine you work with: Spark vs T-SQL.
 
 # 02-warehouse-lake-lakehouse
 Q: Why not run analytics straight on the app's production database?
-- Databases can't run SELECT
 + Heavy analytical queries slow down the app, and the data model is built for transactions, not analysis
-- It's illegal
-- Production databases have no tables
+- Production databases can't run SELECT statements on tables bigger than a few gigabytes
+- It's illegal under data protection law to query production data for analysis purposes
+- Production databases have no tables, only logs, so the data has to be rebuilt elsewhere first
 = Analytics gets its own copy, shaped for reading.
 
 Q: What's a classic data warehouse good at?
@@ -50,17 +50,17 @@ Q: What's a classic data warehouse good at?
 = Warehouses were the 1990s answer to reporting.
 
 Q: What's a data lake's main weakness?
-- It's expensive
+- It's expensive: lake storage costs more per GB than any warehouse disk
 + Little control: no transactions or enforced schema, so it can turn into a "data swamp"
-- It can't store CSV
-- It only holds SQL tables
+- It can't store CSV or JSON files, only tables in a fixed binary format
+- It only holds SQL tables, so images and logs must be stored elsewhere
 = Cheap and flexible, but hard to trust.
 
 Q: What does a lakehouse add to cheap lake storage?
-- Nothing
+- Nothing; it's just a new name for an ordinary data lake
+- Expensive SSD disks so that queries over files run faster
+- A mainframe that indexes every file as soon as it lands
 + An open table format (like Delta) that brings ACID, schemas and SQL
-- Expensive disks
-- A mainframe
 = Warehouse reliability on lake storage.
 
 Q: OLTP vs OLAP: which describes analytics?
@@ -72,31 +72,31 @@ Q: OLTP vs OLAP: which describes analytics?
 
 # 03-delta-lake-deep-dive
 Q: What is the `_delta_log` folder?
-- A folder of error logs
+- A folder of error logs written whenever a Spark job that touches the table fails
+- A full backup copy of the data files, kept so you can restore after a bad write
 + The transaction log: JSON commits (plus checkpoints) listing which files make up each version
-- A backup copy of the data
-- Power BI metadata
+- Power BI metadata such as measures and relationships for the table's model
 = Readers use the log to know exactly which Parquet files to read.
 
 Q: How does Delta give ACID on plain file storage?
-- With locks on every file
 + Atomic commits to the log plus optimistic concurrency control
-- By copying data twice
-- It doesn't
+- With locks on every file, held until each write finishes
+- By copying all the data twice and comparing the copies
+- It doesn't; Delta tables only give eventual consistency
 = A commit either appears in the log or it doesn't; there's no half-written version.
 
 Q: Why do the stats in the Delta log matter?
-- They count users
+- They count how many users read the table each day
+- They store connection passwords for the table's source
+- They encrypt column values so only owners can read them
 + Per-file min/max stats let engines skip files that can't match a filter
-- They store passwords
-- They encrypt data
 = That's data skipping.
 
 Q: What do deletion vectors do?
-- Delete tables
+- Delete whole tables when they have no rows left in them
+- Speed up inserts only, by skipping the transaction log
+- Run VACUUM automatically after each DELETE statement
 + Mark deleted rows without rewriting whole files, making deletes and updates cheaper
-- Speed up inserts only
-- Vacuum automatically
 = The rows are physically removed later when files are rewritten.
 
 Q: What are Delta's main open-format alternatives?
@@ -122,24 +122,24 @@ Q: How many OneLakes does an organisation (tenant) have?
 = Like OneDrive, it's one lake for the whole tenant.
 
 Q: What's the OneLake hierarchy?
-- Table → workspace → tenant
 + Tenant → workspaces → items → folders and files
-- Capacity → notebook → row
-- Region → server → database
+- Table → workspace → tenant → capacity
+- Capacity → notebook → row → column
+- Region → server → database → schema
 = Items are things like Lakehouses and Warehouses.
 
 Q: What does "one copy" mean in Fabric?
-- Only one user can read data
+- Only one user at a time can read a table's data files
+- You can only have one table of each name in a tenant
 + Spark, SQL and Power BI all read the same Delta files without duplicating them
-- You can only have one table
-- Data is copied once per engine
+- Data is copied once into each engine's own storage
 = No more copying data between tools.
 
 Q: How is compute paid for in Fabric?
-- Per query only
+- Per query only, priced by the rows it returns
 + Through capacities (F SKUs) that workspaces are assigned to
-- Per file stored
-- Per user login
+- Per file stored, whether or not it is ever read
+- Per user login, counted once each calendar day
 = Storage in OneLake is billed separately.
 
 Q: Which is NOT a security layer for OneLake data?
@@ -151,31 +151,31 @@ Q: Which is NOT a security layer for OneLake data?
 
 # 05-shortcuts-mirroring
 Q: What is a OneLake shortcut?
-- A keyboard shortcut
+- A keyboard shortcut that opens OneLake in the file explorer
+- A copy job that moves files into OneLake on a schedule
+- A compressed table that takes less room in OneLake storage
 + A link to data stored elsewhere, so it appears in OneLake without being copied
-- A copy job
-- A compressed table
 = Shortcuts can point to other OneLake items, ADLS, S3, GCS and more.
 
 Q: What does Mirroring do?
-- Creates a link without data
+- Creates a link to the source with no data stored in OneLake
+- Copies Power BI reports from one workspace to another
 + Keeps a managed, near-real-time replica of a database in OneLake
-- Copies reports
-- Duplicates a workspace
+- Duplicates a whole workspace, including all of its items
 = Mirroring handles the change tracking for you.
 
 Q: Data must be cleaned or masked on the way in. Which should you use?
-- A shortcut
-- Mirroring
+- A OneLake shortcut
+- Database mirroring
+- No tool at all
 + A copy pipeline (or Copy job / notebook)
-- Nothing
 = Shortcuts and mirroring bring data in as-is.
 
 Q: Why use a shortcut to an S3 bucket instead of copying the data?
-- It's always faster to query
 + No duplicate storage and no copy pipeline to maintain
-- S3 can't be copied
-- Shortcuts encrypt data
+- It's always faster to query than data stored in OneLake
+- S3 data can't be copied into OneLake by any Fabric tool
+- Shortcuts encrypt the data, which copies cannot do
 = The data stays where it is.
 
 Q: Which is the best fit for "keep an always-fresh copy of our Azure SQL sales database in Fabric"?
@@ -187,24 +187,24 @@ Q: Which is the best fit for "keep an always-fresh copy of our Azure SQL sales d
 
 # 06-fabric-lakehouse
 Q: What three things do you get with a Fabric Lakehouse?
+- A report, a dashboard and an app, built from the tables
 + Files (anything), Tables (Delta), and an automatic SQL analytics endpoint
-- A report, a dashboard and an app
-- A database, a server and a VM
-- Only files
+- A database, a server and a virtual machine to run them
+- Only a Files folder; tables need a separate Warehouse
 = Creating the Lakehouse creates its SQL endpoint too.
 
 Q: Can you UPDATE a Lakehouse table through its SQL analytics endpoint?
-- Yes
+- Yes, any T-SQL DML works there, just like in a Fabric Warehouse
 + No, the endpoint is read-only; write with Spark, pipelines or Dataflows
-- Only on weekends
-- Only with Python
+- Only for tables under 1 GB; bigger ones need Spark to change them
+- Only from Python, by sending UPDATE through a pyodbc connection
 = For T-SQL writes, use a Warehouse.
 
 Q: What's the difference between a managed and an external table?
-- No difference
+- There's no difference; "external" is just the label shown in the SQL analytics endpoint
+- External tables are faster, because Spark caches their files on every executor at start
 + For a managed table the Lakehouse owns the files in Tables/; an external table points at files stored elsewhere
-- External tables are faster
-- Managed tables can't be queried
+- Managed tables can't be queried from SQL; only external tables appear in the endpoint
 = Dropping a managed table removes its data too.
 
 Q: What keeps Lakehouse tables healthy over time?
@@ -215,18 +215,18 @@ Q: What keeps Lakehouse tables healthy over time?
 = Compaction and cleanup stop small-file and storage bloat.
 
 Q: For small data, which notebook option avoids starting Spark?
-- A bigger Spark pool
+- A bigger Spark pool, so start-up is quicker
 + A Python notebook (plain Python with libraries like pandas or Polars)
-- A KQL queryset
-- Power BI
+- A KQL queryset run against the Lakehouse
+- A Power BI report with a Python visual in it
 = Not every job needs a cluster.
 
 # 07-fabric-warehouse
 Q: What does the Fabric Warehouse offer that the Lakehouse SQL endpoint doesn't?
 + Full T-SQL read/write: INSERT, UPDATE, DELETE, MERGE and multi-table transactions
-- Delta storage
-- OneLake
-- Power BI access
+- Delta storage, which the Lakehouse SQL endpoint can't read from
+- OneLake storage, which the Lakehouse keeps in a separate account
+- Power BI access, which the Lakehouse SQL endpoint doesn't support
 = Both store Delta in OneLake.
 
 Q: Which is NOT a way to load data into a Fabric Warehouse?
@@ -237,17 +237,17 @@ Q: Which is NOT a way to load data into a Fabric Warehouse?
 = Pipelines can also load it.
 
 Q: What is a zero-copy clone?
-- A backup on tape
+- A backup on tape kept for disaster recovery
 + A new table that points to the same data files, created instantly without copying data
-- A copy of the whole workspace
-- A view
+- A full copy of the whole workspace and items
+- A view that re-runs its query on each read
 = Great for testing or snapshots.
 
 Q: How can a Warehouse query a Lakehouse table in the same workspace?
 + With a cross-database query using three-part names
-- It can't
-- Only through Power BI
-- Only after copying the data
+- It can't; the two items never share data
+- Only through a Power BI semantic model
+- Only after copying the table into it first
 = `SELECT * FROM my_lakehouse.dbo.orders`.
 
 Q: How do you upsert in a Fabric Warehouse?
@@ -273,10 +273,10 @@ Q: A team of SQL developers needs stored procedures and multi-table transactions
 = Warehouse is T-SQL-first with full DML.
 
 Q: Is it normal to use both a Lakehouse and a Warehouse in one solution?
+- No, Fabric forbids both in one workspace
 + Yes, e.g. Lakehouse for Bronze/Silver and Warehouse for Gold
-- No, Fabric forbids it
-- Only in trial capacities
-- Only with Databricks
+- Only in trial capacities, not paid ones
+- Only when Databricks also writes the data
 = Both share OneLake and can query each other.
 
 Q: Which item fits real-time log and event analytics with KQL?
@@ -302,31 +302,31 @@ Q: What does the Bronze layer hold?
 = Keeping raw data lets you rebuild later layers.
 
 Q: What happens to data in Silver?
-- Nothing
+- Nothing; Silver is a straight copy of Bronze
+- It's deleted once Gold has been built from it
+- It's turned into charts for the business team
 + It's cleaned, typed, deduplicated and conformed
-- It's deleted
-- It's turned into charts
 = Silver is the trustworthy, reusable layer.
 
 Q: What does Gold usually look like?
-- Raw JSON
+- Raw JSON files, exactly as they came in
 + Business-ready tables, often a star schema
-- Log files
-- Quarantine tables
+- Log files from every pipeline run
+- Quarantine tables of rejected rows
 = Power BI and analysts use Gold.
 
 Q: How can you lay out the layers in Fabric?
+- Everything in one table, with a column saying the layer
 + Separate Lakehouses/Warehouses per layer, or separate schemas
-- Everything in one table
-- One workspace per row
-- Layers must be in different tenants
+- One workspace per row, so each row can be secured alone
+- Each layer must live in a different Fabric tenant
 = Separate items make security and ownership clearer.
 
 Q: Is medallion a strict law?
-- Yes, exactly three layers always
+- Yes, exactly three layers, always in that order
+- It's a rule only for Databricks, not for Fabric
 + No, it's a guideline; add or skip layers when it makes sense
-- Only for Databricks
-- Only for streaming
+- It only applies to streaming, not to batch data
 = Small projects may not need all three.
 
 # 10-gold-star-schema-direct-lake
@@ -338,10 +338,10 @@ Q: What's the first step in designing a Gold star schema?
 = Grain first, then dimensions, then the fact.
 
 Q: Why give dimensions surrogate keys?
-- They look nice
+- They look neater than the source's own IDs in reports
+- Power BI requires string keys for every relationship
+- To save storage, since integers are always smaller
 + They stay stable when source IDs change and support SCD Type 2 versions
-- Power BI requires strings
-- To save storage
 = Facts join to the surrogate key of the right version.
 
 Q: What does Direct Lake do?
@@ -368,30 +368,30 @@ Q: Star schema vs one big wide table: which usually works best for Power BI?
 # 11-snowflake
 Q: Snowflake separates which three layers?
 + Storage, compute (virtual warehouses), and cloud services
-- Bronze, Silver, Gold
-- Driver, executor, task
-- Input, output, error
+- Bronze, Silver and Gold
+- Driver, executor and task
+- Input, output and error
 = Compute scales independently of storage.
 
 Q: What is a Snowflake virtual warehouse?
-- A storage area
 + A cluster of compute that runs queries, sized and suspended independently
-- A database schema
-- A backup
+- A storage area where table data files are kept
+- A database schema that groups tables together
+- A backup copy of a database kept for recovery
 = Suspend it when idle to save credits.
 
 Q: What are micro-partitions used for?
-- Security
+- Security: each user sees only their own partitions
+- Streaming: they buffer rows as they arrive live
+- Sharing: they are the unit you send to other accounts
 + Pruning: skipping files whose min/max values can't match the filter
-- Streaming
-- Sharing
 = Similar to data skipping in Delta.
 
 Q: What's the difference between Time Travel and Fail-safe?
-- None
+- None; Fail-safe is just the paid name for a longer Time Travel window on bigger accounts
+- Fail-safe is the one you query yourself; Time Travel is only for Snowflake support staff
+- Time Travel is for streaming data only; Fail-safe covers batch tables loaded by COPY
 + Time Travel lets you query or restore past data yourself; Fail-safe is a further recovery period only Snowflake support can use
-- Fail-safe is user-facing
-- Time Travel is for streaming
 = Fail-safe is a last-resort disaster recovery.
 
 Q: How does Snowflake handle semi-structured JSON?
@@ -402,25 +402,25 @@ Q: How does Snowflake handle semi-structured JSON?
 = You can query nested fields with path notation.
 
 Q: How can Fabric work with Snowflake data?
-- It can't
+- It can't; the two platforms have no connector
 + By mirroring Snowflake into OneLake or using Iceberg interoperability
-- Only through Excel
-- By replacing Snowflake
+- Only through Excel exports opened in Power BI
+- By replacing Snowflake, since Fabric has its engine
 = Many companies run both.
 
 # 12-databricks
 Q: What is Unity Catalog?
-- A Spark version
+- A Spark version that Databricks ships with extra features
+- A storage format that replaces Delta in Databricks
+- A BI tool for building dashboards inside Databricks
 + Databricks' governance layer for data and AI assets: permissions, lineage and discovery
-- A storage format
-- A BI tool
 = It's comparable to OneLake security plus Purview in the Microsoft world.
 
 Q: What does Auto Loader do?
+- Loads Power BI reports when tables change
 + Incrementally ingests new files as they land in cloud storage
-- Loads Power BI reports
-- Restarts clusters
-- Backs up tables
+- Restarts clusters that have stopped running
+- Backs up tables to a second cloud region
 = It tracks which files were already processed.
 
 Q: What were Delta Live Tables renamed to?
@@ -438,18 +438,18 @@ Q: Which company created Delta Lake?
 = Delta is open source and used by Fabric too.
 
 Q: How can Fabric use data governed by Databricks Unity Catalog?
-- It can't
+- It can't; Unity Catalog blocks every outside reader
+- By exporting each table to CSV and emailing the files
 + Mirroring the Unity Catalog or OneLake shortcuts to the data
-- Copying via email
-- Only through Synapse
+- Only through Synapse, which sits between the two
 = The Delta format makes them compatible.
 
 # 13-bigquery
 Q: What best describes BigQuery?
+- An on-premises database installed on your servers
 + A serverless warehouse: no clusters to manage
-- An on-premises database
-- A Spark cluster you size
-- A file format
+- A Spark cluster that you size and start yourself
+- A columnar file format like Parquet or ORC
 = Google manages the compute behind the scenes.
 
 Q: On BigQuery's on-demand pricing, what drives cost?
@@ -467,39 +467,39 @@ Q: What are slots in BigQuery?
 = Capacity pricing buys slots instead of paying per byte.
 
 Q: How do partitioning and clustering help in BigQuery?
-- They add security
+- They add row-level security to each table
+- They speed up inserts only, not queries
+- They encrypt the data with customer keys
 + They reduce bytes scanned by skipping irrelevant data
-- They speed up inserts only
-- They encrypt data
 = Less scanned = faster and cheaper.
 
 Q: Why use nested and repeated fields (STRUCT/ARRAY)?
-- They're required
+- They're required for every BigQuery table
+- To save typing when writing column names
+- To hide sensitive columns from most users
 + To store hierarchical data (like orders with items) without joins
-- To save typing
-- To hide data
 = It's BigQuery's denormalised style.
 
 # 14-redshift
 Q: How is a Redshift cluster organised?
+- One single server that holds all data and runs every query
 + A leader node plus compute nodes divided into slices (MPP)
-- One single server
-- Driver and executors
-- Serverless only
+- A driver and executors, just like an Apache Spark cluster
+- Serverless only; there are no nodes in Redshift at all
 = The leader plans; compute nodes run in parallel.
 
 Q: What does the KEY distribution style do?
-- Copies the table to every node
 + Places rows with the same key on the same node, so joins on that key avoid moving data
-- Spreads rows round-robin
-- Encrypts the key
+- Copies the whole table to every node in the cluster, so any join stays local
+- Spreads rows round-robin across slices, ignoring the values in any column
+- Encrypts the key column so only users with the right role can read it
 = ALL copies small tables everywhere; EVEN spreads round-robin.
 
 Q: What are sort keys for?
-- Ordering query output
+- Ordering the rows in every query's output
+- Choosing which node each row is stored on
 + Letting Redshift skip blocks whose ranges don't match a filter
-- Distributing rows
-- Primary keys
+- Acting as the table's enforced primary key
 = Similar to data skipping.
 
 Q: How do you load data into Redshift efficiently?
@@ -510,25 +510,25 @@ Q: How do you load data into Redshift efficiently?
 = COPY loads in parallel across slices.
 
 Q: What does Redshift Spectrum do?
-- Speeds up dashboards
+- Speeds up dashboards by caching their results
 + Queries data in S3 without loading it into Redshift
-- Backs up clusters
-- Monitors costs
+- Backs up clusters to S3 on a schedule
+- Monitors costs and alerts on overspend
 = It's like a shortcut-style external read.
 
 # 15-azure-synapse
 Q: How does Synapse relate to Fabric?
-- They're unrelated
+- They're unrelated products from different teams
+- Synapse is the newer product that replaces Fabric
 + Fabric is Synapse's successor; Microsoft provides migration tooling
-- Synapse is newer
-- Fabric only runs inside Synapse
+- Fabric only runs inside a Synapse workspace
 = Many Fabric ideas began in Synapse.
 
 Q: What's the difference between a dedicated and a serverless SQL pool?
+- Serverless is always faster, because it caches every lake file in memory
+- Dedicated pools can't store tables; they only query files in the lake
+- No difference; both are billed per query and both store tables
 + Dedicated is provisioned compute you pay for while it runs; serverless is pay-per-query over lake files
-- Serverless is always faster
-- Dedicated can't store tables
-- No difference
 = Serverless is great for exploring files in the lake.
 
 Q: A dedicated SQL pool maps to which Fabric item?
@@ -554,17 +554,17 @@ Q: How does ADLS storage used by Synapse appear in Fabric without copying?
 
 # 16-comparing-platforms
 Q: What design do the major platforms now share?
+- One big server that stores and computes everything
 + Open table formats on cheap storage with separate compute
-- One big server
-- Only on-premises storage
-- No SQL
+- Only on-premises storage with no cloud option
+- No SQL at all, only notebooks and Python code
 = That's why skills transfer between them.
 
 Q: Which question matters most when choosing a platform?
-- Which logo is nicer
+- Which one has the nicer logo and the cleanest user interface
+- Which one is newest, since newer platforms are always better
+- Which one has the most features listed on its pricing page
 + The company's cloud, team skills, workloads, cost model and governance needs
-- Which one is newest
-- Which has the most features
 = The best platform depends on context.
 
 Q: In an interview, what should you always add after recommending a platform?
@@ -611,51 +611,51 @@ Q: Which Fabric tool shows capacity usage by item?
 = It shows which items use the most CUs.
 
 Q: How can you save money on a Fabric capacity that's idle at night?
+- Delete the workspaces and rebuild them each morning
+- Run more jobs at night to use up the idle capacity
 + Pause it (or scale it down) when not needed
-- Delete the workspaces
-- Run more jobs
-- Nothing
+- Nothing; a capacity costs the same whatever you do
 = Pay-as-you-go capacities can be paused.
 
 Q: Why does Direct Lake help costs?
-- It's free
+- It's free; Direct Lake queries use no capacity units
+- It deletes old data so the tables stay small
+- It compresses Power BI reports to half their size
 + It avoids duplicate import copies and scheduled import refreshes
-- It deletes old data
-- It compresses Power BI
 = Power BI reads the Gold Delta tables directly.
 
 # 18-interview-practice
 Q: What answer structure is suggested for platform questions?
+- Tool → price → logo → done
+- Code → deploy → monitor → done
 + Requirement → storage → model → performance/cost → trade-off
-- Tool → price → logo
-- Code → deploy → done
-- Guess → hope
+- Guess → hope → explain afterwards
 = Start from the need, end with the trade-off.
 
 Q: How would you explain the Delta transaction log in one line?
-- A log of errors
+- A log of errors written each time a Spark job fails on the table
+- A backup folder that keeps a full copy of every old file version
 + An ordered list of JSON commits saying which Parquet files make up each table version
-- A backup folder
-- A Power BI cache
+- A Power BI cache that stores query results for the table's reports
 = It's what gives ACID and time travel.
 
 Q: Shortcut vs mirroring in one line?
+- They're the same; mirroring is just the newer name for a shortcut
+- Mirroring links data in place; a shortcut keeps a managed replica
 + A shortcut links data in place; mirroring keeps a managed replica of a database
-- They're the same
-- Mirroring links; shortcuts copy
-- Both copy data
+- Both copy all data into OneLake; mirroring just does it faster
 = Know when each fits.
 
 Q: Lakehouse vs Warehouse in one line?
-- Lakehouse is for Power BI only
+- Lakehouse is for Power BI only; Warehouse is for every other kind of tool
 + Lakehouse is Spark-first with a read-only SQL endpoint; Warehouse is T-SQL-first with full DML
-- Warehouse can't store Delta
-- They're identical
+- Warehouse can't store Delta; it keeps tables in its own private format
+- They're identical items with different names shown in the workspace
 = Both store Delta in OneLake.
 
 Q: Which Fabric item maps to Snowflake's virtual warehouse idea of compute?
-- OneLake
-+ Fabric capacity (the compute that engines draw on)
-- A shortcut
+- OneLake storage
+- A OneLake shortcut
 - A semantic model
++ Fabric capacity (the compute that engines draw on)
 = Storage (OneLake) and compute (capacity) are separate in both.

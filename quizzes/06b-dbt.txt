@@ -7,24 +7,24 @@ Q: Which part of ELT does dbt handle?
 = dbt turns raw data already in the warehouse into clean models with SQL.
 
 Q: What is a dbt model?
+- A Python class that dbt imports and runs as a job step on each run
+- A Power BI report that dbt refreshes after the warehouse loads finish
+- A CSV file of rows that dbt loads straight into a warehouse table
 + A SQL file containing one SELECT statement, which dbt builds into a table or view
-- A Python class
-- A Power BI report
-- A CSV file
 = dbt writes the CREATE statements for you.
 
 Q: What does `ref()` give you besides the right table name?
-- Faster queries
+- Faster queries, because dbt caches referenced tables
+- Encryption of the referenced table's sensitive columns
+- A backup of the referenced table before each run
 + A recorded dependency, so dbt knows the build order (the DAG)
-- Encryption
-- A backup
 = Dependencies drive run order, lineage and selection.
 
 Q: How does dbt run in Microsoft Fabric?
+- It can't; dbt only supports Snowflake, BigQuery and Databricks, so Fabric needs its own tool instead
+- Only through Excel, by exporting model SQL into a workbook that then runs it on the Warehouse
+- Only inside Power BI, where each dbt model becomes a Power Query step in the semantic model
 + Through a Fabric dbt job (dbt Core inside Fabric) or locally/CI using the dbt-fabric adapter against the Warehouse
-- It can't
-- Only through Excel
-- Only in Power BI
 = You can develop locally and schedule in Fabric.
 
 Q: Which of these does dbt NOT give you out of the box?
@@ -37,45 +37,45 @@ Q: Which of these does dbt NOT give you out of the box?
 # 02-setup-fabric
 Q: Which three things does every dbt setup need?
 + A Git project, a profile (connection target) and something to run it
-- Python, Java and Scala
-- A Lakehouse, a report and an app
-- Only a SQL file
+- Python, Java and Scala installed on the same machine
+- A Lakehouse, a Power BI report and a published app
+- Only a single SQL file; dbt needs nothing else
 = In Fabric, the dbt job is the runner.
 
 Q: What does `dbt debug` check?
-- Model logic
+- That each model's SQL logic is correct
 + That dbt can read the project and connect to the target
-- Data quality
-- Power BI refresh
+- That the data passes all quality tests
+- That Power BI refreshed after the run
 = Run it first when something won't connect.
 
 Q: Why give each developer their own dev schema?
-- To slow them down
+- To slow them down so they review each change before it runs
 + So developers can build and test without overwriting each other or prod
-- dbt requires one schema per model
-- For security only
+- dbt requires a separate schema for every single model it builds
+- For security only, so no developer can read another's data
 = Prod gets its own target and schema.
 
 Q: Where do connection settings live for dbt Core?
-- In each model
 + In `profiles.yml` (outside the repo, or via environment variables)
-- In the README
-- In seeds
+- In each model's SQL file, as a header comment
+- In the project's README, under a "Connect" heading
+- In a seed CSV that dbt loads before every run
 = Keep secrets out of Git.
 
 Q: What does the `models/` folder contain?
+- The raw source data files dbt loads
+- Compiled binaries that dbt runs directly
 + The SQL (and YAML) files that define your models
-- Raw data
-- Compiled binaries
-- Power BI files
+- Power BI report files built from the models
 = Tests, seeds, snapshots and macros have their own folders.
 
 # 03-models-ref-dag
 Q: Should a dbt model contain `CREATE TABLE` statements?
-- Yes, always
+- Yes, always; dbt runs exactly what you write
+- Only for views; tables are created by dbt itself
 + No; a model is just a SELECT, and dbt writes the DDL
-- Only for views
-- Only on Fridays
+- Only for incremental models, never for tables
 = Materialization config decides table or view.
 
 Q: What does `dbt run --select stg_orders+` build?
@@ -87,38 +87,38 @@ Q: What does `dbt run --select stg_orders+` build?
 
 Q: Why use `ref('stg_orders')` instead of hard-coding `dbo.stg_orders`?
 + dbt resolves the right schema per target (dev/prod) and records the dependency
-- Hard-coding is illegal
-- `ref` is faster at runtime
-- No reason
+- Hard-coded names are rejected by the Fabric Warehouse when dbt connects to it
+- `ref` is faster at runtime, because dbt caches the table in memory for you
+- No real reason; it's only a style choice that some dbt teams like to follow
 = Hard-coded names break environments and lineage.
 
 Q: How do you see the SQL dbt will run without running it?
-- `dbt run --dry`
 + `dbt compile` (look in `target/compiled`)
-- `dbt test`
-- `dbt seed`
+- `dbt run --dry` (prints the SQL only)
+- `dbt test` (shows each model's SQL)
+- `dbt seed` (writes SQL to the logs)
 = Great for debugging Jinja.
 
 Q: What does the DAG decide?
+- Each column's data type in the warehouse
 + Run order, parallelism, selection and lineage
-- Data types
-- Passwords
-- Report colours
+- Which passwords each model connects with
+- Report colours for the downstream dashboards
 = It's built from all the `ref()` and `source()` calls.
 
 # 04-sources-seeds-layers
 Q: How do you read a raw table in dbt?
-- `ref('raw.orders')`
+- `ref('raw.orders')`, with no YAML needed for it
 + `source('raw', 'orders')`, declared in a YAML file
-- A hard-coded name
-- `seed('orders')`
+- A hard-coded name like `raw.dbo.orders` in the SQL
+- `seed('orders')`, after loading the table as a CSV
 = Sources also let you test and check freshness of raw data.
 
 Q: What are seeds for?
-- Big raw datasets
+- Big raw datasets that are too large to load any other way into the warehouse
+- Random test data that dbt generates on each run to check that models work
 + Small static CSV files in the repo, like country codes, loaded with `dbt seed`
-- Random data
-- Snapshots
+- Snapshots of source tables, taken each day to keep a history of their rows
 = Don't use seeds for large or frequently changing data.
 
 Q: What's the usual layer order in a dbt project?
@@ -129,17 +129,17 @@ Q: What's the usual layer order in a dbt project?
 = Staging is one model per source table; marts serve BI.
 
 Q: What should a staging model do?
-- Join everything together
 + Light cleaning of one source table: rename, cast, standardise
-- Build the final star
-- Aggregate to monthly totals
+- Join every source together into one wide table
+- Build the final star schema for Power BI reports
+- Aggregate the orders up to monthly sales totals
 = Keep it simple; joins go in intermediate or marts.
 
 Q: What does `dbt source freshness` check?
-- Model logic
 + Whether raw source data was updated recently enough
-- Column types
-- Test coverage
+- Whether each model's SQL logic is still valid
+- Whether column types match the YAML exactly
+- How many models have at least one test each
 = It warns or errors when loads are late.
 
 # 05-materializations
@@ -158,10 +158,10 @@ Q: Which materialization suits a big, growing fact table?
 = Only new or changed rows are processed each run.
 
 Q: What does the `table` materialization do each run?
-- Appends rows
+- Appends only new rows to the existing table
 + Rebuilds the whole table from the SELECT
-- Does nothing
-- Creates a view
+- Does nothing if the table already exists
+- Creates a view over the SELECT instead
 = Good for marts that aren't huge.
 
 Q: Where can you set materializations for a whole folder?
@@ -180,10 +180,10 @@ Q: What does Fabric's `table_clone` materialization use?
 
 # 06-incremental-models
 Q: What does `is_incremental()` return true for?
+- The very first run, when the table doesn't exist yet
+- Every run, including full refreshes, without exception
+- Only test runs started by `dbt test` or `dbt build`
 + Runs where the table already exists and you're not doing a full refresh
-- The first run
-- Every run
-- Only test runs
 = Inside it you filter to new rows.
 
 Q: What does `{{ this }}` refer to in an incremental model?
@@ -194,24 +194,24 @@ Q: What does `{{ this }}` refer to in an incremental model?
 = Typical filter: `WHERE updated_at > (SELECT MAX(updated_at) FROM {{ this }})`.
 
 Q: Why set `unique_key` on an incremental model?
+- It speeds up the compile step for the model
 + So changed rows are updated (merged) instead of duplicated
-- It speeds up compile
-- dbt requires it for views
-- To create an index
+- dbt requires it on every view it builds
+- To create an index on that column in Fabric
 = Without it, append strategies can create duplicates.
 
 Q: How do you handle late-arriving data in an incremental model?
-- Ignore it
+- Ignore it; late rows are always too few to matter
 + Use a lookback window, e.g. reprocess the last 3 days each run
-- Delete late rows
-- Turn off incremental
+- Delete late rows before they reach the model
+- Turn off incremental and rebuild every run instead
 = Combine with unique_key so reprocessed rows don't duplicate.
 
 Q: You changed the logic of an incremental model. What should you run?
-- Nothing
+- Nothing; dbt rewrites old rows with the new logic on its next normal run
+- `dbt seed`, so the model's reference data is reloaded with the new logic
+- `dbt docs generate`, so the change is recorded before the next run
 + `dbt run --full-refresh` for that model, so old rows get the new logic
-- `dbt seed`
-- `dbt docs generate`
 = Incremental runs only apply new logic to new rows.
 
 # 07-snapshots
@@ -223,10 +223,10 @@ Q: What do dbt snapshots implement?
 = They track changes to mutable source rows over time.
 
 Q: Which columns does a snapshot add?
-- created_at only
 + `dbt_valid_from`, `dbt_valid_to` and `dbt_scd_id`
-- version and hash only
-- None
+- `created_at` and `updated_at` only
+- `version` and `row_hash` only
+- None; it keeps the source columns as is
 = The current row has a null (or far-future) `dbt_valid_to`.
 
 Q: Which snapshot strategy is preferred when the source has a reliable updated_at column?
@@ -237,17 +237,17 @@ Q: Which snapshot strategy is preferred when the source has a reliable updated_a
 = The check strategy compares column values when there's no trustworthy timestamp.
 
 Q: Why snapshot sources early, close to raw data?
-- It's faster
+- It's faster, because raw tables have fewer rows to compare each run
 + History can't be recreated later; snapshotting raw data keeps the most faithful record
-- dbt requires it
-- To save storage
+- dbt requires snapshots to read directly from a declared source
+- To save storage, since raw rows are smaller than cleaned rows
 = Build dimensions on top of snapshots.
 
 Q: How can snapshots record rows deleted at the source?
-- They can't
+- They can't; deleted rows simply stay current forever
+- By running `dbt test`, which flags the missing rows
 + With the hard-deletes setting (invalidate or add a deleted record)
-- By running dbt test
-- By deleting the snapshot
+- By deleting the snapshot and rebuilding it from scratch
 = Otherwise deleted rows stay "current" forever.
 
 # 08-jinja-macros-packages
@@ -259,17 +259,17 @@ Q: What does `{{ ... }}` do in dbt Jinja?
 = `{% ... %}` is logic (loops, ifs); `{# ... #}` is a comment.
 
 Q: When does Jinja run?
+- Inside the warehouse, as part of query execution
 + At compile time, before the SQL is sent to the warehouse
-- In the warehouse
-- After the query
-- Never
+- After the query, to format the result rows
+- Never at run time; only in `dbt docs` pages
 = Compile first, run second.
 
 Q: What is a macro?
-- A big model
+- A very big model that builds many tables
+- A Python library installed with pip for dbt
 + A reusable Jinja function that generates SQL
-- A Python library
-- A test result
+- A saved test result from an earlier run
 = Like a function you call in many models.
 
 Q: How do you install a package like dbt_utils?
@@ -288,38 +288,38 @@ Q: What's the risk of "over-Jinja-ing"?
 
 # 09-tests-docs-contracts
 Q: How does a dbt test decide pass or fail?
+- It compares the model's file size against the last successful run
 + It's a query that should return no rows; any rows returned are failures
-- It compares file sizes
-- It prints "OK"
-- It checks Git
+- It prints "OK" if the model's SQL compiles without any errors
+- It checks Git to see whether the model changed since the last run
 = Generic tests generate these queries for you.
 
 Q: Which are dbt's four built-in generic tests?
+- not_empty, positive, distinct, foreign_key
+- unique, not_null, in_range, matches_regex
 + unique, not_null, accepted_values, relationships
-- min, max, sum, avg
-- fast, slow, big, small
-- red, green, blue, grey
+- primary_key, required, enum, references
 = Add them in YAML next to the model's columns.
 
 Q: What does `dbt build` do differently from `dbt run`?
-- Nothing
+- Nothing; `dbt build` is just the older name that newer dbt versions still accept
+- It only runs tests and skips models, seeds and snapshots altogether
 + It runs models, tests, seeds and snapshots in DAG order, so a failing test stops downstream models
-- It only tests
-- It skips tests
+- It skips tests so models build faster, then runs every test at the end
 = Tests act as gates.
 
 Q: What do unit tests in dbt check?
-- Data in production
 + Model logic, using small mock inputs and expected outputs
-- Connection speed
-- Documentation
+- The data that is already loaded in production
+- How fast the connection to the warehouse is
+- Whether every model has a description written
 = They catch logic bugs before real data arrives.
 
 Q: What does a model contract do?
+- Signs a legal agreement between the data team and its users
 + Locks the model's column names and data types so changes are caught at build
-- Signs a legal agreement
-- Encrypts the model
-- Speeds up queries
+- Encrypts the model's output so only owners can query it
+- Speeds up queries by adding indexes on each listed column
 = On dbt-fabric, constraints are limited (not_null is the one enforced).
 
 # 10-commands-ci-deployment
@@ -331,24 +331,24 @@ Q: Which command loads CSVs from the seeds folder?
 = Run it when seed files change.
 
 Q: What does "Slim CI" with `state:modified+` do?
+- Builds the whole project from scratch on every pull request
 + Builds and tests only the models changed in a pull request and their children
-- Builds the whole project every time
-- Skips tests
-- Deploys to prod
+- Skips tests on modified models so the CI run finishes faster
+- Deploys the changed models straight to production on merge
 = It keeps CI fast on big projects.
 
 Q: How is dbt typically run in production on Fabric?
-- From a laptop
+- From a developer's laptop, started by hand
 + A scheduled Fabric dbt job, or a pipeline that runs it
-- Manually by analysts
-- Through Power BI
+- Manually by analysts whenever they need data
+- Through Power BI's scheduled dataset refresh
 = Pipelines can add alerts and dependencies.
 
 Q: Why keep dev, CI and prod as separate targets?
+- To use more storage, which makes backups safer
+- dbt requires exactly three targets in every profile
 + So tests and experiments never touch production tables
-- To use more storage
-- dbt requires three
-- For faster compile
+- For faster compiles, since each target caches SQL
 = Each target writes to its own schema.
 
 Q: Which command lists resources matching a selector without running them?
@@ -360,17 +360,17 @@ Q: Which command lists resources matching a selector without running them?
 
 # 11-project-shop-star
 Q: What's the build order of the shop project?
+- Marts → sources → staging → tests → snapshot → schedule
 + Sources → staging → snapshot → marts → tests → schedule
-- Marts → sources → tests
-- Tests → marts → staging
-- Schedule → sources
+- Tests → marts → staging → sources → schedule → snapshot
+- Schedule → sources → marts → snapshot → staging → tests
 = Each step builds on the one before.
 
 Q: What does the customer snapshot provide for the marts?
-- Raw orders
+- Raw orders for the fact table to aggregate
 + Customer history (SCD2) to build a Type 2 dim_customer
-- Test results
-- Seeds
+- Test results for the customer dimension
+- Seeds of country codes for the customers
 = Facts can then join to the version valid at order time.
 
 Q: What do you get "for free" compared with hand-written SQL scripts?
@@ -396,31 +396,31 @@ Q: Which command runs everything with tests as gates before going live?
 
 # 12-interview-practice
 Q: What's the suggested answer shape for dbt scenario questions?
+- Guess → code → ship → explain
+- Blame → fix → hide → move on
 + Restate → diagnose → propose → protect → operate
-- Guess → code → ship
-- Blame → fix → hide
-- Read docs aloud
+- Read the docs aloud → summarise
 = "Protect" means add tests so it can't happen again.
 
 Q: An incremental model has duplicates. What's the first thing to check?
+- Whether the model's font and formatting changed
+- Whether the seeds were reloaded since last run
+- Whether the README describes the model correctly
 + Whether `unique_key` is set and the strategy merges rather than appends
-- The font
-- Seeds
-- The README
 = Duplicates are the classic incremental bug.
 
 Q: View vs table vs incremental in one line?
-- All the same
+- All three are the same; the name only changes how dbt labels the model in its docs
+- Table is a stored query; view is rebuilt each run; incremental is a view over new rows
+- Incremental is a view that refreshes itself; table and view both append new rows
 + View = stored query (cheap, always current); table = rebuilt each run; incremental = only new/changed rows
-- Table is a view
-- Incremental is a view
 = Pick by size and how often data changes.
 
 Q: How do you stop a broken model from feeding bad data to marts?
-- Hope
+- Hope the marts' own tests catch it later
+- Run every model twice and compare outputs
+- Delete the failing tests so the run goes on
 + Tests plus `dbt build`, so failures block downstream models
-- Run models twice
-- Delete tests
 = Tests as gates protect consumers.
 
 Q: Which Fabric item does dbt-fabric target?
