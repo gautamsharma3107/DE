@@ -2,7 +2,7 @@
 // assets/sw-template.js: do not edit docs/sw.js by hand.
 // On the first online visit it downloads every page and asset, so the site keeps working
 // with no internet (iPad/iPhone "Add to Home Screen", Android/desktop "Install app").
-const VERSION = "42b16cf8e0de";
+const VERSION = "90b790f169fb";
 const CACHE = "de-study-hub-" + VERSION;
 const FILES = [
 "./",
@@ -303,7 +303,15 @@ const FILES = [
 "assets/style.css",
 "assets/viz.js",
 "index.html",
-"manifest.webmanifest"
+"manifest.webmanifest",
+"reference/data-modeling.html",
+"reference/fabric.html",
+"reference/git-linux.html",
+"reference/glossary.html",
+"reference/index.html",
+"reference/pyspark.html",
+"reference/python.html",
+"reference/sql.html"
 ];
 
 self.addEventListener("install", (event) => {
