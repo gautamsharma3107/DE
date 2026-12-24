@@ -1,0 +1,716 @@
+# 01-getting-started
+Q: In what order does Python run the lines of a script?
+- All lines at the same time
++ From the top line to the bottom line, one at a time
+- From the bottom line up
+- In alphabetical order of the commands
+= Python reads a script like a recipe: line 1, then line 2, and so on, until it reaches the end or hits an error.
+
+Q: What does indentation (the spaces at the start of a line) do in Python?
+- Nothing; it's only there to make the code look tidy
+- It makes the line run faster because Python skips spaces
+- It marks the line as a comment that Python ignores
++ It decides which lines belong to the same block, for example the body of an `if`
+= Python uses indentation instead of `{ }` to group lines. The standard is 4 spaces per level, and mixing levels causes an `IndentationError`.
+
+Q: When a Python error message appears, where should you look first?
+- The first line of the message
++ The last line, which names the error type and the reason
+- The middle of the message
+- Error messages can't be read, so restart the program
+= The bottom line says what went wrong (for example `NameError: name 'x' is not defined`). The lines above it show the path the code took to get there.
+
+Q: Which is the #1 install mistake on Windows?
+- Installing Python 3.12 instead of 3.11
++ Not ticking "Add Python to PATH" in the installer
+- Installing VS Code before Python
+- Using PowerShell instead of Command Prompt
+= Without PATH, typing `python` in the terminal says the command isn't found, even though Python is installed.
+
+Q: Which of these is NOT one of the usual ways to run Python code?
+- The interactive shell (REPL) with the `>>>` prompt
+- Saving a `.py` file and running `python file.py`
+- A notebook such as Jupyter or Google Colab
++ Double-clicking a `.txt` file in Notepad
+= The three ways are the REPL, scripts and notebooks. A `.txt` file is just text; nothing runs it.
+
+Q: Why is Python so popular for data engineering?
+- It is the only language that can read CSV files
++ It is readable and has libraries for moving, cleaning and loading data
+- It runs faster than every other language
+- Databases only accept Python
+= Python is the "glue" of data pipelines: easy to read, with libraries like pandas, requests and PySpark for every step.
+
+# 02-variables-and-data-types
+Q: What is a variable in Python?
+- A box that can only hold numbers
++ A name (label) that points to a value
+- A fixed value that can never change
+- A type of loop
+= A variable is a label stuck on a value. `x = 5` makes the name `x` refer to the value `5`; you can point it at another value later.
+
+Q: What is `7 / 2` in Python 3?
+- `3`
++ `3.5`
+- `4`
+- `1`
+= A single `/` always gives a float. Use `//` for the whole-number part (`3`) and `%` for the remainder (`1`).
+
+Q: What does `7 % 3` return?
+- `2.33`
+- `2`
++ `1`
+- `0`
+= `%` is the remainder: 7 = 3 × 2 + 1, so the remainder is 1.
+
+Q: A value read from a CSV or `input()` is `"42"`. How do you turn it into a number you can add?
+- `"42" + 0`
++ `int("42")`
+- `number("42")`
+- It is already a number
+= Data from outside usually arrives as text (`str`). `int()` and `float()` convert it.
+
+Q: What is the right way to check if a variable holds "no value"?
+- `if x == "None":`
++ `if x is None:`
+- `if x = None:`
+- `if x.isnone():`
+= `None` is a single special object, so you check it with `is None`. `= ` is assignment, not comparison.
+
+Q: Which name follows Python's naming style for variables?
+- `TotalSales`
++ `total_sales`
+- `total-sales`
+- `2total`
+= Python uses `snake_case` for variables. Hyphens aren't allowed and names can't start with a digit.
+
+Q: What does `a, b = b, a` do?
+- Raises an error
++ Swaps the values of `a` and `b`
+- Sets both to `a`
+- Makes a tuple called `a`
+= The right side is packed into a tuple first, then unpacked into `a` and `b`, so they swap in one line.
+
+# 02a-input-and-output
+Q: What type does `input()` always return?
+- `int`
+- Whatever type the user typed
++ `str`
+- `bytes`
+= `input()` always gives back a string without the newline. Convert with `int()` or `float()` when you need numbers.
+
+Q: What does `print("a", "b", sep="-")` show?
+- `a b`
++ `a-b`
+- `ab-`
+- `-a-b-`
+= `sep` is placed between the values. The default is a single space.
+
+Q: A HackerRank line contains `3 7 9`. Which line reads it as a list of integers?
+- `list(input())`
++ `list(map(int, input().split()))`
+- `int(input())`
+- `input().split(int)`
+= `split()` breaks the line on spaces, `map(int, ...)` converts each piece, and `list()` collects them.
+
+Q: What does `f"{1234.5:,.2f}"` produce?
+- `1234.50`
++ `1,234.50`
+- `1.234,5`
+- `1,234.5`
+= `,` adds thousands separators and `.2f` shows exactly 2 decimal places.
+
+Q: What is the difference between `str()` and `repr()`?
++ `str()` is for people to read; `repr()` shows an unambiguous, developer view (for example with quotes around strings)
+- They always give identical output for every value
+- `repr()` converts a value to a number; `str()` converts it to text
+- `str()` only works on strings; `repr()` works on everything else
+= `repr("hi")` is `'hi'` with quotes, which makes hidden spaces and types visible while debugging. `f"{x!r}"` uses `repr`.
+
+Q: What does `print(x, end="")` change?
+- It stops `x` from being printed at all
+- It prints an empty line before `x`
++ It prints `x` without moving to a new line afterwards
+- It clears the screen after printing `x`
+= `end` is what comes after the values. The default is `"\n"` (a newline).
+
+# 03-strings
+Q: If `s = "Python"`, what is `s[0:3]`?
+- `"Pyth"`
++ `"Pyt"`
+- `"yth"`
+- `"P"`
+= Slices include the start index and stop *before* the stop index: indexes 0, 1, 2.
+
+Q: What is `s[-1]` for `s = "data"`?
+- `"d"`
++ `"a"`
+- An error
+- `"t"`
+= Negative indexes count from the end; `-1` is the last character.
+
+Q: Strings are immutable. What does that mean?
++ You can't change a string in place; methods like `.upper()` return a new string
+- Strings can't be printed or passed to functions
+- Strings can only hold letters, not digits or symbols
+- Two strings can't be compared with `==`
+= `s.upper()` leaves `s` untouched. Assign the result: `s = s.upper()`.
+
+Q: Which call removes spaces and newlines from both ends of `"  hi \n"`?
+- `.trim()`
++ `.strip()`
+- `.clean()`
+- `.remove(" ")`
+= `.strip()` removes whitespace from both ends; `.lstrip()` and `.rstrip()` do one side.
+
+Q: What does `",".join(["a", "b", "c"])` return?
+- `["a,b,c"]`
++ `"a,b,c"`
+- `"abc,"`
+- `"a, b, c"`
+= `join` glues the items of a list together with the string you call it on.
+
+Q: What does `"a,b,,c".split(",")` return?
+- `["a", "b", "c"]`
++ `["a", "b", "", "c"]`
+- `"a b c"`
+- `["a,b,,c"]`
+= Two commas in a row give an empty string between them. Watch for this in messy CSV data.
+
+# 04-lists-and-tuples
+Q: What is the difference between `sorted(x)` and `x.sort()`?
+- They are identical
++ `sorted(x)` returns a new list; `x.sort()` changes `x` and returns `None`
+- `x.sort()` returns a new list; `sorted(x)` changes `x`
+- `sorted` only works on numbers
+= A classic bug is `x = x.sort()`, which sets `x` to `None`.
+
+Q: After `a = [1, 2]; b = a; b.append(3)`, what is `a`?
+- `[1, 2]`
++ `[1, 2, 3]`
+- `[3]`
+- An error
+= `b = a` copies the label, not the list. Both names point to the same list. Use `a.copy()` or `list(a)` for a real copy.
+
+Q: What is the main difference between a list and a tuple?
+- Tuples can't hold strings; lists can hold anything
++ Lists can be changed; tuples can't be changed after they are made
+- Tuples are always sorted; lists keep insertion order
+- Lists can't be indexed; tuples can be indexed
+= Tuples are fixed records, good for things like `(lat, lon)` and for unpacking. Lists are for collections that grow or change.
+
+Q: How do you sort a list of order dicts by `amount`, biggest first?
+- `orders.sort("amount", reverse=True)`
+- `sorted(orders, reverse="amount")`
++ `sorted(orders, key=lambda o: o["amount"], reverse=True)`
+- `sorted(orders["amount"], reverse=True)`
+= `key` tells sort what to compare; `reverse=True` puts the largest first.
+
+Q: What does `nums.pop()` do with no argument?
+- Removes the first item
++ Removes and returns the last item
+- Deletes the whole list
+- Returns the last item without removing it
+= `pop()` takes from the end. `pop(0)` takes from the front, but that is O(n); use `deque` for queues.
+
+Q: Why is `grid = [[0] * 3] * 3` a trap?
++ All three rows are the same list, so changing one row changes all of them
+- It raises a `TypeError` because lists can't be multiplied
+- It creates one flat list of 9 zeros instead of a grid
+- It creates three tuples, so the rows can't be changed
+= Multiplying the outer list copies references. Use `[[0] * 3 for _ in range(3)]` to get separate rows.
+
+# 05-sets-and-dictionaries
+Q: Why are lookups in a set or dict so fast?
+- They keep items sorted, so Python uses binary search
++ They use hashing to jump straight to where a key is stored: O(1) on average
+- They store items on the GPU, which searches in parallel
+- They only hold small values, so scanning is quick
+= A hash turns the key into a location, so Python doesn't scan item by item like it must with a list (O(n)).
+
+Q: What does `set([3, 1, 3, 2, 1])` give?
++ `{1, 2, 3}` (unique values, no guaranteed order)
+- `[3, 1, 3, 2, 1]` (a set keeps every value)
+- `{3: 2, 1: 2, 2: 1}` (each value and its count)
+- `(1, 2, 3)` (a sorted tuple of unique values)
+= A set keeps only unique values, so it is the quickest way to de-duplicate.
+
+Q: `d = {"a": 1}`. What does `d.get("b", 0)` return?
+- A `KeyError`
++ `0`
+- `None`
+- `"b"`
+= `.get` returns the default when the key is missing. `d["b"]` would raise `KeyError`.
+
+Q: Which tool counts how often each value appears?
+- `defaultdict(list)`
++ `collections.Counter`
+- `set()`
+- `sorted()`
+= `Counter(["a", "b", "a"])` gives `{"a": 2, "b": 1}`. `defaultdict(list)` is for grouping.
+
+Q: How do you loop over both keys and values of a dict?
+- `for k, v in d:`
++ `for k, v in d.items():`
+- `for k, v in d.keys():`
+- `for k, v in enumerate(d):`
+= `.items()` gives `(key, value)` pairs.
+
+Q: Which of these can't be a dict key?
+- `"city"`
+- `42`
+- `(1, 2)`
++ `[1, 2]`
+= Keys must be hashable (unchangeable). Lists can change, so they can't be keys; tuples can.
+
+Q: Which set operation finds customers who are in both `jan` and `feb`?
+- `jan | feb`
++ `jan & feb`
+- `jan - feb`
+- `jan ^ feb`
+= `&` is intersection (in both). `|` is union, `-` is "in jan but not feb", `^` is "in exactly one".
+
+# 05a-builtins-and-collections
+Q: What does `enumerate(["a", "b"])` give you when looped?
+- Just the items: `"a"`, then `"b"`
++ Pairs of `(index, item)`: `(0, "a"), (1, "b")`
+- Pairs of `(item, index)`: `("a", 0), ("b", 1)`
+- Only the indexes: `0`, then `1`
+= `enumerate` saves you from managing a counter by hand.
+
+Q: What does `zip([1, 2, 3], ["a", "b"])` produce?
+- An error, because the lengths differ
++ `(1, "a"), (2, "b")`: it stops at the shorter one
+- `(1, "a"), (2, "b"), (3, None)`
+- `[1, 2, 3, "a", "b"]`
+= `zip` stops quietly at the shortest input. Use `zip(..., strict=True)` to get an error on a length mismatch.
+
+Q: What is `round(2.5)` in Python?
+- `3`
++ `2`
+- `2.5`
+- An error
+= Python uses banker's rounding: halves go to the nearest even number. Use `Decimal` for money rounding rules.
+
+Q: After `first, *rest = [10, 20, 30]`, what is `rest`?
+- `30`
++ `[20, 30]`
+- `(20, 30)`
+- `[10, 20, 30]`
+= The starred name collects everything left over, as a list.
+
+Q: Which collections type is a fast queue with O(1) adds and removes at both ends?
+- `list`
++ `deque`
+- `namedtuple`
+- `Counter`
+= `list.pop(0)` is O(n) because it shifts every item. `deque.popleft()` is O(1).
+
+Q: What does `any([0, "", None, 5])` return?
+- `False`
++ `True`
+- `5`
+- An error
+= `any` is `True` if at least one item is truthy. `0`, `""` and `None` are falsy, but `5` is truthy.
+
+# 06-control-flow
+Q: In an `if / elif / else` chain, how many branches run?
++ Only the first branch whose condition is true (or `else` if none are)
+- Every branch whose condition is true, from top to bottom
+- The first true branch, and then the `else` branch as well
+- At most two branches, the `if` and one `elif`
+= Python checks top to bottom and stops at the first true condition.
+
+Q: What does `range(2, 8, 2)` give?
+- `2, 4, 6, 8`
++ `2, 4, 6`
+- `2, 3, 4, 5, 6, 7`
+- `0, 2, 4, 6`
+= `range(start, stop, step)` stops *before* `stop`.
+
+Q: What does `continue` do inside a loop?
+- Leaves the loop completely
++ Skips the rest of this pass and moves to the next item
+- Restarts the loop from the first item
+- Pauses the program
+= `break` leaves the loop; `continue` only skips the current item.
+
+Q: When does the `else` block of a `for` loop run?
+- Never
++ When the loop finishes without hitting `break`
+- Only when the loop hits `break`
+- Before the loop starts
+= It is handy for "searched everything and didn't find it" logic.
+
+Q: What is the main danger with a `while` loop?
+- It can only run once, unlike a `for` loop
+- It can't use `break` or `continue`
++ If the condition never becomes false, it loops forever
+- It can't loop over lists or other collections
+= Always make progress toward stopping, for example by increasing a counter or limiting retries.
+
+Q: In a "retry with backoff" loop, what does backoff mean?
+- Retrying instantly, as many times as needed, until it works
+- Giving up after the first error and logging it
+- Running all the retries at the same time in parallel
++ Waiting longer after each failed attempt (for example 1 s, 2 s, 4 s)
+= Growing waits give a struggling server time to recover and avoid hammering it.
+
+# 07-comprehensions
+Q: What does `[x * 2 for x in range(4)]` produce?
+- `[2, 4, 6, 8]`
++ `[0, 2, 4, 6]`
+- `[0, 1, 2, 3]`
+- `(0, 2, 4, 6)`
+= `range(4)` is 0, 1, 2, 3, and each is doubled.
+
+Q: Where does a filtering `if` go in a list comprehension?
+- At the very front: `[if x > 0 x for x in xs]`
++ At the end: `[x for x in xs if x > 0]`
+- Inside the brackets of `range`
+- It can't filter
+= Filter at the end. A value-changing `if/else` goes at the front: `[x if x > 0 else 0 for x in xs]`.
+
+Q: Which brackets make a dict comprehension?
+- `[k: v for ...]`
++ `{k: v for ...}`
+- `(k: v for ...)`
+- `<k: v for ...>`
+= Curly braces with `key: value` make a dict; curly braces with one value make a set.
+
+Q: Why use a generator expression like `sum(x for x in rows)`?
++ It produces items one at a time, so it doesn't build a whole list in memory
+- It sorts the rows before adding them up
+- It runs the loop on several CPU cores at once
+- It's the only syntax `sum()` accepts
+= Round brackets make a lazy generator, which is memory-friendly for big data.
+
+Q: What does `{w.lower() for w in ["A", "a", "B"]}` give?
+- `["a", "a", "b"]`
++ `{"a", "b"}`
+- `{"A", "a", "B"}`
+- `{"a": 2, "b": 1}`
+= It is a set comprehension, so duplicates disappear after lowercasing.
+
+# 08-functions
+Q: What does a function return if it has no `return` statement?
+- `0`
++ `None`
+- An empty string
+- It raises an error
+= Every function returns something; without `return`, it is `None`.
+
+Q: Why is `def add(item, items=[])` a bug?
+- Lists can't be used as parameters in Python
++ The default list is created once and shared between calls, so items pile up
+- Default values must be numbers or strings
+- It makes every call copy the whole list, which is slow
+= Use `items=None` and inside write `if items is None: items = []`.
+
+Q: Inside `def f(*args, **kwargs)`, what are `args` and `kwargs`?
+- `args` is a list of named values; `kwargs` is a list of positional values
+- Both are dicts mapping parameter names to values
++ `args` is a tuple of extra positional values; `kwargs` is a dict of extra named values
+- They're global variables shared by every function
+= `f(1, 2, a=3)` gives `args = (1, 2)` and `kwargs = {"a": 3}`.
+
+Q: How does a function return two values?
+- It can't; a function can only return one value
++ `return a, b`, which returns a tuple you can unpack: `x, y = f()`
+- `return a and b`, which returns both joined together
+- Call `return a` and then `return b` on the next line
+= Python packs them into a tuple automatically.
+
+Q: What do type hints such as `def f(n: int) -> str:` do when the code runs?
++ Nothing at runtime; they document the code and help editors, checkers and libraries like FastAPI
+- Python converts `n` to `int` automatically before the call
+- Python raises a `TypeError` if `n` isn't an `int`
+- They make the function run faster by skipping type checks
+= Python ignores hints at runtime. Tools like mypy and FastAPI read them.
+
+Q: What does "functions are values" mean?
++ You can store a function in a variable or pass it to another function
+- Every function must return a number or a string
+- Functions can't be changed once they're defined
+- A function's value is the result of its last line
+= `sorted(rows, key=get_amount)` passes the function `get_amount` itself, without calling it.
+
+# 08a-lambda-map-filter-reduce
+Q: What is a `lambda`?
+- A loop that runs once for each item in a list
++ A small one-expression function with no name
+- A built-in data type for storing functions
+- A class with a single method called `__call__`
+= `lambda x: x * 2` is the same as a tiny `def` that returns `x * 2`.
+
+Q: What does `list(filter(lambda n: n > 2, [1, 2, 3, 4]))` return?
+- `[1, 2]`
++ `[3, 4]`
+- `[True, True]`
+- `[False, False, True, True]`
+= `filter` keeps the items for which the function returns something truthy.
+
+Q: You run `m = map(str, [1, 2])`, then `list(m)` twice. What does the second `list(m)` give?
+- `["1", "2"]`
++ `[]`
+- An error
+- `[1, 2]`
+= `map` and `filter` are lazy, single-use iterators. Once used up, they give nothing more.
+
+Q: What does `reduce(lambda a, b: a + b, [1, 2, 3], 0)` return?
+- `[1, 3, 6]`
++ `6`
+- `0`
+- `123`
+= `reduce` folds the list into one value: ((0 + 1) + 2) + 3.
+
+Q: How do you sort people by age, then by name for ties?
+- `sorted(people, key=age, then=name)`
++ `sorted(people, key=lambda p: (p["age"], p["name"]))`
+- `sorted(people).sort(name)`
+- Two separate `sorted` calls on different lists
+= Returning a tuple from `key` gives a multi-level sort.
+
+Q: Python's sort is "stable". What does that mean?
+- It never crashes, even on mixed types
++ Items that compare equal keep their original order
+- It always runs in O(n) time
+- It sorts numbers correctly but not strings
+= Stability lets you sort in passes, for example by name and then by department.
+
+# 08b-args-scope-closures
+Q: What does LEGB stand for?
+- List, Enum, Generator, Built-in: the types Python checks first
++ Local, Enclosing, Global, Built-in: the order Python searches for a name
+- Loop, Else, Global, Break: the order of control-flow keywords
+- Lambda, Expression, Generator, Block: kinds of function bodies
+= Python looks in the current function first, then outer functions, then the module, then built-ins.
+
+Q: A function does `count += 1` on a global `count` without declaring anything. What happens?
++ `UnboundLocalError`, because assigning makes `count` local for the whole function
+- It works and updates the global `count`
+- It creates a second global called `count` inside the module
+- Nothing happens; the line is skipped silently
+= Assigning to a name inside a function makes it local. Use `global count` (or better, return the new value).
+
+Q: What is a closure?
+- A function that has no parameters and no return value
++ An inner function that remembers variables from the outer function after the outer one has returned
+- A function that closes files and connections when it ends
+- A class whose attributes can't be read from outside
+= Closures power counters, decorators and function factories.
+
+Q: In `def f(a, *, b):`, what does the bare `*` do?
+- Collects any extra positional arguments into a tuple
+- Makes `a` optional so callers can leave it out
++ Makes `b` keyword-only, so callers must write `b=...`
+- Multiplies `a` and `b` before the function body runs
+= Keyword-only arguments make calls like `f(1, b=2)` self-explaining.
+
+Q: What keyword lets an inner function assign to a variable of its enclosing function?
+- `global`
++ `nonlocal`
+- `outer`
+- `static`
+= `nonlocal` points at the enclosing function's variable; `global` points at the module level.
+
+# 09-iterators-and-generators
+Q: What makes a function a generator?
+- It returns a list
++ It contains `yield`
+- It is decorated with `@generator`
+- It has no parameters
+= Calling a generator function doesn't run it; it returns a generator that runs step by step on each `next()`.
+
+Q: Why are generators good for huge files?
+- They compress the file in memory before reading it
++ They produce one item at a time, so memory stays small no matter how big the file is
+- They read the whole file in one go, which is faster
+- They run each line on a separate CPU core
+= Streaming line by line lets you process a 50 GB file on a laptop.
+
+Q: What happens if you loop over the same generator a second time?
+- It starts again from the beginning
++ It gives nothing, because generators are single-use
+- It raises `SyntaxError`
+- It repeats the last item
+= Create a new generator if you need another pass.
+
+Q: Which tool takes the first N items from any iterator, useful for batching?
+- `range`
++ `itertools.islice`
+- `zip`
+- `sorted`
+= `islice(it, 1000)` grabs the next 1000 items without loading the rest.
+
+Q: What does `next()` do when an iterator has no more items?
+- Returns `None`
++ Raises `StopIteration`
+- Starts again
+- Returns `0`
+= A `for` loop catches `StopIteration` for you; that's how it knows to stop.
+
+Q: What does `yield from other_gen()` do?
+- Returns the generator object
++ Yields every item from `other_gen()` one by one
+- Runs `other_gen()` in a thread
+- Converts it to a list
+= It is a short way to write `for x in other_gen(): yield x`.
+
+# 10-decorators
+Q: What does `@timer` above `def load():` mean?
+- `load` is called once at import
++ `load = timer(load)`
+- `timer` is called every second
+- `load` becomes a class
+= A decorator takes a function and returns a wrapped version under the same name.
+
+Q: Why should a decorator's wrapper use `*args, **kwargs`?
++ So it can wrap functions with any arguments and pass them through unchanged
+- It makes the decorated function run faster
+- Python requires these names in every wrapper
+- It hides the arguments from error messages
+= `def wrapper(*args, **kwargs): return func(*args, **kwargs)` works for every function.
+
+Q: What does `@functools.wraps(func)` on the wrapper fix?
+- Errors raised inside the original function
++ It keeps the original function's name and docstring instead of showing `wrapper`
+- It makes the decorator run only once per program
+- It adds logging of every call automatically
+= Without it, `load.__name__` would be `"wrapper"`, which confuses logs and tools.
+
+Q: How many levels of functions does a decorator with arguments like `@retry(times=3)` need?
+- One: the decorator receives the arguments and the function together
++ Three: settings → decorator → wrapper
+- Two: the decorator and the wrapper
+- Four: settings, decorator, wrapper and an inner helper
+= `retry(3)` returns the real decorator, which returns the wrapper.
+
+Q: With two stacked decorators `@a` then `@b` above `def f`, which wraps first?
+- `a`
++ `b`, the one closest to the function
+- Both at the same time
+- Neither; stacking isn't allowed
+= `f = a(b(f))`: the bottom decorator wraps first, the top one wraps the result.
+
+# 11-oop-classes-and-objects
+Q: What does `__init__` do?
+- Deletes an object
++ Sets up a new object when it is created
+- Imports a module
+- Runs at the end of the program
+= `Account("Ana", 100)` calls `__init__` to set starting attributes like `self.owner` and `self.balance`.
+
+Q: What is `self` in a method?
+- The class itself
++ The specific object the method was called on
+- A reserved global variable
+- The parent class
+= `acc.deposit(10)` passes `acc` in as `self`.
+
+Q: What is the difference between a class attribute and an instance attribute?
++ A class attribute is shared by all objects; an instance attribute belongs to one object
+- There's no difference; both belong to every object
+- Instance attributes can't change after `__init__`
+- Class attributes are private and can't be read from outside
+= Put shared settings on the class and per-object data on `self`.
+
+Q: What does a leading underscore like `self._balance` signal?
+- Python blocks all access to it from outside the class
++ "Internal, please don't touch from outside": a convention, not a lock
+- It's a class attribute shared by every object
+- It's a constant whose value can never change
+= Python trusts programmers. Use `@property` to give safe read access.
+
+Q: When would you use `@classmethod`?
+- For a helper that needs neither the class nor the object
++ For an alternative constructor, for example `Order.from_json(text)`
+- To make a method private so outside code can't call it
+- To make a method run faster by skipping `self`
+= A classmethod receives the class (`cls`) and can create new objects. A staticmethod receives neither.
+
+# 12-oop-inheritance-polymorphism
+Q: What does `super().__init__(...)` do in a child class?
++ Calls the parent class's `__init__` so its setup also runs
+- Deletes the parent class and keeps only the child
+- Creates a second, separate object of the parent class
+- Makes the child class abstract so it can't be created
+= The child adds its own setup on top of the parent's.
+
+Q: What is polymorphism?
+- A class that has many attributes of different types
+- Copying a class so you can change it without side effects
++ Different classes share a method name, so callers can use them the same way
+- Stacking many decorators on the same method
+= A pipeline can call `source.read()` on a CSV source, an API source or a DB source without caring which it is.
+
+Q: What does an abstract base class (ABC) with `@abstractmethod` enforce?
++ Child classes must implement that method, or they can't be created
+- Nothing; it's only documentation for other developers
+- The abstract method runs faster than a normal method
+- The class can't have any attributes, only methods
+= It turns an informal contract into one Python checks.
+
+Q: Which dunder method controls what you see when you print an object in the shell?
+- `__init__`
++ `__repr__`
+- `__len__`
+- `__add__`
+= `__repr__` gives a developer-friendly description. `__str__` is used by `print` if defined, falling back to `__repr__`.
+
+Q: What does "prefer composition over inheritance" mean?
+- Never use classes; write only functions
++ Build objects that hold other objects instead of deep parent-child chains
+- Always inherit from at least three parent classes
+- Compose your code in one file instead of many modules
+= "Has-a" relationships are usually easier to change than deep "is-a" trees.
+
+Q: Which of these is NOT one of the four pillars of OOP?
+- Encapsulation
+- Inheritance
+- Polymorphism
++ Compilation
+= The four pillars are encapsulation, abstraction, inheritance and polymorphism.
+
+# 12a-type-hints-dataclasses-enums
+Q: How do you hint "a string or nothing" in modern Python?
+- `str or None`
++ `str | None`
+- `Optional[None, str]`
+- `str?`
+= `X | None` (Python 3.10+) is the same as `Optional[X]`.
+
+Q: What does `@dataclass` generate for you?
+- A database table with one column per field
++ `__init__`, `__repr__` and `__eq__` from the typed fields
+- A REST API with one endpoint per field
+- Runtime validation that rejects wrong types
+= Dataclasses remove boilerplate. They don't validate types; Pydantic does that.
+
+Q: How should a dataclass field default to an empty list?
+- `tags: list = []`
++ `tags: list[str] = field(default_factory=list)`
+- `tags: list = None` and hope
+- `tags = list`
+= A shared mutable default is a bug; `default_factory` makes a new list for each object.
+
+Q: What does `@dataclass(frozen=True)` give you?
++ Read-only objects that can also be hashed (used as dict keys or in sets)
+- A faster class that uses less memory per object
+- A class that can't have any methods, only fields
+- Automatic export of every object to JSON
+= Frozen objects raise an error if you try to change a field.
+
+Q: Why use an `Enum` instead of strings like `"pending"`?
+- Enum values are shorter to type than strings
++ A typo becomes an error instead of a silent bug, and editors can autocomplete the choices
+- Strings can't be compared with `==` in Python
+- Enums use less memory than any string ever could
+= `Status.PENDING` is checked; `"pendng"` would slip through.
+
+Q: When would you pick Pydantic over a dataclass?
+- For your own internal objects that never leave the program
++ For outside data (API bodies, JSON files) that must be validated at runtime
+- When raw speed matters more than anything else
+- Never; Pydantic and dataclasses do exactly the same thing
+= Pydantic checks and converts types when data arrives. Dataclasses trust you.

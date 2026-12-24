@@ -2,7 +2,7 @@
 // assets/sw-template.js: do not edit docs/sw.js by hand.
 // On the first online visit it downloads every page and asset, so the site keeps working
 // with no internet (iPad/iPhone "Add to Home Screen", Android/desktop "Install app").
-const VERSION = "446a3f94c05d";
+const VERSION = "90b790f169fb";
 const CACHE = "de-study-hub-" + VERSION;
 const FILES = [
 "./",
@@ -293,6 +293,8 @@ const FILES = [
 "assets/practice-db.js",
 "assets/practice_db.sql",
 "assets/pygments.css",
+"assets/quiz.css",
+"assets/quiz.js",
 "assets/search-index.js",
 "assets/sql-js-LICENSE.txt",
 "assets/sql-wasm-b64.js",
