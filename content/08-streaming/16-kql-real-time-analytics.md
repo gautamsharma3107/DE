@@ -8,6 +8,10 @@ time: 80 min
 
 Lesson 15 taught you to *query*. This lesson teaches you to *engineer* an Eventhouse: transform data as it arrives, keep live aggregates without recomputing them, find anomalies in time series, and turn queries into dashboards and alerts.
 
+!!! tip "In plain words"
+    Once data is in an Eventhouse, KQL can do more than simple queries. **Update policies** build a Bronze → Silver → Gold flow inside the Eventhouse, **materialized views** keep aggregates always up to date, time-series functions (`make-series`, anomaly detection) find unusual behaviour, and queries feed **Real-Time Dashboards** and **Activator** alerts.
+
+
 ## The Eventhouse medallion
 
 The same Bronze/Silver/Gold idea from the Lakehouse works inside a KQL database, but the transforms run **automatically on every ingestion**:
@@ -209,6 +213,37 @@ Sales5Min
 - From a KQL queryset: **Set alert** on the query, choosing how often it runs.
 
 Design alert queries so they return **one row per thing that's wrong** (one store, one device), with the columns the person needs to act.
+
+## Worked example: detecting a sales drop
+
+```kusto
+Orders
+| where event_time > ago(7d)
+| make-series revenue = sum(amount) default = 0 on event_time step 15m by store
+| extend anomalies = series_decompose_anomalies(revenue, 2.5)
+| mv-expand event_time to typeof(datetime), revenue to typeof(real), anomalies to typeof(int)
+| where anomalies == -1 and event_time > ago(30m)
+```
+
+1. Build a 15-minute revenue series per store for a week.
+2. `series_decompose_anomalies` learns the daily pattern and flags points far below it (−1).
+3. Keep only anomalies in the last 30 minutes.
+4. Pin as a dashboard tile and connect an Activator alert.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Re-running heavy aggregations on every dashboard refresh | Use materialized views for common aggregates. |
+| Transforming data with scheduled exports | Use update policies so transformation happens on ingestion. |
+| Too-sensitive anomaly thresholds | Tune the threshold (e.g. 1.5–3) and test on history to avoid alert fatigue. |
+
+## Recap
+
+- Update policies: transform on ingest (Bronze → Silver → Gold in KQL).
+- Materialized views: always-fresh aggregates.
+- `make-series` + `series_decompose_anomalies` for time-series anomalies.
+- Queries power Real-Time Dashboard tiles and Activator rules.
 
 ## Practice
 

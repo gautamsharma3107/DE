@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🤖 AI/ML for Data Engineers › Foundations</span><span class="time">⏱ 35 min</span></div><article class="lesson" data-lesson="11-ai-ml-for-de/02-ml-fundamentals.html"><h1 id="ml-fundamentals-for-data-engineers">ML Fundamentals for Data Engineers</h1>
 <p>You don't need to become a data scientist. But you do need to speak their language, because they're your customers. When a data scientist says <em>"the label is leaking"</em>, <em>"we have training/serving skew"</em> or <em>"I need the features as of the prediction time"</em>, you should know exactly what they mean and what to build. This lesson gives you that vocabulary.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A machine-learning model is a function learned from examples. You give it many rows of <strong>features</strong> (inputs like "number of past orders") with the <strong>label</strong> (the answer, like "did the customer churn?"), and it learns a pattern. Later it predicts the label for new rows. <strong>Training</strong> happens occasionally on historical data; <strong>inference</strong> (prediction) happens on fresh data, and both must see features computed the same way.</p>
+</div>
 <h2 id="what-is-a-model-really">What is a model, really?</h2>
 <p>A <strong>machine learning model</strong> is a function that was <em>learned from examples</em> instead of written by hand.</p>
 <div class="dg">
@@ -241,6 +245,47 @@
 <div class="dg-cap">Everything shares OneLake, so the feature table your notebook writes is immediately readable by the training notebook, the scoring job and Power BI, without copies.</div>
 </div>
 
+<h2 id="worked-example-churn-prediction-data-view">Worked example: churn prediction, data view</h2>
+<p>Goal: predict which customers will cancel next month.</p>
+<ol>
+<li><strong>Row</strong> = one customer at one snapshot date (e.g. 1 Nov).</li>
+<li><strong>Features</strong> (as of 1 Nov): orders in last 90 days, days since last order, support tickets in last 30 days, plan type.</li>
+<li><strong>Label</strong>: did they cancel between 1 Nov and 30 Nov? (1/0)</li>
+<li><strong>Train</strong> on snapshots from Jan–Sep, <strong>validate</strong> on Oct, <strong>test</strong> on Nov.</li>
+<li><strong>Inference</strong>: on 1 Dec compute the same features for every active customer and score them.</li>
+</ol>
+<p>The data engineer's job: features computed <em>only</em> from data available on each snapshot date, the same code for training and scoring.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Using information from after the prediction date (leakage)</td>
+<td>Compute features only from data available at the snapshot time.</td>
+</tr>
+<tr>
+<td>Different feature code for training and scoring</td>
+<td>Share one feature pipeline for both.</td>
+</tr>
+<tr>
+<td>Judging a fraud model by accuracy</td>
+<td>With rare positives use precision, recall or AUC.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Model = learned function; features in, prediction out.</li>
+<li>Supervised (labels), unsupervised (patterns), and generative AI.</li>
+<li>Training (historical, occasional) vs inference (fresh, frequent).</li>
+<li>Models need complete, consistent, leak-free, well-documented data.</li>
+<li>Fabric: notebooks + MLflow experiments + ML models + PREDICT.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-name-the-parts-easy">1. Name the parts <span class="tag easy">Easy</span></h4>
@@ -283,6 +328,9 @@
 <li><a href="#how-a-model-is-judged-just-enough-to-follow-along">How a model is judged (just enough to follow along)</a></li>
 <li><a href="#a-tiny-end-to-end-example-scikit-learn">A tiny end-to-end example (scikit-learn)</a></li>
 <li><a href="#how-fabric-organises-data-science-work">How Fabric organises data science work</a></li>
+<li><a href="#worked-example-churn-prediction-data-view">Worked example: churn prediction, data view</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

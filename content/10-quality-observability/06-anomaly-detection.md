@@ -8,6 +8,10 @@ time: 70 min
 
 Fixed rules like "at least 5,000 rows" break the moment your business grows, has a sale, or takes a holiday. **Anomaly detection** replaces hand-picked thresholds with thresholds **learned from history**: "today is unusual compared with what this table normally looks like". You don't need machine learning for most of it. A bit of statistics in SQL goes a very long way.
 
+!!! tip "In plain words"
+    Anomaly detection is a computer saying "this number looks unusual compared with its history". Simple statistics go a long way: a **z-score** measures how many standard deviations today is from the average; **seasonality** (Mondays differ from Sundays) means you compare like with like; **IQR** is robust when history contains outliers.
+
+
 ## What can you watch?
 
 Any number you can compute once per load becomes a **metric** (a time series) you can watch:
@@ -215,6 +219,33 @@ Anomaly detection's enemy is **false alarms**. Ten false alerts and people stop 
 - **Known events calendar:** holidays, sales, migrations. Skip or widen thresholds on those days.
 - **Feedback loop:** let the on-call person mark an alert as "expected". Exclude marked days from future baselines so one sale day doesn't widen the std for a month.
 - **Alert on what matters:** watch the metrics behind real KPIs, not every column of every table.
+
+## Worked example: z-score on daily order counts
+
+Last 8 Mondays' order counts: 48k, 50k, 47k, 49k, 51k, 50k, 48k, 49k. Mean ≈ 49k, standard deviation ≈ 1.3k.
+
+Today (Monday): **31k**.
+
+z = (31 − 49) ÷ 1.3 ≈ **−13.8** → far beyond the usual ±3 threshold → anomaly.
+
+1. Compare **Mondays with Mondays** (seasonality), not with all days.
+2. Alert only if |z| > 3 **and** the change is > 10%, to avoid noise on stable tables.
+3. Show the history chart in the alert so the on-call person sees it instantly.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Comparing with all days when data is weekly-seasonal | Compare the same weekday or use seasonal decomposition. |
+| Too-low thresholds | Alert fatigue makes people ignore real problems; tune on history. |
+| Including past incidents in the baseline | Exclude known bad days or use robust methods (IQR, median). |
+
+## Recap
+
+- Watch row counts, null rates, sums, distinct counts and durations.
+- z-score: (x − mean) ÷ std; |z| > 3 is unusual.
+- Handle seasonality by comparing like periods.
+- IQR is robust to outliers; KQL `series_decompose_anomalies` in RTI.
 
 ## Practice
 

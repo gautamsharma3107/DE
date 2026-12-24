@@ -8,6 +8,10 @@ time: 70 min
 
 A batch job that fails at 02:00 can be re-run at 09:00. A stream never stops: a bad message arrives at 02:00 and, if you handle it wrong, the whole pipeline is stuck behind it until someone wakes up. This lesson collects the patterns that keep streams **flowing, correct and debuggable**.
 
+!!! tip "In plain words"
+    Real streams are messy: bad events, slow downstream systems, duplicates, out-of-order data, schema changes. This lesson is a toolbox of proven patterns (dead-letter queues, retry topics, backpressure, idempotent sinks, outbox and more) so a single bad event never stops your pipeline and nothing is silently lost.
+
+
 ## Failure types, and the right reaction
 
 | Failure | Example | Right reaction |
@@ -158,6 +162,33 @@ Orders
 | One giant query doing Bronze→Gold | Separate queries via Delta tables |
 | No freshness alert ("it would have failed loudly") | Alert on staleness, not just on job failure |
 | Streaming everything "because real-time" | Batch or `availableNow` when minutes are fine |
+
+## Worked example: handling a poison message
+
+An event with `amount = "abc"` crashes your Silver job every time it restarts.
+
+1. **Classify**: permanent error (bad data), not transient (network). Retrying won't help.
+2. **Route** it to a **dead-letter** table/topic with the error text, source offset and timestamp.
+3. **Continue** processing the rest; the pipeline is healthy again.
+4. **Alert** when DLQ count > 0 in 15 minutes.
+5. **Fix and replay**: correct the producer, then reprocess DLQ rows after cleaning.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Retrying permanent errors forever | Separate transient (retry with backoff) from permanent (DLQ) failures. |
+| DLQ with no alert or owner | A DLQ nobody watches is silent data loss. |
+| Assuming events arrive in order | Use event time, sequence numbers and watermarks. |
+| Writing to DB and Kafka separately in the app | Use the outbox pattern to avoid one succeeding while the other fails. |
+
+## Recap
+
+- Transient errors → retry with backoff; permanent → dead-letter queue.
+- Backpressure: limit intake (`maxOffsetsPerTrigger`) and scale consumers.
+- Idempotent sinks make replay safe.
+- Outbox pattern publishes DB changes reliably.
+- Monitor lag, DLQ count, throughput and end-to-end latency.
 
 ## Practice
 

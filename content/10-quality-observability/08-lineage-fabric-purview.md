@@ -8,6 +8,10 @@ time: 50 min
 
 Microsoft gives you lineage at two levels. **Fabric's lineage view** is built into every workspace and costs nothing: you get it the day you create your first lakehouse. **Microsoft Purview** sits above Fabric (and Azure, and other clouds) as the organisation-wide catalog, with lineage, glossary, data products and data quality. This lesson shows what each one does, how to use it, and where its limits are.
 
+!!! tip "In plain words"
+    Fabric has a built-in **lineage view** for each workspace showing how sources, lakehouses, pipelines, semantic models and reports connect. **Microsoft Purview** goes wider: it collects lineage across Fabric, Azure and other systems into one Data Map. Use Fabric lineage for everyday "what feeds this report?" questions and Purview for organisation-wide impact and compliance.
+
+
 <div class="dg">
 <div class="dg-title">Two layers of lineage</div>
 <div class="dg-row"><span class="bx c-purple wide">Microsoft Purview Unified Catalog<small>whole organisation: Fabric + Azure SQL + ADLS + Databricks + Snowflake + ...<br>catalog · glossary · governance domains · data products · lineage · data quality</small></span></div>
@@ -152,6 +156,29 @@ A **data product** is a curated, documented bundle of assets for a business purp
 | Search all data across the company, with owners and glossary | Purview Unified Catalog |
 | Lineage across Fabric **and** Azure SQL, ADLS, Databricks, ADF… | Purview |
 | Track personal data for compliance | Purview classifications + sensitivity labels + lineage |
+
+## Worked example: tracing a wrong number
+
+A report shows wrong margin.
+
+1. In the workspace, switch to **Lineage view**; select the report.
+2. Highlight upstream: report → semantic model → `gold.fact_sales` (Lakehouse) → notebook `nb_gold_sales` → `silver.orders`.
+3. Check refresh/run times on each node: the notebook ran, but `silver.orders` was last updated 2 days ago.
+4. Upstream of Silver: pipeline `pl_ingest_orders` failed on its copy activity. Root cause found.
+5. For cross-workspace or external sources, open the same asset in **Purview** for the wider map.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Expecting Fabric lineage to show code-level details | It shows item-level flows; read notebooks for logic. |
+| Ignoring external sources | Register external systems in Purview to complete the map. |
+
+## Recap
+
+- Fabric lineage view: item-level, per workspace, with impact analysis.
+- Purview: cross-system Data Map with lineage, classifications and glossary.
+- Use both: Fabric for daily debugging, Purview for governance.
 
 ## Practice
 

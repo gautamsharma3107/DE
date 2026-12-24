@@ -28,6 +28,44 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🤖 AI/ML for Data Engineers › Fabric &amp; practice</span><span class="time">⏱ 3–4 hours</span></div><article class="lesson" data-lesson="11-ai-ml-for-de/15-project-support-ai.html"><h1 id="project-an-ai-powered-support-pipeline-in-fabric">Project: An AI-Powered Support Pipeline in Fabric</h1>
 <p>Time to put the whole section together. You'll build the data side of an AI support system for a fictional online shop, <strong>ShopCo</strong>, in Microsoft Fabric. It's the kind of project you can describe in an interview from start to finish, because it touches every lesson: features, LLM enrichment, embeddings, a vector index, RAG retrieval, a model with MLflow, batch scoring, and monitoring.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>This project combines everything in the section into one support-analytics platform in Fabric: tickets flow through Bronze and Silver with PII masked, AI functions classify them, help articles are chunked and embedded into a vector index, retrieval is measured with a golden set, an escalation model is trained with MLflow and batch-scored, and monitoring watches drift and freshness.</p>
+</div>
+<div class="walk" data-title="The project end to end">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Ticket CSVs + help articles</span><span class="ar">ingest</span><span class="bx c-yellow">Bronze<small>raw, as received</small></span></div>
+</div>
+<p class="say">Generate sample tickets and articles, then land them in Bronze unchanged.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Bronze</span><span class="ar">clean + mask PII</span><span class="bx c-green">Silver tickets<small>emails/phones masked</small></span></div>
+</div>
+<p class="say">Silver cleans data and masks personal information before any AI step sees it.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Silver</span><span class="ar">AI functions</span><span class="bx c-purple">Gold ticket_categories<small>category · sentiment · summary</small></span></div>
+</div>
+<p class="say">AI functions classify and summarise tickets in batch, with results cached in a table.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Articles</span><span class="ar">chunk + embed changed</span><span class="bx c-purple">Vector index<small>Eventhouse</small></span></div>
+<div class="dg-row"><span class="bx c-purple">Index</span><span class="ar">golden set</span><span class="bx c-ghost">recall@5</span></div>
+</div>
+<p class="say">Articles become chunks and embeddings in a vector store; a golden set measures retrieval quality.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Silver</span><span class="ar">features + MLflow</span><span class="bx c-purple">Escalation model</span><span class="ar">PREDICT daily</span><span class="bx c-green">Gold scores</span></div>
+<div class="dg-row"><span class="bx c-green">Scores</span><span class="ar">monitor</span><span class="bx c-red">Drift + freshness alerts</span></div>
+</div>
+<p class="say">Features train an escalation model tracked in MLflow; daily scoring writes Gold scores; monitoring alerts on drift and staleness.</p>
+</div>
+</div>
 <h2 id="what-youll-build">What you'll build</h2>
 <div class="dg">
 <div class="dg-title">ShopCo support AI: the architecture</div>
@@ -291,7 +329,45 @@
 <blockquote>
 <p>"I built the data platform for a support AI use case in Fabric. Tickets land in Bronze, get de-duplicated and PII-masked in Silver, then enriched with LLM classification and sentiment through Fabric AI functions, incrementally and with a quarantine table for invalid outputs. Help articles are chunked by heading, embedded, and loaded into an Eventhouse for vector search, which I evaluated with a golden question set: recall@3 went from X to Y when I changed the chunking. On top, I built point-in-time features and an escalation model tracked in MLflow, scored nightly with PREDICT, and monitored quarantine rate, label mix, feature drift with PSI and index freshness, with Activator alerts."</p>
 </blockquote>
-<p>Every sentence in that answer maps to a lesson in this section, and each one invites a follow-up question you can now answer.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="11-ai-ml-for-de/15-project-support-ai.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../11-ai-ml-for-de/14-ai-in-fabric.html">← AI Features in Microsoft Fabric</a><a class="next" href="../11-ai-ml-for-de/16-interview-practice.html">AI/ML for data engineers interview practice →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<p>Every sentence in that answer maps to a lesson in this section, and each one invites a follow-up question you can now answer.</p>
+<h2 id="worked-example-what-to-show-in-an-interview">Worked example: what to show in an interview</h2>
+<ol>
+<li><strong>Architecture diagram</strong> of the walk above.</li>
+<li><strong>PII masking</strong>: show a Silver row before/after.</li>
+<li><strong>Cost control</strong>: "AI functions ran only on new tickets, cached by ticket_id."</li>
+<li><strong>Quality</strong>: "Retrieval recall@5 went from 78% to 90% with hybrid search."</li>
+<li><strong>MLOps</strong>: MLflow run comparison and the registered model version used in production.</li>
+<li><strong>Monitoring</strong>: the drift chart and the Activator alert.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Skipping PII masking in a demo</td>
+<td>Interviewers notice; mask from the start.</td>
+</tr>
+<tr>
+<td>No numbers</td>
+<td>Report recall, accuracy, cost and run times.</td>
+</tr>
+<tr>
+<td>Leaving the capacity on</td>
+<td>Pause it after each session.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Bronze → Silver (PII masked) → AI enrichment → RAG index → ML model → monitoring.</li>
+<li>Each step maps to a lesson in this section.</li>
+<li>Measure everything: cost, recall, accuracy, freshness.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="11-ai-ml-for-de/15-project-support-ai.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../11-ai-ml-for-de/14-ai-in-fabric.html">← AI Features in Microsoft Fabric</a><a class="next" href="../11-ai-ml-for-de/16-interview-practice.html">AI/ML for data engineers interview practice →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#what-youll-build">What you'll build</a></li>
 <li><a href="#step-0-generate-sample-data">Step 0: generate sample data</a></li>
@@ -304,6 +380,9 @@
 <li><a href="#step-9-orchestrate">Step 9: orchestrate</a></li>
 <li><a href="#stretch-goals">Stretch goals</a></li>
 <li><a href="#how-to-talk-about-this-project-in-an-interview">How to talk about this project in an interview</a></li>
+<li><a href="#worked-example-what-to-show-in-an-interview">Worked example: what to show in an interview</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

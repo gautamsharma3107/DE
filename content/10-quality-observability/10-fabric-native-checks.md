@@ -8,6 +8,10 @@ time: 65 min
 
 Before reaching for an extra library, use what Fabric already gives you. There are four built-in places to enforce data quality, each at a different point in the platform. Knowing which to use where is a very practical interview topic.
 
+!!! tip "In plain words"
+    Fabric gives you several built-in ways to enforce quality without extra tools: **Delta constraints** (`NOT NULL`, `CHECK`) reject bad writes; **materialized lake views** can declare constraints that drop or fail on bad rows; **notebook checks** with a quarantine table give full control; and **Purview data quality** profiles and scores data across the estate.
+
+
 <div class="dg">
 <div class="dg-title">Four places to enforce quality in Fabric</div>
 <div class="dg-row top">
@@ -249,6 +253,32 @@ Purview is not a replacement for pipeline checks: it doesn't stop a bad load. Th
 | Uniqueness / FK checks in Fabric Warehouse | SQL test queries or dbt tests |
 | Quality scores visible to business owners across many sources | Purview data quality |
 | Reusable expectation suites with HTML docs, also outside Fabric | Great Expectations (next lesson) |
+
+## Worked example: a CHECK constraint stopping bad data
+
+```sql
+ALTER TABLE silver_orders ADD CONSTRAINT positive_amount CHECK (amount > 0);
+```
+
+1. A later write includes a row with `amount = -5`.
+2. The **entire write fails** with a constraint-violation error, so no partial data lands.
+3. The pipeline fails, alerting the on-call engineer.
+4. If you'd rather keep good rows flowing, filter bad rows into `silver_orders_quarantine` **before** the write, and keep the constraint as a safety net.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Expecting constraints to skip bad rows | Delta constraints fail the whole write; quarantine first if you need partial loads. |
+| Adding a CHECK constraint to a table that already has violations | Clean existing data first; the ALTER will fail. |
+| Only using one mechanism | Combine: constraints as guardrails, notebook checks for logic, Purview for scoring. |
+
+## Recap
+
+- Delta constraints: NOT NULL and CHECK; fail the write on violation.
+- Materialized lake views: declarative transformations with constraint actions (drop/fail).
+- Notebook checks: full control + quarantine tables.
+- Purview DQ: profiling, rules and scores across sources.
 
 ## Practice
 

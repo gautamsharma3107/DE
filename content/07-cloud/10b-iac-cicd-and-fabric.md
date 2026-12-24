@@ -8,6 +8,10 @@ time: 60 min
 
 Terraform on a laptop is a demo. In a real team, *no human runs apply*: changes travel through a pipeline that plans on the pull request, waits for review, and applies with a service identity. This lesson builds that pipeline, then looks at what Terraform can (and deliberately can't) manage inside Microsoft Fabric.
 
+!!! tip "In plain words"
+    Once infrastructure is code, a pipeline should run it, not a person's laptop. The pipeline proves itself to Azure with **OIDC** (a short-lived token, no stored password), shows the plan in the pull request, waits for approval and then applies. The Fabric Terraform provider lets the same pipeline create workspaces, lakehouses and role assignments in Fabric.
+
+
 ## The IaC pipeline shape
 
 <div class="walk" data-title="One infrastructure change, PR to prod" markdown="1">
@@ -120,6 +124,24 @@ Things that bite in practice:
 <div class="dg-row top"><span class="bx c-blue left">Terraform<small>capacity (azurerm) · workspaces · role assignments · domains · empty items · ADLS, Key Vault, networking around Fabric</small></span><span class="bx c-purple left">Fabric Git integration<small>notebook/pipeline/report definitions, versioned per workspace branch</small></span><span class="bx c-green left">Deployment pipelines<small>promote content dev → test → prod workspaces, with rules for connections</small></span></div>
 <div class="dg-cap">Platform = Terraform. Content = Fabric's own ALM tooling. The seam between them is the workspace.</div>
 </div>
+
+## Worked example: the life of an IaC change
+
+1. You add a `fabric_lakehouse "silver"` resource on a branch and open a PR.
+2. GitHub Actions logs in to Azure via **OIDC** (federated credential on a service principal), with no secret.
+3. The job runs `terraform plan` for dev and posts it on the PR.
+4. A reviewer approves; you merge.
+5. The `apply-dev` job runs automatically; the `apply-prod` job waits on a GitHub **environment approval**.
+6. Policy-as-code (e.g. a rule that every workspace must be on an F SKU capacity) checks the plan before apply.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Storing a client secret in CI variables | Use OIDC/federated credentials; nothing to rotate or leak. |
+| Auto-applying to prod on merge with no gate | Require an approval step for prod environments. |
+| Giving the deploy identity Owner on the whole subscription | Scope it to the resource groups and Fabric workspaces it manages. |
+| Managing the same Fabric item both in Terraform and by hand | Pick one owner per item; Terraform will otherwise undo manual edits. |
 
 ## Practice
 

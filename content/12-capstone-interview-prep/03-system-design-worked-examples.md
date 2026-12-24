@@ -8,6 +8,33 @@ time: 75 min
 
 The framework, applied. Four scenarios that between them cover ~80% of real "design a pipeline" interviews. For each: requirements, the diagram, the step-by-step reasoning, and the trade-offs a strong candidate says out loud.
 
+!!! tip "In plain words"
+    Most data-engineering design questions are variations of four shapes: a **daily batch** analytics platform, a **real-time streaming** feed, an **API integration** with partners, and **database replication with CDC**. Learn these four designs well and you can adapt one to almost any prompt.
+
+<div class="walk" data-title="Recognise the shape, then reuse the design" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Prompt<small>'Partner sends us files nightly'</small></span><span class="ar hot">key signals</span><span class="bx c-ghost">Latency? Source type? Change pattern?</span></div></div>
+<p class="say" markdown="1">Listen for three signals: how fresh the data must be, what kind of source it is, and how changes arrive.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Daily, files or DB extracts</span><span class="ar"></span><span class="bx c-green">Design 1<small>Daily batch analytics</small></span></div></div>
+<p class="say" markdown="1">Daily freshness from files or extracts → the classic **batch** medallion design.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Seconds, events/clicks</span><span class="ar"></span><span class="bx c-yellow">Design 2<small>Real-time streaming</small></span></div></div>
+<p class="say" markdown="1">Seconds of latency from event sources → the **streaming** design with a hot and a cold path.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">External REST APIs</span><span class="ar"></span><span class="bx c-purple">Design 3<small>API ingestion</small></span></div></div>
+<p class="say" markdown="1">Third-party APIs with paging and rate limits → the **API ingestion** design.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Keep a copy of an OLTP DB in sync</span><span class="ar"></span><span class="bx c-red">Design 4<small>CDC replication</small></span></div></div>
+<p class="say" markdown="1">Inserts, updates and deletes from an operational database → the **CDC** design (or Fabric Mirroring).</p>
+</div>
+</div>
+
+
 ## Design 1: Daily e-commerce analytics (the classic batch)
 
 **Prompt:** "We're an online shop. Orders live in Azure SQL, product data in an ERP API, clickstream lands as files. Leadership wants dashboards, fresh daily, 8 am."
@@ -66,6 +93,24 @@ Why not scheduled SELECTs? Watermark copies miss **deletes** and hammer the sour
 <div class="dg-row top"><span class="bx c-blue left">ingestion varies wildly<small>copy, stream, API framework, CDC — chosen by source + latency</small></span><span class="bx c-green left">the middle never changes<small>bronze raw → silver clean → gold modelled, incremental + idempotent</small></span><span class="bx c-yellow left">serving follows the consumer<small>BI star, live dashboard, conformed tables</small></span></div>
 <div class="dg-cap">Interviews feel infinite; the middle of your answer is the same every time. Master the edges.</div>
 </div>
+
+## Worked example: adapting a shape to a new prompt
+
+New prompt: *"Ingest data from 15 SaaS tools (HubSpot, Stripe, Zendesk…) into a warehouse for marketing analytics."*
+
+1. Recognise the shape: **API partner ingestion** (Design 3).
+2. Reuse its pieces: metadata-driven ingestion, incremental cursors per source, rate-limit handling, raw JSON to Bronze.
+3. Adapt: many sources → consider a managed connector tool or Fabric Copy job connectors where available; custom notebooks only for the rest.
+4. Add marketing-specific Gold: attribution fact table, conformed customer dimension.
+5. Mention the trade-off: buy connectors (faster, licence cost) vs build (control, maintenance).
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Memorising designs word for word | Learn the shape and the reasons, then adapt. |
+| Using streaming for everything | Match latency to the requirement; batch is often correct. |
+| Ignoring backfills and reruns | Explain how you'd reload history safely (idempotent MERGE). |
 
 ## Practice
 

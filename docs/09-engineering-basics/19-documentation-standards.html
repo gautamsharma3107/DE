@@ -40,6 +40,42 @@
 </div>
 
 <p><strong>Docs-as-code:</strong> keep these as Markdown files <strong>in the Git repo</strong>, next to the code. They're reviewed in the same PRs, versioned with the code, and can't drift into an outdated wiki nobody owns.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Documentation is a letter to your future self and new teammates. A <strong>README</strong> explains what the project does and how to run it; <strong>docstrings</strong> explain functions; a <strong>data dictionary</strong> explains every table and column; <strong>ADRs</strong> (Architecture Decision Records) explain why big choices were made. Good docs make you look senior in interviews and save hours every week.</p>
+</div>
+<div class="walk" data-title="Which document answers which question?">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">New teammate<small>'What is this repo and how do I run it?'</small></span><span class="ar">reads</span><span class="bx c-green">README.md</span></div>
+</div>
+<p class="say">The README answers the first question anyone has: what this is and how to start.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Developer<small>'What does this function expect?'</small></span><span class="ar">reads</span><span class="bx c-green">Docstring</span></div>
+</div>
+<p class="say">Docstrings sit next to the code and explain inputs, outputs and side effects.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Analyst<small>'What does net_amount mean?'</small></span><span class="ar">reads</span><span class="bx c-green">Data dictionary<small>in Fabric item descriptions / catalog</small></span></div>
+</div>
+<p class="say">The data dictionary defines tables and columns in business language. Fabric descriptions and the OneLake catalog are good homes.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Architect<small>'Why Lakehouse, not Warehouse?'</small></span><span class="ar">reads</span><span class="bx c-green">ADR-0003</span></div>
+</div>
+<p class="say">An ADR records a decision, the options considered and the consequences, so no one re-argues it blindly.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-ghost">Docs in Git</span><span class="ar">reviewed in PRs</span><span class="bx c-green">Always up to date</span></div>
+</div>
+<p class="say">Keep docs in the same repo and update them in the same PR as the code.</p>
+</div>
+</div>
 <h2 id="1-the-readme">1. The README</h2>
 <p>The first file anyone opens. A good README gets a new person from zero to running in 15 minutes.</p>
 <div class="highlight"><pre><span></span><code><span class="gh"># sales-etl</span>
@@ -229,6 +265,54 @@ All steps are idempotent per <span class="sb">`load_date`</span>. Re-running a d
 <li>Diagrams as code (Mermaid in Markdown, which GitHub and Azure DevOps render) so diagrams are versioned and easy to update.</li>
 <li>Review the runbook after every incident: what was missing?</li>
 </ul>
+<h2 id="worked-example-writing-an-adr">Worked example: writing an ADR</h2>
+<div class="highlight"><pre><span></span><code><span class="gh"># ADR-0003: Use a Fabric Lakehouse for Silver</span>
+
+<span class="gu">## Context</span>
+Silver tables are built with PySpark; 40 GB/day; analysts query via SQL.
+
+<span class="gu">## Options considered</span>
+<span class="k">1.</span> Fabric Warehouse (T-SQL ETL)
+<span class="k">2.</span> Fabric Lakehouse (Spark + SQL analytics endpoint)
+
+<span class="gu">## Decision</span>
+Lakehouse: the team writes PySpark, and the SQL endpoint covers analyst reads.
+
+<span class="gu">## Consequences</span>
++ One engine for ETL; Delta tables usable by Direct Lake.
+− Writes need Spark; T-SQL DML is not available on the endpoint.
+</code></pre></div>
+
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docs in a separate wiki nobody updates</td>
+<td>Keep docs in the repo; update them in the same PR.</td>
+</tr>
+<tr>
+<td>Comments that repeat the code</td>
+<td>Explain <em>why</em>, not <em>what</em>.</td>
+</tr>
+<tr>
+<td>No data dictionary</td>
+<td>Describe tables and columns in Fabric item descriptions or the catalog.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>README: what, why, how to run, how to change.</li>
+<li>Docstrings for functions; comments for 'why'.</li>
+<li>Data dictionary for tables and columns.</li>
+<li>ADRs for decisions: context, options, decision, consequences.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-which-document-easy">1. Which document? <span class="tag easy">Easy</span></h4>
@@ -299,6 +383,9 @@ All steps are idempotent per <span class="sb">`load_date`</span>. Re-running a d
 <li><a href="#5-runbooks">5. Runbooks</a></li>
 <li><a href="#6-changelog-and-pr-descriptions">6. Changelog and PR descriptions</a></li>
 <li><a href="#keeping-docs-alive">Keeping docs alive</a></li>
+<li><a href="#worked-example-writing-an-adr">Worked example: writing an ADR</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

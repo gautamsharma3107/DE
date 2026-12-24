@@ -8,6 +8,10 @@ time: 15 min
 
 **Tool focus: Git, Linux, Docker, CI/CD and data quality, applied to Microsoft Fabric** (Fabric Git integration, deployment pipelines, Fabric environments and notebooks).
 
+!!! tip "In plain words"
+    Engineering basics are the habits that make your data code safe to change. **Git** remembers every version, **Linux** and the shell are where code runs, **Docker** packages code so it runs the same everywhere, **CI/CD** checks and deploys every change automatically, and **tests and data-quality checks** catch mistakes before users do. Together they turn "it works on my laptop" into "it works in production, every day".
+
+
 You can already write PySpark notebooks (Section 3) and orchestrate them with pipelines (Section 4). So why do so many data engineering job descriptions also ask for "Git, Linux, Docker, CI/CD, testing"?
 
 Because **data pipelines are software**. They change every week, several people edit them at once, they run on servers you never log in to, and when they break, real people see wrong numbers. This section teaches the habits software engineers use to keep that under control, translated for data work. None of it is hard. It's a set of small tools, each solving one specific pain.
@@ -126,3 +130,32 @@ You'll practise on your own computer. Install **Git** ([git-scm.com](https://git
 
 !!! tip "How to study this section"
     Type every command yourself. These are muscle-memory skills: reading about `git rebase` teaches you much less than doing it, breaking it, and fixing it in a throwaway folder. Each lesson ends with practice questions; do them before peeking at the solutions.
+
+## Worked example: one change, all the tools
+
+You need to fix a bug in the Silver notebook that drops orders with null discounts.
+
+1. **Git**: `git switch -c fix/null-discount`, edit, commit.
+2. **Test**: add a pytest case with a null discount; run `pytest` locally.
+3. **Code quality**: `ruff check` and `ruff format` via pre-commit.
+4. **Pull request**: a teammate reviews; **CI** (GitHub Actions) reruns tests.
+5. **Merge** → Fabric Git integration updates the Dev workspace; a deployment pipeline promotes to Test, then Prod.
+6. **Data quality** check after the run confirms no null-discount rows are missing.
+
+Every tool in this section appears once in this single fix.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Editing production notebooks directly | Change in Dev through Git and promote; production should only receive reviewed changes. |
+| Treating tests as optional for data work | Pipelines break silently; tests and checks are your early warning. |
+| Learning every tool at once | Follow the path: Git → Linux → Docker → CI/CD → testing → quality. |
+
+## Recap
+
+- Git = history and collaboration; PRs = review.
+- Linux/shell = where pipelines run; scripts automate tasks.
+- Docker = same environment everywhere.
+- CI/CD = automatic checks and deployments (fabric-cicd, deployment pipelines).
+- Tests check code; data-quality checks check data.

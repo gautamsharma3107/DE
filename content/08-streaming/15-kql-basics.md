@@ -8,6 +8,10 @@ time: 80 min
 
 **KQL** is the query language of Eventhouse / KQL databases (and of Azure Data Explorer, Azure Monitor, Log Analytics, Microsoft Sentinel and Defender). If you know SQL, you'll be productive in KQL within an hour, because it's the same ideas written as a **pipeline**.
 
+!!! tip "In plain words"
+    KQL (Kusto Query Language) reads like a recipe: start with a table and pipe (`|`) it through one step after another, top to bottom. It's built for fast queries over huge volumes of time-stamped data like logs and events. If you know SQL, most ideas map directly; the order just reads more naturally.
+
+
 ## The pipe: data flows top to bottom
 
 <div class="dg">
@@ -250,6 +254,42 @@ PaidOrdersSince(30m) | summarize sum(amount) by store
 3. Prefer `has` over `contains` for words; `==` over `=~` when case is known.
 4. Small table on the left of `join`; use `lookup` for dimensions.
 5. `dcount` (approximate) is much faster than exact distinct counts on huge data.
+
+## Worked example: the same question in SQL and KQL
+
+*"Top 3 stores by revenue in the last hour."*
+
+```sql
+SELECT TOP 3 store, SUM(amount) AS revenue
+FROM Orders
+WHERE event_time > DATEADD(hour, -1, GETUTCDATE())
+GROUP BY store ORDER BY revenue DESC;
+```
+
+```kusto
+Orders
+| where event_time > ago(1h)
+| summarize revenue = sum(amount) by store
+| top 3 by revenue desc
+```
+
+Read the KQL aloud: *take Orders → keep the last hour → sum per store → top 3*. Filter early (`where` first) so less data flows down the pipe.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Putting `where` after heavy operators | Filter by time and columns first. |
+| Using `contains` when `has` works | `has` uses the term index and is much faster. |
+| Forgetting KQL is case-sensitive for names | Table and column names must match exactly. |
+| `take 10` to get the 'top' rows | `take` returns any rows; use `top` or `sort` for ordered results. |
+
+## Recap
+
+- Table | where | extend | summarize | sort/top | project.
+- `ago()`, `bin()` and `summarize ... by bin(time, 5m)` are the time-series basics.
+- `has` beats `contains`; filter early.
+- `join` and `lookup` combine tables; `render` draws charts.
 
 ## Practice
 

@@ -8,6 +8,33 @@ time: 55 min
 
 Two questions every data platform owner gets asked: **"Why is the bill so high?"** and **"Is everything healthy right now?"** This lesson gives you the Azure tools and habits to answer both, plus the cost drivers specific to data work.
 
+!!! tip "In plain words"
+    The cloud bill is like an electricity bill: every running machine, stored gigabyte and data transfer has a meter. **Cost management** means seeing the meters (Cost Analysis), setting limits (budgets and alerts) and switching things off when unused. **Monitoring** means watching health signals (metrics, logs, alerts) so you hear about problems before your users do.
+
+<div class="walk" data-title="From a forgotten cluster to a cost alert" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-red">Dev Spark pool<small>left running over the weekend</small></span><span class="ar">meters</span><span class="bx c-purple">Cost Management<small>daily usage data</small></span></div></div>
+<p class="say" markdown="1">Every resource reports usage to Cost Management. A forgotten cluster quietly adds cost every hour.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Budget ₹50,000/month</span><span class="ar hot">80% reached</span><span class="bx c-yellow">Alert email / action group</span></div></div>
+<p class="say" markdown="1">A **budget** on the subscription fires an alert at 80% (actual) or when the forecast says you'll exceed it.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Alert</span><span class="ar">opens</span><span class="bx c-blue">Cost Analysis<small>group by resource + tag</small></span></div></div>
+<p class="say" markdown="1">In Cost Analysis you group cost by resource and tag to find the culprit within minutes.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Engineer</span><span class="ar hot">pause / auto-pause</span><span class="bx c-green">Cluster stopped<small>cost stops</small></span></div></div>
+<p class="say" markdown="1">Fix now (pause), then fix forever: auto-pause, schedules, or an automation runbook that pauses Fabric capacity at night.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Fixed</span><span class="ar">log it</span><span class="bx c-ghost">Tags + Azure Advisor<small>prevent next time</small></span></div></div>
+<p class="say" markdown="1">Tags make ownership clear and Advisor suggests right-sizing and reservations.</p>
+</div>
+</div>
+
+
 ## Part 1: Understanding cloud cost
 
 ### Where the money goes in a data platform
@@ -158,6 +185,34 @@ AzureDiagnostics
 | Azure Monitor metrics/logs | CloudWatch metrics/logs | Cloud Monitoring / Cloud Logging |
 | Activity log | CloudTrail | Cloud Audit Logs |
 | KQL | CloudWatch Logs Insights query language | Logging query language / BigQuery SQL |
+
+## Worked example: cutting a Fabric dev bill
+
+Dev F8 capacity runs 24×7 but is used only 10:00–19:00 on weekdays.
+
+1. Hours used: 9 h × 5 days = 45 h of 168 h per week, about 27%.
+2. Schedule **pause** at 19:30 and **resume** at 09:30 on weekdays (Automation runbook or Logic App calling the capacity's suspend/resume API).
+3. Expected saving: roughly 70% of the pay-as-you-go capacity cost for dev.
+4. Add a budget alert so if someone resumes it on a weekend you find out.
+
+Note: pausing a capacity makes its workspaces' items unavailable, so never do this to prod.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Setting a budget and assuming it stops spending | Azure budgets **alert**, they don't cap; wire an action group to automation if you want auto-shutdown. |
+| No tags, so nobody owns the cost | Enforce tags with Azure Policy (owner, env, cost centre). |
+| Ignoring egress and transaction costs | Moving data across regions and millions of small reads cost money too. |
+| Only watching cost, not health | Use Azure Monitor alerts and the Fabric Capacity Metrics app alongside cost views. |
+
+## Recap
+
+- Cost drivers: compute time, storage GB and tier, transactions, data egress.
+- Cost Analysis to see, budgets + alerts to warn, tags to assign ownership.
+- Save with auto-pause, schedules, right-sizing, reservations and lifecycle tiers.
+- Azure Monitor: metrics (numbers), logs (events, queried with KQL), alerts (rules + action groups).
+- Fabric: Capacity Metrics app for CU usage; Monitoring hub for runs.
 
 ## Practice
 

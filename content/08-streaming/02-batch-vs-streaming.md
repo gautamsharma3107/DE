@@ -8,6 +8,10 @@ time: 45 min
 
 Before learning any tool, you need a clear mental model of three things: what an **event** is, how **streaming** differs from batch, and how systems talk through events instead of calling each other directly (**event-driven architecture**). Interviewers love these questions because they show whether you understand *why* streaming exists, not just which buttons to press.
 
+!!! tip "In plain words"
+    Data is either **bounded** (a file with an end, like yesterday's orders) or **unbounded** (orders that keep arriving forever). Batch processes bounded chunks on a schedule; streaming processes unbounded data continuously. Between them sits **micro-batch**: small batches every few seconds or minutes. The right choice depends on how fresh the data must be and how much complexity you can afford.
+
+
 ## What is an event?
 
 An **event** is a record of *something that happened*, at a point in time. It's a fact, written in the past tense, and it never changes.
@@ -167,6 +171,31 @@ In practice, Fabric teams combine them: a stream lands raw events in **Bronze** 
 <div class="dg-row"><span class="bx c-purple">Eventstream</span><span class="ar"></span><span class="bx c-yellow">🥉 Bronze Delta</span><span class="ar">Spark streaming</span><span class="bx c-blue">🥈 Silver Delta</span><span class="ar">nightly batch</span><span class="bx c-green">🥇 Gold star schema</span></div>
 <div class="dg-cap">Hot path for seconds-fresh monitoring, warm/cold path for history and reporting. Both start from the same events.</div>
 </div>
+
+## Worked example: latency budget for a delivery app
+
+A food-delivery app wants "orders per restaurant" on an ops screen.
+
+1. **Ask the freshness need**: ops staff react to problems within ~1 minute.
+2. **Option A, batch every hour**: too stale.
+3. **Option B, micro-batch every 30 s** with Spark Structured Streaming: latency 30–60 s. Fits.
+4. **Option C, Eventstream → Eventhouse + Real-Time Dashboard**: seconds of latency, little code. Also fits and is simplest in Fabric.
+5. Choose C for the screen, and keep a nightly batch to Gold tables for finance, which needs exact, reconciled numbers.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Picking streaming without a latency requirement | Write down the freshness requirement in minutes first. |
+| Using a queue when many consumers need the same events | Queues hand each message to one consumer; use pub/sub or a log (Kafka) for fan-out. |
+| Running Lambda architecture by default | Two code paths double maintenance; one streaming path (Kappa) or micro-batch is often enough. |
+
+## Recap
+
+- Bounded = has an end (batch); unbounded = never ends (stream).
+- Batch (hours) → micro-batch (seconds–minutes) → real-time (milliseconds).
+- Queue = each message to one worker; pub/sub = to every subscriber; log = stored and replayable.
+- Event-driven systems react to events instead of polling.
 
 ## Practice
 

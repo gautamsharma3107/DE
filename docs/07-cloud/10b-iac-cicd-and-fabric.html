@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Operations</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="07-cloud/10b-iac-cicd-and-fabric.html"><h1 id="iac-in-cicd-and-terraform-for-microsoft-fabric">IaC in CI/CD, and Terraform for Microsoft Fabric</h1>
 <p>Terraform on a laptop is a demo. In a real team, <em>no human runs apply</em>: changes travel through a pipeline that plans on the pull request, waits for review, and applies with a service identity. This lesson builds that pipeline, then looks at what Terraform can (and deliberately can't) manage inside Microsoft Fabric.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Once infrastructure is code, a pipeline should run it, not a person's laptop. The pipeline proves itself to Azure with <strong>OIDC</strong> (a short-lived token, no stored password), shows the plan in the pull request, waits for approval and then applies. The Fabric Terraform provider lets the same pipeline create workspaces, lakehouses and role assignments in Fabric.</p>
+</div>
 <h2 id="the-iac-pipeline-shape">The IaC pipeline shape</h2>
 <div class="walk" data-title="One infrastructure change, PR to prod">
 <div class="frame">
@@ -136,6 +140,42 @@
 <div class="dg-cap">Platform = Terraform. Content = Fabric's own ALM tooling. The seam between them is the workspace.</div>
 </div>
 
+<h2 id="worked-example-the-life-of-an-iac-change">Worked example: the life of an IaC change</h2>
+<ol>
+<li>You add a <code>fabric_lakehouse "silver"</code> resource on a branch and open a PR.</li>
+<li>GitHub Actions logs in to Azure via <strong>OIDC</strong> (federated credential on a service principal), with no secret.</li>
+<li>The job runs <code>terraform plan</code> for dev and posts it on the PR.</li>
+<li>A reviewer approves; you merge.</li>
+<li>The <code>apply-dev</code> job runs automatically; the <code>apply-prod</code> job waits on a GitHub <strong>environment approval</strong>.</li>
+<li>Policy-as-code (e.g. a rule that every workspace must be on an F SKU capacity) checks the plan before apply.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storing a client secret in CI variables</td>
+<td>Use OIDC/federated credentials; nothing to rotate or leak.</td>
+</tr>
+<tr>
+<td>Auto-applying to prod on merge with no gate</td>
+<td>Require an approval step for prod environments.</td>
+</tr>
+<tr>
+<td>Giving the deploy identity Owner on the whole subscription</td>
+<td>Scope it to the resource groups and Fabric workspaces it manages.</td>
+</tr>
+<tr>
+<td>Managing the same Fabric item both in Terraform and by hand</td>
+<td>Pick one owner per item; Terraform will otherwise undo manual edits.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-order-the-pipeline-easy">1. Order the pipeline <span class="tag easy">Easy</span></h4>
@@ -181,6 +221,8 @@
 <li><a href="#identity-oidc-not-secrets">Identity: OIDC, not secrets</a></li>
 <li><a href="#policy-as-code-the-guardrails-around-iac">Policy as code: the guardrails around IaC</a></li>
 <li><a href="#terraform-for-microsoft-fabric">Terraform for Microsoft Fabric</a></li>
+<li><a href="#worked-example-the-life-of-an-iac-change">Worked example: the life of an IaC change</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

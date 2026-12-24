@@ -8,6 +8,33 @@ time: 50 min
 
 **Azure Event Hubs** is Microsoft's fully managed event-ingestion service: a "Kafka you don't have to run". Applications, IoT devices and Azure services publish millions of events per second into it, and Fabric reads from it. In Microsoft-centric companies, Event Hubs is very often the front door of the streaming platform, with Fabric Eventstream right behind it.
 
+!!! tip "In plain words"
+    Azure Event Hubs is Microsoft's managed version of a Kafka-style log: you get partitions, consumer groups and retention without running servers. It even speaks the Kafka protocol, so Kafka clients can connect by changing a few settings. Fabric can read from Event Hubs through Eventstream or directly from Spark.
+
+<div class="walk" data-title="Events flowing through Event Hubs into Fabric" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">IoT devices / apps</span><span class="ar hot">AMQP or Kafka protocol</span><span class="bx c-yellow">Event Hubs namespace<small>evhns-orders</small></span></div></div>
+<p class="say" markdown="1">Producers send events to an Event Hubs **namespace** (the server endpoint) using AMQP or the Kafka protocol.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Namespace</span><span class="ar">contains</span><span class="bx c-green">Event hub 'orders'<small>4 partitions, 7-day retention</small></span></div></div>
+<p class="say" markdown="1">An **event hub** is like a Kafka topic, with partitions and a retention period.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Event hub</span><span class="ar">consumer group 'fabric'</span><span class="bx c-purple">Fabric Eventstream</span></div></div>
+<p class="say" markdown="1">Each reader uses its own **consumer group**, so Fabric reads independently from other apps.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Event hub</span><span class="ar">consumer group 'spark'</span><span class="bx c-blue">Spark stream<small>checkpoint in OneLake</small></span></div></div>
+<p class="say" markdown="1">A Spark job can read the same events through another consumer group, keeping its offsets in a checkpoint.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Event hub</span><span class="ar hot">Capture</span><span class="bx c-ghost">ADLS / OneLake<small>Avro or Parquet files</small></span></div></div>
+<p class="say" markdown="1">**Capture** can also write every event to storage automatically, giving you a raw archive for replay.</p>
+</div>
+</div>
+
+
 ## Event Hubs concepts, mapped to Kafka
 
 <div class="dg">
@@ -151,6 +178,40 @@ The checkpoint store also does **load balancing**: start three copies of this sc
 6. Add destinations (Lesson 14).
 
 You can also start from **Real-Time hub → Connect data source → Azure Event Hubs**, or from the **Azure events** page, which lists Event Hubs your account can see.
+
+## Worked example: connecting a Kafka client to Event Hubs
+
+Your Python Kafka producer works locally; switch it to Event Hubs:
+
+```python
+conf = {
+  "bootstrap.servers": "evhns-orders.servicebus.windows.net:9093",
+  "security.protocol": "SASL_SSL",
+  "sasl.mechanism": "PLAIN",
+  "sasl.username": "$ConnectionString",
+  "sasl.password": conn_str_from_key_vault,
+}
+```
+
+1. Topic name = event hub name (`orders`).
+2. The connection string comes from Key Vault, never from code. Better still, use Entra ID (OAUTHBEARER) where your client supports it.
+3. Requires Standard tier or higher (Basic has no Kafka endpoint).
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Sharing one consumer group between apps | Give each application its own consumer group. |
+| Basic tier for Kafka clients | The Kafka endpoint needs Standard, Premium or Dedicated. |
+| Connection strings in notebooks | Store in Key Vault, or use Entra ID authentication. |
+| Too few partitions for future scale | Partition count limits parallel readers; plan ahead (it's fixed on Standard). |
+
+## Recap
+
+- Namespace ≈ Kafka cluster; event hub ≈ topic; partitions and consumer groups work the same.
+- Kafka-compatible endpoint on Standard tier and above.
+- Capture archives events to storage automatically.
+- Fabric reads Event Hubs via Eventstream sources or Spark.
 
 ## Practice
 

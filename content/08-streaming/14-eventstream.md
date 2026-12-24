@@ -8,6 +8,10 @@ time: 70 min
 
 An **Eventstream** is the workhorse of Fabric Real-Time Intelligence: a canvas where you connect **sources**, add **transformations**, and route results to **destinations**, all running continuously in the cloud. No servers, no Kafka cluster, no code (until you want some).
 
+!!! tip "In plain words"
+    Eventstream is Fabric's no-code streaming pipeline. On a canvas you connect **sources** (Event Hubs, Kafka, CDC databases, custom apps), drop in **operators** (filter, manage fields, aggregate, join, or SQL) and route results to **destinations** (Eventhouse, Lakehouse, Activator, other streams). It's the quickest way to get live data into Fabric.
+
+
 ## The canvas
 
 <div class="dg">
@@ -157,6 +161,31 @@ The last line matters: events that match no rule should go somewhere you can see
 | **Monitoring** | **Data insights**: incoming/outgoing events and bytes per node. A gap between in and out = filtering or errors |
 | **Schema drift** | If a source adds fields, the Eventhouse destination may need its mapping updated; schema-aware eventstreams drop non-conforming events |
 | **CI/CD** | Eventstreams support Git integration and deployment pipelines like other Fabric items |
+
+## Worked example: routing one stream to two places
+
+Source: custom endpoint receiving `orders` JSON.
+
+1. **Filter** operator: keep events where `amount > 0`.
+2. **Manage fields**: rename `ts` → `event_time`, cast `amount` to double.
+3. Branch A → **Eventhouse** table `Orders` for live dashboards.
+4. Branch B → **Group by** 5-minute tumbling window, sum of amount per store → **Lakehouse** table `orders_5min` for Power BI history.
+5. Publish, then watch the data preview and the runtime logs for errors.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Doing heavy transformations in Eventstream | Keep it light; do complex logic in KQL update policies or Spark. |
+| Not checking the data preview before publishing | Preview each node to catch schema problems early. |
+| Ignoring 'data errors' in runtime logs | Malformed events may be dropped; monitor and fix the producer. |
+
+## Recap
+
+- Canvas: sources → operators → destinations.
+- Operators: filter, manage fields, aggregate, group by (windows), join, union, expand, SQL.
+- Destinations: Eventhouse, Lakehouse, Activator, derived streams, custom endpoints.
+- Monitor with data insights and runtime logs.
 
 ## Practice
 

@@ -8,6 +8,10 @@ time: 20 min
 
 **Tool focus: Microsoft Fabric** (Lakehouse feature tables, Fabric notebooks, ML experiments and ML models built on MLflow, `PREDICT`, AI functions, Eventhouse as a vector database, Copilot and Fabric data agents). Feast, MLflow, Pinecone, Weaviate, pgvector and Azure AI Search are covered too, so you can talk about all of them in interviews.
 
+!!! tip "In plain words"
+    Most of the work behind AI is data work. A machine-learning model is only as good as the features it learns from, and an AI assistant that answers from company documents (RAG) is mostly an ingestion pipeline: load, clean, chunk, embed, index. As a data engineer you build those pipelines, keep them fresh and correct, and make sure sensitive data is protected.
+
+
 Almost every data engineering job description now has a line like *"support ML and AI initiatives"*, *"build pipelines for LLM applications"* or *"experience with vector databases a plus"*. This section explains what that actually means for **you**, the data engineer.
 
 Here's the most important sentence in the whole section:
@@ -125,3 +129,30 @@ You should be comfortable with:
     You'll see a little arithmetic (averages, a dot product, a logarithm in the drift lesson), always explained step by step. You don't need to know how neural networks are trained to be an excellent data engineer for ML. You need to know **what the model expects from the data**, and how to deliver it reliably.
 
 Get a free **Microsoft Fabric trial** at [app.fabric.microsoft.com](https://app.fabric.microsoft.com/) to follow along. Copilot and data agents need a paid F2+ capacity, so those lessons explain what you'd see even if you can't click along. Official starting points: [Data Science in Fabric](https://learn.microsoft.com/fabric/data-science/data-science-overview), [AI functions](https://learn.microsoft.com/fabric/data-science/ai-functions/overview) and [Eventhouse as a vector database](https://learn.microsoft.com/fabric/real-time-intelligence/vector-database).
+
+## Worked example: spotting the data-engineering work in an AI project
+
+Project: *"A support assistant that answers customer questions from our help articles and predicts which tickets will escalate."*
+
+| AI piece | Data-engineering work |
+|---|---|
+| Escalation model | Feature pipeline from tickets (counts, durations), point-in-time training set, daily batch scoring |
+| Help-article assistant | Ingest articles, chunk, embed only changed ones, keep a vector index in sync |
+| Ticket enrichment | Call an LLM (Fabric AI functions) to classify and summarise tickets in batch |
+| Trust | Mask PII, monitor drift, evaluate retrieval with a golden set |
+
+Roughly 80% of this list is pipelines, tables and quality checks, which is exactly your skill set.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Thinking AI work is only for data scientists | Data engineers own the pipelines models and RAG depend on. |
+| Sending raw personal data to models | Mask or remove PII before training or prompting. |
+| Building AI features without monitoring | Monitor freshness, drift and quality like any pipeline. |
+
+## Recap
+
+- Two families: classic ML (features → model → predictions) and generative AI (LLMs, embeddings, RAG).
+- DE work: feature pipelines, training data, vector indexes, LLM enrichment, monitoring.
+- Fabric: notebooks, MLflow experiments/models, PREDICT, AI functions, Eventhouse vectors, data agents.

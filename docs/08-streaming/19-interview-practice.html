@@ -28,6 +28,42 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Production &amp; practice</span><span class="time">⏱ 90 min</span></div><article class="lesson" data-lesson="08-streaming/19-interview-practice.html"><h1 id="streaming-interview-practice">Streaming interview practice</h1>
 <p>25 questions in the style real data engineering interviews use, from screening questions to design rounds. <strong>Answer out loud first</strong>, then open the model answer. The answers are deliberately written the way you'd <em>say</em> them: short, structured, with a concrete example.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Use these questions as active practice: answer aloud first, then compare with the solution. Streaming interviews revolve around a few core ideas: logs and partitions, consumer groups and lag, delivery guarantees and idempotency, event time with windows and watermarks, and how Fabric RTI fits together. Master those and most questions become variations.</p>
+</div>
+<div class="walk" data-title="A framework for any streaming design question">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Question<small>'Design real-time fraud alerts'</small></span><span class="ar hot">1. requirements</span><span class="bx c-green">Latency · volume · correctness</span></div>
+</div>
+<p class="say">Clarify: how fast (seconds?), how much (events/s), and can we tolerate duplicates or losses?</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Requirements</span><span class="ar">2. ingest</span><span class="bx c-purple">Event Hubs / Eventstream<small>key = card_id, N partitions</small></span></div>
+</div>
+<p class="say">Choose the log, the partition key (for ordering) and partition count (for scale).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">Ingest</span><span class="ar">3. process</span><span class="bx c-yellow">Spark / KQL<small>windows + watermark + state</small></span></div>
+</div>
+<p class="say">Describe processing: windows, watermarks, joins with reference data and where state lives.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Process</span><span class="ar">4. sink</span><span class="bx c-green">Idempotent sink<small>MERGE on event_id + Activator</small></span></div>
+</div>
+<p class="say">Explain how you avoid duplicates and how results reach users or actions.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Sink</span><span class="ar">5. operate</span><span class="bx c-red">Monitor lag, DLQ, replay plan</span></div>
+</div>
+<p class="say">Finish with operations: lag alerts, dead-letter handling and how to replay after a bug.</p>
+</div>
+</div>
 <div class="dg">
 <div class="dg-title">How streaming questions are usually scored</div>
 <div class="dg-row"><span class="bx c-blue">Concept<small>do you know the term?</small></span><span class="ar"></span><span class="bx c-purple">Mechanism<small>can you explain how it works?</small></span><span class="ar"></span><span class="bx c-yellow">Trade-off<small>when is it the wrong choice?</small></span><span class="ar"></span><span class="bx c-green">Experience<small>a real example / Fabric specifics</small></span></div>
@@ -295,7 +331,36 @@
 <td>Capture</td>
 </tr>
 </tbody>
-</table></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="08-streaming/19-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../08-streaming/18-project-real-time-orders.html">← Project: a real-time orders pipeline in Fabric</a><a class="next" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jumping to tools before requirements</td>
+<td>Ask about latency, volume and correctness first.</td>
+</tr>
+<tr>
+<td>Saying 'Kafka guarantees exactly-once' with no detail</td>
+<td>Explain idempotent producers, checkpoints and idempotent sinks.</td>
+</tr>
+<tr>
+<td>Forgetting operations</td>
+<td>Mention lag monitoring, DLQ and replay in every design.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Core topics: partitions/keys, consumer groups/lag, guarantees, windows/watermarks, checkpoints.</li>
+<li>Design answer: requirements → ingest → process → sink → operate.</li>
+<li>In Fabric: Eventstream, Eventhouse/KQL, Real-Time Dashboards, Activator, Spark Structured Streaming.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="08-streaming/19-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../08-streaming/18-project-real-time-orders.html">← Project: a real-time orders pipeline in Fabric</a><a class="next" href="../09-engineering-basics/01-overview.html">Overview &amp; Roadmap →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#fundamentals">Fundamentals</a></li>
 <li><a href="#guarantees-and-correctness">Guarantees and correctness</a></li>
@@ -303,6 +368,8 @@
 <li><a href="#microsoft-fabric">Microsoft Fabric</a></li>
 <li><a href="#design-and-troubleshooting">Design and troubleshooting</a></li>
 <li><a href="#quick-fire-round">Quick-fire round</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

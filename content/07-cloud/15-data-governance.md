@@ -8,6 +8,33 @@ time: 55 min
 
 When a company has 5 tables, everyone knows what they mean. With 5,000 tables across three platforms, nobody knows which `customers` table is right, who owns it, whether it holds personal data, or what breaks if it changes. **Data governance** is the set of tools and habits that answer those questions.
 
+!!! tip "In plain words"
+    Governance is knowing **what data you have, where it came from, who may use it and whether it can be trusted**. Think of it as a library: a catalogue to find books, labels for restricted sections, a record of where each book came from, and librarians who own each shelf. In the Microsoft world, Fabric's **OneLake catalog** and **Microsoft Purview** do this; Databricks uses **Unity Catalog**.
+
+<div class="walk" data-title="Governing a new dataset from day one" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">New Gold table<small>customer_orders</small></span><span class="ar">register</span><span class="bx c-green">OneLake catalog<small>owner, description, endorsement</small></span></div></div>
+<p class="say" markdown="1">As soon as the table exists it shows in the OneLake catalog. Add a description, an owner and **endorse** it (Promoted/Certified) when it's ready.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Catalog</span><span class="ar">scan</span><span class="bx c-purple">Purview Data Map<small>classifications found: email, phone</small></span></div></div>
+<p class="say" markdown="1">Purview scans and **classifies** sensitive columns automatically, such as email addresses and phone numbers.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Classified</span><span class="ar hot">apply label</span><span class="bx c-red">Sensitivity label<small>Confidential</small></span></div></div>
+<p class="say" markdown="1">A **sensitivity label** travels with the data into reports and exports, and can enforce protection.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Source → Bronze → Silver → Gold</span><span class="ar">lineage</span><span class="bx c-green">Lineage view</span></div></div>
+<p class="say" markdown="1">Lineage shows every upstream source and downstream report, so you know what breaks if a column changes.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Analyst</span><span class="ar">searches 'orders'</span><span class="bx c-green">Finds certified table<small>reads with permission</small></span></div></div>
+<p class="say" markdown="1">Users find trusted data instead of making their own copies. That's the goal of governance.</p>
+</div>
+</div>
+
+
 ## What governance covers
 
 <div class="dg">
@@ -126,6 +153,34 @@ ALTER TABLE sales_prod.gold.customers ALTER COLUMN phone SET MASK sales_prod.gol
 6. **Lineage** visible end to end; documented upstream sources.
 7. **Data quality** checks and freshness monitoring (Section 10).
 8. Retention and deletion rules (GDPR "right to be forgotten", DPDP Act in India).
+
+## Worked example: a governance checklist run
+
+New data product: *Customer 360* Gold lakehouse.
+
+1. **Owner** set: `grp-customer-data-owners`.
+2. **Description + glossary terms** ("Active customer", "Lifetime value").
+3. **Endorsement**: Promoted during testing, Certified after sign-off.
+4. **Sensitivity label**: Confidential (contains emails).
+5. **Access**: Viewer for the analytics group; OneLake security role hides the `email` column from non-PII readers.
+6. **Lineage** checked: every source is known.
+7. **Quality checks** (freshness, row counts) documented in the description.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Treating governance as a one-off project | Build it into the release checklist of every data product. |
+| Cataloguing everything without owners | An entry with no owner is never updated; require an owner. |
+| Labels that aren't enforced | Pair sensitivity labels with protection policies (DLP, access restrictions). |
+| Duplicate copies 'for my team' | Use shortcuts and shared semantic models instead of copies. |
+
+## Recap
+
+- Governance = discover, understand (lineage, glossary), protect (labels, access), trust (quality, endorsement).
+- Fabric: OneLake catalog, endorsement, domains, sensitivity labels, lineage view.
+- Purview: Data Map scans, classifications, glossary, data products, DLP.
+- Unity Catalog governs Databricks: metastore → catalog → schema → table, with grants and lineage.
 
 ## Practice
 

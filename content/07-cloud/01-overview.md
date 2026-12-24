@@ -8,6 +8,10 @@ time: 15 min
 
 **Tool focus: Microsoft Azure and the Azure foundations under Microsoft Fabric.** AWS and Google Cloud are covered too, mapped side by side, so you can talk about all three in interviews.
 
+!!! tip "In plain words"
+    Think of the cloud as renting a fully equipped kitchen instead of building one. You don't buy ovens (servers) or pay rent when you're not cooking. **Azure** is the building, **Microsoft Fabric** is a ready-made restaurant inside it, and **Entra ID** is the security desk that decides who may enter which room. As a data engineer you mostly need four things: where data is **stored**, what **computes** on it, **who** is allowed to touch it, and **what it costs**.
+
+
 In Sections 3 and 4 you built notebooks and pipelines inside a Fabric workspace. But where does that workspace actually *run*? Who pays for it? How does a pipeline read a file from a locked-down storage account without a password in the code? Why did the CFO email about a ₹4 lakh bill? Those are **cloud** questions, and every data engineer is expected to answer them.
 
 This section teaches the cloud the way a data engineer uses it: **storage** where data lives, **compute** that processes it, **identity** that decides who can touch what, the **network** in between, plus the money and governance that keep it all sustainable.
@@ -144,3 +148,34 @@ You should be comfortable with:
 
 !!! warning "Protect your wallet from day one"
     Before you create anything, set a **budget alert** on your subscription (Lesson 11 shows how). Delete or pause what you're not using. The most common beginner cloud story is "I forgot a VM running for a month".
+
+## Worked example: mapping a real job ad to this section
+
+A job ad says: *"Build pipelines on Fabric, land data in ADLS Gen2, secure access with managed identities and RBAC, deploy with Terraform, keep costs in check."* Here is where each phrase is taught:
+
+| Phrase in the ad | What it means | Lesson |
+|---|---|---|
+| "land data in ADLS Gen2" | store raw files in Azure's data-lake storage | Azure Storage: Blob and ADLS Gen2 |
+| "managed identities" | let services log in without passwords | Identity: Entra ID |
+| "RBAC" | give each identity only the access it needs | Access control |
+| "Terraform" | write infrastructure as code, review it like code | Infrastructure as Code (3 lessons) |
+| "costs in check" | budgets, alerts, pausing capacity | Cost management; Fabric capacity |
+
+Reading ads this way tells you which lessons to revise before each interview.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Trying to memorise every Azure service | Learn the four pillars (storage, compute, identity, cost) deeply; the rest are variations. |
+| Treating Fabric and Azure as unrelated | Fabric runs **on** Azure: the capacity is an Azure resource, identities come from Entra ID, shortcuts read ADLS. |
+| Skipping identity because it feels like 'admin work' | Identity and access are among the most-asked interview topics for cloud data roles. |
+| Learning AWS, Azure and GCP equally at the start | Go deep on Azure + Fabric first, then use the mapping tables to translate. |
+
+## Recap
+
+- Cloud = rent compute and storage on demand; pay for what you use.
+- Fabric is a SaaS analytics platform that sits on Azure and uses Entra ID for identity.
+- The four pillars: storage (ADLS/OneLake), compute (Spark, SQL, Functions), identity (Entra ID, RBAC) and cost.
+- Prefer identities over passwords everywhere; it's the single most tested idea.
+- Other clouds have the same building blocks with different names.

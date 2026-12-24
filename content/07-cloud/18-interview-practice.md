@@ -8,6 +8,33 @@ time: 60 min
 
 25 cloud questions of the kind asked in data engineering interviews, from screening to design rounds. Say each answer **out loud** before opening it; interviewers judge how clearly you explain. Each answer points to the lesson that covers it.
 
+!!! tip "In plain words"
+    Use this page like flashcards. Read a question, answer **out loud** in 60–90 seconds, then open the solution and compare. Good answers follow a pattern: define the term in one line, give a Fabric/Azure example, mention one trade-off or pitfall. That pattern works for nearly every cloud question.
+
+<div class="walk" data-title="How to answer any cloud interview question" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Question<small>'How do you secure ADLS?'</small></span><span class="ar hot">1. define</span><span class="bx c-green">One-line definition</span></div></div>
+<p class="say" markdown="1">Start with a crisp definition or the goal: *'Make sure only the right identities reach the data, over the right network.'*</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Definition</span><span class="ar">2. layers</span><span class="bx c-yellow">Identity · Network · Data<small>RBAC/ACL · private endpoint · encryption/labels</small></span></div></div>
+<p class="say" markdown="1">Organise the answer into 2–4 layers. Interviewers love structure.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Layers</span><span class="ar">3. example</span><span class="bx c-blue">Real example<small>'Fabric workspace identity + trusted access'</small></span></div></div>
+<p class="say" markdown="1">Give one concrete example from Fabric or a project you built.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Example</span><span class="ar">4. trade-off</span><span class="bx c-red">Pitfall / trade-off<small>'private endpoints need DNS'</small></span></div></div>
+<p class="say" markdown="1">Finish with a pitfall or trade-off. It shows real experience.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-red">Done in ~90 s</span><span class="ar hot">pause</span><span class="bx c-ghost">Invite follow-up<small>'Happy to go deeper on any layer'</small></span></div></div>
+<p class="say" markdown="1">Stop and invite a follow-up rather than talking for five minutes.</p>
+</div>
+</div>
+
+
 <div class="dg">
 <div class="dg-title">What interviewers check in the cloud round</div>
 <div class="dg-row top">
@@ -288,3 +315,17 @@ Storage per GB (cheaper long-term rate), compute either **on-demand per TB scann
 | Data mesh | Domain-owned data products with federated governance |
 
 **Next:** Section 8 takes these foundations into **streaming**: Kafka concepts, Event Hubs and Fabric Real-Time Intelligence.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Reading answers without saying your own first | Answer aloud before opening the solution; recall is what interviews test. |
+| Listing services without saying why | Every service you name should come with the reason you'd use it. |
+| Saying 'I'd use a service principal with a secret' as the default | Lead with managed/workspace identity; mention secrets only as a fallback. |
+
+## Recap
+
+- Answer pattern: define → structure → example → trade-off.
+- The most-tested topics: identity vs keys, RBAC vs ACLs, private endpoints, Fabric capacity, cost control, IaC.
+- Always map AWS/GCP terms back to Azure/Fabric to show transferable knowledge.

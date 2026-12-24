@@ -28,6 +28,42 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Other clouds</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="07-cloud/14-gcp-for-data-engineers.html"><h1 id="google-cloud-for-data-engineers-gcs-bigquery-dataflow-dataproc">Google Cloud for data engineers: GCS, BigQuery, Dataflow, Dataproc</h1>
 <p>Google Cloud (GCP) is famous in data circles for <strong>BigQuery</strong>, a serverless warehouse many companies adopt even if the rest of their stack is elsewhere. This lesson covers the core GCP data services and how they map to Azure and Fabric.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Google Cloud's data stack centres on <strong>BigQuery</strong>, a serverless warehouse where you just write SQL and Google handles the machines. <strong>Cloud Storage (GCS)</strong> holds files, <strong>IAM with service accounts</strong> controls access, <strong>Dataflow</strong> runs Apache Beam pipelines for batch and streaming, and <strong>Dataproc</strong> gives managed Spark clusters. Projects are the main container, similar to Azure subscriptions.</p>
+</div>
+<div class="walk" data-title="A typical GCP data flow">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Source</span><span class="ar hot">upload</span><span class="bx c-yellow">GCS bucket<small>gs://sales-raw/</small></span></div>
+</div>
+<p class="say">Files land in a Cloud Storage bucket, Google's object storage.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-ghost">Events stream</span><span class="ar">publish</span><span class="bx c-purple">Pub/Sub topic</span></div>
+</div>
+<p class="say">Real-time events go to <strong>Pub/Sub</strong>, Google's messaging service, roughly like Event Hubs or Kafka.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">Pub/Sub + GCS</span><span class="ar">Beam pipeline</span><span class="bx c-green">Dataflow<small>autoscaling workers</small></span></div>
+</div>
+<p class="say"><strong>Dataflow</strong> runs Apache Beam code for both batch and streaming, scaling workers automatically.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Dataflow</span><span class="ar">writes</span><span class="bx c-blue">BigQuery<small>partitioned + clustered tables</small></span></div>
+</div>
+<p class="say">Results land in <strong>BigQuery</strong> tables, partitioned by date and clustered on frequently filtered columns.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Analyst / Looker</span><span class="ar">SQL</span><span class="bx c-blue">BigQuery<small>billed per bytes scanned or slots</small></span></div>
+</div>
+<p class="say">Analysts query with SQL; cost is per bytes scanned (on-demand) or reserved slots.</p>
+</div>
+</div>
 <h2 id="the-gcp-data-stack-at-a-glance">The GCP data stack at a glance</h2>
 <div class="dg">
 <div class="dg-title">A typical GCP analytics platform</div>
@@ -326,6 +362,49 @@ gcloud<span class="w"> </span>projects<span class="w"> </span>add-iam-policy-bin
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example-cutting-a-bigquery-bill">Worked example: cutting a BigQuery bill</h2>
+<p>A dashboard runs <code>SELECT * FROM events WHERE event_date = CURRENT_DATE()</code> every 5 minutes on a 5 TB table.</p>
+<ol>
+<li><strong>Partition</strong> the table by <code>event_date</code>, so each query scans one day instead of 5 TB.</li>
+<li><strong>Select only needed columns</strong> instead of <code>*</code>; BigQuery is columnar, so fewer columns means fewer bytes.</li>
+<li><strong>Cluster</strong> by <code>country</code> if the dashboard filters on it.</li>
+<li>Use the query validator's "This query will process X GB" estimate before saving.</li>
+</ol>
+<p>Bytes scanned can fall from terabytes to a few gigabytes per run.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SELECT *</code> on large BigQuery tables</td>
+<td>Select only the columns you need; you pay for every column read.</td>
+</tr>
+<tr>
+<td>No partition filter</td>
+<td>Partition tables and set <em>require partition filter</em> on big ones.</td>
+</tr>
+<tr>
+<td>Using user accounts for pipelines</td>
+<td>Use dedicated <strong>service accounts</strong> with narrow roles; avoid downloading service-account keys.</td>
+</tr>
+<tr>
+<td>Granting primitive roles (Owner/Editor)</td>
+<td>Use predefined roles like <em>BigQuery Data Viewer</em>, <em>Storage Object Viewer</em>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Organization → folders → projects; billing and IAM attach at each level.</li>
+<li>GCS ≈ Blob/S3; service accounts ≈ managed identities/IAM roles.</li>
+<li>BigQuery = serverless warehouse; partition + cluster + select fewer columns.</li>
+<li>Dataflow = Beam batch + streaming; Dataproc = managed Spark; Pub/Sub = messaging.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-map-it-easy">1. Map it <span class="tag easy">Easy</span></h4>
@@ -361,6 +440,9 @@ gcloud<span class="w"> </span>projects<span class="w"> </span>add-iam-policy-bin
 <li><a href="#dataproc">Dataproc</a></li>
 <li><a href="#other-gcp-services-youll-see">Other GCP services you'll see</a></li>
 <li><a href="#three-clouds-one-table">Three clouds, one table</a></li>
+<li><a href="#worked-example-cutting-a-bigquery-bill">Worked example: cutting a BigQuery bill</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🤖 AI/ML for Data Engineers › Feeding models</span><span class="time">⏱ 35 min</span></div><article class="lesson" data-lesson="11-ai-ml-for-de/04-feature-stores.html"><h1 id="feature-stores">Feature Stores</h1>
 <p>In the last lesson you built a feature table. Now imagine 15 data scientists each building their own version of <code>orders_30d</code>, slightly differently, in their own notebooks, and three production services computing it a fourth way. A <strong>feature store</strong> is the fix: one governed place where features are <strong>defined once, computed once, and served both for training and for live predictions</strong>.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A feature store is a shared library of features. It keeps an <strong>offline</strong> store (history, for training) and an <strong>online</strong> store (latest values, for fast predictions), computed from one definition so training and serving always match. Tools like Feast provide this; in Fabric you can build the same pattern from Delta tables, a point-in-time join helper and a low-latency store such as Eventhouse or Cosmos DB.</p>
+</div>
 <h2 id="the-problem-a-feature-store-solves">The problem a feature store solves</h2>
 <div class="dg">
 <div class="dg-title">Without vs with a feature store</div>
@@ -249,6 +253,44 @@
 <div class="dg-cap">Feature stores add moving parts. Interviewers like candidates who say "it depends on latency needs and how many teams share features" rather than "always use one".</div>
 </div>
 
+<h2 id="worked-example-the-same-feature-two-uses">Worked example: the same feature, two uses</h2>
+<p>Feature <code>orders_30d</code> for customer C42:</p>
+<ol>
+<li><strong>Offline</strong> (Delta table, many dates): used to build training data for the churn model as of each label date.</li>
+<li><strong>Online</strong> (key-value store, latest only): <code>C42 → orders_30d = 7</code>, read in milliseconds by an API scoring a live session.</li>
+<li>One pipeline computes the value and writes <strong>both</strong> stores, so training and serving can't drift apart.</li>
+<li>A registry entry documents owner, definition and freshness.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buying a feature store for one model</td>
+<td>Start with well-documented feature tables; add a store when many teams reuse features.</td>
+</tr>
+<tr>
+<td>Online and offline computed by different code</td>
+<td>One definition, materialised to both.</td>
+</tr>
+<tr>
+<td>No freshness monitoring on the online store</td>
+<td>Stale online features silently degrade predictions.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Offline = history for training; online = latest for serving.</li>
+<li>Benefits: reuse, consistency, point-in-time correctness, discovery.</li>
+<li>Feast, Databricks Feature Engineering, SageMaker/Vertex feature stores.</li>
+<li>Fabric pattern: Delta feature tables + PIT join + optional online store.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-offline-or-online-easy">1. Offline or online? <span class="tag easy">Easy</span></h4>
@@ -282,6 +324,9 @@
 <li><a href="#feature-stores-across-platforms">Feature stores across platforms</a></li>
 <li><a href="#the-fabric-pattern-a-feature-store-built-from-parts-you-know">The Fabric pattern: a "feature store" built from parts you know</a></li>
 <li><a href="#do-you-even-need-one">Do you even need one?</a></li>
+<li><a href="#worked-example-the-same-feature-two-uses">Worked example: the same feature, two uses</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

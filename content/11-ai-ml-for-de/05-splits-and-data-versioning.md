@@ -11,6 +11,10 @@ Two questions every ML project must answer, and both land on the data engineer's
 1. **"How do we test the model honestly?"** That's about **splitting** data into training, validation and test sets without leaking information between them.
 2. **"Can we rebuild exactly the data this model was trained on?"** That's about **data versioning**, so that six months later, when an auditor or a confused data scientist asks, you can answer "yes, here it is".
 
+
+!!! tip "In plain words"
+    To know if a model really works, you test it on data it never saw. You **split** data into training, validation and test sets, usually by time for business data. **Data versioning** records exactly which data each model learned from, so you can reproduce or explain it later. Delta Lake's time travel gives you this almost for free in Fabric.
+
 ## Why we split at all
 
 A model judged on the same data it learned from is like a student marked on the exact questions they practised. It will look perfect and tell you nothing. So we hold some data back.
@@ -170,6 +174,35 @@ snapshot_id = "2026-02-01_churn_v7"
 | **lakeFS** | Git-style branches and commits over a whole data lake | "Branch the lake, test a change, merge" workflows |
 | **Snowflake / BigQuery time travel** | Query a table as of a time, for a retention window | Warehouse-based ML |
 | **Fabric Git integration** | Versions notebooks, pipelines and other item definitions (code, not table data) | Versioning the feature and training code |
+
+## Worked example: a time-based split with a version stamp
+
+```python
+df = spark.table("features.churn_training")
+train = df.filter("snapshot_date <  '2026-09-01'")
+valid = df.filter("snapshot_date >= '2026-09-01' AND snapshot_date < '2026-10-01'")
+test  = df.filter("snapshot_date >= '2026-10-01'")
+version = spark.sql("DESCRIBE HISTORY features.churn_training LIMIT 1").first()["version"]
+mlflow.log_param("training_table_version", version)
+```
+
+Months later: `spark.read.option("versionAsOf", version).table("features.churn_training")` returns exactly what model v7 learned from.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Random splits on time-based data | Split by time so the test set is truly 'the future'. |
+| Same customer in train and test | Use group-based splits when rows of one entity are related. |
+| Not logging data versions | Log Delta versions (or hashes) with every training run. |
+| VACUUM deleting old versions you rely on | Set retention to cover your reproducibility window, or snapshot training sets. |
+
+## Recap
+
+- Train / validation / test; test is touched once.
+- Strategies: random, stratified, group, time-based.
+- Deterministic splits: hash of a key, fixed seeds, date cut-offs.
+- Version data: Delta time travel, logged with MLflow runs.
 
 ## Practice
 
