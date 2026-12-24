@@ -58,9 +58,15 @@ def short(v, n=48) -> str:
     return r if len(r) <= n else r[: n - 1] + "…"
 
 
-class Fmt(dict):
-    def __missing__(self, key):
-        return "{" + key + "}"
+def fill(note: str, ctx: dict) -> str:
+    """Replace each {expression} or {expression!r} in a narration with its value right now."""
+    def one(m):
+        try:
+            v = eval(m.group(1), {"__builtins__": __builtins__}, ctx)  # our own lesson snippets only
+        except Exception:  # noqa: BLE001
+            return m.group(0)
+        return short(v, 80) if m.group(2) else (str(v) if not isinstance(v, (list, dict, set, tuple)) else short(v, 80))
+    return re.sub(r"\{([^{}]+?)(!r)?\}", one, note)
 
 
 def visible(ns: dict) -> dict:
@@ -124,11 +130,7 @@ def trace(code_lines: list[str], notes: dict[int, str], stdin: str = "") -> list
         names = ["main program" if f.f_code.co_name == "<module>" else f.f_code.co_name + "()" for f in stack]
         msg = ""
         if kind == "line" and line in notes:
-            try:
-                ctx = Fmt({**visible(frame.f_globals), **local})
-                msg = notes[line].format_map(ctx)
-            except Exception:  # noqa: BLE001
-                msg = notes[line]
+            msg = fill(notes[line], {**visible(frame.f_globals), **local})
         changed = [f"{v[0]} = {v[1]}" for v in vars_ if v[2]]
         code = code_lines[line - 1].strip()
         head = code.split(" ", 1)[0].rstrip(":")
@@ -238,7 +240,7 @@ def trace(code_lines: list[str], notes: dict[int, str], stdin: str = "") -> list
                 exc._traced = True
                 origin.add(fid)
                 snap(frame, prev, "line")
-                steps[-1]["msg"] = f"💥 Line {prev} raised {type(exc).__name__}: {exc}. Python stops this line and looks for an except block." + (" " + notes[prev].format_map(Fmt(visible(frame.f_locals))) if prev in notes else "")
+                steps[-1]["msg"] = f"💥 Line {prev} raised {type(exc).__name__}: {exc}. Python stops this line and looks for an except block." + (" " + fill(notes[prev], visible(frame.f_locals)) if prev in notes else "")
                 steps[-1]["err"] = True
         return tracer
 
