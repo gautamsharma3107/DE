@@ -28,6 +28,45 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Production &amp; practice</span><span class="time">⏱ 3–4 hours</span></div><article class="lesson" data-lesson="08-streaming/18-project-real-time-orders.html"><h1 id="project-a-real-time-orders-pipeline-in-fabric">Project: a real-time orders pipeline in Fabric</h1>
 <p>Time to put the whole section together. You'll build a real-time pipeline for an online shop, <strong>end to end in Microsoft Fabric</strong>: a Python app publishes orders, Eventstream ingests and routes them, an Eventhouse powers a live dashboard, Spark keeps clean Delta tables, and Activator alerts the team. Your producer will deliberately send <strong>duplicates, late events and broken messages</strong>, so you prove your pipeline handles them.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>In this project you build a real-time orders platform in Fabric: a Python producer sends deliberately messy order events, Eventstream ingests them, an Eventhouse cleans them into Silver and Gold with KQL, Spark keeps a de-duplicated Silver Delta table, a Real-Time Dashboard shows live sales and Activator alerts on problems. It's a portfolio piece you can demo in interviews.</p>
+</div>
+<div class="walk" data-title="The project end to end">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Python producer<small>duplicates, late + bad events</small></span><span class="ar hot">Kafka endpoint</span><span class="bx c-purple">Eventstream</span></div>
+</div>
+<p class="say">Your producer sends orders, including duplicates, late events and broken JSON, to an Eventstream custom endpoint.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">Eventstream</span><span class="ar">route</span><span class="bx c-green">Eventhouse<small>Bronze table</small></span></div>
+<div class="dg-row"><span class="bx c-purple">Eventstream</span><span class="ar">route</span><span class="bx c-yellow">Lakehouse<small>Bronze Delta</small></span></div>
+</div>
+<p class="say">Eventstream sends raw events to both an Eventhouse (for live queries) and a Lakehouse (for Spark and history).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Eventhouse Bronze</span><span class="ar">update policy</span><span class="bx c-green">Silver<small>typed, de-duplicated</small></span><span class="ar">materialized view</span><span class="bx c-green">Gold<small>revenue per 5 min</small></span></div>
+</div>
+<p class="say">Inside the Eventhouse, KQL update policies clean data and a materialized view keeps Gold always current.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Lakehouse Bronze</span><span class="ar">foreachBatch MERGE</span><span class="bx c-yellow">Silver Delta</span></div>
+<div class="dg-row"><span class="bx c-yellow">Bad rows</span><span class="ar">quarantine</span><span class="bx c-red">quarantine table</span></div>
+</div>
+<p class="say">Spark builds an idempotent Silver Delta table and quarantines bad rows instead of failing.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Gold</span><span class="ar">tiles</span><span class="bx c-blue">Real-Time Dashboard</span></div>
+<div class="dg-row"><span class="bx c-green">Gold</span><span class="ar">rule</span><span class="bx c-red">Activator alert<small>revenue drop</small></span></div>
+</div>
+<p class="say">The dashboard shows live sales; Activator fires an alert when revenue drops or bad events spike.</p>
+</div>
+</div>
 <p>This is a portfolio project: finish it, screenshot it, and you have a strong answer to "tell me about a streaming pipeline you built".</p>
 <h2 id="architecture">Architecture</h2>
 <div class="dg">
@@ -353,6 +392,46 @@ Schema registry for the producer, CI/CD with deployment pipelines, ML anomaly mo
 <li>Register an <strong>Avro schema</strong> in an event schema set and make the Eventstream schema-aware.</li>
 <li>Run the Silver notebook as an always-on <strong>Spark job definition</strong> with a retry policy, and compare cost.</li>
 <li>Enable <strong>OneLake availability</strong> on <code>Orders</code> and build a Power BI report with Direct Lake.</li>
+</ul>
+<h2 id="worked-example-an-acceptance-test-you-can-show">Worked example: an acceptance test you can show</h2>
+<p>Prove the pipeline is correct, not just running:</p>
+<ol>
+<li>Send 1,000 orders with 50 duplicates, 20 malformed and 30 late (5 minutes old).</li>
+<li>Expected Silver count: 1,000 − 50 duplicates − 20 malformed = <strong>930</strong>.</li>
+<li>Quarantine count: <strong>20</strong>.</li>
+<li>Gold total revenue equals <code>sum(amount)</code> of the 930 valid orders.</li>
+<li>Restart the Spark job; counts stay the same (idempotent).</li>
+</ol>
+<p>Screenshot each result for your README.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only testing the happy path</td>
+<td>Inject duplicates, bad and late events deliberately.</td>
+</tr>
+<tr>
+<td>No README</td>
+<td>Write problem, architecture, decisions and results; it's what reviewers read.</td>
+</tr>
+<tr>
+<td>Leaving the capacity running after the demo</td>
+<td>Pause the capacity and stop the producer.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Producer → Eventstream → Eventhouse (KQL medallion) + Lakehouse (Spark Silver).</li>
+<li>Quarantine bad data; MERGE for idempotency; watermarks for late data.</li>
+<li>Dashboard + Activator close the loop from data to action.</li>
+<li>Acceptance tests with known counts prove correctness.</li>
 </ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="08-streaming/18-project-real-time-orders.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../08-streaming/17-streaming-patterns-errors.html">← Streaming design patterns &amp; error handling</a><a class="next" href="../08-streaming/19-interview-practice.html">Streaming interview practice →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#architecture">Architecture</a></li>
@@ -367,6 +446,9 @@ Schema registry for the producer, CI/CD with deployment pipelines, ML anomaly mo
 <li><a href="#8-prove-it-works-acceptance-tests">8. Prove it works: acceptance tests</a></li>
 <li><a href="#9-write-up-template-readmemd">9. Write-up template (README.md)</a></li>
 <li><a href="#stretch-goals">Stretch goals</a></li>
+<li><a href="#worked-example-an-acceptance-test-you-can-show">Worked example: an acceptance test you can show</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

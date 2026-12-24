@@ -8,6 +8,10 @@ time: 50 min
 
 "Is your pipeline exactly-once?" is one of the most common streaming interview questions, and one of the most misunderstood. This lesson gives you a precise answer: what the three guarantees mean, where duplicates and losses come from, and the practical recipe real teams use.
 
+!!! note "In plain words"
+    When machines crash halfway, an event can be lost or processed twice. **At-most-once** never duplicates but may lose; **at-least-once** never loses but may duplicate; **exactly-once** means the *result* looks as if each event was processed once. In practice you get exactly-once results with at-least-once delivery plus an **idempotent** sink (writing the same event twice has no extra effect).
+
+
 ## Why this is hard: crashes happen *between* steps
 
 A consumer does two things for each message: **(1) write the result** somewhere and **(2) commit the offset** to say "done". Those are two different systems. A crash can happen in the gap between them, and the order you choose decides what breaks.
@@ -165,6 +169,30 @@ deduped = (events
     Payments | summarize arg_max(ingestion_time(), *) by event_id
 }
 ```
+
+## Worked example: making a payments sink idempotent
+
+Events may arrive twice after a retry. Payments must be counted once.
+
+1. Every event carries a unique `payment_id`.
+2. Silver is written with **MERGE ON payment_id**: the first copy inserts, the second copy matches and does nothing.
+3. Inside the micro-batch, also `dropDuplicates(["payment_id"])` in case both copies arrive together.
+4. Test: replay the same hour of events twice; totals in Gold must not change.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Believing a tool's 'exactly-once' covers your whole pipeline | Guarantees stop at the sink; check every hop. |
+| Committing offsets before writing results | That's at-most-once; write first, then commit. |
+| Deduplicating on timestamps | Use a real business or event ID. |
+
+## Recap
+
+- At-most-once: may lose. At-least-once: may duplicate. Exactly-once: effect happens once.
+- Duplicates come from producer retries, consumer replays and restarts.
+- Recipe: idempotent producer + checkpoints + idempotent sink (MERGE/unique keys).
+- Spark Structured Streaming with Delta sinks + checkpoints gives exactly-once to Delta.
 
 ## Practice
 

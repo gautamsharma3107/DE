@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Foundations</span><span class="time">⏱ 15 min</span></div><article class="lesson" data-lesson="08-streaming/01-overview.html"><h1 id="streaming-overview-roadmap">Streaming: Overview &amp; Roadmap</h1>
 <p><strong>Tool focus: Microsoft Fabric Real-Time Intelligence (Eventstream, Eventhouse, KQL, Activator).</strong> Apache Kafka, Spark Structured Streaming and Azure Event Hubs are covered in depth too, because almost every streaming job description mentions them and the ideas transfer one-to-one.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Batch processing is like checking your post box once a day; streaming is like getting a phone notification the moment a letter arrives. Streaming systems keep an ordered, replayable <strong>log</strong> of events (Kafka, Event Hubs, Fabric Eventstream), and processors read that log continuously to update tables, dashboards and alerts within seconds. In Fabric, the whole path lives in <strong>Real-Time Intelligence</strong>: Eventstream → Eventhouse (KQL) → Real-Time Dashboard → Activator.</p>
+</div>
 <p>Everything you built in Sections 3 and 4 was <strong>batch</strong>: a pipeline wakes up at 02:00, processes yesterday's data, and goes back to sleep. That's perfect for a daily sales report. It's useless for a bank that must block a stolen card <em>before</em> the second purchase, a delivery app showing where your rider is <em>now</em>, or a factory that must stop a machine <em>the moment</em> its temperature spikes.</p>
 <p><strong>Streaming</strong> means processing each piece of data (an <strong>event</strong>) seconds after it happens, continuously, forever. This section teaches you how that works, from the core ideas to a complete real-time pipeline in Fabric.</p>
 <h2 id="the-big-picture">The big picture</h2>
@@ -290,7 +294,46 @@
 <li>PySpark DataFrames and Delta tables in a Fabric Lakehouse (Section 3).</li>
 <li>Idempotent pipelines, retries and alerts (Section 4): streaming leans on all three even harder.</li>
 </ul>
-<p>Get a free <strong>Microsoft Fabric trial</strong> at <a href="https://app.fabric.microsoft.com/">app.fabric.microsoft.com</a> so you can click along. Fabric includes built-in <strong>sample streams</strong> (bicycles, taxis, stock market), so you can build real-time pipelines without owning any devices. The official reference is the <a href="https://learn.microsoft.com/fabric/real-time-intelligence/">Real-Time Intelligence documentation</a>.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="08-streaming/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../07-cloud/18-interview-practice.html">← Cloud interview practice</a><a class="next" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<p>Get a free <strong>Microsoft Fabric trial</strong> at <a href="https://app.fabric.microsoft.com/">app.fabric.microsoft.com</a> so you can click along. Fabric includes built-in <strong>sample streams</strong> (bicycles, taxis, stock market), so you can build real-time pipelines without owning any devices. The official reference is the <a href="https://learn.microsoft.com/fabric/real-time-intelligence/">Real-Time Intelligence documentation</a>.</p>
+<h2 id="worked-example-spotting-whether-a-requirement-needs-streaming">Worked example: spotting whether a requirement needs streaming</h2>
+<p>Three requests arrive. Which need streaming?</p>
+<ol>
+<li><em>"Finance wants yesterday's revenue at 8 AM."</em> → <strong>Batch</strong>. A nightly job is simpler and cheaper.</li>
+<li><em>"Alert the warehouse within a minute if a freezer goes above −15 °C."</em> → <strong>Streaming</strong>. Minutes matter, and an alert must fire automatically (Eventstream → Eventhouse → Activator).</li>
+<li><em>"Marketing wants a dashboard refreshed every 15 minutes."</em> → <strong>Micro-batch</strong> is enough: a scheduled pipeline or a Spark stream with a 15-minute trigger.</li>
+</ol>
+<p>Ask <em>"what happens if this is 1 hour late?"</em> If the answer is "nothing much", don't stream.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Streaming everything because it sounds modern</td>
+<td>Streaming costs more to build and run; use it only when low latency creates value.</td>
+</tr>
+<tr>
+<td>Thinking a stream is just a fast batch</td>
+<td>Streams never end: you need windows, watermarks, checkpoints and idempotent sinks.</td>
+</tr>
+<tr>
+<td>Ignoring replay</td>
+<td>Keep raw events (Bronze or a retained log) so you can reprocess after a bug.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Events are facts that happened; a stream is an unbounded sequence of them.</li>
+<li>Kafka/Event Hubs store events in partitioned, replayable logs.</li>
+<li>Processors (Spark Structured Streaming, Eventstream, KQL) turn events into tables and alerts.</li>
+<li>Windows group endless data by time; watermarks decide how long to wait for late events.</li>
+<li>Fabric RTI: Eventstream → Eventhouse → Real-Time Dashboard → Activator.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="08-streaming/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../07-cloud/18-interview-practice.html">← Cloud interview practice</a><a class="next" href="../08-streaming/02-batch-vs-streaming.html">Batch vs streaming &amp; event-driven architecture →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-big-picture">The big picture</a></li>
 <li><a href="#batch-vs-streaming-in-one-picture">Batch vs streaming in one picture</a></li>
@@ -300,6 +343,9 @@
 <li><a href="#your-learning-path">Your learning path</a></li>
 <li><a href="#other-tools-mapped-to-microsoft-fabric">Other tools, mapped to Microsoft Fabric</a></li>
 <li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#worked-example-spotting-whether-a-requirement-needs-streaming">Worked example: spotting whether a requirement needs streaming</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

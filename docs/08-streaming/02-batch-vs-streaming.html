@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Foundations</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="08-streaming/02-batch-vs-streaming.html"><h1 id="batch-vs-streaming-event-driven-architecture">Batch vs streaming &amp; event-driven architecture</h1>
 <p>Before learning any tool, you need a clear mental model of three things: what an <strong>event</strong> is, how <strong>streaming</strong> differs from batch, and how systems talk through events instead of calling each other directly (<strong>event-driven architecture</strong>). Interviewers love these questions because they show whether you understand <em>why</em> streaming exists, not just which buttons to press.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Data is either <strong>bounded</strong> (a file with an end, like yesterday's orders) or <strong>unbounded</strong> (orders that keep arriving forever). Batch processes bounded chunks on a schedule; streaming processes unbounded data continuously. Between them sits <strong>micro-batch</strong>: small batches every few seconds or minutes. The right choice depends on how fresh the data must be and how much complexity you can afford.</p>
+</div>
 <h2 id="what-is-an-event">What is an event?</h2>
 <p>An <strong>event</strong> is a record of <em>something that happened</em>, at a point in time. It's a fact, written in the past tense, and it never changes.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
@@ -294,6 +298,45 @@
 <div class="dg-cap">Hot path for seconds-fresh monitoring, warm/cold path for history and reporting. Both start from the same events.</div>
 </div>
 
+<h2 id="worked-example-latency-budget-for-a-delivery-app">Worked example: latency budget for a delivery app</h2>
+<p>A food-delivery app wants "orders per restaurant" on an ops screen.</p>
+<ol>
+<li><strong>Ask the freshness need</strong>: ops staff react to problems within ~1 minute.</li>
+<li><strong>Option A, batch every hour</strong>: too stale.</li>
+<li><strong>Option B, micro-batch every 30 s</strong> with Spark Structured Streaming: latency 30–60 s. Fits.</li>
+<li><strong>Option C, Eventstream → Eventhouse + Real-Time Dashboard</strong>: seconds of latency, little code. Also fits and is simplest in Fabric.</li>
+<li>Choose C for the screen, and keep a nightly batch to Gold tables for finance, which needs exact, reconciled numbers.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Picking streaming without a latency requirement</td>
+<td>Write down the freshness requirement in minutes first.</td>
+</tr>
+<tr>
+<td>Using a queue when many consumers need the same events</td>
+<td>Queues hand each message to one consumer; use pub/sub or a log (Kafka) for fan-out.</td>
+</tr>
+<tr>
+<td>Running Lambda architecture by default</td>
+<td>Two code paths double maintenance; one streaming path (Kappa) or micro-batch is often enough.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Bounded = has an end (batch); unbounded = never ends (stream).</li>
+<li>Batch (hours) → micro-batch (seconds–minutes) → real-time (milliseconds).</li>
+<li>Queue = each message to one worker; pub/sub = to every subscriber; log = stored and replayable.</li>
+<li>Event-driven systems react to events instead of polling.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-batch-or-streaming-easy">1. Batch or streaming? <span class="tag easy">Easy</span></h4>
@@ -351,6 +394,9 @@
 <li><a href="#event-driven-architecture">Event-driven architecture</a></li>
 <li><a href="#three-ways-to-move-messages-queue-pubsub-log">Three ways to move messages: queue, pub/sub, log</a></li>
 <li><a href="#common-streaming-architectures">Common streaming architectures</a></li>
+<li><a href="#worked-example-latency-budget-for-a-delivery-app">Worked example: latency budget for a delivery app</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

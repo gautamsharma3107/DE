@@ -8,6 +8,10 @@ time: 75 min
 
 You already know PySpark DataFrames (Section 3). **Structured Streaming** lets you use *the same DataFrame API* on data that never stops arriving. You write what looks like a batch query; Spark runs it again and again on each new slice of data, keeping track of where it got to.
 
+!!! note "In plain words"
+    Spark Structured Streaming lets you write a streaming job as if it were a normal DataFrame query on a table that keeps growing. Spark runs your query again and again on just the new rows (**micro-batches**), stores its progress in a **checkpoint**, and writes results to a sink. If the job restarts, it reads the checkpoint and continues exactly where it stopped.
+
+
 This is the code-first way to stream in Fabric: notebooks for development, **Spark job definitions** for production.
 
 ## The big idea: a table that keeps growing
@@ -208,6 +212,40 @@ spark.streams.active  # all running queries in this session
 ```
 
 The golden health check: **`processedRowsPerSecond` must stay above `inputRowsPerSecond`**. If input is faster, you fall behind and latency grows. In Fabric, the **Monitoring hub** shows the same metrics on a Structured Streaming tab (input rate, process rate, batch duration).
+
+## Worked example: your first file-to-Delta stream in Fabric
+
+New JSON files land in `Files/landing/orders/`. Load them continuously into a Delta table.
+
+```python
+schema = "order_id STRING, amount DOUBLE, event_time TIMESTAMP"
+q = (spark.readStream.schema(schema).json("Files/landing/orders/")
+       .writeStream.format("delta")
+       .option("checkpointLocation", "Files/_checkpoints/orders_bronze")
+       .trigger(processingTime="1 minute")
+       .toTable("bronze_orders"))
+```
+
+1. Drop a file in the folder → within a minute rows appear in `bronze_orders`.
+2. Stop and restart the query → already-loaded files are **not** loaded again (checkpoint).
+3. Check `q.lastProgress` for rows per second and batch duration.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Changing the query and reusing the old checkpoint | Some changes are incompatible; use a new checkpoint location when the logic changes significantly. |
+| Deleting the checkpoint to 'fix' errors | You'll reprocess or skip data; understand the error first. |
+| No schema on file sources | Streaming file sources need an explicit schema. |
+| Using `complete` output mode on huge aggregations | Complete rewrites everything each batch; prefer append/update. |
+
+## Recap
+
+- A stream = an unbounded table; your query runs incrementally.
+- Micro-batches are controlled by triggers (processingTime, availableNow).
+- Checkpoints store offsets + state: never share or casually delete them.
+- Output modes: append, update, complete.
+- Monitor with `lastProgress`, `recentProgress` and the Spark UI.
 
 ## Practice
 

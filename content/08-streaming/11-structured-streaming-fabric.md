@@ -8,6 +8,10 @@ time: 90 min
 
 Lesson 10 gave you the mechanics. Now you'll build what Fabric data engineers actually ship: read events from **Event Hubs or Eventstream**, land them in **Bronze**, de-duplicate and clean them into **Silver** with **MERGE**, compute **windowed aggregates with watermarks** for Gold, and run it all reliably as a **Spark job definition**.
 
+!!! note "In plain words"
+    This lesson builds a full streaming medallion in Fabric: Event Hubs or Eventstream feeds a **Bronze** Delta table (raw, replayable), a `foreachBatch` **MERGE** builds de-duplicated **Silver**, and a watermarked window builds **Gold** aggregates. You'll run it as a Spark Job Definition or notebook with retries, so it survives restarts.
+
+
 <div class="dg">
 <div class="dg-title">What you'll build in this lesson</div>
 <div class="dg-row"><span class="bx c-grey">Event Hubs /<br>Eventstream<small>Kafka endpoint</small></span><span class="ar">query 1</span><span class="bx c-yellow">🥉 bronze_orders<small>raw JSON + metadata<br>append</small></span><span class="ar">query 2<br>foreachBatch</span><span class="bx c-blue">🥈 silver_orders<small>parsed, deduped<br>MERGE</small></span><span class="ar">query 3<br>window + watermark</span><span class="bx c-green">🥇 gold_sales_5min<small>revenue per store<br>per 5 minutes</small></span></div>
@@ -265,6 +269,31 @@ spark.conf.set("spark.sql.streaming.stateStore.rocksdb.changelogCheckpointing.en
 - [ ] `maxOffsetsPerTrigger` so a catch-up after downtime doesn't create a monster batch.
 - [ ] **Monitoring**: Monitoring hub → Structured Streaming tab (input vs process rate, batch duration); alert on job failure and on "no new rows for X minutes" (freshness).
 - [ ] Event Hubs: Spark keeps its offsets in the **checkpoint**, not in a consumer group, so lag tools won't show it. Event Hubs limits concurrent readers per partition per consumer group (5), so don't pile every app onto `$Default`: give other readers their own consumer groups.
+
+## Worked example: tracing one order through the layers
+
+Event: `{"order_id": "A1", "amount": 500, "event_time": "10:01"}` sent twice by a retry.
+
+1. **Bronze** appends both copies, plus `ingest_time` and the Event Hubs offset, exactly as received.
+2. **Silver** `foreachBatch`: `dropDuplicates(["order_id"])`, then `MERGE ... ON order_id`. Result: one row for A1.
+3. **Gold**: 5-minute window 10:00–10:05 now has `orders = 1, revenue = 500`.
+4. A late correction (`amount = 450`, same `order_id`) arrives: Silver MERGE **updates** the row; Gold is recomputed from Silver for that window.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Doing MERGE directly in a streaming write | Use `foreachBatch` and MERGE inside it. |
+| Skipping Bronze | Without raw events you can't replay after a logic bug. |
+| Running streams in an interactive notebook for production | Use a Spark Job Definition with retry policy, or a scheduled `availableNow` job. |
+| One checkpoint folder for several queries | Each query needs its own checkpoint. |
+
+## Recap
+
+- Bronze: append raw + metadata; Silver: foreachBatch + MERGE; Gold: watermarked windows.
+- Stream-static joins enrich with reference data; stream-stream joins need watermarks.
+- Run in production as a Spark Job Definition with retries and monitoring.
+- `trigger(availableNow=True)` gives cheap scheduled 'streaming as batch'.
 
 ## Practice
 

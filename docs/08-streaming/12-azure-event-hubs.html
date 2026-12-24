@@ -28,6 +28,42 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Fabric Real-Time Intelligence</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="08-streaming/12-azure-event-hubs.html"><h1 id="azure-event-hubs-connecting-it-to-fabric">Azure Event Hubs &amp; connecting it to Fabric</h1>
 <p><strong>Azure Event Hubs</strong> is Microsoft's fully managed event-ingestion service: a "Kafka you don't have to run". Applications, IoT devices and Azure services publish millions of events per second into it, and Fabric reads from it. In Microsoft-centric companies, Event Hubs is very often the front door of the streaming platform, with Fabric Eventstream right behind it.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Azure Event Hubs is Microsoft's managed version of a Kafka-style log: you get partitions, consumer groups and retention without running servers. It even speaks the Kafka protocol, so Kafka clients can connect by changing a few settings. Fabric can read from Event Hubs through Eventstream or directly from Spark.</p>
+</div>
+<div class="walk" data-title="Events flowing through Event Hubs into Fabric">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">IoT devices / apps</span><span class="ar hot">AMQP or Kafka protocol</span><span class="bx c-yellow">Event Hubs namespace<small>evhns-orders</small></span></div>
+</div>
+<p class="say">Producers send events to an Event Hubs <strong>namespace</strong> (the server endpoint) using AMQP or the Kafka protocol.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Namespace</span><span class="ar">contains</span><span class="bx c-green">Event hub 'orders'<small>4 partitions, 7-day retention</small></span></div>
+</div>
+<p class="say">An <strong>event hub</strong> is like a Kafka topic, with partitions and a retention period.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Event hub</span><span class="ar">consumer group 'fabric'</span><span class="bx c-purple">Fabric Eventstream</span></div>
+</div>
+<p class="say">Each reader uses its own <strong>consumer group</strong>, so Fabric reads independently from other apps.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Event hub</span><span class="ar">consumer group 'spark'</span><span class="bx c-blue">Spark stream<small>checkpoint in OneLake</small></span></div>
+</div>
+<p class="say">A Spark job can read the same events through another consumer group, keeping its offsets in a checkpoint.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Event hub</span><span class="ar hot">Capture</span><span class="bx c-ghost">ADLS / OneLake<small>Avro or Parquet files</small></span></div>
+</div>
+<p class="say"><strong>Capture</strong> can also write every event to storage automatically, giving you a raw archive for replay.</p>
+</div>
+</div>
 <h2 id="event-hubs-concepts-mapped-to-kafka">Event Hubs concepts, mapped to Kafka</h2>
 <div class="dg">
 <div class="dg-title">An Event Hubs namespace</div>
@@ -249,6 +285,56 @@
 <li>Add destinations (Lesson 14).</li>
 </ol>
 <p>You can also start from <strong>Real-Time hub → Connect data source → Azure Event Hubs</strong>, or from the <strong>Azure events</strong> page, which lists Event Hubs your account can see.</p>
+<h2 id="worked-example-connecting-a-kafka-client-to-event-hubs">Worked example: connecting a Kafka client to Event Hubs</h2>
+<p>Your Python Kafka producer works locally; switch it to Event Hubs:</p>
+<div class="highlight"><pre><span></span><code><span class="n">conf</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="s2">"bootstrap.servers"</span><span class="p">:</span> <span class="s2">"evhns-orders.servicebus.windows.net:9093"</span><span class="p">,</span>
+  <span class="s2">"security.protocol"</span><span class="p">:</span> <span class="s2">"SASL_SSL"</span><span class="p">,</span>
+  <span class="s2">"sasl.mechanism"</span><span class="p">:</span> <span class="s2">"PLAIN"</span><span class="p">,</span>
+  <span class="s2">"sasl.username"</span><span class="p">:</span> <span class="s2">"$ConnectionString"</span><span class="p">,</span>
+  <span class="s2">"sasl.password"</span><span class="p">:</span> <span class="n">conn_str_from_key_vault</span><span class="p">,</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<ol>
+<li>Topic name = event hub name (<code>orders</code>).</li>
+<li>The connection string comes from Key Vault, never from code. Better still, use Entra ID (OAUTHBEARER) where your client supports it.</li>
+<li>Requires Standard tier or higher (Basic has no Kafka endpoint).</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sharing one consumer group between apps</td>
+<td>Give each application its own consumer group.</td>
+</tr>
+<tr>
+<td>Basic tier for Kafka clients</td>
+<td>The Kafka endpoint needs Standard, Premium or Dedicated.</td>
+</tr>
+<tr>
+<td>Connection strings in notebooks</td>
+<td>Store in Key Vault, or use Entra ID authentication.</td>
+</tr>
+<tr>
+<td>Too few partitions for future scale</td>
+<td>Partition count limits parallel readers; plan ahead (it's fixed on Standard).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Namespace ≈ Kafka cluster; event hub ≈ topic; partitions and consumer groups work the same.</li>
+<li>Kafka-compatible endpoint on Standard tier and above.</li>
+<li>Capture archives events to storage automatically.</li>
+<li>Fabric reads Event Hubs via Eventstream sources or Spark.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-translate-the-terms-easy">1. Translate the terms <span class="tag easy">Easy</span></h4>
@@ -287,6 +373,9 @@
 <li><a href="#sending-events-two-ways">Sending events: two ways</a></li>
 <li><a href="#reading-with-the-native-sdk-and-checkpoints">Reading with the native SDK (and checkpoints)</a></li>
 <li><a href="#event-hubs-fabric-your-options">Event Hubs → Fabric: your options</a></li>
+<li><a href="#worked-example-connecting-a-kafka-client-to-event-hubs">Worked example: connecting a Kafka client to Event Hubs</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

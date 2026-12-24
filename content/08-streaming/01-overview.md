@@ -8,6 +8,10 @@ time: 15 min
 
 **Tool focus: Microsoft Fabric Real-Time Intelligence (Eventstream, Eventhouse, KQL, Activator).** Apache Kafka, Spark Structured Streaming and Azure Event Hubs are covered in depth too, because almost every streaming job description mentions them and the ideas transfer one-to-one.
 
+!!! note "In plain words"
+    Batch processing is like checking your post box once a day; streaming is like getting a phone notification the moment a letter arrives. Streaming systems keep an ordered, replayable **log** of events (Kafka, Event Hubs, Fabric Eventstream), and processors read that log continuously to update tables, dashboards and alerts within seconds. In Fabric, the whole path lives in **Real-Time Intelligence**: Eventstream → Eventhouse (KQL) → Real-Time Dashboard → Activator.
+
+
 Everything you built in Sections 3 and 4 was **batch**: a pipeline wakes up at 02:00, processes yesterday's data, and goes back to sleep. That's perfect for a daily sales report. It's useless for a bank that must block a stolen card *before* the second purchase, a delivery app showing where your rider is *now*, or a factory that must stop a machine *the moment* its temperature spikes.
 
 **Streaming** means processing each piece of data (an **event**) seconds after it happens, continuously, forever. This section teaches you how that works, from the core ideas to a complete real-time pipeline in Fabric.
@@ -165,3 +169,29 @@ You should be comfortable with:
 - Idempotent pipelines, retries and alerts (Section 4): streaming leans on all three even harder.
 
 Get a free **Microsoft Fabric trial** at [app.fabric.microsoft.com](https://app.fabric.microsoft.com/) so you can click along. Fabric includes built-in **sample streams** (bicycles, taxis, stock market), so you can build real-time pipelines without owning any devices. The official reference is the [Real-Time Intelligence documentation](https://learn.microsoft.com/fabric/real-time-intelligence/).
+
+## Worked example: spotting whether a requirement needs streaming
+
+Three requests arrive. Which need streaming?
+
+1. *"Finance wants yesterday's revenue at 8 AM."* → **Batch**. A nightly job is simpler and cheaper.
+2. *"Alert the warehouse within a minute if a freezer goes above −15 °C."* → **Streaming**. Minutes matter, and an alert must fire automatically (Eventstream → Eventhouse → Activator).
+3. *"Marketing wants a dashboard refreshed every 15 minutes."* → **Micro-batch** is enough: a scheduled pipeline or a Spark stream with a 15-minute trigger.
+
+Ask *"what happens if this is 1 hour late?"* If the answer is "nothing much", don't stream.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Streaming everything because it sounds modern | Streaming costs more to build and run; use it only when low latency creates value. |
+| Thinking a stream is just a fast batch | Streams never end: you need windows, watermarks, checkpoints and idempotent sinks. |
+| Ignoring replay | Keep raw events (Bronze or a retained log) so you can reprocess after a bug. |
+
+## Recap
+
+- Events are facts that happened; a stream is an unbounded sequence of them.
+- Kafka/Event Hubs store events in partitioned, replayable logs.
+- Processors (Spark Structured Streaming, Eventstream, KQL) turn events into tables and alerts.
+- Windows group endless data by time; watermarks decide how long to wait for late events.
+- Fabric RTI: Eventstream → Eventhouse → Real-Time Dashboard → Activator.

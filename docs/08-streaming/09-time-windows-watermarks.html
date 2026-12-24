@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Stream processing</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="08-streaming/09-time-windows-watermarks.html"><h1 id="event-time-windows-watermarks">Event time, windows &amp; watermarks</h1>
 <p>In batch you write <code>GROUP BY day</code>. In streaming, the data never ends, so "group everything" can never finish. Instead you group by <strong>windows of time</strong>. To do that correctly you need to answer two questions that batch never asks:</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Events carry the time they <strong>happened</strong> (event time), but they may <strong>arrive</strong> late (processing time), like a postcard posted on Monday arriving Thursday. <strong>Windows</strong> group endless events into time buckets (tumbling, hopping, sliding, session). A <strong>watermark</strong> says "I'll wait this long for late events, then close the window and forget its state".</p>
+</div>
 <ol>
 <li><strong>Which time?</strong> When the event happened, or when it reached you?</li>
 <li><strong>How long do you wait</strong> for stragglers before declaring a window's answer final?</li>
@@ -222,6 +226,54 @@
 </div>
 
 <p>A live dashboard usually wants early, updating answers. A downstream table that other jobs read usually wants final, append-only answers.</p>
+<h2 id="worked-example-a-5-minute-window-with-a-10-minute-watermark">Worked example: a 5-minute window with a 10-minute watermark</h2>
+<p>Count orders per 5-minute window; events can arrive up to 10 minutes late.</p>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="n">orders</span>
+  <span class="o">.</span><span class="n">withWatermark</span><span class="p">(</span><span class="s2">"event_time"</span><span class="p">,</span> <span class="s2">"10 minutes"</span><span class="p">)</span>
+  <span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">window</span><span class="p">(</span><span class="s2">"event_time"</span><span class="p">,</span> <span class="s2">"5 minutes"</span><span class="p">))</span>
+  <span class="o">.</span><span class="n">count</span><span class="p">())</span>
+</code></pre></div>
+
+<ol>
+<li>Latest event time seen: <strong>10:30</strong> → watermark = <strong>10:20</strong>.</li>
+<li>Window <strong>10:10–10:15</strong> ends before 10:20 → it's final; in <em>append</em> mode it's written now.</li>
+<li>An event for <strong>10:12</strong> arriving now is <strong>dropped</strong> (too late).</li>
+<li>An event for <strong>10:22</strong> is still accepted, since its window is open.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grouping by processing time when business wants event time</td>
+<td>Use the event's own timestamp column.</td>
+</tr>
+<tr>
+<td>No watermark on a stateful aggregation</td>
+<td>State grows forever until the job runs out of memory.</td>
+</tr>
+<tr>
+<td>Watermark too short</td>
+<td>Valid late events get dropped; measure real lateness first.</td>
+</tr>
+<tr>
+<td>Expecting append mode to output immediately</td>
+<td>Append waits until the watermark passes the window end; use update mode for early results.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Event time = when it happened; processing time = when we saw it.</li>
+<li>Tumbling (fixed, no overlap), hopping (fixed, overlap), session (gap-based) windows.</li>
+<li>Watermark = max event time − allowed lateness; older windows are finalised.</li>
+<li>Triggers decide when results are emitted.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-which-window-easy">1. Which window? <span class="tag easy">Easy</span></h4>
@@ -268,6 +320,9 @@
 <li><a href="#the-four-window-types">The four window types</a></li>
 <li><a href="#watermarks-how-long-to-wait-for-late-data">Watermarks: how long to wait for late data</a></li>
 <li><a href="#when-are-results-emitted-triggers">When are results emitted? Triggers</a></li>
+<li><a href="#worked-example-a-5-minute-window-with-a-10-minute-watermark">Worked example: a 5-minute window with a 10-minute watermark</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

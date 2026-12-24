@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Apache Kafka</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="08-streaming/08-delivery-guarantees.html"><h1 id="delivery-guarantees-at-most-at-least-exactly-once">Delivery guarantees: at-most, at-least &amp; exactly-once</h1>
 <p>"Is your pipeline exactly-once?" is one of the most common streaming interview questions, and one of the most misunderstood. This lesson gives you a precise answer: what the three guarantees mean, where duplicates and losses come from, and the practical recipe real teams use.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>When machines crash halfway, an event can be lost or processed twice. <strong>At-most-once</strong> never duplicates but may lose; <strong>at-least-once</strong> never loses but may duplicate; <strong>exactly-once</strong> means the <em>result</em> looks as if each event was processed once. In practice you get exactly-once results with at-least-once delivery plus an <strong>idempotent</strong> sink (writing the same event twice has no extra effect).</p>
+</div>
 <h2 id="why-this-is-hard-crashes-happen-between-steps">Why this is hard: crashes happen <em>between</em> steps</h2>
 <p>A consumer does two things for each message: <strong>(1) write the result</strong> somewhere and <strong>(2) commit the offset</strong> to say "done". Those are two different systems. A crash can happen in the gap between them, and the order you choose decides what breaks.</p>
 <div class="dg">
@@ -218,6 +222,44 @@
 <span class="p">}</span>
 </code></pre></div>
 
+<h2 id="worked-example-making-a-payments-sink-idempotent">Worked example: making a payments sink idempotent</h2>
+<p>Events may arrive twice after a retry. Payments must be counted once.</p>
+<ol>
+<li>Every event carries a unique <code>payment_id</code>.</li>
+<li>Silver is written with <strong>MERGE ON payment_id</strong>: the first copy inserts, the second copy matches and does nothing.</li>
+<li>Inside the micro-batch, also <code>dropDuplicates(["payment_id"])</code> in case both copies arrive together.</li>
+<li>Test: replay the same hour of events twice; totals in Gold must not change.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Believing a tool's 'exactly-once' covers your whole pipeline</td>
+<td>Guarantees stop at the sink; check every hop.</td>
+</tr>
+<tr>
+<td>Committing offsets before writing results</td>
+<td>That's at-most-once; write first, then commit.</td>
+</tr>
+<tr>
+<td>Deduplicating on timestamps</td>
+<td>Use a real business or event ID.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>At-most-once: may lose. At-least-once: may duplicate. Exactly-once: effect happens once.</li>
+<li>Duplicates come from producer retries, consumer replays and restarts.</li>
+<li>Recipe: idempotent producer + checkpoints + idempotent sink (MERGE/unique keys).</li>
+<li>Spark Structured Streaming with Delta sinks + checkpoints gives exactly-once to Delta.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-name-the-guarantee-easy">1. Name the guarantee <span class="tag easy">Easy</span></h4>
@@ -258,6 +300,9 @@
 <li><a href="#the-practical-recipe">The practical recipe</a></li>
 <li><a href="#what-each-tool-guarantees">What each tool guarantees</a></li>
 <li><a href="#de-duplication-recipes">De-duplication recipes</a></li>
+<li><a href="#worked-example-making-a-payments-sink-idempotent">Worked example: making a payments sink idempotent</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

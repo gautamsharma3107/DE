@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Apache Kafka</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="08-streaming/03-kafka-architecture.html"><h1 id="kafka-architecture-brokers-topics-partitions-offsets">Kafka architecture: brokers, topics, partitions, offsets</h1>
 <p><strong>Apache Kafka</strong> is a distributed, durable, append-only <strong>log</strong> for events. It was built at LinkedIn to move trillions of events a day, and today it's the backbone of streaming at most large companies. Azure Event Hubs and Fabric Eventstream both speak the Kafka protocol, so everything in this lesson applies to them too.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Kafka is a giant, shared, append-only <strong>notebook</strong>. Producers write new lines at the end; consumers read at their own pace and remember the line number (offset) they reached. The notebook is split into <strong>partitions</strong> so many machines can write and read in parallel, and each partition is copied to several <strong>brokers</strong> so losing one server loses nothing.</p>
+</div>
 <p>If you understand five words, you understand Kafka: <strong>broker, topic, partition, offset, replica</strong>.</p>
 <h2 id="the-log-kafkas-one-big-idea">The log: Kafka's one big idea</h2>
 <p>A log is the simplest data structure there is: a list you can only <strong>append to</strong> at the end, and <strong>read</strong> from any position.</p>
@@ -320,6 +324,49 @@
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example-choosing-partitions-and-a-key">Worked example: choosing partitions and a key</h2>
+<p>Topic <code>orders</code>, 2,000 events/s at peak, and per-customer order must be kept.</p>
+<ol>
+<li><strong>Key</strong> = <code>customer_id</code>, so all events for one customer go to the same partition, in order.</li>
+<li><strong>Partitions</strong>: one partition handles a few MB/s comfortably; plan for consumers too. If each consumer processes ~200 events/s, you need ~10 consumers → at least <strong>12 partitions</strong> (some headroom).</li>
+<li><strong>Replication factor 3, min.insync.replicas 2</strong> so one broker can fail without losing acknowledged data.</li>
+<li><strong>Retention 7 days</strong> so you can replay a week after a bug.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Expecting global ordering across a topic</td>
+<td>Kafka orders only within a partition; use a key to keep related events together.</td>
+</tr>
+<tr>
+<td>Too few partitions</td>
+<td>Partitions cap consumer parallelism; you can add more later but keys then move partitions.</td>
+</tr>
+<tr>
+<td>Replication factor 1 in production</td>
+<td>Use 3 replicas and <code>acks=all</code> for data you can't lose.</td>
+</tr>
+<tr>
+<td>Null keys for events that need order</td>
+<td>Null keys spread round-robin; set a key when order matters.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Topic → partitions → ordered records with offsets.</li>
+<li>Key decides partition: same key → same partition → ordered.</li>
+<li>Brokers hold partitions; each partition has a leader and followers (replicas).</li>
+<li>Retention keeps events for a time or size, enabling replay.</li>
+<li>In Fabric, Eventstream can expose a Kafka-compatible endpoint, and Event Hubs speaks the Kafka protocol.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-read-the-address-easy">1. Read the address <span class="tag easy">Easy</span></h4>
@@ -370,6 +417,9 @@ Fixes: (1) key by something finer that still preserves the order you need, e.g. 
 <li><a href="#brokers-replicas-and-leaders-how-kafka-survives-failures">Brokers, replicas and leaders: how Kafka survives failures</a></li>
 <li><a href="#retention-how-long-events-are-kept">Retention: how long events are kept</a></li>
 <li><a href="#where-kafka-fits-in-fabric">Where Kafka fits in Fabric</a></li>
+<li><a href="#worked-example-choosing-partitions-and-a-key">Worked example: choosing partitions and a key</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

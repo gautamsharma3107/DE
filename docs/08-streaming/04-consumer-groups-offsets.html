@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Apache Kafka</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="08-streaming/04-consumer-groups-offsets.html"><h1 id="consumer-groups-offsets-lag-rebalancing">Consumer groups, offsets, lag &amp; rebalancing</h1>
 <p>Producers write; that part is easy. The interesting questions are on the reading side: <em>How do ten consumers share one topic? How does a consumer know where it stopped? What happens when one crashes?</em> The answers are <strong>consumer groups</strong> and <strong>committed offsets</strong>, and they explain most streaming bugs you'll ever debug.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>A <strong>consumer group</strong> is a team of readers sharing a topic: each partition is read by exactly one member, so work is split without duplicates. Each group keeps its own <strong>offsets</strong> (bookmarks), so the fraud team and the analytics team can read the same topic independently. <strong>Lag</strong> is how far a group's bookmark is behind the newest event, the most important health number in streaming.</p>
+</div>
 <h2 id="consumer-groups-in-one-sentence">Consumer groups in one sentence</h2>
 <blockquote>
 <p>Every consumer has a <strong><code>group.id</code></strong>. Within one group, <strong>each partition is read by exactly one consumer</strong>. Different groups read the same topic <strong>independently</strong>, each getting every event.</p>
@@ -231,6 +235,50 @@ kafka-consumer-groups.sh<span class="w"> </span>--bootstrap-server<span class="w
 <li><strong>Spark Structured Streaming</strong> doesn't commit offsets to Kafka at all: it stores the offsets it has processed in its <strong>checkpoint</strong> folder (Lesson 10). Consumer lag tools may therefore show a Spark job as "lagging" even when it's fine; monitor Spark's own progress metrics instead.</li>
 <li><strong>Fabric Eventstream</strong> tracks positions for each destination for you. When adding an Event Hubs source, you pick a <strong>consumer group</strong>: give each Eventstream its own, so it doesn't steal positions from other apps.</li>
 </ul>
+<h2 id="worked-example-diagnosing-growing-lag">Worked example: diagnosing growing lag</h2>
+<p>Lag on group <code>orders-to-silver</code> grows from 0 to 500,000 over an hour.</p>
+<ol>
+<li><strong>Is input higher?</strong> Producer rate doubled because of a sale. Yes.</li>
+<li><strong>Is processing slower?</strong> Average batch time went from 5 s to 20 s, since a lookup table grew.</li>
+<li><strong>Can we add consumers?</strong> Topic has 12 partitions, group has 4 consumers → scale to 12.</li>
+<li><strong>Fix the slow step</strong>: broadcast the lookup table instead of joining a large table.</li>
+<li>Watch lag fall back toward 0. If it can never catch up, you need more partitions.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>More consumers than partitions</td>
+<td>Extra consumers sit idle; parallelism is limited by partition count.</td>
+</tr>
+<tr>
+<td>Auto-commit before processing finishes</td>
+<td>A crash then skips events; commit after the work is done (at-least-once).</td>
+</tr>
+<tr>
+<td>Using <code>auto.offset.reset=latest</code> for a new pipeline that needs history</td>
+<td>Use <code>earliest</code> when the group must read existing events.</td>
+</tr>
+<tr>
+<td>Ignoring rebalances</td>
+<td>Long processing between polls triggers rebalances; keep batches short or raise <code>max.poll.interval.ms</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>One partition → one consumer per group; groups are independent.</li>
+<li>Offsets are per group per partition; committing = saving the bookmark.</li>
+<li>Lag = latest offset − committed offset; alert on it growing.</li>
+<li>Rebalancing redistributes partitions when members join or leave.</li>
+<li>Event Hubs: consumer groups + checkpoints; Spark: checkpoints store offsets.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-how-many-consumers-easy">1. How many consumers? <span class="tag easy">Easy</span></h4>
@@ -283,6 +331,9 @@ kafka-consumer-groups.sh<span class="w"> </span>--bootstrap-server<span class="w
 <li><a href="#committing-offsets-auto-vs-manual">Committing offsets: auto vs manual</a></li>
 <li><a href="#resetting-offsets-to-replay">Resetting offsets to replay</a></li>
 <li><a href="#the-same-ideas-in-event-hubs-and-fabric">The same ideas in Event Hubs and Fabric</a></li>
+<li><a href="#worked-example-diagnosing-growing-lag">Worked example: diagnosing growing lag</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

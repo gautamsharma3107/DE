@@ -8,6 +8,10 @@ time: 50 min
 
 Producers write; that part is easy. The interesting questions are on the reading side: *How do ten consumers share one topic? How does a consumer know where it stopped? What happens when one crashes?* The answers are **consumer groups** and **committed offsets**, and they explain most streaming bugs you'll ever debug.
 
+!!! note "In plain words"
+    A **consumer group** is a team of readers sharing a topic: each partition is read by exactly one member, so work is split without duplicates. Each group keeps its own **offsets** (bookmarks), so the fraud team and the analytics team can read the same topic independently. **Lag** is how far a group's bookmark is behind the newest event, the most important health number in streaming.
+
+
 ## Consumer groups in one sentence
 
 > Every consumer has a **`group.id`**. Within one group, **each partition is read by exactly one consumer**. Different groups read the same topic **independently**, each getting every event.
@@ -135,6 +139,33 @@ kafka-consumer-groups.sh --bootstrap-server broker:9092 --describe --group analy
 - **Event Hubs** has consumer groups too (a `$Default` group always exists). With the Kafka endpoint, Kafka consumer groups work unchanged. Native Event Hubs SDK consumers store checkpoints in a Blob Storage container instead of `__consumer_offsets`.
 - **Spark Structured Streaming** doesn't commit offsets to Kafka at all: it stores the offsets it has processed in its **checkpoint** folder (Lesson 10). Consumer lag tools may therefore show a Spark job as "lagging" even when it's fine; monitor Spark's own progress metrics instead.
 - **Fabric Eventstream** tracks positions for each destination for you. When adding an Event Hubs source, you pick a **consumer group**: give each Eventstream its own, so it doesn't steal positions from other apps.
+
+## Worked example: diagnosing growing lag
+
+Lag on group `orders-to-silver` grows from 0 to 500,000 over an hour.
+
+1. **Is input higher?** Producer rate doubled because of a sale. Yes.
+2. **Is processing slower?** Average batch time went from 5 s to 20 s, since a lookup table grew.
+3. **Can we add consumers?** Topic has 12 partitions, group has 4 consumers → scale to 12.
+4. **Fix the slow step**: broadcast the lookup table instead of joining a large table.
+5. Watch lag fall back toward 0. If it can never catch up, you need more partitions.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| More consumers than partitions | Extra consumers sit idle; parallelism is limited by partition count. |
+| Auto-commit before processing finishes | A crash then skips events; commit after the work is done (at-least-once). |
+| Using `auto.offset.reset=latest` for a new pipeline that needs history | Use `earliest` when the group must read existing events. |
+| Ignoring rebalances | Long processing between polls triggers rebalances; keep batches short or raise `max.poll.interval.ms`. |
+
+## Recap
+
+- One partition → one consumer per group; groups are independent.
+- Offsets are per group per partition; committing = saving the bookmark.
+- Lag = latest offset − committed offset; alert on it growing.
+- Rebalancing redistributes partitions when members join or leave.
+- Event Hubs: consumer groups + checkpoints; Spark: checkpoints store offsets.
 
 ## Practice
 

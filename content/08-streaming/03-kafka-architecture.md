@@ -8,6 +8,10 @@ time: 60 min
 
 **Apache Kafka** is a distributed, durable, append-only **log** for events. It was built at LinkedIn to move trillions of events a day, and today it's the backbone of streaming at most large companies. Azure Event Hubs and Fabric Eventstream both speak the Kafka protocol, so everything in this lesson applies to them too.
 
+!!! note "In plain words"
+    Kafka is a giant, shared, append-only **notebook**. Producers write new lines at the end; consumers read at their own pace and remember the line number (offset) they reached. The notebook is split into **partitions** so many machines can write and read in parallel, and each partition is copied to several **brokers** so losing one server loses nothing.
+
+
 If you understand five words, you understand Kafka: **broker, topic, partition, offset, replica**.
 
 ## The log: Kafka's one big idea
@@ -164,6 +168,32 @@ You usually don't run Kafka brokers yourself in a Microsoft shop:
 | Partition | Partition | Managed partitions (set by throughput level) |
 | Consumer group | Consumer group | Each destination / reader has its own position |
 | Retention | 1–90 days (tier-dependent) | Configurable retention on the eventstream |
+
+## Worked example: choosing partitions and a key
+
+Topic `orders`, 2,000 events/s at peak, and per-customer order must be kept.
+
+1. **Key** = `customer_id`, so all events for one customer go to the same partition, in order.
+2. **Partitions**: one partition handles a few MB/s comfortably; plan for consumers too. If each consumer processes ~200 events/s, you need ~10 consumers → at least **12 partitions** (some headroom).
+3. **Replication factor 3, min.insync.replicas 2** so one broker can fail without losing acknowledged data.
+4. **Retention 7 days** so you can replay a week after a bug.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Expecting global ordering across a topic | Kafka orders only within a partition; use a key to keep related events together. |
+| Too few partitions | Partitions cap consumer parallelism; you can add more later but keys then move partitions. |
+| Replication factor 1 in production | Use 3 replicas and `acks=all` for data you can't lose. |
+| Null keys for events that need order | Null keys spread round-robin; set a key when order matters. |
+
+## Recap
+
+- Topic → partitions → ordered records with offsets.
+- Key decides partition: same key → same partition → ordered.
+- Brokers hold partitions; each partition has a leader and followers (replicas).
+- Retention keeps events for a time or size, enabling replay.
+- In Fabric, Eventstream can expose a Kafka-compatible endpoint, and Event Hubs speaks the Kafka protocol.
 
 ## Practice
 

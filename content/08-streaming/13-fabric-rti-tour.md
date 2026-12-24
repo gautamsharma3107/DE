@@ -8,6 +8,10 @@ time: 45 min
 
 **Real-Time Intelligence (RTI)** is the part of Microsoft Fabric for data in motion. It bundles everything you've learned so far (a broker, stream processing, a fast analytics store, dashboards and alerts) into a few managed items that share OneLake, workspaces and security with the rest of Fabric.
 
+!!! note "In plain words"
+    Fabric **Real-Time Intelligence (RTI)** is a set of items that together form a complete streaming platform: **Real-Time hub** to discover streams, **Eventstream** to ingest and transform, **Eventhouse/KQL database** to store and query fast-moving data, **Real-Time Dashboards** to visualise it and **Activator** to trigger actions. You can build an end-to-end streaming solution with very little code.
+
+
 This lesson is the map. The next three lessons go deep on Eventstream and KQL.
 
 ## The items, in the order data flows through them
@@ -138,6 +142,29 @@ When to use which:
 ## Capacity and cost, briefly
 
 Everything in RTI consumes **Fabric capacity units (CU)**: Eventstream while running (by throughput level), Eventhouse compute while active (it can scale down when idle; a **minimum consumption** setting keeps it always-ready), and queries/dashboards as they run. For learning, the trial capacity is plenty. In production, watch the **Capacity Metrics app** and pause or right-size what you don't need.
+
+## Worked example: freezer monitoring in RTI
+
+1. Sensors send temperatures to an **Eventstream** (custom endpoint source).
+2. Eventstream filters out malformed readings and routes to an **Eventhouse** table `FreezerReadings`.
+3. A KQL query computes the 1-minute average per freezer.
+4. A **Real-Time Dashboard** tile shows the average with auto-refresh.
+5. **Activator** rule: if a freezer's average is above −15 °C for 3 minutes, send a Teams message to the store manager.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Using a Lakehouse for second-level dashboards | Eventhouse/KQL is designed for fast queries on fresh event data. |
+| Building custom alerting code | Use Activator rules for conditions and actions. |
+| Forgetting retention and caching policies | Set Eventhouse retention and hot-cache periods to control cost. |
+
+## Recap
+
+- Real-Time hub: catalogue of streams. Eventstream: ingest + transform + route.
+- Eventhouse: KQL databases for fast time-series queries; OneLake availability exposes tables as Delta.
+- Real-Time Dashboards and Activator turn data into views and actions.
+- Everything runs on your Fabric capacity CUs.
 
 ## Practice
 

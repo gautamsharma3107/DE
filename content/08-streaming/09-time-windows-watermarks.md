@@ -8,6 +8,10 @@ time: 60 min
 
 In batch you write `GROUP BY day`. In streaming, the data never ends, so "group everything" can never finish. Instead you group by **windows of time**. To do that correctly you need to answer two questions that batch never asks:
 
+!!! note "In plain words"
+    Events carry the time they **happened** (event time), but they may **arrive** late (processing time), like a postcard posted on Monday arriving Thursday. **Windows** group endless events into time buckets (tumbling, hopping, sliding, session). A **watermark** says "I'll wait this long for late events, then close the window and forget its state".
+
+
 1. **Which time?** When the event happened, or when it reached you?
 2. **How long do you wait** for stragglers before declaring a window's answer final?
 
@@ -127,6 +131,38 @@ Windows and watermarks decide *what* the result is; **triggers / output modes** 
 </div>
 
 A live dashboard usually wants early, updating answers. A downstream table that other jobs read usually wants final, append-only answers.
+
+## Worked example: a 5-minute window with a 10-minute watermark
+
+Count orders per 5-minute window; events can arrive up to 10 minutes late.
+
+```python
+(orders
+  .withWatermark("event_time", "10 minutes")
+  .groupBy(F.window("event_time", "5 minutes"))
+  .count())
+```
+
+1. Latest event time seen: **10:30** → watermark = **10:20**.
+2. Window **10:10–10:15** ends before 10:20 → it's final; in *append* mode it's written now.
+3. An event for **10:12** arriving now is **dropped** (too late).
+4. An event for **10:22** is still accepted, since its window is open.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Grouping by processing time when business wants event time | Use the event's own timestamp column. |
+| No watermark on a stateful aggregation | State grows forever until the job runs out of memory. |
+| Watermark too short | Valid late events get dropped; measure real lateness first. |
+| Expecting append mode to output immediately | Append waits until the watermark passes the window end; use update mode for early results. |
+
+## Recap
+
+- Event time = when it happened; processing time = when we saw it.
+- Tumbling (fixed, no overlap), hopping (fixed, overlap), session (gap-based) windows.
+- Watermark = max event time − allowed lateness; older windows are finalised.
+- Triggers decide when results are emitted.
 
 ## Practice
 

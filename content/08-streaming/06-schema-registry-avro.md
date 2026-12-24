@@ -8,6 +8,10 @@ time: 60 min
 
 Kafka stores bytes. It has no idea whether `amount` is a number or a string, or that the field used to be called `total`. The **producer team** and the **consumer team** (often different teams, different companies even) must agree on the shape of every event. That agreement is a **schema**, and the service that stores and enforces schemas is a **Schema Registry**.
 
+!!! note "In plain words"
+    Producers and consumers must agree on the **shape** of each event, just like two people need the same language. A **Schema Registry** is the shared dictionary: producers register a schema (Avro, Protobuf or JSON Schema) and send only a small schema ID with each event; consumers look up the ID to decode it. **Compatibility rules** stop a producer from making a change that would break existing consumers.
+
+
 Without one, this happens on a random Tuesday:
 
 <div class="walk" data-title="How a schema change breaks production" markdown="1">
@@ -190,6 +194,31 @@ Fabric Real-Time Intelligence has its own **Schema Registry**:
 - Important difference from Confluent: Fabric currently **doesn't enforce compatibility modes**. Saving v2 doesn't prove it's safe. Apply the rules above yourself and review changes with consumer owners before publishing.
 
 Azure Event Hubs also has a built-in **Schema Registry** (schema groups with compatibility settings) if your producers use Event Hubs directly.
+
+## Worked example: adding a field safely
+
+Schema v1 for `orders`: `order_id`, `amount`. The team wants `currency`.
+
+1. Add `currency` **with a default** (`"INR"`) → v2.
+2. Registry compatibility is **BACKWARD** (default): can consumers on v2 read v1 data? Yes, because missing `currency` takes the default. Registration succeeds.
+3. Deploy **consumers first** (they can read both versions), then producers.
+4. A teammate tries to rename `amount` to `total`. The registry rejects it (incompatible). Instead: add `total` with a default, migrate, and remove `amount` later.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Adding a required field with no default | Give new fields defaults so old data stays readable. |
+| Renaming fields | Renames are delete + add; add the new field, migrate, then retire the old one. |
+| Sending plain JSON with no contract | Use JSON Schema at least, so bad events are rejected at the door. |
+| Upgrading producers before consumers under BACKWARD compatibility | Upgrade consumers first. |
+
+## Recap
+
+- Serialization formats: JSON (readable, big), Avro/Protobuf (compact, schema-driven).
+- Registry stores versioned schemas; each message carries a schema ID.
+- Compatibility modes: BACKWARD, FORWARD, FULL (and transitive variants).
+- Safe changes: add optional fields with defaults; avoid renames and type changes.
 
 ## Practice
 

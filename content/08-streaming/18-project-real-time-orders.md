@@ -8,6 +8,33 @@ time: 3–4 hours
 
 Time to put the whole section together. You'll build a real-time pipeline for an online shop, **end to end in Microsoft Fabric**: a Python app publishes orders, Eventstream ingests and routes them, an Eventhouse powers a live dashboard, Spark keeps clean Delta tables, and Activator alerts the team. Your producer will deliberately send **duplicates, late events and broken messages**, so you prove your pipeline handles them.
 
+!!! note "In plain words"
+    In this project you build a real-time orders platform in Fabric: a Python producer sends deliberately messy order events, Eventstream ingests them, an Eventhouse cleans them into Silver and Gold with KQL, Spark keeps a de-duplicated Silver Delta table, a Real-Time Dashboard shows live sales and Activator alerts on problems. It's a portfolio piece you can demo in interviews.
+
+<div class="walk" data-title="The project end to end" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Python producer<small>duplicates, late + bad events</small></span><span class="ar hot">Kafka endpoint</span><span class="bx c-purple">Eventstream</span></div></div>
+<p class="say" markdown="1">Your producer sends orders, including duplicates, late events and broken JSON, to an Eventstream custom endpoint.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Eventstream</span><span class="ar">route</span><span class="bx c-green">Eventhouse<small>Bronze table</small></span></div><div class="dg-row"><span class="bx c-purple">Eventstream</span><span class="ar">route</span><span class="bx c-yellow">Lakehouse<small>Bronze Delta</small></span></div></div>
+<p class="say" markdown="1">Eventstream sends raw events to both an Eventhouse (for live queries) and a Lakehouse (for Spark and history).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Eventhouse Bronze</span><span class="ar">update policy</span><span class="bx c-green">Silver<small>typed, de-duplicated</small></span><span class="ar">materialized view</span><span class="bx c-green">Gold<small>revenue per 5 min</small></span></div></div>
+<p class="say" markdown="1">Inside the Eventhouse, KQL update policies clean data and a materialized view keeps Gold always current.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Lakehouse Bronze</span><span class="ar">foreachBatch MERGE</span><span class="bx c-yellow">Silver Delta</span></div><div class="dg-row"><span class="bx c-yellow">Bad rows</span><span class="ar">quarantine</span><span class="bx c-red">quarantine table</span></div></div>
+<p class="say" markdown="1">Spark builds an idempotent Silver Delta table and quarantines bad rows instead of failing.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Gold</span><span class="ar">tiles</span><span class="bx c-blue">Real-Time Dashboard</span></div><div class="dg-row"><span class="bx c-green">Gold</span><span class="ar">rule</span><span class="bx c-red">Activator alert<small>revenue drop</small></span></div></div>
+<p class="say" markdown="1">The dashboard shows live sales; Activator fires an alert when revenue drops or bad events spike.</p>
+</div>
+</div>
+
+
 This is a portfolio project: finish it, screenshot it, and you have a strong answer to "tell me about a streaming pipeline you built".
 
 ## Architecture
@@ -295,3 +322,30 @@ Schema registry for the producer, CI/CD with deployment pipelines, ML anomaly mo
 - Register an **Avro schema** in an event schema set and make the Eventstream schema-aware.
 - Run the Silver notebook as an always-on **Spark job definition** with a retry policy, and compare cost.
 - Enable **OneLake availability** on `Orders` and build a Power BI report with Direct Lake.
+
+## Worked example: an acceptance test you can show
+
+Prove the pipeline is correct, not just running:
+
+1. Send 1,000 orders with 50 duplicates, 20 malformed and 30 late (5 minutes old).
+2. Expected Silver count: 1,000 − 50 duplicates − 20 malformed = **930**.
+3. Quarantine count: **20**.
+4. Gold total revenue equals `sum(amount)` of the 930 valid orders.
+5. Restart the Spark job; counts stay the same (idempotent).
+
+Screenshot each result for your README.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Only testing the happy path | Inject duplicates, bad and late events deliberately. |
+| No README | Write problem, architecture, decisions and results; it's what reviewers read. |
+| Leaving the capacity running after the demo | Pause the capacity and stop the producer. |
+
+## Recap
+
+- Producer → Eventstream → Eventhouse (KQL medallion) + Lakehouse (Spark Silver).
+- Quarantine bad data; MERGE for idempotency; watermarks for late data.
+- Dashboard + Activator close the loop from data to action.
+- Acceptance tests with known counts prove correctness.
