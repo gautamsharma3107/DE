@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › SQL Core</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="02-sql/06-aggregates-group-by.html"><h1 id="aggregates-group-by-having">Aggregates, GROUP BY &amp; HAVING</h1>
 <p>Aggregate functions squash many rows into one summary value. This is how every report and dashboard number is made.</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> aggregates turn many rows into one number (a count, a total, an average). <code>GROUP BY</code> does that <em>per group</em>, for example one total per department. <code>HAVING</code> then filters those group results, the way WHERE filters rows.</p>
+<p><strong>By the end you can:</strong> answer "how many / how much per X" questions, and know exactly when to use WHERE and when to use HAVING.</p>
+</div>
 <h2 id="aggregate-functions">Aggregate functions</h2>
 <table>
 <thead>
@@ -172,6 +176,288 @@ HAVING COUNT(*) > 2;                -- group filter</div>
 <p>And here is the whole pipeline again — now you can read every step, including HAVING filtering the groups:</p>
 <div class="viz" data-viz="sql-exec-order"></div>
 
+<h2 id="watch-the-whole-pipeline">Watch the whole pipeline</h2>
+<p>One query, every step. Watch rows get filtered, bucketed, squashed and filtered again.</p>
+<div class="walk" data-title="The whole pipeline: WHERE → GROUP BY → HAVING">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-blue">FROM</span><span class="ar"></span><span class="bx round c-ghost">WHERE</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">aggregate</span><span class="ar"></span><span class="bx round c-ghost">HAVING</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY</span></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>first_name</th>
+<th>dept_id</th>
+<th>salary</th>
+</tr>
+<tr>
+<td>Priya</td>
+<td>1</td>
+<td>250000</td>
+</tr>
+<tr>
+<td>Rahul</td>
+<td>1</td>
+<td>150000</td>
+</tr>
+<tr>
+<td>Asha</td>
+<td>2</td>
+<td>170000</td>
+</tr>
+<tr>
+<td>Vikram</td>
+<td>2</td>
+<td>120000</td>
+</tr>
+<tr>
+<td>Meena</td>
+<td>2</td>
+<td>120000</td>
+</tr>
+<tr>
+<td>Arjun</td>
+<td>3</td>
+<td>110000</td>
+</tr>
+<tr>
+<td>Kavya</td>
+<td>3</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>Rohan</td>
+<td>3</td>
+<td>80000</td>
+</tr>
+<tr>
+<td>Neha</td>
+<td>4</td>
+<td>90000</td>
+</tr>
+<tr>
+<td>Gautam</td>
+<td><i>NULL</i></td>
+<td>95000</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">The query: <code>SELECT dept_id, COUNT(<em>) AS staff, AVG(salary) AS avg_sal FROM employees WHERE salary &gt; 80000 GROUP BY dept_id HAVING COUNT(</em>) &gt;= 2 ORDER BY avg_sal DESC</code>. Step 1, FROM: all 10 rows.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-blue">WHERE</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">aggregate</span><span class="ar"></span><span class="bx round c-ghost">HAVING</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY</span></div>
+<div class="dg-row"><code>WHERE salary &gt; 80000</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>first_name</th>
+<th>dept_id</th>
+<th>salary</th>
+</tr>
+<tr class="hl-g">
+<td>Priya</td>
+<td>1</td>
+<td>250000</td>
+</tr>
+<tr class="hl-g">
+<td>Rahul</td>
+<td>1</td>
+<td>150000</td>
+</tr>
+<tr class="hl-g">
+<td>Asha</td>
+<td>2</td>
+<td>170000</td>
+</tr>
+<tr class="hl-g">
+<td>Vikram</td>
+<td>2</td>
+<td>120000</td>
+</tr>
+<tr class="hl-g">
+<td>Meena</td>
+<td>2</td>
+<td>120000</td>
+</tr>
+<tr class="hl-g">
+<td>Arjun</td>
+<td>3</td>
+<td>110000</td>
+</tr>
+<tr class="hl-r">
+<td>Kavya</td>
+<td>3</td>
+<td>75000</td>
+</tr>
+<tr class="hl-r">
+<td>Rohan</td>
+<td>3</td>
+<td>80000</td>
+</tr>
+<tr class="hl-g">
+<td>Neha</td>
+<td>4</td>
+<td>90000</td>
+</tr>
+<tr class="hl-g">
+<td>Gautam</td>
+<td><i>NULL</i></td>
+<td>95000</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say"><b>WHERE filters individual rows</b>, before any grouping. Kavya (75000) and Rohan (80000, not <i>greater than</i> 80000) are dropped.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-blue">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">aggregate</span><span class="ar"></span><span class="bx round c-ghost">HAVING</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY</span></div>
+<div class="dg-row"><code>GROUP BY dept_id</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>first_name</th>
+<th>dept_id</th>
+<th>salary</th>
+</tr>
+<tr class="hl-b">
+<td>Priya</td>
+<td>1</td>
+<td>250000</td>
+</tr>
+<tr class="hl-b">
+<td>Rahul</td>
+<td>1</td>
+<td>150000</td>
+</tr>
+<tr class="hl-y">
+<td>Asha</td>
+<td>2</td>
+<td>170000</td>
+</tr>
+<tr class="hl-y">
+<td>Vikram</td>
+<td>2</td>
+<td>120000</td>
+</tr>
+<tr class="hl-y">
+<td>Meena</td>
+<td>2</td>
+<td>120000</td>
+</tr>
+<tr class="hl-g">
+<td>Arjun</td>
+<td>3</td>
+<td>110000</td>
+</tr>
+<tr class="hl-p">
+<td>Neha</td>
+<td>4</td>
+<td>90000</td>
+</tr>
+<tr class="hl-x">
+<td>Gautam</td>
+<td><i>NULL</i></td>
+<td>95000</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say"><b>GROUP BY</b> puts rows with the same <code>dept_id</code> into the same bucket (one colour per bucket). NULL forms its own bucket.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-green">GROUP BY</span><span class="ar"></span><span class="bx round c-blue">aggregate</span><span class="ar"></span><span class="bx round c-ghost">HAVING</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY</span></div>
+<div class="dg-row"><code>COUNT(*), AVG(salary)</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>dept_id</th>
+<th>staff</th>
+<th>avg_sal</th>
+</tr>
+<tr class="hl-b">
+<td>1</td>
+<td>2</td>
+<td>200000</td>
+</tr>
+<tr class="hl-y">
+<td>2</td>
+<td>3</td>
+<td>136667</td>
+</tr>
+<tr class="hl-g">
+<td>3</td>
+<td>1</td>
+<td>110000</td>
+</tr>
+<tr class="hl-p">
+<td>4</td>
+<td>1</td>
+<td>90000</td>
+</tr>
+<tr class="hl-x">
+<td><i>NULL</i></td>
+<td>1</td>
+<td>95000</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Each bucket is squashed into <b>one row</b> by the aggregate functions. Individual names are gone now, which is why you can't SELECT <code>first_name</code> here.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-green">GROUP BY</span><span class="ar"></span><span class="bx round c-green">aggregate</span><span class="ar"></span><span class="bx round c-blue">HAVING</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY</span></div>
+<div class="dg-row"><code>HAVING COUNT(*) &gt;= 2</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>dept_id</th>
+<th>staff</th>
+<th>avg_sal</th>
+</tr>
+<tr class="hl-g">
+<td>1</td>
+<td>2</td>
+<td>200000</td>
+</tr>
+<tr class="hl-g">
+<td>2</td>
+<td>3</td>
+<td>136667</td>
+</tr>
+<tr class="hl-r">
+<td>3</td>
+<td>1</td>
+<td>110000</td>
+</tr>
+<tr class="hl-r">
+<td>4</td>
+<td>1</td>
+<td>90000</td>
+</tr>
+<tr class="hl-r">
+<td><i>NULL</i></td>
+<td>1</td>
+<td>95000</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say"><b>HAVING filters groups</b>, after aggregation. Only buckets with at least 2 staff stay. (WHERE can't do this: COUNT doesn't exist yet when WHERE runs.)</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-green">GROUP BY</span><span class="ar"></span><span class="bx round c-green">aggregate</span><span class="ar"></span><span class="bx round c-green">HAVING</span><span class="ar"></span><span class="bx round c-green">SELECT</span><span class="ar"></span><span class="bx round c-blue">ORDER BY</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>result</caption><tr><th>dept_id</th><th>staff</th><th>avg_sal</th></tr><tr><td>1</td><td>2</td><td>200000</td></tr><tr><td>2</td><td>3</td><td>136667</td></tr></table>
+</div>
+</div>
+<p class="say">SELECT shapes the output and ORDER BY sorts it. Final answer: 2 departments.</p>
+</div>
+</div>
 <h2 id="conditional-aggregation-very-important">Conditional aggregation (very important)</h2>
 <p>Put a <code>CASE</code> <strong>inside</strong> an aggregate to compute many metrics in one pass. This is how you build pivot-style reports:</p>
 <div class="sqlplay">SELECT customer_id,
@@ -201,6 +487,48 @@ FROM order_items oi
 JOIN products p ON p.product_id = oi.product_id
 GROUP BY oi.order_id
 ORDER BY order_value DESC;</div>
+
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p>Every query here really runs. Press <strong>Run</strong> on the wrong version to see the problem, then run the fix. (If you change data, press <strong>Reset DB</strong> afterwards.)</p>
+<h3 id="1-selecting-a-column-that-isnt-grouped">1. Selecting a column that isn't grouped</h3>
+<p>After GROUP BY there is one row per group. A column like <code>first_name</code> has many values in a group, so which one should it show? PostgreSQL, SQL Server and Fabric throw an error. SQLite and MySQL quietly pick one at random, which is worse.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT dept_id, first_name, COUNT(*) FROM employees GROUP BY dept_id;</div>
+
+<p><strong>✅ Right:</strong> Every selected column must be in GROUP BY or inside an aggregate:</p>
+<div class="sqlplay">SELECT dept_id, COUNT(*) AS staff, MAX(salary) AS top_salary FROM employees GROUP BY dept_id;</div>
+
+<h3 id="2-filtering-an-aggregate-in-where">2. Filtering an aggregate in WHERE</h3>
+<p>WHERE runs before grouping, so <code>COUNT(*)</code> doesn't exist yet. You get an error.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT dept_id, COUNT(*) FROM employees WHERE COUNT(*) > 1 GROUP BY dept_id;</div>
+
+<p><strong>✅ Right:</strong> Use HAVING for conditions on aggregates:</p>
+<div class="sqlplay">SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id HAVING COUNT(*) > 1;</div>
+
+<h3 id="3-countcolumn-vs-count">3. COUNT(column) vs COUNT(*)</h3>
+<p><code>COUNT(*)</code> counts rows. <code>COUNT(email)</code> counts only rows where email is <strong>not NULL</strong>. That difference is often exactly the bug.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT COUNT(*) AS all_rows, COUNT(email) AS with_email, COUNT(dept_id) AS with_dept FROM employees;</div>
+
+<p><strong>✅ Right:</strong> Pick deliberately. <code>COUNT(DISTINCT x)</code> counts unique non-NULL values.</p>
+<div class="sqlplay">SELECT COUNT(DISTINCT dept_id) AS departments_used FROM employees;</div>
+
+<h3 id="4-avg-ignores-nulls">4. AVG ignores NULLs</h3>
+<p>AVG, SUM, MIN and MAX skip NULLs. If NULL really means zero, AVG will be too high. Decide what NULL means and say it with COALESCE.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT AVG(bonus) FROM (SELECT 100 AS bonus UNION ALL SELECT NULL UNION ALL SELECT 200);</div>
+
+<p><strong>✅ Right:</strong> If missing means 0:</p>
+<div class="sqlplay">SELECT AVG(COALESCE(bonus, 0)) FROM (SELECT 100 AS bonus UNION ALL SELECT NULL UNION ALL SELECT 200);</div>
+
+<h3 id="5-using-having-when-where-would-do">5. Using HAVING when WHERE would do</h3>
+<p>HAVING without an aggregate works, but it groups <em>every</em> row first and filters later. Filter rows early with WHERE; it's clearer and faster.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id HAVING dept_id IN (1, 2);</div>
+
+<p><strong>✅ Right:</strong></p>
+<div class="sqlplay">SELECT dept_id, COUNT(*) FROM employees WHERE dept_id IN (1, 2) GROUP BY dept_id;</div>
 
 <h2 id="practice">Practice</h2>
 <div class="q">
@@ -303,13 +631,42 @@ ORDER BY order_value DESC;</div>
 <li><code>GROUP BY</code> makes one row per group; every selected column is grouped or aggregated.</li>
 <li><code>WHERE</code> filters rows before grouping; <code>HAVING</code> filters groups after.</li>
 <li><code>SUM(CASE WHEN … THEN 1 ELSE 0 END)</code> = conditional counts / pivots.</li>
-</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/06-aggregates-group-by.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/05-functions-case-null.html">← Functions, CASE &amp; NULL handling</a><a class="next" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</ul>
+<h3 id="cheat-card">Cheat card</h3>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">dept_id</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">            </span><span class="k">AS</span><span class="w"> </span><span class="n">rows_in_group</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w">   </span><span class="k">AS</span><span class="w"> </span><span class="n">unique_x</span><span class="p">,</span>
+<span class="w">       </span><span class="k">SUM</span><span class="p">(</span><span class="n">salary</span><span class="p">),</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="n">salary</span><span class="p">),</span><span class="w"> </span><span class="k">MIN</span><span class="p">(</span><span class="n">salary</span><span class="p">),</span><span class="w"> </span><span class="k">MAX</span><span class="p">(</span><span class="n">salary</span><span class="p">),</span>
+<span class="w">       </span><span class="k">SUM</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">salary</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100000</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">high_earners</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">employees</span>
+<span class="k">WHERE</span><span class="w">  </span><span class="o">&lt;</span><span class="k">row</span><span class="w"> </span><span class="n">filter</span><span class="o">&gt;</span><span class="w">          </span><span class="c1">-- before grouping</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">dept_id</span>
+<span class="k">HAVING</span><span class="w"> </span><span class="o">&lt;</span><span class="k">group</span><span class="w"> </span><span class="n">filter</span><span class="o">&gt;</span><span class="w">        </span><span class="c1">-- after grouping, can use aggregates</span>
+<span class="c1">-- FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</span>
+</code></pre></div>
+
+<h3 id="check-yourself">Check yourself</h3>
+<p>Answer in your head first, then open the answer.</p>
+<details class="solution">
+<summary>Which rows does WHERE see, and which does HAVING see?</summary>
+<p>WHERE sees individual rows (before grouping). HAVING sees one row per group (after aggregates are computed).</p>
+</details>
+<details class="solution">
+<summary>COUNT(*) gives 10 and COUNT(email) gives 9. Why?</summary>
+<p>One employee (Vikram) has a NULL email. COUNT(column) skips NULLs.</p>
+</details>
+<details class="solution">
+<summary>How do you count high earners per department in one query?</summary>
+<p>Conditional aggregation: <code>SUM(CASE WHEN salary &gt; 100000 THEN 1 ELSE 0 END)</code> with <code>GROUP BY dept_id</code>.</p>
+</details></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/06-aggregates-group-by.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/05-functions-case-null.html">← Functions, CASE &amp; NULL handling</a><a class="next" href="../02-sql/07-joins.html">JOINs (inner, left, right, full, cross, self) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#aggregate-functions">Aggregate functions</a></li>
 <li><a href="#group-by-one-summary-row-per-group">GROUP BY: one summary row per group</a></li>
 <li><a href="#where-vs-having">WHERE vs HAVING</a></li>
+<li><a href="#watch-the-whole-pipeline">Watch the whole pipeline</a></li>
 <li><a href="#conditional-aggregation-very-important">Conditional aggregation (very important)</a></li>
 <li><a href="#revenue-per-order-combining-with-a-bit-of-joining">Revenue per order (combining with a bit of joining)</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

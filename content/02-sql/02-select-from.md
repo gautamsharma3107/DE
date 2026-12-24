@@ -8,6 +8,12 @@ time: 30 min
 
 Every query starts with two questions: **what** columns do I want (`SELECT`) and **from where** (`FROM`).
 
+<div class="keyidea" markdown="1">
+**In plain English:** `FROM` says *which table* to read; `SELECT` says *which columns* to show (and lets you calculate new ones). Every query you will ever write starts with these two words.
+
+**By the end you can:** pick columns, rename them with `AS`, calculate new columns, and remove duplicates with `DISTINCT`.
+</div>
+
 ```sql
 SELECT column1, column2
 FROM table_name;
@@ -100,6 +106,29 @@ Handy for quick calculations and testing functions:
 
 <div class="sqlplay">SELECT 2 + 3 AS answer, UPPER('hello') AS shout, DATE('now') AS today;</div>
 
+## Watch rows flow through SELECT
+
+Notice that SELECT never changes the number of rows. Only DISTINCT (and later WHERE, GROUP BY, LIMIT) do that.
+
+<div class="walk" data-title="Rows flowing through SELECT, expressions and DISTINCT" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">FROM</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span><span class="ar"></span><span class="bx round c-ghost">DISTINCT</span></div><div class="dg-row top nowrap"><table class="dt"><caption>FROM employees</caption><tr><th>emp_id</th><th>first_name</th><th>last_name</th><th>dept_id</th><th>salary</th></tr><tr><td>1</td><td>Priya</td><td>Nair</td><td>1</td><td>250000</td></tr><tr><td>2</td><td>Rahul</td><td>Verma</td><td>1</td><td>150000</td></tr><tr><td>3</td><td>Asha</td><td>Iyer</td><td>2</td><td>170000</td></tr><tr><td>4</td><td>Vikram</td><td>Singh</td><td>2</td><td>120000</td></tr><tr><td>5</td><td>Meena</td><td>Pillai</td><td>2</td><td>120000</td></tr><tr><td>6</td><td>Arjun</td><td>Mehta</td><td>3</td><td>110000</td></tr><tr><td>7</td><td>Kavya</td><td>Reddy</td><td>3</td><td>75000</td></tr><tr><td>8</td><td>Rohan</td><td>Das</td><td>3</td><td>80000</td></tr><tr><td>9</td><td>Neha</td><td>Kapoor</td><td>4</td><td>90000</td></tr><tr><td>10</td><td>Gautam</td><td>Sharma</td><td><i>NULL</i></td><td>95000</td></tr></table></div></div>
+<p class="say" markdown="1"><code>FROM employees</code> runs first: it hands every row and every column of the table to the next step.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-blue">SELECT</span><span class="ar"></span><span class="bx round c-ghost">DISTINCT</span></div><div class="dg-row"><code>SELECT first_name, salary, salary / 12 AS monthly</code></div><div class="dg-row top nowrap"><table class="dt"><caption>after SELECT</caption><tr><th>first_name</th><th>salary</th><th>monthly</th></tr><tr><td>Priya</td><td>250000</td><td>20833</td></tr><tr><td>Rahul</td><td>150000</td><td>12500</td></tr><tr><td>Asha</td><td>170000</td><td>14167</td></tr><tr><td>Vikram</td><td>120000</td><td>10000</td></tr><tr><td>Meena</td><td>120000</td><td>10000</td></tr><tr><td>Arjun</td><td>110000</td><td>9167</td></tr><tr><td>Kavya</td><td>75000</td><td>6250</td></tr><tr><td>Rohan</td><td>80000</td><td>6667</td></tr><tr><td>Neha</td><td>90000</td><td>7500</td></tr><tr><td>Gautam</td><td>95000</td><td>7917</td></tr></table></div></div>
+<p class="say" markdown="1"><code>SELECT first_name, salary, salary / 12 AS monthly</code> keeps only the listed columns and <b>computes</b> <code>monthly</code> once per row. The row count does not change: 10 rows in, 10 rows out.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-blue">SELECT</span><span class="ar"></span><span class="bx round c-ghost">DISTINCT</span></div><div class="dg-row"><code>SELECT dept_id FROM employees</code></div><div class="dg-row top nowrap"><table class="dt"><caption>SELECT dept_id</caption><tr><th>dept_id</th></tr><tr class="hl-x"><td><i>NULL</i></td></tr><tr class="hl-b"><td>1</td></tr><tr class="hl-b"><td>1</td></tr><tr class="hl-y"><td>2</td></tr><tr class="hl-y"><td>2</td></tr><tr class="hl-y"><td>2</td></tr><tr class="hl-g"><td>3</td></tr><tr class="hl-g"><td>3</td></tr><tr class="hl-g"><td>3</td></tr><tr class="hl-p"><td>4</td></tr></table></div></div>
+<p class="say" markdown="1">Now a different question: <i>which departments have staff?</i> <code>SELECT dept_id</code> alone gives 10 rows with repeats (same colour = same value).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">SELECT</span><span class="ar"></span><span class="bx round c-blue">DISTINCT</span></div><div class="dg-row"><code>SELECT DISTINCT dept_id FROM employees</code></div><div class="dg-row top nowrap"><table class="dt"><caption>SELECT DISTINCT dept_id</caption><tr><th>dept_id</th></tr><tr class="hl-x"><td><i>NULL</i></td></tr><tr class="hl-b"><td>1</td></tr><tr class="hl-y"><td>2</td></tr><tr class="hl-g"><td>3</td></tr><tr class="hl-p"><td>4</td></tr></table></div></div>
+<p class="say" markdown="1"><code>DISTINCT</code> collapses identical rows into one. 10 rows become 5. Notice <code>NULL</code> counts as one distinct value too.</p>
+</div>
+</div>
+
 ## The order SQL runs in (not the order you write it)
 
 You **write** a query in this order, but the database **runs** it in a different order. This explains many beginner errors, like "why can't I use my alias in WHERE?".
@@ -133,6 +162,72 @@ FROM employees;
 - SQL keywords are not case-sensitive (`select` = `SELECT`), but writing keywords in CAPITALS is a common convention.
 - One column per line makes changes and code reviews easier.
 - End statements with `;`.
+
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. A trailing comma before FROM
+
+The last column in the SELECT list must not have a comma after it. This is the most common syntax error of all.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name, last_name, FROM employees;</div>
+
+**✅ Right:** Remove the comma after the last column. Many people put commas at the *start* of lines so a stray one is easy to spot.
+
+<div class="sqlplay">SELECT first_name,
+       last_name
+FROM employees;</div>
+
+### 2. Forgetting a comma between columns
+
+Without the comma, SQL reads the second word as an **alias** for the first. No error, just a wrong result: you get one column called `last_name` holding first names!
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name last_name FROM employees;</div>
+
+**✅ Right:** Put the comma back:
+
+<div class="sqlplay">SELECT first_name, last_name FROM employees;</div>
+
+### 3. Integer division
+
+In SQLite, PostgreSQL and SQL Server, an integer divided by an integer gives an integer: `7 / 2` is `3`, not `3.5`.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT 7 / 2 AS result;</div>
+
+**✅ Right:** Make one side a decimal (`7.0 / 2` or `CAST(x AS DECIMAL)`).
+
+<div class="sqlplay">SELECT 7.0 / 2 AS result;</div>
+
+### 4. Thinking DISTINCT applies to one column
+
+`DISTINCT` works on the **whole row** of selected columns, not just the first one. With two columns you get unique *pairs*.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT DISTINCT dept_id, first_name FROM employees;</div>
+
+**✅ Right:** If you want unique departments, select only that column:
+
+<div class="sqlplay">SELECT DISTINCT dept_id FROM employees;</div>
+
+### 5. `SELECT *` in real pipelines
+
+`SELECT *` is great for exploring but risky in production: it reads columns you don't need (slow on wide warehouse tables) and breaks downstream code when someone adds a column. List the columns you need.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT * FROM orders;</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT order_id, customer_id, order_date FROM orders;</div>
 
 ## Practice
 
@@ -199,3 +294,34 @@ SELECT CITY, STATE FROM STATION;
 - `AS` gives aliases to columns and tables.
 - You can calculate new columns with expressions.
 - `DISTINCT` removes duplicate rows.
+
+### Cheat card
+
+```sql
+SELECT first_name AS name,             -- rename with AS
+       salary / 12.0 AS monthly,        -- calculate a new column
+       'active' AS status               -- a constant on every row
+FROM   employees;
+
+SELECT DISTINCT dept_id FROM employees; -- unique values (whole row)
+-- Runs as: FROM → SELECT → DISTINCT
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>How many rows does SELECT first_name FROM employees return compared with SELECT * FROM employees?</summary>
+
+The same number (10). SELECT chooses **columns**; it doesn't remove rows.
+</details>
+
+<details class="solution" markdown="1"><summary>Why can't you use the alias monthly in a WHERE clause of the same query?</summary>
+
+WHERE runs *before* SELECT, so the alias doesn't exist yet. Repeat the expression, or wrap the query in a subquery/CTE.
+</details>
+
+<details class="solution" markdown="1"><summary>What does SELECT DISTINCT dept_id, location return?</summary>
+
+Each unique **combination** of department and location, not unique departments.
+</details>

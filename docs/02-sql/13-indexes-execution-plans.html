@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › SQL Advanced</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="02-sql/13-indexes-execution-plans.html"><h1 id="indexes-execution-plans-query-tuning">Indexes, Execution Plans &amp; Query Tuning</h1>
 <p>You write <strong>what</strong> you want; the database's <strong>query optimizer</strong> decides <strong>how</strong> to get it. The "how" is the <strong>execution plan</strong>. Reading plans is how you find out why a query is slow.</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> an index is like the index at the back of a book. Instead of reading every page (a <em>scan</em>), the database looks up the value and jumps to the right rows (a <em>seek</em>). An execution plan is the database telling you <em>how</em> it intends to run your query, so you can see what's slow.</p>
+<p><strong>By the end you can:</strong> explain scans vs seeks, design a composite index, read a basic plan, and work through a tuning checklist. You'll also know why big warehouses like Fabric tune differently.</p>
+</div>
 <h2 id="how-a-query-is-executed">How a query is executed</h2>
 <div class="dg">
 <div class="dg-row nowrap">
@@ -239,6 +243,63 @@ GROUP BY c.name;</div>
 </tr>
 </tbody>
 </table>
+<h2 id="watch-a-plan-change">Watch a plan change</h2>
+<p>These plans are real output from the SQLite engine on the practice database.</p>
+<div class="walk" data-title="Reading a plan before and after an index">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-blue">your query</span><span class="ar"></span><span class="bx round c-ghost">plan without index</span><span class="ar"></span><span class="bx round c-ghost">add index</span><span class="ar"></span><span class="bx round c-ghost">plan with index</span></div>
+<div class="dg-row"><code>SELECT c.name, o.order_id FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.status = &#x27;pending&#x27;</code></div>
+</div>
+<p class="say">We want the names of customers with <b>pending</b> orders. Prefix any query with <code>EXPLAIN QUERY PLAN</code> (SQLite), <code>EXPLAIN</code> (PostgreSQL/MySQL) or use "Display Estimated Execution Plan" (SQL Server) to see how it will run.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">your query</span><span class="ar"></span><span class="bx round c-blue">plan without index</span><span class="ar"></span><span class="bx round c-ghost">add index</span><span class="ar"></span><span class="bx round c-ghost">plan with index</span></div>
+<div class="dg-row"><code>EXPLAIN QUERY PLAN SELECT c.name, o.order_id FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.status = &#x27;pending&#x27;</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>plan step</th>
+</tr>
+<tr class="hl-r">
+<td>SCAN o</td>
+</tr>
+<tr class="hl-g">
+<td>SEARCH c USING INTEGER PRIMARY KEY (rowid=?)</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say"><b>SCAN o</b> means "read every row of orders". Then for each order, <b>SEARCH c USING INTEGER PRIMARY KEY</b> jumps straight to the matching customer. On 12 rows that's fine; on 500 million rows the SCAN is the slow part.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">your query</span><span class="ar"></span><span class="bx round c-green">plan without index</span><span class="ar"></span><span class="bx round c-blue">add index</span><span class="ar"></span><span class="bx round c-ghost">plan with index</span></div>
+<div class="dg-row"><code>CREATE INDEX ix_orders_status ON orders(status);</code></div>
+</div>
+<p class="say">Create an index on the column we filter by. The database builds a sorted lookup structure (a B-tree) pointing to the rows.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">your query</span><span class="ar"></span><span class="bx round c-green">plan without index</span><span class="ar"></span><span class="bx round c-green">add index</span><span class="ar"></span><span class="bx round c-blue">plan with index</span></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>plan step</th>
+</tr>
+<tr class="hl-g">
+<td>SEARCH o USING INDEX ix_orders_status (status=?)</td>
+</tr>
+<tr class="hl-g">
+<td>SEARCH c USING INTEGER PRIMARY KEY (rowid=?)</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Now the plan says <b>SEARCH o USING INDEX</b>: it jumps to the "pending" entries only. Rule of thumb: SCAN on a big table inside a selective filter = look for a missing index.</p>
+</div>
+</div>
 <h2 id="query-tuning-checklist">Query tuning checklist</h2>
 <p><strong>1. Read less data</strong></p>
 <ul>
@@ -303,6 +364,34 @@ GROUP BY c.name;</div>
 </div>
 
 <p>These are covered in Processing at Scale and Warehouses &amp; Lakehouses.</p>
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p>Every query here really runs. Press <strong>Run</strong> on the wrong version to see the problem, then run the fix. (If you change data, press <strong>Reset DB</strong> afterwards.)</p>
+<h3 id="1-wrapping-the-indexed-column-in-a-function">1. Wrapping the indexed column in a function</h3>
+<p><code>WHERE UPPER(city) = 'PUNE'</code> or <code>WHERE YEAR(order_date) = 2024</code> can't use a plain index on that column, because the index stores the raw values. Rewrite as a range on the raw column.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">CREATE INDEX ix_od ON orders(order_date);
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE strftime('%Y', order_date) = '2024';</div>
+
+<p><strong>✅ Right:</strong> The range version can SEARCH the index:</p>
+<div class="sqlplay">CREATE INDEX IF NOT EXISTS ix_od ON orders(order_date);
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE order_date >= '2024-01-01' AND order_date &lt; '2025-01-01';</div>
+
+<h3 id="2-composite-index-in-the-wrong-column-order">2. Composite index in the wrong column order</h3>
+<p>An index on <code>(customer_id, order_date)</code> helps <code>WHERE customer_id = ?</code> and <code>WHERE customer_id = ? AND order_date &gt; ?</code>, but not <code>WHERE order_date &gt; ?</code> alone (the leftmost-prefix rule).</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">CREATE INDEX ix_c_d ON orders(customer_id, order_date);
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE order_date > '2024-03-01';</div>
+
+<p><strong>✅ Right:</strong> Filter on the leading column, or add an index that starts with order_date:</p>
+<div class="sqlplay">CREATE INDEX IF NOT EXISTS ix_c_d ON orders(customer_id, order_date);
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1 AND order_date > '2024-03-01';</div>
+
+<h3 id="3-indexing-everything">3. Indexing everything</h3>
+<p>Every index speeds up some reads but slows down every INSERT, UPDATE and DELETE, and takes storage. Index the columns you actually filter and join on.</p>
+<h3 id="4-leading-wildcard-in-like">4. Leading wildcard in LIKE</h3>
+<p><code>LIKE '%son'</code> can't use an index (the start of the value is unknown), so it scans. <code>LIKE 'Ra%'</code> can.</p>
+<h3 id="5-tuning-a-warehouse-like-an-oltp-database">5. Tuning a warehouse like an OLTP database</h3>
+<p>Fabric Warehouse, Snowflake and BigQuery store data in columns and don't use B-tree indexes. There you tune by selecting fewer columns, filtering early, partitioning/clustering, and keeping statistics fresh.</p>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-make-it-sargable-easy">1. Make it sargable <span class="tag easy">Easy</span></h4>
@@ -344,13 +433,37 @@ GROUP BY c.name;</div>
 <li>B-tree indexes turn scans into seeks; composite indexes follow the leftmost-prefix rule; indexes slow down writes.</li>
 <li>Keep predicates sargable; select fewer columns; filter early; avoid row-by-row logic.</li>
 <li>Columnar warehouses (like Fabric) rely on column pruning, file skipping and clustering rather than B-tree indexes.</li>
-</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/13-indexes-execution-plans.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/12-ddl-dml-transactions.html">← Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a><a class="next" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</ul>
+<h3 id="cheat-card">Cheat card</h3>
+<div class="highlight"><pre><span></span><code><span class="k">EXPLAIN</span><span class="w"> </span><span class="n">QUERY</span><span class="w"> </span><span class="n">PLAN</span><span class="w"> </span><span class="o">&lt;</span><span class="n">query</span><span class="o">&gt;</span><span class="w">      </span><span class="c1">-- SQLite      (SCAN = full read, SEARCH = index)</span>
+<span class="k">EXPLAIN</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">EXPLAIN</span><span class="w"> </span><span class="k">ANALYZE</span><span class="w"> </span><span class="o">&lt;</span><span class="n">query</span><span class="o">&gt;</span><span class="w">  </span><span class="c1">-- PostgreSQL</span>
+<span class="k">SET</span><span class="w"> </span><span class="n">SHOWPLAN_ALL</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">Ctrl</span><span class="o">+</span><span class="n">L</span><span class="w">       </span><span class="c1">-- SQL Server; Fabric: query insights views</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">ix_name</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">t</span><span class="p">(</span><span class="n">col1</span><span class="p">,</span><span class="w"> </span><span class="n">col2</span><span class="p">);</span><span class="w">  </span><span class="c1">-- leftmost-prefix rule</span>
+<span class="c1">-- sargable: WHERE col &gt;= x AND col &lt; y   not   WHERE f(col) = z</span>
+</code></pre></div>
+
+<h3 id="check-yourself">Check yourself</h3>
+<p>Answer in your head first, then open the answer.</p>
+<details class="solution">
+<summary>What's the difference between a scan and a seek?</summary>
+<p>A scan reads every row. A seek uses an index to jump straight to the matching rows.</p>
+</details>
+<details class="solution">
+<summary>Index on (a, b). Does it help WHERE b = 5?</summary>
+<p>Not as a seek. Only filters that start with the leftmost column <code>a</code> can seek into it.</p>
+</details>
+<details class="solution">
+<summary>Name a downside of indexes.</summary>
+<p>Slower writes (every INSERT/UPDATE/DELETE must update them) and extra storage.</p>
+</details></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/13-indexes-execution-plans.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/12-ddl-dml-transactions.html">← Creating &amp; Changing Data (DDL, DML, MERGE, Transactions)</a><a class="next" href="../02-sql/14-normalisation.html">Normalisation (1NF, 2NF, 3NF, BCNF) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#how-a-query-is-executed">How a query is executed</a></li>
 <li><a href="#indexes-the-books-index">Indexes: the book's index</a></li>
 <li><a href="#reading-execution-plans">Reading execution plans</a></li>
+<li><a href="#watch-a-plan-change">Watch a plan change</a></li>
 <li><a href="#query-tuning-checklist">Query tuning checklist</a></li>
 <li><a href="#analytics-warehouses-are-different">Analytics warehouses are different</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

@@ -8,6 +8,12 @@ time: 45 min
 
 `WHERE` keeps only the rows that match a condition.
 
+<div class="keyidea" markdown="1">
+**In plain English:** `WHERE` is a filter. It looks at each row, asks a yes/no question about it, and keeps only the rows where the answer is *yes*. It never changes columns, only which rows survive.
+
+**By the end you can:** combine conditions with AND/OR/NOT, use IN, BETWEEN and LIKE, and handle `NULL` correctly (the #1 source of silent bugs).
+</div>
+
 ```sql
 SELECT columns
 FROM table
@@ -185,6 +191,29 @@ To include him: `WHERE dept_id <> 1 OR dept_id IS NULL`.
 !!! warning "The NOT IN + NULL trap"
     `WHERE x NOT IN (1, 2, NULL)` returns **no rows at all**, because `x <> NULL` is unknown. Be careful when the list comes from a subquery that might contain NULLs. `NOT EXISTS` (subqueries lesson) is safer.
 
+## Watch NULL break a filter
+
+This is the classic trap. Step through and watch which row quietly vanishes.
+
+<div class="walk" data-title="WHERE dept_id &lt;&gt; 2: where did Gautam go?" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">FROM</span><span class="ar"></span><span class="bx round c-ghost">WHERE</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span></div><div class="dg-row top nowrap"><table class="dt"><caption>FROM employees</caption><tr><th>first_name</th><th>dept_id</th></tr><tr><td>Priya</td><td>1</td></tr><tr><td>Rahul</td><td>1</td></tr><tr><td>Asha</td><td>2</td></tr><tr><td>Vikram</td><td>2</td></tr><tr><td>Meena</td><td>2</td></tr><tr><td>Arjun</td><td>3</td></tr><tr><td>Kavya</td><td>3</td></tr><tr><td>Rohan</td><td>3</td></tr><tr><td>Neha</td><td>4</td></tr><tr><td>Gautam</td><td><i>NULL</i></td></tr></table></div></div>
+<p class="say" markdown="1">FROM hands all 10 employees to WHERE. Look at the last row: Gautam has <b>no department yet</b> (<code>NULL</code>).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-blue">WHERE</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span></div><div class="dg-row"><code>WHERE dept_id &lt;&gt; 2</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>dept_id</th><th>dept_id &lt;&gt; 2 ?</th></tr><tr class="hl-g"><td>Priya</td><td>1</td><td>TRUE</td></tr><tr class="hl-g"><td>Rahul</td><td>1</td><td>TRUE</td></tr><tr class="hl-r"><td>Asha</td><td>2</td><td>FALSE</td></tr><tr class="hl-r"><td>Vikram</td><td>2</td><td>FALSE</td></tr><tr class="hl-r"><td>Meena</td><td>2</td><td>FALSE</td></tr><tr class="hl-g"><td>Arjun</td><td>3</td><td>TRUE</td></tr><tr class="hl-g"><td>Kavya</td><td>3</td><td>TRUE</td></tr><tr class="hl-g"><td>Rohan</td><td>3</td><td>TRUE</td></tr><tr class="hl-g"><td>Neha</td><td>4</td><td>TRUE</td></tr><tr class="hl-y"><td>Gautam</td><td><i>NULL</i></td><td>UNKNOWN</td></tr></table></div></div>
+<p class="say" markdown="1">WHERE tests each row. Green = TRUE, red = FALSE. Gautam is <b>yellow</b>: <code>NULL &lt;&gt; 2</code> is not TRUE or FALSE but <b>UNKNOWN</b>, because "is an unknown department different from 2?" can't be answered.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-blue">SELECT</span></div><div class="dg-row top nowrap"><table class="dt"><caption>result: 6 rows</caption><tr><th>first_name</th><th>dept_id</th></tr><tr><td>Priya</td><td>1</td></tr><tr><td>Rahul</td><td>1</td></tr><tr><td>Arjun</td><td>3</td></tr><tr><td>Kavya</td><td>3</td></tr><tr><td>Rohan</td><td>3</td></tr><tr><td>Neha</td><td>4</td></tr></table></div></div>
+<p class="say" markdown="1">Only <b>TRUE</b> rows survive. UNKNOWN is thrown away exactly like FALSE, so Gautam silently disappears: 6 rows, not 7. This surprises almost everyone the first time.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-blue">SELECT</span></div><div class="dg-row"><code>WHERE dept_id &lt;&gt; 2 OR dept_id IS NULL</code></div><div class="dg-row top nowrap"><table class="dt"><caption>fixed: 7 rows</caption><tr><th>first_name</th><th>dept_id</th></tr><tr><td>Priya</td><td>1</td></tr><tr><td>Rahul</td><td>1</td></tr><tr><td>Arjun</td><td>3</td></tr><tr><td>Kavya</td><td>3</td></tr><tr><td>Rohan</td><td>3</td></tr><tr><td>Neha</td><td>4</td></tr><tr class="hl-y"><td>Gautam</td><td><i>NULL</i></td></tr></table></div></div>
+<p class="say" markdown="1">If you want "everyone not in department 2, including people with no department", say so: <code>WHERE dept_id &lt;&gt; 2 OR dept_id IS NULL</code>. Now 7 rows.</p>
+</div>
+</div>
+
 ## Logical order: WHERE runs before SELECT
 
 The database processes a query in this order (you write it differently!):
@@ -203,6 +232,77 @@ SELECT salary / 12 AS monthly FROM employees WHERE salary / 12 > 10000; -- works
 Replay the execution-order animation from the last lesson and focus on step 2 — watch WHERE test each row before any grouping or selecting happens:
 
 <div class="viz" data-viz="sql-exec-order"></div>
+
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. Writing `= NULL` instead of `IS NULL`
+
+`NULL` means *unknown*, so `email = NULL` is never TRUE, not even for rows that are NULL. You get zero rows and no error.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name FROM employees WHERE email = NULL;</div>
+
+**✅ Right:** Use `IS NULL` / `IS NOT NULL`:
+
+<div class="sqlplay">SELECT first_name FROM employees WHERE email IS NULL;</div>
+
+### 2. Mixing AND and OR without brackets
+
+`AND` is evaluated before `OR`. The query below reads as *dept 3 OR (dept 2 AND salary > 150000)*, so it returns every Sales employee regardless of salary.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name, dept_id, salary FROM employees
+WHERE dept_id = 3 OR dept_id = 2 AND salary > 150000;</div>
+
+**✅ Right:** Add brackets to say what you mean (or use `dept_id IN (2, 3)`). Now only Asha qualifies:
+
+<div class="sqlplay">SELECT first_name, dept_id, salary FROM employees
+WHERE (dept_id = 3 OR dept_id = 2) AND salary > 150000;</div>
+
+### 3. NOT IN with a NULL in the list
+
+If the list contains a NULL, `NOT IN` returns **no rows at all**: `x <> NULL` is UNKNOWN for every row. This often happens when the list comes from a subquery.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name FROM employees
+WHERE dept_id NOT IN (SELECT dept_id FROM employees WHERE emp_id IN (1, 10));</div>
+
+**✅ Right:** Filter NULLs out of the subquery, or use `NOT EXISTS`:
+
+<div class="sqlplay">SELECT first_name FROM employees
+WHERE dept_id NOT IN (SELECT dept_id FROM employees WHERE emp_id IN (1, 10) AND dept_id IS NOT NULL);</div>
+
+### 4. BETWEEN with dates and times
+
+`BETWEEN` includes both ends. With a timestamp column, `BETWEEN '2024-01-01' AND '2024-01-31'` misses everything after midnight on the 31st. A half-open range is safer.
+
+**❌ Wrong:**
+
+<div class="sqlplay">-- an order placed at 2:30 pm on 31 January
+SELECT ts FROM (SELECT '2024-01-31 14:30:00' AS ts)
+WHERE ts BETWEEN '2024-01-01' AND '2024-01-31';</div>
+
+**✅ Right:** No rows! Prefer `>= start AND < next_start`. It works for dates and timestamps alike:
+
+<div class="sqlplay">SELECT ts FROM (SELECT '2024-01-31 14:30:00' AS ts)
+WHERE ts >= '2024-01-01' AND ts &lt; '2024-02-01';</div>
+
+### 5. Using an alias in WHERE
+
+WHERE runs before SELECT, so aliases don't exist yet. (SQLite allows it as a quirk; PostgreSQL, SQL Server and Fabric throw an error.)
+
+**❌ Wrong:**
+
+<div class="sqlplay">-- fails on most databases:
+-- SELECT salary / 12 AS monthly FROM employees WHERE monthly > 10000;
+SELECT first_name, salary / 12 AS monthly FROM employees WHERE salary / 12 > 10000;</div>
+
+Repeat the expression (as above) or filter in an outer query/CTE.
 
 ## Practice
 
@@ -311,3 +411,34 @@ WHERE area >= 3000000 OR population >= 25000000;
 - `IN` for lists, `BETWEEN` for inclusive ranges, `LIKE` with `%` and `_` for patterns.
 - NULL needs `IS NULL` / `IS NOT NULL`; comparisons with NULL are unknown.
 - `WHERE` runs before `SELECT`, so it can't see column aliases.
+
+### Cheat card
+
+```sql
+WHERE salary > 100000                     -- = <> < > <= >=
+WHERE dept_id IN (1, 2)                   -- any of a list
+WHERE hire_date >= '2020-01-01'
+  AND hire_date <  '2021-01-01'           -- half-open date range
+WHERE name LIKE 'A%'                      -- % = any text, _ = one char
+WHERE email IS NULL                       -- never = NULL
+WHERE (a OR b) AND c                      -- brackets around OR
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>Why does WHERE dept_id &lt;&gt; 2 not return employees with no department?</summary>
+
+For them, `NULL <> 2` is UNKNOWN, and WHERE keeps only TRUE rows. Add `OR dept_id IS NULL`.
+</details>
+
+<details class="solution" markdown="1"><summary>Is BETWEEN 1 AND 5 inclusive?</summary>
+
+Yes, both 1 and 5 are included.
+</details>
+
+<details class="solution" markdown="1"><summary>Which is evaluated first, AND or OR?</summary>
+
+AND. Use brackets whenever you mix them.
+</details>

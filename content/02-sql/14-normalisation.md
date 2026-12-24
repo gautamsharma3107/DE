@@ -8,6 +8,12 @@ time: 50 min
 
 **Normalisation** is organising tables so each fact is stored **once**. It prevents data from getting out of sync. It's how operational databases (**OLTP**: apps, websites, billing systems) are designed.
 
+<div class="keyidea" markdown="1">
+**In plain English:** normalisation means *store each fact once*. If a department's location is written on every employee row, then moving the department means editing many rows, and missing one makes your data disagree with itself. Splitting data into well-keyed tables prevents that. Warehouses later *de*-normalise on purpose for speed.
+
+**By the end you can:** spot the update/insert/delete anomalies, normalise a table to 1NF, 2NF and 3NF, and explain when denormalising is the right call.
+</div>
+
 ## The problem: one big messy table
 
 Imagine orders stored in a single spreadsheet-like table:
@@ -147,6 +153,25 @@ In practice, getting to 3NF is the goal for OLTP; BCNF is good to know for inter
 | 3NF | 2NF + no transitive dependency between non-key columns | Customer data repeated per order |
 | BCNF | Every determinant is a candidate key | Rare overlapping-key cases |
 
+## Watch a JOIN rebuild the wide view
+
+Normalised does not mean inconvenient: one JOIN gives you the wide view back.
+
+<div class="walk" data-title="Normalised tables, and how a JOIN rebuilds the &quot;big table&quot; view" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">normalised tables</span><span class="ar"></span><span class="bx round c-ghost">JOIN</span><span class="ar"></span><span class="bx round c-ghost">flat view</span></div><div class="dg-row top"><table class="dt"><caption>employees</caption><tr><th>emp_id</th><th>first_name</th><th>dept_id</th></tr><tr><td>1</td><td>Priya</td><td>1</td></tr><tr><td>2</td><td>Rahul</td><td>1</td></tr><tr><td>3</td><td>Asha</td><td>2</td></tr><tr><td>4</td><td>Vikram</td><td>2</td></tr><tr><td>5</td><td>Meena</td><td>2</td></tr></table><table class="dt"><caption>departments</caption><tr><th>dept_id</th><th>dept_name</th><th>location</th></tr><tr><td>1</td><td>Engineering</td><td>Bengaluru</td></tr><tr><td>2</td><td>Data</td><td>Pune</td></tr></table></div></div>
+<p class="say" markdown="1">In a normalised design every fact is stored <b>once</b>. The department name "Data" lives in one row of <code>departments</code>, not on every employee.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">normalised tables</span><span class="ar"></span><span class="bx round c-blue">JOIN</span><span class="ar"></span><span class="bx round c-ghost">flat view</span></div><div class="dg-row"><code>JOIN departments d ON d.dept_id = e.dept_id</code></div><div class="dg-row top"><table class="dt"><caption>employees</caption><tr><th>emp_id</th><th>first_name</th><th>dept_id</th></tr><tr class="hl-b"><td>1</td><td>Priya</td><td>1</td></tr><tr class="hl-b"><td>2</td><td>Rahul</td><td>1</td></tr><tr class="hl-y"><td>3</td><td>Asha</td><td>2</td></tr><tr class="hl-y"><td>4</td><td>Vikram</td><td>2</td></tr><tr class="hl-y"><td>5</td><td>Meena</td><td>2</td></tr></table><table class="dt"><caption>departments</caption><tr><th>dept_id</th><th>dept_name</th><th>location</th></tr><tr class="hl-b"><td>1</td><td>Engineering</td><td>Bengaluru</td></tr><tr class="hl-y"><td>2</td><td>Data</td><td>Pune</td></tr></table></div></div>
+<p class="say" markdown="1">The <code>dept_id</code> key links them. A JOIN follows each employee's key to the matching department row.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">normalised tables</span><span class="ar"></span><span class="bx round c-green">JOIN</span><span class="ar"></span><span class="bx round c-blue">flat view</span></div><div class="dg-row top nowrap"><table class="dt"><caption>joined view</caption><tr><th>emp_id</th><th>first_name</th><th>dept_name</th><th>location</th></tr><tr class="hl-b"><td>1</td><td>Priya</td><td>Engineering</td><td>Bengaluru</td></tr><tr class="hl-b"><td>2</td><td>Rahul</td><td>Engineering</td><td>Bengaluru</td></tr><tr class="hl-y"><td>3</td><td>Asha</td><td>Data</td><td>Pune</td></tr><tr class="hl-y"><td>4</td><td>Vikram</td><td>Data</td><td>Pune</td></tr><tr class="hl-y"><td>5</td><td>Meena</td><td>Data</td><td>Pune</td></tr></table></div></div>
+<p class="say" markdown="1">You get the convenient wide view whenever you need it, without storing "Pune" five times. To move the Data team to Hyderabad you update <b>one</b> row, and every query sees it. That's the whole point of normalising.</p>
+</div>
+</div>
+
 ## Denormalisation: breaking the rules on purpose
 
 Normalised schemas are great for **writing** (many small, consistent updates) but need many joins for **reading**. Analytics systems (**OLAP**: warehouses, dashboards) mostly read large amounts of data, so they deliberately **denormalise**: they copy descriptive data into fewer, wider tables to reduce joins.
@@ -167,6 +192,46 @@ The next lesson covers the star schema, the standard way to denormalise for anal
 </div>
 <div class="dg-cap">A data engineer's job is often to move data <b>from</b> the left design <b>to</b> the right one: extract from normalised app databases, reshape into analytics-friendly tables.</div>
 </div>
+
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. Seeing the update anomaly for yourself
+
+Here is a denormalised copy where the department location is repeated on every employee. We "move" the Data team to Hyderabad but only update one row. Now the table disagrees with itself.
+
+**❌ Wrong:**
+
+<div class="sqlplay">DROP TABLE IF EXISTS emp_flat;
+CREATE TABLE emp_flat AS
+  SELECT e.emp_id, e.first_name, d.dept_name, d.location
+  FROM employees e JOIN departments d ON d.dept_id = e.dept_id;
+UPDATE emp_flat SET location = 'Hyderabad' WHERE emp_id = 3;
+SELECT * FROM emp_flat WHERE dept_name = 'Data';</div>
+
+**✅ Right:** In the normalised design the location lives in one row, so one update fixes it everywhere:
+
+<div class="sqlplay">UPDATE departments SET location = 'Hyderabad' WHERE dept_id = 2;
+SELECT e.first_name, d.dept_name, d.location
+FROM employees e JOIN departments d ON d.dept_id = e.dept_id
+WHERE d.dept_id = 2;</div>
+
+### 2. Storing lists in one column
+
+`'Laptop, Mouse'` in a single cell breaks 1NF. You can't index it, join on it or count items without string hacks. Use one row per item (like `order_items`).
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT 101 AS order_id, 'Laptop, Mouse' AS products;   -- not 1NF</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT oi.order_id, p.product_name FROM order_items oi JOIN products p USING (product_id) WHERE oi.order_id = 101;</div>
+
+### 3. Normalising a reporting model
+
+Star schemas in Fabric/Power BI are *deliberately* denormalised dimensions. Normalising them into snowflakes adds joins and slows reports. Normalise systems that write (OLTP); denormalise models that read (OLAP).
 
 ## Practice
 
@@ -214,3 +279,32 @@ enrolments(student_id FK, course_id FK, grade)  PK = (student_id, course_id)
 - Normalisation removes duplication and update/insert/delete anomalies.
 - 1NF atomic values; 2NF no partial dependencies; 3NF no transitive dependencies; BCNF every determinant is a key.
 - OLTP systems normalise; OLAP systems denormalise for fast reads.
+
+### Cheat card
+
+```sql
+1NF  atomic values, no repeating groups, has a key
+2NF  1NF + every non-key column depends on the WHOLE key  (matters for composite keys)
+3NF  2NF + no non-key column depends on another non-key column
+     "Every column depends on the key, the whole key, and nothing but the key."
+OLTP (apps): normalise.  OLAP (warehouses / star schemas): denormalise dimensions.
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>A table has key (order_id, product_id) and a column product_name. Which normal form does it break?</summary>
+
+2NF: product_name depends on only part of the key (product_id).
+</details>
+
+<details class="solution" markdown="1"><summary>employees has dept_id and dept_location. Which normal form does that break?</summary>
+
+3NF: dept_location depends on dept_id, a non-key column (a transitive dependency).
+</details>
+
+<details class="solution" markdown="1"><summary>Name the three anomalies normalisation prevents.</summary>
+
+Update anomaly, insert anomaly, delete anomaly.
+</details>

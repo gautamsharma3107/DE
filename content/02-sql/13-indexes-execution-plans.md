@@ -8,6 +8,12 @@ time: 60 min
 
 You write **what** you want; the database's **query optimizer** decides **how** to get it. The "how" is the **execution plan**. Reading plans is how you find out why a query is slow.
 
+<div class="keyidea" markdown="1">
+**In plain English:** an index is like the index at the back of a book. Instead of reading every page (a *scan*), the database looks up the value and jumps to the right rows (a *seek*). An execution plan is the database telling you *how* it intends to run your query, so you can see what's slow.
+
+**By the end you can:** explain scans vs seeks, design a composite index, read a basic plan, and work through a tuning checklist. You'll also know why big warehouses like Fabric tune differently.
+</div>
+
 ## How a query is executed
 
 <div class="dg">
@@ -140,6 +146,29 @@ Plans are trees; read them **from the innermost/bottom operation up**. What to l
 | Sort | Sorting rows | Large sorts, especially spilling to disk |
 | Estimated vs actual rows | | Big difference → stale statistics or a tricky predicate |
 
+## Watch a plan change
+
+These plans are real output from the SQLite engine on the practice database.
+
+<div class="walk" data-title="Reading a plan before and after an index" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">your query</span><span class="ar"></span><span class="bx round c-ghost">plan without index</span><span class="ar"></span><span class="bx round c-ghost">add index</span><span class="ar"></span><span class="bx round c-ghost">plan with index</span></div><div class="dg-row"><code>SELECT c.name, o.order_id FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.status = &#x27;pending&#x27;</code></div></div>
+<p class="say" markdown="1">We want the names of customers with <b>pending</b> orders. Prefix any query with <code>EXPLAIN QUERY PLAN</code> (SQLite), <code>EXPLAIN</code> (PostgreSQL/MySQL) or use "Display Estimated Execution Plan" (SQL Server) to see how it will run.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">your query</span><span class="ar"></span><span class="bx round c-blue">plan without index</span><span class="ar"></span><span class="bx round c-ghost">add index</span><span class="ar"></span><span class="bx round c-ghost">plan with index</span></div><div class="dg-row"><code>EXPLAIN QUERY PLAN SELECT c.name, o.order_id FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.status = &#x27;pending&#x27;</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>plan step</th></tr><tr class="hl-r"><td>SCAN o</td></tr><tr class="hl-g"><td>SEARCH c USING INTEGER PRIMARY KEY (rowid=?)</td></tr></table></div></div>
+<p class="say" markdown="1"><b>SCAN o</b> means "read every row of orders". Then for each order, <b>SEARCH c USING INTEGER PRIMARY KEY</b> jumps straight to the matching customer. On 12 rows that's fine; on 500 million rows the SCAN is the slow part.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">your query</span><span class="ar"></span><span class="bx round c-green">plan without index</span><span class="ar"></span><span class="bx round c-blue">add index</span><span class="ar"></span><span class="bx round c-ghost">plan with index</span></div><div class="dg-row"><code>CREATE INDEX ix_orders_status ON orders(status);</code></div></div>
+<p class="say" markdown="1">Create an index on the column we filter by. The database builds a sorted lookup structure (a B-tree) pointing to the rows.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">your query</span><span class="ar"></span><span class="bx round c-green">plan without index</span><span class="ar"></span><span class="bx round c-green">add index</span><span class="ar"></span><span class="bx round c-blue">plan with index</span></div><div class="dg-row top nowrap"><table class="dt"><tr><th>plan step</th></tr><tr class="hl-g"><td>SEARCH o USING INDEX ix_orders_status (status=?)</td></tr><tr class="hl-g"><td>SEARCH c USING INTEGER PRIMARY KEY (rowid=?)</td></tr></table></div></div>
+<p class="say" markdown="1">Now the plan says <b>SEARCH o USING INDEX</b>: it jumps to the "pending" entries only. Rule of thumb: SCAN on a big table inside a selective filter = look for a missing index.</p>
+</div>
+</div>
+
 ## Query tuning checklist
 
 **1. Read less data**
@@ -210,6 +239,50 @@ Columnar warehouses (Fabric Warehouse, Snowflake, BigQuery, Redshift, Databricks
 
 These are covered in Processing at Scale and Warehouses & Lakehouses.
 
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. Wrapping the indexed column in a function
+
+`WHERE UPPER(city) = 'PUNE'` or `WHERE YEAR(order_date) = 2024` can't use a plain index on that column, because the index stores the raw values. Rewrite as a range on the raw column.
+
+**❌ Wrong:**
+
+<div class="sqlplay">CREATE INDEX ix_od ON orders(order_date);
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE strftime('%Y', order_date) = '2024';</div>
+
+**✅ Right:** The range version can SEARCH the index:
+
+<div class="sqlplay">CREATE INDEX IF NOT EXISTS ix_od ON orders(order_date);
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE order_date >= '2024-01-01' AND order_date &lt; '2025-01-01';</div>
+
+### 2. Composite index in the wrong column order
+
+An index on `(customer_id, order_date)` helps `WHERE customer_id = ?` and `WHERE customer_id = ? AND order_date > ?`, but not `WHERE order_date > ?` alone (the leftmost-prefix rule).
+
+**❌ Wrong:**
+
+<div class="sqlplay">CREATE INDEX ix_c_d ON orders(customer_id, order_date);
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE order_date > '2024-03-01';</div>
+
+**✅ Right:** Filter on the leading column, or add an index that starts with order_date:
+
+<div class="sqlplay">CREATE INDEX IF NOT EXISTS ix_c_d ON orders(customer_id, order_date);
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1 AND order_date > '2024-03-01';</div>
+
+### 3. Indexing everything
+
+Every index speeds up some reads but slows down every INSERT, UPDATE and DELETE, and takes storage. Index the columns you actually filter and join on.
+
+### 4. Leading wildcard in LIKE
+
+`LIKE '%son'` can't use an index (the start of the value is unknown), so it scans. `LIKE 'Ra%'` can.
+
+### 5. Tuning a warehouse like an OLTP database
+
+Fabric Warehouse, Snowflake and BigQuery store data in columns and don't use B-tree indexes. There you tune by selecting fewer columns, filtering early, partitioning/clustering, and keeping statistics fresh.
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -260,3 +333,32 @@ Before: `SCAN order_items` (every row). The table's primary key is `(order_id, p
 - B-tree indexes turn scans into seeks; composite indexes follow the leftmost-prefix rule; indexes slow down writes.
 - Keep predicates sargable; select fewer columns; filter early; avoid row-by-row logic.
 - Columnar warehouses (like Fabric) rely on column pruning, file skipping and clustering rather than B-tree indexes.
+
+### Cheat card
+
+```sql
+EXPLAIN QUERY PLAN <query>      -- SQLite      (SCAN = full read, SEARCH = index)
+EXPLAIN / EXPLAIN ANALYZE <query>  -- PostgreSQL
+SET SHOWPLAN_ALL ON / Ctrl+L       -- SQL Server; Fabric: query insights views
+CREATE INDEX ix_name ON t(col1, col2);  -- leftmost-prefix rule
+-- sargable: WHERE col >= x AND col < y   not   WHERE f(col) = z
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>What's the difference between a scan and a seek?</summary>
+
+A scan reads every row. A seek uses an index to jump straight to the matching rows.
+</details>
+
+<details class="solution" markdown="1"><summary>Index on (a, b). Does it help WHERE b = 5?</summary>
+
+Not as a seek. Only filters that start with the leftmost column `a` can seek into it.
+</details>
+
+<details class="solution" markdown="1"><summary>Name a downside of indexes.</summary>
+
+Slower writes (every INSERT/UPDATE/DELETE must update them) and extra storage.
+</details>

@@ -8,6 +8,12 @@ time: 75 min
 
 **Dimensional modelling** (from Ralph Kimball) is the standard way to design analytics tables in a data warehouse or lakehouse. Power BI, and therefore Microsoft Fabric's semantic models, are built around it.
 
+<div class="keyidea" markdown="1">
+**In plain English:** a star schema is how warehouses organise data for reporting. A central **fact table** records events with numbers (sales, quantities). Around it sit **dimension tables** that describe the who/what/when/where (customer, product, date). Reports join the fact to dimensions and add up the numbers.
+
+**By the end you can:** pick a grain, design fact and dimension tables, use surrogate keys and a date dimension, and handle changing dimensions with SCD types 1 and 2.
+</div>
+
 ## Facts and dimensions
 
 Think of any business question: "**Revenue** by **product category** by **month** in **Mumbai**."
@@ -56,6 +62,29 @@ Why analysts love it:
 - **Simple**: every question is "fact JOIN some dimensions GROUP BY attributes".
 - **Fast**: few joins, and dimensions are small.
 - **BI-friendly**: Power BI relationships map 1:1 to it.
+
+## Watch a star query run
+
+The fact table holds the numbers; the dimensions add the words you group by.
+
+<div class="walk" data-title="A star-schema query: fact → dimensions → totals" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">fact rows</span><span class="ar"></span><span class="bx round c-ghost">join dim_product</span><span class="ar"></span><span class="bx round c-ghost">join dim_date</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">result</span></div><div class="dg-row top nowrap"><table class="dt"><caption>fact_sales</caption><tr><th>order_id</th><th>date_key</th><th>product_key</th><th>quantity</th><th>revenue</th></tr><tr><td>101</td><td>2024-01-03</td><td>1</td><td>2</td><td>110000</td></tr><tr><td>101</td><td>2024-01-03</td><td>4</td><td>2</td><td>1400</td></tr><tr><td>102</td><td>2024-01-09</td><td>3</td><td>1</td><td>1500</td></tr><tr><td>103</td><td>2024-01-17</td><td>2</td><td>3</td><td>36000</td></tr><tr><td>103</td><td>2024-01-17</td><td>3</td><td>3</td><td>4500</td></tr><tr><td>105</td><td>2024-02-14</td><td>5</td><td>1</td><td>8500</td></tr><tr><td>105</td><td>2024-02-14</td><td>4</td><td>1</td><td>700</td></tr><tr><td>106</td><td>2024-02-20</td><td>1</td><td>5</td><td>275000</td></tr><tr><td colspan="5">… 9 more rows</td></tr></table></div></div>
+<p class="say" markdown="1">Here <code>order_items</code> plays the <b>fact table</b>: one row per product per order (the grain), with numbers you can add up (<code>quantity</code>, <code>revenue</code>) and keys pointing at dimensions.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">fact rows</span><span class="ar"></span><span class="bx round c-blue">join dim_product</span><span class="ar"></span><span class="bx round c-ghost">join dim_date</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">result</span></div><div class="dg-row"><code>JOIN dim_product p ON p.product_key = f.product_key</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>order_id</th><th>category</th><th>revenue</th></tr><tr class="hl-b"><td>101</td><td>Electronics</td><td>110000</td></tr><tr class="hl-y"><td>101</td><td>Accessories</td><td>1400</td></tr><tr class="hl-y"><td>102</td><td>Accessories</td><td>1500</td></tr><tr class="hl-b"><td>103</td><td>Electronics</td><td>36000</td></tr><tr class="hl-y"><td>103</td><td>Accessories</td><td>4500</td></tr><tr class="hl-g"><td>105</td><td>Furniture</td><td>8500</td></tr><tr class="hl-y"><td>105</td><td>Accessories</td><td>700</td></tr><tr class="hl-b"><td>106</td><td>Electronics</td><td>275000</td></tr><tr><td colspan="3">… 9 more rows</td></tr></table></div></div>
+<p class="say" markdown="1">Join to <b>dim_product</b> to swap the key for descriptive words like <code>category</code>.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">fact rows</span><span class="ar"></span><span class="bx round c-green">join dim_product</span><span class="ar"></span><span class="bx round c-blue">join dim_date</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">result</span></div><div class="dg-row"><code>JOIN dim_date d ON d.date_key = f.date_key</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>order_id</th><th>category</th><th>month</th><th>revenue</th></tr><tr class="hl-b"><td>101</td><td>Electronics</td><td>2024-01</td><td>110000</td></tr><tr class="hl-y"><td>101</td><td>Accessories</td><td>2024-01</td><td>1400</td></tr><tr class="hl-y"><td>102</td><td>Accessories</td><td>2024-01</td><td>1500</td></tr><tr class="hl-b"><td>103</td><td>Electronics</td><td>2024-01</td><td>36000</td></tr><tr class="hl-y"><td>103</td><td>Accessories</td><td>2024-01</td><td>4500</td></tr><tr class="hl-g"><td>105</td><td>Furniture</td><td>2024-02</td><td>8500</td></tr><tr class="hl-y"><td>105</td><td>Accessories</td><td>2024-02</td><td>700</td></tr><tr class="hl-b"><td>106</td><td>Electronics</td><td>2024-02</td><td>275000</td></tr><tr><td colspan="4">… 9 more rows</td></tr></table></div></div>
+<p class="say" markdown="1">Join to <b>dim_date</b> for the month. (A real date dimension has one row per day with month, quarter, weekday, holiday flags…)</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">fact rows</span><span class="ar"></span><span class="bx round c-green">join dim_product</span><span class="ar"></span><span class="bx round c-green">join dim_date</span><span class="ar"></span><span class="bx round c-green">GROUP BY</span><span class="ar"></span><span class="bx round c-blue">result</span></div><div class="dg-row top nowrap"><table class="dt"><caption>revenue by month and category</caption><tr><th>month</th><th>category</th><th>revenue</th></tr><tr class="hl-y"><td>2024-01</td><td>Accessories</td><td>7400</td></tr><tr class="hl-b"><td>2024-01</td><td>Electronics</td><td>146000</td></tr><tr class="hl-y"><td>2024-02</td><td>Accessories</td><td>700</td></tr><tr class="hl-b"><td>2024-02</td><td>Electronics</td><td>335000</td></tr><tr class="hl-g"><td>2024-02</td><td>Furniture</td><td>8500</td></tr><tr class="hl-y"><td>2024-03</td><td>Accessories</td><td>4400</td></tr><tr class="hl-b"><td>2024-03</td><td>Electronics</td><td>67000</td></tr><tr class="hl-g"><td>2024-03</td><td>Furniture</td><td>17000</td></tr><tr class="hl-y"><td>2024-04</td><td>Accessories</td><td>6000</td></tr><tr class="hl-b"><td>2024-04</td><td>Electronics</td><td>24000</td></tr><tr class="hl-g"><td>2024-04</td><td>Furniture</td><td>34000</td></tr></table></div></div>
+<p class="say" markdown="1">GROUP BY the dimension columns and SUM the fact column. This "join the star, group by dimension attributes, sum the measures" shape is 90% of BI queries.</p>
+</div>
+</div>
 
 ## Snowflake schema
 
@@ -281,6 +310,34 @@ Lakehouses (including Fabric) usually organise data in layers:
 
 The star schema lives in **Gold**. You'll build this end to end in later sections.
 
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. Mixing grains in one fact table
+
+If some rows are per order and others per order line, any SUM double counts. Decide the grain ("one row per order line") and stick to it. Put different grains in different fact tables.
+
+### 2. Summing a non-additive measure
+
+Prices, ratios and balances can't simply be added. Summing `unit_price` across lines gives a meaningless number; sum `quantity * unit_price` instead, or average the ratio carefully.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT SUM(p.unit_price) AS meaningless FROM order_items oi JOIN products p USING (product_id);</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT SUM(oi.quantity * p.unit_price) AS revenue FROM order_items oi JOIN products p USING (product_id);</div>
+
+### 3. Joining facts to an SCD2 dimension on the natural key
+
+An SCD2 dimension has several rows per customer (one per version). Joining on `customer_id` instead of the surrogate key multiplies fact rows. Join on the surrogate key, or on the natural key **plus** the date range / `is_current` flag.
+
+### 4. Dropping facts with no matching dimension
+
+An INNER JOIN to a dimension silently drops facts whose key is missing (late-arriving dimension rows). Point unknown keys at a special "Unknown" dimension row (key -1) so totals still add up.
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -347,3 +404,33 @@ SELECT segment, product_name, revenue FROM ranked WHERE rnk = 1;
 - Decide the **grain** first; use surrogate keys; always have a date dimension.
 - SCD Type 1 overwrites, Type 2 adds versioned rows (`valid_from`, `valid_to`, `is_current`).
 - Star schemas live in the Gold layer of a medallion lakehouse.
+
+### Cheat card
+
+```sql
+grain       = what ONE fact row means (decide first!)
+fact        = keys + numeric measures (additive / semi-additive / non-additive)
+dimension   = surrogate key + descriptive attributes (wide, denormalised)
+SCD 1       = overwrite (no history)
+SCD 2       = new row per change: valid_from, valid_to, is_current
+query shape = FROM fact JOIN dims GROUP BY dim attributes SUM(measures)
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>What's the first decision when designing a fact table?</summary>
+
+The **grain**: what one row represents.
+</details>
+
+<details class="solution" markdown="1"><summary>Why use a surrogate key in a dimension?</summary>
+
+It's stable and compact, independent of source systems, and lets SCD2 keep several versions of the same natural key.
+</details>
+
+<details class="solution" markdown="1"><summary>SCD1 vs SCD2?</summary>
+
+SCD1 overwrites the old value (no history). SCD2 adds a new row and closes the old one, keeping full history.
+</details>

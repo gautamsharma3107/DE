@@ -8,11 +8,40 @@ time: self-paced
 
 A blank editor on the practice database. Write anything you like. Several statements separated by `;` are fine; every result is shown.
 
+<div class="keyidea" markdown="1">
+**In plain English:** this page is your sandbox. Type any SQL against the practice database and press Run. Nothing you do here can break anything: *Reset DB* restores the original data.
+
+**Best way to use it:** build every query in small steps and run after each one, exactly like the walkthrough below.
+</div>
+
 <div class="sqlplay">-- Tables: departments, employees, customers, products, orders, order_items
 -- Tip: list every table and its columns
 SELECT name, sql FROM sqlite_master WHERE type = 'table';</div>
 
 <div class="sqlplay">SELECT * FROM orders LIMIT 5;</div>
+
+## Watch a query get built step by step
+
+Don't write a 20-line query in one go. Grow it a clause at a time and look at the rows after each step.
+
+<div class="walk" data-title="Build any query in small steps: top 3 cities by delivered revenue" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">FROM + JOIN</span><span class="ar"></span><span class="bx round c-ghost">WHERE</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY + LIMIT</span></div><div class="dg-row"><code>FROM orders o JOIN customers c USING (customer_id) JOIN order_items oi USING (order_id) JOIN products p USING (product_id)</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>order_id</th><th>city</th><th>status</th><th>line_value</th></tr><tr><td>101</td><td>Mumbai</td><td>delivered</td><td>110000</td></tr><tr><td>101</td><td>Mumbai</td><td>delivered</td><td>1400</td></tr><tr><td>102</td><td>Delhi</td><td>delivered</td><td>1500</td></tr><tr><td>103</td><td>Mumbai</td><td>delivered</td><td>36000</td></tr><tr><td>103</td><td>Mumbai</td><td>delivered</td><td>4500</td></tr><tr><td>104</td><td>Bengaluru</td><td>cancelled</td><td>55000</td></tr><tr><td>105</td><td>Hyderabad</td><td>delivered</td><td>8500</td></tr><tr><td>105</td><td>Hyderabad</td><td>delivered</td><td>700</td></tr><tr><td colspan="4">… 10 more rows</td></tr></table></div></div>
+<p class="say" markdown="1">Start with FROM and the joins, and SELECT a few raw columns. Run it. Do the rows look right? (Check the row count: one row per order item.)</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM + JOIN</span><span class="ar"></span><span class="bx round c-blue">WHERE</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY + LIMIT</span></div><div class="dg-row"><code>WHERE o.status = &#x27;delivered&#x27;</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>order_id</th><th>city</th><th>status</th><th>line_value</th></tr><tr class="hl-g"><td>101</td><td>Mumbai</td><td>delivered</td><td>110000</td></tr><tr class="hl-g"><td>101</td><td>Mumbai</td><td>delivered</td><td>1400</td></tr><tr class="hl-g"><td>102</td><td>Delhi</td><td>delivered</td><td>1500</td></tr><tr class="hl-g"><td>103</td><td>Mumbai</td><td>delivered</td><td>36000</td></tr><tr class="hl-g"><td>103</td><td>Mumbai</td><td>delivered</td><td>4500</td></tr><tr class="hl-g"><td>105</td><td>Hyderabad</td><td>delivered</td><td>8500</td></tr><tr class="hl-g"><td>105</td><td>Hyderabad</td><td>delivered</td><td>700</td></tr><tr class="hl-g"><td>107</td><td>Delhi</td><td>delivered</td><td>1400</td></tr><tr><td colspan="4">… 5 more rows</td></tr></table></div></div>
+<p class="say" markdown="1">Add WHERE and run again. Only delivered orders remain.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM + JOIN</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-blue">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY + LIMIT</span></div><div class="dg-row"><code>GROUP BY c.city</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>city</th><th>revenue</th></tr><tr><td>Bengaluru</td><td>24000</td></tr><tr><td>Delhi</td><td>17900</td></tr><tr><td>Hyderabad</td><td>9200</td></tr><tr><td>Mumbai</td><td>151900</td></tr><tr><td>Pune</td><td>40000</td></tr></table></div></div>
+<p class="say" markdown="1">Add GROUP BY and the aggregate. One row per city now.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM + JOIN</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-green">GROUP BY</span><span class="ar"></span><span class="bx round c-blue">ORDER BY + LIMIT</span></div><div class="dg-row"><code>ORDER BY revenue DESC LIMIT 3</code></div><div class="dg-row top nowrap"><table class="dt"><caption>result</caption><tr><th>city</th><th>revenue</th></tr><tr><td>Mumbai</td><td>151900</td></tr><tr><td>Pune</td><td>40000</td></tr><tr><td>Bengaluru</td><td>24000</td></tr></table></div></div>
+<p class="say" markdown="1">Finally sort and cut. Building a query this way, and running it after every step, is how professionals avoid big confusing bugs.</p>
+</div>
+</div>
 
 ## Schema reference
 
@@ -38,3 +67,50 @@ Download the script: [practice_db.sql](../assets/practice_db.sql).
 ## Notes on the engine
 
 The playground runs **SQLite** in your browser. It supports joins (including RIGHT and FULL), CTEs, recursive CTEs, window functions, `EXPLAIN QUERY PLAN`, `ON CONFLICT` upserts and transactions. Things that differ in T-SQL / Microsoft Fabric are pointed out in each lesson (`TOP` vs `LIMIT`, `DATEADD` vs `DATE(…, '+1 day')`, `LEN` vs `LENGTH`).
+
+## Reading error messages
+
+### 1. `no such table` / `no such column`
+
+A name is misspelt or doesn't exist. Check the schema reference below; names are things like `order_items`, `first_name`, `unit_price`.
+
+### 2. `near "FROM": syntax error`
+
+Usually a missing or extra comma, or a missing bracket just before the word mentioned in the error.
+
+### 3. `ambiguous column name`
+
+Two joined tables both have that column. Prefix it with a table alias (`c.customer_id`).
+
+### 4. A query that returns far too many rows
+
+A join is missing its ON condition, or you joined on the wrong key. Check with `SELECT COUNT(*)` after each join.
+
+## Recap
+
+### Cheat card
+
+```sql
+Build order:  FROM + JOINs → check rows → WHERE → GROUP BY → HAVING
+              → SELECT columns → ORDER BY → LIMIT
+Check often:  SELECT COUNT(*) ...  after every join
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>You add a JOIN and the row count jumps from 12 to 40. What happened?</summary>
+
+Fan-out (one row matched several on the other side) or a missing/wrong join condition.
+</details>
+
+<details class="solution" markdown="1"><summary>How do you undo changes you made to the practice data?</summary>
+
+Press *Reset DB* in any editor.
+</details>
+
+<details class="solution" markdown="1"><summary>What's the fastest way to find a bug in a long query?</summary>
+
+Run it in pieces: start from FROM, add one clause at a time, and look at the rows after each step.
+</details>

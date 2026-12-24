@@ -8,6 +8,12 @@ time: 50 min
 
 Functions transform values in each row. Names vary a little between databases; the table shows SQLite (playground) and T-SQL (Fabric Warehouse).
 
+<div class="keyidea" markdown="1">
+**In plain English:** functions are little tools that transform one value into another: make text upper-case, round a number, pull the year out of a date. `CASE` is SQL's if/else. `COALESCE` swaps a missing value (NULL) for a default. All of them work **row by row**.
+
+**By the end you can:** clean text, do date maths, convert types with CAST, label rows with CASE, and handle NULLs safely.
+</div>
+
 ## Text functions
 
 | Task | SQLite / PostgreSQL | T-SQL (Fabric) |
@@ -165,6 +171,101 @@ Any arithmetic or text concatenation with NULL gives NULL:
        'abc' || NULL    AS b,
        COALESCE(5 + NULL, 0) AS c;</div>
 
+## Watch functions work row by row
+
+All the tools from this lesson in one place. Each one runs separately on every row.
+
+<div class="walk" data-title="Functions run once per row" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">FROM</span><span class="ar"></span><span class="bx round c-ghost">functions, row by row</span><span class="ar"></span><span class="bx round c-ghost">result</span></div><div class="dg-row top nowrap"><table class="dt"><caption>input rows</caption><tr><th>first_name</th><th>email</th><th>salary</th><th>hire_date</th></tr><tr><td>Priya</td><td>priya@corp.in</td><td>250000</td><td>2015-03-01</td></tr><tr><td>Asha</td><td>asha@corp.in</td><td>170000</td><td>2017-01-10</td></tr><tr><td>Vikram</td><td><i>NULL</i></td><td>120000</td><td>2020-11-23</td></tr><tr><td>Kavya</td><td>kavya@corp.in</td><td>75000</td><td>2022-02-14</td></tr><tr><td>Gautam</td><td>gautam@corp.in</td><td>95000</td><td>2024-01-08</td></tr></table></div></div>
+<p class="say" markdown="1">Start with four raw columns. Notice Vikram has no email (<code>NULL</code>).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-blue">functions, row by row</span><span class="ar"></span><span class="bx round c-ghost">result</span></div><div class="dg-row"><code>UPPER(first_name), COALESCE(email, &#x27;(none)&#x27;)</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>name</th><th>email</th></tr><tr><td>PRIYA</td><td>priya@corp.in</td></tr><tr><td>ASHA</td><td>asha@corp.in</td></tr><tr class="hl-y"><td>VIKRAM</td><td>(none)</td></tr><tr><td>KAVYA</td><td>kavya@corp.in</td></tr><tr><td>GAUTAM</td><td>gautam@corp.in</td></tr></table></div></div>
+<p class="say" markdown="1"><code>UPPER(first_name)</code> and <code>COALESCE(email, '(none)')</code> are applied to <b>each row separately</b>. COALESCE returns the first non-NULL value, so Vikram gets a placeholder.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-blue">functions, row by row</span><span class="ar"></span><span class="bx round c-ghost">result</span></div><div class="dg-row"><code>strftime(&#x27;%Y&#x27;, hire_date) AS hire_year</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>hire_date</th><th>hire_year</th></tr><tr><td>Priya</td><td>2015-03-01</td><td>2015</td></tr><tr><td>Asha</td><td>2017-01-10</td><td>2017</td></tr><tr><td>Vikram</td><td>2020-11-23</td><td>2020</td></tr><tr><td>Kavya</td><td>2022-02-14</td><td>2022</td></tr><tr><td>Gautam</td><td>2024-01-08</td><td>2024</td></tr></table></div></div>
+<p class="say" markdown="1">Date functions pull pieces out of a date. <code>strftime('%Y', hire_date)</code> (T-SQL: <code>YEAR(hire_date)</code>) gives the year.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">functions, row by row</span><span class="ar"></span><span class="bx round c-blue">result</span></div><div class="dg-row"><code>CASE WHEN salary &gt;= 150000 THEN &#x27;Senior&#x27; WHEN salary &gt;= 100000 THEN &#x27;Mid&#x27; ELSE &#x27;Junior&#x27; END</code></div><div class="dg-row top nowrap"><table class="dt"><tr><th>first_name</th><th>salary</th><th>band</th></tr><tr class="hl-p"><td>Priya</td><td>250000</td><td>Senior</td></tr><tr class="hl-p"><td>Asha</td><td>170000</td><td>Senior</td></tr><tr class="hl-b"><td>Vikram</td><td>120000</td><td>Mid</td></tr><tr class="hl-g"><td>Kavya</td><td>75000</td><td>Junior</td></tr><tr class="hl-g"><td>Gautam</td><td>95000</td><td>Junior</td></tr></table></div></div>
+<p class="say" markdown="1"><code>CASE</code> checks the WHEN lines from top to bottom and stops at the first TRUE one. Each row gets exactly one label.</p>
+</div>
+</div>
+
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. NULL in arithmetic or string concatenation
+
+Anything combined with NULL becomes NULL. Vikram has no email, so his whole contact string disappears.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name || ' &lt;' || email || '>' AS contact FROM employees WHERE emp_id IN (3, 4);</div>
+
+**✅ Right:** Wrap the nullable column in COALESCE:
+
+<div class="sqlplay">SELECT first_name || ' &lt;' || COALESCE(email, 'no email') || '>' AS contact FROM employees WHERE emp_id IN (3, 4);</div>
+
+### 2. CASE conditions in the wrong order
+
+CASE stops at the **first** TRUE branch. Put the most specific condition first, or the broad one swallows everything.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name, salary,
+  CASE WHEN salary >= 100000 THEN 'Mid'
+       WHEN salary >= 150000 THEN 'Senior'
+       ELSE 'Junior' END AS band
+FROM employees;</div>
+
+**✅ Right:** Check the highest band first. (In the wrong version nobody is ever 'Senior'.)
+
+<div class="sqlplay">SELECT first_name, salary,
+  CASE WHEN salary >= 150000 THEN 'Senior'
+       WHEN salary >= 100000 THEN 'Mid'
+       ELSE 'Junior' END AS band
+FROM employees;</div>
+
+### 3. Forgetting ELSE
+
+With no ELSE, rows that match nothing get NULL, which then disappears from filters and counts.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT first_name, CASE WHEN dept_id = 1 THEN 'Eng' WHEN dept_id = 2 THEN 'Data' END AS team FROM employees;</div>
+
+**✅ Right:** Add an ELSE so every row gets a label:
+
+<div class="sqlplay">SELECT first_name, CASE WHEN dept_id = 1 THEN 'Eng' WHEN dept_id = 2 THEN 'Data' ELSE 'Other' END AS team FROM employees;</div>
+
+### 4. Dividing by zero
+
+In SQL Server and Fabric, dividing by zero is an error that stops the whole query (SQLite and MySQL quietly return NULL). `NULLIF(x, 0)` turns a zero into NULL, and dividing by NULL gives NULL instead of crashing.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT 100 / 0 AS boom;   -- error on SQL Server / Fabric</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT 100 / NULLIF(0, 0) AS safe;</div>
+
+### 5. Comparing dates stored as text in the wrong format
+
+Text dates only compare correctly in `YYYY-MM-DD` form. `'03/01/2024' > '12/31/2023'` is FALSE as text. Store real DATE types, or convert with CAST/TO_DATE first.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT '03/01/2024' > '12/31/2023' AS looks_right;</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT '2024-03-01' > '2023-12-31' AS iso_dates_work;</div>
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -272,3 +373,34 @@ ORDER BY user_id;
 - `CAST` / `TRY_CAST` change types.
 - `CASE WHEN … THEN … ELSE … END` is SQL's if/else.
 - `COALESCE` replaces NULLs; `NULLIF` avoids divide-by-zero; NULL in maths gives NULL.
+
+### Cheat card
+
+```sql
+UPPER(x)  LOWER(x)  TRIM(x)  LENGTH(x)  SUBSTR(x, start, len)  REPLACE(x, a, b)
+ROUND(n, 2)  ABS(n)  CAST(x AS INTEGER)
+-- dates: SQLite strftime('%Y', d) / date(d, '+7 days')
+--        T-SQL  YEAR(d), DATEADD(day, 7, d), DATEDIFF(day, a, b)
+CASE WHEN cond1 THEN a WHEN cond2 THEN b ELSE c END   -- first TRUE wins
+COALESCE(x, default)        -- first non-NULL
+NULLIF(x, 0)                -- x, or NULL if x = 0 (safe division)
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>What does COALESCE(NULL, NULL, 'c', 'd') return?</summary>
+
+`'c'`, the first non-NULL argument.
+</details>
+
+<details class="solution" markdown="1"><summary>What is 10 + NULL?</summary>
+
+NULL. Any arithmetic with NULL gives NULL.
+</details>
+
+<details class="solution" markdown="1"><summary>If two WHEN branches are both TRUE for a row, which result does CASE return?</summary>
+
+The first one, top to bottom.
+</details>
