@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔍 Quality &amp; Observability › Foundations</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="10-quality-observability/02-data-quality-dimensions.html"><h1 id="data-quality-dimensions">Data quality dimensions</h1>
 <p>"The data is bad" isn't something anyone can fix. <em>"4% of orders since Tuesday have no customer_id"</em> is. <strong>Data quality dimensions</strong> are the vocabulary that turns a vague complaint into a precise, measurable rule. Every data quality tool you'll ever use (Great Expectations, dbt tests, Purview, Soda, Monte Carlo) is organised around them.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>"Good data" isn't one thing. It's six questions: is anything <strong>missing</strong> (completeness)? recorded <strong>twice</strong> (uniqueness)? breaking the <strong>rules</strong> (validity)? <strong>wrong</strong> compared with reality (accuracy)? <strong>disagreeing</strong> between systems (consistency)? <strong>late</strong> (timeliness)? Naming the dimension tells you which check to write and how serious a failure is.</p>
+</div>
 <h2 id="what-good-data-means">What "good data" means</h2>
 <p>Good data is data that is <strong>fit for its purpose</strong>. The same table can be good enough for one use and not for another: a marketing dashboard can live with 1% missing emails, but a billing job that emails invoices can't. So quality is always measured <strong>against a rule that someone needs</strong>, never in the abstract.</p>
 <div class="dg">
@@ -319,6 +323,81 @@
 </div>
 </div>
 
+<h2 id="worked-example-scoring-a-customers-table">Worked example: scoring a customers table</h2>
+<p>10,000 rows in <code>silver.customers</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Check</th>
+<th>Result</th>
+<th>Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Completeness</td>
+<td><code>email IS NOT NULL</code></td>
+<td>9,700 have email</td>
+<td>97%</td>
+</tr>
+<tr>
+<td>Uniqueness</td>
+<td>distinct <code>customer_id</code></td>
+<td>9,950 distinct</td>
+<td>99.5%</td>
+</tr>
+<tr>
+<td>Validity</td>
+<td>email matches pattern</td>
+<td>9,650 of 9,700</td>
+<td>99.5%</td>
+</tr>
+<tr>
+<td>Consistency</td>
+<td>country code in <code>dim_country</code></td>
+<td>9,990 match</td>
+<td>99.9%</td>
+</tr>
+<tr>
+<td>Timeliness</td>
+<td>updated within 24 h</td>
+<td>yes</td>
+<td>pass</td>
+</tr>
+</tbody>
+</table>
+<p>The 50 duplicate IDs are the most serious (they double-count customers), so uniqueness gets severity <strong>critical</strong> even though its score looks high.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Judging severity by percentage alone</td>
+<td>A 0.5% duplicate rate can break every join and total.</td>
+</tr>
+<tr>
+<td>Measuring accuracy without a trusted reference</td>
+<td>Accuracy needs a source of truth (e.g. finance system totals).</td>
+</tr>
+<tr>
+<td>One overall 'quality score'</td>
+<td>Report per dimension and per table so owners know what to fix.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Six dimensions: completeness, uniqueness, validity, accuracy, consistency, timeliness.</li>
+<li>Each dimension maps to concrete SQL/PySpark checks.</li>
+<li>Scores = passing rows ÷ total rows; track them over time.</li>
+<li>Severity depends on business impact, not just the percentage.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-name-the-dimension-easy">1. Name the dimension <span class="tag easy">Easy</span></h4>
@@ -379,6 +458,9 @@
 <li><a href="#turning-dimensions-into-scores">Turning dimensions into scores</a></li>
 <li><a href="#not-every-failure-is-equal-severity">Not every failure is equal: severity</a></li>
 <li><a href="#where-problems-come-from">Where problems come from</a></li>
+<li><a href="#worked-example-scoring-a-customers-table">Worked example: scoring a customers table</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

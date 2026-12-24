@@ -8,6 +8,10 @@ time: 70 min
 
 **dbt** (data build tool) is how many teams write SQL transformations: each model is a `SELECT` in a file, dbt works out the dependency order, builds tables and views, and, crucially for this section, **tests** them and **documents** them. If a job description says "dbt", it means you'll be expected to write tests like the ones in this lesson.
 
+!!! note "In plain words"
+    If your transformations are dbt models, put your checks there too. **Generic tests** (`unique`, `not_null`, `accepted_values`, `relationships`) are one line of YAML each; **singular tests** are SQL queries that should return zero rows; **unit tests** check model logic with fake input; **source freshness** checks data is recent. `dbt docs` turns all of it into a browsable website.
+
+
 In Fabric you can run dbt in two ways: the **dbt job** item (Data Factory → *New item* → *dbt job*, no local install, runs against a Fabric Warehouse; in preview, enabled by an admin in tenant settings), or **dbt Core** on your own machine or in CI with the `dbt-fabric` adapter.
 
 ## A 2-minute dbt refresher
@@ -333,6 +337,39 @@ In Fabric's **dbt job**, `dbt docs generate` is supported and writes `index.html
 3. Write models and YAML in the built-in **Explorer**.
 4. Run `dbt build` from the job; read results in the **Output** panel.
 5. **Schedule** the job, or call it from a **pipeline** after your ingestion copy activities, with failure alerts as in Section 4.
+
+## Worked example: a test catching a broken join
+
+```yaml
+models:
+  - name: fct_orders
+    columns:
+      - name: customer_key
+        data_tests:
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_key
+```
+
+1. A new batch has orders for customers not yet in `dim_customer`.
+2. `dbt build` runs the model, then the test: 37 orphan rows → test **fails**.
+3. Because `dbt build` runs tests right after each model, downstream models are **skipped**, so the broken data doesn't spread.
+4. Fix: load customers before orders, or add an "unknown customer" row.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Using `dbt run` then forgetting `dbt test` | Use `dbt build`, which runs and tests in order. |
+| Severity error for everything | Use `warn` with thresholds for non-critical tests. |
+| No source freshness | Add `freshness:` blocks on sources to catch stale inputs. |
+
+## Recap
+
+- Generic tests in YAML; singular tests as SQL; custom generic tests as macros.
+- Configure severity, `warn_if`/`error_if` thresholds and `where` filters.
+- Unit tests check logic with mocked inputs.
+- `dbt build` runs models + tests in DAG order; `dbt docs generate` builds documentation.
 
 ## Practice
 

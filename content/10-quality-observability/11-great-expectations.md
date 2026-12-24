@@ -8,6 +8,10 @@ time: 75 min
 
 **Great Expectations (GX)** is the most widely used open-source Python library for testing data. You describe what your data should look like as **expectations**, group them into **suites**, run them against a batch of data, and get a detailed pass/fail report, plus HTML **Data Docs** that double as documentation. It runs anywhere Python runs: in a Fabric notebook on a Spark DataFrame, on pandas, or against SQL databases.
 
+!!! note "In plain words"
+    Great Expectations (GX) turns quality rules into readable code: you write **expectations** ("this column is never null"), group them into **suites**, run them against data, and get results you can store, alert on and publish as **Data Docs**. It works inside Fabric notebooks on Spark or pandas DataFrames.
+
+
 This lesson uses **GX Core 1.x** (the current major version). Many blog posts still show the old 0.x API (`ge.from_pandas`, `validator.expect_...`, `context.sources`), which no longer works; if you see those, translate them with the table at the end.
 
 ## The building blocks
@@ -272,6 +276,38 @@ Pass the run date and table name as **notebook parameters** so one validation no
 | `validator.expect_column_values_to_be_unique("id")` | `suite.add_expectation(gx.expectations.ExpectColumnValuesToBeUnique(column="id"))` |
 | `context.add_or_update_expectation_suite(...)` | `context.suites.add(gx.ExpectationSuite(name=...))` |
 | `checkpoint.run()` with `batch_request` | `ValidationDefinition` + `Checkpoint(validation_definitions=[...])` |
+
+## Worked example: blocking vs warning in one run
+
+Suite for `silver_orders`:
+
+| Expectation | Severity |
+|---|---|
+| `order_id` not null | **blocking** |
+| `order_id` unique | **blocking** |
+| `amount` between 0 and 1,000,000 | **blocking** |
+| `coupon_code` matches pattern | warning |
+
+Run result: 3 blocking passed, 1 warning failed (12 odd coupon codes).
+
+1. Blocking all passed → pipeline continues to Gold.
+2. Warning failed → message to the data-quality channel and a row in `ops.dq_results`.
+3. Trend dashboard shows whether odd coupons grow over time.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| All expectations treated equally | Split into blocking and warning suites. |
+| Results only in notebook output | Write results to a Delta table for dashboards and history. |
+| Installing GX with `%pip` in every run | Use a Fabric Environment item with GX pinned. |
+
+## Recap
+
+- Context → data source → batch → expectation suite → validation → checkpoint.
+- Common expectations: not null, unique, between, in set, match regex, row count.
+- Checkpoints run validations and trigger actions.
+- Store results in Delta; call from a pipeline notebook activity.
 
 ## Practice
 

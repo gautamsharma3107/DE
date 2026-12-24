@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔍 Quality &amp; Observability › Operating</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="10-quality-observability/13-monitoring-dashboards-alerting.html"><h1 id="monitoring-dashboards-and-alerting">Monitoring dashboards and alerting</h1>
 <p>All the checks in this section produce numbers: freshness ages, row counts, z-scores, test results. On their own they're just rows in tables. This lesson turns them into the two things a team actually uses every day: a <strong>data-health dashboard</strong> people look at, and <strong>alerts</strong> that reach the right person at the right time.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Monitoring has two jobs: <strong>dashboards</strong> so humans can see health at a glance, and <strong>alerts</strong> so the right person hears about a problem without looking. Both read from small <strong>ops tables</strong> (runs, check results, SLA results) that your pipelines write to. Good alerts are rare, actionable and routed to an owner.</p>
+</div>
 <h2 id="two-jobs-two-tools">Two jobs, two tools</h2>
 <div class="dg">
 <div class="dg-title">Dashboards are pulled. Alerts are pushed.</div>
@@ -312,6 +316,51 @@ CALCULATE ( COUNTROWS ( incidents ), incidents[status] &lt;&gt; "resolved" )
 </ul>
 <div class="viz" data-viz="freshness-sla"></div>
 
+<h2 id="worked-example-one-alert-designed-well">Worked example: one alert, designed well</h2>
+<p>Bad alert: <em>"DQ check failed"</em> sent to 40 people every 5 minutes.</p>
+<p>Good alert:</p>
+<blockquote>
+<p>🔴 <strong>SEV2: gold.fact_sales is stale (26 h)</strong>
+SLA: ready by 07:00 IST. Last load: 23 Dec 05:12.
+Likely cause: <code>pl_ingest_orders</code> failed at 02:14 (copy timeout).
+Runbook: docs/runbooks/sales.md · Owner: @data-oncall</p>
+</blockquote>
+<ol>
+<li>Fires <strong>once</strong>, then again on recovery.</li>
+<li>Says <strong>what</strong>, <strong>impact</strong>, <strong>likely cause</strong> and <strong>what to do</strong>.</li>
+<li>Goes to the on-call person, not everyone.</li>
+<li>In Fabric: Activator rule on the <code>ops.sla_results</code> table → Teams message.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alerts without a runbook link</td>
+<td>Every alert should say what to do next.</td>
+</tr>
+<tr>
+<td>Dashboards nobody opens</td>
+<td>Put the top 5 health signals on one page and review weekly.</td>
+</tr>
+<tr>
+<td>Alerting on symptoms and causes separately</td>
+<td>Group related alerts to avoid storms.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Ops tables (runs, dq_results, sla_results) feed dashboards and alerts.</li>
+<li>Dashboard: freshness, volume, DQ pass rate, failures, capacity.</li>
+<li>Fabric: Monitoring hub, Capacity Metrics app, Activator, pipeline failure notifications.</li>
+<li>Good alerts: actionable, deduplicated, owned, with runbooks.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-which-alerting-option-easy">1. Which alerting option? <span class="tag easy">Easy</span></h4>
@@ -363,6 +412,9 @@ CALCULATE ( COUNTROWS ( incidents ), incidents[status] &lt;&gt; "resolved" )
 <li><a href="#fabrics-built-in-monitoring">Fabric's built-in monitoring</a></li>
 <li><a href="#alerting-options-in-fabric">Alerting options in Fabric</a></li>
 <li><a href="#designing-alerts-people-trust">Designing alerts people trust</a></li>
+<li><a href="#worked-example-one-alert-designed-well">Worked example: one alert, designed well</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

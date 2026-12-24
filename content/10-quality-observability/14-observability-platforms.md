@@ -8,6 +8,33 @@ time: 40 min
 
 Everything in this section so far, you can build yourself in Fabric with SQL, PySpark and Activator. Many companies instead **buy** (or adopt an open-source) **data observability platform** that does much of it automatically. You'll see these names all over job descriptions, so you should know what each one is, what problem it solves, and how it maps to what you've learned.
 
+!!! note "In plain words"
+    Data observability platforms (Monte Carlo, Bigeye, Soda, Elementary, Metaplane and others) automate what you'd otherwise build by hand: they connect to your warehouse, learn normal patterns, alert on anomalies and show lineage. The question is always **build or buy**: a few hand-made checks in Fabric may be enough for a small team; a large estate often justifies a platform.
+
+<div class="walk" data-title="What a platform does after you connect it" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Platform</span><span class="ar">read-only connection</span><span class="bx c-yellow">Your warehouse / lakehouse<small>metadata + query logs</small></span></div></div>
+<p class="say" markdown="1">You give the platform read-only access. It reads metadata (tables, row counts, update times) and query logs.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Metadata over weeks</span><span class="ar">learns</span><span class="bx c-green">Baselines<small>normal freshness, volume, schema</small></span></div></div>
+<p class="say" markdown="1">It learns what 'normal' looks like for each table automatically, with no thresholds to set.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Baselines</span><span class="ar hot">deviation</span><span class="bx c-red">Anomaly alert<small>'orders 40% lower than usual'</small></span></div></div>
+<p class="say" markdown="1">When something deviates it raises an alert, often in Slack or Teams.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-red">Alert</span><span class="ar">with</span><span class="bx c-purple">Lineage + impacted reports</span></div></div>
+<p class="say" markdown="1">The alert shows upstream causes and downstream impact using lineage parsed from query logs.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Triage</span><span class="ar">owner resolves</span><span class="bx c-ghost">Incident history<small>learns from feedback</small></span></div></div>
+<p class="say" markdown="1">Owners mark alerts as expected or real, which helps the platform reduce noise over time.</p>
+</div>
+</div>
+
+
 ## What a platform adds over DIY
 
 <div class="dg">
@@ -133,6 +160,31 @@ If you're ever asked to compare tools, these are the questions that matter:
 6. **Cost model:** per table, per query, per user? Does monitoring add compute cost on our capacity?
 7. **Security:** does it read data values or only metadata? Where does it store samples? Private networking?
 8. **Lock-in:** can rules be exported (YAML/SQL), or are they only in the vendor's UI?
+
+## Worked example: a build-or-buy decision
+
+Team A: 3 engineers, 40 tables, all in one Fabric workspace.
+→ **Build**: freshness + volume checks in a notebook, results to `ops.dq_results`, Activator alerts. Low cost, enough coverage.
+
+Team B: 25 engineers, 3,000 tables across Fabric, Databricks and Snowflake, repeated silent failures.
+→ **Buy** (or adopt an open-source tool like Elementary/Soda): automatic monitoring at scale, cross-platform lineage, and the cost is less than the engineering time saved.
+
+Ask: number of tables, number of platforms, incident cost, team time.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Buying a platform before knowing your critical tables | Define what matters first; tools don't replace ownership. |
+| Assuming every tool supports Fabric fully | Check connector support for Fabric Lakehouse/Warehouse before choosing. |
+| Leaving all auto-monitors on | Tune or mute noisy monitors early. |
+
+## Recap
+
+- Platforms automate baselines, anomaly alerts, lineage and incident tracking.
+- Commercial (Monte Carlo, Bigeye, Metaplane) and open source (Elementary, Soda Core, GX).
+- Build for small, single-platform estates; buy for large or multi-platform ones.
+- Evaluate: connectors, noise control, lineage depth, cost, security.
 
 ## Practice
 

@@ -8,6 +8,10 @@ time: 60 min
 
 Monitoring tells you something is wrong. **Incident response** is what you do next, calmly and in the right order, so that the damage stays small, people are kept informed, the data is repaired, and the same thing doesn't happen again. Good incident response is a big part of what makes a data engineer "senior".
 
+!!! note "In plain words"
+    A data incident is any time bad, late or missing data affects people. Handling it well follows a fixed order: **detect**, **triage** (how bad?), **communicate**, **contain** (stop the damage spreading), **fix**, **verify** and **learn** with a blameless postmortem. Having this routine means you stay calm and quick when it happens at 7 AM before a board meeting.
+
+
 ## What counts as a data incident?
 
 A **data incident** is any time data that people rely on is **wrong, missing, late or exposed**:
@@ -211,6 +215,18 @@ For SEV1s with several people involved, split the work:
 | **Communicator** | Status updates on schedule, answers questions | Promise ETAs without asking the lead |
 
 In a small team one person may wear two hats, but separating "fixing" from "communicating" is what keeps updates regular when the fix is hard.
+
+## Worked example: the first 30 minutes of a SEV2
+
+07:05 Freshness alert: `gold.fact_sales` 26 h old.
+
+1. **07:07 Triage**: daily sales report for 300 users; board pack at 10:00 → **SEV2**.
+2. **07:10 Communicate**: post in the business channel: "Sales data delayed; next update 07:40."
+3. **07:12 Contain**: mark the report with a banner "Data as of 23 Dec"; pause downstream exports.
+4. **07:20 Diagnose**: lineage → ingest pipeline copy timed out; source DB was patched overnight.
+5. **07:35 Fix**: rerun ingest, then Silver and Gold.
+6. **07:55 Verify**: freshness OK, row counts normal, reconciled totals match source.
+7. **08:00 Close** with an update; postmortem scheduled.
 
 ## Practice
 

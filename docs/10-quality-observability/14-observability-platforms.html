@@ -28,6 +28,42 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔍 Quality &amp; Observability › Operating</span><span class="time">⏱ 40 min</span></div><article class="lesson" data-lesson="10-quality-observability/14-observability-platforms.html"><h1 id="data-observability-platforms-overview">Data observability platforms overview</h1>
 <p>Everything in this section so far, you can build yourself in Fabric with SQL, PySpark and Activator. Many companies instead <strong>buy</strong> (or adopt an open-source) <strong>data observability platform</strong> that does much of it automatically. You'll see these names all over job descriptions, so you should know what each one is, what problem it solves, and how it maps to what you've learned.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Data observability platforms (Monte Carlo, Bigeye, Soda, Elementary, Metaplane and others) automate what you'd otherwise build by hand: they connect to your warehouse, learn normal patterns, alert on anomalies and show lineage. The question is always <strong>build or buy</strong>: a few hand-made checks in Fabric may be enough for a small team; a large estate often justifies a platform.</p>
+</div>
+<div class="walk" data-title="What a platform does after you connect it">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Platform</span><span class="ar">read-only connection</span><span class="bx c-yellow">Your warehouse / lakehouse<small>metadata + query logs</small></span></div>
+</div>
+<p class="say">You give the platform read-only access. It reads metadata (tables, row counts, update times) and query logs.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Metadata over weeks</span><span class="ar">learns</span><span class="bx c-green">Baselines<small>normal freshness, volume, schema</small></span></div>
+</div>
+<p class="say">It learns what 'normal' looks like for each table automatically, with no thresholds to set.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Baselines</span><span class="ar hot">deviation</span><span class="bx c-red">Anomaly alert<small>'orders 40% lower than usual'</small></span></div>
+</div>
+<p class="say">When something deviates it raises an alert, often in Slack or Teams.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">Alert</span><span class="ar">with</span><span class="bx c-purple">Lineage + impacted reports</span></div>
+</div>
+<p class="say">The alert shows upstream causes and downstream impact using lineage parsed from query logs.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">Triage</span><span class="ar">owner resolves</span><span class="bx c-ghost">Incident history<small>learns from feedback</small></span></div>
+</div>
+<p class="say">Owners mark alerts as expected or real, which helps the platform reduce noise over time.</p>
+</div>
+</div>
 <h2 id="what-a-platform-adds-over-diy">What a platform adds over DIY</h2>
 <div class="dg">
 <div class="dg-title">DIY checks vs an observability platform</div>
@@ -221,6 +257,42 @@
 <li><strong>Security:</strong> does it read data values or only metadata? Where does it store samples? Private networking?</li>
 <li><strong>Lock-in:</strong> can rules be exported (YAML/SQL), or are they only in the vendor's UI?</li>
 </ol>
+<h2 id="worked-example-a-build-or-buy-decision">Worked example: a build-or-buy decision</h2>
+<p>Team A: 3 engineers, 40 tables, all in one Fabric workspace.
+→ <strong>Build</strong>: freshness + volume checks in a notebook, results to <code>ops.dq_results</code>, Activator alerts. Low cost, enough coverage.</p>
+<p>Team B: 25 engineers, 3,000 tables across Fabric, Databricks and Snowflake, repeated silent failures.
+→ <strong>Buy</strong> (or adopt an open-source tool like Elementary/Soda): automatic monitoring at scale, cross-platform lineage, and the cost is less than the engineering time saved.</p>
+<p>Ask: number of tables, number of platforms, incident cost, team time.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buying a platform before knowing your critical tables</td>
+<td>Define what matters first; tools don't replace ownership.</td>
+</tr>
+<tr>
+<td>Assuming every tool supports Fabric fully</td>
+<td>Check connector support for Fabric Lakehouse/Warehouse before choosing.</td>
+</tr>
+<tr>
+<td>Leaving all auto-monitors on</td>
+<td>Tune or mute noisy monitors early.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Platforms automate baselines, anomaly alerts, lineage and incident tracking.</li>
+<li>Commercial (Monte Carlo, Bigeye, Metaplane) and open source (Elementary, Soda Core, GX).</li>
+<li>Build for small, single-platform estates; buy for large or multi-platform ones.</li>
+<li>Evaluate: connectors, noise control, lineage depth, cost, security.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-categorise-easy">1. Categorise <span class="tag easy">Easy</span></h4>
@@ -270,6 +342,9 @@
 <li><a href="#how-they-map-to-microsoft-fabric">How they map to Microsoft Fabric</a></li>
 <li><a href="#build-or-buy">Build or buy?</a></li>
 <li><a href="#evaluating-a-tool-a-checklist">Evaluating a tool: a checklist</a></li>
+<li><a href="#worked-example-a-build-or-buy-decision">Worked example: a build-or-buy decision</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

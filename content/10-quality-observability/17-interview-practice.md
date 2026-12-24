@@ -8,6 +8,33 @@ time: 60 min
 
 25 questions of the kind asked in data engineering interviews about data quality, observability, lineage and incidents. Say each answer **out loud** before opening the model answer: interviewers listen for clear structure and real examples as much as for facts. Each answer points back to the lesson that covers it.
 
+!!! note "In plain words"
+    Data-quality and observability questions test whether you can keep data trustworthy in production. Answer aloud, then compare. Strong answers name the dimension or pillar, give a concrete check (SQL or Fabric feature), say what happens on failure and mention who gets told.
+
+<div class="walk" data-title="Answering &#x27;How do you make sure data is correct?&#x27;" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Question</span><span class="ar hot">1. layers</span><span class="bx c-green">Bronze · Silver · Gold checks</span></div></div>
+<p class="say" markdown="1">Start by placing checks per layer: schema and freshness on Bronze; nulls, uniqueness and ranges on Silver; reconciliation on Gold.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Layers</span><span class="ar">2. tools</span><span class="bx c-yellow">Notebook gates · Delta constraints · GX/dbt tests</span></div></div>
+<p class="say" markdown="1">Name the tools you'd use in Fabric and why.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Tools</span><span class="ar">3. on failure</span><span class="bx c-red">Block · quarantine · warn</span></div></div>
+<p class="say" markdown="1">Explain severity: what stops the pipeline and what only warns.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-red">Failure</span><span class="ar">4. observe</span><span class="bx c-purple">Freshness/volume monitors · Activator alerts · lineage</span></div></div>
+<p class="say" markdown="1">Add ongoing observability and alerting with owners.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Observe</span><span class="ar">5. learn</span><span class="bx c-ghost">Postmortems → new checks</span></div></div>
+<p class="say" markdown="1">Close the loop: every incident becomes a new check.</p>
+</div>
+</div>
+
+
 <div class="dg">
 <div class="dg-title">What interviewers are really checking</div>
 <div class="dg-row top">
@@ -266,3 +293,18 @@ Only alert on things that need a human; log the rest. Alert on transitions (once
 Use STAR with numbers. Example: "**Situation:** our sales dashboard had two or three data incidents a month, usually reported by users. **Task:** I was asked to make the data trustworthy. **Action:** I built a metadata-driven quality framework in Fabric: a rules table, a PySpark engine, gates after Silver and Gold that skip downstream steps on failure, a freshness monitor independent of the pipelines, same-weekday anomaly detection on row counts, and a health dashboard with Activator alerts to owners. I also agreed a data contract with the CRM team after a column rename broke us. **Result:** over the next quarter, incidents found by users dropped from about 8 to 1, average time to detect went from a day to under an hour, and the CRM team now runs the contract check in their CI." Practise your own version with real numbers from the project in Lesson 16. *(Lessons 9, 15, 16)*
 </details>
 </div>
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Listing tools without saying what happens on failure | Always say: block, quarantine or warn, and who is notified. |
+| Forgetting freshness | Mention it first; it's the most common silent failure. |
+| No example | Describe one real or project incident and the check it led to. |
+
+## Recap
+
+- DQ dimensions + observability pillars are the vocabulary.
+- Checks per layer; severity decides the action.
+- Fabric: notebooks, Delta constraints, MLVs, Purview DQ, Activator, lineage view.
+- Incidents: detect, triage, communicate, contain, fix, verify, learn.

@@ -8,6 +8,10 @@ time: 60 min
 
 All the checks in this section produce numbers: freshness ages, row counts, z-scores, test results. On their own they're just rows in tables. This lesson turns them into the two things a team actually uses every day: a **data-health dashboard** people look at, and **alerts** that reach the right person at the right time.
 
+!!! note "In plain words"
+    Monitoring has two jobs: **dashboards** so humans can see health at a glance, and **alerts** so the right person hears about a problem without looking. Both read from small **ops tables** (runs, check results, SLA results) that your pipelines write to. Good alerts are rare, actionable and routed to an owner.
+
+
 ## Two jobs, two tools
 
 <div class="dg">
@@ -181,6 +185,37 @@ Rules that keep alerts useful:
 - **Test your alerts.** Break something on purpose in a dev workspace and check the alert arrives and makes sense.
 
 <div class="viz" data-viz="freshness-sla"></div>
+
+## Worked example: one alert, designed well
+
+Bad alert: *"DQ check failed"* sent to 40 people every 5 minutes.
+
+Good alert:
+
+> 🔴 **SEV2: gold.fact_sales is stale (26 h)**
+> SLA: ready by 07:00 IST. Last load: 23 Dec 05:12.
+> Likely cause: `pl_ingest_orders` failed at 02:14 (copy timeout).
+> Runbook: docs/runbooks/sales.md · Owner: @data-oncall
+
+1. Fires **once**, then again on recovery.
+2. Says **what**, **impact**, **likely cause** and **what to do**.
+3. Goes to the on-call person, not everyone.
+4. In Fabric: Activator rule on the `ops.sla_results` table → Teams message.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Alerts without a runbook link | Every alert should say what to do next. |
+| Dashboards nobody opens | Put the top 5 health signals on one page and review weekly. |
+| Alerting on symptoms and causes separately | Group related alerts to avoid storms. |
+
+## Recap
+
+- Ops tables (runs, dq_results, sla_results) feed dashboards and alerts.
+- Dashboard: freshness, volume, DQ pass rate, failures, capacity.
+- Fabric: Monitoring hub, Capacity Metrics app, Activator, pipeline failure notifications.
+- Good alerts: actionable, deduplicated, owned, with runbooks.
 
 ## Practice
 

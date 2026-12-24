@@ -8,6 +8,10 @@ time: 40 min
 
 Software engineers have had **observability** for years: dashboards, logs and alerts that tell them a website is slow before customers complain. **Data observability** applies the same idea to data: continuously watching your tables so you learn about problems from a monitor, not from an angry message.
 
+!!! note "In plain words"
+    **Monitoring** asks "is the job running?". **Observability** asks "is the data healthy, and if not, why?". It rests on five pillars: **freshness** (is it recent?), **volume** (is the amount normal?), **schema** (did the structure change?), **distribution** (do the values look normal?) and **lineage** (where did it come from and what depends on it?).
+
+
 ## Monitoring jobs vs observing data
 
 In Section 4 you monitored **pipelines**: did the run succeed, how long did it take, which activity failed? That's necessary, but it answers the wrong question for consumers. They don't care if the job ran. They care if **the data is right**.
@@ -159,6 +163,33 @@ You can't monitor everything on day one. A simple priority list:
 4. **Not-null + unique** on primary keys of Silver and Gold.
 5. **Distribution** on the 5 to 10 columns behind your most important KPIs.
 6. **Lineage**: make sure it's visible (Fabric does this for you) and that each Gold table has an owner.
+
+## Worked example: the pillars in one incident
+
+Revenue dashboard shows a 40% drop.
+
+1. **Freshness**: Gold updated at 03:00 ✓ (not stale).
+2. **Volume**: Silver orders 47,900 ✓ (normal).
+3. **Schema**: `amount` column changed from DECIMAL to STRING in Bronze ✗.
+4. **Distribution**: 40% of `amount` values are null after the cast ✗.
+5. **Lineage**: Bronze table fed by the vendor API v2 that went live yesterday → root cause found.
+
+Each pillar narrowed the search; together they found the cause in minutes.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Monitoring only job status | Add data-level signals: freshness, volume, schema, distribution. |
+| Running heavy data scans for every check | Use metadata (Delta history, row counts) first; scan data only when needed. |
+| Ignoring lineage | Without lineage you can't find the root cause or the impact. |
+
+## Recap
+
+- Testing = known rules before release; monitoring = known signals; observability = explaining unknown problems.
+- Five pillars: freshness, volume, schema, distribution, lineage.
+- Metadata checks are cheap; data checks are thorough.
+- Start with freshness + volume on critical tables.
 
 ## Practice
 

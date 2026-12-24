@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔍 Quality &amp; Observability › Practice</span><span class="time">⏱ 3–4 hours</span></div><article class="lesson" data-lesson="10-quality-observability/16-project-dq-framework.html"><h1 id="project-build-a-data-quality-framework-in-fabric">Project: build a data quality framework in Fabric</h1>
 <p>Time to put the whole section together. You'll build a small but real <strong>metadata-driven data quality framework</strong> in a Fabric Lakehouse: rules live in a table (not in code), one notebook runs every rule for any table, results are stored, a quality gate stops bad data before Gold, freshness and volume are monitored, a dashboard shows health, and Activator alerts the owner.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>In this project you build a reusable data-quality framework in Fabric: rules stored in a table (not hard-coded), a rule engine notebook that runs them, gate notebooks that stop the pipeline on blocking failures, metrics for anomaly detection, a Power BI health report and Activator alerts. You finish by deliberately breaking data to prove it works.</p>
+</div>
 <p>It's exactly the kind of thing you can describe in an interview as <em>"I built our data quality framework"</em>, so keep notes as you go.</p>
 <h2 id="what-youll-build">What you'll build</h2>
 <div class="dg">
@@ -382,6 +386,68 @@
 <li>[ ] Alerts go to an owner, fire once per problem, and include what, impact and a link.</li>
 <li>[ ] You've broken it on purpose and every break was caught.</li>
 </ul>
+<h2 id="worked-example-adding-a-new-rule-without-code-changes">Worked example: adding a new rule without code changes</h2>
+<p>A new requirement: <code>silver.orders.currency</code> must be INR, USD or EUR.</p>
+<ol>
+<li>Insert one row into <code>dq_rules</code>:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>rule_id</th>
+<th>table</th>
+<th>column</th>
+<th>check</th>
+<th>params</th>
+<th>severity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R017</td>
+<td>silver.orders</td>
+<td>currency</td>
+<td>in_set</td>
+<td>INR,USD,EUR</td>
+<td>blocking</td>
+</tr>
+</tbody>
+</table>
+<ol start="2">
+<li>Next pipeline run: the rule engine reads <code>dq_rules</code>, builds the check and runs it.</li>
+<li>A test row with <code>currency = 'GBP'</code> fails R017 → gate raises → Gold not refreshed → Activator alert.</li>
+<li>No notebook was edited; that's the point of a rules-driven framework.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hard-coding rules in notebooks</td>
+<td>Store rules as data so adding one is an insert, not a code change.</td>
+</tr>
+<tr>
+<td>Not testing the framework by breaking data</td>
+<td>Inject nulls, duplicates and stale data to prove each gate works.</td>
+</tr>
+<tr>
+<td>No history of results</td>
+<td>Write every run to <code>dq_results</code> for trends and anomaly detection.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Rules table → rule engine → gate notebooks → pipeline.</li>
+<li>Results to Delta tables for reports and anomaly metrics.</li>
+<li>Activator alerts on failures and SLA breaches.</li>
+<li>Prove it works by deliberately breaking things.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-add-a-rule-easy">1. Add a rule <span class="tag easy">Easy</span></h4>
@@ -459,6 +525,9 @@
 <li><a href="#step-8-test-it-by-breaking-things">Step 8: test it by breaking things</a></li>
 <li><a href="#stretch-goals">Stretch goals</a></li>
 <li><a href="#checklist-what-done-looks-like">Checklist: what "done" looks like</a></li>
+<li><a href="#worked-example-adding-a-new-rule-without-code-changes">Worked example: adding a new rule without code changes</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

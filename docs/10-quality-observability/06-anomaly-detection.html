@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔍 Quality &amp; Observability › Detecting problems</span><span class="time">⏱ 70 min</span></div><article class="lesson" data-lesson="10-quality-observability/06-anomaly-detection.html"><h1 id="anomaly-detection-in-data-pipelines">Anomaly detection in data pipelines</h1>
 <p>Fixed rules like "at least 5,000 rows" break the moment your business grows, has a sale, or takes a holiday. <strong>Anomaly detection</strong> replaces hand-picked thresholds with thresholds <strong>learned from history</strong>: "today is unusual compared with what this table normally looks like". You don't need machine learning for most of it. A bit of statistics in SQL goes a very long way.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Anomaly detection is a computer saying "this number looks unusual compared with its history". Simple statistics go a long way: a <strong>z-score</strong> measures how many standard deviations today is from the average; <strong>seasonality</strong> (Mondays differ from Sundays) means you compare like with like; <strong>IQR</strong> is robust when history contains outliers.</p>
+</div>
 <h2 id="what-can-you-watch">What can you watch?</h2>
 <p>Any number you can compute once per load becomes a <strong>metric</strong> (a time series) you can watch:</p>
 <table>
@@ -265,6 +269,45 @@
 <li><strong>Feedback loop:</strong> let the on-call person mark an alert as "expected". Exclude marked days from future baselines so one sale day doesn't widen the std for a month.</li>
 <li><strong>Alert on what matters:</strong> watch the metrics behind real KPIs, not every column of every table.</li>
 </ul>
+<h2 id="worked-example-z-score-on-daily-order-counts">Worked example: z-score on daily order counts</h2>
+<p>Last 8 Mondays' order counts: 48k, 50k, 47k, 49k, 51k, 50k, 48k, 49k. Mean ≈ 49k, standard deviation ≈ 1.3k.</p>
+<p>Today (Monday): <strong>31k</strong>.</p>
+<p>z = (31 − 49) ÷ 1.3 ≈ <strong>−13.8</strong> → far beyond the usual ±3 threshold → anomaly.</p>
+<ol>
+<li>Compare <strong>Mondays with Mondays</strong> (seasonality), not with all days.</li>
+<li>Alert only if |z| &gt; 3 <strong>and</strong> the change is &gt; 10%, to avoid noise on stable tables.</li>
+<li>Show the history chart in the alert so the on-call person sees it instantly.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Comparing with all days when data is weekly-seasonal</td>
+<td>Compare the same weekday or use seasonal decomposition.</td>
+</tr>
+<tr>
+<td>Too-low thresholds</td>
+<td>Alert fatigue makes people ignore real problems; tune on history.</td>
+</tr>
+<tr>
+<td>Including past incidents in the baseline</td>
+<td>Exclude known bad days or use robust methods (IQR, median).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Watch row counts, null rates, sums, distinct counts and durations.</li>
+<li>z-score: (x − mean) ÷ std; |z| &gt; 3 is unusual.</li>
+<li>Handle seasonality by comparing like periods.</li>
+<li>IQR is robust to outliers; KQL <code>series_decompose_anomalies</code> in RTI.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-compute-a-z-score-easy">1. Compute a z-score <span class="tag easy">Easy</span></h4>
@@ -332,6 +375,9 @@
 <li><a href="#the-same-in-pyspark-many-metrics-at-once">The same in PySpark (many metrics at once)</a></li>
 <li><a href="#fabric-native-anomaly-detection-in-real-time-intelligence">Fabric-native: anomaly detection in Real-Time Intelligence</a></li>
 <li><a href="#making-anomaly-alerts-useful">Making anomaly alerts useful</a></li>
+<li><a href="#worked-example-z-score-on-daily-order-counts">Worked example: z-score on daily order counts</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>
