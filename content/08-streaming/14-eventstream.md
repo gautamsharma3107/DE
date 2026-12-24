@@ -8,7 +8,7 @@ time: 70 min
 
 An **Eventstream** is the workhorse of Fabric Real-Time Intelligence: a canvas where you connect **sources**, add **transformations**, and route results to **destinations**, all running continuously in the cloud. No servers, no Kafka cluster, no code (until you want some).
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Eventstream is Fabric's no-code streaming pipeline. On a canvas you connect **sources** (Event Hubs, Kafka, CDC databases, custom apps), drop in **operators** (filter, manage fields, aggregate, join, or SQL) and route results to **destinations** (Eventhouse, Lakehouse, Activator, other streams). It's the quickest way to get live data into Fabric.
 
 

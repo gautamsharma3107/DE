@@ -8,7 +8,7 @@ time: 60 min
 
 **Apache Kafka** is a distributed, durable, append-only **log** for events. It was built at LinkedIn to move trillions of events a day, and today it's the backbone of streaming at most large companies. Azure Event Hubs and Fabric Eventstream both speak the Kafka protocol, so everything in this lesson applies to them too.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Kafka is a giant, shared, append-only **notebook**. Producers write new lines at the end; consumers read at their own pace and remember the line number (offset) they reached. The notebook is split into **partitions** so many machines can write and read in parallel, and each partition is copied to several **brokers** so losing one server loses nothing.
 
 

@@ -8,7 +8,7 @@ time: 45 min
 
 Before learning any one cloud, learn the ideas that every cloud shares. If you understand this lesson, Azure, AWS and GCP become "the same thing with different names".
 
-!!! note "In plain words"
+!!! tip "In plain words"
     On-premises is like owning a car: you pay upfront and maintain it, even when it's parked. Cloud is like a taxi app: you pay per trip and someone else maintains the cars. The trade-off is control versus convenience. This lesson gives you the vocabulary every cloud conversation uses: service models (IaaS/PaaS/SaaS), regions and zones, high availability versus disaster recovery, and pricing models.
 
 <div class="walk" data-title="From &#x27;I need compute&#x27; to a running job in the cloud" markdown="1">

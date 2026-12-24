@@ -8,7 +8,7 @@ time: 85 min
 
 A **test** is a small piece of code that runs your code with known input and checks the output. Tests are what make CI (Lesson 10) meaningful: without them, a green CI run only proves the code *imports*.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Tests are small programs that check your code does what you think. For data pipelines, the trick is to put transformation logic in **plain functions** (input DataFrame → output DataFrame) so you can feed them tiny, hand-made data and check the result. Most tests should be fast **unit tests**; a few **integration tests** check the pieces work together in Fabric.
 
 <div class="walk" data-title="From untestable notebook to tested function" markdown="1">

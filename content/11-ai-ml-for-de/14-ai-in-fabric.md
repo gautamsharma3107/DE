@@ -22,7 +22,7 @@ Fabric has AI in three different roles, and mixing them up is the most common so
 </div>
 
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Fabric has AI in three places: **Copilot** helps you write code, SQL and reports; **AI functions** and **PREDICT** add AI steps inside your pipelines; **data agents** let business users ask questions in plain English over your lakehouses, warehouses and semantic models. They need a paid F SKU capacity (F2 or above for most features) and tenant settings switched on.
 
 ## Before you start: requirements

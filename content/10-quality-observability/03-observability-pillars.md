@@ -8,7 +8,7 @@ time: 40 min
 
 Software engineers have had **observability** for years: dashboards, logs and alerts that tell them a website is slow before customers complain. **Data observability** applies the same idea to data: continuously watching your tables so you learn about problems from a monitor, not from an angry message.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     **Monitoring** asks "is the job running?". **Observability** asks "is the data healthy, and if not, why?". It rests on five pillars: **freshness** (is it recent?), **volume** (is the amount normal?), **schema** (did the structure change?), **distribution** (do the values look normal?) and **lineage** (where did it come from and what depends on it?).
 
 

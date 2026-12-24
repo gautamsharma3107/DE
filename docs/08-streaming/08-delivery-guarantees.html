@@ -28,7 +28,7 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Apache Kafka</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="08-streaming/08-delivery-guarantees.html"><h1 id="delivery-guarantees-at-most-at-least-exactly-once">Delivery guarantees: at-most, at-least &amp; exactly-once</h1>
 <p>"Is your pipeline exactly-once?" is one of the most common streaming interview questions, and one of the most misunderstood. This lesson gives you a precise answer: what the three guarantees mean, where duplicates and losses come from, and the practical recipe real teams use.</p>
-<div class="admonition note">
+<div class="admonition tip">
 <p class="admonition-title">In plain words</p>
 <p>When machines crash halfway, an event can be lost or processed twice. <strong>At-most-once</strong> never duplicates but may lose; <strong>at-least-once</strong> never loses but may duplicate; <strong>exactly-once</strong> means the <em>result</em> looks as if each event was processed once. In practice you get exactly-once results with at-least-once delivery plus an <strong>idempotent</strong> sink (writing the same event twice has no extra effect).</p>
 </div>

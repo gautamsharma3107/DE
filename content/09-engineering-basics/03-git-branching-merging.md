@@ -8,7 +8,7 @@ time: 75 min
 
 A **branch** lets you work on a change without disturbing anyone else. You make commits on your branch; `main` stays clean and deployable. When your work is ready, you **combine** it back into `main` by merging, rebasing or squashing. This lesson shows each one visually, then how to handle the scary part: **merge conflicts**.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A **branch** is just a movable label pointing at a commit, a safe copy of the project's timeline where you can work without disturbing others. When your work is ready you **merge** it back. If two people changed the same lines, Git asks you to choose in a **merge conflict**, which is normal and fixable.
 
 

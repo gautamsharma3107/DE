@@ -8,7 +8,7 @@ time: 60 min
 
 Kafka stores bytes. It has no idea whether `amount` is a number or a string, or that the field used to be called `total`. The **producer team** and the **consumer team** (often different teams, different companies even) must agree on the shape of every event. That agreement is a **schema**, and the service that stores and enforces schemas is a **Schema Registry**.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Producers and consumers must agree on the **shape** of each event, just like two people need the same language. A **Schema Registry** is the shared dictionary: producers register a schema (Avro, Protobuf or JSON Schema) and send only a small schema ID with each event; consumers look up the ID to decode it. **Compatibility rules** stop a producer from making a change that would break existing consumers.
 
 

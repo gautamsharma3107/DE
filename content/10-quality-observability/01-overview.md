@@ -8,7 +8,7 @@ time: 15 min
 
 **Tool focus: Microsoft Fabric** (Monitoring hub, Activator, materialized lake view constraints, lineage view, Microsoft Purview). Great Expectations, dbt tests and the big observability platforms (Monte Carlo, Soda and friends) are covered too, so you can talk about all of them in interviews.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A pipeline can finish with a green tick and still deliver wrong data: zero rows, duplicates, yesterday's file again. **Data quality** is about rules the data must follow; **observability** is about continuously watching data health (freshness, volume, schema, distribution, lineage) so you notice problems before your users do. Think of it as smoke detectors for your data platform.
 
 

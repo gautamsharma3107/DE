@@ -8,7 +8,7 @@ time: 60 min
 
 Identity decides *who* can access data. Networking decides *from where*. Many companies require that production data is **never reachable from the public internet**, and data engineers get pulled into those designs ("why can't Fabric see the storage account?"). You don't need to be a network engineer, but you must speak the language.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Networking decides **which roads lead to your data**. By default, Azure services have a public address on the internet (protected by identity). A **VNet** is your private road network; a **private endpoint** gives a service an address on that private network so traffic never crosses the internet. Fabric, being SaaS, reaches private resources through gateways, trusted workspace access or managed private endpoints.
 
 

@@ -8,7 +8,7 @@ time: 40 min
 
 Computers are great at comparing numbers and terrible at comparing meaning. "How do I get my money back?" and "Refund policy" share **no words**, yet a human instantly sees they're about the same thing. **Embeddings** fix this: they turn text (or images, or products) into a list of numbers, arranged so that **things with similar meaning get similar numbers**.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     An embedding turns text (or an image) into a list of numbers (a vector) such that things with similar **meaning** end up close together. "Refund my order" and "I want my money back" share few words but get nearby vectors. That's what makes search-by-meaning, recommendations and RAG possible.
 
 

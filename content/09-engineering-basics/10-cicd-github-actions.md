@@ -8,7 +8,7 @@ time: 80 min
 
 **CI/CD** turns "I hope it works" into "a machine checked it". Every time someone pushes code, an automated pipeline lints it, tests it and, once approved, deploys it the same way every time.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     **Continuous Integration (CI)** automatically checks every change (lint, tests) when you push. **Continuous Delivery/Deployment (CD)** automatically ships checked changes to environments. GitHub Actions runs these steps on GitHub's machines, defined in YAML files under `.github/workflows/`. For Fabric, the `fabric-cicd` Python library deploys items from your repo to workspaces.
 
 

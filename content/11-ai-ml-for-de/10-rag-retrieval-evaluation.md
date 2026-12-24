@@ -8,7 +8,7 @@ time: 45 min
 
 The index is built. Now a question arrives. In the next second the system must find the right chunks, respect who's asking, fit them into a prompt, and get an answer back. Then, the part most teams skip: you must **prove** it works, and notice when it stops working. Retrieval quality is measurable, and measuring it is a natural job for a data engineer.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     When a user asks a question, RAG embeds it, retrieves the most relevant chunks, and puts them into the prompt so the LLM answers from facts. Retrieval quality decides answer quality, so you **measure** it with a **golden set** of questions whose correct sources you know, using metrics like recall@k. Security matters too: users must only retrieve chunks they're allowed to see.
 
 

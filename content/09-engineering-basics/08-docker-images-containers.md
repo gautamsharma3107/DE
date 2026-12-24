@@ -8,7 +8,7 @@ time: 80 min
 
 "It works on my machine" is the oldest excuse in software. Your laptop has Python 3.12, pandas 2.2 and a particular ODBC driver; the server has Python 3.9 and pandas 1.5, and the job crashes. **Docker** fixes this by packaging your code **together with everything it needs** (OS libraries, Python version, packages, config) into one **image** that runs identically on your laptop, a CI runner, a VM, or Kubernetes.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Docker packages your code with everything it needs (Python version, libraries, OS tools) into an **image**, like a frozen meal with the recipe built in. A **container** is that image running. Because the image is the same everywhere, "works on my machine" becomes "works on every machine".
 
 

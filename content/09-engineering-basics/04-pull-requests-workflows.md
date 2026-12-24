@@ -8,7 +8,7 @@ time: 70 min
 
 Git on your laptop saves *your* history. A team needs more: a place to **propose** a change, let a colleague **review** it, let automation **test** it, and only then **merge** it. That's a **pull request** (GitHub's name) or **merge request** (GitLab's name). Azure DevOps also calls it a pull request.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A pull request (PR) is a request to merge your branch, plus a conversation about it. Teammates review the code, CI runs tests, and only when both are happy does the change go in. **Branch protection** makes these rules automatic, and Fabric's **Git integration** connects workspaces to branches so notebook and pipeline changes go through the same review.
 
 <div class="walk" data-title="The life of a pull request" markdown="1">

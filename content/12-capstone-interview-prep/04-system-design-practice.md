@@ -8,7 +8,7 @@ time: 90 min
 
 Six prompts of rising difficulty. For each: set a 30-minute timer, talk your design **out loud** through the 8 steps (requirements → ingestion → storage → processing → serving → orchestration → quality → security/cost), sketch the diagram, *then* open the model answer. The solutions are deliberately terse — compare structure and trade-offs, not wording.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Practice is where the framework becomes automatic. For each prompt: set a 30-minute timer, talk through the eight steps **out loud** (recording yourself helps), sketch the diagram on paper, and only then open the model answer. Compare your structure and trade-offs, not your wording.
 
 <div class="walk" data-title="How to run one practice session" markdown="1">

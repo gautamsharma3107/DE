@@ -8,7 +8,7 @@ time: 3–4 hours
 
 Time to put the whole section together. You'll build a small but real **metadata-driven data quality framework** in a Fabric Lakehouse: rules live in a table (not in code), one notebook runs every rule for any table, results are stored, a quality gate stops bad data before Gold, freshness and volume are monitored, a dashboard shows health, and Activator alerts the owner.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     In this project you build a reusable data-quality framework in Fabric: rules stored in a table (not hard-coded), a rule engine notebook that runs them, gate notebooks that stop the pipeline on blocking failures, metrics for anomaly detection, a Power BI health report and Activator alerts. You finish by deliberately breaking data to prove it works.
 
 

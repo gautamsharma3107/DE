@@ -8,7 +8,7 @@ time: 60 min
 
 All the checks in this section produce numbers: freshness ages, row counts, z-scores, test results. On their own they're just rows in tables. This lesson turns them into the two things a team actually uses every day: a **data-health dashboard** people look at, and **alerts** that reach the right person at the right time.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Monitoring has two jobs: **dashboards** so humans can see health at a glance, and **alerts** so the right person hears about a problem without looking. Both read from small **ops tables** (runs, check results, SLA results) that your pipelines write to. Good alerts are rare, actionable and routed to an owner.
 
 

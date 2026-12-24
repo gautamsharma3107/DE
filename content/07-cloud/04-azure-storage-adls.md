@@ -8,7 +8,7 @@ time: 60 min
 
 Almost every data platform on Azure starts with a **storage account**. Raw files land there from vendors and apps, Spark reads and writes Parquet/Delta there, and Fabric's own OneLake is built on the same technology. This lesson explains how it works, how to configure it properly, and how it connects to Fabric.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A storage account is a giant hard drive in the cloud that you reach over HTTPS. **Blob Storage** treats it like a flat bucket of files. **ADLS Gen2** is the same account with one switch turned on (hierarchical namespace), which gives you real folders and folder-level permissions, and that's what analytics engines like Spark want. OneLake in Fabric is built on the same technology.
 
 <div class="walk" data-title="A file&#x27;s journey into ADLS Gen2 and out to Spark" markdown="1">

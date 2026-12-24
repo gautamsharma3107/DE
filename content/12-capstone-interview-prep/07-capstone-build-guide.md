@@ -8,7 +8,7 @@ time: 8 h (spread over sessions)
 
 Work through the eight milestones in order; each ends with a **checkpoint** you can show. Code here is the skeleton — enough to unblock you, not a copy-paste solution. When you're stuck, the named lesson has the depth.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     This is the step-by-step build. Each milestone adds one layer (workspace and Bronze, robust ingestion, Silver with gates, Gold star, dashboard, orchestration, Git/CI, monitoring) and ends with a **checkpoint** you can show. Code here is a skeleton to unblock you; the linked lessons have the depth.
 
 <div class="walk" data-title="The eight milestones" markdown="1">

@@ -8,7 +8,7 @@ time: 50 min
 
 Every Azure thing you'll ever create lives at a specific place in a hierarchy. Knowing that hierarchy tells you **who pays** for it, **who can access** it, and **which policies** apply to it. It's the map you need before anything else.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Azure is organised like a company's filing system. The **tenant** is the company, **management groups** are departments, **subscriptions** are budgets with their own bill, **resource groups** are folders, and **resources** are the files. Permissions and policies set high up flow down to everything below, just like a rule set for a department applies to every folder in it.
 
 

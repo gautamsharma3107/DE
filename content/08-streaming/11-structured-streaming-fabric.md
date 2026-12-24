@@ -8,7 +8,7 @@ time: 90 min
 
 Lesson 10 gave you the mechanics. Now you'll build what Fabric data engineers actually ship: read events from **Event Hubs or Eventstream**, land them in **Bronze**, de-duplicate and clean them into **Silver** with **MERGE**, compute **windowed aggregates with watermarks** for Gold, and run it all reliably as a **Spark job definition**.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     This lesson builds a full streaming medallion in Fabric: Event Hubs or Eventstream feeds a **Bronze** Delta table (raw, replayable), a `foreachBatch` **MERGE** builds de-duplicated **Silver**, and a watermarked window builds **Gold** aggregates. You'll run it as a Spark Job Definition or notebook with retries, so it survives restarts.
 
 

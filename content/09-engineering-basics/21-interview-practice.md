@@ -8,7 +8,7 @@ time: 90 min
 
 Data engineering interviews almost always include a "software engineering hygiene" block: Git, Linux, Docker, CI/CD, testing and data quality. Interviewers aren't checking whether you memorised flags. They're checking whether you've **worked in a team** and **run things in production**. Answer with a concrete example whenever you can ("In my project, …").
 
-!!! note "In plain words"
+!!! tip "In plain words"
     These questions check whether you work like a professional engineer, not just whether you can write a query. Answer aloud first, then compare. Interviewers like concrete examples: a conflict you resolved, a test that caught a bug, a CI pipeline you built. Tie each answer back to Fabric where you can.
 
 <div class="walk" data-title="Answering a &#x27;how do you deploy?&#x27; question" markdown="1">

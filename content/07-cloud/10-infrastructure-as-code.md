@@ -8,7 +8,7 @@ time: 70 min
 
 Clicking in the portal is fine for learning. In a real team, **every environment is built from code**: the storage account, its containers, the Key Vault, role assignments, the Fabric capacity and workspaces. That code lives in Git, is reviewed in pull requests and is deployed by CI/CD. That's **Infrastructure as Code (IaC)**.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Infrastructure as Code (IaC) means describing your cloud setup in text files instead of clicking in the portal. Like a recipe, the same file always produces the same kitchen, in dev or prod. Because it's text, you can review it in a pull request, keep its history in Git and rebuild everything after a disaster. **Terraform** is the most common tool; **Bicep** is Azure's own.
 
 

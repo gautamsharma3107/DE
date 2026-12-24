@@ -8,7 +8,7 @@ time: 3–4 hours
 
 Time to put the whole section together. You'll build the data side of an AI support system for a fictional online shop, **ShopCo**, in Microsoft Fabric. It's the kind of project you can describe in an interview from start to finish, because it touches every lesson: features, LLM enrichment, embeddings, a vector index, RAG retrieval, a model with MLflow, batch scoring, and monitoring.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     This project combines everything in the section into one support-analytics platform in Fabric: tickets flow through Bronze and Silver with PII masked, AI functions classify them, help articles are chunked and embedded into a vector index, retrieval is measured with a golden set, an escalation model is trained with MLflow and batch-scored, and monitoring watches drift and freshness.
 
 <div class="walk" data-title="The project end to end" markdown="1">

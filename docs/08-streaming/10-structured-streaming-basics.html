@@ -28,7 +28,7 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Stream processing</span><span class="time">⏱ 75 min</span></div><article class="lesson" data-lesson="08-streaming/10-structured-streaming-basics.html"><h1 id="spark-structured-streaming-fundamentals">Spark Structured Streaming fundamentals</h1>
 <p>You already know PySpark DataFrames (Section 3). <strong>Structured Streaming</strong> lets you use <em>the same DataFrame API</em> on data that never stops arriving. You write what looks like a batch query; Spark runs it again and again on each new slice of data, keeping track of where it got to.</p>
-<div class="admonition note">
+<div class="admonition tip">
 <p class="admonition-title">In plain words</p>
 <p>Spark Structured Streaming lets you write a streaming job as if it were a normal DataFrame query on a table that keeps growing. Spark runs your query again and again on just the new rows (<strong>micro-batches</strong>), stores its progress in a <strong>checkpoint</strong>, and writes results to a sink. If the job restarts, it reads the checkpoint and continues exactly where it stopped.</p>
 </div>

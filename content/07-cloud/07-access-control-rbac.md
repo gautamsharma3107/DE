@@ -8,7 +8,7 @@ time: 70 min
 
 You know *who* someone is (Lesson 6). Now decide *what they may do*. Data engineers set up permissions constantly, and "403 Forbidden" is one of the most common errors you'll debug. This lesson gives you the full model, on Azure and in Fabric.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Access control is the set of locks on your data. Azure RBAC is the building-level key card ("may enter the sales floor"). ADLS **ACLs** are locks on individual folders and files ("may open the finance cabinet"). Fabric adds its own layers: workspace roles, item sharing, and OneLake security on tables and folders. **Least privilege** means everyone gets the smallest key that still lets them do their job.
 
 

@@ -8,7 +8,7 @@ time: 70 min
 
 AWS is the largest cloud, and many job descriptions list it even at "Azure shops" (data often arrives from a partner's S3 bucket). You don't need to master it, but you should be able to read an AWS architecture, write an IAM policy and explain how it maps to Azure and Fabric.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     AWS has the same building blocks as Azure with different names. **S3** is storage, **IAM** is identity and permissions, **EC2** is virtual machines, **Glue** is managed Spark plus a catalog, **Athena** runs SQL directly on S3 files, and **EMR** gives you full Spark/Hadoop clusters. Learn the mapping and your Azure/Fabric knowledge transfers almost directly.
 
 <div class="walk" data-title="A typical AWS data flow" markdown="1">

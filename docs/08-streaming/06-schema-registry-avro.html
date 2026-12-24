@@ -28,7 +28,7 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Apache Kafka</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="08-streaming/06-schema-registry-avro.html"><h1 id="schema-registry-avro-json-schema">Schema Registry, Avro &amp; JSON Schema</h1>
 <p>Kafka stores bytes. It has no idea whether <code>amount</code> is a number or a string, or that the field used to be called <code>total</code>. The <strong>producer team</strong> and the <strong>consumer team</strong> (often different teams, different companies even) must agree on the shape of every event. That agreement is a <strong>schema</strong>, and the service that stores and enforces schemas is a <strong>Schema Registry</strong>.</p>
-<div class="admonition note">
+<div class="admonition tip">
 <p class="admonition-title">In plain words</p>
 <p>Producers and consumers must agree on the <strong>shape</strong> of each event, just like two people need the same language. A <strong>Schema Registry</strong> is the shared dictionary: producers register a schema (Avro, Protobuf or JSON Schema) and send only a small schema ID with each event; consumers look up the ID to decode it. <strong>Compatibility rules</strong> stop a producer from making a change that would break existing consumers.</p>
 </div>

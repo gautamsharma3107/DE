@@ -8,7 +8,7 @@ time: 70 min
 
 Project A needs `pandas 1.5`; project B needs `pandas 2.2`. Your laptop has Python 3.10; production runs 3.12. If you `pip install` everything into one global Python, sooner or later something breaks and nobody can say which versions the code actually needs.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Different projects need different library versions. A **virtual environment** is a private box of packages for one project, so upgrading pandas for project A doesn't break project B. Tools like **pip + requirements.txt**, **Poetry** and **uv** create these boxes and record exact versions (lock files) so everyone, including CI and Fabric, installs the same thing.
 
 <div class="walk" data-title="From a fresh laptop to a reproducible environment" markdown="1">

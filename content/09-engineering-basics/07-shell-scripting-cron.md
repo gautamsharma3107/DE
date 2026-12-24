@@ -8,7 +8,7 @@ time: 70 min
 
 When you catch yourself typing the same five commands every morning, put them in a **shell script**. When it must happen every morning at 06:00 without you, schedule it with **cron**. Bash scripts are everywhere in data engineering: container entrypoints, CI steps, "download yesterday's file and load it" jobs, backup and cleanup tasks.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A shell script is a list of commands saved in a file so you can run them again with one word. Start every script with `set -euo pipefail` so it stops at the first error instead of carrying on with broken data. **cron** runs scripts on a schedule, like an alarm clock for jobs.
 
 

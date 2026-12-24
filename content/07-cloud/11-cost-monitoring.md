@@ -8,7 +8,7 @@ time: 55 min
 
 Two questions every data platform owner gets asked: **"Why is the bill so high?"** and **"Is everything healthy right now?"** This lesson gives you the Azure tools and habits to answer both, plus the cost drivers specific to data work.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     The cloud bill is like an electricity bill: every running machine, stored gigabyte and data transfer has a meter. **Cost management** means seeing the meters (Cost Analysis), setting limits (budgets and alerts) and switching things off when unused. **Monitoring** means watching health signals (metrics, logs, alerts) so you hear about problems before your users do.
 
 <div class="walk" data-title="From a forgotten cluster to a cost alert" markdown="1">

@@ -8,7 +8,7 @@ time: 15 min
 
 **Tool focus: Git, Linux, Docker, CI/CD and data quality, applied to Microsoft Fabric** (Fabric Git integration, deployment pipelines, Fabric environments and notebooks).
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Engineering basics are the habits that make your data code safe to change. **Git** remembers every version, **Linux** and the shell are where code runs, **Docker** packages code so it runs the same everywhere, **CI/CD** checks and deploys every change automatically, and **tests and data-quality checks** catch mistakes before users do. Together they turn "it works on my laptop" into "it works in production, every day".
 
 

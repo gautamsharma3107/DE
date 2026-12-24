@@ -8,7 +8,7 @@ time: 50 min
 
 In Section 10 you learned that a pipeline can be green and still deliver wrong data. ML makes this worse in two ways. First, models **don't complain**: feed a model garbage and it politely returns garbage scores. Second, data can be perfectly "valid" and still hurt the model, because the **world changed** since it was trained. This lesson adds the ML-specific checks on top of everything you already know.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Models fail quietly when their input data changes. Data quality for ML adds three ideas to normal DQ: **feature validation** (are values in expected ranges?), **drift detection** (has the distribution shifted since training?) and **training/serving skew** (are features computed the same way online and offline?). For RAG, quality also means fresh, de-duplicated, permission-correct documents.
 
 

@@ -28,7 +28,7 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🤖 AI/ML for Data Engineers › Vectors &amp; LLMs</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="11-ai-ml-for-de/07-vector-databases.html"><h1 id="vector-databases">Vector Databases</h1>
 <p>You now have millions of embeddings. A user types a question; you embed it; now you need the 5 stored vectors most similar to it, <strong>in under 100 milliseconds</strong>, usually with filters like "only English" or "only documents this user may read". Comparing the question with every single vector (brute force) gets slow quickly. A <strong>vector database</strong> stores vectors with their metadata and builds special <strong>indexes</strong> that find near neighbours fast.</p>
-<div class="admonition note">
+<div class="admonition tip">
 <p class="admonition-title">In plain words</p>
 <p>A vector database stores embeddings and finds the nearest ones to a query vector fast. Comparing against every vector (exact search) is too slow for millions of items, so it uses <strong>approximate nearest neighbour (ANN)</strong> indexes like HNSW that find almost-the-best matches in milliseconds. Options range from pgvector in Postgres to managed services, and in Fabric, Eventhouse can store and search vectors.</p>
 </div>

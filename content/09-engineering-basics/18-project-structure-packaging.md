@@ -8,7 +8,7 @@ time: 75 min
 
 A data project usually starts as one notebook. Six months later it's 40 notebooks, each with its own copy of `clean_phone_number()`, three slightly different date parsers, and no tests. **Structure** fixes that: shared logic lives in one **Python package**, written once, tested once, and installed wherever it's needed: your laptop, CI, an Airflow worker, a container, or a **Fabric Environment**.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     As code grows, a tidy layout keeps it findable: source code in `src/`, tests in `tests/`, settings in `pyproject.toml`. Packaging your code as a **wheel** (`.whl`) means you can install the same, versioned library on your laptop, in CI and in a Fabric Environment, instead of copy-pasting functions between notebooks.
 
 

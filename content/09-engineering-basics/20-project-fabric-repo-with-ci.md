@@ -8,7 +8,7 @@ time: 3–4 hours
 
 Time to put the whole section together. You'll take the sales pipeline from Sections 3 and 4 and turn it into a **professional repository**: version-controlled Fabric items, a tested Python package, data quality checks, linting, automated CI on every PR, and promotion from Dev to Prod.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     This project ties the section together: you create a Git repository with tested Python code and Fabric items, add quality gates (ruff, pytest, pre-commit), run CI on GitHub Actions, connect a Fabric workspace to the repo, work through PRs like a team and promote to a Prod workspace. It's the workflow most data teams use daily.
 
 <div class="walk" data-title="What you&#x27;ll build, end to end" markdown="1">

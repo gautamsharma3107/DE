@@ -8,7 +8,7 @@ time: 20 min
 
 **Tool focus: Microsoft Fabric** (Lakehouse feature tables, Fabric notebooks, ML experiments and ML models built on MLflow, `PREDICT`, AI functions, Eventhouse as a vector database, Copilot and Fabric data agents). Feast, MLflow, Pinecone, Weaviate, pgvector and Azure AI Search are covered too, so you can talk about all of them in interviews.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Most of the work behind AI is data work. A machine-learning model is only as good as the features it learns from, and an AI assistant that answers from company documents (RAG) is mostly an ingestion pipeline: load, clean, chunk, embed, index. As a data engineer you build those pipelines, keep them fresh and correct, and make sure sensitive data is protected.
 
 

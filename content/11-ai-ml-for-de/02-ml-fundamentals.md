@@ -8,7 +8,7 @@ time: 35 min
 
 You don't need to become a data scientist. But you do need to speak their language, because they're your customers. When a data scientist says *"the label is leaking"*, *"we have training/serving skew"* or *"I need the features as of the prediction time"*, you should know exactly what they mean and what to build. This lesson gives you that vocabulary.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A machine-learning model is a function learned from examples. You give it many rows of **features** (inputs like "number of past orders") with the **label** (the answer, like "did the customer churn?"), and it learns a pattern. Later it predicts the label for new rows. **Training** happens occasionally on historical data; **inference** (prediction) happens on fresh data, and both must see features computed the same way.
 
 

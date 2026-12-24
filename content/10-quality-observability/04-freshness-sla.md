@@ -8,7 +8,7 @@ time: 55 min
 
 "Is today's data there yet?" is the question your stakeholders ask most. Freshness monitoring answers it automatically, and SLAs turn "the data should be fresh" into a promise with numbers that everyone agrees on.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Freshness answers "how old is the newest data?". It's the most important check because the most common failure is *nothing happening*: a job didn't run, a file didn't arrive. **SLI** is what you measure (minutes since last update), **SLO** is your internal target (< 6 hours, 99% of days) and **SLA** is the promise to the business, with consequences if broken.
 
 

@@ -13,7 +13,7 @@ Many companies that use Microsoft Fabric also use **Azure DevOps**: *Azure Repos
 3. **Variable libraries / parameter files / deployment rules**: so each environment points at *its own* lakehouse, database and settings.
 
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Real teams keep at least three Fabric workspaces: **Dev** for building, **Test** for checking and **Prod** for users. Moving changes between them is called deployment. You can use Fabric's built-in **deployment pipelines** (click-based, with rules for connections) or a **Git-based** approach with Azure Pipelines or GitHub Actions using `fabric-cicd`. Either way, nobody edits Prod by hand.
 
 ## Why separate environments?

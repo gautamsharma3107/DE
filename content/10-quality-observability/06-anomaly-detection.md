@@ -8,7 +8,7 @@ time: 70 min
 
 Fixed rules like "at least 5,000 rows" break the moment your business grows, has a sale, or takes a holiday. **Anomaly detection** replaces hand-picked thresholds with thresholds **learned from history**: "today is unusual compared with what this table normally looks like". You don't need machine learning for most of it. A bit of statistics in SQL goes a very long way.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Anomaly detection is a computer saying "this number looks unusual compared with its history". Simple statistics go a long way: a **z-score** measures how many standard deviations today is from the average; **seasonality** (Mondays differ from Sundays) means you compare like with like; **IQR** is robust when history contains outliers.
 
 

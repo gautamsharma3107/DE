@@ -8,7 +8,7 @@ time: 50 min
 
 "Tell me about a time…" questions feel unfair to prepare for — they aren't. Behavioural rounds are a **storytelling format with a rubric**, and data engineering has a predictable set of questions. Five prepared stories cover nearly all of them.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Behavioural questions ("Tell me about a time…") check how you work with people and problems. Answer with **STAR**: the **Situation**, your **Task**, the **Actions** *you* took and the **Result**, ideally with a number. Prepare five strong stories in advance and you can adapt them to almost any question.
 
 <div class="walk" data-title="Building one STAR answer" markdown="1">

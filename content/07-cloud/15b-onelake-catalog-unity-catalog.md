@@ -8,7 +8,7 @@ time: 60 min
 
 Every platform now ships a catalog, and "which catalog governs what?" is a favourite architecture interview question. This lesson goes hands-on with the two you'll actually meet: **OneLake catalog** (Fabric's built-in one) and **Databricks Unity Catalog** — then how they coexist.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A catalog is the "search engine plus permissions system" for your data. In Fabric, the **OneLake catalog** lists every item you can see, with owners, endorsements and lineage. In Databricks, **Unity Catalog** organises data as `catalog.schema.table` and controls who can read each level. Many companies have both, and you connect them with shortcuts or mirroring instead of copying data.
 
 <div class="walk" data-title="Sharing a Databricks table with Fabric users, no copy" markdown="1">

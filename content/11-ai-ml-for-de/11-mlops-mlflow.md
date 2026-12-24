@@ -8,7 +8,7 @@ time: 50 min
 
 **MLOps** is DevOps for machine learning: the practices and tools that take a model from "works in a data scientist's notebook" to "runs reliably in production, is retrained safely, and can be audited". A large part of MLOps is just good data engineering applied to models: orchestration, versioning, testing, monitoring.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     MLOps is DevOps for models: track every training run, version models, deploy them safely and retrain when data changes. **MLflow** is the standard tool, and it's built into Fabric: **experiments** record parameters, metrics and artifacts for each run; the **model registry** stores versioned models you can load for scoring.
 
 

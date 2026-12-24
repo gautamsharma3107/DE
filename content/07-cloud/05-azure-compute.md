@@ -8,7 +8,7 @@ time: 45 min
 
 Storage holds the data; **compute** does the work. Azure offers a dozen ways to run code, from a raw virtual machine to a fully managed Spark notebook in Fabric. A data engineer needs to know which one fits which job, and what each costs when it sits idle.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Compute is the engine that does the work on your data. Azure offers a menu from "you manage everything" (virtual machines) to "you just write the function" (Azure Functions) to "you just write the notebook" (Fabric Spark). The general rule: pick the most managed option that still does the job, because every layer you manage yourself is a layer you must patch, scale and pay for while idle.
 
 <div class="walk" data-title="Picking compute for a job, step by step" markdown="1">

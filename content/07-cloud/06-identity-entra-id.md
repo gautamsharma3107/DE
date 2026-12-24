@@ -8,7 +8,7 @@ time: 60 min
 
 In the cloud, **identity is the new perimeter**. There's no office firewall around your data lake; what protects it is *who* is allowed to sign in and *what* each identity may do. This lesson covers the "who". Lesson 7 covers the "what".
 
-!!! note "In plain words"
+!!! tip "In plain words"
     **Authentication** answers "who are you?" and **authorization** answers "what may you do?". Microsoft Entra ID is Azure's passport office: it checks identities and issues short-lived **tokens**. People have user accounts; apps get **service principals**; Azure resources get **managed identities**, which are service principals whose password Azure manages, so there's nothing for you to leak.
 
 

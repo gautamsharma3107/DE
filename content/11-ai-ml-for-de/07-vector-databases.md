@@ -8,7 +8,7 @@ time: 45 min
 
 You now have millions of embeddings. A user types a question; you embed it; now you need the 5 stored vectors most similar to it, **in under 100 milliseconds**, usually with filters like "only English" or "only documents this user may read". Comparing the question with every single vector (brute force) gets slow quickly. A **vector database** stores vectors with their metadata and builds special **indexes** that find near neighbours fast.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A vector database stores embeddings and finds the nearest ones to a query vector fast. Comparing against every vector (exact search) is too slow for millions of items, so it uses **approximate nearest neighbour (ANN)** indexes like HNSW that find almost-the-best matches in milliseconds. Options range from pgvector in Postgres to managed services, and in Fabric, Eventhouse can store and search vectors.
 
 

@@ -8,7 +8,7 @@ time: 60 min
 
 Two of the cheapest checks catch a huge share of real incidents at the front door, in Bronze: **did the right amount of data arrive?** and **did its shape change?** Catch these early and the problem never reaches Silver, Gold or a dashboard.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Two very common silent failures: the **amount** of data is wrong (half the rows, double the rows, zero rows) and the **shape** changed (a column renamed, removed or changed type). Volume checks compare today's row count with the normal range; schema checks compare today's columns with yesterday's (or a contract) and alert on differences.
 
 

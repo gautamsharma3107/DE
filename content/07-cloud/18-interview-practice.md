@@ -8,7 +8,7 @@ time: 60 min
 
 25 cloud questions of the kind asked in data engineering interviews, from screening to design rounds. Say each answer **out loud** before opening it; interviewers judge how clearly you explain. Each answer points to the lesson that covers it.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Use this page like flashcards. Read a question, answer **out loud** in 60–90 seconds, then open the solution and compare. Good answers follow a pattern: define the term in one line, give a Fabric/Azure example, mention one trade-off or pitfall. That pattern works for nearly every cloud question.
 
 <div class="walk" data-title="How to answer any cloud interview question" markdown="1">

@@ -8,7 +8,7 @@ time: 60 min
 
 Terraform on a laptop is a demo. In a real team, *no human runs apply*: changes travel through a pipeline that plans on the pull request, waits for review, and applies with a service identity. This lesson builds that pipeline, then looks at what Terraform can (and deliberately can't) manage inside Microsoft Fabric.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Once infrastructure is code, a pipeline should run it, not a person's laptop. The pipeline proves itself to Azure with **OIDC** (a short-lived token, no stored password), shows the plan in the pull request, waits for approval and then applies. The Fabric Terraform provider lets the same pipeline create workspaces, lakehouses and role assignments in Fabric.
 
 

@@ -8,7 +8,7 @@ time: 50 min
 
 **Azure Event Hubs** is Microsoft's fully managed event-ingestion service: a "Kafka you don't have to run". Applications, IoT devices and Azure services publish millions of events per second into it, and Fabric reads from it. In Microsoft-centric companies, Event Hubs is very often the front door of the streaming platform, with Fabric Eventstream right behind it.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Azure Event Hubs is Microsoft's managed version of a Kafka-style log: you get partitions, consumer groups and retention without running servers. It even speaks the Kafka protocol, so Kafka clients can connect by changing a few settings. Fabric can read from Event Hubs through Eventstream or directly from Spark.
 
 <div class="walk" data-title="Events flowing through Event Hubs into Fabric" markdown="1">

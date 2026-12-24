@@ -8,7 +8,7 @@ time: 40 min
 
 A trained model sitting in a registry earns nothing. It earns its keep when its predictions reach a person or a system: a list of at-risk customers in the CRM, a fraud flag before a payment is approved, a product recommendation on a web page. Getting predictions there is called **serving** or **inference**, and choosing the right style is a design decision you'll make again and again.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Serving means getting predictions to where they're used. **Batch** scores a whole table on a schedule (cheapest, simplest, and in Fabric just `PREDICT`). **Streaming** scores events as they arrive. **Real-time** endpoints answer an API call in milliseconds. Whatever the mode, log every prediction so you can measure accuracy later.
 
 

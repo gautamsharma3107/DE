@@ -22,7 +22,7 @@ In Lesson 13 you wrote data quality checks by hand. That works, but every team e
 </div>
 
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Instead of hand-writing every check, you can use tools. **Great Expectations (GX)** lets you declare expectations in Python ("column `order_id` is never null") and produces readable reports. **dbt tests** declare checks in YAML next to your SQL models (`unique`, `not_null`, `relationships`). Pick the one that matches where your transformations live.
 
 <div class="walk" data-title="A Great Expectations run, step by step" markdown="1">

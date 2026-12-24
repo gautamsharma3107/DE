@@ -8,7 +8,7 @@ time: 45 min
 
 **Lineage** is the family tree of your data: where each table came from, what transformed it, and everything that depends on it. On a calm day it's documentation. During an incident it's the most useful map you have, because it answers the two questions everyone asks: *"what caused this?"* and *"who else is affected?"*
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Lineage is the family tree of your data: which sources fed a table (**upstream**) and which reports and models depend on it (**downstream**). Upstream lineage finds the **root cause** of a problem; downstream lineage shows the **impact** of a change before you make it.
 
 

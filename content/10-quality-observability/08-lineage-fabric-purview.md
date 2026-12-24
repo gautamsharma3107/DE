@@ -8,7 +8,7 @@ time: 50 min
 
 Microsoft gives you lineage at two levels. **Fabric's lineage view** is built into every workspace and costs nothing: you get it the day you create your first lakehouse. **Microsoft Purview** sits above Fabric (and Azure, and other clouds) as the organisation-wide catalog, with lineage, glossary, data products and data quality. This lesson shows what each one does, how to use it, and where its limits are.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Fabric has a built-in **lineage view** for each workspace showing how sources, lakehouses, pipelines, semantic models and reports connect. **Microsoft Purview** goes wider: it collects lineage across Fabric, Azure and other systems into one Data Map. Use Fabric lineage for everyday "what feeds this report?" questions and Purview for organisation-wide impact and compliance.
 
 

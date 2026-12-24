@@ -8,7 +8,7 @@ time: 75 min
 
 You already know PySpark DataFrames (Section 3). **Structured Streaming** lets you use *the same DataFrame API* on data that never stops arriving. You write what looks like a batch query; Spark runs it again and again on each new slice of data, keeping track of where it got to.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Spark Structured Streaming lets you write a streaming job as if it were a normal DataFrame query on a table that keeps growing. Spark runs your query again and again on just the new rows (**micro-batches**), stores its progress in a **checkpoint**, and writes results to a sink. If the job restarts, it reads the checkpoint and continues exactly where it stopped.
 
 

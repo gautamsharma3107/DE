@@ -8,7 +8,7 @@ time: 65 min
 
 The last lesson gave you the IaC idea and Terraform basics. This one covers what actually separates "ran terraform once" from "runs Terraform in a team": how state really works, structuring code with modules, and promoting the same code through dev → test → prod.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Terraform has a memory called **state**: a file listing every resource it created and their real IDs. Each `plan` compares three things: your code, the state and the real cloud. Keep state safe (in a locked remote backend), reuse code with **modules**, and give each environment its own folder and state file so a mistake in dev can't touch prod.
 
 

@@ -8,7 +8,7 @@ time: 85 min
 
 Your code can be perfect and the output still wrong, because **the data coming in is wrong**: a source system sends duplicates, a vendor file arrives half-empty, someone types `-40` into an amount field, a timezone bug puts orders in 2027. Data quality checks are **automated rules that run on every load** and stop bad data from silently flowing into Silver, Gold and the CEO's dashboard.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Tests check your **code**; data-quality checks check the **data** every time the pipeline runs. Is anything missing? Duplicated? Out of range? Late? You place checks at each medallion layer and decide what happens on failure: stop the pipeline, quarantine bad rows, or just warn.
 
 

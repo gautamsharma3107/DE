@@ -8,7 +8,7 @@ time: 35 min
 
 In the last lesson you built a feature table. Now imagine 15 data scientists each building their own version of `orders_30d`, slightly differently, in their own notebooks, and three production services computing it a fourth way. A **feature store** is the fix: one governed place where features are **defined once, computed once, and served both for training and for live predictions**.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A feature store is a shared library of features. It keeps an **offline** store (history, for training) and an **online** store (latest values, for fast predictions), computed from one definition so training and serving always match. Tools like Feast provide this; in Fabric you can build the same pattern from Delta tables, a point-in-time join helper and a low-latency store such as Eventhouse or Cosmos DB.
 
 

@@ -8,7 +8,7 @@ time: 3–4 hours
 
 Time to put the whole section together. You'll build a real-time pipeline for an online shop, **end to end in Microsoft Fabric**: a Python app publishes orders, Eventstream ingests and routes them, an Eventhouse powers a live dashboard, Spark keeps clean Delta tables, and Activator alerts the team. Your producer will deliberately send **duplicates, late events and broken messages**, so you prove your pipeline handles them.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     In this project you build a real-time orders platform in Fabric: a Python producer sends deliberately messy order events, Eventstream ingests them, an Eventhouse cleans them into Silver and Gold with KQL, Spark keeps a de-duplicated Silver Delta table, a Real-Time Dashboard shows live sales and Activator alerts on problems. It's a portfolio piece you can demo in interviews.
 
 <div class="walk" data-title="The project end to end" markdown="1">

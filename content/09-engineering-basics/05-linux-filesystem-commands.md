@@ -8,7 +8,7 @@ time: 75 min
 
 Almost every data system runs on **Linux**: Spark clusters (including Fabric's), Airflow workers, Kafka brokers, Docker containers, CI runners. You'll often need to log in to a machine with no graphical interface and **find a file, read a log, check disk space, or fix a config** using only the keyboard. This lesson gets you fluent in the commands you'll use every week.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     The Linux shell is a text conversation with the computer: you type a command, it answers. Everything lives in one tree starting at `/`. With about twenty commands (`cd`, `ls`, `cp`, `mv`, `cat`, `grep`, `find`, `head`, `wc`…) and **pipes** (`|`) that pass one command's output into the next, you can inspect and wrangle data files on any server.
 
 

@@ -28,7 +28,7 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🛠️ Engineering Basics › Containers with Docker</span><span class="time">⏱ 70 min</span></div><article class="lesson" data-lesson="09-engineering-basics/09-docker-compose-volumes-networking.html"><h1 id="docker-compose-volumes-and-networking">Docker Compose, volumes and networking</h1>
 <p>Real data stacks are several containers working together: a database, your ETL job, maybe Airflow (which itself is a scheduler, a web server, a database…), maybe MinIO pretending to be cloud storage. Starting each with a long <code>docker run</code> command is painful. <strong>Docker Compose</strong> describes the whole stack in one YAML file and starts it with one command.</p>
-<div class="admonition note">
+<div class="admonition tip">
 <p class="admonition-title">In plain words</p>
 <p>Containers are disposable: when one is deleted, its files go with it. <strong>Volumes</strong> keep data outside the container so it survives. Containers on the same Docker <strong>network</strong> can talk to each other by name. <strong>Docker Compose</strong> describes a whole multi-container setup (say Kafka + Postgres + your app) in one YAML file you start with a single command.</p>
 </div>

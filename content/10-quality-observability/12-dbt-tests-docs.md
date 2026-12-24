@@ -8,7 +8,7 @@ time: 70 min
 
 **dbt** (data build tool) is how many teams write SQL transformations: each model is a `SELECT` in a file, dbt works out the dependency order, builds tables and views, and, crucially for this section, **tests** them and **documents** them. If a job description says "dbt", it means you'll be expected to write tests like the ones in this lesson.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     If your transformations are dbt models, put your checks there too. **Generic tests** (`unique`, `not_null`, `accepted_values`, `relationships`) are one line of YAML each; **singular tests** are SQL queries that should return zero rows; **unit tests** check model logic with fake input; **source freshness** checks data is recent. `dbt docs` turns all of it into a browsable website.
 
 

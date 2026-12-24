@@ -8,7 +8,7 @@ time: 40 min
 
 Even with managed identities, some secrets remain: an API key from a SaaS vendor, a password for a legacy SQL Server, a client secret for a tool that can't use federation. **Azure Key Vault** is where those live, so they never appear in code, notebooks, pipelines or Git.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Key Vault is a bank safe for passwords and keys. Your code never stores a secret; instead it shows its identity at the vault's counter and asks for the secret when needed. That means there is exactly one place where each secret lives, one place to change it (rotation), and a log of everyone who read it.
 
 <div class="walk" data-title="A notebook fetches an API key from Key Vault" markdown="1">

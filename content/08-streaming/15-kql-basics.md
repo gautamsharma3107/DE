@@ -8,7 +8,7 @@ time: 80 min
 
 **KQL** is the query language of Eventhouse / KQL databases (and of Azure Data Explorer, Azure Monitor, Log Analytics, Microsoft Sentinel and Defender). If you know SQL, you'll be productive in KQL within an hour, because it's the same ideas written as a **pipeline**.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     KQL (Kusto Query Language) reads like a recipe: start with a table and pipe (`|`) it through one step after another, top to bottom. It's built for fast queries over huge volumes of time-stamped data like logs and events. If you know SQL, most ideas map directly; the order just reads more naturally.
 
 

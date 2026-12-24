@@ -8,7 +8,7 @@ time: 15 min
 
 **Tool focus: Microsoft Azure and the Azure foundations under Microsoft Fabric.** AWS and Google Cloud are covered too, mapped side by side, so you can talk about all three in interviews.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Think of the cloud as renting a fully equipped kitchen instead of building one. You don't buy ovens (servers) or pay rent when you're not cooking. **Azure** is the building, **Microsoft Fabric** is a ready-made restaurant inside it, and **Entra ID** is the security desk that decides who may enter which room. As a data engineer you mostly need four things: where data is **stored**, what **computes** on it, **who** is allowed to touch it, and **what it costs**.
 
 

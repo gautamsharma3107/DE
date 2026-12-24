@@ -8,7 +8,7 @@ time: 45 min
 
 Before learning any tool, you need a clear mental model of three things: what an **event** is, how **streaming** differs from batch, and how systems talk through events instead of calling each other directly (**event-driven architecture**). Interviewers love these questions because they show whether you understand *why* streaming exists, not just which buttons to press.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Data is either **bounded** (a file with an end, like yesterday's orders) or **unbounded** (orders that keep arriving forever). Batch processes bounded chunks on a schedule; streaming processes unbounded data continuously. Between them sits **micro-batch**: small batches every few seconds or minutes. The right choice depends on how fresh the data must be and how much complexity you can afford.
 
 

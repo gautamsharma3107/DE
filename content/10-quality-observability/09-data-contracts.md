@@ -8,7 +8,7 @@ time: 55 min
 
 Most data incidents start with someone upstream changing something in good faith: a developer renames a column, a team adds a new status code, an app starts sending amounts in paise. They didn't know anyone depended on it. A **data contract** fixes that by writing the dependency down, as an agreement between the **producer** of a dataset and its **consumers**, and then checking it automatically.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A data contract is a written agreement between a data **producer** (e.g. the app team) and its **consumers** (the data team): which columns, which types, which rules, how fresh, and who to call. It's like an API contract for data. When the producer wants to change something, the contract makes the change visible and negotiated instead of a 3 AM surprise.
 
 <div class="walk" data-title="A contract from agreement to enforcement" markdown="1">

@@ -28,7 +28,7 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🤖 AI/ML for Data Engineers › RAG</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="11-ai-ml-for-de/09-rag-ingestion.html"><h1 id="rag-part-1-the-ingestion-pipeline">RAG Part 1: The Ingestion Pipeline</h1>
 <p>An LLM knows a lot about the world, but nothing about <strong>your</strong> refund policy, <strong>your</strong> product manuals or <strong>yesterday's</strong> incident report. And it can't be retrained every time a document changes. <strong>Retrieval-Augmented Generation (RAG)</strong> solves this: at question time, we <em>retrieve</em> the most relevant pieces of our documents and paste them into the prompt, so the model <em>generates</em> an answer grounded in them.</p>
-<div class="admonition note">
+<div class="admonition tip">
 <p class="admonition-title">In plain words</p>
 <p>RAG (retrieval-augmented generation) lets an AI answer from <strong>your</strong> documents. Before any question is asked, an ingestion pipeline must load the documents, clean them, split them into chunks, embed each chunk and store the vectors with metadata. This lesson is about that pipeline, which is a classic incremental data pipeline with a vector index at the end.</p>
 </div>

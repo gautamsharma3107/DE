@@ -8,7 +8,7 @@ time: 50 min
 
 "Is your pipeline exactly-once?" is one of the most common streaming interview questions, and one of the most misunderstood. This lesson gives you a precise answer: what the three guarantees mean, where duplicates and losses come from, and the practical recipe real teams use.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     When machines crash halfway, an event can be lost or processed twice. **At-most-once** never duplicates but may lose; **at-least-once** never loses but may duplicate; **exactly-once** means the *result* looks as if each event was processed once. In practice you get exactly-once results with at-least-once delivery plus an **idempotent** sink (writing the same event twice has no extra effect).
 
 

@@ -8,7 +8,7 @@ time: 50 min
 
 This is the AI work data engineers are asked to do most often right now. A table has a column of messy free text (support tickets, product reviews, invoice descriptions, call transcripts) and the business wants structure: a category, a sentiment, the product mentioned, a one-line summary. Before LLMs this needed a custom ML model per task. Now one prompt does it.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Large language models can be a step in a data pipeline: classify tickets, extract fields from free text, summarise reviews, translate. Treat that step like any unreliable external API: batch the calls, cache results, retry on rate limits, validate the output against a schema, and track cost. Fabric's **AI functions** make common tasks a one-liner on a DataFrame.
 
 

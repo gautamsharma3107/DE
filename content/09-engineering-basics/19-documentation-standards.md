@@ -22,7 +22,7 @@ Documentation is how your work survives your absence. A pipeline nobody understa
 **Docs-as-code:** keep these as Markdown files **in the Git repo**, next to the code. They're reviewed in the same PRs, versioned with the code, and can't drift into an outdated wiki nobody owns.
 
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Documentation is a letter to your future self and new teammates. A **README** explains what the project does and how to run it; **docstrings** explain functions; a **data dictionary** explains every table and column; **ADRs** (Architecture Decision Records) explain why big choices were made. Good docs make you look senior in interviews and save hours every week.
 
 <div class="walk" data-title="Which document answers which question?" markdown="1">

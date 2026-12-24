@@ -8,7 +8,7 @@ time: 50 min
 
 An LLM knows a lot about the world, but nothing about **your** refund policy, **your** product manuals or **yesterday's** incident report. And it can't be retrained every time a document changes. **Retrieval-Augmented Generation (RAG)** solves this: at question time, we *retrieve* the most relevant pieces of our documents and paste them into the prompt, so the model *generates* an answer grounded in them.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     RAG (retrieval-augmented generation) lets an AI answer from **your** documents. Before any question is asked, an ingestion pipeline must load the documents, clean them, split them into chunks, embed each chunk and store the vectors with metadata. This lesson is about that pipeline, which is a classic incremental data pipeline with a vector index at the end.
 
 

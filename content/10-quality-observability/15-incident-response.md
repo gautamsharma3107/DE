@@ -8,7 +8,7 @@ time: 60 min
 
 Monitoring tells you something is wrong. **Incident response** is what you do next, calmly and in the right order, so that the damage stays small, people are kept informed, the data is repaired, and the same thing doesn't happen again. Good incident response is a big part of what makes a data engineer "senior".
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A data incident is any time bad, late or missing data affects people. Handling it well follows a fixed order: **detect**, **triage** (how bad?), **communicate**, **contain** (stop the damage spreading), **fix**, **verify** and **learn** with a blameless postmortem. Having this routine means you stay calm and quick when it happens at 7 AM before a board meeting.
 
 

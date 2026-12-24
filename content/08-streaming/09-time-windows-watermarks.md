@@ -14,7 +14,7 @@ In batch you write `GROUP BY day`. In streaming, the data never ends, so "group 
 This lesson answers both, with animations. The ideas apply identically to Spark, Eventstream, Flink, Kafka Streams and KQL.
 
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Events carry the time they **happened** (event time), but they may **arrive** late (processing time), like a postcard posted on Monday arriving Thursday. **Windows** group endless events into time buckets (tumbling, hopping, sliding, session). A **watermark** says "I'll wait this long for late events, then close the window and forget its state".
 
 ## Event time vs processing time

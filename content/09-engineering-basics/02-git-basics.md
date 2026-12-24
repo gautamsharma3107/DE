@@ -8,7 +8,7 @@ time: 60 min
 
 **Git** is a tool that saves snapshots of a folder over time. Each snapshot is called a **commit**. With Git you can see exactly what changed, who changed it and why, go back to any earlier version, and work on several ideas at once without them interfering.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Git is a time machine for your project folder. You make changes in the **working directory**, choose which ones to save by **staging** them (`git add`), and save a snapshot with a message (`git commit`). Every snapshot is kept forever, so you can see who changed what, when and why, and go back if something breaks.
 
 

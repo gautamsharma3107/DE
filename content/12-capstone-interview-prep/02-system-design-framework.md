@@ -8,7 +8,7 @@ time: 60 min
 
 "Design a pipeline that gets our orders data into dashboards." Forty minutes, a whiteboard, and an interviewer watching *how you think*. The secret: every data pipeline design is the **same eight questions** asked in the same order. Learn the skeleton once; only the answers change per problem.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     System design questions ("design a pipeline for X") feel open-ended, but you can answer every one with the same eight steps: **requirements**, then the data's journey (**ingestion, storage, processing, serving**), then the wrapper (**orchestration, quality, security and cost**). Following the steps out loud keeps you calm, covers what interviewers score and leaves time for trade-offs.
 
 

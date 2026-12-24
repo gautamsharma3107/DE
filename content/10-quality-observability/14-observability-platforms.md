@@ -8,7 +8,7 @@ time: 40 min
 
 Everything in this section so far, you can build yourself in Fabric with SQL, PySpark and Activator. Many companies instead **buy** (or adopt an open-source) **data observability platform** that does much of it automatically. You'll see these names all over job descriptions, so you should know what each one is, what problem it solves, and how it maps to what you've learned.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Data observability platforms (Monte Carlo, Bigeye, Soda, Elementary, Metaplane and others) automate what you'd otherwise build by hand: they connect to your warehouse, learn normal patterns, alert on anomalies and show lineage. The question is always **build or buy**: a few hand-made checks in Fabric may be enough for a small team; a large estate often justifies a platform.
 
 <div class="walk" data-title="What a platform does after you connect it" markdown="1">

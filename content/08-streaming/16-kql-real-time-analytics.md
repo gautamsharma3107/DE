@@ -8,7 +8,7 @@ time: 80 min
 
 Lesson 15 taught you to *query*. This lesson teaches you to *engineer* an Eventhouse: transform data as it arrives, keep live aggregates without recomputing them, find anomalies in time series, and turn queries into dashboards and alerts.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Once data is in an Eventhouse, KQL can do more than simple queries. **Update policies** build a Bronze → Silver → Gold flow inside the Eventhouse, **materialized views** keep aggregates always up to date, time-series functions (`make-series`, anomaly detection) find unusual behaviour, and queries feed **Real-Time Dashboards** and **Activator** alerts.
 
 

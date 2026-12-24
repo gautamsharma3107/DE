@@ -12,7 +12,7 @@ Two questions every ML project must answer, and both land on the data engineer's
 2. **"Can we rebuild exactly the data this model was trained on?"** That's about **data versioning**, so that six months later, when an auditor or a confused data scientist asks, you can answer "yes, here it is".
 
 
-!!! note "In plain words"
+!!! tip "In plain words"
     To know if a model really works, you test it on data it never saw. You **split** data into training, validation and test sets, usually by time for business data. **Data versioning** records exactly which data each model learned from, so you can reproduce or explain it later. Delta Lake's time travel gives you this almost for free in Fabric.
 
 ## Why we split at all

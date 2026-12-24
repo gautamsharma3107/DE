@@ -8,7 +8,7 @@ time: 75 min
 
 The framework, applied. Four scenarios that between them cover ~80% of real "design a pipeline" interviews. For each: requirements, the diagram, the step-by-step reasoning, and the trade-offs a strong candidate says out loud.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Most data-engineering design questions are variations of four shapes: a **daily batch** analytics platform, a **real-time streaming** feed, an **API integration** with partners, and **database replication with CDC**. Learn these four designs well and you can adapt one to almost any prompt.
 
 <div class="walk" data-title="Recognise the shape, then reuse the design" markdown="1">

@@ -19,7 +19,7 @@ Code is read far more often than it's written. A pipeline you wrote in a hurry t
 </div>
 
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Code quality tools are spell-checkers for code. A **formatter** (ruff format, Black) makes every file look the same so reviews focus on logic. A **linter** (ruff) spots bugs and bad habits. **Type hints** say what each function expects. **pre-commit** runs all of these automatically before each commit, so quality never depends on remembering.
 
 ## Formatting: let a machine decide

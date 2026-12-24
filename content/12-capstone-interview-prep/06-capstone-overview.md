@@ -8,7 +8,7 @@ time: 30 min
 
 One project that proves the whole curriculum: ingest from a real API, land it in a medallion lakehouse, model a star schema, serve a dashboard, orchestrate it, test it, monitor it, and deploy it through CI/CD. Built on **Microsoft Fabric** (free trial capacity works), with every skill traceable to a section of this site.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     The capstone, **City Pulse**, is one end-to-end Fabric project you can show employers: it pulls weather and public-holiday data from free APIs, lands it in a Bronze → Silver → Gold lakehouse, models a star schema, publishes a Power BI dashboard, and runs on a schedule with tests, CI and monitoring. It's small enough to finish and complete enough to discuss for an hour.
 
 <div class="walk" data-title="City Pulse in one flow" markdown="1">

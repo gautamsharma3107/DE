@@ -8,7 +8,7 @@ time: 75 min
 
 When a pipeline fails at 03:00, the **logs** are the only witness. Good logs answer *what ran, on which data, how much, how long, and what went wrong* within a minute. Good error handling makes sure failures are **loud** (the pipeline goes red and someone is alerted) instead of **silent** (the job "succeeds" with missing data and nobody knows for three days).
 
-!!! note "In plain words"
+!!! tip "In plain words"
     `print()` is fine for experiments, but production code needs **logging**: messages with a time, a level (DEBUG, INFO, WARNING, ERROR) and context, sent somewhere you can search later. **Error handling** means deciding where to catch problems: retry the ones that may fix themselves (network timeouts), and fail loudly on the ones that won't (bad data), never silently swallow them.
 
 

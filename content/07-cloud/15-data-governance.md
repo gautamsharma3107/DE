@@ -8,7 +8,7 @@ time: 55 min
 
 When a company has 5 tables, everyone knows what they mean. With 5,000 tables across three platforms, nobody knows which `customers` table is right, who owns it, whether it holds personal data, or what breaks if it changes. **Data governance** is the set of tools and habits that answer those questions.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Governance is knowing **what data you have, where it came from, who may use it and whether it can be trusted**. Think of it as a library: a catalogue to find books, labels for restricted sections, a record of where each book came from, and librarians who own each shelf. In the Microsoft world, Fabric's **OneLake catalog** and **Microsoft Purview** do this; Databricks uses **Unity Catalog**.
 
 <div class="walk" data-title="Governing a new dataset from day one" markdown="1">

@@ -8,7 +8,7 @@ time: 70 min
 
 A batch job that fails at 02:00 can be re-run at 09:00. A stream never stops: a bad message arrives at 02:00 and, if you handle it wrong, the whole pipeline is stuck behind it until someone wakes up. This lesson collects the patterns that keep streams **flowing, correct and debuggable**.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Real streams are messy: bad events, slow downstream systems, duplicates, out-of-order data, schema changes. This lesson is a toolbox of proven patterns (dead-letter queues, retry topics, backpressure, idempotent sinks, outbox and more) so a single bad event never stops your pipeline and nothing is silently lost.
 
 

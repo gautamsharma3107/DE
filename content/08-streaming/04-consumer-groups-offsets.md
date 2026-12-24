@@ -8,7 +8,7 @@ time: 50 min
 
 Producers write; that part is easy. The interesting questions are on the reading side: *How do ten consumers share one topic? How does a consumer know where it stopped? What happens when one crashes?* The answers are **consumer groups** and **committed offsets**, and they explain most streaming bugs you'll ever debug.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A **consumer group** is a team of readers sharing a topic: each partition is read by exactly one member, so work is split without duplicates. Each group keeps its own **offsets** (bookmarks), so the fraud team and the analytics team can read the same topic independently. **Lag** is how far a group's bookmark is behind the newest event, the most important health number in streaming.
 
 

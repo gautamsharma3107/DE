@@ -8,7 +8,7 @@ time: 65 min
 
 The governance lesson introduced the cast. This one goes deep on **Microsoft Purview** — the tool behind the interview questions "how do you find all PII in the estate?" and "how do you stop it leaking?". Purview's job splits into three verbs: **scan** (build the inventory), **classify** (find what's sensitive), **protect** (make labels do something).
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Purview works in three moves: **scan** (find and list data across Azure, Fabric and on-premises), **curate** (describe it with glossary terms and group it into data products) and **protect** (apply labels and policies that actually stop data leaking). Think of it as a librarian who catalogues every book, writes the summaries and locks the restricted section.
 
 

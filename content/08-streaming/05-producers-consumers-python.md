@@ -8,7 +8,7 @@ time: 75 min
 
 Time to write real code. You'll run Kafka on your laptop, write a **producer** that sends order events, and a **consumer** that reads them safely. Then you'll point the exact same code at **Fabric Eventstream**, because Eventstream's custom endpoint speaks Kafka.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A **producer** is code that sends events; a **consumer** is code that reads them in a loop. With the `confluent-kafka` Python library, the producer buffers messages and sends them in batches, calling you back when each is safely stored. The consumer repeatedly calls `poll()`, processes what it got and commits its position. The same code works against Fabric Eventstream's Kafka endpoint by changing the connection settings.
 
 

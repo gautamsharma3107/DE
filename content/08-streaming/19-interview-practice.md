@@ -8,7 +8,7 @@ time: 90 min
 
 25 questions in the style real data engineering interviews use, from screening questions to design rounds. **Answer out loud first**, then open the model answer. The answers are deliberately written the way you'd *say* them: short, structured, with a concrete example.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Use these questions as active practice: answer aloud first, then compare with the solution. Streaming interviews revolve around a few core ideas: logs and partitions, consumer groups and lag, delivery guarantees and idempotency, event time with windows and watermarks, and how Fabric RTI fits together. Master those and most questions become variations.
 
 <div class="walk" data-title="A framework for any streaming design question" markdown="1">

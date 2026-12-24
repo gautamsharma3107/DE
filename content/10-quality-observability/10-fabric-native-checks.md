@@ -8,7 +8,7 @@ time: 65 min
 
 Before reaching for an extra library, use what Fabric already gives you. There are four built-in places to enforce data quality, each at a different point in the platform. Knowing which to use where is a very practical interview topic.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Fabric gives you several built-in ways to enforce quality without extra tools: **Delta constraints** (`NOT NULL`, `CHECK`) reject bad writes; **materialized lake views** can declare constraints that drop or fail on bad rows; **notebook checks** with a quarantine table give full control; and **Purview data quality** profiles and scores data across the estate.
 
 

@@ -8,7 +8,7 @@ time: 120 min
 
 Time to put the whole section together. You'll build a small but **production-shaped** platform: a locked-down ADLS Gen2 account, a Key Vault, a Fabric workspace with its own identity, a shortcut that reads through the storage firewall, and a notebook that uses a secret, all described in Terraform. This is a great project to describe in interviews.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     In this project you build a small but realistic platform: ADLS storage locked away from the internet, secrets in Key Vault, a Fabric workspace that reaches the storage using its own identity, and everything created by Terraform. When you finish you can explain every security decision in an interview because you made each one yourself.
 
 

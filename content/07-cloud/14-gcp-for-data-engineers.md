@@ -8,7 +8,7 @@ time: 60 min
 
 Google Cloud (GCP) is famous in data circles for **BigQuery**, a serverless warehouse many companies adopt even if the rest of their stack is elsewhere. This lesson covers the core GCP data services and how they map to Azure and Fabric.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Google Cloud's data stack centres on **BigQuery**, a serverless warehouse where you just write SQL and Google handles the machines. **Cloud Storage (GCS)** holds files, **IAM with service accounts** controls access, **Dataflow** runs Apache Beam pipelines for batch and streaming, and **Dataproc** gives managed Spark clusters. Projects are the main container, similar to Azure subscriptions.
 
 <div class="walk" data-title="A typical GCP data flow" markdown="1">

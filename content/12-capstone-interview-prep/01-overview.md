@@ -15,7 +15,7 @@ Everything so far taught you *skills*. This section turns them into *interview p
 </div>
 
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Knowing things isn't the same as getting the offer. Interviews test whether you can **structure** a design out loud, **prove** you've built something real and **tell stories** about how you work. This section gives you a repeatable system-design framework, worked designs to copy the shape of, practice prompts, a behavioural-story kit and a capstone project you can demo.
 
 <div class="walk" data-title="Your path from learning to an offer" markdown="1">

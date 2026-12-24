@@ -8,7 +8,7 @@ time: 70 min
 
 Real data stacks are several containers working together: a database, your ETL job, maybe Airflow (which itself is a scheduler, a web server, a database…), maybe MinIO pretending to be cloud storage. Starting each with a long `docker run` command is painful. **Docker Compose** describes the whole stack in one YAML file and starts it with one command.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Containers are disposable: when one is deleted, its files go with it. **Volumes** keep data outside the container so it survives. Containers on the same Docker **network** can talk to each other by name. **Docker Compose** describes a whole multi-container setup (say Kafka + Postgres + your app) in one YAML file you start with a single command.
 
 

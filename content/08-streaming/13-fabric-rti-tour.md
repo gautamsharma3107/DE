@@ -8,7 +8,7 @@ time: 45 min
 
 **Real-Time Intelligence (RTI)** is the part of Microsoft Fabric for data in motion. It bundles everything you've learned so far (a broker, stream processing, a fast analytics store, dashboards and alerts) into a few managed items that share OneLake, workspaces and security with the rest of Fabric.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Fabric **Real-Time Intelligence (RTI)** is a set of items that together form a complete streaming platform: **Real-Time hub** to discover streams, **Eventstream** to ingest and transform, **Eventhouse/KQL database** to store and query fast-moving data, **Real-Time Dashboards** to visualise it and **Activator** to trigger actions. You can build an end-to-end streaming solution with very little code.
 
 

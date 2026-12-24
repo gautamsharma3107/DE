@@ -8,7 +8,7 @@ time: 60 min
 
 25 questions of the kind asked in data engineering interviews about data quality, observability, lineage and incidents. Say each answer **out loud** before opening the model answer: interviewers listen for clear structure and real examples as much as for facts. Each answer points back to the lesson that covers it.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Data-quality and observability questions test whether you can keep data trustworthy in production. Answer aloud, then compare. Strong answers name the dimension or pillar, give a concrete check (SQL or Fabric feature), say what happens on failure and mention who gets told.
 
 <div class="walk" data-title="Answering &#x27;How do you make sure data is correct?&#x27;" markdown="1">

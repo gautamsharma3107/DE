@@ -8,7 +8,7 @@ time: 45 min
 
 A **feature** is a measurable fact about an entity that might help predict something. A **feature pipeline** is the scheduled job that computes those facts from raw data and stores them in a **feature table**. If you've built Gold tables, you're already 80% of the way there. This lesson covers the other 20%, which is where ML projects quietly fail: **time**.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A feature pipeline turns raw events (orders, clicks, tickets) into the numbers a model learns from, such as "orders in the last 30 days". The golden rule is **no peeking into the future**: a feature for 1 November may only use data that existed on 1 November. The **point-in-time join** enforces that rule when building training data.
 
 

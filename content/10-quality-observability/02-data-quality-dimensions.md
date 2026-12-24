@@ -8,7 +8,7 @@ time: 50 min
 
 "The data is bad" isn't something anyone can fix. *"4% of orders since Tuesday have no customer_id"* is. **Data quality dimensions** are the vocabulary that turns a vague complaint into a precise, measurable rule. Every data quality tool you'll ever use (Great Expectations, dbt tests, Purview, Soda, Monte Carlo) is organised around them.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     "Good data" isn't one thing. It's six questions: is anything **missing** (completeness)? recorded **twice** (uniqueness)? breaking the **rules** (validity)? **wrong** compared with reality (accuracy)? **disagreeing** between systems (consistency)? **late** (timeliness)? Naming the dimension tells you which check to write and how serious a failure is.
 
 

@@ -8,7 +8,7 @@ time: 75 min
 
 **Great Expectations (GX)** is the most widely used open-source Python library for testing data. You describe what your data should look like as **expectations**, group them into **suites**, run them against a batch of data, and get a detailed pass/fail report, plus HTML **Data Docs** that double as documentation. It runs anywhere Python runs: in a Fabric notebook on a Spark DataFrame, on pandas, or against SQL databases.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Great Expectations (GX) turns quality rules into readable code: you write **expectations** ("this column is never null"), group them into **suites**, run them against data, and get results you can store, alert on and publish as **Data Docs**. It works inside Fabric notebooks on Spark or pandas DataFrames.
 
 

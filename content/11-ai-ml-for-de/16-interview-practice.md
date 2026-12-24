@@ -8,7 +8,7 @@ time: 60 min
 
 25 questions of the kind asked when a data engineering role "supports ML and AI". Say each answer **out loud** before opening the model answer. Interviewers aren't checking whether you can train a neural network; they're checking whether you can build **reliable data systems for models**, and whether you understand the traps (leakage, skew, drift, stale indexes, runaway LLM costs). Each answer points back to the lesson that covers it.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     AI/ML interviews for data engineers focus on the data side: features without leakage, reproducible training data, embedding and RAG pipelines, LLM steps that are reliable and cheap, and monitoring. Answer aloud first, then compare. Show you understand how models fail because of data, and how you'd prevent it.
 
 <div class="walk" data-title="Answering &#x27;Design a RAG pipeline for our docs&#x27;" markdown="1">

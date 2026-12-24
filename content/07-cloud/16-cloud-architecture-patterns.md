@@ -8,7 +8,7 @@ time: 65 min
 
 You now know the building blocks. Architecture is choosing and connecting them for a real company, with trade-offs you can explain. This lesson covers the patterns that come up in design interviews and real projects, drawn on Azure and Fabric.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Architecture patterns are proven blueprints, like house plans an architect reuses. Instead of inventing a design every time, you pick the pattern that fits (medallion lakehouse, hub-and-spoke network, data mesh, Lambda/Kappa streaming) and adapt it. Interviewers mostly want to hear **why** you chose a pattern and what trade-offs you accepted.
 
 

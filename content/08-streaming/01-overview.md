@@ -8,7 +8,7 @@ time: 15 min
 
 **Tool focus: Microsoft Fabric Real-Time Intelligence (Eventstream, Eventhouse, KQL, Activator).** Apache Kafka, Spark Structured Streaming and Azure Event Hubs are covered in depth too, because almost every streaming job description mentions them and the ideas transfer one-to-one.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     Batch processing is like checking your post box once a day; streaming is like getting a phone notification the moment a letter arrives. Streaming systems keep an ordered, replayable **log** of events (Kafka, Event Hubs, Fabric Eventstream), and processors read that log continuously to update tables, dashboards and alerts within seconds. In Fabric, the whole path lives in **Real-Time Intelligence**: Eventstream → Eventhouse (KQL) → Real-Time Dashboard → Activator.
 
 

@@ -8,7 +8,7 @@ time: 35 min
 
 A finished project nobody hears about is a hobby. This lesson converts City Pulse (or your variant) into the three places it earns money: the resume, the live demo, and your interview answers.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A project only helps if you can explain it clearly. Turn City Pulse into **resume bullets** that pass screening (action + tech + number), a **90-second demo** you can give on any call, and several **behavioural stories** mined from real problems you hit while building it. Then prepare for the follow-up questions interviewers always ask.
 
 <div class="walk" data-title="From project to interview material" markdown="1">

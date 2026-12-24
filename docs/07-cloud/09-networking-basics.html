@@ -28,7 +28,7 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Identity &amp; security</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="07-cloud/09-networking-basics.html"><h1 id="networking-basics-vnets-private-endpoints-and-gateways">Networking basics: VNets, private endpoints and gateways</h1>
 <p>Identity decides <em>who</em> can access data. Networking decides <em>from where</em>. Many companies require that production data is <strong>never reachable from the public internet</strong>, and data engineers get pulled into those designs ("why can't Fabric see the storage account?"). You don't need to be a network engineer, but you must speak the language.</p>
-<div class="admonition note">
+<div class="admonition tip">
 <p class="admonition-title">In plain words</p>
 <p>Networking decides <strong>which roads lead to your data</strong>. By default, Azure services have a public address on the internet (protected by identity). A <strong>VNet</strong> is your private road network; a <strong>private endpoint</strong> gives a service an address on that private network so traffic never crosses the internet. Fabric, being SaaS, reaches private resources through gateways, trusted workspace access or managed private endpoints.</p>
 </div>

@@ -8,7 +8,7 @@ time: 55 min
 
 You've written a producer and a consumer by hand. Now imagine doing that for 40 systems: Postgres, SQL Server, MongoDB, S3, Snowflake, Elasticsearch… Each needs retries, offset tracking, scaling and monitoring. **Kafka Connect** is a framework that does all of that for you: you write a small **JSON config** instead of code.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     **Kafka Connect** moves data in and out of Kafka without you writing producer/consumer code: a *source* connector reads from a system into Kafka, a *sink* connector writes from Kafka to a system. **Change Data Capture (CDC)** is a special source that reads a database's transaction log, so every insert, update and delete becomes an event, without slowing the database with queries.
 
 

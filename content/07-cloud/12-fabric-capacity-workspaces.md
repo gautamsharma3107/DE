@@ -8,7 +8,7 @@ time: 70 min
 
 In Fabric you don't size clusters; you size **one thing**: the **capacity**. Get it wrong and either you waste money or your users see "capacity limit exceeded" during month-end. This lesson explains how capacity really works (smoothing, bursting, throttling), how to size and operate it, and how to organise workspaces and domains around it.
 
-!!! note "In plain words"
+!!! tip "In plain words"
     A Fabric **capacity** is a shared pool of compute power, measured in Capacity Units (CU), that you buy as an F SKU (F2, F4 … F2048). Every notebook, pipeline, warehouse query and report in the workspaces assigned to it draws from that pool. Short spikes can **burst** above the size and are **smoothed** over time; if you keep overspending, Fabric **throttles** (slows, then rejects) work.
 
 
