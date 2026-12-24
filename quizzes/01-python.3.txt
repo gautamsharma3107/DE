@@ -43,17 +43,17 @@ Q: Sorting a list with `sorted()` costs about:
 
 # 18-arrays-and-hashing
 Q: In Two Sum, what does the hash map remember?
-- The sorted list
+- Every pair of numbers seen so far and their sums
+- The list sorted in order, so you can binary search for the partner
 + Each number seen so far and its index, so you can check if `target - x` was already seen
-- Only the target
-- Every pair of numbers
+- Only the target value, so you can compare each number with it
 = One pass with a dict makes it O(n) instead of O(n²).
 
 Q: What are prefix sums good for?
-- Sorting
+- Sorting an array in O(n) instead of O(n log n)
 + Answering "total between index i and j" in O(1) after one O(n) pass
-- Finding duplicates
-- Reversing arrays
+- Finding duplicates by comparing each prefix with the next
+- Reversing an array in place without extra memory
 = `sum(i..j) = prefix[j+1] - prefix[i]`.
 
 Q: When does the classic "two pointers from both ends" trick work for finding a pair with a given sum?
@@ -79,10 +79,10 @@ Q: What's a good question to ask when your solution has a nested loop?
 
 # 19-linked-lists
 Q: What is the cost of reading the 1000th item in a singly linked list?
-- O(1)
+- O(1): each node stores its position, so you jump straight to it
+- O(log n): you halve the list each step like binary search
 + O(n): you must walk node by node from the head
-- O(log n)
-- It's impossible
+- O(n²): you must compare each node with every other node
 = Linked lists don't support jumping to an index the way arrays do.
 
 Q: What's O(1) in a linked list but O(n) in a Python list?
@@ -93,17 +93,17 @@ Q: What's O(1) in a linked list but O(n) in a Python list?
 = Adding a node at the head only changes one pointer. `list.insert(0, x)` shifts everything.
 
 Q: How do "fast and slow pointers" find the middle of a linked list?
-- Fast moves 1 step, slow moves 2
 + Slow moves 1 step and fast moves 2; when fast reaches the end, slow is in the middle
-- Both move 1 step
-- They start at opposite ends
+- Fast moves 1 step and slow moves 2; when slow reaches the end, fast is in the middle
+- Both move 1 step from opposite ends until they meet in the middle
+- Fast counts the length first, then slow jumps straight to half of it
 = The same trick detects cycles: if fast ever meets slow, there's a loop.
 
 Q: Why use a "dummy head" node?
-- It makes the list faster
+- It stores the list's length so `len()` becomes O(1)
 + It removes special cases for an empty list or changing the first node
-- It stores the length
-- Python requires it
+- It makes every insert O(1), even in the middle of the list
+- Python's garbage collector needs it to free the other nodes
 = You build after the dummy and return `dummy.next` at the end.
 
 Q: To reverse a linked list in place, what do you track?
@@ -122,17 +122,17 @@ Q: A stack works as:
 = Like a pile of plates: you take the top one, which was the last added.
 
 Q: Which Python structure should you use for a queue?
-- `list` with `pop(0)`
+- A `list` with `append` and `pop(0)`
+- A `set` with `add` and `pop`
+- A `dict` with insertion order and `popitem`
 + `collections.deque` with `append` and `popleft`
-- `set`
-- `dict`
 = `list.pop(0)` is O(n). `deque.popleft()` is O(1).
 
 Q: Which problem is a classic use of a stack?
-- Shortest path in a grid
+- Finding the shortest path between two cells in a grid
+- Finding the median of a stream of numbers
+- Counting how often each word appears in a document
 + Checking that brackets like `([]{})` are balanced
-- Finding the median
-- Counting words
 = Push each opener; on each closer, pop and check it matches.
 
 Q: Which pattern solves "for each day, how many days until a warmer temperature"?
@@ -151,24 +151,24 @@ Q: BFS on a graph uses which structure?
 
 # 21-recursion-and-backtracking
 Q: What two parts does every recursive function need?
-- A loop and a counter
+- A loop that counts down and a global variable for the result
+- Two return statements and a `try/except` block
+- A list to store results and a `print` to show progress
 + A base case and a recursive call on a smaller input
-- Two return statements
-- A global variable and a print
 = Without a base case or without shrinking the input, the recursion never ends.
 
 Q: What happens if recursion goes about 1000 calls deep in Python?
-- Nothing
+- Nothing: Python turns deep recursion into a loop automatically
+- `MemoryError`: Python has run out of RAM on the machine
+- The function returns `None` silently from the deepest call
 + `RecursionError`: Python's default depth limit is around 1000
-- It switches to a loop
-- The computer crashes
 = For very deep problems, use a loop and your own stack.
 
 Q: What does `@lru_cache` add to a recursive Fibonacci?
-- Parallelism
+- Parallelism: each recursive call runs in its own thread
+- A base case, so the recursion knows when to stop
+- Type checking, so only integers can be passed in
 + Memoization: each answer is computed once and reused, turning exponential time into linear
-- A base case
-- Type checking
 = Plain recursive Fibonacci recomputes the same values millions of times.
 
 Q: What are the three steps of backtracking?
@@ -179,10 +179,10 @@ Q: What are the three steps of backtracking?
 = Undoing the choice lets the next branch start from a clean state.
 
 Q: In a subsets problem, why append `path[:]` (a copy) to results instead of `path`?
-- Copies are faster
+- Copies are faster to append than the original list
 + `path` keeps changing as you backtrack, so storing it directly leaves you with empty or wrong lists
-- Lists can't be appended
-- It sorts the path
+- A list can't be appended to another list unless it's copied
+- Slicing sorts the path, so results come out in order
 = Every result would point to the same list otherwise.
 
 # 22-sorting
@@ -201,10 +201,10 @@ Q: What does it mean that a sort is stable?
 = Merge sort and Python's `sorted` are stable; quick sort usually isn't.
 
 Q: What is quick sort's worst case, and when can it happen?
-- O(n log n), never
+- O(n log n), and it can't be worse because the pivot always splits evenly
 + O(n²), when the pivot is always the smallest or largest (for example a sorted list with a bad pivot)
-- O(n), on sorted lists
-- O(log n), on small lists
+- O(n), when the list is already sorted and nothing needs moving
+- O(log n), when the list is small enough to fit in the cache
 = Random or median-of-three pivots make the worst case rare.
 
 Q: When is insertion sort a good choice?
@@ -230,10 +230,10 @@ Q: When does counting sort beat comparison sorts?
 
 # 23-searching-binary-search
 Q: What does binary search need from the data?
-- Nothing
 + It must be sorted (or the condition must flip once from false to true)
-- It must contain no duplicates
-- It must be a linked list
+- It must contain no duplicate values
+- It must be stored as a linked list so pointers can jump
+- It must be small enough to fit in one CPU cache line
 = Each step throws away half, which only works if order tells you which half to drop.
 
 Q: How many steps does binary search take on about a million sorted items?
@@ -251,10 +251,10 @@ Q: Which loop condition is used for a classic exact-match binary search?
 = `lo <= hi` checks the last remaining item. `lo < hi` is the "find the first true" variant.
 
 Q: What is "binary search on the answer"?
-- Searching inside the answer key
 + Binary searching over possible answer values (like capacities or speeds), testing each with a check function
-- Using two binary searches at once
-- Sorting the answers first
+- Looking up the answer to a problem in an answer key with binary search
+- Running two binary searches at once from both ends of the list
+- Sorting all possible answers first, then returning the middle one
 = Good for "minimum capacity to ship within D days" style problems.
 
 Q: Which Python module gives you ready-made binary search on sorted lists?
@@ -287,10 +287,10 @@ Q: Which structure does BFS (level-order traversal) use?
 = A queue processes the tree one level at a time.
 
 Q: What's the recursive recipe for the depth of a tree?
-- Count all nodes
+- Count all the nodes and take the logarithm
 + `0` for an empty node, else `1 + max(depth(left), depth(right))`
-- `depth(left) + depth(right)`
-- Always `log n`
+- `depth(left) + depth(right)`, plus 1 for the root
+- `1 + min(depth(left), depth(right))` for a non-empty node
 = Trust the recursion: ask each child for its depth and combine.
 
 Q: Which kind of tree do database indexes usually use?
@@ -301,10 +301,10 @@ Q: Which kind of tree do database indexes usually use?
 = B-trees keep lookups O(log n) even on disk.
 
 Q: What is a trie used for?
-- Sorting numbers
 + Fast prefix lookups, like autocomplete
-- Shortest paths
-- Hashing
+- Sorting numbers in O(n)
+- Finding shortest paths in weighted graphs
+- Balancing a binary search tree
 = Each edge is a character, so words sharing a prefix share a path.
 
 # 25-heaps
@@ -323,17 +323,17 @@ Q: What's the cost of `heappush` and `heappop`?
 = Peeking at the smallest is O(1); adding or removing is O(log n).
 
 Q: To keep the top K largest values from a stream, which heap do you use?
-- A max-heap of all values
+- A max-heap of every value, then pop K times at the end
+- A max-heap of size K, popping the largest when it grows past K
+- A sorted list of every value, then slice the last K
 + A min-heap of size K, popping the smallest when it grows past K
-- A sorted list of all values
-- A stack
 = The heap's root is the smallest of the top K, the one to kick out.
 
 Q: How do you merge K sorted files efficiently?
-- Read all and sort
+- Read every file into one list and call `sorted()` on it
+- Merge files two at a time in random order until one is left
 + Put the head of each file in a heap, pop the smallest, push that file's next item
-- Merge them two at a time randomly
-- Binary search each file
+- Binary search each file for every value in the others
 = That's O(N log K) and uses little memory, the same idea as external sorting.
 
 Q: How do you use `heapq` as a max-heap for numbers?
@@ -345,10 +345,10 @@ Q: How do you use `heapq` as a max-heap for numbers?
 
 # 26-graphs
 Q: What's the usual way to store a graph in Python?
-- A 2D list of strings
+- A 2D list of strings with one row per edge
 + An adjacency list: a dict mapping each node to a list of neighbours
-- A single set
-- A tuple of all nodes
+- A single set containing every node name
+- A tuple of nodes, one tuple per path through the graph
 = `{"a": ["b", "c"], "b": ["c"]}` is compact and fast to walk.
 
 Q: Which search finds the shortest path in an unweighted graph?
@@ -359,17 +359,17 @@ Q: Which search finds the shortest path in an unweighted graph?
 = BFS explores level by level, so the first time it reaches a node is by the fewest steps.
 
 Q: Why keep a `seen` (visited) set during BFS or DFS?
-- To sort the nodes
+- To sort the nodes so they're visited in alphabetical order
+- To count the edges so you know when the graph is finished
+- To store the shortest distance to each node from the start
 + To avoid visiting the same node twice and looping forever on cycles
-- To count edges
-- It's optional
 = Without it, a cycle like a → b → a never ends.
 
 Q: What does a topological sort give you?
-- The shortest path
 + An order of a DAG's nodes where every node comes after everything it depends on
-- A sorted list of node names
-- The number of cycles
+- The shortest path from the first node to the last node
+- The nodes sorted by name, then by number of edges
+- The number of cycles in the graph and where they are
 = It's exactly how Airflow, dbt and pipeline schedulers order tasks.
 
 Q: If a topological sort can't include every node, what does that mean?
@@ -388,31 +388,31 @@ Q: Which algorithm finds shortest paths when edges have different (non-negative)
 
 # 27-greedy
 Q: What does a greedy algorithm do?
-- Tries every option
+- Tries every combination and keeps the best one it finds
 + Takes the locally best choice at each step and never goes back
-- Always uses recursion
-- Remembers all past answers
+- Solves each sub-problem once and stores the answers in a table
+- Splits the input in half, solves each half, then combines them
 = It's fast and simple, but only correct for problems where the local choice is provably safe.
 
 Q: For "most meetings in one room", what do you sort by?
-- Start time
+- Start time, then pick each meeting that starts earliest
+- Duration, then pick the shortest meetings first
 + End time, then pick each meeting that starts after the last chosen one ends
-- Duration
-- Name
+- Number of attendees, then pick the biggest meetings first
 = Finishing earliest leaves the most room for the rest.
 
 Q: Coins are `[1, 3, 4]` and the amount is 6. What does greedy (biggest coin first) give?
-- 2 coins (3 + 3)
+- 2 coins (3 + 3), which is the best possible
+- 2 coins (4 + 2), because greedy always finds the best
+- No answer, because 6 isn't a multiple of 4
 + 3 coins (4 + 1 + 1), which is not the best
-- 1 coin
-- No answer
 = The best is 3 + 3 = 2 coins. When greedy fails like this, use DP.
 
 Q: How do you check if greedy works for a problem?
-- Hope for the best
+- Run it once on the sample input; if it passes, it always works
 + Look for a small counter-example and use an exchange argument
-- Run it once on the sample
-- Use it only for sorting problems
+- Use it only when the input is already sorted
+- Greedy always works if the problem asks for a minimum
 = If swapping the greedy choice into any optimal answer never makes it worse, greedy is safe.
 
 Q: The typical shape of a greedy solution is:
@@ -424,10 +424,10 @@ Q: The typical shape of a greedy solution is:
 
 # 28-dynamic-programming
 Q: When does dynamic programming help?
-- When there are no repeated sub-problems
+- When every sub-problem is different and never repeats
 + When the problem has overlapping sub-problems and an optimal answer built from smaller answers
-- Only for sorting
-- Only for graphs
+- Only when the input is sorted and has no duplicates
+- Only for graph problems that need shortest paths
 = DP = recursion + remembering answers.
 
 Q: What are the four steps of the DP recipe?
@@ -445,10 +445,10 @@ Q: In Climbing Stairs (1 or 2 steps at a time), `ways(n)` equals:
 = Your last move was either 1 step or 2 steps, so add both counts. It's Fibonacci.
 
 Q: What's the difference between top-down and bottom-up DP?
-- No difference
+- Top-down fills a table in a loop; bottom-up is recursion with a cache
 + Top-down is recursion with a cache; bottom-up fills a table from the smallest cases in a loop
-- Top-down is always faster
-- Bottom-up can't solve 2D problems
+- Top-down is always faster because it skips the base cases
+- Bottom-up can't solve problems with two dimensions
 = Start top-down with `@lru_cache`; switch to bottom-up to avoid recursion limits or save memory.
 
 Q: Longest Common Subsequence of two strings uses which kind of table?
@@ -474,17 +474,17 @@ Q: What should you do before writing any code?
 = Hand examples reveal the pattern and the edge cases.
 
 Q: In an interview, why say the brute-force solution first?
-- Interviewers want slow code
+- Interviewers prefer slow code because it's easier to read
+- The brute force is always the final answer they expect
+- It's the only way to get the problem's Big-O right
 + It shows you understand the problem and gives a baseline to improve on
-- It's always the final answer
-- It's shorter
 = Then explain its Big-O and how to improve it.
 
 Q: What's a dry run?
-- Running code without data
+- Running your code on the real dataset without saving the results
+- Running the test suite in CI before merging a pull request
 + Stepping through your code line by line on a tiny input, tracking variables by hand
-- Deleting code
-- Running tests in CI
+- Deleting code you don't need before the interviewer sees it
 = It catches off-by-one and edge-case bugs before the interviewer does.
 
 Q: How should every answer end?
@@ -531,18 +531,18 @@ Q: "Next greater element" is a sign for which pattern?
 = The stack holds items still waiting for something bigger.
 
 Q: What should you name before writing code?
-- The variable types
+- The data types of every variable you'll use
+- The test framework you'll use for edge cases
 + The pattern and the state you'll keep as you scan
-- The test framework
-- The file name
+- The file and function names for the solution
 = Naming the pattern turns an unknown problem into a familiar template.
 
 # 28c-patterns-recursion-greedy-dp
 Q: What does divide and conquer do?
-- Tries every option and undoes
+- Tries every option, then undoes the choice and tries the next
+- Takes the best local choice at each step and never goes back
 + Splits the problem into halves, solves each, then combines the results
-- Takes the best local choice
-- Keeps a sliding window
+- Keeps a window over the input that grows and shrinks
 = Merge sort is the classic example.
 
 Q: "Return all permutations of a list." Which pattern?
@@ -560,32 +560,32 @@ Q: "Fewest moves to reach the exit of a maze grid." Which pattern?
 = BFS reaches each cell first by the fewest steps.
 
 Q: What turns plain recursion into DP?
-- Adding a loop
+- Replacing the recursion with a `while` loop
+- Removing the base case so it covers more inputs
+- Sorting the input before the first call
 + Caching answers to repeated sub-problems (memoization)
-- Removing the base case
-- Sorting the input
 = Same recursion, but each sub-problem is solved once.
 
 Q: When should you use greedy instead of DP?
-- Always; it's faster
+- Always, because greedy is faster and gives the same answer
+- Never, because greedy can't be proven correct
+- Whenever the input is a tree or a graph
 + Only when the local choice is provably safe; otherwise use DP
-- Never
-- When the input is a tree
 = A counter-example quickly tells you greedy is wrong.
 
 # 28d-how-to-identify-the-pattern
 Q: What's the first clue to read in a problem?
+- The problem number, which tells you the difficulty
+- The number of examples, which tells you the edge cases
+- The length of the title, which hints at the pattern
 + What the input looks like (array, string, tree, graph, grid…)
-- The problem number
-- The number of examples
-- The title length
 = Input type, then what's asked, then the size of n.
 
 Q: The constraints say n ≤ 20. What does that suggest?
-- You need O(log n)
+- You need an O(log n) solution such as binary search
 + Exponential approaches like backtracking or bitmasks are fine
-- The problem can't be solved
-- You must use a heap
+- The input is too small to need any algorithm at all
+- You must use a heap to keep the running time down
 = Small n allows 2ⁿ; n up to 10⁵ usually needs O(n log n) or better.
 
 Q: The word "top k" usually points to:
@@ -611,38 +611,38 @@ Q: The input array is sorted. Which patterns does that unlock?
 
 # 29-dsa-practice-roadmap
 Q: How many times should you solve each core problem?
-- Once
 + Twice: learn it, then redo it from a blank page about a week later
-- Ten times in one day
-- Never; just read solutions
+- Once, as long as you understood the official solution
+- Ten times in one day until you can type it from memory
+- Never; reading solutions is faster than solving them
 = The second solve from scratch proves you can actually recall the pattern.
 
 Q: You've been stuck on a problem for about 25 minutes. What does the practice loop suggest?
-- Keep going for hours
+- Keep going for as many hours as it takes without help
+- Skip it forever and pick an easier problem instead
 + Read the solution, close it, then rewrite it yourself from memory
-- Skip it forever
-- Copy the solution
+- Copy the solution into your notes and move on
 = Rewriting after reading turns the solution into your own understanding.
 
 Q: What should you log for every problem you solve?
-- Only the final runtime
+- Only the final runtime and memory from the judge
+- The number of lines your solution needed
 + The pattern and the clue that pointed to it
-- The number of lines
-- Nothing
+- The date and time you solved it, nothing else
 = Over time, your log becomes a pattern-recognition cheat sheet.
 
 Q: What should you practise besides writing code?
-- Typing speed only
 + Explaining your approach out loud and stating Big-O
-- Memorising problem numbers
-- Using a new language each day
+- Typing faster so you finish before the timer runs out
+- Memorising problem numbers and their titles
+- Solving each problem in a new programming language
 = Interviews grade your communication, not just working code.
 
 Q: Why mix in data-engineering-flavoured Python questions?
-- They're easier
 + DE interviews lean on practical tasks like parsing logs, deduplicating and grouping records
-- LeetCode doesn't have Python
-- They replace SQL practice
+- They're easier, so they boost your confidence before hard ones
+- LeetCode has no Python questions, so you need other sources
+- They replace SQL practice, which DE interviews no longer use
 = DE coding rounds are usually less about tricky algorithms and more about clean data handling.
 
 # 30-algorithm-visualizer
@@ -654,10 +654,10 @@ Q: Which sort repeatedly swaps neighbouring items until the list is sorted?
 = Large items "bubble" toward the end on each pass, for O(n²) overall.
 
 Q: In a binary search animation, what happens after each comparison?
-- The list is re-sorted
+- The whole list is re-sorted before the next step
+- One item is removed from the end of the list
+- Both pointers reset to the start of the list
 + Half of the remaining range is thrown away
-- One item is removed
-- The pointers reset
 = That halving is why it takes O(log n) steps.
 
 Q: In BFS on a graph, in what order are nodes visited?
@@ -668,32 +668,32 @@ Q: In BFS on a graph, in what order are nodes visited?
 = A queue makes BFS spread out like ripples.
 
 Q: What does a DP table animation fill in?
-- Random cells
+- Random cells until the answer cell is reached
 + Each cell from smaller, already-solved cells
-- Only the last row
-- Only the diagonal
+- Only the last row, using values from the input
+- Only the diagonal, because the rest is always zero
 = Each answer reuses answers computed before it.
 
 Q: In a sliding window animation, what moves?
-- Only the right edge
+- Only the right edge, which grows until the array ends
+- The whole array shifts left by one each step
+- Nothing moves; the window is fixed at the start
 + The right edge grows the window and the left edge shrinks it when a rule breaks
-- The whole array
-- Nothing; it's static
 = Each item enters and leaves the window at most once, so it's O(n).
 
 # 31-how-apis-work
 Q: Which parts make up an HTTP request?
-- Only a URL
+- A status code, headers and a body
+- Only a URL, because everything else is optional
+- A port number, a password and a file name
 + Method, URL (path and query), headers and an optional body
-- A status code and a body
-- A port and a password
 = A response has a status code, headers and a body.
 
 Q: What's the difference between PUT and PATCH?
-- No difference
+- PATCH replaces the whole resource; PUT updates only the fields you send
+- PUT creates a new resource; PATCH deletes an existing one
+- PUT is read-only; PATCH is the only method that writes
 + PUT replaces the whole resource; PATCH updates only the fields you send
-- PATCH deletes; PUT creates
-- PUT is read-only
 = Use PATCH for partial updates like changing just an email.
 
 Q: An API answers with status 404. What does it mean?
@@ -704,24 +704,24 @@ Q: An API answers with status 404. What does it mean?
 = 2xx = success, 4xx = your request's fault, 5xx = the server's fault.
 
 Q: Which errors are usually safe to retry?
-- 400 and 401
+- 400 (bad request) and 401 (unauthorised)
+- 404 (not found) and 422 (validation error)
 + 429 (too many requests) and 5xx server errors
-- 404 and 422
-- All of them
+- Every error, as many times as it takes
 = Retrying a bad request (4xx) just fails again; wait and retry only temporary failures.
 
 Q: In REST URLs, what should the path describe?
-- Actions like `/getOrders`
 + Nouns (resources) like `/orders/42`, with the HTTP method as the verb
-- Database table names only
-- Random IDs
+- Actions like `/getOrders` or `/deleteOrder?id=42`
+- The database table name and the SQL to run
+- A random ID so nobody can guess the endpoint
 = `GET /orders/42` reads order 42; `DELETE /orders/42` deletes it.
 
 Q: Why do APIs use pagination?
-- To make responses slower
+- To make responses slower so clients don't overload the server
+- To encrypt each page with a different key
 + To return big result sets in smaller pages instead of all at once
-- To encrypt data
-- To hide data from users
+- To hide some of the data from users who aren't paying
 = Your pipeline loops through pages using `page`, `offset` or a `next` cursor.
 
 # 32-fastapi-basics
@@ -733,17 +733,17 @@ Q: How do you define a GET endpoint at `/items` in FastAPI?
 = One decorator per HTTP method: `@app.get`, `@app.post`, `@app.put`…
 
 Q: In `@app.get("/items/{item_id}")` with `def read(item_id: int)`, what happens if someone calls `/items/abc`?
-- It returns item "abc"
+- It returns the item whose ID is the text "abc"
+- The server crashes with a `ValueError` and restarts
 + FastAPI returns a 422 validation error, because `abc` isn't an int
-- The server crashes
-- It returns 404
+- It returns 404 because no item has that ID
 = Type hints make FastAPI check and convert parameters for you.
 
 Q: A function parameter that is NOT in the path, like `limit: int = 10`, becomes a:
-- Path parameter
+- Path parameter, so the URL becomes `/items/10`
+- Header, sent as `limit: 10` with the request
+- Request body, sent as JSON `{"limit": 10}`
 + Query parameter, as in `/items?limit=10`
-- Header
-- Request body
 = Simple types not in the path are read from the query string.
 
 Q: Where does FastAPI show interactive documentation by default?
@@ -754,18 +754,18 @@ Q: Where does FastAPI show interactive documentation by default?
 = `/docs` is a Swagger UI built from your code and type hints.
 
 Q: How do you return a 404 from inside an endpoint?
-- `return 404`
+- `return 404` as the function's result
+- `print(404)` so FastAPI picks up the status code
 + `raise HTTPException(status_code=404, detail="Not found")`
-- `print(404)`
-- `sys.exit(404)`
+- `sys.exit(404)` to stop the request with that code
 = Raising `HTTPException` stops the handler and sends that status.
 
 # 33-fastapi-models
 Q: What does a Pydantic `BaseModel` give a FastAPI endpoint?
-- A database table
 + Validation, type conversion, JSON serialization and docs for the data
-- Authentication
-- Faster routing
+- A database table that stores every request automatically
+- Authentication, so only logged-in users can call the endpoint
+- Faster routing because requests skip the validation step
 = Declare the shape once; FastAPI checks every request against it.
 
 Q: A parameter typed with a Pydantic model (for example `order: OrderIn`) is read from:
@@ -783,10 +783,10 @@ Q: How do you add a rule like "quantity must be greater than 0"?
 = `Field` holds rules like `gt`, `max_length` and `pattern`.
 
 Q: Why use a separate output model with `response_model`?
-- It makes responses faster
+- Responses are faster because FastAPI caches the model
+- FastAPI requires an output model on every endpoint
+- It renames the endpoint in the `/docs` page
 + So fields like passwords or internal IDs never leak out in the response
-- FastAPI requires it
-- To rename the endpoint
 = Input and output often differ: accept a password, never return it.
 
 Q: Which decorator adds a custom check to one field?
@@ -819,25 +819,25 @@ Q: Someone tries to create a user whose email already exists. Which status fits 
 = 409 says the request clashes with the current state.
 
 Q: For PATCH, why use `model_dump(exclude_unset=True)`?
-- To delete the record
+- It deletes the record before the new values are saved
+- It sorts the fields so the database writes them in order
+- It skips validation so partial data can be saved
 + So only the fields the client actually sent are applied, without overwriting others with defaults
-- To sort the fields
-- To skip validation
 = Without it, missing fields might reset to `None`.
 
 Q: What does SQLModel let one class do?
-- Run the server
+- Run the web server and the database in one process
+- Replace SQL entirely, so you never write queries
+- Deploy the API and the database to the cloud together
 + Define a database table and validate API data at the same time
-- Replace SQL entirely
-- Deploy to the cloud
 = It combines SQLAlchemy and Pydantic in one model.
 
 # 35-fastapi-middleware-auth
 Q: What is `Depends()` used for?
-- Installing packages
+- Installing the packages an endpoint needs at startup
+- Defining which URL path and method an endpoint answers
+- Starting a background task after the response is sent
 + Injecting shared logic into endpoints, such as a DB session or the current user
-- Defining routes
-- Starting the server
 = Write it once, reuse it in every endpoint that needs it.
 
 Q: What runs on every request, before and after the endpoint?
@@ -848,10 +848,10 @@ Q: What runs on every request, before and after the endpoint?
 = Middleware is the place for logging, timing, CORS and common headers.
 
 Q: What's the difference between 401 and 403?
-- They're the same
+- 401 = you're logged in but not allowed; 403 = you're not logged in
+- They mean the same; APIs pick one at random
 + 401 = we don't know who you are (not authenticated); 403 = we know you, but you're not allowed (not authorised)
-- 401 is a server error
-- 403 means not found
+- 401 is a server error; 403 means the page was not found
 = Authentication is who you are; authorisation is what you may do.
 
 Q: Which auth method fits a user logging in through an app?
@@ -862,10 +862,10 @@ Q: Which auth method fits a user logging in through an app?
 = API keys suit service-to-service calls. In Microsoft shops, Entra ID usually issues the tokens.
 
 Q: Where should a JWT signing secret live?
-- In the Git repo
 + In an environment variable or secret store
-- In the token itself
-- In the URL
+- In the Git repo, so every developer has the same one
+- Inside the token itself, so the server can read it back
+- In the URL as a query parameter on each request
 = Anyone with the secret can forge tokens.
 
 # 36-fastapi-testing-project
@@ -877,24 +877,24 @@ Q: How do you test FastAPI endpoints without starting a real server?
 = `client.get("/items")` calls the app in-process and gives you the response.
 
 Q: What does `app.dependency_overrides` let tests do?
-- Skip tests
+- Skip tests that need a database connection
 + Swap real dependencies (like a database) for fakes
-- Change the URL
-- Deploy the app
+- Change the URL each endpoint answers on
+- Deploy the app to a test server before running tests
 = Tests stay fast and don't touch real data.
 
 Q: What's `APIRouter` for?
-- Network routing
+- Routing network traffic between servers in a cluster
+- Balancing load across several copies of the app
+- Choosing which Python version runs each endpoint
 + Splitting endpoints into separate files or modules, then including them in the app
-- Load balancing
-- Versioning Python
 = Bigger APIs get one router per area, like `orders` and `users`.
 
 Q: Why put a version like `/api/v1` in the URL?
-- It looks professional
+- It makes the API look more professional in documentation
+- HTTP requires a version number in every URL
 + So you can release breaking changes as `/v2` without breaking existing clients
-- It's required by HTTP
-- It speeds up requests
+- Versioned URLs are cached by browsers, so they're faster
 = Old clients keep using v1 while new ones move to v2.
 
 Q: Where should settings like the database URL come from in production?

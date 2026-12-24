@@ -14,39 +14,39 @@ Q: When does a `finally` block run?
 = `finally` is where clean-up goes, such as closing a connection.
 
 Q: Why is a bare `except:` (catching everything) a bad habit?
-- It is slower
 + It hides real bugs and even catches Ctrl+C, so failures disappear silently
-- Python doesn't allow it
-- It only catches `ValueError`
+- It only catches errors from the current line, so most exceptions escape it
+- Python runs the `finally` block twice when a bare `except` is used
+- It turns every exception into a `SyntaxError`, which is harder to read
 = Catch the specific errors you expect, like `except ValueError:`.
 
 Q: Inside an `except` block, what does a bare `raise` do?
-- Raises a new empty error
+- Raises a brand-new `RuntimeError` with an empty message
+- Silently stops the current function and returns `None`
+- Marks the exception as handled so the program carries on
 + Re-throws the same exception after you've logged or handled part of it
-- Stops the program silently
-- Ignores the error
 = It's the standard "log it, then let it bubble up" pattern.
 
 Q: What's a good way to deal with a few bad rows in a big batch?
-- Crash the whole job on the first bad row
-- Silently drop them
+- Stop the whole job on the first bad row so nobody gets partial data
+- Drop them quietly so the load always finishes with a success status
 + Move them to a quarantine (reject) list with the reason, keep going, and report the count
-- Replace bad values with random ones
+- Replace every bad value with 0 or an empty string and keep loading
 = Good pipelines keep good data flowing but never hide failures.
 
 Q: Why create a custom exception like `class DataQualityError(Exception)`?
-- Python requires it
 + It gives the error a clear meaning, and callers can catch exactly that kind of problem
-- It makes the code faster
-- It stops the error from being logged
+- Python only lets you raise exceptions that you defined yourself
+- Custom exceptions run faster than the built-in ones like `ValueError`
+- Custom exceptions can't be caught by mistake, so they always crash the program
 = Specific exception names make logs and handling clearer.
 
 # 14-file-handling
 Q: Why open files with `with open(...) as f:`?
-- It reads faster
+- The file is read into memory in one go, which is faster for big files
 + The file is closed automatically, even if an error happens
-- It's the only way to open a file
-- It encrypts the file
+- It locks the file so no other program can ever open it again
+- It is the only way to open a file with an encoding like UTF-8
 = `with` is a context manager: it always cleans up when the block ends.
 
 Q: Which mode adds to the end of an existing file instead of overwriting it?
@@ -86,10 +86,10 @@ Q: Where should a database password used by a script come from?
 
 # 15-modules-packages-venv
 Q: What does `if __name__ == "__main__":` do?
-- Makes the file a package
+- Marks the folder as a package so other files can import from it
+- Makes the code under it run first, before any imports are processed
 + Runs the code under it only when the file is run directly, not when it's imported
-- Makes the file run faster
-- Is required at the top of every file
+- Runs the code under it only when the file is imported by another module
 = When imported, `__name__` is the module's name, so the guarded code is skipped.
 
 Q: What makes a folder a regular Python package?
@@ -100,10 +100,10 @@ Q: What makes a folder a regular Python package?
 = `__init__.py` marks the folder as a package you can import from.
 
 Q: Why use one virtual environment per project?
-- It makes Python faster
 + Each project gets its own package versions, so they don't clash
-- It's required by Windows
-- It backs up your code
+- Python runs noticeably faster inside a virtual environment
+- It backs up your code so you can roll back to old versions
+- Windows refuses to run more than one project per Python install
 = Project A can use pandas 1.x while Project B uses pandas 2.x.
 
 Q: Which command creates a virtual environment in a `.venv` folder?
@@ -114,17 +114,17 @@ Q: Which command creates a virtual environment in a `.venv` folder?
 = Then activate it (`source .venv/bin/activate` or `.venv\Scripts\activate`).
 
 Q: What is `requirements.txt` for?
-- Storing passwords
 + Listing the packages and versions a project needs, so others can install the same set
-- Describing the project in plain English
-- Running tests
+- Storing passwords and API keys that the project needs to run
+- Describing in plain English what the project does and who owns it
+- Listing the tests that must pass before the project can be released
 = `pip install -r requirements.txt` rebuilds the environment anywhere.
 
 Q: Why use `logging` instead of `print` in a pipeline?
-- `print` doesn't work in scripts
+- `print` doesn't work inside scripts that run on a schedule
+- Logging is faster because it skips writing anything to the screen
+- `print` was removed in Python 3, so logging is the only option left
 + Logging adds levels, timestamps and can send output to files or monitoring tools
-- Logging is shorter to type
-- `print` is deprecated
 = You can turn `DEBUG` messages off in production without editing code.
 
 # 16-python-for-data-engineers
@@ -136,10 +136,10 @@ Q: Which time zone should pipelines store timestamps in?
 = UTC avoids daylight-saving jumps and mix-ups. Convert to local time only for display.
 
 Q: What do `strptime` and `strftime` do?
-- Both format dates
+- `strptime` formats a datetime as text; `strftime` parses text into a datetime
+- Both convert a datetime from one time zone to another
 + `strptime` parses text into a datetime; `strftime` formats a datetime as text
-- Both parse dates
-- They convert time zones
+- `strptime` gets the current time; `strftime` waits for a given time
 = Memory hook: p = parse, f = format.
 
 Q: When calling an API with `requests`, which two habits matter most?
@@ -165,10 +165,10 @@ Q: What is pytest used for?
 
 # 16a-pandas-deep-dive
 Q: What's the difference between `loc` and `iloc`?
-- No difference
+- `loc` selects columns; `iloc` selects rows only
+- `iloc` selects by label; `loc` selects by integer position
+- `loc` works on Series only; `iloc` works on DataFrames only
 + `loc` selects by label; `iloc` selects by integer position
-- `iloc` is for columns only
-- `loc` is faster
 = `df.loc[5]` is the row labelled 5; `df.iloc[5]` is the sixth row.
 
 Q: How do you combine two conditions in a pandas filter?
@@ -179,10 +179,10 @@ Q: How do you combine two conditions in a pandas filter?
 = Use `&`, `|`, `~` and wrap each condition in brackets; `and`/`or` raise an error on Series.
 
 Q: What does `pd.to_numeric(s, errors="coerce")` do with `"abc"`?
-- Raises an error
+- Raises a `ValueError` and stops so you notice the bad value
 + Turns it into `NaN` so you can find and handle bad values
-- Converts it to 0
-- Leaves it as a string
+- Converts it to `0` so later sums still work
+- Leaves it as the string `"abc"` and changes the column to object type
 = `coerce` marks bad values as missing instead of crashing.
 
 Q: In SQL terms, what does `df.merge(other, on="id", how="left")` do?
@@ -200,25 +200,25 @@ Q: Which pandas call is the equivalent of SQL `GROUP BY city` with a sum?
 = `groupby` splits rows into groups, applies an aggregate and combines the results.
 
 Q: Your CSV doesn't fit in RAM. What's the first thing to try in pandas?
-- Buy a bigger laptop
+- Load it with `iloc` so pandas only reads the rows you index
+- Convert it to Excel first, because Excel files are compressed
+- Call `df.compress()` after `read_csv` to shrink it in memory
 + Read it in pieces with `chunksize=` (and smaller dtypes like `category`)
-- Convert it to Excel
-- Use `iloc`
 = Chunking streams the file. If that still isn't enough, move to Spark.
 
 # 16b-concurrency-and-async
 Q: Most data ingestion jobs are which kind of work?
-- CPU-bound
+- CPU-bound: mostly busy parsing, converting and calculating values
+- GPU-bound: mostly limited by graphics hardware during transfers
+- Memory-bound: mostly limited by how much RAM the machine has
 + I/O-bound: mostly waiting on networks, APIs and disks
-- GPU-bound
-- Memory-bound
 = The speed-up comes from overlapping the waiting, not from computing faster.
 
 Q: What does the GIL mean for Python threads?
-- Threads can't be created
 + Only one thread runs Python code at a time, but it's released while waiting on I/O
-- Threads always run in parallel on all cores
-- It only affects asyncio
+- Each thread runs on its own CPU core, so threads are best for heavy maths
+- Threads can only be created inside `asyncio` programs
+- Only one thread can exist at a time, so the others wait to be created
 = Threads help network calls a lot and CPU-heavy work not at all.
 
 Q: Which tool should you reach for with CPU-heavy work in plain Python?
@@ -236,18 +236,18 @@ Q: In asyncio, what happens if one coroutine makes a slow blocking call like `ti
 = Use `await asyncio.sleep(5)` and async libraries so the loop keeps running.
 
 Q: What's an `asyncio.Semaphore` used for in API ingestion?
-- Retrying failed calls
+- Retrying a failed call with a longer wait each time
 + Capping how many requests run at once so you don't overload the API
-- Encrypting requests
-- Logging responses
+- Encrypting each request before it's sent to the API
+- Storing responses so the same request is never made twice
 = Bounded concurrency plus backoff is the polite, production-ready pattern.
 
 # 16c-regex-deep-dive
 Q: Why write regex patterns as raw strings like `r"\d+"`?
-- It's faster
 + So Python doesn't treat backslashes as its own escape codes
-- It makes the pattern case-insensitive
-- It's required by `re`
+- Raw strings make the pattern ignore upper and lower case
+- The `re` module refuses any pattern that isn't a raw string
+- Raw strings are compiled once, so the regex runs faster
 = Without `r`, `"\b"` becomes a backspace character instead of a word boundary.
 
 Q: What does `\d+` match?
@@ -265,24 +265,24 @@ Q: Which function checks that a WHOLE string matches a pattern, for example to v
 = `search` finds a match anywhere and `match` only checks the start; `fullmatch` needs the whole string.
 
 Q: On `"<b>x</b>"`, what does `<.+>` match compared with `<.+?>`?
-- Both match `<b>`
+- Both match just `<b>`, because `.` stops at the first `>`
+- `<.+>` matches just `<b>`; `<.+?>` matches the whole `<b>x</b>`
+- Both match the whole string, because `?` only affects digits
 + `<.+>` (greedy) matches the whole `<b>x</b>`; `<.+?>` (lazy) matches just `<b>`
-- Both match the whole string
-- Neither matches
 = Quantifiers are greedy by default; adding `?` makes them take as little as possible.
 
 Q: What does `(?P<year>\d{4})` do?
-- Matches the word "year"
 + Captures four digits into a group named `year`
-- Skips four digits
-- Matches 1 to 4 digits
+- Matches the literal text "year" followed by four digits
+- Matches four digits but doesn't capture them
+- Matches anywhere from one to four digits and names it `P`
 = Named groups let you write `m["year"]` instead of counting groups.
 
 Q: When should you NOT use regex?
-- For pulling dates out of log lines
+- For pulling timestamps and error codes out of log lines
+- For checking that a postcode or ID has the right format
 + For parsing structured formats like JSON, HTML or CSV, which have proper parsers
-- For validating a postcode
-- For replacing repeated spaces
+- For collapsing repeated spaces into a single space
 = Use `json`, `csv` or an HTML parser; regex breaks on nested or quoted content.
 
 # 16d-dates-and-times
@@ -294,10 +294,10 @@ Q: What do you get from subtracting one `datetime` from another?
 = Point − point = duration. Point ± duration = point.
 
 Q: Why can't `timedelta` add "one month"?
-- It can, with `months=1`
+- It can: `timedelta(months=1)` always adds 30 days
+- Months are stored as text, so they can't be added to dates
 + Months have different lengths, so `timedelta` has no months; use `relativedelta` or pandas offsets
-- Months are not used in data engineering
-- It only works with weeks
+- `timedelta` only supports weeks, so you must use `weeks=4`
 = `timedelta` supports days, seconds and smaller units (plus weeks).
 
 Q: An epoch timestamp has 13 digits. What unit is it most likely in?
@@ -315,10 +315,10 @@ Q: What's a "naive" datetime?
 = Naive datetimes can't be safely compared across zones. Use aware ones with `ZoneInfo`.
 
 Q: What's the difference between `dt.replace(tzinfo=...)` and `dt.astimezone(...)`?
-- None
+- `replace` converts the time to another zone; `astimezone` only labels it
+- Both convert the time, but `replace` also rounds to the nearest hour
+- Both remove the time zone and return a naive datetime
 + `replace` just labels the same clock time with a zone; `astimezone` converts the time to another zone
-- `replace` converts; `astimezone` labels
-- Both remove the zone
 = Use `astimezone` to move an aware time from UTC to, say, Asia/Kolkata.
 
 # 16e-testing-unittest-pytest
@@ -344,17 +344,17 @@ Q: How do you check that code raises a `ValueError` in pytest?
 = The test fails if the block does *not* raise the error.
 
 Q: What does `@pytest.mark.parametrize` do?
-- Runs tests in parallel
+- Runs every test in the file at the same time on several cores
 + Runs the same test with many sets of inputs
-- Skips a test
-- Measures speed
+- Skips the test unless certain command-line parameters are given
+- Measures how long the test takes with different parameters
 = One test function becomes many cases, each reported separately.
 
 Q: What is a pytest fixture?
-- A broken test
 + Reusable setup (and teardown) that tests ask for by name as a parameter
-- A test that always passes
-- A type of assertion
+- A test that has been fixed after failing and is now marked as passing
+- A special assert that compares two DataFrames row by row
+- A configuration file that lists which tests to run in which order
 = Put shared fixtures in `conftest.py`; `yield` inside one runs clean-up after the test.
 
 Q: Why mock an API call in a unit test?
@@ -365,8 +365,8 @@ Q: Why mock an API call in a unit test?
 = Mocks replace slow or unsafe things with predictable fakes.
 
 Q: Why use `pytest.approx` when comparing floats?
-- Floats can't be compared at all
 + Floats have tiny rounding errors, so `0.1 + 0.2 == 0.3` is `False`
-- It's faster than `==`
-- It converts floats to ints
+- Floats can't be compared with `==` at all; Python raises an error
+- `approx` rounds both numbers to whole numbers before comparing
+- `==` is slow for floats, and `approx` compares them faster
 = `assert total == pytest.approx(0.3)` allows a small tolerance.

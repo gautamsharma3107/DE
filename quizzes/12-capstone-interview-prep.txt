@@ -1,0 +1,294 @@
+# 01-overview
+Q: Which four rounds do most data engineering interviews have?
++ Coding, SQL, system design and behavioural
+- Typing, drawing, singing, maths
+- Only SQL
+- Only behavioural
+= This section covers system design, behavioural and a demoable capstone.
+
+Q: How should you practise answers?
++ Out loud with a timer, then compare your structure with the model answer
+- Silently reading
+- Memorising word for word
+- Not at all
+= Structure matters more than exact wording.
+
+Q: What does the capstone give you for interviews?
++ Material for design, coding and behavioural questions, plus a project you can demo
+- Nothing
+- A certificate only
+- A job guarantee
+= A real project beats a list of tools.
+
+Q: Why compare structure rather than wording with model answers?
++ Interviewers grade clear structure and reasoning, not specific phrases
+- Wording is secret
+- Model answers are wrong
+- To save time only
+= Your own words are better than memorised ones.
+
+Q: What's a sensible way to use this section before interviews?
++ A short plan: practise one design and one story per day, and build the capstone milestones
+- Read it once the night before
+- Skip it
+- Only read the titles
+= Regular practice builds fluency.
+
+# 02-system-design-framework
+Q: What's the first step of the 8-step framework?
++ Requirements
+- Choose tools
+- Draw the dashboard
+- Write code
+= The first five minutes decide everything.
+
+Q: What does V-L-F-C stand for in requirements?
++ Volume, latency, format/sources and consumers
+- Very Large Fast Cloud
+- Views, Lakes, Files, Columns
+- Version, Language, Framework, Cost
+= "Before I design, let me nail down four things: volume, latency, sources, consumers."
+
+Q: What's the default processing choice until latency says otherwise?
++ Batch
+- Streaming
+- Real-time microsecond processing
+- Manual
+= Streaming costs more; justify it with requirements.
+
+Q: What's the "scoring multiplier" in system design interviews?
++ Saying trade-offs out loud: "X because…, Y if…"
+- Using many acronyms
+- Drawing more boxes
+- Talking faster
+= Trade-offs show senior judgement.
+
+Q: What should you mention without being asked?
++ Failure handling: retries, idempotency, late data, schema drift
+- Your salary expectations
+- Your favourite editor
+- Nothing
+= It signals production experience.
+
+Q: What wraps the data's journey in the framework?
++ Orchestration, quality, and security/cost
+- Only dashboards
+- Only Git
+- Nothing
+= Steps 6–8 make the design production-ready.
+
+# 03-system-design-worked-examples
+Q: Which shape fits "daily e-commerce analytics"?
++ Classic batch: ingest daily, medallion layers, star schema, BI
+- Real-time streaming only
+- CDC only
+- No pipeline
+= The most common interview prompt.
+
+Q: For many partner APIs, what's the senior design signal?
++ A metadata-driven pipeline instead of N copies of the same pipeline
+- One hand-written pipeline per partner
+- Manual downloads
+- Emailing CSVs
+= Add a partner by adding a config row.
+
+Q: Which design uses CDC?
++ Replicating a database's changes into the lakehouse
+- Daily file drops
+- Dashboard refreshes
+- Git deployments
+= Apply changes with idempotent MERGE.
+
+Q: What stays constant across all four designs?
++ The medallion middle (Bronze → Silver → Gold)
+- The ingestion method
+- The serving method
+- The data source
+= Ingestion and serving flex; the core stays.
+
+Q: Why keep Bronze replayable?
++ So you can rebuild downstream layers after bugs or logic changes
+- To save money
+- It's required by law
+- To slow queries
+= Replayable raw data is a safety net.
+
+# 04-system-design-practice
+Q: How long should you give yourself per practice scenario?
++ About 30 minutes, out loud, following the 8 steps
+- 2 minutes
+- 3 hours
+- No limit
+= Then compare with the model answer.
+
+Q: What should you score yourself on?
++ Requirements, the data journey, quality, security/cost and trade-offs
+- Handwriting
+- Speed only
+- Number of tools named
+= Find your weakest area.
+
+Q: You keep forgetting data quality in your designs. What should you do?
++ Revise the quality lesson and practise adding it to every design
+- Ignore it
+- Skip system design
+- Memorise one answer
+= Each gap points to a lesson.
+
+Q: Why practise out loud instead of writing?
++ Interviews are spoken; saying it reveals gaps in your explanation
+- Writing is banned
+- It's faster
+- Nobody knows
+= Fluency comes from speaking practice.
+
+Q: What's a good habit after each practice design?
++ Note one improvement and redo a weak part
+- Move on immediately
+- Delete notes
+- Never repeat
+= Deliberate practice beats volume.
+
+# 05-behavioural-interviews
+Q: In STAR, which part should take most of your answer?
++ Action (about 60%)
+- Situation
+- Task
+- Result
+= Interviewers want to know what YOU did.
+
+Q: What makes a strong Result?
++ A number plus a lesson learned
+- "It went well"
+- Blaming others
+- No result
+= "Cut load time from 2 h to 20 min" beats "made it faster".
+
+Q: Which pronoun should dominate your stories?
++ "I"
+- "We"
+- "They"
+- "It"
+= Show your own contribution, while crediting the team.
+
+Q: Which is NOT one of the five stories to prepare?
+- An incident you handled
+- A project (your capstone)
+- A disagreement
++ Your favourite holiday
+= Also ambiguity and learning something fast.
+
+Q: What must you never do in behavioural answers?
++ Fabricate stories
+- Use numbers
+- Mention lessons learned
+- Be concise
+= Honest, smaller stories beat invented big ones.
+
+# 06-capstone-overview
+Q: What does the capstone build?
++ Two free APIs → Fabric medallion → star schema → Power BI
+- A mobile game
+- A website
+- A spreadsheet
+= An end-to-end, demoable data platform.
+
+Q: How many milestones does it have?
+- 2
+- 4
++ 8
+- 20
+= One per build session, each with a checkpoint.
+
+Q: Why does this project work well in interviews?
++ It gives material for design, coding and behavioural questions
+- It's very short
+- It uses no data
+- It has no decisions
+= One project, many stories.
+
+Q: What's the point of a checkpoint per milestone?
++ To confirm the milestone really works before moving on
+- To slow you down
+- To make a backup only
+- Nothing
+= Small verified steps avoid big debugging sessions.
+
+Q: What does "done" look like?
++ A working pipeline, tests, CI, monitoring and a README you can demo
+- Code on a laptop
+- A screenshot
+- A half-finished notebook
+= Production-like signals impress.
+
+# 07-capstone-build-guide
+Q: What's milestone 1?
++ Workspace, lakehouse and the first Bronze rows
+- The dashboard
+- CI
+- Monitoring
+= Start small and real.
+
+Q: What makes ingestion "real" in milestone 2?
++ Async, polite (rate-limited) and resumable
+- One request at a time with no retries
+- Hard-coded data
+- Manual downloads
+= It mirrors production API ingestion.
+
+Q: What does the Silver gate do?
++ Stops bad data before it reaches Gold
+- Opens the lake to everyone
+- Deletes Bronze
+- Builds the dashboard
+= Parse, conform, gate.
+
+Q: How does Power BI read Gold?
++ Direct Lake on the star schema
+- CSV exports
+- Screenshots
+- Email
+= No import refresh needed.
+
+Q: What makes the project production-like at the end?
++ Orchestration, Git + tests + CI, and monitoring with a README
+- More colours
+- Bigger capacity only
+- Nothing
+= Milestones 6–8.
+
+# 08-capstone-interview-story
+Q: What's the formula for a strong resume bullet?
++ Verb + what + stack + number
+- Adjectives only
+- A list of tools
+- A paragraph
+= E.g. "Built a Fabric medallion pipeline ingesting 2 APIs, cutting refresh to 15 min".
+
+Q: How long should the demo be?
++ About 90 rehearsed seconds
+- 20 minutes
+- 5 seconds
+- As long as possible
+= Dashboard → journey → a red run + CI → a trade-off close.
+
+Q: Why show a failed ("red") run in the demo?
++ It proves your checks and CI catch problems
+- To look honest only
+- By accident
+- It's required
+= Failure handling is a senior signal.
+
+Q: Which follow-up question should you prepare?
++ "Why this stack?" and "What would production add?"
+- "What's your favourite colour?"
+- "How old are you?"
+- None
+= Expect grilling on decisions.
+
+Q: How does the capstone help behavioural rounds?
++ It provides real stories: problems, decisions, trade-offs and lessons
+- It doesn't
+- Only for coding
+- Only for SQL
+= Mine it for the five stories.

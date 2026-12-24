@@ -1,0 +1,582 @@
+# 01-overview
+Q: What are the two families of AI work?
++ Classic ML (features → model → predictions) and generative AI (LLMs, embeddings, RAG)
+- Python and SQL
+- Batch and streaming
+- Bronze and Gold
+= Both depend heavily on data engineering.
+
+Q: Which part of an ML project is mostly data engineering?
++ Building feature pipelines and training data
+- Choosing the model's maths
+- Writing research papers
+- Designing the logo
+= A training pipeline is mostly data work.
+
+Q: What is RAG, from a data engineer's view?
++ Mostly a data pipeline: load, chunk, embed and index documents, then retrieve them for an LLM
+- A type of database
+- A Power BI visual
+- A Spark setting
+= Retrieval-augmented generation lives or dies on data quality.
+
+Q: Which Fabric features support AI work?
++ Notebooks, MLflow experiments and models, PREDICT, AI functions, Eventhouse vectors, data agents
+- Only Excel
+- Only Dataflows
+- None
+= You'll meet each in this section.
+
+Q: Who usually builds and maintains vector indexes and LLM enrichment pipelines?
++ Data engineers
+- Only the CEO
+- Only designers
+- Nobody
+= They're pipelines like any other.
+
+# 02-ml-fundamentals
+Q: What is a model, really?
++ A learned function: features go in, a prediction comes out
+- A database table
+- A dashboard
+- A Python library
+= Training finds the function from examples.
+
+Q: What's a label?
++ The answer the model should learn to predict (like "churned: yes/no")
+- A column name
+- A sticker
+- A feature
+= Features are the inputs; the label is the target.
+
+Q: Training vs inference?
++ Training learns from historical data (occasionally); inference predicts on fresh data (often)
+- Same thing
+- Inference learns; training predicts
+- Both only happen once
+= They have different data needs.
+
+Q: What is data leakage?
++ Training on information that wouldn't be available at prediction time, giving falsely great results
+- Data stolen by hackers
+- A pipe leak
+- Missing rows
+= Leaked models fail in production.
+
+Q: Which Fabric function scores data with a registered model at scale?
++ PREDICT
+- COPY INTO
+- MERGE
+- VACUUM
+= It runs batch scoring on Spark.
+
+# 03-feature-pipelines
+Q: What's the golden rule of feature pipelines?
++ No peeking into the future: windows must end at the feature date
+- Use as many columns as possible
+- Always use the latest data for everything
+- Never use dates
+= Future data causes leakage.
+
+Q: What is a point-in-time join?
++ Joining each label row to the latest feature row at or before the label's time
+- Joining on exact timestamps only
+- A cross join
+- A join at midnight
+= It prevents leakage when building training data.
+
+Q: Which is a recency feature?
++ Days since the customer's last order
+- Customer's city
+- Total revenue ever
+- Product name
+= Recency, frequency and monetary features are classics.
+
+Q: When do you need streaming features?
++ When predictions must reflect events from seconds or minutes ago, like fraud checks
+- Always
+- Never
+- Only for monthly reports
+= Daily batch features are enough for many models.
+
+Q: A "30-day order count" for a label on March 31 should use orders from…
++ March 1 to March 30 or 31 (up to the label time), never April
+- All of history including April
+- Only April
+- Random days
+= Features must only see the past.
+
+# 04-feature-stores
+Q: What does a feature store's offline store hold?
++ Feature history for training
+- Only the latest values
+- Model files
+- Dashboards
+= The online store holds the latest values for fast serving.
+
+Q: What's the main problem a feature store solves?
++ Reusing features consistently between training and serving, with point-in-time correctness
+- Storing images
+- Running Spark faster
+- Making dashboards
+= It avoids training/serving skew.
+
+Q: What's Feast?
++ An open-source feature store
+- A food app
+- A Fabric item
+- A vector database
+= Cloud platforms have their own feature stores too.
+
+Q: What's the Fabric pattern for features?
++ Delta feature tables + point-in-time joins + an optional online store
+- Excel files
+- Only Power BI
+- A dedicated Fabric feature store item
+= Built from parts you already know.
+
+Q: Do you always need a feature store?
++ No; small teams with few models can use plain feature tables
+- Yes, always
+- Only for SQL
+- Only for streaming
+= Adopt one when reuse and serving needs grow.
+
+# 05-splits-and-data-versioning
+Q: What's the test set for?
++ A final, honest evaluation, touched once at the end
+- Training
+- Tuning every day
+- Nothing
+= Tune on the validation set.
+
+Q: Which split suits data that changes over time, like sales?
++ Time-based: train on older data, test on newer
+- Random
+- Alphabetical
+- By file size
+= It mimics predicting the future.
+
+Q: How do you make a split deterministic?
++ Hash a stable key (like customer_id) or use fixed seeds and date cut-offs
+- Random each run
+- By hand
+- It's impossible
+= The same row always lands in the same split.
+
+Q: Why use a group split?
++ So all rows for one entity (like a customer) stay in the same split, avoiding leakage
+- It's faster
+- To balance colours
+- To sort data
+= Otherwise the model sees the same customer in train and test.
+
+Q: How can you know exactly what data model v7 learned from?
++ Log the Delta table version (time travel) with the MLflow run
+- Remember it
+- Store a screenshot
+- You can't
+= Data versioning makes models reproducible.
+
+# 06-embeddings
+Q: What is an embedding?
++ A vector of numbers that captures meaning; similar meanings are close together
+- A compressed image
+- A SQL index
+- A JSON document
+= "Car" and "automobile" get similar vectors.
+
+Q: Which similarity measure is most common for text embeddings?
++ Cosine similarity
+- Row count
+- Hamming distance only
+- File size
+= Dot product and Euclidean distance are also used.
+
+Q: Why store the embedding model's name with each vector?
++ Vectors from different models aren't comparable, so you must know which made each
+- It looks nice
+- For billing
+- It's required by Python
+= Changing models means re-embedding everything.
+
+Q: How do you avoid paying to re-embed unchanged text?
++ Cache by a hash of the text and only embed new or changed content
+- Embed everything every run
+- Use a smaller font
+- Turn off embeddings
+= Hashing makes pipelines incremental.
+
+Q: Which is NOT a use of embeddings?
+- Semantic search
+- Clustering similar items
+- Recommendations
++ Encrypting passwords
+= Embeddings represent meaning, not secrets.
+
+# 07-vector-databases
+Q: What does a vector database store?
++ Vectors plus metadata, queried by similarity
+- Only text
+- Only images
+- Spark jobs
+= Metadata enables filters like "only English docs".
+
+Q: Exact (flat) vs approximate (ANN) search?
++ Exact compares every vector (slow, perfect recall); ANN uses an index (fast, slightly lower recall)
+- ANN is always perfect
+- Exact is always faster
+- No difference
+= HNSW and IVF are common ANN indexes.
+
+Q: What is HNSW?
++ A graph-based approximate nearest neighbour index
+- A file format
+- A cloud region
+- A SQL function
+= It hops through layers of a graph toward close vectors.
+
+Q: Which Fabric item can act as a vector store?
++ Eventhouse
+- Dataflow Gen2
+- Copy job
+- Deployment pipeline
+= KQL has vector similarity functions.
+
+Q: What's pgvector?
++ A PostgreSQL extension for storing and searching vectors with SQL
+- A Python library for plots
+- A Fabric item
+- A file format
+= Great if you already run Postgres.
+
+# 08-llm-in-pipelines
+Q: Which task suits an LLM step in a pipeline?
++ Classifying support tickets by topic
+- Summing numbers
+- Joining tables
+- Counting rows
+= LLMs shine at language tasks: classify, extract, summarise, translate.
+
+Q: Which is one of the "seven rules" for LLM steps?
++ Validate outputs (e.g. against an allowed set of labels)
+- Never log anything
+- Call the API one row at a time with no retries
+- Change prompts without versioning
+= Batch, cache, retry, validate, version prompts, log, budget.
+
+Q: What are Fabric AI functions?
++ Built-in functions to classify, extract, summarise, translate and score sentiment on DataFrames
+- A new language
+- A Power BI theme
+- A storage type
+= They make LLM enrichment a one-liner.
+
+Q: Before running an LLM over a million rows, what should you do?
++ Estimate the cost (tokens × price) and test on a sample
+- Just run it
+- Double the rows
+- Turn off logging
+= Surprises are expensive.
+
+Q: How do you know the LLM's answers are good?
++ Compare against a set of human-labelled examples
+- Trust it
+- Ask the LLM
+- Count words
+= Measure accuracy before scaling.
+
+Q: What should you do about personal data in LLM steps?
++ Mask or remove PII and follow governance rules before sending text
+- Send everything
+- Log it all
+- Ignore it
+= Safety and governance matter.
+
+# 09-rag-ingestion
+Q: What are the stages of RAG ingestion?
++ Load → parse/clean → chunk → embed → index
+- Embed → load → delete
+- Index → chunk → load
+- Query → answer
+= Run them incrementally, like any pipeline.
+
+Q: Why chunk documents?
++ Long documents don't fit or retrieve well; smaller chunks give precise matches
+- To save fonts
+- Because PDFs require it
+- To delete text
+= Chunk by structure (headings) with some overlap.
+
+Q: Why keep metadata (source, page, permissions) with each chunk?
++ For citations, filtering and security at query time
+- It's decoration
+- To slow search
+- It isn't needed
+= Without it, you can't show where answers came from.
+
+Q: A document was deleted at the source. What must happen?
++ Its chunks must be removed from the index (sync deletes)
+- Nothing
+- Keep it forever
+- Re-embed everything
+= Otherwise the assistant cites deleted content.
+
+Q: How do you embed only what changed?
++ Hash each document or chunk and compare with the stored hash
+- Re-embed everything daily
+- Embed nothing
+- Use random sampling
+= Incremental re-embedding saves money.
+
+# 10-rag-retrieval-evaluation
+Q: What's the question-time flow?
++ Question → embed → retrieve (filtered by permission) → rerank → prompt → answer with citations
+- Answer → question
+- Prompt → index → delete
+- Search the web only
+= Every step can be improved and measured.
+
+Q: What is hybrid search?
++ Combining keyword search and vector search
+- Two databases
+- Searching twice
+- A Spark setting
+= It catches exact terms (like product codes) and meaning.
+
+Q: What does recall@5 measure?
++ How often the right chunk appears in the top 5 retrieved results
+- Answer length
+- Cost per query
+- Number of chunks
+= Measure it on a golden set of questions with known answers.
+
+Q: What's the security rule for RAG?
++ Filter retrieved chunks by the user's permissions before they reach the prompt
+- Let everyone see everything
+- Filter after answering
+- Security doesn't apply
+= Otherwise the assistant leaks restricted documents.
+
+Q: What does "faithfulness" check?
++ Whether the answer is supported by the retrieved sources
+- Whether the user is happy
+- Response speed
+- Grammar
+= Unfaithful answers are hallucinations.
+
+# 11-mlops-mlflow
+Q: What's the MLOps lifecycle?
++ Data → train → evaluate → register → deploy → monitor → retrain
+- Code → ship → forget
+- Train once → done
+- Deploy → train
+= It's a loop, not a line.
+
+Q: What does MLflow track for each run?
++ Parameters, metrics and artifacts (like the model file)
+- Only the code
+- Only the date
+- Nothing
+= Experiments group related runs.
+
+Q: What is the model registry?
++ A place to store versioned models and their stage or alias (e.g. production)
+- A Git repo
+- A data warehouse
+- A list of users
+= Deployment picks a registered version.
+
+Q: When should a model be retrained?
++ On a schedule, when drift is detected, or when performance drops
+- Never
+- Every minute
+- Only when it crashes
+= Monitoring tells you when.
+
+Q: How should a training pipeline be run?
++ Orchestrated like any other pipeline, with parameters and logging
+- By hand from a laptop
+- Only in Excel
+- Once, forever
+= Reproducible pipelines make reproducible models.
+
+# 12-model-serving
+Q: Which serving mode writes predictions to a table on a schedule?
++ Batch
+- Real-time
+- Streaming
+- None
+= Fabric's PREDICT suits batch scoring.
+
+Q: Which serving mode answers a single request in milliseconds through an API?
+- Batch
++ Real-time endpoint
+- Monthly report
+- Copy job
+= Needed for things like checkout fraud checks.
+
+Q: Why log every prediction?
++ To compare predictions with real outcomes later (the feedback loop) and monitor quality
+- To fill storage
+- It's required by Python
+- No reason
+= Without logs you can't measure accuracy in production.
+
+Q: How should you treat an LLM API in your pipeline?
++ As an external service: timeouts, retries, rate limits and costs
+- As a local function that never fails
+- As a database
+- As a file
+= LLMs are served models too.
+
+Q: Which Spark class can also apply MLflow models in Fabric?
++ `MLFlowTransformer`
+- `DataFrameReader`
+- `StreamingQuery`
+- `Window`
+= It wraps a registered model as a Spark transformer.
+
+# 13-data-quality-for-ml
+Q: What does drift mean?
++ The distribution of input data (or the target) has changed compared with training
+- A slow car
+- A schema rename only
+- Missing files
+= Drifted models get less accurate.
+
+Q: Which metric is commonly used to measure drift?
++ PSI (population stability index)
+- Row count only
+- File size
+- Commit count
+= KS tests are another option.
+
+Q: What is training/serving skew?
++ Features computed differently at training time and at serving time
+- Uneven Spark partitions
+- A slow API
+- Biased users
+= Shared feature code or a feature store prevents it.
+
+Q: Which checks matter for RAG data quality?
++ Freshness, duplicates, permissions and golden-set metrics
+- Only file size
+- Only colours
+- None
+= RAG has data quality needs like any pipeline.
+
+Q: What's a data contract between DE and ML teams for?
++ Agreeing the schema, meaning and freshness of feature data so changes don't silently break models
+- Legal billing
+- Choosing laptops
+- Naming notebooks
+= Contracts make expectations explicit.
+
+# 14-ai-in-fabric
+Q: What is Copilot in Fabric for?
++ An assistant that helps you build: writing code, queries and reports
+- Running pipelines on schedules
+- Storing data
+- Replacing Spark
+= AI functions and PREDICT are AI inside pipelines.
+
+Q: What are Fabric data agents?
++ Q&A assistants that let users ask questions about data in plain language
+- Spark executors
+- Copy jobs
+- Security roles
+= They answer from your Lakehouse, Warehouse or semantic models.
+
+Q: What do Fabric AI features usually require?
++ A paid capacity and tenant settings enabled by an admin
+- Nothing at all
+- An AWS account
+- A local GPU
+= Check requirements before planning.
+
+Q: What makes AI features like data agents more accurate?
++ Good table/column descriptions and clean Gold models
+- Messy raw tables
+- More columns with cryptic names
+- Disabling metadata
+= AI relies on the same clarity humans need.
+
+Q: Which feature fits "classify 50,000 reviews inside a notebook"?
++ AI functions
+- Data agents
+- Copilot chat
+- Deployment pipelines
+= Pick the tool by the job.
+
+# 15-project-support-ai
+Q: What happens to tickets in Silver in this project?
++ They're cleaned and PII is masked
+- They're deleted
+- They're embedded only
+- Nothing
+= Masking happens before any AI step.
+
+Q: Which step enriches tickets with categories and sentiment?
++ AI functions
+- VACUUM
+- COPY INTO
+- Git
+= Lesson 8 in practice.
+
+Q: What does the golden set measure?
++ Retrieval quality (e.g. recall@k) on known questions
+- Capacity usage
+- Spark speed
+- Number of tickets
+= You can't improve what you don't measure.
+
+Q: How is the escalation model tracked?
++ With MLflow experiments and the model registry
+- In a spreadsheet
+- Not at all
+- In email
+= Then scored in batch.
+
+Q: How should you talk about this project in an interview?
++ Walk the flow and quote measured numbers: cost, recall, accuracy and freshness
+- Say "I used AI"
+- Show only code
+- Avoid it
+= Numbers make it credible.
+
+# 16-interview-practice
+Q: What is leakage, in one line?
++ Using information at training time that won't exist at prediction time
+- Losing data
+- A memory leak
+- A slow query
+= The most common ML data mistake.
+
+Q: How would you explain RAG in one line?
++ Retrieve relevant chunks from your own data and give them to an LLM to answer with citations
+- Retraining the LLM daily
+- A database type
+- A Power BI feature
+= It grounds answers in your data.
+
+Q: Name three rules for LLM steps in pipelines.
++ Batch, cache and validate (plus retry, version prompts, log, budget)
+- Never log, never retry, never test
+- Use one row at a time
+- Skip validation
+= They make LLM steps reliable and affordable.
+
+Q: Batch vs real-time serving: when choose batch?
++ When predictions can be computed ahead of time, e.g. daily churn scores
+- Always for fraud at checkout
+- Never
+- Only for LLMs
+= Real-time is for decisions needed immediately.
+
+Q: How do you detect a model going stale?
++ Monitor drift (e.g. PSI) and prediction accuracy against real outcomes
+- Wait for complaints
+- Check file sizes
+- Restart it weekly
+= Then retrain.
