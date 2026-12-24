@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🐍 Python &amp; DSA › Python Basics</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="01-python/03-strings.html"><h1 id="strings">Strings</h1>
 <p>A <strong>string</strong> (<code>str</code>) is text. In data engineering you clean strings all day: trimming spaces, fixing case, splitting CSV lines, building file paths and SQL.</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> a <strong>string</strong> is text: a row of characters, each with a position number (<strong>index</strong>) starting at 0. You can read one character (<code>s[0]</code>), cut out a piece (<code>s[2:5]</code>), and call <strong>methods</strong> that return a <em>new</em>, cleaned-up string (<code>.strip()</code>, <code>.lower()</code>, <code>.replace()</code>). Strings can never be changed in place, so always store the result: <code>s = s.strip()</code>.</p>
+<p><strong>Analogy:</strong> a string is a row of numbered Scrabble tiles glued to a board. You can read any tile or photocopy a section, but to "change" it you lay out a fresh row.</p>
+</div>
 <h2 id="creating-strings">Creating strings</h2>
 <div class="highlight"><pre><span></span><code><span class="n">a</span> <span class="o">=</span> <span class="s1">'single quotes'</span>
 <span class="n">b</span> <span class="o">=</span> <span class="s2">"double quotes"</span>           <span class="c1"># same thing</span>
@@ -274,6 +278,50 @@
 </tr>
 </tbody>
 </table>
+<!-- selfcontained -->
+<h2 id="worked-example-clean-a-messy-email-column">Worked example: clean a messy email column</h2>
+<p>Raw data from a sign-up form: extra spaces, mixed capitals and a typo'd domain. We want <code>asha.k@gmail.com</code>, plus the user name and domain split apart. Watch each method return a <strong>new</strong> string; the old one is untouched.</p>
+<!-- trace: Cleaning "  Asha.K@GMAIL.con " step by step
+raw = "  Asha.K@GMAIL.con "       #> The raw value: note the spaces at both ends and the wrong ".con".
+step1 = raw.strip()               #> .strip() removes spaces from both ends: {step1!r}. raw itself is unchanged.
+step2 = step1.lower()             #> .lower() makes every letter lowercase: {step2!r}.
+clean = step2.replace(".con", ".com")   #> .replace(old, new) swaps text: {clean!r}.
+at = clean.index("@")             #> .index("@") finds the position of "@": index {at} (counting from 0).
+user = clean[:at]                 #> Slice from the start up to (not including) position {at}: {user!r}.
+domain = clean[at + 1:]           #> Slice from just after "@" to the end: {domain!r}.
+print(raw, "->", clean)
+print(f"user={user} domain={domain} valid={clean.endswith('.com')}")
+-->
+<div class="viz" data-viz="trace" data-title="Cleaning &quot;  Asha.K@GMAIL.con &quot; step by step" data-trace="{&quot;code&quot;:[&quot;raw = \&quot;  Asha.K@GMAIL.con \&quot;&quot;,&quot;step1 = raw.strip()&quot;,&quot;step2 = step1.lower()&quot;,&quot;clean = step2.replace(\&quot;.con\&quot;, \&quot;.com\&quot;)&quot;,&quot;at = clean.index(\&quot;@\&quot;)&quot;,&quot;user = clean[:at]&quot;,&quot;domain = clean[at + 1:]&quot;,&quot;print(raw, \&quot;-&gt;\&quot;, clean)&quot;,&quot;print(f\&quot;user={user} domain={domain} valid={clean.endswith(&#x27;.com&#x27;)}\&quot;)&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;raw&quot;,&quot;&#x27;  Asha.K@GMAIL.con &#x27;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;The raw value: note the spaces at both ends and the wrong \&quot;.con\&quot;.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;raw&quot;,&quot;&#x27;  Asha.K@GMAIL.con &#x27;&quot;,&quot;&quot;],[&quot;step1&quot;,&quot;&#x27;Asha.K@GMAIL.con&#x27;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;.strip() removes spaces from both ends: &#x27;Asha.K@GMAIL.con&#x27;. raw itself is unchanged.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;raw&quot;,&quot;&#x27;  Asha.K@GMAIL.con &#x27;&quot;,&quot;&quot;],[&quot;step1&quot;,&quot;&#x27;Asha.K@GMAIL.con&#x27;&quot;,&quot;&quot;],[&quot;step2&quot;,&quot;&#x27;asha.k@gmail.con&#x27;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;.lower() makes every letter lowercase: &#x27;asha.k@gmail.con&#x27;.&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;raw&quot;,&quot;&#x27;  Asha.K@GMAIL.con &#x27;&quot;,&quot;&quot;],[&quot;step1&quot;,&quot;&#x27;Asha.K@GMAIL.con&#x27;&quot;,&quot;&quot;],[&quot;step2&quot;,&quot;&#x27;asha.k@gmail.con&#x27;&quot;,&quot;&quot;],[&quot;clean&quot;,&quot;&#x27;asha.k@gmail.com&#x27;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;.replace(old, new) swaps text: &#x27;asha.k@gmail.com&#x27;.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;raw&quot;,&quot;&#x27;  Asha.K@GMAIL.con &#x27;&quot;,&quot;&quot;],[&quot;step1&quot;,&quot;&#x27;Asha.K@GMAIL.con&#x27;&quot;,&quot;&quot;],[&quot;step2&quot;,&quot;&#x27;asha.k@gmail.con&#x27;&quot;,&quot;&quot;],[&quot;clean&quot;,&quot;&#x27;asha.k@gmail.com&#x27;&quot;,&quot;&quot;],[&quot;at&quot;,&quot;6&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;.index(\&quot;@\&quot;) finds the position of \&quot;@\&quot;: index 6 (counting from 0).&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;raw&quot;,&quot;&#x27;  Asha.K@GMAIL.con &#x27;&quot;,&quot;&quot;],[&quot;step1&quot;,&quot;&#x27;Asha.K@GMAIL.con&#x27;&quot;,&quot;&quot;],[&quot;step2&quot;,&quot;&#x27;asha.k@gmail.con&#x27;&quot;,&quot;&quot;],[&quot;clean&quot;,&quot;&#x27;asha.k@gmail.com&#x27;&quot;,&quot;&quot;],[&quot;at&quot;,&quot;6&quot;,&quot;&quot;],[&quot;user&quot;,&quot;&#x27;asha.k&#x27;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Slice from the start up to (not including) position 6: &#x27;asha.k&#x27;.&quot;},{&quot;line&quot;:7,&quot;vars&quot;:[[&quot;raw&quot;,&quot;&#x27;  Asha.K@GMAIL.con &#x27;&quot;,&quot;&quot;],[&quot;step1&quot;,&quot;&#x27;Asha.K@GMAIL.con&#x27;&quot;,&quot;&quot;],[&quot;step2&quot;,&quot;&#x27;asha.k@gmail.con&#x27;&quot;,&quot;&quot;],[&quot;clean&quot;,&quot;&#x27;asha.k@gmail.com&#x27;&quot;,&quot;&quot;],[&quot;at&quot;,&quot;6&quot;,&quot;&quot;],[&quot;user&quot;,&quot;&#x27;asha.k&#x27;&quot;,&quot;&quot;],[&quot;domain&quot;,&quot;&#x27;gmail.com&#x27;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Slice from just after \&quot;@\&quot; to the end: &#x27;gmail.com&#x27;.&quot;},{&quot;line&quot;:8,&quot;vars&quot;:[[&quot;raw&quot;,&quot;&#x27;  Asha.K@GMAIL.con &#x27;&quot;,&quot;&quot;],[&quot;step1&quot;,&quot;&#x27;Asha.K@GMAIL.con&#x27;&quot;,&quot;&quot;],[&quot;step2&quot;,&quot;&#x27;asha.k@gmail.con&#x27;&quot;,&quot;&quot;],[&quot;clean&quot;,&quot;&#x27;asha.k@gmail.com&#x27;&quot;,&quot;&quot;],[&quot;at&quot;,&quot;6&quot;,&quot;&quot;],[&quot;user&quot;,&quot;&#x27;asha.k&#x27;&quot;,&quot;&quot;],[&quot;domain&quot;,&quot;&#x27;gmail.com&#x27;&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;  Asha.K@GMAIL.con  -&gt; asha.k@gmail.com&quot;],&quot;msg&quot;:&quot;Line 8 ran: `print(raw, \&quot;-&gt;\&quot;, clean)`. It printed:   Asha.K@GMAIL.con  -&gt; asha.k@gmail.com&quot;},{&quot;line&quot;:9,&quot;vars&quot;:[[&quot;raw&quot;,&quot;&#x27;  Asha.K@GMAIL.con &#x27;&quot;,&quot;&quot;],[&quot;step1&quot;,&quot;&#x27;Asha.K@GMAIL.con&#x27;&quot;,&quot;&quot;],[&quot;step2&quot;,&quot;&#x27;asha.k@gmail.con&#x27;&quot;,&quot;&quot;],[&quot;clean&quot;,&quot;&#x27;asha.k@gmail.com&#x27;&quot;,&quot;&quot;],[&quot;at&quot;,&quot;6&quot;,&quot;&quot;],[&quot;user&quot;,&quot;&#x27;asha.k&#x27;&quot;,&quot;&quot;],[&quot;domain&quot;,&quot;&#x27;gmail.com&#x27;&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;  Asha.K@GMAIL.con  -&gt; asha.k@gmail.com&quot;,&quot;user=asha.k domain=gmail.com valid=True&quot;],&quot;msg&quot;:&quot;Line 9 ran: `print(f\&quot;user={user} domain={domain} valid={clean.endswith(&#x27;.com&#x27;)}\&quot;)`. It printed: user=asha.k domain=gmail.com valid=True&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;raw&quot;,&quot;&#x27;  Asha.K@GMAIL.con &#x27;&quot;,&quot;&quot;],[&quot;step1&quot;,&quot;&#x27;Asha.K@GMAIL.con&#x27;&quot;,&quot;&quot;],[&quot;step2&quot;,&quot;&#x27;asha.k@gmail.con&#x27;&quot;,&quot;&quot;],[&quot;clean&quot;,&quot;&#x27;asha.k@gmail.com&#x27;&quot;,&quot;&quot;],[&quot;at&quot;,&quot;6&quot;,&quot;&quot;],[&quot;user&quot;,&quot;&#x27;asha.k&#x27;&quot;,&quot;&quot;],[&quot;domain&quot;,&quot;&#x27;gmail.com&#x27;&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;  Asha.K@GMAIL.con  -&gt; asha.k@gmail.com&quot;,&quot;user=asha.k domain=gmail.com valid=True&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+<div class="dg">
+<div class="dg-title">Indexing and slicing <code>"asha.k@gmail.com"</code></div>
+<div class="dg-row"><span class="cells"><span data-i="0">a</span><span data-i="1">s</span><span data-i="2">h</span><span data-i="3">a</span><span data-i="4">.</span><span data-i="5">k</span><span data-i="6" class="hl-y">@</span><span data-i="7">g</span><span data-i="8">m</span><span data-i="9">a</span><span data-i="10">i</span><span data-i="11">l</span></span><span class="bx c-ghost">…</span></div>
+<div class="dg-row"><span class="bx c-blue"><code>clean[:6]</code> → "asha.k"<small>start … up to 6, not including 6</small></span><span class="bx c-green"><code>clean[7:]</code> → "gmail.com"<small>from 7 to the end</small></span></div>
+<div class="dg-cap">Slices are <b>half-open</b>: the start is included, the stop is not. <code>s[a:b]</code> has exactly <code>b - a</code> characters.</div>
+</div>
+
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p><strong>1. Calling a method and not saving the result.</strong> Strings are immutable, so methods return a new string.</p>
+<div class="highlight"><pre><span></span><code><span class="n">name</span> <span class="o">=</span> <span class="s2">"  Asha "</span>
+<span class="n">name</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>          <span class="c1"># ❌ result thrown away; name is still "  Asha "</span>
+<span class="n">name</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>   <span class="c1"># ✅ name is now "Asha"</span>
+</code></pre></div>
+
+<p><strong>2. Trying to change one character.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="n">s</span> <span class="o">=</span> <span class="s2">"data"</span>
+<span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"D"</span>            <span class="c1"># ❌ TypeError: 'str' object does not support item assignment</span>
+<span class="n">s</span> <span class="o">=</span> <span class="s2">"D"</span> <span class="o">+</span> <span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>       <span class="c1"># ✅ "Data"</span>
+</code></pre></div>
+
+<p><strong>3. Off-by-one in slices.</strong> <code>s[0:3]</code> gives 3 characters (positions 0, 1, 2), not 4. <code>s[-1]</code> is the last character; <code>s[len(s)]</code> is an <code>IndexError</code>.</p>
+<p><strong>4. Comparing text without normalising case or spaces.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="s2">"Delhi"</span> <span class="o">==</span> <span class="s2">"delhi "</span>                    <span class="c1"># ❌ False</span>
+<span class="s2">"Delhi"</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"delhi "</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>   <span class="c1"># ✅ True</span>
+</code></pre></div>
+
+<p><strong>5. Building big strings with <code>+</code> in a loop.</strong> Each <code>+</code> creates a new string, which is slow for thousands of pieces. Collect pieces in a list and <code>"".join(pieces)</code> once at the end.</p>
+<p><strong>6. Mixing up <code>.find()</code> and <code>.index()</code>.</strong> <code>.find("x")</code> returns <code>-1</code> if not found; <code>.index("x")</code> raises <code>ValueError</code>. And <code>-1</code> is a valid slice position, so an unchecked <code>.find()</code> can silently give wrong slices.</p>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-swap-case-easy">1. sWAP cASE <span class="tag easy">Easy</span></h4>
@@ -372,6 +420,8 @@
 <li><a href="#f-strings-building-text-from-values">f-strings: building text from values</a></li>
 <li><a href="#looping-over-a-string">Looping over a string</a></li>
 <li><a href="#real-data-cleaning-example">Real data-cleaning example</a></li>
+<li><a href="#worked-example-clean-a-messy-email-column">Worked example: clean a messy email column</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

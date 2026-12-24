@@ -76,13 +76,15 @@ def visible(ns: dict) -> dict:
             continue
         if isinstance(v, types.ModuleType):
             continue
+        if callable(v) and isinstance(v, (type, types.FunctionType, types.BuiltinFunctionType)) and getattr(v, "__module__", "__main__") != "__main__":
+            continue  # imported helpers (deque, datetime, dataclass…) only add noise
         out[k] = v
     return out
 
 
 def trace(code_lines: list[str], notes: dict[int, str], stdin: str = "") -> list[dict]:
     src = "\n".join(code_lines)
-    compiled = compile(src, FN, "exec")
+    compiled = compile(src, FN, "exec", dont_inherit=True)
     steps: list[dict] = []
     out = io.StringIO()
     last_line: dict[int, int] = {}  # id(frame) -> line about to run / just ran
@@ -147,6 +149,8 @@ def trace(code_lines: list[str], notes: dict[int, str], stdin: str = "") -> list
                 msg = f"Line {line}: the assert check is True, so nothing happens and the code carries on. (A failing assert raises AssertionError.)"
             elif head == "try":
                 msg = f"Line {line} enters a try block. If any line inside fails, Python jumps to the matching except."
+            elif head == "except" and nxt is not None and not in_body(line, nxt):
+                msg = f"Line {line}: the error does NOT match `{code.rstrip(':')}`, so this block is skipped."
             elif head == "except":
                 msg = f"Line {line}: the error matches `{code.rstrip(':')}`, so this block runs instead of crashing." + (" " + ", ".join(changed) + "." if changed else "")
             elif head in ("if", "elif", "while"):

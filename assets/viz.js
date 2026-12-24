@@ -2365,7 +2365,7 @@
     var t = h("table", "vtable"); t.style.cssText = "margin:0;width:100%";
     def.code.forEach(function (ln, i) {
       var tr = h("tr"), no = h("th", "", String(i + 1)), td = h("td", "", ln || " ");
-      no.style.cssText = "padding:3px 6px;min-width:22px;opacity:.6;font-weight:400";
+      no.style.cssText = "padding:3px 6px;min-width:22px;opacity:.6;font-weight:400;white-space:nowrap";
       td.style.cssText = "padding:3px 10px;text-align:left;white-space:pre;font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:13px";
       if (fr.line === i + 1) { td.className = fr.err ? "v-swap" : "v-active"; no.textContent = "▶ " + (i + 1); no.style.opacity = "1"; }
       tr.appendChild(no); tr.appendChild(td); t.appendChild(tr);
@@ -2390,7 +2390,7 @@
     box.appendChild(side);
     stage.appendChild(box);
     var aux = [];
-    if (fr.stack && fr.stack.length) aux.push({ label: "call stack", items: fr.stack, hl: fr.stack.map(function (_, k) { return k === fr.stack.length - 1 ? "active" : ""; }) });
+    if (fr.stack && fr.stack.length > 1) aux.push({ label: "call stack", items: fr.stack, hl: fr.stack.map(function (_, k) { return k === fr.stack.length - 1 ? "active" : ""; }) });
     aux.push({ label: "printed", items: fr.out || [] });
     renderAux(stage, { aux: aux });
   }
