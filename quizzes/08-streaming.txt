@@ -1,0 +1,704 @@
+# 01-overview
+Q: What is a stream?
+- A file that ends
++ An unbounded, never-ending sequence of events
+- A daily batch job
+- A SQL table that never changes
+= Events are facts that happened; a stream keeps delivering them.
+
+Q: Where do Kafka and Event Hubs store events?
++ In partitioned, replayable logs
+- In Excel files
+- Only in memory, then deleted
+- In Power BI
+= Consumers can re-read the log from an earlier point.
+
+Q: How do you "GROUP BY" data that never ends?
+- You can't
++ With windows that group events by time, e.g. every 5 minutes
+- Wait for the stream to end
+- Sort the stream first
+= Watermarks decide how long to wait for late events.
+
+Q: What's the Fabric Real-Time Intelligence flow?
++ Eventstream → Eventhouse → Real-Time Dashboard → Activator
+- Lakehouse → Excel → email
+- Notebook → Warehouse → PDF
+- Dataflow → Copy job → Power Apps
+= Ingest, store and query, visualise, act.
+
+Q: A dashboard refreshed once a day is fine for a monthly finance report. Does it need streaming?
+- Yes, always
++ No; batch is cheaper and simpler when minutes or hours of delay are acceptable
+- Only on weekends
+- Only with Kafka
+= Use streaming when the business truly needs low latency.
+
+# 02-batch-vs-streaming
+Q: What's the difference between bounded and unbounded data?
++ Bounded has an end (batch); unbounded never ends (stream)
+- Bounded is bigger
+- Unbounded has no columns
+- They're the same
+= A file of yesterday's orders is bounded; live clicks are unbounded.
+
+Q: Spark Structured Streaming processing every 30 seconds is…
+- Batch
++ Micro-batch
+- Real-time in microseconds
+- Not streaming
+= Batch = hours, micro-batch = seconds–minutes, real-time = milliseconds.
+
+Q: In a queue, who receives each message?
++ One worker
+- Every subscriber
+- Nobody
+- Only the producer
+= In pub/sub, every subscriber gets a copy.
+
+Q: What makes a log (like Kafka) different from a classic queue?
++ Messages are stored and can be replayed; reading doesn't delete them
+- Logs are slower
+- Logs can't have multiple readers
+- Logs only hold text
+= Many consumer groups can read the same log independently.
+
+Q: What does "event-driven" mean?
+- Systems poll for changes every hour
++ Systems react when an event happens instead of polling
+- Only humans trigger work
+- Nothing runs automatically
+= For example, an order event triggers shipping and email services.
+
+# 03-kafka-architecture
+Q: How is a Kafka topic split for scale?
++ Into partitions, each an ordered log
+- Into tables
+- Into columns
+- It can't be split
+= More partitions = more parallel consumers.
+
+Q: What does a record's key decide?
+- Its size
++ Which partition it goes to; same key → same partition → ordered
+- Its retention
+- Who can read it
+= Use the order_id or customer_id as key to keep that entity's events in order.
+
+Q: What's an offset?
++ A record's position number inside a partition
+- The time zone
+- The message size
+- The topic name
+= Offsets let consumers track where they are.
+
+Q: Is order guaranteed across a whole topic with several partitions?
+- Yes
++ No, only within each partition
+- Only on Mondays
+- Only with one consumer
+= That's why the key matters.
+
+Q: How does Kafka survive a broker failure?
++ Each partition has replicas on other brokers; a follower becomes the new leader
+- It doesn't
+- By emailing the admin
+- By deleting the topic
+= Replication factor 3 is a common choice.
+
+Q: What does retention control?
++ How long (or how much) data Kafka keeps, which decides how far back you can replay
+- Who can write
+- The number of partitions
+- Message order
+= After retention, old events are deleted.
+
+# 04-consumer-groups-offsets
+Q: Within one consumer group, how many consumers can read a partition at the same time?
++ One
+- All of them
+- Two
+- None
+= Partitions are shared out among the group's members.
+
+Q: A topic has 6 partitions and a group has 8 consumers. What happens?
+- All 8 are busy
++ 2 consumers sit idle
+- Kafka adds partitions
+- It fails
+= More consumers than partitions doesn't add speed.
+
+Q: What is consumer lag?
++ The latest offset minus the group's committed offset: how far behind the group is
+- Network delay
+- The time to start a consumer
+- Producer speed
+= Growing lag is the #1 streaming health alert.
+
+Q: When does a rebalance happen?
++ When consumers join or leave the group (or partitions change)
+- Every second
+- Only at midnight
+- Never
+= Partitions are reassigned among the members.
+
+Q: A brand new consumer group with `auto.offset.reset=earliest` starts reading from…
++ The oldest retained events
+- Only new events
+- The middle
+- Nowhere
+= `latest` would start with only new events.
+
+Q: Two different consumer groups read the same topic. Do they affect each other's offsets?
+- Yes
++ No, each group keeps its own offsets
+- Only if they have the same name prefix
+- Only in Fabric
+= That's how many apps share one stream.
+
+# 05-producers-consumers-python
+Q: What happens when you call `produce()` in confluent-kafka?
++ The message is buffered; a background thread sends it, and a callback confirms delivery
+- It's written to disk on your laptop only
+- It blocks until a consumer reads it
+- Nothing
+= Call `flush()` before exiting so buffered messages are sent.
+
+Q: Which producer settings give the safest delivery?
++ `acks=all` with idempotence enabled
+- `acks=0`
+- No retries
+- `acks=1` and idempotence off
+= All in-sync replicas confirm, and retries don't create duplicates.
+
+Q: What's the basic consumer loop?
++ subscribe → loop `poll()` → process → commit
+- connect → delete → exit
+- produce → poll → flush
+- read whole topic → stop
+= Poll regularly or the group thinks you're dead.
+
+Q: What changes when you point the same producer at Fabric Eventstream or Event Hubs?
+- The whole code
++ The bootstrap server and SASL security settings
+- The message format must be XML
+- Nothing at all
+= They speak the Kafka protocol.
+
+Q: Why use a delivery callback?
++ To know whether each message was actually delivered or failed
+- To speed up sending
+- To compress messages
+- It's required for consumers
+= Otherwise failures can go unnoticed.
+
+# 06-schema-registry-avro
+Q: Why use Avro or Protobuf instead of JSON?
++ They're compact and schema-driven
+- They're human-readable
+- Kafka can't carry JSON
+- They have no types
+= JSON is readable but bigger and loosely typed.
+
+Q: What does a schema registry store?
++ Versioned schemas; each message carries a small schema ID
+- The messages themselves
+- Passwords
+- Offsets
+= Consumers look up the schema by ID to decode.
+
+Q: Which change is usually safe for a BACKWARD-compatible schema?
++ Adding an optional field with a default value
+- Renaming a field
+- Changing a field's type from int to string
+- Removing a required field without a default
+= New readers can still read old data.
+
+Q: What does BACKWARD compatibility mean?
++ Consumers using the new schema can read data written with the old schema
+- Old consumers can read new data
+- No changes allowed
+- Any change allowed
+= FORWARD is the reverse; FULL is both.
+
+Q: Why avoid renaming fields?
+- Names are free
++ To readers, it looks like one field removed and another added, which breaks compatibility
+- Kafka doesn't store names
+- It's always safe
+= Add a new field and deprecate the old one instead.
+
+# 07-kafka-connect-cdc
+Q: What does a source connector do?
++ Brings data from an external system into Kafka
+- Pushes data out of Kafka
+- Deletes topics
+- Monitors lag
+= Sink connectors push data from Kafka to systems like databases or lakes.
+
+Q: What does log-based CDC (like Debezium) capture?
++ Inserts, updates and deletes from the database's transaction log, as events
+- Only new rows
+- Daily snapshots
+- Schema only
+= It catches deletes, which watermark queries miss.
+
+Q: How do you apply CDC events to a lakehouse table?
+- Append everything
++ MERGE on the key, applying inserts, updates and deletes in order
+- Overwrite daily
+- Ignore deletes
+= Keep raw change events too, for replay.
+
+Q: What's a dead-letter queue in a sink connector?
++ A place to send records that fail, so the connector keeps running
+- A deleted topic
+- A backup
+- A schema
+= Inspect and fix the DLQ later.
+
+Q: Which Fabric features cover similar ground to Kafka Connect + CDC?
++ Mirroring, Eventstream CDC sources and Copy job
+- Power BI themes
+- Dataflow formatting
+- OneLake catalog
+= Pick the managed option when it fits.
+
+# 08-delivery-guarantees
+Q: Which guarantee may lose messages but never duplicates them?
++ At-most-once
+- At-least-once
+- Exactly-once
+- None
+= At-least-once may duplicate but never loses.
+
+Q: Where do duplicates usually come from?
++ Producer retries, consumer replays and restarts after crashes
+- Encryption
+- Small files
+- Schema registries
+= Crashes happen between "did the work" and "saved the progress".
+
+Q: What's the practical recipe for exactly-once results?
++ Idempotent producer + checkpoints + an idempotent sink (MERGE or unique keys)
+- Turn off retries
+- Hope
+- Use bigger servers
+= The effect happens once, even if delivery repeats.
+
+Q: What does Spark Structured Streaming with a Delta sink and checkpoints give?
++ Exactly-once writes to Delta
+- At-most-once
+- No guarantee
+- Only at-least-once to Delta
+= Checkpoints plus Delta's transactional commits make it possible.
+
+Q: How do you make a payments sink idempotent?
++ Use the payment ID as a unique key and MERGE (insert only if new)
+- Append every message
+- Sort by time
+- Delete the table every hour
+= A replayed message then has no effect.
+
+# 09-time-windows-watermarks
+Q: What's event time?
++ When the event actually happened
+- When the system processed it
+- The server's clock
+- The time the stream started
+= Use event time for correct windows; processing time is when you saw it.
+
+Q: Which window type has fixed size and no overlap?
++ Tumbling
+- Hopping
+- Session
+- Sliding with overlap
+= E.g. 10:00–10:05, 10:05–10:10…
+
+Q: Which window type is defined by gaps in activity?
+- Tumbling
+- Hopping
++ Session
+- Global
+= A session closes after a period of no events.
+
+Q: What does a watermark do?
++ Says how long to wait for late events before finalising a window (max event time − allowed lateness)
+- Encrypts events
+- Adds a logo
+- Deletes old windows immediately
+= Events later than the watermark are dropped.
+
+Q: With a 10-minute watermark, the latest event time seen is 10:30. Which windows can be finalised?
++ Windows that end at or before 10:20
+- None
+- All windows
+- Only windows after 10:30
+= 10:30 − 10 minutes = 10:20.
+
+# 10-structured-streaming-basics
+Q: What's the big idea of Structured Streaming?
++ A stream is treated as an unbounded table that your query processes incrementally
+- Streams are converted to CSV
+- Every event is a new Spark session
+- It only works in Scala
+= You write almost the same DataFrame code as batch.
+
+Q: What does the checkpoint location store?
++ Offsets and state, so the query can restart where it left off
+- The output data
+- Logs only
+- The schema registry
+= Never share one checkpoint between two queries.
+
+Q: Which output mode writes only new rows?
++ append
+- update
+- complete
+- overwrite
+= complete rewrites the whole result each time; update writes changed rows.
+
+Q: What does `trigger(availableNow=True)` do?
++ Processes everything available now in micro-batches, then stops
+- Runs forever every millisecond
+- Stops immediately
+- Deletes the checkpoint
+= Great for cheap scheduled "streaming as batch".
+
+Q: How can you check a running query's progress in code?
++ `query.lastProgress` or `query.recentProgress`
+- `print(stream)`
+- `df.show()`
+- `spark.stop()`
+= They show rows per second, batch duration and more.
+
+# 11-structured-streaming-fabric
+Q: What happens in the streaming Bronze layer?
++ Raw events are appended with metadata, so they can be replayed
+- Data is aggregated
+- Duplicates are merged
+- Dashboards are built
+= Keep it raw.
+
+Q: How is Silver upserted from a stream?
++ `foreachBatch` running a Delta MERGE on each micro-batch
+- Append mode only
+- Manually every night
+- With Power BI
+= Dedupe each batch before MERGE.
+
+Q: What does a stream-stream join need?
++ Watermarks on both sides (and a time condition) so state doesn't grow forever
+- Nothing special
+- A broadcast
+- Complete output mode
+= Stream-static joins (with reference data) are simpler.
+
+Q: How should a production stream run in Fabric?
++ As a Spark Job Definition with retry settings and monitoring
+- In a notebook left open on your laptop
+- In Excel
+- It can't
+= It restarts from the checkpoint after failures.
+
+Q: Gold windowed aggregates use what to handle late data?
++ A watermark
+- A bigger cluster
+- Complete mode
+- A view
+= Late events within the watermark update the right window.
+
+# 12-azure-event-hubs
+Q: What is an Event Hubs namespace roughly equivalent to in Kafka?
++ A Kafka cluster
+- A topic
+- A partition
+- An offset
+= An event hub ≈ a topic.
+
+Q: Which Event Hubs tiers offer the Kafka-compatible endpoint?
++ Standard and above
+- Basic only
+- None
+- Only Fabric
+= Kafka clients can then connect without code changes.
+
+Q: What does Event Hubs Capture do?
++ Automatically archives events to storage (like ADLS) in files
+- Takes screenshots
+- Deletes old events
+- Encrypts events
+= Handy for a raw Bronze copy.
+
+Q: What does the native Event Hubs SDK use instead of Kafka offset commits?
++ Checkpoints stored in a blob container
+- XComs
+- Git commits
+- Nothing
+= Same idea: remember where the reader got to.
+
+Q: How can Fabric read from Event Hubs?
++ An Eventstream source or Spark Structured Streaming
+- Only by exporting to CSV
+- Power BI only
+- It can't
+= Eventstream is the no-code option.
+
+# 13-fabric-rti-tour
+Q: What is the Real-Time hub?
++ A catalogue of streams and events available in your organisation
+- A dashboard
+- A Spark pool
+- A database
+= Start there to find and connect streams.
+
+Q: What is an Eventhouse?
++ A container of KQL databases built for fast time-series and log queries
+- A Lakehouse folder
+- A Power BI report
+- A Kafka broker
+= Turn on OneLake availability to expose tables as Delta.
+
+Q: What does Activator do?
++ Watches data and takes actions (alerts, Teams messages, pipelines) when conditions are met
+- Activates licences
+- Starts Spark
+- Formats data
+= It turns insights into actions.
+
+Q: What does Eventstream do?
++ Ingests, transforms and routes streaming events to destinations
+- Stores files
+- Runs SQL warehouses
+- Prints reports
+= It has a no-code canvas.
+
+Q: What pays for Real-Time Intelligence items?
++ Your Fabric capacity's CUs
+- A separate Kafka bill
+- Nothing
+- Power BI Pro licences only
+= Everything runs on the capacity.
+
+# 14-eventstream
+Q: What's the shape of the Eventstream canvas?
++ Sources → operators → destinations
+- Destinations → sources
+- Only sources
+- Only SQL
+= Each node is configured visually.
+
+Q: Which operator would you use to compute counts per 1-minute window?
++ Group by (with a window)
+- Expand
+- Union
+- Manage fields
+= Group by supports tumbling, hopping and session windows.
+
+Q: Which is a valid Eventstream destination?
++ Eventhouse, Lakehouse, Activator or a derived stream
+- A Word document
+- A Git repo
+- Key Vault
+= One stream can go to several destinations.
+
+Q: When should you use the SQL operator?
++ When the no-code operators can't express the logic you need
+- Always
+- Never
+- Only for errors
+= It lets you write SQL-like transformations.
+
+Q: How do you check an Eventstream is healthy?
++ Data insights and runtime logs
+- Restarting it every hour
+- Reading the source code
+- Counting nodes
+= They show throughput and errors.
+
+# 15-kql-basics
+Q: How does data flow in a KQL query?
++ From the table at the top through each `|` operator to the bottom
+- Bottom to top
+- Randomly
+- Only through joins
+= `Orders | where ... | summarize ...`.
+
+Q: Which KQL operator is like SQL's GROUP BY?
+- extend
++ summarize
+- project
+- take
+= `summarize count() by city`.
+
+Q: What does `summarize count() by bin(Timestamp, 5m)` do?
++ Counts events in 5-minute buckets
+- Deletes 5 minutes of data
+- Returns 5 rows
+- Sorts by time
+= `bin` rounds timestamps down into buckets.
+
+Q: Which is usually faster for finding a whole word in text?
++ `has`
+- `contains`
+- `like`
+- `regex` always
+= `has` uses the term index; `contains` scans substrings.
+
+Q: Which KQL operator chooses columns, like SQL's SELECT list?
++ project
+- where
+- summarize
+- render
+= `extend` adds calculated columns.
+
+Q: What does `where Timestamp > ago(1h)` keep?
++ Events from the last hour
+- Events older than an hour
+- One hour of data from the start
+- Nothing
+= `ago()` subtracts from now.
+
+# 16-kql-real-time-analytics
+Q: What does an update policy do in an Eventhouse?
++ Transforms data on ingest from one table into another (e.g. Bronze → Silver)
+- Updates the Eventhouse software
+- Deletes rows
+- Changes permissions
+= It's how you build a medallion inside KQL.
+
+Q: What are materialized views for?
++ Always-fresh aggregates maintained automatically
+- Backups
+- Screenshots
+- Encryption
+= Queries on them are fast because the work is pre-done.
+
+Q: Which functions detect time-series anomalies in KQL?
++ `make-series` with `series_decompose_anomalies`
+- `count()` only
+- `project`
+- `take 10`
+= They find spikes and drops against a learned baseline.
+
+Q: What turns a KQL query into a visual tile?
++ Adding it to a Real-Time Dashboard
+- Exporting to CSV
+- Power Query
+- Nothing
+= Dashboards auto-refresh.
+
+Q: How do you alert when sales drop suddenly?
++ Use the query in an Activator rule
+- Watch the dashboard all day
+- Email yourself manually
+- Turn off monitoring
+= Activator acts when conditions are met.
+
+# 17-streaming-patterns-errors
+Q: A message can never be parsed (a "poison message"). What should happen?
++ Send it to a dead-letter queue and keep processing the rest
+- Retry it forever
+- Stop the whole stream permanently
+- Delete the topic
+= Fix it later from the DLQ.
+
+Q: What's backpressure?
++ When input arrives faster than you can process it; you limit intake and scale consumers
+- A pressure sensor
+- A kind of window
+- A schema change
+= `maxOffsetsPerTrigger` caps how much each micro-batch takes.
+
+Q: What does the outbox pattern solve?
++ Publishing database changes and events reliably together, without losing either
+- Making emails faster
+- Compressing messages
+- Partitioning topics
+= Write the event to an outbox table in the same transaction, then publish it.
+
+Q: Which metrics matter most for a streaming pipeline?
++ Lag, DLQ count, throughput and end-to-end latency
+- Number of notebooks
+- Font size
+- CPU of your laptop
+= They show if you're keeping up and correct.
+
+Q: How should transient errors be handled in a stream?
++ Retry with backoff, ideally without blocking the main flow (retry topics)
+- Send to DLQ immediately
+- Ignore them
+- Restart the cluster
+= Permanent errors go to the DLQ.
+
+# 18-project-real-time-orders
+Q: What's the architecture of the project?
++ Producer → Eventstream → Eventhouse (KQL medallion) + Lakehouse (Spark Silver)
+- Excel → email → Power BI
+- Lakehouse → Kafka → Word
+- Notebook only
+= Then a dashboard and Activator close the loop.
+
+Q: Why does the producer send messy data on purpose?
++ To prove the pipeline quarantines bad data and handles duplicates and late events
+- To break Fabric
+- It was a mistake
+- To make charts colourful
+= Real sources are messy.
+
+Q: How does the Spark Silver step stay idempotent?
++ MERGE on the order key
+- Append only
+- Overwrite every second
+- No checks
+= Replays then don't create duplicates.
+
+Q: How do you prove the pipeline works?
++ Acceptance tests with known input counts and expected outputs
+- Looking at it
+- Asking a friend
+- Running it once
+= Known counts make correctness measurable.
+
+Q: What should the README write-up include?
++ Problem, architecture, key decisions, results and what you'd do next
+- Only code
+- Only screenshots
+- Nothing
+= It's what you'll talk through in interviews.
+
+# 19-interview-practice
+Q: What answer structure is suggested for streaming design questions?
++ Requirements → ingest → process → sink → operate
+- Code → deploy
+- Kafka → done
+- Guess → hope
+= Start with latency and correctness requirements.
+
+Q: Explain at-least-once in one line.
++ Every message is processed, but some may be processed more than once
+- Some messages may be lost
+- Each message exactly once
+- No guarantee
+= Pair it with an idempotent sink.
+
+Q: Why do partitions matter in Kafka?
++ They set parallelism and ordering: one consumer per partition per group, ordered within a partition
+- They encrypt data
+- They store schemas
+- They don't matter
+= Choose the key and count carefully.
+
+Q: Lag keeps growing. What do you check first?
++ Whether consumers are slow or failing, and whether there are enough consumers/partitions
+- The dashboard colours
+- The schema registry
+- The producer's font
+= Then scale consumers or speed up processing.
+
+Q: What's a watermark, in one line?
++ How long to wait for late events before closing a window
+- A logo
+- An offset
+- A partition key
+= It bounds state and decides when results are final.
