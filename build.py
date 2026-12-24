@@ -20,6 +20,8 @@ import shutil
 from pathlib import Path
 
 import markdown
+
+import quizzes
 from pygments.formatters.html import HtmlFormatter
 
 ROOT = Path(__file__).parent
@@ -192,6 +194,7 @@ def page(title: str, body: str, nav: str, prefix: str, kind: str = "lesson") -> 
 <title>{html.escape(title)} · DE Study Hub</title>
 <link rel="stylesheet" href="{prefix}assets/style.css">
 <link rel="stylesheet" href="{prefix}assets/pygments.css">
+<link rel="stylesheet" href="{prefix}assets/quiz.css">
 <script>try{{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
 </head>
 <body class="page-{kind}">
@@ -232,6 +235,7 @@ def page(title: str, body: str, nav: str, prefix: str, kind: str = "lesson") -> 
 <script>window.SITE_PREFIX = "{prefix}";</script>
 <script src="{prefix}assets/search-index.js"></script>
 <script src="{prefix}assets/app.js"></script>
+<script src="{prefix}assets/quiz.js"></script>
 <script src="{prefix}assets/viz.js"></script>
 <script src="{prefix}assets/sqlplay.js"></script>
 </body>
@@ -285,6 +289,7 @@ def section_card(sec: dict, prefix: str = "") -> str:
 
 def build() -> None:
     sections = load_lessons()
+    all_quizzes = quizzes.load()
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "assets").mkdir(parents=True)
@@ -337,12 +342,18 @@ def build() -> None:
                     f'{stat_pills(les["counts"], les["time"])}'
                     f'<span class="pill done-pill">✓ Finished</span></div></header>')
             toc = md.toc if md.toc_tokens else ""
+            quiz_qs = all_quizzes.get(sec["slug"], {}).get(les["slug"], [])
+            les["quiz"] = len(quiz_qs)
+            quiz_html = quizzes.render(quiz_qs, les["url"])
+            if quiz_html and toc:
+                head_toc, _, tail_toc = toc.rpartition("</ul>")
+                toc = head_toc + '<li><a href="#quiz">🧠 Quick quiz</a></li></ul>' + tail_toc
             finish = (f'<div class="finish-card"><div><b>Done with this lesson?</b>'
                       f'<small>Mark it finished to track your progress. It is saved on this device.</small></div>'
                       f'<label class="done-toggle"><input type="checkbox" id="done-check" data-lesson="{les["url"]}" '
                       f'data-title="{html.escape(les["title"])}"><span class="dt-off">Mark as finished</span>'
                       f'<span class="dt-on">✓ Finished</span></label></div>')
-            body = (f'{head}<article class="lesson" data-lesson="{les["url"]}">{body_html}</article>'
+            body = (f'{head}<article class="lesson" data-lesson="{les["url"]}">{body_html}{quiz_html}</article>'
                     f'{finish}{pager}')
             if toc:
                 body = (f'<div class="page-grid"><div class="page-main">{body}</div>'
@@ -378,11 +389,13 @@ def build() -> None:
                     extras.append(f'🧭 {c["dg"]}')
                 if c["q"]:
                     extras.append(f'✍ {c["q"]}')
+                if les.get("quiz"):
+                    extras.append(f'🧠 {les["quiz"]}')
                 cards.append(
                     f'<a class="lesson-card" href="{prefix}{les["url"]}" data-lesson="{les["url"]}">'
                     f'<span class="lc-num">{n:02d}</span><span class="lc-body"><b>{html.escape(les["title"])}</b>'
                     f'<small>{html.escape(les["time"]) or "&nbsp;"}{" · " if extras and les["time"] else ""}'
-                    f'{" ".join(extras)}</small></span><span class="lc-check" aria-hidden="true">✓</span></a>')
+                    f'{" ".join(extras)}<em class="lc-quiz"></em></small></span><span class="lc-check" aria-hidden="true">✓</span></a>')
             title = f'<h2 class="group-title">{html.escape(gname)}</h2>' if gname else ""
             blocks.append(f'<section class="lesson-group">{title}<div class="lesson-grid">{"".join(cards)}</div></section>')
         body = (
@@ -411,7 +424,8 @@ def build() -> None:
     intro_html = markdown.markdown(intro.strip(), extensions=MD_EXTENSIONS, extension_configs=MD_CONFIG)
     first = flat[0]["url"] if flat else "#"
     stats = [(len(sections), "sections"), (len(flat), "lessons"), (all_counts["anim"] + all_counts["walk"], "animations"),
-             (all_counts["dg"], "diagrams"), (all_counts["q"], "practice questions")]
+             (all_counts["dg"], "diagrams"), (all_counts["q"], "practice questions"),
+             (sum(les.get("quiz", 0) for les in flat), "quiz questions")]
     stats_html = "".join(f'<div class="stat"><b>{v:,}</b><span>{k}</span></div>' for v, k in stats)
     body = (
         f'<section class="hero">'

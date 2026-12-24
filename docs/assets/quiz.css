@@ -1,0 +1,106 @@
+/* =====================================================================
+   End-of-lesson quiz (markup from quizzes.py, behaviour in quiz.js).
+   Uses the theme tokens from style.css, so light and dark mode just work.
+   ===================================================================== */
+.quiz {
+  margin: 48px 0 8px; padding: 22px 22px 18px; border-radius: 18px;
+  background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  position: relative; overflow: hidden;
+}
+.quiz::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--grad); }
+.quiz-head h2 { margin: 8px 0 4px; padding: 0; border: 0; font-size: 1.45rem; letter-spacing: -.02em; }
+.quiz-head p { margin: 0 0 14px; color: var(--muted); font-size: 14.5px; }
+.quiz-badge {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 99px;
+  font-size: 12.5px; font-weight: 650; background: var(--accent-soft); color: var(--accent-ink);
+}
+.quiz-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.quiz-bar .meter { flex: 1 1 160px; height: 8px; }
+.quiz-bar .meter > div { background: var(--grad); }
+.quiz-best:not(:empty) {
+  padding: 2px 9px; border-radius: 99px; background: var(--success-soft); color: var(--success); font-weight: 650;
+}
+
+.quiz-list { list-style: none; margin: 18px 0 0; padding: 0; counter-reset: none; }
+.quiz .qz { margin: 0; padding: 18px 0; border-top: 1px solid var(--border); }
+.qz-stem { display: flex; gap: 12px; align-items: flex-start; }
+.qz-num {
+  flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; margin-top: 1px;
+  font-size: 13px; font-weight: 700; background: var(--panel-2); color: var(--text-2);
+}
+.qz.is-right .qz-num { background: var(--success-soft); color: var(--success); }
+.qz.is-wrong .qz-num { background: var(--danger); color: var(--danger-border); }
+.qz-q { flex: 1 1 auto; min-width: 0; font-weight: 600; color: var(--text); }
+.qz-q > p { margin: 2px 0 8px; }
+.qz-q > p:last-child { margin-bottom: 0; }
+.qz-q .highlight { margin: 8px 0; font-weight: 400; }
+
+.qz-opts { display: grid; gap: 8px; margin: 12px 0 0 40px; }
+.qz-opt {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px;
+  border-radius: 12px; border: 1.5px solid var(--border); background: var(--panel); color: var(--text);
+  font: 500 15px/1.45 var(--font); text-align: left; cursor: pointer;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.qz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.qz-opt:active:not(:disabled) { transform: scale(.99); }
+.qz-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.qz-opt:disabled { cursor: default; }
+.qz-key {
+  flex: 0 0 auto; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px;
+  font-size: 12px; font-weight: 700; background: var(--panel-2); color: var(--muted);
+}
+.qz-txt { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; padding-top: 1px; }
+.qz-txt code, .qz-why code, .qz-q code { font-size: .9em; }
+.qz-opt.right { border-color: var(--success); background: var(--success-soft); }
+.qz-opt.right .qz-key { background: var(--success); color: #fff; }
+.qz-opt.wrong { border-color: var(--danger-border); background: var(--danger); }
+.qz-opt.wrong .qz-key { background: var(--danger-border); color: #fff; }
+.qz.answered .qz-opt:not(.right):not(.wrong) { opacity: .55; }
+
+.qz-why {
+  margin: 10px 0 0 40px; padding: 10px 14px; border-radius: 12px; font-size: 14.5px; line-height: 1.55;
+  background: var(--note); color: var(--text-2); border-left: 4px solid var(--note-border);
+  animation: qz-in .25s ease;
+}
+.qz.is-right .qz-why { background: var(--tip); border-left-color: var(--tip-border); }
+.qz.is-wrong .qz-why { background: var(--warn); border-left-color: var(--warn-border); }
+.qz-verdict { color: var(--text); }
+@keyframes qz-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.quiz-result {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 6px; padding: 18px;
+  border-radius: 14px; background: var(--panel-2); border: 1px solid var(--border);
+}
+.quiz-result[hidden] { display: none; }
+.quiz-result.pass { background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 35%, transparent); }
+.qr-score { font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.quiz-result.pass .qr-score { color: var(--success); }
+.qr-text { flex: 1 1 220px; min-width: 0; }
+.qr-text b { display: block; font-size: 16px; }
+.qr-text small { color: var(--muted); font-size: 13.5px; }
+.qr-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.qr-actions .btn { height: 40px; padding: 0 16px; font-size: 14px; }
+
+/* Section pages: best quiz score on each lesson card */
+.lc-quiz:not(:empty) {
+  display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 99px; font-style: normal; font-weight: 650;
+  background: var(--accent-soft); color: var(--accent-ink);
+}
+.lc-quiz.pass { background: var(--success-soft); color: var(--success); }
+.sec-progress .quiz-progress { font-size: 13px; color: var(--muted); }
+
+/* Home page: six stats instead of five */
+@media (min-width: 981px) { .stats { grid-template-columns: repeat(6, 1fr); } }
+
+@media (max-width: 700px) {
+  .quiz { margin-top: 36px; padding: 18px 14px 14px; border-radius: 16px; }
+  .qz-opts, .qz-why { margin-left: 0; }
+  .qz-stem { gap: 10px; }
+  .qr-actions, .qr-actions .btn { width: 100%; }
+  .qr-actions .btn { flex: 1 1 auto; }
+}
+@media print {
+  .quiz-bar, .quiz-result { display: none !important; }
+  .qz-why { display: block !important; }
+}
