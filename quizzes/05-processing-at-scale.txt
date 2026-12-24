@@ -7,39 +7,39 @@ Q: Most "at scale" performance problems fall into which four buckets?
 = Almost every slow Spark job is reading too much, shuffling too much, unbalanced, or writing badly.
 
 Q: What's "the one rule" of tuning?
-- Add more nodes first
+- Add more nodes first → then check whether it got faster
+- Change every setting at once → keep whatever runs fastest
 + Measure → find the slow stage → fix one thing → measure again
-- Change every setting at once
-- Cache everything
+- Cache everything → rerun → cache more if it is still slow
 = Changing several things at once hides which one helped.
 
 Q: What does Fabric add on top of Apache Spark?
-- Nothing
+- Nothing; it runs plain open-source Spark with no changes at all
+- A different programming language that replaces PySpark syntax
 + Capacity units, pools, the Native Execution Engine and resource profiles
-- A different programming language
-- A replacement for Delta
+- A replacement storage format that is used instead of Delta
 = The Spark concepts are the same; Fabric adds its own levers.
 
 Q: Why does "at scale" change how you write code?
-- Bigger data uses a different language
+- Bigger data has to be written in a different language, like Scala or Java
+- Spark doesn't support filters on big data, so you must filter in pandas
 + Data no longer fits one machine, so data movement between machines dominates the cost
-- Spark doesn't support filters
-- Python gets slower at night
+- Python gets slower as data grows, so every step must be rewritten in SQL
 = Network and disk movement, not CPU maths, usually decide run time.
 
 Q: What should you do before trying to fix a slow job?
-- Restart Spark
+- Restart the Spark session and run it again
 + Look at where the time goes (the slowest stage and its tasks)
-- Double the cluster
-- Rewrite it in Scala
+- Double the cluster size and see if it helps
+- Rewrite the slow parts in Scala for speed
 = "See before you fix" is the core habit of this section.
 
 # 02-spark-execution-deep-dive
 Q: What's the chain from code to work in Spark?
+- Task → job → action → stage (one stage per column used)
+- Stage → action → task → job (cut wherever you call cache)
 + Action → job → stages (cut at shuffles) → tasks (one per partition)
-- Task → job → action → stage
-- Stage → action → task
-- Job → partition → column
+- Job → partition → column → row (one job per partition)
 = Each action creates at least one job.
 
 Q: A stage has 400 tasks and the pool has 100 cores. How many "waves" of tasks run?
@@ -64,10 +64,10 @@ Q: In Fabric, how many executors run on one node?
 = 1 node = 1 executor in Fabric Spark.
 
 Q: Why call `spark.sparkContext.setJobDescription("load orders")`?
-- It speeds the job up
+- It speeds the job up by caching its plan
 + So you can find that job by name in the Spark UI
-- It's required for writes
-- It renames the table
+- It's required before any write to Delta
+- It renames the output table to that text
 = Named jobs make monitoring much easier.
 
 Q: What's the risk of autoscale or dynamic allocation removing executors?
@@ -79,10 +79,10 @@ Q: What's the risk of autoscale or dynamic allocation removing executors?
 
 # 03-shuffles
 Q: Why is a shuffle needed?
-- To sort columns
+- To sort the columns of each row in alphabetical order before writing
+- To compress data so it uses less memory on the executors
 + To move rows so all rows with the same key end up in the same partition
-- To compress data
-- To delete duplicates
+- To delete duplicate rows that appear in more than one input file
 = groupBy, join and distinct need equal keys together.
 
 Q: How does a shuffle appear in a query plan?
@@ -93,10 +93,10 @@ Q: How does a shuffle appear in a query plan?
 = Count the Exchanges to count the shuffles.
 
 Q: Where does shuffle data go between stages?
-- Only to RAM on the driver
+- Only into the driver's RAM, which then sends rows to the next stage
+- Into a temporary Delta table that the next stage reads back in
+- Nowhere; the next stage re-reads the source files from scratch
 + Map tasks write shuffle files to disk; reduce tasks fetch them over the network
-- Into a Delta table
-- Nowhere
 = That disk and network traffic is why shuffles are expensive.
 
 Q: Which is NOT a way to shuffle less?
@@ -115,45 +115,45 @@ Q: What does `spark.sql.shuffle.partitions` control?
 
 # 04-partitioning-strategies
 Q: What are the three kinds of partitioning in Spark?
+- Small, medium and large, chosen automatically from the input file sizes
+- Bronze, Silver and Gold, one partition type for each medallion layer
 + Input (file splits), shuffle (after wide operations), and on-disk (`partitionBy` folders)
-- Small, medium, large
-- Bronze, Silver, Gold
-- Row, column, table
+- Row, column and table, depending on which level the data is split at
 = Each is tuned with different settings.
 
 Q: How many partitions should you have, roughly?
-- Exactly one
+- Exactly one per executor, so each core gets one
 + ~100–200 MB each and at least 2–4× the number of cores
-- One per row
-- 10,000 always
+- One per row, so every row is processed in parallel
+- Always 10,000, whatever the size of the data is
 = Enough to keep every core busy, not so many that overhead dominates.
 
 Q: What's a hidden danger of `coalesce(1)` on a big job?
-- It shuffles everything
 + It can shrink the upstream stage to one task, starving parallelism
-- It deletes data
-- It changes the schema
+- It triggers a full shuffle of every row across the cluster
+- It silently deletes rows that don't fit in one partition
+- It changes the schema so all columns become strings
 = Use `repartition` if you need fewer partitions without slowing the earlier work.
 
 Q: What does `repartitionByRange("date")` give you?
-- Random partitions
+- Random partitions of equal size, ignoring the date values
+- Exactly one partition per distinct date in the data
 + Partitions holding sorted, non-overlapping ranges of date
-- One partition per date
-- Bucketed tables
+- Bucketed tables saved to disk with one bucket per date
 = It's useful before writing data that's often filtered by range.
 
 Q: Before `write.partitionBy("country")`, why `repartition("country")` first?
-- It's required
+- It's required; `partitionBy` fails without a repartition first
+- It removes rows with a null country before the write starts
+- It sorts countries alphabetically so the folders are in order
 + Otherwise every task writes a file for every country: a files explosion
-- It removes nulls
-- It sorts countries alphabetically
 = One task per country means one (or a few) files per folder.
 
 Q: When should a Delta table be partitioned on disk?
-- Always
+- Always, on every column that appears in a WHERE clause
 + Only when it's big and always filtered on a low-cardinality column
-- When it's small
-- On a unique ID column
+- When it's small, so each query only opens one tiny file
+- On a unique ID column, so every row gets its own folder
 = Over-partitioning creates many tiny files.
 
 # 05-join-strategies
@@ -186,46 +186,46 @@ Q: Which join type can never broadcast?
 = Outer joins limit which side can be broadcast; full outer can't use either.
 
 Q: What should `explain()` show for a good fact ⨝ dimension join?
+- `CartesianProduct` (every fact row paired with every dimension row)
+- `SortMergeJoin` with an Exchange on both the fact and dimension sides
+- `BroadcastNestedLoopJoin … BuildLeft` (the fact side as the hash table)
 + `BroadcastHashJoin … BuildRight` (the dimension side built as the hash table)
-- `CartesianProduct`
-- `SortMergeJoin` with two big Exchanges
-- No join at all
 = That means only the small side moved.
 
 Q: Why keep broadcasts to hundreds of MB at most?
-- They're free otherwise
+- Broadcasts are free below that size and billed per MB above it
+- Spark refuses to broadcast anything smaller than a few hundred MB
 + Broadcast data passes through the driver and is stored on every executor
-- Spark refuses smaller ones
-- They become sort-merge joins
+- Bigger broadcasts are turned into sort-merge joins automatically
 = Huge broadcasts cause driver OOM and memory pressure.
 
 # 06-adaptive-query-execution
 Q: When does AQE re-plan a query?
-- Before it starts
+- Before the query starts, using table statistics only
 + After each shuffle stage, using the real data sizes
-- Only on failure
-- Once a day
+- Only when a task fails and has to be retried
+- Once a day, using the previous day's run times
 = Real sizes beat estimates.
 
 Q: What does AQE's coalesce feature do?
-- Merges tables
+- Merges two tables into one when they share a key
 + Merges many small shuffle partitions into fewer, right-sized ones
-- Compresses files
-- Removes duplicates
+- Compresses output files before they are written
+- Removes duplicate rows found within a partition
 = So you can over-provision shuffle partitions and let AQE shrink them.
 
 Q: AQE switches a sort-merge join to a broadcast join at run time. What has already happened?
-- Nothing
+- Nothing had run yet, so the switch is completely free
 + The shuffle of both sides already happened, so some cost is already paid
-- The job failed
-- The data was cached
+- The job failed first and AQE restarted it with a broadcast
+- The data was cached, so AQE could read its exact size up front
 = It still saves the sort and merge work.
 
 Q: What does AQE's skew join feature do?
-- Drops skewed keys
 + Splits oversized partitions (much bigger than the median) into smaller pieces for joins
-- Salts all keys
-- Broadcasts the big table
+- Drops the skewed keys from the join and logs them as warnings for you
+- Salts every key on both sides of the join with a random number
+- Broadcasts the big table so that every executor gets a full copy
 = It only works for joins, not groupBy skew.
 
 Q: Which problem can AQE NOT fix?
@@ -244,46 +244,46 @@ Q: What are Catalyst's four phases, in order?
 = `explain("extended")` shows all of them.
 
 Q: What is predicate pushdown?
-- Pushing code to GitHub
 + Moving filters as close to the data source as possible, so less data is read
-- Sorting before filtering
-- Adding more predicates
+- Pushing your notebook code to GitHub before it runs
+- Sorting all rows before any filter is applied to them
+- Adding extra predicates to make the query more exact
 = With Parquet/Delta, filters can skip whole files.
 
 Q: What can stop Catalyst from optimising your code?
-- Using DataFrames
+- Using DataFrames instead of Spark SQL
 + Hiding logic inside Python UDFs or RDDs
-- Using filters
-- Using select
+- Using `filter` instead of `where`
+- Using `select` to pick a few columns
 = Catalyst can't see inside a black-box UDF.
 
 Q: What does Tungsten do?
-- Plans queries
+- Plans queries: it picks join types and reorders filters using table statistics
 + Makes CPU work fast: compact binary rows, managed memory and whole-stage code generation
-- Stores tables
-- Schedules jobs
+- Stores tables: it is the file format that Delta uses to save data on disk
+- Schedules jobs: it decides which executor runs which task and when it starts
 = `*(n)` in a plan marks a whole-stage codegen block.
 
 Q: What is Fabric's Native Execution Engine?
-- A new language
+- A new query language that replaces PySpark in Fabric notebooks
 + An engine that runs supported Spark operators in columnar C++ for speed
-- A backup tool
-- A scheduler
+- A backup tool that copies Delta tables to a second region
+- A scheduler that queues Spark jobs when capacity is busy
 = Look for `Transformer` nodes in plans; unsupported operators fall back to normal Spark.
 
 # 08-memory-management-spill
 Q: What is spill?
-- Losing data
+- Losing rows when an executor runs out of memory
+- Deleting cached data to make room for new data
+- A network error when fetching shuffle blocks
 + Writing intermediate data to disk because it doesn't fit in execution memory
-- Deleting cache
-- A network error
 = Spill makes tasks much slower; big partitions and skew cause it.
 
 Q: A job dies with a driver out-of-memory error. Likely cause?
 + Bringing too much data back to the driver, e.g. `collect()` or `toPandas()` on a big DataFrame
-- Too many small files
-- A missing filter on a small table
-- Using Delta
+- Too many small files in the input folder, so each executor reads too slowly
+- A missing filter on a small dimension table that is joined to the facts
+- Writing the output as Delta instead of Parquet, which uses more memory
 = The driver is one machine; keep results small.
 
 Q: An executor OOM on one task usually means…
@@ -294,17 +294,17 @@ Q: An executor OOM on one task usually means…
 = Smaller or balanced partitions fix it.
 
 Q: Exit code 137 on an executor often means…
-- Success
+- The task succeeded and the executor shut down normally
 + The container exceeded memory overhead, often due to Python memory use
-- A syntax error
-- A permissions error
+- A Python syntax error stopped the task before it began
+- A permissions error stopped it reading from OneLake
 = Overhead is memory outside the JVM heap, used by Python workers among others.
 
 Q: Where do executor or driver memory settings go in Fabric?
-- `spark.conf.set` inside the code
+- `spark.conf.set` in any cell, at any time during the session
+- A SQL query against the session's system configuration table
+- The Lakehouse settings page, under table maintenance options
 + `%%configure` at the start of the session or the Environment's Spark settings
-- A SQL query
-- The Lakehouse settings
 = Memory is fixed when executors start; runtime `spark.conf.set` is too late.
 
 # 09-caching-persistence
@@ -345,46 +345,46 @@ Q: What should you call when you're done with a cached DataFrame?
 
 # 10-data-skew
 Q: What is data skew?
-- Wrong data types
+- Wrong data types in a column, like numbers stored as text
+- Missing columns that some input files have and others don't
+- Too few files, so each executor reads one very large file
 + Uneven partitions: a few hold far more rows than the rest
-- Missing columns
-- Too few files
 = The stage waits for the slowest, biggest task.
 
 Q: How do you spot skew in the Spark UI?
 + The max task time or size is far bigger than the 75th percentile
-- All tasks take the same time
-- The job has one stage
-- There are no tasks
+- All tasks in the stage take roughly the same time
+- The job has only one stage and no shuffle at all
+- The stage shows zero tasks and zero input rows
 = Then look at the top key counts.
 
 Q: A join key has millions of NULLs. What's a simple first fix?
-- Salt everything
+- Salt every key on both sides of the join, including all the non-null ones
 + Filter the NULLs out (or spread them) before the join, since NULLs never match anyway
-- Broadcast the big table
-- Add more executors
+- Broadcast the big table so that the null rows are spread across executors
+- Add more executors so the one partition holding the nulls finishes sooner
 = NULL keys pile into one partition for no benefit.
 
 Q: How does salting work for a skewed join?
-- Delete the hot key
 + Add a random salt to keys on the big side, and replicate the small side once per salt value
-- Sort by the key
-- Cache the big side
+- Delete the hot key from both sides and join the rest
+- Sort both sides by the key before the join starts
+- Cache the big side in memory so it reads faster
 = The hot key is spread over many partitions.
 
 Q: Does AQE's skew handling help a skewed `groupBy`?
-- Yes, always
+- Yes, it splits any skewed partition, whatever the operation
+- Only when the grouping key is also a partition column
+- Only when the aggregation is written as a Python UDF
 + No; it's for joins. Use partial or two-phase aggregation instead
-- Only on Sundays
-- Only with UDFs
 = Aggregate on (key, salt) first, then aggregate again on key.
 
 # 11-small-files-compaction
 Q: Why do small files hurt performance?
-- They're always corrupt
+- Small files are often corrupt, so Spark must re-read and check each one twice
+- Spark can't read files under 1 MB, so it skips them and has to retry later
+- Small files use far more disk space per row, so the table grows very large
 + Each file has a fixed open/read cost, so millions of tiny files waste most of the time on overhead
-- Spark can't read them
-- They use more disk
 = Aim for files of roughly 128 MB to 1 GB.
 
 Q: Which is NOT a common cause of small files?
@@ -395,39 +395,39 @@ Q: Which is NOT a common cause of small files?
 = OPTIMIZE fixes small files; it doesn't create them.
 
 Q: What's the difference between OPTIMIZE and VACUUM?
-- They're the same
 + OPTIMIZE compacts files (old ones are logically removed); VACUUM physically deletes old files after the retention period
-- VACUUM compacts; OPTIMIZE deletes
-- Both delete the table
+- They're the same command; VACUUM is just the older name that Delta still accepts for OPTIMIZE
+- VACUUM compacts small files into bigger ones; OPTIMIZE deletes files older than the retention
+- Both delete the table's history and keep only the latest version of the data in one file
 = VACUUM's default retention is 7 days.
 
 Q: What does optimize write do?
-- Deletes files
+- Deletes old files once the write has finished
 + Shuffles data before writing so fewer, larger files are produced
-- Encrypts files
-- Sorts columns alphabetically
+- Encrypts each file before it is saved to OneLake
+- Sorts columns alphabetically inside each file
 = It prevents small files at write time.
 
 Q: When should you run table maintenance?
-- During loads
+- During loads, so files are compacted live
 + After loads, not while they're running
-- Never
-- Every minute
+- Never; Delta does all of it for you
+- Every minute, on a tight schedule
 = Running it during loads causes conflicts and wasted work.
 
 # 12-delta-optimization-vorder
 Q: What makes data skipping work?
-- Indexes on every column
+- B-tree indexes on every column, built when the table is written
+- Caching the whole table in memory before each query runs
 + Per-file min/max stats in the Delta log, when files cover narrow value ranges
-- Caching
-- Small files
+- Many small files, so each query can skip most of them quickly
 = If every file holds every value range, nothing can be skipped.
 
 Q: What does Z-order do?
-- Sorts the table alphabetically
 + Co-locates rows with similar values on a few filter columns in the same files
-- Encrypts the table
-- Creates partitions
+- Sorts the whole table alphabetically by every column in turn
+- Encrypts the table's files so only owners can read them
+- Creates one folder partition for each distinct column value
 = Best on 1–4 commonly filtered columns; it isn't incremental.
 
 Q: What does liquid clustering (`CLUSTER BY`) replace?
@@ -438,10 +438,10 @@ Q: What does liquid clustering (`CLUSTER BY`) replace?
 = It's maintained incrementally by OPTIMIZE and keys can be changed later.
 
 Q: What's the trade-off of V-Order?
-- None
+- None; it makes both reads and writes faster at no cost
+- Faster writes for Spark, but slower reads for Power BI
 + Faster reads for Power BI Direct Lake and SQL, but slower writes
-- Faster writes, slower reads
-- It breaks Delta compatibility
+- It breaks Delta compatibility with non-Fabric readers
 = It's off by default; turn it on for Gold tables.
 
 Q: By default, Delta collects stats on how many columns?
@@ -467,10 +467,10 @@ Q: What's the main benefit of a starter pool?
 = Custom pools let you size nodes and scaling but start slower.
 
 Q: What does high concurrency mode do?
-- Runs more Spark versions
+- Runs several Spark versions side by side
 + Lets several notebooks share one Spark session
-- Doubles the capacity
-- Disables autoscale
+- Doubles the capacity units for the session
+- Disables autoscale so the pool stays fixed
 = Sharing sessions saves start-up time and cores.
 
 Q: Where should team-wide Spark settings and libraries live?
@@ -481,10 +481,10 @@ Q: Where should team-wide Spark settings and libraries live?
 = Attach the Environment to notebooks or set it as the workspace default.
 
 Q: Why does a faster job on the same pool cost less?
-- It doesn't
+- It doesn't; Fabric bills a fixed amount per job, however long it runs
 + Billing is based on capacity usage over time, so fewer CU-seconds means lower cost
-- Fast jobs are free
-- Fabric charges per line of code
+- Jobs that finish in under a minute are free on every capacity size
+- Fabric charges per line of code, and faster jobs usually have fewer
 = Performance tuning is cost tuning.
 
 # 14-spark-ui-query-plans
@@ -503,10 +503,10 @@ Q: Every task in a stage shows spill. What does that suggest?
 = Increase the number of partitions or reduce data per task.
 
 Q: Thousands of tasks each taking a few milliseconds suggests…
-- Skew
-- Spill
+- Data skew on one key
+- Heavy spill to disk
+- A healthy, well-sized job
 + Too many tiny partitions or small files
-- A healthy job
 = Overhead dominates; coalesce or compact.
 
 Q: Where do you see the FINAL plan after AQE, with real row counts?
@@ -525,17 +525,17 @@ Q: Which `explain` mode gives a readable plan with details per node?
 
 # 15-benchmarking-profiling
 Q: What makes a benchmark fair?
-- Running it once
+- Running it once on a quiet pool and keeping that single time
+- Changing many settings together so you finish testing faster
 + Same input and compute, one change at a time, repeated runs, and comparing medians
-- Changing many settings together
-- Using a different dataset each time
+- Using a different dataset each time to cover more real cases
 = Otherwise you can't tell which change mattered.
 
 Q: Why is `count()` a bad benchmark action?
-- It's too slow
+- It's far too slow, because it always reads every column of every file twice
+- It isn't an action, so it never actually starts a Spark job to time at all
 + Spark can skip much of the real work (like reading all columns), so it doesn't reflect the real job
-- It's not an action
-- It changes the data
+- It changes the data by caching it, so later benchmark runs give wrong results
 = Use `write.format("noop")` or the real write.
 
 Q: Job A takes 10 minutes on 8 vCores; job B takes 6 minutes on 32 vCores. Which costs less compute?
@@ -546,10 +546,10 @@ Q: Job A takes 10 minutes on 8 vCores; job B takes 6 minutes on 32 vCores. Which
 = Cost ≈ time × vCores: faster isn't automatically cheaper.
 
 Q: Why report the median of several runs instead of one run?
-- It's bigger
+- The median is always bigger, so it gives a safer estimate
 + Single runs vary because of caches, noise and start-up; the median is more reliable
-- Fabric requires it
-- The first run is always wrong
+- Fabric requires at least five runs before it shows any times
+- The first run is always wrong and has to be thrown away
 = Be consistent about warm or cold caches too.
 
 Q: Which Spark 4 tool shows where time goes inside Python UDFs?
@@ -561,10 +561,10 @@ Q: Which Spark 4 tool shows where time goes inside Python UDFs?
 
 # 16-tuning-playbook-interview
 Q: What's the first step of the tuning playbook?
+- Add nodes: double the pool size before anything else
+- Cache everything: persist every DataFrame you reuse
 + See before you fix: jobs → stages → task metrics → SQL plan
-- Add nodes
-- Cache everything
-- Rewrite in Scala
+- Rewrite in Scala: Python is the usual bottleneck
 = Find the slow stage and why it's slow.
 
 Q: A join between a 2 TB fact and a 50 MB dimension is slow with sort-merge. Best first fix?
@@ -575,22 +575,22 @@ Q: A join between a 2 TB fact and a 50 MB dimension is slow with sort-merge. Bes
 = Broadcasting removes the shuffle of the 2 TB side.
 
 Q: A Gold table queried by Power BI reads slowly. Which layout steps help most?
-- Write more small files
+- Write many more small files so each query opens fewer bytes
 + Compact it, cluster on filter columns and enable V-Order
-- Remove stats
-- Partition by a unique ID
+- Remove the column stats so the log is smaller to read
+- Partition it by a unique ID so each row has its own folder
 = Layout decides how much data each query reads.
 
 Q: An interviewer asks "your Spark job got slower over months". What's a likely cause to check?
-- The Python version
 + Growing data with small files and no maintenance, or a full reload instead of incremental
-- The colour of the notebook
-- The day of the week
+- The Python version changed, and newer versions are slower for Spark
+- The notebook got longer, so Spark takes more time to parse each cell
+- The day of the week the job runs on changed, so it shares the pool
 = Check file counts, OPTIMIZE schedules and whether loads are incremental.
 
 Q: Which summary best describes "balance the work"?
-- Use one big partition
 + Right-sized partitions, AQE, and skew fixes
-- Cache all inputs
-- Collect to the driver
+- One big partition and no shuffles
+- Cache every input, then broadcast
+- Collect to the driver, then loop
 = Balanced tasks finish at the same time.
