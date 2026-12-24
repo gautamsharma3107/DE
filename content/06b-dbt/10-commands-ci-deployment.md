@@ -8,6 +8,34 @@ time: 55 min
 
 A dbt project only creates value when it runs reliably every day and changes safely. This lesson covers the commands you'll use, how dev / test / prod environments work, **slim CI** that tests only what a pull request changed, and the ways to run dbt in production with **Fabric dbt jobs, Fabric pipelines and GitHub Actions**.
 
+!!! tip "In plain words"
+    Day-to-day dbt is a handful of commands (`run`, `test`, `build`, `snapshot`, `seed`). In production
+    the same commands run automatically: a **CI** check builds changed models on every pull request,
+    and a **scheduled job** builds prod after merge.
+
+<div class="walk" data-title="Play the flow: from pull request to production" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Branch + change</span><span class="ar"></span><span class="bx c-ghost">2. Open PR</span><span class="ar"></span><span class="bx c-ghost">3. Review + merge</span><span class="ar"></span><span class="bx c-ghost">4. Prod run</span><span class="ar"></span><span class="bx c-ghost">5. Monitor</span></div><div class="dg-row"><span class="bx c-ghost left"><code>edit models/marts/fct_orders.sql</code></span></div></div>
+<p class="say" markdown="1">Develop in your dev schema.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Branch + change</span><span class="ar hot"></span><span class="bx c-yellow">2. Open PR</span><span class="ar"></span><span class="bx c-ghost">3. Review + merge</span><span class="ar"></span><span class="bx c-ghost">4. Prod run</span><span class="ar"></span><span class="bx c-ghost">5. Monitor</span></div><div class="dg-row"><span class="bx c-ghost left"><code>GitHub Actions: dbt build --select state:modified+ --target ci</code></span></div></div>
+<p class="say" markdown="1">CI builds only changed models and their children, in a temporary schema.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Branch + change</span><span class="ar"></span><span class="bx c-green">2. Open PR</span><span class="ar hot"></span><span class="bx c-yellow">3. Review + merge</span><span class="ar"></span><span class="bx c-ghost">4. Prod run</span><span class="ar"></span><span class="bx c-ghost">5. Monitor</span></div><div class="dg-row"><span class="bx c-green">tests passed</span><span class="bx c-green">reviewed</span></div></div>
+<p class="say" markdown="1">Merge when CI is green.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Branch + change</span><span class="ar"></span><span class="bx c-green">2. Open PR</span><span class="ar"></span><span class="bx c-green">3. Review + merge</span><span class="ar hot"></span><span class="bx c-yellow">4. Prod run</span><span class="ar"></span><span class="bx c-ghost">5. Monitor</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Fabric dbt job / pipeline: dbt build --target prod</code></span></div></div>
+<p class="say" markdown="1">A scheduled job builds production.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Branch + change</span><span class="ar"></span><span class="bx c-green">2. Open PR</span><span class="ar"></span><span class="bx c-green">3. Review + merge</span><span class="ar"></span><span class="bx c-green">4. Prod run</span><span class="ar hot"></span><span class="bx c-yellow">5. Monitor</span></div><div class="dg-row"><span class="bx c-ghost left"><code>run results, test failures → alerts</code></span></div></div>
+<p class="say" markdown="1">Failed runs or tests alert the team.</p>
+</div>
+</div>
+
 ## The command cheat sheet
 
 | Command | Does |
@@ -152,6 +180,15 @@ The `ci` target in `profiles.yml` uses `schema: "{{ env_var('DBT_CI_SCHEMA') }}"
 - **Full refreshes are events.** Run `--full-refresh` deliberately (off-hours, announced), never as part of the daily job.
 - **Watch the artifacts.** `run_results.json` has per-model timings: chart them to find models that get slower over time.
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Running `dbt run` without tests in prod | Bad data published | Use `dbt build` |
+| CI builds the whole project | Slow CI | Slim CI with `state:modified+` and deferral |
+| Manual prod deploys from a laptop | Unrepeatable, risky | Deploy from main via CI/scheduled jobs |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -182,5 +219,12 @@ The **production** `dim_customer`. It wasn't modified, so it isn't built in the 
 "Developers work on branches and build into personal dev schemas. Every pull request runs slim CI in GitHub Actions: lint, then dbt build on state:modified+ with defer against the production manifest, into a temporary schema. After review and merge, production runs from main. In Fabric I put the dbt job inside a pipeline after ingestion and before the semantic model refresh, with failure alerts, so the report only refreshes when dbt build, including tests, succeeded. Secrets come from a service principal in Key Vault or GitHub secrets, never from the repo."
 </details>
 </div>
+
+## Recap
+
+- Core commands: run, test, build, seed, snapshot, compile, show, ls.
+- `dbt build` runs models, tests, seeds and snapshots in DAG order.
+- CI on pull requests with `state:modified+`; prod via a scheduled Fabric dbt job or pipeline.
+- Keep dev, CI and prod as separate targets/schemas.
 
 Next: the section project: build the online shop star with dbt on Fabric.

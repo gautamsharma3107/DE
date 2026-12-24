@@ -28,6 +28,62 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Combine &amp; Summarise</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="03-pyspark/09-aggregations-pivot.html"><h1 id="aggregations-groupby-agg-pivot">Aggregations: groupBy, agg, pivot</h1>
 <p>Aggregating turns many rows into a few summary rows: revenue per city, orders per month, average basket per customer. It's SQL's <code>GROUP BY</code>, and it's the backbone of every Gold-layer table and dashboard.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Aggregating is folding a long list into a short summary: 10 million sales rows become one row
+per city with the total. <code>groupBy</code> chooses the buckets; <code>agg</code> says what to calculate in each bucket
+(sum, count, average…).</p>
+</div>
+<div class="walk" data-title="Play the flow: groupBy + agg across a cluster">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Rows spread out</span><span class="ar"></span><span class="bx c-ghost">2. Partial sums</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle by key</span><span class="ar"></span><span class="bx c-ghost">4. Final sums</span><span class="ar"></span><span class="bx c-ghost">5. Optional pivot</span></div>
+<div class="dg-row"><span class="bx c-blue">p0: Pune 10, Delhi 5</span><span class="bx c-blue">p1: Pune 7, Delhi 3</span></div>
+</div>
+<p class="say">Sales rows are split over partitions.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Rows spread out</span><span class="ar hot"></span><span class="bx c-yellow">2. Partial sums</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle by key</span><span class="ar"></span><span class="bx c-ghost">4. Final sums</span><span class="ar"></span><span class="bx c-ghost">5. Optional pivot</span></div>
+<div class="dg-row"><span class="bx c-purple">p0: Pune 10, Delhi 5</span><span class="bx c-purple">p1: Pune 7, Delhi 3</span></div>
+</div>
+<p class="say">Each task first sums <strong>its own</strong> rows per city (map-side partial aggregation).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Rows spread out</span><span class="ar"></span><span class="bx c-green">2. Partial sums</span><span class="ar hot"></span><span class="bx c-yellow">3. Shuffle by key</span><span class="ar"></span><span class="bx c-ghost">4. Final sums</span><span class="ar"></span><span class="bx c-ghost">5. Optional pivot</span></div>
+<div class="dg-row"><span class="bx c-yellow">Pune: 10, 7</span><span class="bx c-yellow">Delhi: 5, 3</span></div>
+</div>
+<p class="say">Partial results move so each city's numbers land on one task. Only small partials travel, not every row.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Rows spread out</span><span class="ar"></span><span class="bx c-green">2. Partial sums</span><span class="ar"></span><span class="bx c-green">3. Shuffle by key</span><span class="ar hot"></span><span class="bx c-yellow">4. Final sums</span><span class="ar"></span><span class="bx c-ghost">5. Optional pivot</span></div>
+<div class="dg-row"><span class="bx c-green">Pune 17</span><span class="bx c-green">Delhi 8</span></div>
+</div>
+<p class="say">The receiving task adds the partials: the final answer.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Rows spread out</span><span class="ar"></span><span class="bx c-green">2. Partial sums</span><span class="ar"></span><span class="bx c-green">3. Shuffle by key</span><span class="ar"></span><span class="bx c-green">4. Final sums</span><span class="ar hot"></span><span class="bx c-yellow">5. Optional pivot</span></div>
+<div class="dg-row nowrap">
+<table class="dt">
+<tr>
+<th></th>
+<th>Jan</th>
+<th>Feb</th>
+</tr>
+<tr>
+<td>Pune</td>
+<td>9</td>
+<td>8</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say"><code>pivot('month')</code> turns month values into columns for a report-style table.</p>
+</div>
+</div>
 <h2 id="whole-table-aggregates">Whole-table aggregates</h2>
 <p>No grouping: the entire DataFrame collapses into <strong>one row</strong>.</p>
 <div class="highlight"><pre><span></span><code><span class="n">orders</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
@@ -348,6 +404,91 @@
 <li><code>collect_list</code> on a huge group (millions of values for one key) can run an executor out of memory.</li>
 <li>A key with far more rows than others (e.g. <code>city = NULL</code> for half the data) creates <strong>skew</strong>; see Lesson 15.</li>
 </ul>
+<h2 id="worked-example">Worked example</h2>
+<p>Revenue per city and month, then pivoted:</p>
+<div class="highlight"><pre><span></span><code><span class="n">s</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">(</span>
+    <span class="p">[(</span><span class="s2">"Pune"</span><span class="p">,</span> <span class="s2">"Jan"</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Pune"</span><span class="p">,</span> <span class="s2">"Feb"</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Delhi"</span><span class="p">,</span> <span class="s2">"Jan"</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Pune"</span><span class="p">,</span> <span class="s2">"Jan"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)],</span>
+    <span class="p">[</span><span class="s2">"city"</span><span class="p">,</span> <span class="s2">"month"</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">])</span>
+
+<span class="n">s</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"city"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"revenue"</span><span class="p">),</span>
+                      <span class="n">F</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">))</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">s</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"city"</span><span class="p">)</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="s2">"month"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Jan"</span><span class="p">,</span> <span class="s2">"Feb"</span><span class="p">])</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>city</th>
+<th>revenue</th>
+<th>orders</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pune</td>
+<td>20</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Delhi</td>
+<td>5</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>city</th>
+<th>Jan</th>
+<th>Feb</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pune</td>
+<td>13</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Delhi</td>
+<td>5</td>
+<td>null</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>count('col')</code> when you meant all rows</td>
+<td>Nulls in that column aren't counted</td>
+<td>Use <code>count('*')</code> for row counts</td>
+</tr>
+<tr>
+<td><code>pivot</code> without listing values</td>
+<td>An extra job scans data to find distinct values</td>
+<td>Pass the list: <code>pivot('month', ['Jan','Feb'])</code></td>
+</tr>
+<tr>
+<td>Filtering on an aggregate before <code>agg</code></td>
+<td>Error, or the wrong rows</td>
+<td>Aggregate first, then <code>filter</code> the result (HAVING)</td>
+</tr>
+<tr>
+<td><code>countDistinct</code> on huge data for dashboards</td>
+<td>Big shuffle and memory use</td>
+<td>Use <code>approx_count_distinct</code> when ±2% is fine</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-classes-more-than-5-students-easy">1. Classes More Than 5 Students <span class="tag easy">Easy</span></h4>
@@ -446,6 +587,8 @@
 <li><a href="#pivot-rows-into-columns">pivot: rows into columns</a></li>
 <li><a href="#subtotals-rollup-and-cube">Subtotals: rollup and cube</a></li>
 <li><a href="#performance-notes">Performance notes</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

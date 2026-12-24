@@ -8,6 +8,34 @@ time: 55 min
 
 Two of the most common Spark complaints are "my job is slow and the Spark UI says **spill**" and "my job died with **OutOfMemoryError** / **exit code 137**". Both come from the same place: how an executor divides its memory, and what happens when a task needs more than it has.
 
+!!! tip "In plain words"
+    Each executor's memory is a **desk**. Part is for working (execution: joins, sorts, aggregations),
+    part for keeping things (storage: cache). When a task's papers don't fit on the desk, it puts some
+    on the floor (spills to disk): slower, but it survives. If even that fails, the executor dies (OOM).
+
+<div class="walk" data-title="Play the flow: from enough memory to OOM" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Fits</span><span class="ar"></span><span class="bx c-ghost">2. Grows</span><span class="ar"></span><span class="bx c-ghost">3. Spill</span><span class="ar"></span><span class="bx c-ghost">4. Overhead blows up</span><span class="ar"></span><span class="bx c-ghost">5. Fix</span></div><div class="dg-row"><span class="bx c-green">task: 150 MB, desk: 2 GB</span></div></div>
+<p class="say" markdown="1">Sorting/aggregating in memory: fast.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Fits</span><span class="ar hot"></span><span class="bx c-yellow">2. Grows</span><span class="ar"></span><span class="bx c-ghost">3. Spill</span><span class="ar"></span><span class="bx c-ghost">4. Overhead blows up</span><span class="ar"></span><span class="bx c-ghost">5. Fix</span></div><div class="dg-row"><span class="bx c-yellow">task: 2.5 GB, desk: 2 GB</span></div></div>
+<p class="say" markdown="1">The partition is bigger than the execution memory available.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Fits</span><span class="ar"></span><span class="bx c-green">2. Grows</span><span class="ar hot"></span><span class="bx c-yellow">3. Spill</span><span class="ar"></span><span class="bx c-ghost">4. Overhead blows up</span><span class="ar"></span><span class="bx c-ghost">5. Fix</span></div><div class="dg-row"><span class="bx c-ghost left"><code>spill (memory) 2.5 GB, spill (disk) 900 MB</code></span></div></div>
+<p class="say" markdown="1">Spark writes sorted chunks to disk and merges them later. Slower but OK.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Fits</span><span class="ar"></span><span class="bx c-green">2. Grows</span><span class="ar"></span><span class="bx c-green">3. Spill</span><span class="ar hot"></span><span class="bx c-yellow">4. Overhead blows up</span><span class="ar"></span><span class="bx c-ghost">5. Fix</span></div><div class="dg-row"><span class="bx c-ghost left"><code>container killed: exit code 137</code></span></div></div>
+<p class="say" markdown="1">Off-heap/Python memory beyond the limit gets the container killed.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Fits</span><span class="ar"></span><span class="bx c-green">2. Grows</span><span class="ar"></span><span class="bx c-green">3. Spill</span><span class="ar"></span><span class="bx c-green">4. Overhead blows up</span><span class="ar hot"></span><span class="bx c-yellow">5. Fix</span></div><div class="dg-row"><span class="bx c-ghost left"><code>more, smaller partitions; fix skew; avoid collect()</code></span></div></div>
+<p class="say" markdown="1">Usually: smaller partitions, not more memory.</p>
+</div>
+</div>
+
 ## What's inside an executor's memory
 
 An executor is a JVM process inside a container on a worker node. Its memory has several regions:
@@ -118,6 +146,28 @@ Only `spark.sql.*` settings (shuffle partitions, AQE, broadcast threshold, …) 
 
 !!! tip "Fix the data before buying memory"
     Doubling the node size doubles the CU cost. In most real cases, the job spills because of a few huge partitions or skewed keys, and splitting them (free) beats buying bigger nodes (expensive). Look at the **max vs median** task metrics first.
+
+## Worked example
+
+Reading the Stages tab for a slow sort:
+
+| Metric (median / max task) | Value |
+|---|---|
+| Shuffle read | 180 MB / **6.2 GB** |
+| Spill (memory) | 0 / **9.8 GB** |
+| Spill (disk) | 0 / **3.1 GB** |
+| Duration | 15 s / **14 min** |
+
+Only the max task spills: this is **skew**, not a memory shortage. Fix the skewed key (Lesson 10), don't just give executors more memory.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Answering spill with bigger nodes | Higher cost, skew still there | Check median vs max first |
+| `collect()` / `toPandas()` on big data | Driver OOM | Aggregate first or write to a table |
+| Caching huge DataFrames | Storage memory squeezes execution memory | Cache only what you reuse, `unpersist()` after |
+
 
 ## Practice
 

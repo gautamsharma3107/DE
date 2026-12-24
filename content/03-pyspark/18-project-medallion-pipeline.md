@@ -8,6 +8,34 @@ time: 3 hours
 
 Time to put the whole section together. You'll build a small but realistic pipeline for an online shop: raw files land in OneLake, and three notebooks turn them into a clean star schema ready for Power BI. This is exactly the kind of project to describe in interviews.
 
+!!! tip "In plain words"
+    The medallion pattern is a **three-room kitchen**. Bronze is the delivery room (ingredients exactly
+    as delivered), Silver is the prep room (washed, chopped, checked), Gold is the serving counter
+    (dishes shaped for customers, i.e. a star schema for Power BI). Each room has its own notebook.
+
+<div class="walk" data-title="Play the flow: the project end to end" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Land raw</span><span class="ar"></span><span class="bx c-ghost">2. Bronze</span><span class="ar"></span><span class="bx c-ghost">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Serve + schedule</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Files/landing/orders_2026-03-01.json</code></span></div></div>
+<p class="say" markdown="1">Generated source files land in the Lakehouse Files area.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Land raw</span><span class="ar hot"></span><span class="bx c-yellow">2. Bronze</span><span class="ar"></span><span class="bx c-ghost">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Serve + schedule</span></div><div class="dg-row"><span class="bx c-ghost left"><code>bronze_orders (+ _ingested_at, _source_file)</code></span></div></div>
+<p class="say" markdown="1">Load as-is into Delta, adding audit columns. Never clean here.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Land raw</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar hot"></span><span class="bx c-yellow">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Serve + schedule</span></div><div class="dg-row"><span class="bx c-ghost left"><code>MERGE into silver_orders (typed, deduped)</code></span></div></div>
+<p class="say" markdown="1">Clean, type, dedupe and upsert; bad rows go to quarantine; a quality gate checks counts.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Land raw</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar"></span><span class="bx c-green">3. Silver</span><span class="ar hot"></span><span class="bx c-yellow">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Serve + schedule</span></div><div class="dg-row"><span class="bx c-yellow">fact_sales</span><span class="bx c-blue">dim_customer</span><span class="bx c-blue">dim_product</span><span class="bx c-blue">dim_date</span></div></div>
+<p class="say" markdown="1">Build a star schema with surrogate keys and reconcile totals against Silver.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Land raw</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar"></span><span class="bx c-green">3. Silver</span><span class="ar"></span><span class="bx c-green">4. Gold</span><span class="ar hot"></span><span class="bx c-yellow">5. Serve + schedule</span></div><div class="dg-row"><span class="bx c-ghost left"><code>pipeline: bronze → silver → gold, daily 06:00</code></span></div></div>
+<p class="say" markdown="1">A Fabric pipeline runs the three notebooks in order; Power BI reads Gold through Direct Lake.</p>
+</div>
+</div>
+
 ## What you'll build
 
 <div class="dg">
@@ -349,6 +377,16 @@ Pick a few to make the project your own:
 ## How to talk about this project in an interview
 
 > "I built a medallion pipeline in Microsoft Fabric. Raw JSON and CSV files land in a Lakehouse's Files area; a Bronze notebook appends them to Delta tables with lineage columns and skips already-loaded files, so reruns are safe. The Silver notebook casts types with try_cast, quarantines rows failing data-quality rules, deduplicates with row_number on the business key, and MERGEs into Silver using a watermark so only new data is processed. Gold builds a star schema plus a daily aggregate with V-Order for Power BI Direct Lake, and a reconciliation check asserts Gold revenue matches Silver. A Fabric pipeline runs the notebooks daily with failure alerts, and I compact tables weekly with OPTIMIZE."
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Cleaning data in Bronze | You can't replay history when rules change | Keep Bronze raw; clean in Silver |
+| Re-appending every run without MERGE | Duplicates grow every day | Upsert Silver on the business key |
+| No reconciliation between layers | Gold silently drifts from Silver | Assert Gold totals = Silver totals for the same period |
+| One giant notebook | Hard to rerun one layer or debug | One notebook per layer, orchestrated by a pipeline |
+
 
 ## Recap
 

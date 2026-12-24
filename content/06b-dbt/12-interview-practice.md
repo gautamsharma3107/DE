@@ -13,6 +13,34 @@ time: 70 min
 <div class="dg-row"><span class="bx c-ghost">sources +<br>freshness</span><span class="ar"></span><span class="bx c-blue">staging<small>1:1 clean-up</small></span><span class="ar"></span><span class="bx c-purple">intermediate<small>shared logic</small></span><span class="ar"></span><span class="bx c-yellow">marts<small>stars, incremental,<br>snapshots</small></span><span class="ar"></span><span class="bx c-green">tests + docs + CI<small>build gates, slim CI,<br>Fabric pipeline</small></span></div>
 </div>
 
+!!! tip "In plain words"
+    dbt interviews check that you understand **why** dbt exists (SQL as software: refs, DAG, tests, CI),
+    the trade-offs between materializations, how incremental models and snapshots work, and how you'd
+    run dbt in production.
+
+<div class="walk" data-title="Play the flow: answering a dbt scenario question" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Restate</span><span class="ar"></span><span class="bx c-ghost">2. Diagnose</span><span class="ar"></span><span class="bx c-ghost">3. Propose</span><span class="ar"></span><span class="bx c-ghost">4. Protect</span><span class="ar"></span><span class="bx c-ghost">5. Operate</span></div><div class="dg-row"><span class="bx c-ghost left"><code>"fct_events rebuild takes 2 hours"</code></span></div></div>
+<p class="say" markdown="1">Say the problem in one line.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar hot"></span><span class="bx c-yellow">2. Diagnose</span><span class="ar"></span><span class="bx c-ghost">3. Propose</span><span class="ar"></span><span class="bx c-ghost">4. Protect</span><span class="ar"></span><span class="bx c-ghost">5. Operate</span></div><div class="dg-row"><span class="bx c-ghost left"><code>table materialization on 900 M rows</code></span></div></div>
+<p class="say" markdown="1">Name the cause.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar"></span><span class="bx c-green">2. Diagnose</span><span class="ar hot"></span><span class="bx c-yellow">3. Propose</span><span class="ar"></span><span class="bx c-ghost">4. Protect</span><span class="ar"></span><span class="bx c-ghost">5. Operate</span></div><div class="dg-row"><span class="bx c-ghost left"><code>incremental + merge + 3-day lookback</code></span></div></div>
+<p class="say" markdown="1">Give the dbt-native fix.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar"></span><span class="bx c-green">2. Diagnose</span><span class="ar"></span><span class="bx c-green">3. Propose</span><span class="ar hot"></span><span class="bx c-yellow">4. Protect</span><span class="ar"></span><span class="bx c-ghost">5. Operate</span></div><div class="dg-row"><span class="bx c-ghost left"><code>unique + not_null tests, full-refresh plan</code></span></div></div>
+<p class="say" markdown="1">Add tests and an escape hatch.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Restate</span><span class="ar"></span><span class="bx c-green">2. Diagnose</span><span class="ar"></span><span class="bx c-green">3. Propose</span><span class="ar"></span><span class="bx c-green">4. Protect</span><span class="ar hot"></span><span class="bx c-yellow">5. Operate</span></div><div class="dg-row"><span class="bx c-ghost left"><code>slim CI, scheduled dbt build, alerts</code></span></div></div>
+<p class="say" markdown="1">Explain how it runs safely in prod.</p>
+</div>
+</div>
+
 ## Fundamentals
 
 <div class="q" markdown="1">
@@ -225,6 +253,14 @@ Use lineage to list upstream models and check which changed (git log, state:modi
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Describing dbt as an ETL tool | It doesn't extract or load | "The transformation layer in ELT" |
+| Not knowing `ref` vs `source` | Basic gap | ref = dbt models; source = raw tables |
+
+
 ## Self-check
 
 | ✔ | I can explain… |
@@ -238,5 +274,11 @@ Use lineage to list upstream models and check which changed (git log, state:modi
 | ☐ | Jinja, macros, packages, tsql_utils dispatch, generate_schema_name |
 | ☐ | Tests, unit tests, contracts, docs, exposures, and dbt build gates |
 | ☐ | Environments, slim CI with defer, and running dbt in a Fabric pipeline |
+
+## Recap
+
+- Know: models/ref/DAG, sources, materializations, incremental, snapshots, tests, Jinja, CI.
+- Answer scenarios: restate → diagnose → propose → protect → operate.
+- Fabric specifics: dbt-fabric targets the Warehouse; dbt jobs run inside Fabric.
 
 **Next section:** Cloud: storage, compute, identity and networking, the foundation all of this runs on.

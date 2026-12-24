@@ -13,6 +13,34 @@ Copy jobs bring data in; the transformation work usually happens in a **Spark no
 <div class="dg-row"><span class="bx c-red">Pipeline<small>parameter run_date = 2026-11-03</small></span><span class="ar">base parameters<br>run_date, table</span><span class="bx c-purple">Notebook nb_silver<small>parameters cell overridden,<br>does the Spark work</small></span><span class="ar">exit value (string / JSON)<br>{"rows": 4210, "status": "ok"}</span><span class="bx c-red">Next activities<small>@activity('nb_silver')<br>.output.result.exitValue</small></span></div>
 </div>
 
+!!! tip "In plain words"
+    A pipeline can **phone** a notebook: it passes values in (like the date to process), the notebook
+    does the work, and then it **phones back** with a result (like the number of rows written) that the
+    pipeline can use to decide what to do next.
+
+<div class="walk" data-title="Play the flow: passing values in and out of a notebook" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Pipeline sets params</span><span class="ar"></span><span class="bx c-ghost">2. Parameters cell</span><span class="ar"></span><span class="bx c-ghost">3. Do the work</span><span class="ar"></span><span class="bx c-ghost">4. Return a value</span><span class="ar"></span><span class="bx c-ghost">5. Pipeline reads it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>run_date = @pipeline().parameters.run_date</code></span></div></div>
+<p class="say" markdown="1">The Notebook activity sends base parameters.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Pipeline sets params</span><span class="ar hot"></span><span class="bx c-yellow">2. Parameters cell</span><span class="ar"></span><span class="bx c-ghost">3. Do the work</span><span class="ar"></span><span class="bx c-ghost">4. Return a value</span><span class="ar"></span><span class="bx c-ghost">5. Pipeline reads it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>run_date = '2026-01-01'  # toggled as parameter cell</code></span></div></div>
+<p class="say" markdown="1">Values replace the defaults in the notebook's parameters cell.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Pipeline sets params</span><span class="ar"></span><span class="bx c-green">2. Parameters cell</span><span class="ar hot"></span><span class="bx c-yellow">3. Do the work</span><span class="ar"></span><span class="bx c-ghost">4. Return a value</span><span class="ar"></span><span class="bx c-ghost">5. Pipeline reads it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>MERGE silver for run_date</code></span></div></div>
+<p class="say" markdown="1">The notebook processes exactly that date, idempotently.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Pipeline sets params</span><span class="ar"></span><span class="bx c-green">2. Parameters cell</span><span class="ar"></span><span class="bx c-green">3. Do the work</span><span class="ar hot"></span><span class="bx c-yellow">4. Return a value</span><span class="ar"></span><span class="bx c-ghost">5. Pipeline reads it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>notebookutils.notebook.exit(json.dumps({'rows': 50412}))</code></span></div></div>
+<p class="say" markdown="1">The notebook ends by returning a string (often JSON).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Pipeline sets params</span><span class="ar"></span><span class="bx c-green">2. Parameters cell</span><span class="ar"></span><span class="bx c-green">3. Do the work</span><span class="ar"></span><span class="bx c-green">4. Return a value</span><span class="ar hot"></span><span class="bx c-yellow">5. Pipeline reads it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>@json(activity('Silver').output.result.exitValue).rows</code></span></div></div>
+<p class="say" markdown="1">Later activities read the returned value, e.g. an If Condition checks rows > 0.</p>
+</div>
+</div>
+
 ## The Notebook activity
 
 Add **Activities → Notebook** to the canvas. On its **Settings** tab:
@@ -204,6 +232,35 @@ results = notebookutils.notebook.runMultiple(dag)
 
 It's fast (no session start-up per notebook) but you lose pipeline features like per-step alerts and the visual Monitoring view. A common split: the **pipeline** handles ingestion, scheduling and alerts; one notebook activity runs a **runMultiple** DAG for many small Spark transforms.
 
+## Worked example
+
+End to end with real values:
+
+```python
+# parameters cell
+run_date = "2026-01-01"
+
+# work cell
+df = spark.table("bronze_orders").filter(F.col("order_date") == run_date)
+rows = df.count()
+df.write.mode("overwrite").option("replaceWhere", f"order_date = '{run_date}'").saveAsTable("silver_orders")
+
+import json
+notebookutils.notebook.exit(json.dumps({"rows": rows, "run_date": run_date}))
+```
+
+Pipeline run with `run_date = 2026-03-05` → the activity output's `exitValue` is `{"rows": 812, "run_date": "2026-03-05"}`.
+An If Condition with `@greater(json(activity('Silver').output.result.exitValue).rows, 0)` continues; otherwise it goes to a Fail activity.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Forgetting to mark the parameters cell | Pipeline values are ignored; defaults run every time | Toggle "Parameter cell" on that cell |
+| Returning a Python dict from `exit` | Pipeline receives an unreadable string | Return `json.dumps(...)` and parse with `@json()` |
+| Catching all exceptions and exiting normally | Pipeline shows success even when work failed | Re-raise errors so the activity fails |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -256,3 +313,10 @@ Catching the exception and calling `exit()` makes the notebook *finish normally*
 "Activities pass small values through outputs and variables: a Copy's `rowsCopied`, a Lookup's `firstRow`, a Script's result sets, or a notebook's exit value, which is a string, usually JSON, read with `@json(activity('x').output.result.exitValue)`. Pipelines aren't meant to carry data itself: outputs are size-limited, and the orchestrator shouldn't move data. So a notebook writes the DataFrame to a Delta table and returns the table name or row count; the next activity reads the table. That's the general rule in every orchestrator, the same as Airflow XComs."
 </details>
 </div>
+
+## Recap
+
+- Notebook activity passes base parameters into the notebook's parameters cell.
+- `notebookutils.notebook.exit(value)` returns a string to the pipeline.
+- Read it with `activity('Name').output.result.exitValue`.
+- Stored procedure / Script activities run SQL in a Warehouse or SQL database.

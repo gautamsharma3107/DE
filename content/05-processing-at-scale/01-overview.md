@@ -12,6 +12,34 @@ In Section 3 you learned to write PySpark that gives the **right answer**. This 
 
 The good news: slow Spark jobs are slow for a small number of reasons, and once you can *see* them, the fixes are well known.
 
+!!! tip "In plain words"
+    "At scale" means the data is too big for one machine, so the work is split across many cores.
+    Making that fast is mostly about three things: **read less**, **move less** (shuffles), and **keep every
+    core equally busy** (no skew). Every lesson in this section is one of those three.
+
+<div class="walk" data-title="Play the flow: where time goes in a Spark job" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Read</span><span class="ar"></span><span class="bx c-ghost">2. Compute</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle</span><span class="ar"></span><span class="bx c-ghost">4. Wait for slowest task</span><span class="ar"></span><span class="bx c-ghost">5. Write</span></div><div class="dg-row"><span class="bx c-ghost left"><code>scan 2 TB of Parquet</code></span></div></div>
+<p class="say" markdown="1">Reading files: fixed by partition pruning, column pruning, file skipping and good file sizes.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read</span><span class="ar hot"></span><span class="bx c-yellow">2. Compute</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle</span><span class="ar"></span><span class="bx c-ghost">4. Wait for slowest task</span><span class="ar"></span><span class="bx c-ghost">5. Write</span></div><div class="dg-row"><span class="bx c-ghost left"><code>filter, project, expressions</code></span></div></div>
+<p class="say" markdown="1">CPU work in each task: fast with built-ins, slow with Python UDFs.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read</span><span class="ar"></span><span class="bx c-green">2. Compute</span><span class="ar hot"></span><span class="bx c-yellow">3. Shuffle</span><span class="ar"></span><span class="bx c-ghost">4. Wait for slowest task</span><span class="ar"></span><span class="bx c-ghost">5. Write</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Exchange hashpartitioning(customer_id, 200)</code></span></div></div>
+<p class="say" markdown="1">Moving rows between executors: disk + network + waiting. Usually the most expensive part.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read</span><span class="ar"></span><span class="bx c-green">2. Compute</span><span class="ar"></span><span class="bx c-green">3. Shuffle</span><span class="ar hot"></span><span class="bx c-yellow">4. Wait for slowest task</span><span class="ar"></span><span class="bx c-ghost">5. Write</span></div><div class="dg-row"><span class="bx c-green">199 tasks: 1 min</span><span class="bx c-red">1 task: 25 min</span></div></div>
+<p class="say" markdown="1">A stage ends when its last task ends: skew makes everyone wait.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read</span><span class="ar"></span><span class="bx c-green">2. Compute</span><span class="ar"></span><span class="bx c-green">3. Shuffle</span><span class="ar"></span><span class="bx c-green">4. Wait for slowest task</span><span class="ar hot"></span><span class="bx c-yellow">5. Write</span></div><div class="dg-row"><span class="bx c-ghost left"><code>1 file per task → small files?</code></span></div></div>
+<p class="say" markdown="1">Writing many tiny files makes the *next* job slow. Compact and size files well.</p>
+</div>
+</div>
+
 ## The big picture
 
 <div class="dg">
@@ -131,3 +159,17 @@ You should be comfortable with:
 - The basics of Spark architecture from Section 3, Lesson 2. This section goes much deeper.
 
 Use a **Fabric trial** at [app.fabric.microsoft.com](https://app.fabric.microsoft.com/) and a Lakehouse to run the examples. The official reference is [Spark monitoring and performance best practices in Fabric](https://learn.microsoft.com/fabric/data-engineering/spark-monitoring-best-practices).
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Adding more nodes first | Costs more; skew or shuffles still dominate | Find the bottleneck in the Spark UI first |
+| Changing five settings at once | You can't tell which one helped | Change one thing, measure, repeat |
+| Measuring a single run | Caches and autoscale make numbers noisy | Run several times and compare medians (Lesson 15) |
+
+## Recap
+
+- Scale problems are read, shuffle, skew and write problems.
+- The rule: measure → find the slow stage → fix one thing → measure again.
+- Fabric adds capacity units, pools, NEE and resource profiles on top of Apache Spark.

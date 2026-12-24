@@ -14,6 +14,34 @@ time: 75 min
 <div class="dg-cap">Draw while you talk: fact in the middle, dimensions around it, write the grain sentence above the fact.</div>
 </div>
 
+!!! tip "In plain words"
+    Modelling interviews are mostly **"design a star for X"** plus definitions (grain, SCD types,
+    conformed dimensions, fact types). Use the Kimball four steps out loud every time; it shows a method,
+    not memorisation.
+
+<div class="walk" data-title="Play the flow: answering "design a model for X"" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Clarify</span><span class="ar"></span><span class="bx c-ghost">2. Process + grain</span><span class="ar"></span><span class="bx c-ghost">3. Dimensions</span><span class="ar"></span><span class="bx c-ghost">4. Facts</span><span class="ar"></span><span class="bx c-ghost">5. Trade-offs</span></div><div class="dg-row"><span class="bx c-ghost left"><code>which questions? which sources? history needed?</code></span></div></div>
+<p class="say" markdown="1">Ask what the business wants to know.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Clarify</span><span class="ar hot"></span><span class="bx c-yellow">2. Process + grain</span><span class="ar"></span><span class="bx c-ghost">3. Dimensions</span><span class="ar"></span><span class="bx c-ghost">4. Facts</span><span class="ar"></span><span class="bx c-ghost">5. Trade-offs</span></div><div class="dg-row"><span class="bx c-ghost left"><code>ride trips: one row per trip</code></span></div></div>
+<p class="say" markdown="1">Pick the process and grain.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Clarify</span><span class="ar"></span><span class="bx c-green">2. Process + grain</span><span class="ar hot"></span><span class="bx c-yellow">3. Dimensions</span><span class="ar"></span><span class="bx c-ghost">4. Facts</span><span class="ar"></span><span class="bx c-ghost">5. Trade-offs</span></div><div class="dg-row"><span class="bx c-ghost left"><code>rider, driver, date, time, location (role-playing)</code></span></div></div>
+<p class="say" markdown="1">List dimensions with SCD choices.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Clarify</span><span class="ar"></span><span class="bx c-green">2. Process + grain</span><span class="ar"></span><span class="bx c-green">3. Dimensions</span><span class="ar hot"></span><span class="bx c-yellow">4. Facts</span><span class="ar"></span><span class="bx c-ghost">5. Trade-offs</span></div><div class="dg-row"><span class="bx c-ghost left"><code>fare, distance, duration, tip</code></span></div></div>
+<p class="say" markdown="1">Measures and their additivity.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Clarify</span><span class="ar"></span><span class="bx c-green">2. Process + grain</span><span class="ar"></span><span class="bx c-green">3. Dimensions</span><span class="ar"></span><span class="bx c-green">4. Facts</span><span class="ar hot"></span><span class="bx c-yellow">5. Trade-offs</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SCD2 on driver rating? snapshot table for daily stats?</code></span></div></div>
+<p class="say" markdown="1">Mention alternatives and why.</p>
+</div>
+</div>
+
 ## Concepts
 
 <div class="q" markdown="1">
@@ -231,6 +259,14 @@ Suspect a fan-out. (1) Check the grain of every table in the query: count rows p
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Drawing tables before stating the grain | Interviewer can't follow | Say the grain first |
+| Forgetting history requirements | Model breaks the first time data changes | Ask and pick SCD types |
+
+
 ## Self-check
 
 | ✔ | I can explain… |
@@ -243,5 +279,11 @@ Suspect a fan-out. (1) Check the grain of every table in the query: count rows p
 | ☐ | SCD Types 0–7, and building SCD2 with T-SQL and Delta MERGE |
 | ☐ | Bridge tables with weights, and flattening hierarchies |
 | ☐ | Kimball vs Inmon vs Data Vault, star vs OBT, Direct Lake modelling rules |
+
+## Recap
+
+- Use the four steps aloud: process, grain, dimensions, facts.
+- Know SCD 0–7, fact types, dimension patterns, bridge tables.
+- Explain Kimball vs Inmon vs Data Vault with trade-offs.
 
 **Next section:** dbt, the tool most teams use to build these models as tested, version-controlled SQL.

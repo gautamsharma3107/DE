@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Running in production</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html"><h1 id="scheduling-triggers-and-cron-expressions">Scheduling, triggers and cron expressions</h1>
 <p>A pipeline nobody starts is just a drawing. This lesson covers every way to start pipelines automatically: <strong>schedules</strong> (time-based), <strong>event triggers</strong> (something happened), and <strong>dependencies on other pipelines and data</strong>. Then you'll learn to read and write <strong>cron expressions</strong>, the scheduling language used by Airflow, Linux, Kubernetes, Dagster, Prefect and most of the data world.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A pipeline can start three ways: <strong>an alarm clock</strong> (schedule), <strong>a doorbell</strong> (an event such as a
+file arriving), or <strong>a relay baton</strong> (another pipeline finishing). Cron is a compact way of writing
+alarm-clock times like "every weekday at 6:30".</p>
+</div>
+<div class="walk" data-title="Play the flow: reading a cron expression">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Five fields</span><span class="ar"></span><span class="bx c-ghost">2. Minute + hour</span><span class="ar"></span><span class="bx c-ghost">3. Day + month</span><span class="ar"></span><span class="bx c-ghost">4. Day of week</span><span class="ar"></span><span class="bx c-ghost">5. Result</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>30 6 * * 1-5</code></span></div>
+</div>
+<p class="say">Cron has five fields: minute, hour, day-of-month, month, day-of-week.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Five fields</span><span class="ar hot"></span><span class="bx c-yellow">2. Minute + hour</span><span class="ar"></span><span class="bx c-ghost">3. Day + month</span><span class="ar"></span><span class="bx c-ghost">4. Day of week</span><span class="ar"></span><span class="bx c-ghost">5. Result</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>30 6 → at 06:30</code></span></div>
+</div>
+<p class="say">The first two fields say the time of day.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Five fields</span><span class="ar"></span><span class="bx c-green">2. Minute + hour</span><span class="ar hot"></span><span class="bx c-yellow">3. Day + month</span><span class="ar"></span><span class="bx c-ghost">4. Day of week</span><span class="ar"></span><span class="bx c-ghost">5. Result</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>* * → every day of every month</code></span></div>
+</div>
+<p class="say"><code>*</code> means "any".</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Five fields</span><span class="ar"></span><span class="bx c-green">2. Minute + hour</span><span class="ar"></span><span class="bx c-green">3. Day + month</span><span class="ar hot"></span><span class="bx c-yellow">4. Day of week</span><span class="ar"></span><span class="bx c-ghost">5. Result</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>1-5 → Monday to Friday</code></span></div>
+</div>
+<p class="say">0 or 7 is Sunday, 1 is Monday.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Five fields</span><span class="ar"></span><span class="bx c-green">2. Minute + hour</span><span class="ar"></span><span class="bx c-green">3. Day + month</span><span class="ar"></span><span class="bx c-green">4. Day of week</span><span class="ar hot"></span><span class="bx c-yellow">5. Result</span></div>
+<div class="dg-row"><span class="bx c-green">06:30 every weekday</span></div>
+</div>
+<p class="say">Always check the <strong>time zone</strong> the scheduler uses (UTC vs local).</p>
+</div>
+</div>
 <h2 id="three-ways-to-start-a-pipeline">Three ways to start a pipeline</h2>
 <div class="dg">
 <div class="dg-title">Time, events, or dependencies</div>
@@ -299,6 +342,72 @@
 <p><strong>Avoid the top-of-the-hour stampede.</strong> Everyone schedules at <code>0 * * * *</code> and 02:00. Your pipelines, other teams' pipelines and the source's own jobs all compete. Staggering to <code>7 2 * * *</code> or 02:20 often makes runs faster and steadier.</p>
 <p><strong>Don't let runs overlap.</strong> A 15-minute schedule for a job that sometimes takes 20 minutes will start a second run while the first is still writing. Make the interval longer than the worst-case run, use interval-based windows, or make the pipeline check "am I already running?" (a lock/status table).</p>
 <p><strong>Process windows, not "now".</strong> Pass the window (or the date) into the pipeline and filter by it. Then a late, retried or backfilled run processes exactly the data it should (Lesson 3).</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Ready-to-use schedules (cron, five fields):</p>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Cron</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every 15 minutes</td>
+<td><code>*/15 * * * *</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Daily at 02:00</td>
+<td><code>0 2 * * *</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Weekdays at 06:30</td>
+<td><code>30 6 * * 1-5</code></td>
+<td></td>
+</tr>
+<tr>
+<td>1st of every month at 03:00</td>
+<td><code>0 3 1 * *</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Every hour, 9 to 17, Mon–Fri</td>
+<td><code>0 9-17 * * 1-5</code></td>
+<td>9 runs per day</td>
+</tr>
+</tbody>
+</table>
+<p>In Fabric you set the same thing with the schedule UI (repeat by minute/hour/day/week, time zone, start and end).</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forgetting the time zone</td>
+<td>Pipeline runs 5h30m early or late (UTC vs IST)</td>
+<td>Set the schedule's time zone explicitly</td>
+</tr>
+<tr>
+<td>Scheduling downstream "30 minutes after" upstream</td>
+<td>Breaks the day upstream runs long</td>
+<td>Chain pipelines or use an event/data check</td>
+</tr>
+<tr>
+<td>Runs overlapping</td>
+<td>Two runs write the same table at once</td>
+<td>Limit concurrency or make the run check for an active run</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-read-these-crons-easy">1. Read these crons <span class="tag easy">Easy</span></h4>
@@ -339,7 +448,14 @@
 <summary>Show solution</summary>
 <p>"I wouldn't pick a fixed time and hope. Best is to trigger on readiness: an event when the export lands (file event, or a job event if the export is a Fabric job), or a run condition/sensor that waits for a 'done' marker. If only schedules are possible, I'd start at, say, 00:45 with a readiness check: an Until loop polling a status table or marker file every 10 minutes, with a timeout at 04:00 that alerts. The pipeline itself takes ~1 hour, so even a 03:00 export finishes before 06:00 with room for one retry. I'd add a freshness check at 05:30 that alerts if Gold isn't updated yet, so the business hears from us before they notice. And the pipeline processes 'the export for date X' passed as a parameter, so a late or rerun day is still correct."</p>
 </details>
-</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">← Parameters, expressions and control flow</a><a class="next" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Three ways to start: schedule, event trigger, or another pipeline/data dependency.</li>
+<li>Cron = minute hour day-of-month month day-of-week; always confirm the time zone.</li>
+<li>Chain dependent pipelines instead of guessing gaps between schedules.</li>
+<li>Prevent overlapping runs on the same tables.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/10-scheduling-triggers-cron.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/09-parameters-expressions-control-flow.html">← Parameters, expressions and control flow</a><a class="next" href="../04-etl-orchestration/11-retries-errors-alerts.html">Retries, error handling and alerting →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#three-ways-to-start-a-pipeline">Three ways to start a pipeline</a></li>
 <li><a href="#schedules-in-fabric">Schedules in Fabric</a></li>
@@ -347,7 +463,10 @@
 <li><a href="#dependencies-between-pipelines">Dependencies between pipelines</a></li>
 <li><a href="#cron-expressions">Cron expressions</a></li>
 <li><a href="#scheduling-strategy-getting-the-timing-right">Scheduling strategy: getting the timing right</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

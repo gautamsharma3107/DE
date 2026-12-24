@@ -37,6 +37,49 @@
 <div class="dg-cap">Both run the same files. A common setup: develop locally in VS Code, push to GitHub, and let a Fabric dbt job (connected to the repo) or CI run it in test and production.</div>
 </div>
 
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Setting up dbt is connecting three things: <strong>your project files</strong> (Git), <strong>a connection profile</strong>
+(which warehouse, which schema, how to log in), and <strong>a place to run it</strong> (a Fabric dbt job, or
+your laptop/CI with <code>dbt-fabric</code>).</p>
+</div>
+<div class="walk" data-title="Play the flow: first dbt run against Fabric">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Warehouse</span><span class="ar"></span><span class="bx c-ghost">2. Project</span><span class="ar"></span><span class="bx c-ghost">3. Profile</span><span class="ar"></span><span class="bx c-ghost">4. Debug</span><span class="ar"></span><span class="bx c-ghost">5. Run</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>wh_gold in workspace ws-analytics</code></span></div>
+</div>
+<p class="say">dbt-fabric targets a Fabric Warehouse.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Warehouse</span><span class="ar hot"></span><span class="bx c-yellow">2. Project</span><span class="ar"></span><span class="bx c-ghost">3. Profile</span><span class="ar"></span><span class="bx c-ghost">4. Debug</span><span class="ar"></span><span class="bx c-ghost">5. Run</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>dbt init shop → dbt_project.yml, models/</code></span></div>
+</div>
+<p class="say">Create the project structure (in Git).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Warehouse</span><span class="ar"></span><span class="bx c-green">2. Project</span><span class="ar hot"></span><span class="bx c-yellow">3. Profile</span><span class="ar"></span><span class="bx c-ghost">4. Debug</span><span class="ar"></span><span class="bx c-ghost">5. Run</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>type: fabric, server, database: wh_gold, schema: dbt_gautam, authentication: CLI</code></span></div>
+</div>
+<p class="say">profiles.yml says where and how to connect.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Warehouse</span><span class="ar"></span><span class="bx c-green">2. Project</span><span class="ar"></span><span class="bx c-green">3. Profile</span><span class="ar hot"></span><span class="bx c-yellow">4. Debug</span><span class="ar"></span><span class="bx c-ghost">5. Run</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>dbt debug → All checks passed!</code></span></div>
+</div>
+<p class="say">Verify the connection before writing models.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Warehouse</span><span class="ar"></span><span class="bx c-green">2. Project</span><span class="ar"></span><span class="bx c-green">3. Profile</span><span class="ar"></span><span class="bx c-green">4. Debug</span><span class="ar hot"></span><span class="bx c-yellow">5. Run</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>dbt run → 1 of 1 OK created view dbt_gautam.my_first_model</code></span></div>
+</div>
+<p class="say">Build your first model.</p>
+</div>
+</div>
 <h2 id="option-a-a-dbt-job-in-fabric">Option A: a dbt job in Fabric</h2>
 <p>Prerequisites: a workspace where you're <strong>Contributor</strong> or higher, and a <strong>Fabric Warehouse</strong> you can read and write.</p>
 <ol>
@@ -196,6 +239,33 @@ dbt<span class="w"> </span>--version
 </div>
 </div>
 
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Committing profiles.yml with secrets</td>
+<td>Credentials in Git</td>
+<td>Use env vars / Entra ID auth; keep secrets out of Git</td>
+</tr>
+<tr>
+<td>Everyone developing in the prod schema</td>
+<td>Overwriting each other's work</td>
+<td>Personal dev schema per developer</td>
+</tr>
+<tr>
+<td>Pointing dbt-fabric at the Lakehouse SQL endpoint for writes</td>
+<td>Endpoint is read-only</td>
+<td>Target a Warehouse</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-dbt-job-or-dbt-core-easy">1. dbt job or dbt Core? <span class="tag easy">Easy</span></h4>
@@ -221,13 +291,21 @@ dbt<span class="w"> </span>--version
 <p>In <code>dbt_asha_marts.fct_orders</code>. dbt prefixes custom schemas with the target schema, so every developer builds into their own schemas and nobody overwrites production or each other while developing.</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Need: Git project + profile (target) + runner.</li>
+<li><code>dbt debug</code> checks the connection.</li>
+<li>Use dev schemas per developer and a separate prod target.</li>
+</ul>
 <p>Next: models, <code>ref()</code> and the DAG.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06b-dbt/02-setup-fabric.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06b-dbt/01-overview.html">← Overview &amp; Roadmap</a><a class="next" href="../06b-dbt/03-models-ref-dag.html">Models, ref() and the DAG →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#option-a-a-dbt-job-in-fabric">Option A: a dbt job in Fabric</a></li>
 <li><a href="#option-b-dbt-core-in-vs-code">Option B: dbt Core in VS Code</a></li>
 <li><a href="#the-project-layout">The project layout</a></li>
 <li><a href="#your-first-run">Your first run</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

@@ -8,6 +8,34 @@ time: 40 min
 
 You've now met six platforms. In real jobs you rarely choose one from scratch; you inherit one, migrate between two, or connect several. But interviewers love "Why Snowflake and not Databricks?" or "Which would you pick for X?", and a good engineer can answer with **trade-offs**, not brand loyalty. This lesson gives you the matrix and a way to reason.
 
+!!! tip "In plain words"
+    All six platforms now look alike: **cheap object storage + an open table format + separate,
+    elastic compute + SQL**. Comparing them is less about features and more about the company: which
+    cloud, which skills, which pricing model, and what's already in place.
+
+<div class="walk" data-title="Play the flow: how to answer "which platform would you pick?"" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Context</span><span class="ar"></span><span class="bx c-ghost">2. Workloads</span><span class="ar"></span><span class="bx c-ghost">3. Cost model</span><span class="ar"></span><span class="bx c-ghost">4. Governance</span><span class="ar"></span><span class="bx c-ghost">5. Recommend + trade-off</span></div><div class="dg-row"><span class="bx c-ghost left"><code>cloud? existing tools? team skills?</code></span></div></div>
+<p class="say" markdown="1">Start with the company, not the product.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Context</span><span class="ar hot"></span><span class="bx c-yellow">2. Workloads</span><span class="ar"></span><span class="bx c-ghost">3. Cost model</span><span class="ar"></span><span class="bx c-ghost">4. Governance</span><span class="ar"></span><span class="bx c-ghost">5. Recommend + trade-off</span></div><div class="dg-row"><span class="bx c-ghost left"><code>BI? ML? streaming? data sharing?</code></span></div></div>
+<p class="say" markdown="1">Map the main workloads.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Context</span><span class="ar"></span><span class="bx c-green">2. Workloads</span><span class="ar hot"></span><span class="bx c-yellow">3. Cost model</span><span class="ar"></span><span class="bx c-ghost">4. Governance</span><span class="ar"></span><span class="bx c-ghost">5. Recommend + trade-off</span></div><div class="dg-row"><span class="bx c-ghost left"><code>capacity (Fabric) vs credits (Snowflake) vs DBUs vs bytes scanned</code></span></div></div>
+<p class="say" markdown="1">Predictable vs pay-per-use.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Context</span><span class="ar"></span><span class="bx c-green">2. Workloads</span><span class="ar"></span><span class="bx c-green">3. Cost model</span><span class="ar hot"></span><span class="bx c-yellow">4. Governance</span><span class="ar"></span><span class="bx c-ghost">5. Recommend + trade-off</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Purview / Unity Catalog / Horizon</code></span></div></div>
+<p class="say" markdown="1">Who controls access and lineage?</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Context</span><span class="ar"></span><span class="bx c-green">2. Workloads</span><span class="ar"></span><span class="bx c-green">3. Cost model</span><span class="ar"></span><span class="bx c-green">4. Governance</span><span class="ar hot"></span><span class="bx c-yellow">5. Recommend + trade-off</span></div><div class="dg-row"><span class="bx c-ghost left"><code>"Fabric, because M365 + Power BI; trade-off: …"</code></span></div></div>
+<p class="say" markdown="1">Pick one and name what you give up.</p>
+</div>
+</div>
+
 ## They all share one design now
 
 <div class="dg">
@@ -100,6 +128,14 @@ You've now met six platforms. In real jobs you rarely choose one from scratch; y
 | Redshift | `SORTKEY (order_date)` |
 | Synapse dedicated | Partitioning + clustered columnstore (rowgroup elimination) |
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Brand loyalty answers | Sounds shallow | Answer with requirements and trade-offs |
+| Comparing list prices only | Ignores workload shape | Compare cost for *this* workload's pattern |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -130,5 +166,11 @@ Snowflake: **clustering key** (micro-partition pruning). BigQuery: **partitionin
 "They've converged a lot. Both separate storage and compute, both offer SQL warehouses, Python, governance and open table formats. I'd pick based on the team and workload. Snowflake is SQL-first and very low-maintenance, with great concurrency, simple per-second pricing and data sharing, so it suits analytics teams and BI-heavy use. Databricks is Spark-first and strongest for complex data engineering, streaming and machine learning, with Unity Catalog and Delta in your own storage, so it suits engineering-heavy teams. I'd also consider the existing cloud, skills, the BI tool and cost tests on our real queries, and remember they can coexist, for example Databricks for engineering and Snowflake or Fabric for serving."
 </details>
 </div>
+
+## Recap
+
+- Converged design: open table formats + separate compute.
+- Decide by cloud, skills, workloads, cost model and governance.
+- Always state the trade-off of your choice.
 
 Next: keeping the bill under control on every platform.

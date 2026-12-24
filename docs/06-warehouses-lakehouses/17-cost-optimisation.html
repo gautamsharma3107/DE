@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🏛️ Warehouses &amp; Lakehouses › Cost &amp; Practice</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html"><h1 id="cost-optimisation-strategies">Cost optimisation strategies</h1>
 <p>Cloud platforms make it easy to start and just as easy to overspend. A data engineer who can say "I cut our platform bill by 35% without slowing anything down" is very employable. The good news: the same handful of ideas work on every platform. This lesson teaches the universal levers first, then Fabric in detail, then a cheat sheet for the others.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Cloud cost is <strong>electricity</strong>: you pay for what's switched on (compute) and what you keep (storage).
+Most savings come from switching off what's idle, doing less work per run (read less, process only
+changes), and right-sizing what's left.</p>
+</div>
+<div class="walk" data-title="Play the flow: a cost review loop">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Measure</span><span class="ar"></span><span class="bx c-ghost">2. Remove waste</span><span class="ar"></span><span class="bx c-ghost">3. Do less work</span><span class="ar"></span><span class="bx c-ghost">4. Right-size</span><span class="ar"></span><span class="bx c-ghost">5. Track</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Capacity Metrics app: top items by CU</code></span></div>
+</div>
+<p class="say">Find the few items using most of the capacity.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar hot"></span><span class="bx c-yellow">2. Remove waste</span><span class="ar"></span><span class="bx c-ghost">3. Do less work</span><span class="ar"></span><span class="bx c-ghost">4. Right-size</span><span class="ar"></span><span class="bx c-ghost">5. Track</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>idle sessions, duplicate refreshes, unused tables</code></span></div>
+</div>
+<p class="say">Turn off what nobody needs.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar"></span><span class="bx c-green">2. Remove waste</span><span class="ar hot"></span><span class="bx c-yellow">3. Do less work</span><span class="ar"></span><span class="bx c-ghost">4. Right-size</span><span class="ar"></span><span class="bx c-ghost">5. Track</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>incremental loads, partition pruning, Direct Lake</code></span></div>
+</div>
+<p class="say">Process only changes; read only needed data.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar"></span><span class="bx c-green">2. Remove waste</span><span class="ar"></span><span class="bx c-green">3. Do less work</span><span class="ar hot"></span><span class="bx c-yellow">4. Right-size</span><span class="ar"></span><span class="bx c-ghost">5. Track</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>F64 → F32 + schedule heavy jobs off-peak</code></span></div>
+</div>
+<p class="say">Fit capacity to actual use; smooth peaks.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar"></span><span class="bx c-green">2. Remove waste</span><span class="ar"></span><span class="bx c-green">3. Do less work</span><span class="ar"></span><span class="bx c-green">4. Right-size</span><span class="ar hot"></span><span class="bx c-yellow">5. Track</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>monthly cost dashboard + owners</code></span></div>
+</div>
+<p class="say">Keep a dashboard and an owner per workload.</p>
+</div>
+</div>
 <h2 id="where-the-money-goes">Where the money goes</h2>
 <div class="dg">
 <div class="dg-title">Every bill has the same three parts</div>
@@ -267,6 +310,66 @@
 <span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">total_elapsed_time_ms</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
 </code></pre></div>
 
+<h2 id="worked-example">Worked example</h2>
+<p>Monthly cost before and after three changes (illustrative):</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full reload of 40 tables nightly → incremental Copy job</td>
+<td>6 h CU/day</td>
+<td>1.2 h</td>
+</tr>
+<tr>
+<td>Import-mode refresh 8×/day → Direct Lake</td>
+<td>8 refreshes</td>
+<td>0 refreshes</td>
+</tr>
+<tr>
+<td>Interactive sessions left open → session timeout 20 min</td>
+<td>~30% idle</td>
+<td>~5%</td>
+</tr>
+<tr>
+<td><strong>Result</strong></td>
+<td><strong>F64 at 95% peak</strong></td>
+<td><strong>fits F32</strong> (half the SKU price)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buying a bigger SKU first</td>
+<td>Bill doubles; waste remains</td>
+<td>Find and remove waste first</td>
+</tr>
+<tr>
+<td>Optimising tiny workloads</td>
+<td>Effort with no impact</td>
+<td>Start with the top 3 consumers</td>
+</tr>
+<tr>
+<td>No owner for each workload</td>
+<td>Nobody acts on cost reports</td>
+<td>Assign owners and review monthly</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-throttled-reports-medium">1. Throttled reports <span class="tag medium">Medium</span></h4>
@@ -305,6 +408,12 @@
 <p>"I start by measuring: break cost down by workload, team and item using the platform's usage data, like the Fabric Capacity Metrics app or Snowflake account usage, and find the top few items, because usually 20% of jobs drive 80% of cost. Then I apply the standard levers: make queries read less with columnar formats, column selection, partitioning or clustering and compaction; process incrementally instead of full reloads; precompute aggregates for dashboards; right-size compute and make sure nothing idles, with auto-suspend, pausing dev capacities and job clusters; avoid copies with shortcuts or mirroring; and clean up storage with VACUUM and retention. Finally I put guardrails in place, budgets, alerts, quotas and a cost dashboard, so savings stick."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Pay for compute and storage; compute is usually the big one.</li>
+<li>Levers: switch off idle, process less, read less, right-size, schedule off-peak.</li>
+<li>In Fabric: Capacity Metrics app, incremental loads, Direct Lake, session timeouts, pausing capacity.</li>
+</ul>
 <p>Next: test yourself with interview questions across the whole section.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/17-cost-optimisation.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/16-comparing-platforms.html">← Comparing platforms: when to use which</a><a class="next" href="../06-warehouses-lakehouses/18-interview-practice.html">Interview practice →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#where-the-money-goes">Where the money goes</a></li>
@@ -312,7 +421,10 @@
 <li><a href="#fabric-cost-optimisation">Fabric cost optimisation</a></li>
 <li><a href="#cheat-sheet-for-other-platforms">Cheat sheet for other platforms</a></li>
 <li><a href="#build-a-cost-dashboard">Build a cost dashboard</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

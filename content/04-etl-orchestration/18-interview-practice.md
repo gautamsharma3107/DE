@@ -18,6 +18,34 @@ time: 60 min
 </div>
 </div>
 
+!!! tip "In plain words"
+    Orchestration interviews check three things: do you know the **words** (idempotent, watermark,
+    DAG, backfill), can you **design** a pipeline that survives failures, and can you **explain** it
+    clearly. Answer with structure: what, why, how, and what can go wrong.
+
+<div class="walk" data-title="Play the flow: answering a pipeline design question" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Clarify</span><span class="ar"></span><span class="bx c-ghost">2. Ingest</span><span class="ar"></span><span class="bx c-ghost">3. Transform</span><span class="ar"></span><span class="bx c-ghost">4. Orchestrate</span><span class="ar"></span><span class="bx c-ghost">5. Operate</span></div><div class="dg-row"><span class="bx c-ghost left"><code>sources? volume? latency? SLA?</code></span></div></div>
+<p class="say" markdown="1">Ask 2–3 questions before designing.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Clarify</span><span class="ar hot"></span><span class="bx c-yellow">2. Ingest</span><span class="ar"></span><span class="bx c-ghost">3. Transform</span><span class="ar"></span><span class="bx c-ghost">4. Orchestrate</span><span class="ar"></span><span class="bx c-ghost">5. Operate</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Copy job incremental / mirroring / events</code></span></div></div>
+<p class="say" markdown="1">Say how data gets in and how you load only changes.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Clarify</span><span class="ar"></span><span class="bx c-green">2. Ingest</span><span class="ar hot"></span><span class="bx c-yellow">3. Transform</span><span class="ar"></span><span class="bx c-ghost">4. Orchestrate</span><span class="ar"></span><span class="bx c-ghost">5. Operate</span></div><div class="dg-row"><span class="bx c-ghost left"><code>bronze → silver (MERGE) → gold</code></span></div></div>
+<p class="say" markdown="1">Describe layers and idempotency.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Clarify</span><span class="ar"></span><span class="bx c-green">2. Ingest</span><span class="ar"></span><span class="bx c-green">3. Transform</span><span class="ar hot"></span><span class="bx c-yellow">4. Orchestrate</span><span class="ar"></span><span class="bx c-ghost">5. Operate</span></div><div class="dg-row"><span class="bx c-ghost left"><code>schedule/event, dependencies, retries, alerts</code></span></div></div>
+<p class="say" markdown="1">How it runs and what happens on failure.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Clarify</span><span class="ar"></span><span class="bx c-green">2. Ingest</span><span class="ar"></span><span class="bx c-green">3. Transform</span><span class="ar"></span><span class="bx c-green">4. Orchestrate</span><span class="ar hot"></span><span class="bx c-yellow">5. Operate</span></div><div class="dg-row"><span class="bx c-ghost left"><code>run log, freshness SLA, backfill</code></span></div></div>
+<p class="say" markdown="1">How you'd monitor it and recover history.</p>
+</div>
+</div>
+
 ## Concepts
 
 <div class="q" markdown="1">
@@ -264,6 +292,15 @@ Use **STAR** (Situation, Task, Action, Result) and the project from lesson 17 if
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Naming tools without reasons | Sounds memorised | Say *why* each tool fits the requirement |
+| Forgetting failure handling | Design looks naive | Always mention retries, idempotency and alerts |
+| No numbers | Hard to judge scale | Use rough sizes: rows/day, run time, SLA |
+
+
 ## Before your interview
 
 - [ ] Explain ETL vs ELT and medallion layers in two minutes, with a diagram on paper.
@@ -271,3 +308,9 @@ Use **STAR** (Situation, Task, Action, Result) and the project from lesson 17 if
 - [ ] Explain watermarks, idempotency and backfills with a concrete table.
 - [ ] Describe the lesson 17 project using the interview script.
 - [ ] Translate between Fabric, ADF and Airflow vocabulary without hesitating.
+
+## Recap
+
+- Use a fixed structure: clarify → ingest → transform → orchestrate → operate.
+- Key words: idempotent, incremental, watermark/CDC, DAG, backfill, SLA.
+- Practise answers out loud.

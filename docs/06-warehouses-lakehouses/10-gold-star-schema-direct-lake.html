@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🏛️ Warehouses &amp; Lakehouses › Data Modelling</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html"><h1 id="the-gold-layer-star-schemas-slowly-changing-dimensions-and-direct-lake">The Gold layer: star schemas, slowly changing dimensions and Direct Lake</h1>
 <p>Section 2 (lesson 15) taught you what facts, dimensions and star schemas are in SQL. This lesson is about <strong>building and serving them in a lakehouse</strong>: choosing the grain, generating surrogate keys, keeping history with SCD Type 2, and serving the result to Power BI through <strong>Direct Lake</strong> without importing a copy.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Gold is the <strong>shop window</strong>: facts (what happened, with numbers) in the middle, dimensions (who,
+what, when, where) around it like a star. Direct Lake lets Power BI read those Delta tables
+directly, so reports are fast without copying data into Power BI.</p>
+</div>
+<div class="walk" data-title="Play the flow: from Silver to a Direct Lake report">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Choose grain</span><span class="ar"></span><span class="bx c-ghost">2. Build dimensions</span><span class="ar"></span><span class="bx c-ghost">3. Build fact</span><span class="ar"></span><span class="bx c-ghost">4. Semantic model</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>one row per order line</code></span></div>
+</div>
+<p class="say">Decide what one fact row means before anything else.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Choose grain</span><span class="ar hot"></span><span class="bx c-yellow">2. Build dimensions</span><span class="ar"></span><span class="bx c-ghost">3. Build fact</span><span class="ar"></span><span class="bx c-ghost">4. Semantic model</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>dim_customer (SCD2), dim_product, dim_date</code></span></div>
+</div>
+<p class="say">Give each dimension a surrogate key; keep history where needed.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Choose grain</span><span class="ar"></span><span class="bx c-green">2. Build dimensions</span><span class="ar hot"></span><span class="bx c-yellow">3. Build fact</span><span class="ar"></span><span class="bx c-ghost">4. Semantic model</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>fact_sales: date_key, customer_key, product_key, qty, amount</code></span></div>
+</div>
+<p class="say">Look up surrogate keys; keep numeric measures.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Choose grain</span><span class="ar"></span><span class="bx c-green">2. Build dimensions</span><span class="ar"></span><span class="bx c-green">3. Build fact</span><span class="ar hot"></span><span class="bx c-yellow">4. Semantic model</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>relationships: fact → dims (many-to-one)</code></span></div>
+</div>
+<p class="say">Create a Direct Lake semantic model on the Gold tables.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Choose grain</span><span class="ar"></span><span class="bx c-green">2. Build dimensions</span><span class="ar"></span><span class="bx c-green">3. Build fact</span><span class="ar"></span><span class="bx c-green">4. Semantic model</span><span class="ar hot"></span><span class="bx c-yellow">5. Report</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Direct Lake: reads Delta columns into memory on demand</code></span></div>
+</div>
+<p class="say">Visuals query the model; no scheduled import refresh needed.</p>
+</div>
+</div>
 <h2 id="step-1-decide-the-grain">Step 1: decide the grain</h2>
 <p>The <strong>grain</strong> is "what does one row of the fact table mean?". Decide it before anything else, and write it down.</p>
 <div class="dg">
@@ -351,6 +394,70 @@
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example">Worked example</h2>
+<p>Fact table rows at the "order line" grain:</p>
+<table>
+<thead>
+<tr>
+<th>date_key</th>
+<th>customer_key</th>
+<th>product_key</th>
+<th>qty</th>
+<th>amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20260305</td>
+<td>4412</td>
+<td>88</td>
+<td>2</td>
+<td>25.00</td>
+</tr>
+<tr>
+<td>20260305</td>
+<td>4412</td>
+<td>91</td>
+<td>1</td>
+<td>7.50</td>
+</tr>
+<tr>
+<td>20260306</td>
+<td>1003</td>
+<td>88</td>
+<td>1</td>
+<td>12.50</td>
+</tr>
+</tbody>
+</table>
+<p><code>SUM(amount)</code> by <code>dim_customer.city</code> for March works because every row has exactly one customer key and one date key, and amounts are additive at this grain.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mixing grains in one fact table</td>
+<td>Double-counting in reports</td>
+<td>One grain per fact table</td>
+</tr>
+<tr>
+<td>Using natural keys as relationships when history matters</td>
+<td>Old sales jump to the customer's new city</td>
+<td>Surrogate keys + SCD2</td>
+</tr>
+<tr>
+<td>Gold tables as views</td>
+<td>Direct Lake falls back to DirectQuery (slow)</td>
+<td>Materialise Gold as Delta tables</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-name-the-grain-and-fact-type-easy">1. Name the grain and fact type <span class="tag easy">Easy</span></h4>
@@ -387,6 +494,12 @@ Add a reconciliation test: count(Silver lines) = count(Gold facts) per date.</li
 <p>"Import copies data into the model: fastest queries but refreshes copy everything and data is stale between refreshes. DirectQuery sends a query to the source for every visual: always fresh but slower and it loads the source. Direct Lake, which is Fabric-specific, reads the Delta Parquet columns directly from OneLake into the VertiPaq engine, so you get close to Import performance without a data copy, and a refresh just reframes to the latest Delta version. I'd default to Direct Lake on a Gold star schema with V-Ordered tables, use Import for small models or sources outside OneLake, and DirectQuery only when sub-minute freshness from an operational source is required."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Grain first, then dimensions with surrogate keys, then the fact.</li>
+<li>SCD Type 2 keeps history for changing attributes.</li>
+<li>Direct Lake reads Delta directly; keep Gold as V-Ordered tables.</li>
+</ul>
 <p>Next: the first of the other platforms you'll meet in job posts, Snowflake.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/09-medallion-architecture.html">← Medallion architecture</a><a class="next" href="../06-warehouses-lakehouses/11-snowflake.html">Snowflake →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#step-1-decide-the-grain">Step 1: decide the grain</a></li>
@@ -395,7 +508,10 @@ Add a reconciliation test: count(Silver lines) = count(Gold facts) per date.</li
 <li><a href="#star-schema-vs-one-big-table">Star schema vs one big table</a></li>
 <li><a href="#serving-gold-to-power-bi-storage-modes">Serving Gold to Power BI: storage modes</a></li>
 <li><a href="#securing-gold">Securing Gold</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

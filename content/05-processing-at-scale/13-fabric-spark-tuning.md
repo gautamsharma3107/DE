@@ -8,6 +8,34 @@ time: 60 min
 
 Everything so far is Apache Spark. This lesson is about the **Fabric** layer on top: how compute is bought (capacity units), how pools and nodes are sized, and the Fabric-only switches (Native Execution Engine, resource profiles, high concurrency) that often give the biggest wins for the least effort.
 
+!!! tip "In plain words"
+    Fabric runs Spark on a **prepaid electricity meter** (capacity units). Tuning in Fabric means
+    two things: make the job faster (Spark tuning) and make it use fewer CU-seconds (right-size pools,
+    turn on Fabric's native engine, choose the right write profile, stop idle sessions).
+
+<div class="walk" data-title="Play the flow: a cost-aware Fabric tuning pass" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Check pool</span><span class="ar"></span><span class="bx c-ghost">2. Enable NEE</span><span class="ar"></span><span class="bx c-ghost">3. Resource profile</span><span class="ar"></span><span class="bx c-ghost">4. Share sessions</span><span class="ar"></span><span class="bx c-ghost">5. Measure CU use</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Starter pool vs custom pool, node size, autoscale</code></span></div></div>
+<p class="say" markdown="1">Is the pool sized for the job? Big nodes for small data waste CUs.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Check pool</span><span class="ar hot"></span><span class="bx c-yellow">2. Enable NEE</span><span class="ar"></span><span class="bx c-ghost">3. Resource profile</span><span class="ar"></span><span class="bx c-ghost">4. Share sessions</span><span class="ar"></span><span class="bx c-ghost">5. Measure CU use</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Environment → Acceleration → Native execution engine</code></span></div></div>
+<p class="say" markdown="1">The Native Execution Engine runs supported operators in C++ for faster Spark SQL/DataFrame work.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Check pool</span><span class="ar"></span><span class="bx c-green">2. Enable NEE</span><span class="ar hot"></span><span class="bx c-yellow">3. Resource profile</span><span class="ar"></span><span class="bx c-ghost">4. Share sessions</span><span class="ar"></span><span class="bx c-ghost">5. Measure CU use</span></div><div class="dg-row"><span class="bx c-ghost left"><code>spark.fabric.resourceProfile = writeHeavy | readHeavyForPBI</code></span></div></div>
+<p class="say" markdown="1">Pick write settings per layer: fast writes for Bronze/Silver, V-Order for Gold.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Check pool</span><span class="ar"></span><span class="bx c-green">2. Enable NEE</span><span class="ar"></span><span class="bx c-green">3. Resource profile</span><span class="ar hot"></span><span class="bx c-yellow">4. Share sessions</span><span class="ar"></span><span class="bx c-ghost">5. Measure CU use</span></div><div class="dg-row"><span class="bx c-ghost left"><code>high concurrency mode</code></span></div></div>
+<p class="say" markdown="1">Several notebooks share one session instead of each starting their own.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Check pool</span><span class="ar"></span><span class="bx c-green">2. Enable NEE</span><span class="ar"></span><span class="bx c-green">3. Resource profile</span><span class="ar"></span><span class="bx c-green">4. Share sessions</span><span class="ar hot"></span><span class="bx c-yellow">5. Measure CU use</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Capacity Metrics app</code></span></div></div>
+<p class="say" markdown="1">Confirm the job uses fewer CU-seconds, not just runs faster.</p>
+</div>
+</div>
+
 ## How Fabric Spark compute is billed
 
 <div class="dg">
@@ -137,6 +165,29 @@ Fabric's **autotune** (`spark.ms.autotune.enabled`) uses ML to tune `shuffle.par
 7. **Tables**: compact (auto compaction / OPTIMIZE), cluster on filter columns, V-Order Gold, VACUUM.
 8. **Sessions**: high concurrency or `runMultiple` instead of many separate sessions; stop idle sessions.
 9. **Measure**: compare duration and CU usage before/after with the monitoring hub and run series (Lessons 14–15).
+
+## Worked example
+
+A Silver notebook before and after a Fabric tuning pass:
+
+| Setting | Before | After |
+|---|---|---|
+| Pool | Custom, 3 × XL nodes | Starter pool, medium nodes, autoscale 1–4 |
+| Native Execution Engine | off | on (in the Environment) |
+| Resource profile | readHeavyForPBI (V-Order on) | writeHeavy for Silver |
+| Duration | 14 min | 6 min |
+| CU usage | 100% (baseline) | ~35% of baseline |
+
+Numbers are illustrative: always measure your own job in the Capacity Metrics app.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Custom pool with huge nodes for small jobs | Burns CUs, slow start-up | Start with Starter pool / medium nodes; size up with evidence |
+| V-Order on every table | Slower writes everywhere | Use per-layer resource profiles |
+| Leaving interactive sessions open | Capacity consumed while idle | Stop sessions; set session timeout |
+
 
 ## Practice
 

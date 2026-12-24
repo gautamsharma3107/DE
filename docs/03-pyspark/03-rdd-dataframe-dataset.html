@@ -28,6 +28,50 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Spark Foundations</span><span class="time">⏱ 35 min</span></div><article class="lesson" data-lesson="03-pyspark/03-rdd-dataframe-dataset.html"><h1 id="rdds-vs-dataframes-vs-datasets">RDDs vs DataFrames vs Datasets</h1>
 <p>Spark has three ways to hold distributed data. You will use <strong>DataFrames</strong> 99% of the time, but interviewers love asking about the other two, and knowing <em>why</em> DataFrames win teaches you how Spark thinks.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>An <strong>RDD</strong> is a box of Python objects: Spark can move the box around but can't look inside.
+A <strong>DataFrame</strong> is a box with labelled columns and types, so Spark can see exactly what's inside
+and plan smarter (skip columns, push filters down). That's why DataFrames are faster and why you'll
+use them almost every time.</p>
+</div>
+<div class="walk" data-title="Play the flow: why the DataFrame route is faster">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Your code</span><span class="ar"></span><span class="bx c-ghost">2. Logical plan</span><span class="ar"></span><span class="bx c-ghost">3. Catalyst optimises</span><span class="ar"></span><span class="bx c-ghost">4. Tungsten executes</span><span class="ar"></span><span class="bx c-ghost">5. RDD: no shortcuts</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>df.filter(col('amount') &gt; 100).select('id')</code></span></div>
+</div>
+<p class="say">You describe <strong>what</strong> you want, with column names and types Spark understands.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Your code</span><span class="ar hot"></span><span class="bx c-yellow">2. Logical plan</span><span class="ar"></span><span class="bx c-ghost">3. Catalyst optimises</span><span class="ar"></span><span class="bx c-ghost">4. Tungsten executes</span><span class="ar"></span><span class="bx c-ghost">5. RDD: no shortcuts</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Project [id] ← Filter amount&gt;100 ← Scan</code></span></div>
+</div>
+<p class="say">Spark turns it into a tree of steps it can reason about.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Your code</span><span class="ar"></span><span class="bx c-green">2. Logical plan</span><span class="ar hot"></span><span class="bx c-yellow">3. Catalyst optimises</span><span class="ar"></span><span class="bx c-ghost">4. Tungsten executes</span><span class="ar"></span><span class="bx c-ghost">5. RDD: no shortcuts</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Scan(columns=[id, amount], filter=amount&gt;100)</code></span></div>
+</div>
+<p class="say">Catalyst pushes the filter and column list into the file reader, so less data is read at all.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Your code</span><span class="ar"></span><span class="bx c-green">2. Logical plan</span><span class="ar"></span><span class="bx c-green">3. Catalyst optimises</span><span class="ar hot"></span><span class="bx c-yellow">4. Tungsten executes</span><span class="ar"></span><span class="bx c-ghost">5. RDD: no shortcuts</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>compact binary rows + generated code</code></span></div>
+</div>
+<p class="say">Rows are stored in compact binary and processed by generated JVM code, not Python objects.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Your code</span><span class="ar"></span><span class="bx c-green">2. Logical plan</span><span class="ar"></span><span class="bx c-green">3. Catalyst optimises</span><span class="ar"></span><span class="bx c-green">4. Tungsten executes</span><span class="ar hot"></span><span class="bx c-yellow">5. RDD: no shortcuts</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>rdd.filter(lambda r: r[3] &gt; 100)</code></span></div>
+</div>
+<p class="say">With an RDD, Spark can't see inside your lambda: it must read every column of every row and run Python on each one.</p>
+</div>
+</div>
 <h2 id="the-three-apis-in-one-picture">The three APIs in one picture</h2>
 <div class="dg">
 <div class="dg-title">Same data, three shapes</div>
@@ -216,6 +260,63 @@
 <p class="admonition-title">Immutability catches beginners</p>
 <p><code>df.withColumn("x", F.lit(1))</code> does <strong>not</strong> change <code>df</code>. It returns a new DataFrame. Always assign: <code>df = df.withColumn("x", F.lit(1))</code>.</p>
 </div>
+<h2 id="worked-example">Worked example</h2>
+<p>The same task both ways: total amount per customer.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># RDD: you manage tuples by position</span>
+<span class="n">rdd</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">sparkContext</span><span class="o">.</span><span class="n">parallelize</span><span class="p">([(</span><span class="s2">"c1"</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span> <span class="p">(</span><span class="s2">"c2"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="s2">"c1"</span><span class="p">,</span> <span class="mi">30</span><span class="p">)])</span>
+<span class="n">rdd</span><span class="o">.</span><span class="n">reduceByKey</span><span class="p">(</span><span class="k">lambda</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>        <span class="c1"># [('c1', 80), ('c2', 20)]</span>
+
+<span class="c1"># DataFrame: you name columns, Spark optimises</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([(</span><span class="s2">"c1"</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span> <span class="p">(</span><span class="s2">"c2"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="s2">"c1"</span><span class="p">,</span> <span class="mi">30</span><span class="p">)],</span> <span class="p">[</span><span class="s2">"cust"</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">])</span>
+<span class="n">df</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"cust"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>cust</th>
+<th>sum(amount)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c1</td>
+<td>80</td>
+</tr>
+<tr>
+<td>c2</td>
+<td>20</td>
+</tr>
+</tbody>
+</table>
+<p>Same answer; the DataFrame version is shorter, readable, and runs in the optimised engine.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reaching for RDDs because a tutorial used them</td>
+<td>Slower code that Catalyst can't optimise</td>
+<td>Default to DataFrames; use RDDs only for rare low-level needs</td>
+</tr>
+<tr>
+<td>Trying to use typed Datasets from Python</td>
+<td>There's no Dataset API in PySpark</td>
+<td>In Python, DataFrame is the structured API</td>
+</tr>
+<tr>
+<td><code>df.rdd.map(...)</code> for a simple column change</td>
+<td>Data leaves the fast engine and becomes Python objects</td>
+<td>Use <code>withColumn</code> with built-in functions</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-convert-rdd-code-to-dataframe-code-easy">1. Convert RDD code to DataFrame code <span class="tag easy">Easy</span></h4>
@@ -276,6 +377,8 @@
 <li><a href="#side-by-side-comparison">Side-by-side comparison</a></li>
 <li><a href="#converting-between-them">Converting between them</a></li>
 <li><a href="#and-pandas">And pandas?</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

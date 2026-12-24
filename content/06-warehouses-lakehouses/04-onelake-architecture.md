@@ -8,6 +8,34 @@ time: 45 min
 
 Before Fabric, every team in a company created its own storage accounts, its own copies of the "customers" table, and its own security. Ten teams, ten copies, ten slightly different numbers. **OneLake** is Microsoft's answer: **one logical data lake per tenant (organisation)**, automatically created, that every Fabric item writes into. Microsoft calls it "the OneDrive for data".
 
+!!! tip "In plain words"
+    OneLake is **OneDrive for data**: one per organisation, created automatically. Workspaces are
+    top-level folders, items (Lakehouse, Warehouse…) are sub-folders, and every engine (Spark, SQL,
+    Power BI) reads the same files instead of keeping its own copy.
+
+<div class="walk" data-title="Play the flow: the OneLake hierarchy" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Tenant</span><span class="ar"></span><span class="bx c-ghost">2. Capacity</span><span class="ar"></span><span class="bx c-ghost">3. Workspace</span><span class="ar"></span><span class="bx c-ghost">4. Item</span><span class="ar"></span><span class="bx c-ghost">5. Path</span></div><div class="dg-row"><span class="bx c-ghost left"><code>contoso → one OneLake</code></span></div></div>
+<p class="say" markdown="1">Your organisation gets exactly one OneLake.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Tenant</span><span class="ar hot"></span><span class="bx c-yellow">2. Capacity</span><span class="ar"></span><span class="bx c-ghost">3. Workspace</span><span class="ar"></span><span class="bx c-ghost">4. Item</span><span class="ar"></span><span class="bx c-ghost">5. Path</span></div><div class="dg-row"><span class="bx c-ghost left"><code>F64 in West Europe</code></span></div></div>
+<p class="say" markdown="1">Capacities provide the compute (and region) that workspaces use.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Tenant</span><span class="ar"></span><span class="bx c-green">2. Capacity</span><span class="ar hot"></span><span class="bx c-yellow">3. Workspace</span><span class="ar"></span><span class="bx c-ghost">4. Item</span><span class="ar"></span><span class="bx c-ghost">5. Path</span></div><div class="dg-row"><span class="bx c-ghost left"><code>ws-sales-prod</code></span></div></div>
+<p class="say" markdown="1">A workspace is a container with its own access roles.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Tenant</span><span class="ar"></span><span class="bx c-green">2. Capacity</span><span class="ar"></span><span class="bx c-green">3. Workspace</span><span class="ar hot"></span><span class="bx c-yellow">4. Item</span><span class="ar"></span><span class="bx c-ghost">5. Path</span></div><div class="dg-row"><span class="bx c-ghost left"><code>lh_sales.Lakehouse / wh_gold.Warehouse</code></span></div></div>
+<p class="say" markdown="1">Items store data as folders in OneLake.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Tenant</span><span class="ar"></span><span class="bx c-green">2. Capacity</span><span class="ar"></span><span class="bx c-green">3. Workspace</span><span class="ar"></span><span class="bx c-green">4. Item</span><span class="ar hot"></span><span class="bx c-yellow">5. Path</span></div><div class="dg-row"><span class="bx c-ghost left"><code>abfss://ws-sales-prod@onelake.dfs.fabric.microsoft.com/lh_sales.Lakehouse/Tables/orders</code></span></div></div>
+<p class="say" markdown="1">Any ADLS-compatible tool can read the files with this path.</p>
+</div>
+</div>
+
 ## The hierarchy
 
 <div class="dg">
@@ -140,6 +168,15 @@ Good practice: separate **workspaces by environment and audience** (a raw/engine
 <div class="dg-cap">Code (notebooks, pipelines, warehouse schema) moves between workspaces through Git integration and deployment pipelines; data does not move, each environment loads its own.</div>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| One workspace for everything | Can't separate permissions or dev/prod | Workspaces per domain and per environment |
+| Copying the same table into every team's workspace | Ten versions of the truth | Use shortcuts to share one copy |
+| Giving everyone workspace Admin | Anyone can delete production items | Use the least-privilege workspace role |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -183,5 +220,11 @@ One possible layout: `sales_dev`, `sales_prod`, `finance_dev`, `finance_prod` (o
 "OneLake is the single, tenant-wide data lake that comes with Microsoft Fabric. It's built on ADLS Gen2, so it exposes the same APIs and abfss paths, and it's organised as workspaces containing items such as lakehouses and warehouses. All Fabric engines store tables in OneLake as Delta Parquet, so Spark, the SQL engines and Power BI Direct Lake work on one copy of the data. Shortcuts let us reference data in other workspaces or in S3/ADLS/GCS without copying, and mirroring replicates operational databases into it. Storage is billed per GB, compute comes from the Fabric capacity assigned to each workspace."
 </details>
 </div>
+
+## Recap
+
+- One OneLake per tenant; workspaces → items → folders/files.
+- Every engine reads the same Delta files ("one copy").
+- Security layers: workspace roles, item permissions, OneLake security, SQL permissions.
 
 Next: shortcuts and mirroring, the two ways to get data into OneLake without writing a copy pipeline.

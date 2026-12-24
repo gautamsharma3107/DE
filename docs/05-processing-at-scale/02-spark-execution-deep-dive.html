@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🚀 Processing at Scale › Spark Internals</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="05-processing-at-scale/02-spark-execution-deep-dive.html"><h1 id="spark-execution-deep-dive-driver-executors-stages-and-tasks">Spark execution deep dive: driver, executors, stages and tasks</h1>
 <p>Section 3 gave you the cast: a <strong>driver</strong> that plans and <strong>executors</strong> that do the work. This lesson follows a single query from the moment you press Run until the last task finishes, so you can reason about <em>why</em> a job takes the time it does.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>When you run a query, Spark acts like a <strong>project manager</strong>: it writes a plan, splits it into
+phases (stages) wherever data must be exchanged, and hands out one small work order (task) per chunk
+of data to the workers. Knowing this lets you predict how long a job will take.</p>
+</div>
+<div class="walk" data-title="Play the flow: from one line of code to tasks">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Action</span><span class="ar"></span><span class="bx c-ghost">2. Plan</span><span class="ar"></span><span class="bx c-ghost">3. Stages</span><span class="ar"></span><span class="bx c-ghost">4. Tasks</span><span class="ar"></span><span class="bx c-ghost">5. Waves</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>df.groupBy('country').agg(sum('amt')).write.saveAsTable('t')</code></span></div>
+</div>
+<p class="say">An action creates a <strong>job</strong>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Action</span><span class="ar hot"></span><span class="bx c-yellow">2. Plan</span><span class="ar"></span><span class="bx c-ghost">3. Stages</span><span class="ar"></span><span class="bx c-ghost">4. Tasks</span><span class="ar"></span><span class="bx c-ghost">5. Waves</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Parsed → Analyzed → Optimized → Physical</code></span></div>
+</div>
+<p class="say">Catalyst produces the best physical plan it can.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Action</span><span class="ar"></span><span class="bx c-green">2. Plan</span><span class="ar hot"></span><span class="bx c-yellow">3. Stages</span><span class="ar"></span><span class="bx c-ghost">4. Tasks</span><span class="ar"></span><span class="bx c-ghost">5. Waves</span></div>
+<div class="dg-row"><span class="bx c-blue">Stage 0: scan + partial agg</span><span class="ar">Exchange</span><span class="bx c-purple">Stage 1: final agg + write</span></div>
+</div>
+<p class="say">Each Exchange (shuffle) splits the job into stages.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Action</span><span class="ar"></span><span class="bx c-green">2. Plan</span><span class="ar"></span><span class="bx c-green">3. Stages</span><span class="ar hot"></span><span class="bx c-yellow">4. Tasks</span><span class="ar"></span><span class="bx c-ghost">5. Waves</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Stage 0: 64 tasks (64 file splits); Stage 1: 12 tasks (after AQE)</code></span></div>
+</div>
+<p class="say">One task per partition. Tasks run in waves across available cores.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Action</span><span class="ar"></span><span class="bx c-green">2. Plan</span><span class="ar"></span><span class="bx c-green">3. Stages</span><span class="ar"></span><span class="bx c-green">4. Tasks</span><span class="ar hot"></span><span class="bx c-yellow">5. Waves</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>64 tasks / 16 cores = 4 waves</code></span></div>
+</div>
+<p class="say">Run time ≈ waves × task time, plus shuffle and scheduling overhead.</p>
+</div>
+</div>
 <h2 id="the-full-cast-with-their-jobs">The full cast, with their jobs</h2>
 <div class="dg">
 <div class="dg-title">A Spark application on a Fabric Spark pool</div>
@@ -282,6 +325,70 @@
 <p class="admonition-title">Driver vs executor sizing</p>
 <p>The driver rarely needs to be big. It only needs memory for the plan, task metadata, broadcast variables it builds, and whatever you <code>collect()</code>. Size <strong>executors</strong> for the data; size the <strong>driver</strong> for what you bring back.</p>
 </div>
+<h2 id="worked-example">Worked example</h2>
+<p>Estimate a run before you press the button:</p>
+<table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input</td>
+<td>8 GB Parquet → ~64 splits of 128 MB</td>
+</tr>
+<tr>
+<td>Cores</td>
+<td>2 executors × 8 cores = 16</td>
+</tr>
+<tr>
+<td>Stage 0</td>
+<td>64 tasks ÷ 16 cores = <strong>4 waves</strong> × ~20 s ≈ 80 s</td>
+</tr>
+<tr>
+<td>Shuffle</td>
+<td>~1.5 GB written</td>
+</tr>
+<tr>
+<td>Stage 1</td>
+<td>AQE coalesces to ~12 tasks → 1 wave × ~30 s</td>
+</tr>
+<tr>
+<td><strong>Estimate</strong></td>
+<td><strong>≈ 2 minutes</strong></td>
+</tr>
+</tbody>
+</table>
+<p>If the real run takes 15 minutes, something's off: a skewed task, spill, or a stage you didn't expect. That's your next investigation.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Confusing jobs, stages and tasks</td>
+<td>You misread the Spark UI</td>
+<td>Job = action; stage = between shuffles; task = one partition</td>
+</tr>
+<tr>
+<td>Too few partitions for the cores</td>
+<td>Most cores idle</td>
+<td>Have at least 2–3× as many tasks as cores</td>
+</tr>
+<tr>
+<td>Hidden actions (<code>count()</code> for logging)</td>
+<td>Extra full jobs that double run time</td>
+<td>Remove debug actions, or cache if you need them</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-count-the-jobs-stages-and-tasks-medium">1. Count the jobs, stages and tasks <span class="tag medium">Medium</span></h4>
@@ -335,6 +442,8 @@
 <li><a href="#parallelism-the-arithmetic-that-predicts-run-time">Parallelism: the arithmetic that predicts run time</a></li>
 <li><a href="#seeing-it-from-code">Seeing it from code</a></li>
 <li><a href="#dynamic-allocation-and-autoscale-in-fabric">Dynamic allocation and autoscale in Fabric</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

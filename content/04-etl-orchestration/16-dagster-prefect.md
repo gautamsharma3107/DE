@@ -8,6 +8,34 @@ time: 50 min
 
 Airflow isn't the only code-first orchestrator. Two newer ones come up often in job posts and interviews: **Dagster** and **Prefect**. You don't need to master them. You need to understand the *idea* each one is built around, read their code, and be able to compare all the tools sensibly. This lesson does exactly that.
 
+!!! tip "In plain words"
+    Airflow thinks in **tasks** ("do this, then that"). Dagster thinks in **assets** ("this table
+    should exist and be fresh"). Prefect thinks in **plain Python functions** with retries and
+    logging added by decorators. Same job, three mindsets.
+
+<div class="walk" data-title="Play the flow: three ways to say the same pipeline" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. The goal</span><span class="ar"></span><span class="bx c-ghost">2. Airflow: tasks</span><span class="ar"></span><span class="bx c-ghost">3. Dagster: assets</span><span class="ar"></span><span class="bx c-ghost">4. Prefect: flows</span><span class="ar"></span><span class="bx c-ghost">5. Fabric equivalent</span></div><div class="dg-row"><span class="bx c-ghost left"><code>raw_orders → clean_orders → daily_revenue</code></span></div></div>
+<p class="say" markdown="1">Three tables, each built from the previous one.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. The goal</span><span class="ar hot"></span><span class="bx c-yellow">2. Airflow: tasks</span><span class="ar"></span><span class="bx c-ghost">3. Dagster: assets</span><span class="ar"></span><span class="bx c-ghost">4. Prefect: flows</span><span class="ar"></span><span class="bx c-ghost">5. Fabric equivalent</span></div><div class="dg-row"><span class="bx c-ghost left"><code>extract >> clean >> aggregate</code></span></div></div>
+<p class="say" markdown="1">You describe the steps and their order.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. The goal</span><span class="ar"></span><span class="bx c-green">2. Airflow: tasks</span><span class="ar hot"></span><span class="bx c-yellow">3. Dagster: assets</span><span class="ar"></span><span class="bx c-ghost">4. Prefect: flows</span><span class="ar"></span><span class="bx c-ghost">5. Fabric equivalent</span></div><div class="dg-row"><span class="bx c-ghost left"><code>@asset def daily_revenue(clean_orders): ...</code></span></div></div>
+<p class="say" markdown="1">You describe the tables; dependencies come from function arguments. Dagster knows what is stale.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. The goal</span><span class="ar"></span><span class="bx c-green">2. Airflow: tasks</span><span class="ar"></span><span class="bx c-green">3. Dagster: assets</span><span class="ar hot"></span><span class="bx c-yellow">4. Prefect: flows</span><span class="ar"></span><span class="bx c-ghost">5. Fabric equivalent</span></div><div class="dg-row"><span class="bx c-ghost left"><code>@flow def pipeline(): aggregate(clean(extract()))</code></span></div></div>
+<p class="say" markdown="1">You write normal Python; `@task` adds retries, caching and logs.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. The goal</span><span class="ar"></span><span class="bx c-green">2. Airflow: tasks</span><span class="ar"></span><span class="bx c-green">3. Dagster: assets</span><span class="ar"></span><span class="bx c-green">4. Prefect: flows</span><span class="ar hot"></span><span class="bx c-yellow">5. Fabric equivalent</span></div><div class="dg-row"><span class="bx c-ghost left"><code>pipeline: Copy → Notebook → Notebook</code></span></div></div>
+<p class="say" markdown="1">In Fabric you'd build the same thing with a pipeline (or an Airflow job).</p>
+</div>
+</div>
+
 ## The big idea of each tool
 
 <div class="dg">
@@ -204,6 +232,14 @@ if __name__ == "__main__":
 **The skills are the same everywhere.** Idempotent tasks, incremental loads with watermarks, retries with backoff, clear dependencies, fan-out/fan-in, quality gates, alerts and backfills. If you can explain those, you can learn any orchestrator in a week.
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Saying one tool is "best" | Sounds inexperienced in interviews | Compare by mental model, team skills, hosting and existing stack |
+| Treating Dagster assets like tasks | You miss lineage and freshness features | Model each table as an asset |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -245,3 +281,9 @@ Answer for a company on Microsoft Fabric with 40 source tables, a small team and
 "Fabric Data Factory. The data already lives in OneLake, so pipelines, Copy job and notebooks plug straight into the lakehouse and warehouse, and the Semantic model refresh activity finishes the chain into Power BI. A small team benefits from low-code authoring, built-in monitoring and Teams/Outlook alerts without running servers. For 40 tables I'd use a metadata-driven pattern: a config table, Lookup, ForEach with Copy job or Copy activity, then Silver and Gold notebooks with a quality gate. I'd only add Fabric's Apache Airflow job if orchestration logic grew too complex for the canvas or we inherited Airflow DAGs. Dagster or Prefect would add a separate platform to run and secure without a clear benefit here."
 </details>
 </div>
+
+## Recap
+
+- Airflow = task-centric; Dagster = asset-centric; Prefect = Python-first flows.
+- All three are code-first; Fabric pipelines are low-code.
+- Choose based on the team and stack, and be able to explain the trade-offs.

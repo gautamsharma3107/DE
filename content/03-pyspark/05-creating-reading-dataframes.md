@@ -8,6 +8,34 @@ time: 60 min
 
 Every pipeline starts by getting data into a DataFrame. This lesson covers building DataFrames by hand (great for testing) and reading the four formats you'll meet constantly in Fabric: **CSV, JSON, Parquet and Delta**.
 
+!!! tip "In plain words"
+    Reading data is always the same three moves: **pick a format**, **set options** (header? schema?),
+    **point at a path**. `spark.read.format("csv").option("header", True).load(path)` reads like a sentence:
+    "read CSV, which has a header, from here".
+
+<div class="walk" data-title="Play the flow: the reader pattern" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Pick format</span><span class="ar"></span><span class="bx c-ghost">2. Set options</span><span class="ar"></span><span class="bx c-ghost">3. Load path(s)</span><span class="ar"></span><span class="bx c-ghost">4. Handle bad rows</span><span class="ar"></span><span class="bx c-ghost">5. Inspect</span></div><div class="dg-row"><span class="bx c-ghost left"><code>spark.read.format('csv')</code></span></div></div>
+<p class="say" markdown="1">Choose the format: csv, json, parquet or delta. Shortcuts like `spark.read.csv(...)` do the same.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Pick format</span><span class="ar hot"></span><span class="bx c-yellow">2. Set options</span><span class="ar"></span><span class="bx c-ghost">3. Load path(s)</span><span class="ar"></span><span class="bx c-ghost">4. Handle bad rows</span><span class="ar"></span><span class="bx c-ghost">5. Inspect</span></div><div class="dg-row"><span class="bx c-ghost left"><code>.option('header', True).schema(schema)</code></span></div></div>
+<p class="say" markdown="1">Tell Spark how to parse it. A schema avoids a slow extra pass and wrong guesses.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Pick format</span><span class="ar"></span><span class="bx c-green">2. Set options</span><span class="ar hot"></span><span class="bx c-yellow">3. Load path(s)</span><span class="ar"></span><span class="bx c-ghost">4. Handle bad rows</span><span class="ar"></span><span class="bx c-ghost">5. Inspect</span></div><div class="dg-row"><span class="bx c-ghost left"><code>.load('Files/raw/orders/*.csv')</code></span></div></div>
+<p class="say" markdown="1">One file, a folder, or a wildcard. Spark lists the files and plans one task per chunk.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Pick format</span><span class="ar"></span><span class="bx c-green">2. Set options</span><span class="ar"></span><span class="bx c-green">3. Load path(s)</span><span class="ar hot"></span><span class="bx c-yellow">4. Handle bad rows</span><span class="ar"></span><span class="bx c-ghost">5. Inspect</span></div><div class="dg-row"><span class="bx c-ghost left"><code>.option('mode', 'PERMISSIVE')</code></span></div></div>
+<p class="say" markdown="1">Choose what happens to rows that don't fit: keep with nulls, drop them, or fail fast.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Pick format</span><span class="ar"></span><span class="bx c-green">2. Set options</span><span class="ar"></span><span class="bx c-green">3. Load path(s)</span><span class="ar"></span><span class="bx c-green">4. Handle bad rows</span><span class="ar hot"></span><span class="bx c-yellow">5. Inspect</span></div><div class="dg-row"><span class="bx c-ghost left"><code>df.printSchema(); df.show(5)</code></span></div></div>
+<p class="say" markdown="1">Always check the schema and a few rows before you transform anything.</p>
+</div>
+</div>
+
 ## Creating DataFrames by hand
 
 You'll do this all the time to test logic on a few rows before running it on millions.
@@ -297,6 +325,46 @@ df.describe().show()      # count, mean, stddev, min, max for numeric columns
 df.summary().show()       # + percentiles
 display(df)               # Fabric rich grid with column profiles
 ```
+
+## Worked example
+
+A CSV with a broken row, read three ways:
+
+```text
+id,amount
+1,10.5
+2,abc
+3,7.0
+```
+
+```python
+schema = "id INT, amount DOUBLE, _corrupt_record STRING"
+for mode in ["PERMISSIVE", "DROPMALFORMED", "FAILFAST"]:
+    try:
+        df = (spark.read.schema(schema).option("header", True)
+                .option("mode", mode).csv("Files/raw/amounts.csv"))
+        print(mode, df.count())
+    except Exception as e:
+        print(mode, "failed")
+```
+
+| Mode | Result |
+|---|---|
+| PERMISSIVE | 3 rows; row 2 has `amount = null` and the raw line in `_corrupt_record` |
+| DROPMALFORMED | 2 rows; row 2 silently disappears |
+| FAILFAST | the read fails on row 2 |
+
+For Bronze, PERMISSIVE + a corrupt-record column keeps evidence without stopping the pipeline.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Relying on `inferSchema` in production | Types change between runs (`id` becomes string one day) | Pass an explicit schema |
+| Forgetting `header=True` on CSV | Column names become `_c0, _c1…` and the header is a data row | Always set the header option for CSVs with headers |
+| Reading JSON that spans lines without `multiLine` | Every row lands in `_corrupt_record` | Use `.option('multiLine', True)` for pretty-printed JSON |
+| Reading a Delta folder as Parquet | You read old, deleted files too and get duplicates | Read Delta with `format('delta')` or `spark.table` |
+
 
 ## Practice
 

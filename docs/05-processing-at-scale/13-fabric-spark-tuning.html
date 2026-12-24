@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🚀 Processing at Scale › Delta &amp; Fabric Tuning</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="05-processing-at-scale/13-fabric-spark-tuning.html"><h1 id="performance-tuning-in-fabric-spark-pools">Performance tuning in Fabric Spark pools</h1>
 <p>Everything so far is Apache Spark. This lesson is about the <strong>Fabric</strong> layer on top: how compute is bought (capacity units), how pools and nodes are sized, and the Fabric-only switches (Native Execution Engine, resource profiles, high concurrency) that often give the biggest wins for the least effort.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Fabric runs Spark on a <strong>prepaid electricity meter</strong> (capacity units). Tuning in Fabric means
+two things: make the job faster (Spark tuning) and make it use fewer CU-seconds (right-size pools,
+turn on Fabric's native engine, choose the right write profile, stop idle sessions).</p>
+</div>
+<div class="walk" data-title="Play the flow: a cost-aware Fabric tuning pass">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Check pool</span><span class="ar"></span><span class="bx c-ghost">2. Enable NEE</span><span class="ar"></span><span class="bx c-ghost">3. Resource profile</span><span class="ar"></span><span class="bx c-ghost">4. Share sessions</span><span class="ar"></span><span class="bx c-ghost">5. Measure CU use</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Starter pool vs custom pool, node size, autoscale</code></span></div>
+</div>
+<p class="say">Is the pool sized for the job? Big nodes for small data waste CUs.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Check pool</span><span class="ar hot"></span><span class="bx c-yellow">2. Enable NEE</span><span class="ar"></span><span class="bx c-ghost">3. Resource profile</span><span class="ar"></span><span class="bx c-ghost">4. Share sessions</span><span class="ar"></span><span class="bx c-ghost">5. Measure CU use</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Environment → Acceleration → Native execution engine</code></span></div>
+</div>
+<p class="say">The Native Execution Engine runs supported operators in C++ for faster Spark SQL/DataFrame work.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Check pool</span><span class="ar"></span><span class="bx c-green">2. Enable NEE</span><span class="ar hot"></span><span class="bx c-yellow">3. Resource profile</span><span class="ar"></span><span class="bx c-ghost">4. Share sessions</span><span class="ar"></span><span class="bx c-ghost">5. Measure CU use</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>spark.fabric.resourceProfile = writeHeavy | readHeavyForPBI</code></span></div>
+</div>
+<p class="say">Pick write settings per layer: fast writes for Bronze/Silver, V-Order for Gold.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Check pool</span><span class="ar"></span><span class="bx c-green">2. Enable NEE</span><span class="ar"></span><span class="bx c-green">3. Resource profile</span><span class="ar hot"></span><span class="bx c-yellow">4. Share sessions</span><span class="ar"></span><span class="bx c-ghost">5. Measure CU use</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>high concurrency mode</code></span></div>
+</div>
+<p class="say">Several notebooks share one session instead of each starting their own.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Check pool</span><span class="ar"></span><span class="bx c-green">2. Enable NEE</span><span class="ar"></span><span class="bx c-green">3. Resource profile</span><span class="ar"></span><span class="bx c-green">4. Share sessions</span><span class="ar hot"></span><span class="bx c-yellow">5. Measure CU use</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Capacity Metrics app</code></span></div>
+</div>
+<p class="say">Confirm the job uses fewer CU-seconds, not just runs faster.</p>
+</div>
+</div>
 <h2 id="how-fabric-spark-compute-is-billed">How Fabric Spark compute is billed</h2>
 <div class="dg">
 <div class="dg-title">From a capacity to the cores your notebook gets</div>
@@ -312,6 +355,72 @@
 <li><strong>Sessions</strong>: high concurrency or <code>runMultiple</code> instead of many separate sessions; stop idle sessions.</li>
 <li><strong>Measure</strong>: compare duration and CU usage before/after with the monitoring hub and run series (Lessons 14–15).</li>
 </ol>
+<h2 id="worked-example">Worked example</h2>
+<p>A Silver notebook before and after a Fabric tuning pass:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pool</td>
+<td>Custom, 3 × XL nodes</td>
+<td>Starter pool, medium nodes, autoscale 1–4</td>
+</tr>
+<tr>
+<td>Native Execution Engine</td>
+<td>off</td>
+<td>on (in the Environment)</td>
+</tr>
+<tr>
+<td>Resource profile</td>
+<td>readHeavyForPBI (V-Order on)</td>
+<td>writeHeavy for Silver</td>
+</tr>
+<tr>
+<td>Duration</td>
+<td>14 min</td>
+<td>6 min</td>
+</tr>
+<tr>
+<td>CU usage</td>
+<td>100% (baseline)</td>
+<td>~35% of baseline</td>
+</tr>
+</tbody>
+</table>
+<p>Numbers are illustrative: always measure your own job in the Capacity Metrics app.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Custom pool with huge nodes for small jobs</td>
+<td>Burns CUs, slow start-up</td>
+<td>Start with Starter pool / medium nodes; size up with evidence</td>
+</tr>
+<tr>
+<td>V-Order on every table</td>
+<td>Slower writes everywhere</td>
+<td>Use per-layer resource profiles</td>
+</tr>
+<tr>
+<td>Leaving interactive sessions open</td>
+<td>Capacity consumed while idle</td>
+<td>Stop sessions; set session timeout</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-capacity-arithmetic-easy">1. Capacity arithmetic <span class="tag easy">Easy</span></h4>
@@ -358,6 +467,8 @@
 <li><a href="#the-fabric-only-switches">The Fabric-only switches</a></li>
 <li><a href="#the-settings-that-matter-most">The settings that matter most</a></li>
 <li><a href="#a-cost-aware-tuning-checklist-for-fabric">A cost-aware tuning checklist for Fabric</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

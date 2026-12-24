@@ -8,6 +8,34 @@ time: 55 min
 
 You know the patterns. This lesson is about applying them **in Microsoft Fabric**: where each model lives, when a One Big Table beats a star, the rules a Direct Lake semantic model needs to stay fast, and the naming and data-type conventions that keep a Gold layer tidy.
 
+!!! tip "In plain words"
+    In Fabric, the model is only useful if Power BI can read it fast. That means **a clean star in
+    Gold**, sensible data types, integer surrogate keys, consistent names, and tables (not views)
+    so Direct Lake can load columns straight from the Delta files.
+
+<div class="walk" data-title="Play the flow: Gold model checklist, step by step" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Place it</span><span class="ar"></span><span class="bx c-ghost">2. Shape it</span><span class="ar"></span><span class="bx c-ghost">3. Type it</span><span class="ar"></span><span class="bx c-ghost">4. Name it</span><span class="ar"></span><span class="bx c-ghost">5. Serve it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Gold in Warehouse (T-SQL) or Lakehouse (Spark)</code></span></div></div>
+<p class="say" markdown="1">Choose by the team's language.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Place it</span><span class="ar hot"></span><span class="bx c-yellow">2. Shape it</span><span class="ar"></span><span class="bx c-ghost">3. Type it</span><span class="ar"></span><span class="bx c-ghost">4. Name it</span><span class="ar"></span><span class="bx c-ghost">5. Serve it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>star: fact + dims; avoid snowflaking</code></span></div></div>
+<p class="say" markdown="1">Stars beat deeply normalised models for Direct Lake.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Place it</span><span class="ar"></span><span class="bx c-green">2. Shape it</span><span class="ar hot"></span><span class="bx c-yellow">3. Type it</span><span class="ar"></span><span class="bx c-ghost">4. Name it</span><span class="ar"></span><span class="bx c-ghost">5. Serve it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>BIGINT keys, DECIMAL money, DATE dates</code></span></div></div>
+<p class="say" markdown="1">Small, precise types compress better.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Place it</span><span class="ar"></span><span class="bx c-green">2. Shape it</span><span class="ar"></span><span class="bx c-green">3. Type it</span><span class="ar hot"></span><span class="bx c-yellow">4. Name it</span><span class="ar"></span><span class="bx c-ghost">5. Serve it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>fact_sales, dim_customer, snake_case</code></span></div></div>
+<p class="say" markdown="1">Consistent names make models self-explanatory.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Place it</span><span class="ar"></span><span class="bx c-green">2. Shape it</span><span class="ar"></span><span class="bx c-green">3. Type it</span><span class="ar"></span><span class="bx c-green">4. Name it</span><span class="ar hot"></span><span class="bx c-yellow">5. Serve it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Direct Lake semantic model + RLS</code></span></div></div>
+<p class="say" markdown="1">Relationships one-to-many, single direction; security in the model.</p>
+</div>
+</div>
+
 ## Where each layer lives
 
 <div class="dg">
@@ -128,6 +156,15 @@ Avoid `VARCHAR(MAX)` in facts and dimensions, and never store numbers or dates a
 </div>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| High-cardinality text columns in facts | Large model, slow visuals | Move text to dimensions; keep keys/measures in facts |
+| Views in Gold for Direct Lake | DirectQuery fallback | Materialise as tables |
+| Bi-directional relationships everywhere | Ambiguous filters, slow | Single direction unless truly needed |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -159,5 +196,11 @@ A migration script creates `fact_sales(amount MONEY, order_ts DATETIME, customer
 `amount DECIMAL(19,4)`, `order_ts DATETIME2(6)`, and `customer_name VARCHAR(200)` (UTF-8 `VARCHAR` stores Unicode). Better still, move `customer_name` out of the fact into `dim_customer`.
 </details>
 </div>
+
+## Recap
+
+- Gold = star schema of Delta tables.
+- Direct Lake rules: tables not views, tidy types, V-Order, limited columns.
+- Consistent names and audit columns; security in the semantic model.
 
 Next: the section project: model an online shop end to end in Fabric.

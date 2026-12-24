@@ -30,6 +30,50 @@
 <p><strong>Tool focus: Spark notebooks in Microsoft Fabric.</strong></p>
 <p>Spark is how data engineers process data that is too big, or too slow, for one machine. In Microsoft Fabric you write <strong>PySpark</strong> (Spark's Python API) in a <strong>notebook</strong>, attach it to a <strong>Lakehouse</strong>, read files from <strong>OneLake</strong>, and save clean results as <strong>Delta tables</strong> that Power BI, SQL and other Fabric tools can use straight away.</p>
 <p>This section takes you from "what is Spark?" to writing production-style pipelines. You already know Python (Section 1) and SQL (Section 2). The good news: <strong>almost every PySpark idea is a SQL idea you already know, written as Python method calls.</strong></p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>PySpark is pandas for data that doesn't fit on one laptop. You write the same kind of
+"filter, group, join" code, but Spark splits the data into pieces and hands each piece to a
+different computer (or CPU core). In Microsoft Fabric you get those computers for free with every
+notebook: you just write the code and press Run.</p>
+</div>
+<div class="walk" data-title="Play the flow: from a raw file to a Delta table">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Raw file lands</span><span class="ar"></span><span class="bx c-ghost">2. Read into a DataFrame</span><span class="ar"></span><span class="bx c-ghost">3. Transform</span><span class="ar"></span><span class="bx c-ghost">4. Action triggers work</span><span class="ar"></span><span class="bx c-ghost">5. Delta table ready</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Files/raw/orders.csv</code></span></div>
+</div>
+<p class="say">Data arrives in the <strong>Files</strong> area of a Fabric Lakehouse, exactly as the source sent it (CSV, JSON, Parquet).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Raw file lands</span><span class="ar hot"></span><span class="bx c-yellow">2. Read into a DataFrame</span><span class="ar"></span><span class="bx c-ghost">3. Transform</span><span class="ar"></span><span class="bx c-ghost">4. Action triggers work</span><span class="ar"></span><span class="bx c-ghost">5. Delta table ready</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>df = spark.read.csv(...)</code></span></div>
+</div>
+<p class="say"><code>spark.read</code> creates a <strong>DataFrame</strong>: a table split into partitions. Nothing is loaded yet, Spark only notes <em>where</em> the data is.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Raw file lands</span><span class="ar"></span><span class="bx c-green">2. Read into a DataFrame</span><span class="ar hot"></span><span class="bx c-yellow">3. Transform</span><span class="ar"></span><span class="bx c-ghost">4. Action triggers work</span><span class="ar"></span><span class="bx c-ghost">5. Delta table ready</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>df.filter(...).groupBy(...).agg(...)</code></span></div>
+</div>
+<p class="say">Each transformation adds a step to a <strong>plan</strong>. Still nothing runs: this is <em>lazy evaluation</em>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Raw file lands</span><span class="ar"></span><span class="bx c-green">2. Read into a DataFrame</span><span class="ar"></span><span class="bx c-green">3. Transform</span><span class="ar hot"></span><span class="bx c-yellow">4. Action triggers work</span><span class="ar"></span><span class="bx c-ghost">5. Delta table ready</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>df.write.saveAsTable('sales')</code></span></div>
+</div>
+<p class="say">An <strong>action</strong> (<code>write</code>, <code>count</code>, <code>show</code>) makes Spark optimise the plan and run it in parallel across executors.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Raw file lands</span><span class="ar"></span><span class="bx c-green">2. Read into a DataFrame</span><span class="ar"></span><span class="bx c-green">3. Transform</span><span class="ar"></span><span class="bx c-green">4. Action triggers work</span><span class="ar hot"></span><span class="bx c-yellow">5. Delta table ready</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Tables/sales</code></span></div>
+</div>
+<p class="say">The result is a <strong>Delta table</strong> in OneLake that SQL, Power BI and other notebooks can all read.</p>
+</div>
+</div>
 <h2 id="the-big-picture">The big picture</h2>
 <p>Imagine counting every word in 1,000 books. Alone, it takes weeks. With 100 friends, you hand each person 10 books, everyone counts their pile at the same time, and one person adds up the 100 small totals. <strong>Spark is exactly that, for data.</strong> The person handing out work is the <strong>driver</strong>; the friends are <strong>executors</strong>; each pile of books is a <strong>partition</strong>.</p>
 <div class="dg">
@@ -232,7 +276,108 @@
 <li>Python basics, functions, lambdas and working with files (Section 1).</li>
 <li>SQL up to joins, GROUP BY, CTEs and window functions (Section 2).</li>
 </ul>
-<p>Official docs to bookmark: <a href="https://spark.apache.org/docs/latest/api/python/reference/index.html">PySpark API reference</a> and <a href="https://learn.microsoft.com/fabric/data-engineering/">Fabric Data Engineering docs</a>.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="03-pyspark/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/17-sql-playground.html">← SQL Playground (free practice)</a><a class="next" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<p>Official docs to bookmark: <a href="https://spark.apache.org/docs/latest/api/python/reference/index.html">PySpark API reference</a> and <a href="https://learn.microsoft.com/fabric/data-engineering/">Fabric Data Engineering docs</a>.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Count orders per city from a tiny CSV, the way every PySpark program looks:</p>
+<div class="highlight"><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="s2">"Files/raw/orders.csv"</span><span class="p">)</span>   <span class="c1"># 1. read (lazy)</span>
+<span class="n">by_city</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"paid"</span><span class="p">)</span>                               <span class="c1"># 2. transform (lazy)</span>
+             <span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"city"</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">())</span>
+<span class="n">by_city</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>                                                          <span class="c1"># 3. action: runs now</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Input (orders.csv)</th>
+<th></th>
+<th></th>
+<th>→</th>
+<th>Output</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>order_id</strong></td>
+<td><strong>city</strong></td>
+<td><strong>status</strong></td>
+<td></td>
+<td><strong>city</strong></td>
+<td><strong>count</strong></td>
+</tr>
+<tr>
+<td>1</td>
+<td>Pune</td>
+<td>paid</td>
+<td></td>
+<td>Pune</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Delhi</td>
+<td>refunded</td>
+<td></td>
+<td>Delhi</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Pune</td>
+<td>paid</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Delhi</td>
+<td>paid</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Order 2 is dropped by the filter, then the remaining rows are counted per city.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thinking <code>df.filter(...)</code> already ran</td>
+<td>You see no output and assume the code is broken, or you time the wrong cell</td>
+<td>Remember transformations are lazy; only an action (<code>show</code>, <code>count</code>, <code>write</code>) runs work</td>
+</tr>
+<tr>
+<td>Using pandas for 50 GB of data</td>
+<td>The driver runs out of memory and the session dies</td>
+<td>Keep big data in Spark DataFrames; convert to pandas only after aggregating to a small result</td>
+</tr>
+<tr>
+<td>Writing results to <strong>Files</strong> instead of <strong>Tables</strong></td>
+<td>Power BI and the SQL endpoint can't see your data as a table</td>
+<td>Use <code>saveAsTable</code> (or write Delta under <code>Tables/</code>) for anything others will query</td>
+</tr>
+<tr>
+<td>Calling <code>.collect()</code> to "see" data</td>
+<td>All rows are pulled to one machine; slow or out-of-memory</td>
+<td>Use <code>.show(20)</code> or <code>display(df)</code> to peek</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>PySpark = Python API for Spark, which spreads work across many cores.</li>
+<li>Read → transform (lazy) → action (runs) → write a Delta table.</li>
+<li>Fabric notebooks give you a ready Spark session and a Lakehouse to write into.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="03-pyspark/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/17-sql-playground.html">← SQL Playground (free practice)</a><a class="next" href="../03-pyspark/02-spark-architecture.html">How Spark works (and runs in Fabric) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-big-picture">The big picture</a></li>
 <li><a href="#sql-you-know-pyspark-youll-learn">SQL you know → PySpark you'll learn</a></li>
@@ -241,6 +386,9 @@
 <li><a href="#other-tools-mapped-to-microsoft-fabric">Other tools, mapped to Microsoft Fabric</a></li>
 <li><a href="#how-to-practise-without-a-cluster">How to practise without a cluster</a></li>
 <li><a href="#before-you-start-this-section">Before you start this section</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

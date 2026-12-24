@@ -29,6 +29,49 @@
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🚀 Processing at Scale › Spark Internals</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="05-processing-at-scale/03-shuffles.html"><h1 id="shuffles-what-they-are-what-they-cost-and-how-to-avoid-them">Shuffles: what they are, what they cost, and how to avoid them</h1>
 <p>A <strong>shuffle</strong> is Spark redistributing rows across the cluster so that rows with the same key end up in the same partition. It's how <code>groupBy</code>, <code>join</code>, <code>distinct</code>, <code>orderBy</code> and window functions work on data spread across many machines.</p>
 <p>Shuffles are not bad (you can't group without one), but they are the <strong>most expensive</strong> thing Spark does. Most tuning is about having fewer of them, and making the ones you keep smaller.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A shuffle is <strong>sorting post into pigeonholes across many post offices</strong>. Each office sorts its
+own letters by destination, writes them to boxes on disk, and then every office drives over to
+collect the boxes addressed to it. Slow because of sorting, disk and all that driving.</p>
+</div>
+<div class="walk" data-title="Play the flow: anatomy of one shuffle">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Map side</span><span class="ar"></span><span class="bx c-ghost">2. Partition by hash</span><span class="ar"></span><span class="bx c-ghost">3. Write shuffle files</span><span class="ar"></span><span class="bx c-ghost">4. Fetch</span><span class="ar"></span><span class="bx c-ghost">5. Reduce</span></div>
+<div class="dg-row"><span class="bx c-blue">task 0: rows A,B,C,A</span><span class="bx c-blue">task 1: rows B,C,A</span></div>
+</div>
+<p class="say">Stage N tasks hold rows with mixed keys.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Map side</span><span class="ar hot"></span><span class="bx c-yellow">2. Partition by hash</span><span class="ar"></span><span class="bx c-ghost">3. Write shuffle files</span><span class="ar"></span><span class="bx c-ghost">4. Fetch</span><span class="ar"></span><span class="bx c-ghost">5. Reduce</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>hash(key) % 3 → bucket 0, 1, 2</code></span></div>
+</div>
+<p class="say">Each task decides which reduce partition every row belongs to.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Map side</span><span class="ar"></span><span class="bx c-green">2. Partition by hash</span><span class="ar hot"></span><span class="bx c-yellow">3. Write shuffle files</span><span class="ar"></span><span class="bx c-ghost">4. Fetch</span><span class="ar"></span><span class="bx c-ghost">5. Reduce</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>local disk: shuffle_0_0.data, shuffle_0_1.data …</code></span></div>
+</div>
+<p class="say">Rows are serialised and written to local disk, grouped by bucket.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Map side</span><span class="ar"></span><span class="bx c-green">2. Partition by hash</span><span class="ar"></span><span class="bx c-green">3. Write shuffle files</span><span class="ar hot"></span><span class="bx c-yellow">4. Fetch</span><span class="ar"></span><span class="bx c-ghost">5. Reduce</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>reduce task 0 fetches bucket 0 from every map task</code></span></div>
+</div>
+<p class="say">In the next stage, each reduce task pulls its bucket over the network from all map tasks.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Map side</span><span class="ar"></span><span class="bx c-green">2. Partition by hash</span><span class="ar"></span><span class="bx c-green">3. Write shuffle files</span><span class="ar"></span><span class="bx c-green">4. Fetch</span><span class="ar hot"></span><span class="bx c-yellow">5. Reduce</span></div>
+<div class="dg-row"><span class="bx c-green">all A rows together</span><span class="bx c-green">all B rows</span><span class="bx c-green">all C rows</span></div>
+</div>
+<p class="say">Now equal keys are together and the aggregation/join can finish.</p>
+</div>
+</div>
 <h2 id="why-a-shuffle-is-needed">Why a shuffle is needed</h2>
 <div class="dg">
 <div class="dg-title">Before: Pune rows are on all three executors</div>
@@ -242,6 +285,64 @@
 </code></pre></div>
 
 <p>Too few shuffle partitions → huge partitions → spill and OOM. Too many (without AQE) → thousands of tiny tasks and tiny output files.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Count the shuffles in a pipeline by reading <code>explain()</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="n">orders</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">customers</span><span class="p">,</span> <span class="s2">"customer_id"</span><span class="p">)</span>          <span class="c1"># big × big → Exchange on both sides</span>
+       <span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">))</span>   <span class="c1"># same key → reuses partitioning</span>
+       <span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">desc</span><span class="p">(</span><span class="s2">"sum(amount)"</span><span class="p">))</span>           <span class="c1"># global sort → Exchange rangepartitioning</span>
+       <span class="o">.</span><span class="n">explain</span><span class="p">())</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Exchange</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hashpartitioning(customer_id)</code> × 2</td>
+<td>sort-merge join needs both sides by key</td>
+</tr>
+<tr>
+<td><em>(none)</em> for groupBy</td>
+<td>already partitioned by <code>customer_id</code></td>
+</tr>
+<tr>
+<td><code>rangepartitioning(sum DESC)</code></td>
+<td><code>orderBy</code> needs a global order</td>
+</tr>
+</tbody>
+</table>
+<p>3 Exchanges. Broadcasting <code>customers</code> (if small) removes 2; dropping the unnecessary <code>orderBy</code> removes the last.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>orderBy</code> before writing a table</td>
+<td>A full global-sort shuffle nobody needs</td>
+<td>Sort only for final small outputs</td>
+</tr>
+<tr>
+<td><code>distinct()</code> to "be safe"</td>
+<td>Extra shuffle of the whole dataset</td>
+<td>Dedupe once, on the key, where needed</td>
+</tr>
+<tr>
+<td>Joining before filtering</td>
+<td>Shuffles rows you'll throw away</td>
+<td>Filter and select columns first</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-how-many-shuffles-easy">1. How many shuffles? <span class="tag easy">Easy</span></h4>
@@ -313,6 +414,8 @@
 <li><a href="#shuffle-metrics-youll-see-in-the-spark-ui">Shuffle metrics you'll see in the Spark UI</a></li>
 <li><a href="#seven-ways-to-shuffle-less">Seven ways to shuffle less</a></li>
 <li><a href="#tuning-the-number-of-shuffle-partitions">Tuning the number of shuffle partitions</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

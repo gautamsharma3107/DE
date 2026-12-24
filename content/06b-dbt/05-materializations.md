@@ -8,6 +8,34 @@ time: 45 min
 
 A **materialization** is the strategy dbt uses to turn your `SELECT` into something in the warehouse. Same SQL, different DDL. Choosing well is the easiest performance and cost win in a dbt project.
 
+!!! tip "In plain words"
+    A materialization is **how a model is saved**: as a view (a saved query, nothing stored), a table
+    (rebuilt fully every run), incremental (only new/changed rows added), or ephemeral (pasted inline,
+    not supported on Fabric Warehouse). Same SELECT, different storage.
+
+<div class="walk" data-title="Play the flow: picking a materialization" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Light & internal?</span><span class="ar"></span><span class="bx c-ghost">2. Read by Power BI?</span><span class="ar"></span><span class="bx c-ghost">3. Huge & growing?</span><span class="ar"></span><span class="bx c-ghost">4. Shared snippet?</span><span class="ar"></span><span class="bx c-ghost">5. Set it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>staging, intermediate</code></span></div></div>
+<p class="say" markdown="1">→ **view**: cheap to build, always current.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Light & internal?</span><span class="ar hot"></span><span class="bx c-yellow">2. Read by Power BI?</span><span class="ar"></span><span class="bx c-ghost">3. Huge & growing?</span><span class="ar"></span><span class="bx c-ghost">4. Shared snippet?</span><span class="ar"></span><span class="bx c-ghost">5. Set it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dims, facts, reports</code></span></div></div>
+<p class="say" markdown="1">→ **table**: Direct Lake needs real tables.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Light & internal?</span><span class="ar"></span><span class="bx c-green">2. Read by Power BI?</span><span class="ar hot"></span><span class="bx c-yellow">3. Huge & growing?</span><span class="ar"></span><span class="bx c-ghost">4. Shared snippet?</span><span class="ar"></span><span class="bx c-ghost">5. Set it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>events: 500 M rows, +2 M/day</code></span></div></div>
+<p class="say" markdown="1">→ **incremental**: process only new rows.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Light & internal?</span><span class="ar"></span><span class="bx c-green">2. Read by Power BI?</span><span class="ar"></span><span class="bx c-green">3. Huge & growing?</span><span class="ar hot"></span><span class="bx c-yellow">4. Shared snippet?</span><span class="ar"></span><span class="bx c-ghost">5. Set it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>ephemeral (not on dbt-fabric)</code></span></div></div>
+<p class="say" markdown="1">On Fabric use a view instead of ephemeral.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Light & internal?</span><span class="ar"></span><span class="bx c-green">2. Read by Power BI?</span><span class="ar"></span><span class="bx c-green">3. Huge & growing?</span><span class="ar"></span><span class="bx c-green">4. Shared snippet?</span><span class="ar hot"></span><span class="bx c-yellow">5. Set it</span></div><div class="dg-row"><span class="bx c-ghost left"><code>{{ config(materialized='table') }} or dbt_project.yml per folder</code></span></div></div>
+<p class="say" markdown="1">Configure per model or per folder.</p>
+</div>
+</div>
+
 ## The five options
 
 <div class="dg">
@@ -102,6 +130,15 @@ models:
 
 Config precedence, from strongest to weakest: **`config()` in the model** → **YAML `config:` for that model** → **`dbt_project.yml` folder** → dbt default.
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Marts as views on Fabric | Direct Lake can't use them; DirectQuery fallback | Materialise marts as tables/incremental |
+| Incremental by default | Late-data and duplicate bugs | Start as table; switch when rebuilds get too slow |
+| Using ephemeral with dbt-fabric | Not supported | Use a view |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -132,5 +169,11 @@ A Power BI report on `fct_sales` got slow after someone changed the marts folder
 "A view stores nothing and re-runs its query on every read: good for light staging models. A table is fully rebuilt each run: simple and correct, good for marts that are read a lot. Incremental builds the table once and then merges only new or changed rows on later runs: needed for very large, growing facts, but you must handle late-arriving data and keys carefully. I start with views and tables and move to incremental only when rebuild time or cost demands it."
 </details>
 </div>
+
+## Recap
+
+- view, table, incremental, ephemeral (+ Fabric `table_clone`).
+- Views for staging, tables for marts, incremental for big growing facts.
+- Configure in the model or per folder in dbt_project.yml.
 
 Next: incremental models in depth, with an animation of each strategy.

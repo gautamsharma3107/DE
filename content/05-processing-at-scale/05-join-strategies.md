@@ -8,6 +8,34 @@ time: 60 min
 
 Joins are where most Spark time goes in real pipelines. The SQL meaning of a join (inner, left, anti…) is one thing; **how** Spark physically executes it is another. Spark has five physical strategies, and choosing the right one can turn a 40-minute job into a 2-minute one.
 
+!!! tip "In plain words"
+    Spark picks **how** to join like you'd pick how to match two decks of cards. If one deck is tiny,
+    give everyone a copy (broadcast). If both are huge, sort both decks by number and walk through them
+    together (sort-merge). Picking the wrong method is the #1 cause of slow joins.
+
+<div class="walk" data-title="Play the flow: how Spark chooses a join strategy" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Hints?</span><span class="ar"></span><span class="bx c-ghost">2. Small side?</span><span class="ar"></span><span class="bx c-ghost">3. Shuffled hash?</span><span class="ar"></span><span class="bx c-ghost">4. Default big × big</span><span class="ar"></span><span class="bx c-ghost">5. No equality?</span></div><div class="dg-row"><span class="bx c-ghost left"><code>F.broadcast(dim) / /*+ MERGE */</code></span></div></div>
+<p class="say" markdown="1">Hints in the query win first.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Hints?</span><span class="ar hot"></span><span class="bx c-yellow">2. Small side?</span><span class="ar"></span><span class="bx c-ghost">3. Shuffled hash?</span><span class="ar"></span><span class="bx c-ghost">4. Default big × big</span><span class="ar"></span><span class="bx c-ghost">5. No equality?</span></div><div class="dg-row"><span class="bx c-ghost left"><code>size < autoBroadcastJoinThreshold (10 MB)</code></span></div></div>
+<p class="say" markdown="1">If one side is estimated small and it's an equi-join, use **broadcast hash join**.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Hints?</span><span class="ar"></span><span class="bx c-green">2. Small side?</span><span class="ar hot"></span><span class="bx c-yellow">3. Shuffled hash?</span><span class="ar"></span><span class="bx c-ghost">4. Default big × big</span><span class="ar"></span><span class="bx c-ghost">5. No equality?</span></div><div class="dg-row"><span class="bx c-ghost left"><code>preferSortMergeJoin=false / AQE local map</code></span></div></div>
+<p class="say" markdown="1">Medium-size side that fits per partition: shuffled hash join (no sort).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Hints?</span><span class="ar"></span><span class="bx c-green">2. Small side?</span><span class="ar"></span><span class="bx c-green">3. Shuffled hash?</span><span class="ar hot"></span><span class="bx c-yellow">4. Default big × big</span><span class="ar"></span><span class="bx c-ghost">5. No equality?</span></div><div class="dg-row"><span class="bx c-ghost left"><code>sort-merge join: shuffle + sort both sides</code></span></div></div>
+<p class="say" markdown="1">Both large → sort-merge join: robust but costly.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Hints?</span><span class="ar"></span><span class="bx c-green">2. Small side?</span><span class="ar"></span><span class="bx c-green">3. Shuffled hash?</span><span class="ar"></span><span class="bx c-green">4. Default big × big</span><span class="ar hot"></span><span class="bx c-yellow">5. No equality?</span></div><div class="dg-row"><span class="bx c-ghost left"><code>ON a.ts BETWEEN b.start AND b.end</code></span></div></div>
+<p class="say" markdown="1">Non-equi join → broadcast nested loop or cartesian: can be very slow. Add an equality key if possible.</p>
+</div>
+</div>
+
 ## The five physical join strategies
 
 | Strategy | Plan node | Needs equality (`a.k = b.k`)? | Shuffle? | Best for |
@@ -164,6 +192,18 @@ If neither side is small, you get every-row-against-every-row: 1 M × 1 M = 10¹
 | Join keys with different types (`string` vs `bigint`) | Casts in the plan; no pushdown; sometimes wrong matches | Cast once, upstream, to the same type |
 | Many NULL join keys | One giant skewed partition (all NULLs hash together) | Filter nulls before an inner join, or salt them |
 | Joining before filtering | Huge shuffle | Filter and select first (Lesson 3) |
+
+## Worked example
+
+Same join, two plans (orders 300 GB, stores 2 MB):
+
+| Plan | Shuffle bytes | Time |
+|---|---|---|
+| Sort-merge join (stats missing, broadcast not chosen) | ~300 GB | 18 min |
+| `orders.join(F.broadcast(stores), "store_id")` | 0 for orders | 2 min |
+
+Check with `explain()`: you want `BroadcastHashJoin` and `BroadcastExchange`, not `SortMergeJoin` with two `Exchange hashpartitioning` nodes.
+
 
 ## Practice
 

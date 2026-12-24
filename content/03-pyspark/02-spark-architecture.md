@@ -8,6 +8,35 @@ time: 50 min
 
 Before writing PySpark, it pays to know what happens when you press **Run**. Most "why is my job slow?" and "why did it run out of memory?" questions are answered by the ideas on this page.
 
+!!! tip "In plain words"
+    Think of a restaurant kitchen. The **driver** is the head chef who reads the order and splits it
+    into jobs. The **executors** are cooks at different stations, each working on their own share of
+    the ingredients (a **partition**). If two cooks need to swap ingredients (a **shuffle**), everyone
+    has to wait for the swap, which is why shuffles are slow.
+
+<div class="walk" data-title="Play the flow: what happens when you press Run" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Driver builds plan</span><span class="ar"></span><span class="bx c-ghost">2. Split into stages</span><span class="ar"></span><span class="bx c-ghost">3. Tasks to executors</span><span class="ar"></span><span class="bx c-ghost">4. Shuffle exchange</span><span class="ar"></span><span class="bx c-ghost">5. Result to driver</span></div><div class="dg-row"><span class="bx c-ghost left"><code>df.groupBy('city').count()</code></span></div></div>
+<p class="say" markdown="1">Your code runs on the **driver**. It builds a logical plan and Catalyst optimises it.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Driver builds plan</span><span class="ar hot"></span><span class="bx c-yellow">2. Split into stages</span><span class="ar"></span><span class="bx c-ghost">3. Tasks to executors</span><span class="ar"></span><span class="bx c-ghost">4. Shuffle exchange</span><span class="ar"></span><span class="bx c-ghost">5. Result to driver</span></div><div class="dg-row"><span class="bx c-blue">Stage 1: read + partial count</span><span class="ar">shuffle</span><span class="bx c-blue">Stage 2: final count</span></div></div>
+<p class="say" markdown="1">Every **wide** operation (groupBy, join) needs a shuffle, and each shuffle cuts the job into a new **stage**.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Driver builds plan</span><span class="ar"></span><span class="bx c-green">2. Split into stages</span><span class="ar hot"></span><span class="bx c-yellow">3. Tasks to executors</span><span class="ar"></span><span class="bx c-ghost">4. Shuffle exchange</span><span class="ar"></span><span class="bx c-ghost">5. Result to driver</span></div><div class="dg-row"><span class="bx c-purple">task p0</span><span class="bx c-purple">task p1</span><span class="bx c-purple">task p2</span><span class="bx c-purple">task p3</span></div></div>
+<p class="say" markdown="1">Each stage becomes one **task per partition**. Executors run tasks in parallel, one per core.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Driver builds plan</span><span class="ar"></span><span class="bx c-green">2. Split into stages</span><span class="ar"></span><span class="bx c-green">3. Tasks to executors</span><span class="ar hot"></span><span class="bx c-yellow">4. Shuffle exchange</span><span class="ar"></span><span class="bx c-ghost">5. Result to driver</span></div><div class="dg-row"><span class="bx c-ghost left"><code>rows with the same city → same executor</code></span></div></div>
+<p class="say" markdown="1">Between stages, executors write their output to disk and others fetch it over the network so equal keys meet.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Driver builds plan</span><span class="ar"></span><span class="bx c-green">2. Split into stages</span><span class="ar"></span><span class="bx c-green">3. Tasks to executors</span><span class="ar"></span><span class="bx c-green">4. Shuffle exchange</span><span class="ar hot"></span><span class="bx c-yellow">5. Result to driver</span></div><div class="dg-row"><span class="bx c-ghost left"><code>+------+-----+ |  city|count|</code></span></div></div>
+<p class="say" markdown="1">Final tasks finish, and the small result goes back to the driver (for `show`) or is written to storage (for `write`).</p>
+</div>
+</div>
+
 ## Why one computer isn't enough
 
 Your laptop has maybe 8 CPU cores and 16 GB of memory. A company's sales history might be 2 TB. With pandas you would have to load it all into memory, which is impossible. Even if it fit, one core would read it row by row.
@@ -214,6 +243,27 @@ After any cell runs, Fabric shows a **Spark jobs** progress bar under the cell. 
 1. **Number of tasks per stage** = number of partitions in that stage.
 2. **Shuffle read/write** columns show how much data crossed the network.
 3. A stage where one task takes 10× longer than the others means **data skew** (Lesson 15 explains how to fix it).
+
+## Worked example
+
+A 1 GB CSV with Fabric's default settings:
+
+1. The file is read in ~128 MB pieces → **8 partitions** → stage 1 has **8 tasks**.
+2. `groupBy("city").count()` does a partial count inside each task, then **shuffles**.
+3. Stage 2 has `spark.sql.shuffle.partitions` tasks (200 by default; AQE coalesces most of the empty ones).
+4. With a Starter Pool of 2 executors × 4 cores = 8 cores, all 8 read tasks run at once: stage 1 is one "wave".
+
+So `df.groupBy("city").count().show()` = **1 job, 2 stages, 8 + (few) tasks**, which is exactly what the Spark UI will show you.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Thinking more partitions is always faster | Thousands of tiny tasks spend more time scheduling than working | Aim for partitions of roughly 100–200 MB |
+| Running heavy Python logic on the driver | Executors sit idle while one machine struggles | Express logic as DataFrame operations so it runs on executors |
+| Ignoring the number of stages | Every extra shuffle adds disk + network cost | Check `explain()` for `Exchange` nodes and remove unneeded wide operations |
+| Assuming one slow task means a slow cluster | You add capacity but the job stays slow | Look for **skew**: one partition much bigger than the rest (Section 5) |
+
 
 ## Practice
 
