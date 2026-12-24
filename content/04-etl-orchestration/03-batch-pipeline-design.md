@@ -15,7 +15,7 @@ A batch pipeline runs on a schedule and processes a chunk of data. Writing one t
 
 <div class="walk" data-title="Play the flow: an idempotent incremental load" markdown="1">
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Read watermark</span><span class="ar"></span><span class="bx c-ghost">2. Extract changes</span><span class="ar"></span><span class="bx c-ghost">3. Stage</span><span class="ar"></span><span class="bx c-ghost">4. MERGE into target</span><span class="ar"></span><span class="bx c-ghost">5. Advance watermark</span></div><div class="dg-row"><table class="dt"><tr><th>table</th><th>last_loaded</th></tr><tr><td>orders</td><td>2026-03-01 23:59</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Read watermark</span><span class="ar"></span><span class="bx c-ghost">2. Extract changes</span><span class="ar"></span><span class="bx c-ghost">3. Stage</span><span class="ar"></span><span class="bx c-ghost">4. MERGE into target</span><span class="ar"></span><span class="bx c-ghost">5. Advance watermark</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>table</th><th>last_loaded</th></tr><tr><td>orders</td><td>2026-03-01 23:59</td></tr></table></div></div>
 <p class="say" markdown="1">Look up where the last successful run stopped.</p>
 </div>
 <div class="frame" markdown="1">
@@ -31,7 +31,7 @@ A batch pipeline runs on a schedule and processes a chunk of data. Writing one t
 <p class="say" markdown="1">Upsert by business key. Running it twice gives the same result.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read watermark</span><span class="ar"></span><span class="bx c-green">2. Extract changes</span><span class="ar"></span><span class="bx c-green">3. Stage</span><span class="ar"></span><span class="bx c-green">4. MERGE into target</span><span class="ar hot"></span><span class="bx c-yellow">5. Advance watermark</span></div><div class="dg-row"><table class="dt"><tr><th>table</th><th>last_loaded</th></tr><tr><td>orders</td><td>2026-03-02 23:59</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read watermark</span><span class="ar"></span><span class="bx c-green">2. Extract changes</span><span class="ar"></span><span class="bx c-green">3. Stage</span><span class="ar"></span><span class="bx c-green">4. MERGE into target</span><span class="ar hot"></span><span class="bx c-yellow">5. Advance watermark</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>table</th><th>last_loaded</th></tr><tr><td>orders</td><td>2026-03-02 23:59</td></tr></table></div></div>
 <p class="say" markdown="1">Only after the MERGE succeeds, move the watermark. A crash before this just repeats the same safe batch.</p>
 </div>
 </div>

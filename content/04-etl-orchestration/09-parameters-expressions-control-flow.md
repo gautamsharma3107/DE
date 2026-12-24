@@ -15,7 +15,7 @@ A pipeline with everything hard-coded loads one table. A pipeline built with **p
 
 <div class="walk" data-title="Play the flow: a metadata-driven ingestion" markdown="1">
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Control table</span><span class="ar"></span><span class="bx c-ghost">2. Lookup</span><span class="ar"></span><span class="bx c-ghost">3. ForEach</span><span class="ar"></span><span class="bx c-ghost">4. Copy per item</span><span class="ar"></span><span class="bx c-ghost">5. Add a table = add a row</span></div><div class="dg-row"><table class="dt"><tr><th>source_table</th><th>target</th><th>enabled</th></tr><tr><td>orders</td><td>bronze_orders</td><td>1</td></tr><tr><td>customers</td><td>bronze_customers</td><td>1</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Control table</span><span class="ar"></span><span class="bx c-ghost">2. Lookup</span><span class="ar"></span><span class="bx c-ghost">3. ForEach</span><span class="ar"></span><span class="bx c-ghost">4. Copy per item</span><span class="ar"></span><span class="bx c-ghost">5. Add a table = add a row</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>source_table</th><th>target</th><th>enabled</th></tr><tr><td>orders</td><td>bronze_orders</td><td>1</td></tr><tr><td>customers</td><td>bronze_customers</td><td>1</td></tr></table></div></div>
 <p class="say" markdown="1">A table lists what to load.</p>
 </div>
 <div class="frame" markdown="1">

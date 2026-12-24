@@ -34,7 +34,7 @@ The "E" and "L" of ELT, getting data **into** Fabric, is the part of the job you
 <p class="say" markdown="1">Run a query or read a table/file. A query lets you copy only changes.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Connect to source</span><span class="ar"></span><span class="bx c-green">2. Read rows</span><span class="ar hot"></span><span class="bx c-yellow">3. Map columns</span><span class="ar"></span><span class="bx c-ghost">4. Write</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div><div class="dg-row"><table class="dt"><tr><th>source</th><th>→</th><th>destination</th></tr><tr><td>OrderID</td><td>→</td><td>order_id</td></tr><tr><td>Amt</td><td>→</td><td>amount</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Connect to source</span><span class="ar"></span><span class="bx c-green">2. Read rows</span><span class="ar hot"></span><span class="bx c-yellow">3. Map columns</span><span class="ar"></span><span class="bx c-ghost">4. Write</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>source</th><th>→</th><th>destination</th></tr><tr><td>OrderID</td><td>→</td><td>order_id</td></tr><tr><td>Amt</td><td>→</td><td>amount</td></tr></table></div></div>
 <p class="say" markdown="1">Match source columns to destination columns and types.</p>
 </div>
 <div class="frame" markdown="1">

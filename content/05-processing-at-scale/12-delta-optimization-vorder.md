@@ -28,7 +28,7 @@ Four tools, four different jobs:
 
 <div class="walk" data-title="Play the flow: how data skipping works" markdown="1">
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. File stats</span><span class="ar"></span><span class="bx c-ghost">2. Query</span><span class="ar"></span><span class="bx c-ghost">3. Skip</span><span class="ar"></span><span class="bx c-ghost">4. Unclustered = no skipping</span><span class="ar"></span><span class="bx c-ghost">5. Cluster</span></div><div class="dg-row"><table class="dt"><tr><th>file</th><th>min date</th><th>max date</th></tr><tr><td>f1</td><td>Jan 1</td><td>Jan 31</td></tr><tr><td>f2</td><td>Feb 1</td><td>Feb 28</td></tr><tr><td>f3</td><td>Mar 1</td><td>Mar 31</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. File stats</span><span class="ar"></span><span class="bx c-ghost">2. Query</span><span class="ar"></span><span class="bx c-ghost">3. Skip</span><span class="ar"></span><span class="bx c-ghost">4. Unclustered = no skipping</span><span class="ar"></span><span class="bx c-ghost">5. Cluster</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>file</th><th>min date</th><th>max date</th></tr><tr><td>f1</td><td>Jan 1</td><td>Jan 31</td></tr><tr><td>f2</td><td>Feb 1</td><td>Feb 28</td></tr><tr><td>f3</td><td>Mar 1</td><td>Mar 31</td></tr></table></div></div>
 <p class="say" markdown="1">Delta stores min/max per column for each file in the log.</p>
 </div>
 <div class="frame" markdown="1">

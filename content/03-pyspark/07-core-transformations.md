@@ -15,7 +15,7 @@ These five methods are 80% of everyday PySpark. Master them and most pipelines b
 
 <div class="walk" data-title="Play the flow: a chain of transformations" markdown="1">
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Start</span><span class="ar"></span><span class="bx c-ghost">2. filter</span><span class="ar"></span><span class="bx c-ghost">3. withColumn</span><span class="ar"></span><span class="bx c-ghost">4. select</span><span class="ar"></span><span class="bx c-ghost">5. orderBy</span></div><div class="dg-row"><table class="dt"><tr><th>name</th><th>city</th><th>salary</th></tr><tr><td>Asha</td><td>Pune</td><td>70</td></tr><tr><td>Ben</td><td>Delhi</td><td>40</td></tr><tr><td>Chen</td><td>Pune</td><td>55</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Start</span><span class="ar"></span><span class="bx c-ghost">2. filter</span><span class="ar"></span><span class="bx c-ghost">3. withColumn</span><span class="ar"></span><span class="bx c-ghost">4. select</span><span class="ar"></span><span class="bx c-ghost">5. orderBy</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>name</th><th>city</th><th>salary</th></tr><tr><td>Asha</td><td>Pune</td><td>70</td></tr><tr><td>Ben</td><td>Delhi</td><td>40</td></tr><tr><td>Chen</td><td>Pune</td><td>55</td></tr></table></div></div>
 <p class="say" markdown="1">A small employees DataFrame.</p>
 </div>
 <div class="frame" markdown="1">
@@ -31,7 +31,7 @@ These five methods are 80% of everyday PySpark. Master them and most pipelines b
 <p class="say" markdown="1">Keep only the columns you need downstream.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar"></span><span class="bx c-green">2. filter</span><span class="ar"></span><span class="bx c-green">3. withColumn</span><span class="ar"></span><span class="bx c-green">4. select</span><span class="ar hot"></span><span class="bx c-yellow">5. orderBy</span></div><div class="dg-row"><table class="dt"><tr><th>name</th><th>bonus</th></tr><tr><td>Asha</td><td>7.0</td></tr><tr><td>Chen</td><td>5.5</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar"></span><span class="bx c-green">2. filter</span><span class="ar"></span><span class="bx c-green">3. withColumn</span><span class="ar"></span><span class="bx c-green">4. select</span><span class="ar hot"></span><span class="bx c-yellow">5. orderBy</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>name</th><th>bonus</th></tr><tr><td>Asha</td><td>7.0</td></tr><tr><td>Chen</td><td>5.5</td></tr></table></div></div>
 <p class="say" markdown="1">Sort by bonus descending. Nothing ran until `show()`; Spark executed the whole chain as one plan.</p>
 </div>
 </div>

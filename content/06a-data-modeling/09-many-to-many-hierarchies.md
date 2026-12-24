@@ -19,7 +19,7 @@ A star schema assumes each fact row points at **exactly one** member of each dim
 <p class="say" markdown="1">One fact row, two customers.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Problem</span><span class="ar hot"></span><span class="bx c-yellow">2. Bridge</span><span class="ar"></span><span class="bx c-ghost">3. Naive sum</span><span class="ar"></span><span class="bx c-ghost">4. Weighted sum</span><span class="ar"></span><span class="bx c-ghost">5. Impact view</span></div><div class="dg-row"><table class="dt"><tr><th>group</th><th>customer</th><th>weight</th></tr><tr><td>G1</td><td>Asha</td><td>0.5</td></tr><tr><td>G1</td><td>Ben</td><td>0.5</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Problem</span><span class="ar hot"></span><span class="bx c-yellow">2. Bridge</span><span class="ar"></span><span class="bx c-ghost">3. Naive sum</span><span class="ar"></span><span class="bx c-ghost">4. Weighted sum</span><span class="ar"></span><span class="bx c-ghost">5. Impact view</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>group</th><th>customer</th><th>weight</th></tr><tr><td>G1</td><td>Asha</td><td>0.5</td></tr><tr><td>G1</td><td>Ben</td><td>0.5</td></tr></table></div></div>
 <p class="say" markdown="1">Fact points to an owner group; the bridge lists members and weights.</p>
 </div>
 <div class="frame" markdown="1">

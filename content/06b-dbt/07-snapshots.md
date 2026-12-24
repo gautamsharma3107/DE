@@ -15,7 +15,7 @@ In [Data Modeling](../06a-data-modeling/08-scd2-in-fabric.html) you hand-wrote S
 
 <div class="walk" data-title="Play the flow: a snapshot across two runs" markdown="1">
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Run 1</span><span class="ar"></span><span class="bx c-ghost">2. Source changes</span><span class="ar"></span><span class="bx c-ghost">3. Detect</span><span class="ar"></span><span class="bx c-ghost">4. Close + insert</span><span class="ar"></span><span class="bx c-ghost">5. Use it</span></div><div class="dg-row"><table class="dt"><tr><th>id</th><th>city</th><th>dbt_valid_from</th><th>dbt_valid_to</th></tr><tr><td>C1</td><td>Pune</td><td>Mar 1</td><td>null</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Run 1</span><span class="ar"></span><span class="bx c-ghost">2. Source changes</span><span class="ar"></span><span class="bx c-ghost">3. Detect</span><span class="ar"></span><span class="bx c-ghost">4. Close + insert</span><span class="ar"></span><span class="bx c-ghost">5. Use it</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>id</th><th>city</th><th>dbt_valid_from</th><th>dbt_valid_to</th></tr><tr><td>C1</td><td>Pune</td><td>Mar 1</td><td>null</td></tr></table></div></div>
 <p class="say" markdown="1">First run copies every row as the current version.</p>
 </div>
 <div class="frame" markdown="1">
@@ -27,7 +27,7 @@ In [Data Modeling](../06a-data-modeling/08-scd2-in-fabric.html) you hand-wrote S
 <p class="say" markdown="1">dbt notices the change by timestamp or by comparing columns.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Source changes</span><span class="ar"></span><span class="bx c-green">3. Detect</span><span class="ar hot"></span><span class="bx c-yellow">4. Close + insert</span><span class="ar"></span><span class="bx c-ghost">5. Use it</span></div><div class="dg-row"><table class="dt"><tr><th>id</th><th>city</th><th>dbt_valid_from</th><th>dbt_valid_to</th></tr><tr><td>C1</td><td>Pune</td><td>Mar 1</td><td>Mar 5</td></tr><tr><td>C1</td><td>Delhi</td><td>Mar 5</td><td>null</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Source changes</span><span class="ar"></span><span class="bx c-green">3. Detect</span><span class="ar hot"></span><span class="bx c-yellow">4. Close + insert</span><span class="ar"></span><span class="bx c-ghost">5. Use it</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>id</th><th>city</th><th>dbt_valid_from</th><th>dbt_valid_to</th></tr><tr><td>C1</td><td>Pune</td><td>Mar 1</td><td>Mar 5</td></tr><tr><td>C1</td><td>Delhi</td><td>Mar 5</td><td>null</td></tr></table></div></div>
 <p class="say" markdown="1">Old row end-dated, new row inserted.</p>
 </div>
 <div class="frame" markdown="1">

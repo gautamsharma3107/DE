@@ -23,7 +23,7 @@ Every previous lesson ended with "check it in the Spark UI". This lesson teaches
 <p class="say" markdown="1">Open it, find the slowest stage and note input/shuffle sizes.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Jobs tab</span><span class="ar"></span><span class="bx c-green">2. Stages</span><span class="ar hot"></span><span class="bx c-yellow">3. Task summary</span><span class="ar"></span><span class="bx c-ghost">4. SQL tab</span><span class="ar"></span><span class="bx c-ghost">5. Fix + recheck</span></div><div class="dg-row"><table class="dt"><tr><th>metric</th><th>median</th><th>max</th></tr><tr><td>duration</td><td>20 s</td><td>16 min</td></tr><tr><td>shuffle read</td><td>300 MB</td><td>40 GB</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Jobs tab</span><span class="ar"></span><span class="bx c-green">2. Stages</span><span class="ar hot"></span><span class="bx c-yellow">3. Task summary</span><span class="ar"></span><span class="bx c-ghost">4. SQL tab</span><span class="ar"></span><span class="bx c-ghost">5. Fix + recheck</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>metric</th><th>median</th><th>max</th></tr><tr><td>duration</td><td>20 s</td><td>16 min</td></tr><tr><td>shuffle read</td><td>300 MB</td><td>40 GB</td></tr></table></div></div>
 <p class="say" markdown="1">Compare median vs max. Big gap = skew; all large = partitions too big.</p>
 </div>
 <div class="frame" markdown="1">

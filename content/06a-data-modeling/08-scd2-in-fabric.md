@@ -21,7 +21,7 @@ Knowing what Type 2 is gets you through an interview question. *Building* it cor
 
 <div class="walk" data-title="Play the flow: one SCD2 load" markdown="1">
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Incoming</span><span class="ar"></span><span class="bx c-ghost">2. Compare by hash</span><span class="ar"></span><span class="bx c-ghost">3. Expire changed</span><span class="ar"></span><span class="bx c-ghost">4. Insert new versions</span><span class="ar"></span><span class="bx c-ghost">5. Re-run safe</span></div><div class="dg-row"><table class="dt"><tr><th>id</th><th>city</th></tr><tr><td>C1</td><td>Delhi</td></tr><tr><td>C2</td><td>Goa</td></tr><tr><td>C3</td><td>Pune</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Incoming</span><span class="ar"></span><span class="bx c-ghost">2. Compare by hash</span><span class="ar"></span><span class="bx c-ghost">3. Expire changed</span><span class="ar"></span><span class="bx c-ghost">4. Insert new versions</span><span class="ar"></span><span class="bx c-ghost">5. Re-run safe</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>id</th><th>city</th></tr><tr><td>C1</td><td>Delhi</td></tr><tr><td>C2</td><td>Goa</td></tr><tr><td>C3</td><td>Pune</td></tr></table></div></div>
 <p class="say" markdown="1">Today's customer snapshot from Silver.</p>
 </div>
 <div class="frame" markdown="1">

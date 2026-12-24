@@ -31,7 +31,7 @@ Ralph Kimball's *The Data Warehouse Toolkit* gave the industry a simple, repeata
 <p class="say" markdown="1">Numeric measures true at that grain.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. 1. Process</span><span class="ar"></span><span class="bx c-green">2. 2. Grain</span><span class="ar"></span><span class="bx c-green">3. 3. Dimensions</span><span class="ar"></span><span class="bx c-green">4. 4. Facts</span><span class="ar hot"></span><span class="bx c-yellow">5. Bus matrix</span></div><div class="dg-row"><table class="dt"><tr><th>process</th><th>date</th><th>product</th><th>store</th></tr><tr><td>sales</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>inventory</td><td>✓</td><td>✓</td><td>✓</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. 1. Process</span><span class="ar"></span><span class="bx c-green">2. 2. Grain</span><span class="ar"></span><span class="bx c-green">3. 3. Dimensions</span><span class="ar"></span><span class="bx c-green">4. 4. Facts</span><span class="ar hot"></span><span class="bx c-yellow">5. Bus matrix</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>process</th><th>date</th><th>product</th><th>store</th></tr><tr><td>sales</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>inventory</td><td>✓</td><td>✓</td><td>✓</td></tr></table></div></div>
 <p class="say" markdown="1">Repeat per process; shared (conformed) dimensions tie stars together.</p>
 </div>
 </div>

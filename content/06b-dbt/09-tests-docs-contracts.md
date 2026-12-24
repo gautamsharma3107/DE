@@ -23,7 +23,7 @@ dbt's biggest gift is that **testing and documentation live next to the code** a
 <p class="say" markdown="1">dbt turns each test into a SELECT that finds bad rows.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Declare</span><span class="ar"></span><span class="bx c-green">2. Compile</span><span class="ar hot"></span><span class="bx c-yellow">3. Run</span><span class="ar"></span><span class="bx c-ghost">4. Gate</span><span class="ar"></span><span class="bx c-ghost">5. Document</span></div><div class="dg-row"><table class="dt"><tr><th>test</th><th>rows found</th><th>result</th></tr><tr><td>unique_order_id</td><td>0</td><td>PASS</td></tr><tr><td>not_null_customer_key</td><td>3</td><td>FAIL</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Declare</span><span class="ar"></span><span class="bx c-green">2. Compile</span><span class="ar hot"></span><span class="bx c-yellow">3. Run</span><span class="ar"></span><span class="bx c-ghost">4. Gate</span><span class="ar"></span><span class="bx c-ghost">5. Document</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>test</th><th>rows found</th><th>result</th></tr><tr><td>unique_order_id</td><td>0</td><td>PASS</td></tr><tr><td>not_null_customer_key</td><td>3</td><td>FAIL</td></tr></table></div></div>
 <p class="say" markdown="1">Zero rows = pass; any rows = fail (or warn, if configured).</p>
 </div>
 <div class="frame" markdown="1">

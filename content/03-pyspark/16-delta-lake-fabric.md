@@ -19,7 +19,7 @@ Every table in a Fabric Lakehouse is a **Delta table**. Delta turns a folder of 
 <p class="say" markdown="1">The table starts with one file; `_delta_log/000.json` lists it.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Version 0</span><span class="ar hot"></span><span class="bx c-yellow">2. Updates arrive</span><span class="ar"></span><span class="bx c-ghost">3. Rewrite affected files</span><span class="ar"></span><span class="bx c-ghost">4. Commit to the log</span><span class="ar"></span><span class="bx c-ghost">5. Time travel</span></div><div class="dg-row"><table class="dt"><tr><th>id</th><th>change</th></tr><tr><td>2</td><td>update</td></tr><tr><td>3</td><td>insert</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Version 0</span><span class="ar hot"></span><span class="bx c-yellow">2. Updates arrive</span><span class="ar"></span><span class="bx c-ghost">3. Rewrite affected files</span><span class="ar"></span><span class="bx c-ghost">4. Commit to the log</span><span class="ar"></span><span class="bx c-ghost">5. Time travel</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>id</th><th>change</th></tr><tr><td>2</td><td>update</td></tr><tr><td>3</td><td>insert</td></tr></table></div></div>
 <p class="say" markdown="1">A batch with one changed row and one new row.</p>
 </div>
 <div class="frame" markdown="1">

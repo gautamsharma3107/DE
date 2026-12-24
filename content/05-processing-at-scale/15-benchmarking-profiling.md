@@ -27,7 +27,7 @@ time: 50 min
 <p class="say" markdown="1">Collect several timings for each variant.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Fix the setup</span><span class="ar"></span><span class="bx c-green">2. Warm up</span><span class="ar"></span><span class="bx c-green">3. Repeat</span><span class="ar hot"></span><span class="bx c-yellow">4. Compare medians</span><span class="ar"></span><span class="bx c-ghost">5. Profile the winner</span></div><div class="dg-row"><table class="dt"><tr><th>variant</th><th>median</th><th>spread</th></tr><tr><td>baseline</td><td>212 s</td><td>±9 s</td></tr><tr><td>broadcast</td><td>74 s</td><td>±5 s</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Fix the setup</span><span class="ar"></span><span class="bx c-green">2. Warm up</span><span class="ar"></span><span class="bx c-green">3. Repeat</span><span class="ar hot"></span><span class="bx c-yellow">4. Compare medians</span><span class="ar"></span><span class="bx c-ghost">5. Profile the winner</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>variant</th><th>median</th><th>spread</th></tr><tr><td>baseline</td><td>212 s</td><td>±9 s</td></tr><tr><td>broadcast</td><td>74 s</td><td>±5 s</td></tr></table></div></div>
 <p class="say" markdown="1">Use the median and look at spread; small differences inside the noise aren't real.</p>
 </div>
 <div class="frame" markdown="1">

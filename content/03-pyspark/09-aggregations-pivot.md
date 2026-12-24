@@ -31,7 +31,7 @@ Aggregating turns many rows into a few summary rows: revenue per city, orders pe
 <p class="say" markdown="1">The receiving task adds the partials: the final answer.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Rows spread out</span><span class="ar"></span><span class="bx c-green">2. Partial sums</span><span class="ar"></span><span class="bx c-green">3. Shuffle by key</span><span class="ar"></span><span class="bx c-green">4. Final sums</span><span class="ar hot"></span><span class="bx c-yellow">5. Optional pivot</span></div><div class="dg-row"><table class="dt"><tr><th></th><th>Jan</th><th>Feb</th></tr><tr><td>Pune</td><td>9</td><td>8</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Rows spread out</span><span class="ar"></span><span class="bx c-green">2. Partial sums</span><span class="ar"></span><span class="bx c-green">3. Shuffle by key</span><span class="ar"></span><span class="bx c-green">4. Final sums</span><span class="ar hot"></span><span class="bx c-yellow">5. Optional pivot</span></div><div class="dg-row nowrap"><table class="dt"><tr><th></th><th>Jan</th><th>Feb</th></tr><tr><td>Pune</td><td>9</td><td>8</td></tr></table></div></div>
 <p class="say" markdown="1">`pivot('month')` turns month values into columns for a report-style table.</p>
 </div>
 </div>

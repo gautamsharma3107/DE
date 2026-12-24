@@ -15,7 +15,7 @@ Window functions compute a value **for every row** using a group of related rows
 
 <div class="walk" data-title="Play the flow: how a window function runs" markdown="1">
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Rows</span><span class="ar"></span><span class="bx c-ghost">2. partitionBy</span><span class="ar"></span><span class="bx c-ghost">3. orderBy</span><span class="ar"></span><span class="bx c-ghost">4. Compute per row</span><span class="ar"></span><span class="bx c-ghost">5. Rows kept</span></div><div class="dg-row"><table class="dt"><tr><th>cust</th><th>day</th><th>amt</th></tr><tr><td>A</td><td>1</td><td>10</td></tr><tr><td>B</td><td>1</td><td>5</td></tr><tr><td>A</td><td>2</td><td>20</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Rows</span><span class="ar"></span><span class="bx c-ghost">2. partitionBy</span><span class="ar"></span><span class="bx c-ghost">3. orderBy</span><span class="ar"></span><span class="bx c-ghost">4. Compute per row</span><span class="ar"></span><span class="bx c-ghost">5. Rows kept</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>cust</th><th>day</th><th>amt</th></tr><tr><td>A</td><td>1</td><td>10</td></tr><tr><td>B</td><td>1</td><td>5</td></tr><tr><td>A</td><td>2</td><td>20</td></tr></table></div></div>
 <p class="say" markdown="1">Orders in random order.</p>
 </div>
 <div class="frame" markdown="1">
@@ -27,7 +27,7 @@ Window functions compute a value **for every row** using a group of related rows
 <p class="say" markdown="1">Inside each group, rows are sorted by day.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Rows</span><span class="ar"></span><span class="bx c-green">2. partitionBy</span><span class="ar"></span><span class="bx c-green">3. orderBy</span><span class="ar hot"></span><span class="bx c-yellow">4. Compute per row</span><span class="ar"></span><span class="bx c-ghost">5. Rows kept</span></div><div class="dg-row"><table class="dt"><tr><th>cust</th><th>day</th><th>amt</th><th>running</th></tr><tr><td>A</td><td>1</td><td>10</td><td>10</td></tr><tr><td>A</td><td>2</td><td>20</td><td>30</td></tr><tr><td>B</td><td>1</td><td>5</td><td>5</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Rows</span><span class="ar"></span><span class="bx c-green">2. partitionBy</span><span class="ar"></span><span class="bx c-green">3. orderBy</span><span class="ar hot"></span><span class="bx c-yellow">4. Compute per row</span><span class="ar"></span><span class="bx c-ghost">5. Rows kept</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>cust</th><th>day</th><th>amt</th><th>running</th></tr><tr><td>A</td><td>1</td><td>10</td><td>10</td></tr><tr><td>A</td><td>2</td><td>20</td><td>30</td></tr><tr><td>B</td><td>1</td><td>5</td><td>5</td></tr></table></div></div>
 <p class="say" markdown="1">`sum('amt').over(w)` adds up from the first row to the current row.</p>
 </div>
 <div class="frame" markdown="1">

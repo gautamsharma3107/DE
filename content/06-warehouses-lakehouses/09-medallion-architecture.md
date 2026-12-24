@@ -23,11 +23,11 @@ A lakehouse can hold anything, which is exactly why it can turn into a mess. The
 <p class="say" markdown="1">Stored as received (append-only), with audit columns.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar hot"></span><span class="bx c-yellow">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Consumers</span></div><div class="dg-row"><table class="dt"><tr><th>order_id</th><th>customer_id</th><th>amount</th><th>order_ts</th></tr><tr><td>o-17</td><td>C9</td><td>12.50</td><td>2026-03-05 10:02</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar hot"></span><span class="bx c-yellow">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Consumers</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>order_id</th><th>customer_id</th><th>amount</th><th>order_ts</th></tr><tr><td>o-17</td><td>C9</td><td>12.50</td><td>2026-03-05 10:02</td></tr></table></div></div>
 <p class="say" markdown="1">Typed, trimmed, deduped and MERGEd by key.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar"></span><span class="bx c-green">3. Silver</span><span class="ar hot"></span><span class="bx c-yellow">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Consumers</span></div><div class="dg-row"><table class="dt"><tr><th>date_key</th><th>customer_key</th><th>amount</th></tr><tr><td>20260305</td><td>4412</td><td>12.50</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Source</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar"></span><span class="bx c-green">3. Silver</span><span class="ar hot"></span><span class="bx c-yellow">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Consumers</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>date_key</th><th>customer_key</th><th>amount</th></tr><tr><td>20260305</td><td>4412</td><td>12.50</td></tr></table></div></div>
 <p class="say" markdown="1">Fact row with surrogate keys to dimensions.</p>
 </div>
 <div class="frame" markdown="1">

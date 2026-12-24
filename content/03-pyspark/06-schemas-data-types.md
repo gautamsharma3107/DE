@@ -15,7 +15,7 @@ A **schema** is the list of columns, their types, and whether they can be null. 
 
 <div class="walk" data-title="Play the flow: from messy text to typed columns" markdown="1">
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Raw strings</span><span class="ar"></span><span class="bx c-ghost">2. Declare schema</span><span class="ar"></span><span class="bx c-ghost">3. Cast safely</span><span class="ar"></span><span class="bx c-ghost">4. Flatten nesting</span><span class="ar"></span><span class="bx c-ghost">5. Typed table</span></div><div class="dg-row"><table class="dt"><tr><th>id</th><th>amount</th><th>day</th></tr><tr><td>"007"</td><td>"12.50"</td><td>"2026-01-05"</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Raw strings</span><span class="ar"></span><span class="bx c-ghost">2. Declare schema</span><span class="ar"></span><span class="bx c-ghost">3. Cast safely</span><span class="ar"></span><span class="bx c-ghost">4. Flatten nesting</span><span class="ar"></span><span class="bx c-ghost">5. Typed table</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>id</th><th>amount</th><th>day</th></tr><tr><td>"007"</td><td>"12.50"</td><td>"2026-01-05"</td></tr></table></div></div>
 <p class="say" markdown="1">Files from CSV or an API usually arrive as text.</p>
 </div>
 <div class="frame" markdown="1">
@@ -31,7 +31,7 @@ A **schema** is the list of columns, their types, and whether they can be null. 
 <p class="say" markdown="1">Structs use dot notation, arrays become rows with `explode`.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row"><span class="bx c-green">1. Raw strings</span><span class="ar"></span><span class="bx c-green">2. Declare schema</span><span class="ar"></span><span class="bx c-green">3. Cast safely</span><span class="ar"></span><span class="bx c-green">4. Flatten nesting</span><span class="ar hot"></span><span class="bx c-yellow">5. Typed table</span></div><div class="dg-row"><table class="dt"><tr><th>id</th><th>amount</th><th>day</th></tr><tr><td>007</td><td>12.50</td><td>2026-01-05</td></tr></table></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Raw strings</span><span class="ar"></span><span class="bx c-green">2. Declare schema</span><span class="ar"></span><span class="bx c-green">3. Cast safely</span><span class="ar"></span><span class="bx c-green">4. Flatten nesting</span><span class="ar hot"></span><span class="bx c-yellow">5. Typed table</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>id</th><th>amount</th><th>day</th></tr><tr><td>007</td><td>12.50</td><td>2026-01-05</td></tr></table></div></div>
 <p class="say" markdown="1">Now sums, date filters and joins behave correctly.</p>
 </div>
 </div>
