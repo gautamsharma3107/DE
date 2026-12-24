@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🏛️ Warehouses &amp; Lakehouses › Other Platforms</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="06-warehouses-lakehouses/15-azure-synapse.html"><h1 id="azure-synapse-analytics-dedicated-vs-serverless-sql-pools">Azure Synapse Analytics: dedicated vs serverless SQL pools</h1>
 <p>Azure Synapse Analytics (2019) was Microsoft's previous "one workspace for analytics" product: SQL warehouse, Spark, pipelines and Power BI in one studio. <strong>Microsoft Fabric is its successor</strong>: most new investment goes into Fabric, and Microsoft provides migration tools from Synapse to Fabric. You still need Synapse knowledge, though, because many companies run it in production and job posts ask about it, especially the difference between <strong>dedicated</strong> and <strong>serverless</strong> SQL pools.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Synapse was Microsoft's <strong>previous all-in-one analytics studio</strong>. Think of Fabric as Synapse
+version 2: the same ideas (SQL pools, Spark, pipelines), but SaaS, on OneLake, with less to set up.
+You learn Synapse mainly to maintain or migrate existing systems.</p>
+</div>
+<div class="walk" data-title="Play the flow: migrating a Synapse workload to Fabric">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Inventory</span><span class="ar"></span><span class="bx c-ghost">2. SQL</span><span class="ar"></span><span class="bx c-ghost">3. Spark</span><span class="ar"></span><span class="bx c-ghost">4. Pipelines</span><span class="ar"></span><span class="bx c-ghost">5. Data</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>dedicated pool tables, serverless views, Spark notebooks, pipelines</code></span></div>
+</div>
+<p class="say">List what exists.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Inventory</span><span class="ar hot"></span><span class="bx c-yellow">2. SQL</span><span class="ar"></span><span class="bx c-ghost">3. Spark</span><span class="ar"></span><span class="bx c-ghost">4. Pipelines</span><span class="ar"></span><span class="bx c-ghost">5. Data</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>dedicated SQL pool → Fabric Warehouse</code></span></div>
+</div>
+<p class="say">Migrate schema and data (the migration assistant helps); remove DISTRIBUTION clauses.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Inventory</span><span class="ar"></span><span class="bx c-green">2. SQL</span><span class="ar hot"></span><span class="bx c-yellow">3. Spark</span><span class="ar"></span><span class="bx c-ghost">4. Pipelines</span><span class="ar"></span><span class="bx c-ghost">5. Data</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Synapse notebooks → Fabric notebooks + Environments</code></span></div>
+</div>
+<p class="say">Move notebooks, libraries and Spark configs.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Inventory</span><span class="ar"></span><span class="bx c-green">2. SQL</span><span class="ar"></span><span class="bx c-green">3. Spark</span><span class="ar hot"></span><span class="bx c-yellow">4. Pipelines</span><span class="ar"></span><span class="bx c-ghost">5. Data</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Synapse pipelines → Fabric Data Factory pipelines</code></span></div>
+</div>
+<p class="say">Recreate or import pipelines; replace linked services with connections.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Inventory</span><span class="ar"></span><span class="bx c-green">2. SQL</span><span class="ar"></span><span class="bx c-green">3. Spark</span><span class="ar"></span><span class="bx c-green">4. Pipelines</span><span class="ar hot"></span><span class="bx c-yellow">5. Data</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>ADLS Gen2 → OneLake shortcuts</code></span></div>
+</div>
+<p class="say">Shortcuts let Fabric use existing lake data without copying.</p>
+</div>
+</div>
 <h2 id="whats-inside-a-synapse-workspace">What's inside a Synapse workspace</h2>
 <div class="dg">
 <div class="dg-title">Synapse workspace</div>
@@ -240,6 +283,66 @@
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example">Worked example</h2>
+<p>Dedicated vs serverless SQL pool on the same question ("total sales by month"):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dedicated SQL pool</th>
+<th>Serverless SQL pool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data location</td>
+<td>Loaded into the pool's tables</td>
+<td>Files in ADLS (Parquet/CSV/Delta)</td>
+</tr>
+<tr>
+<td>Billing</td>
+<td>Provisioned DWUs per hour (pause to stop)</td>
+<td>Per TB processed</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>Predictable heavy BI workloads</td>
+<td>Ad-hoc exploration of the lake</td>
+</tr>
+<tr>
+<td>Fabric successor</td>
+<td>Fabric Warehouse</td>
+<td>Lakehouse SQL analytics endpoint</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Starting new projects on Synapse</td>
+<td>Building on the previous generation</td>
+<td>Use Fabric for new work</td>
+</tr>
+<tr>
+<td>Leaving dedicated pools running</td>
+<td>Paying 24/7</td>
+<td>Pause when idle</td>
+</tr>
+<tr>
+<td>Copying T-SQL with DISTRIBUTION/INDEX options to Fabric</td>
+<td>Syntax errors</td>
+<td>Remove them; Fabric manages layout</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-dedicated-or-serverless-easy">1. Dedicated or serverless? <span class="tag easy">Easy</span></h4>
@@ -266,6 +369,12 @@
 <p>"A dedicated SQL pool is a provisioned MPP warehouse: you load data into its columnstore tables, choose DWUs and distributions across its 60 distributions, and pay per hour while it's running, so you pause it when idle. A serverless SQL pool has no storage: it queries Parquet, CSV or Delta files in ADLS with OPENROWSET or external tables and charges per TB processed, which is great for exploration and logical data warehouses. In Fabric, the dedicated pool's role is taken by the Fabric Warehouse, which autoscales and stores Delta in OneLake with no distributions to tune, and the serverless pool's role by the Lakehouse SQL analytics endpoint plus shortcuts."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Synapse: dedicated SQL pool, serverless SQL pool, Spark pools, pipelines.</li>
+<li>Fabric is the successor; Microsoft provides migration tooling.</li>
+<li>Map: dedicated → Warehouse, serverless → SQL endpoint, Spark → notebooks, ADLS → shortcuts.</li>
+</ul>
 <p>Next: put all the platforms side by side and learn to choose between them.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/15-azure-synapse.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/14-redshift.html">← Amazon Redshift</a><a class="next" href="../06-warehouses-lakehouses/16-comparing-platforms.html">Comparing platforms: when to use which →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#whats-inside-a-synapse-workspace">What's inside a Synapse workspace</a></li>
@@ -274,7 +383,10 @@
 <li><a href="#dedicated-vs-serverless">Dedicated vs serverless</a></li>
 <li><a href="#other-synapse-pieces">Other Synapse pieces</a></li>
 <li><a href="#synapse-fabric-migration-map">Synapse → Fabric migration map</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

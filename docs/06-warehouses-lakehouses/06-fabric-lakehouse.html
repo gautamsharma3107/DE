@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🏛️ Warehouses &amp; Lakehouses › Microsoft Fabric</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html"><h1 id="the-fabric-lakehouse">The Fabric Lakehouse</h1>
 <p>A <strong>Lakehouse</strong> is the Fabric item for Spark-first data engineering. It's a OneLake folder with two halves (<strong>Files</strong> for anything, <strong>Tables</strong> for Delta tables), plus a free, automatic <strong>SQL analytics endpoint</strong> so SQL users and Power BI can query the tables without touching Spark. You used it in Sections 3 and 4; this lesson covers how it works and how to use it well.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>The Lakehouse is your <strong>Spark workshop</strong>: drop any file into <strong>Files</strong>, turn the good stuff into
+Delta tables under <strong>Tables</strong>, and Fabric automatically gives SQL users a read-only window (the SQL
+analytics endpoint) onto those tables.</p>
+</div>
+<div class="walk" data-title="Play the flow: from file to SQL query">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Upload / land</span><span class="ar"></span><span class="bx c-ghost">2. Load to table</span><span class="ar"></span><span class="bx c-ghost">3. Metadata sync</span><span class="ar"></span><span class="bx c-ghost">4. Query with T-SQL</span><span class="ar"></span><span class="bx c-ghost">5. Model + report</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Files/raw/products.csv</code></span></div>
+</div>
+<p class="say">Raw files go to Files.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Upload / land</span><span class="ar hot"></span><span class="bx c-yellow">2. Load to table</span><span class="ar"></span><span class="bx c-ghost">3. Metadata sync</span><span class="ar"></span><span class="bx c-ghost">4. Query with T-SQL</span><span class="ar"></span><span class="bx c-ghost">5. Model + report</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>df.write.saveAsTable('products')</code></span></div>
+</div>
+<p class="say">Spark (or "Load to table") writes a Delta table under Tables.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Upload / land</span><span class="ar"></span><span class="bx c-green">2. Load to table</span><span class="ar hot"></span><span class="bx c-yellow">3. Metadata sync</span><span class="ar"></span><span class="bx c-ghost">4. Query with T-SQL</span><span class="ar"></span><span class="bx c-ghost">5. Model + report</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>SQL endpoint discovers new table</code></span></div>
+</div>
+<p class="say">The SQL analytics endpoint picks up Delta tables automatically (usually within seconds to minutes).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Upload / land</span><span class="ar"></span><span class="bx c-green">2. Load to table</span><span class="ar"></span><span class="bx c-green">3. Metadata sync</span><span class="ar hot"></span><span class="bx c-yellow">4. Query with T-SQL</span><span class="ar"></span><span class="bx c-ghost">5. Model + report</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>SELECT TOP 10 * FROM dbo.products</code></span></div>
+</div>
+<p class="say">Analysts query with SQL, read-only.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Upload / land</span><span class="ar"></span><span class="bx c-green">2. Load to table</span><span class="ar"></span><span class="bx c-green">3. Metadata sync</span><span class="ar"></span><span class="bx c-green">4. Query with T-SQL</span><span class="ar hot"></span><span class="bx c-yellow">5. Model + report</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Direct Lake semantic model</code></span></div>
+</div>
+<p class="say">Power BI reads the same tables directly.</p>
+</div>
+</div>
 <h2 id="anatomy-of-a-lakehouse">Anatomy of a Lakehouse</h2>
 <div class="dg">
 <div class="dg-title">Creating lh_sales gives you three things</div>
@@ -257,6 +300,33 @@
 <li><strong>OneLake security</strong> roles restrict folders/tables (and rows/columns) consistently across Spark, SQL and Power BI.</li>
 <li><strong>SQL endpoint permissions</strong> (<code>GRANT</code>, RLS, CLS, masking) apply only to queries that come through SQL.</li>
 </ul>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trying to INSERT/UPDATE via the SQL endpoint</td>
+<td>It's read-only</td>
+<td>Write with Spark, or use a Warehouse for T-SQL writes</td>
+</tr>
+<tr>
+<td>Expecting non-Delta files to show up as tables</td>
+<td>They don't appear in the SQL endpoint</td>
+<td>Convert to Delta</td>
+</tr>
+<tr>
+<td>Querying right after a write and seeing old data</td>
+<td>Endpoint metadata sync lag</td>
+<td>Wait/refresh, or trigger a metadata refresh before dependent steps</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-files-or-tables-easy">1. Files or Tables? <span class="tag easy">Easy</span></h4>
@@ -290,6 +360,12 @@
 <p>The SQL analytics endpoint learns about new Delta versions through a background <strong>metadata sync</strong>, which can lag behind the Spark commit. Fixes: trigger a metadata refresh of the SQL endpoint (UI or REST API) as a pipeline step before the SQL step, or run the downstream logic in Spark, or build Gold in a <strong>Warehouse</strong>, where T-SQL writes are visible immediately.</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Lakehouse = Files (anything) + Tables (Delta) + automatic read-only SQL endpoint.</li>
+<li>Write with Spark, Dataflows, pipelines or Copy jobs; read with Spark, SQL or Power BI.</li>
+<li>Keep tables healthy with OPTIMIZE and VACUUM.</li>
+</ul>
 <p>Next: the Fabric Warehouse, for teams who think in T-SQL.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06-warehouses-lakehouses/06-fabric-lakehouse.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/05-shortcuts-mirroring.html">← Shortcuts &amp; Mirroring</a><a class="next" href="../06-warehouses-lakehouses/07-fabric-warehouse.html">Fabric Warehouse →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#anatomy-of-a-lakehouse">Anatomy of a Lakehouse</a></li>
@@ -300,7 +376,9 @@
 <li><a href="#keeping-lakehouse-tables-healthy">Keeping Lakehouse tables healthy</a></li>
 <li><a href="#python-notebooks-and-small-data">Python notebooks and small data</a></li>
 <li><a href="#lakehouse-security-in-brief">Lakehouse security in brief</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

@@ -8,6 +8,34 @@ time: 45 min
 
 Everything in dbt grows from one idea: **a model is a SELECT, and models refer to each other with `ref()`**. From those references dbt builds a dependency graph, decides the run order, runs independent models in parallel, and draws the lineage for you. This lesson makes that idea concrete.
 
+!!! tip "In plain words"
+    A model is **one file with one SELECT** that becomes one table or view. `ref('other_model')` is how
+    models point at each other, and those pointers draw a map (the DAG) that dbt uses to run
+    everything in the right order and in parallel where possible.
+
+<div class="walk" data-title="Play the flow: how `ref()` builds the run order" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Write models</span><span class="ar"></span><span class="bx c-ghost">2. Find refs</span><span class="ar"></span><span class="bx c-ghost">3. Draw edges</span><span class="ar"></span><span class="bx c-ghost">4. Waves</span><span class="ar"></span><span class="bx c-ghost">5. Select parts</span></div><div class="dg-row"><span class="bx c-ghost left"><code>stg_orders.sql, stg_customers.sql, dim_customer.sql, fct_orders.sql</code></span></div></div>
+<p class="say" markdown="1">Each file is a SELECT.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write models</span><span class="ar hot"></span><span class="bx c-yellow">2. Find refs</span><span class="ar"></span><span class="bx c-ghost">3. Draw edges</span><span class="ar"></span><span class="bx c-ghost">4. Waves</span><span class="ar"></span><span class="bx c-ghost">5. Select parts</span></div><div class="dg-row"><span class="bx c-ghost left"><code>fct_orders: ref('stg_orders'), ref('dim_customer')</code></span></div></div>
+<p class="say" markdown="1">dbt scans every `ref()` call.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write models</span><span class="ar"></span><span class="bx c-green">2. Find refs</span><span class="ar hot"></span><span class="bx c-yellow">3. Draw edges</span><span class="ar"></span><span class="bx c-ghost">4. Waves</span><span class="ar"></span><span class="bx c-ghost">5. Select parts</span></div><div class="dg-row"><span class="bx c-blue">stg_orders → fct_orders</span><span class="bx c-blue">stg_customers → dim_customer → fct_orders</span></div></div>
+<p class="say" markdown="1">Each ref is an arrow from parent to child.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write models</span><span class="ar"></span><span class="bx c-green">2. Find refs</span><span class="ar"></span><span class="bx c-green">3. Draw edges</span><span class="ar hot"></span><span class="bx c-yellow">4. Waves</span><span class="ar"></span><span class="bx c-ghost">5. Select parts</span></div><div class="dg-row"><span class="bx c-ghost left"><code>wave 1: stg_*   wave 2: dim_customer   wave 3: fct_orders</code></span></div></div>
+<p class="say" markdown="1">Models whose parents are done run in parallel (up to `threads`).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write models</span><span class="ar"></span><span class="bx c-green">2. Find refs</span><span class="ar"></span><span class="bx c-green">3. Draw edges</span><span class="ar"></span><span class="bx c-green">4. Waves</span><span class="ar hot"></span><span class="bx c-yellow">5. Select parts</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dbt run --select +fct_orders</code></span></div></div>
+<p class="say" markdown="1">Selectors pick parts of the graph: `+` = parents, `model+` = children.</p>
+</div>
+</div>
+
 ## A model is a file with one SELECT
 
 ```sql
@@ -144,6 +172,33 @@ dbt ls --select +fct_orders          # lists what a selector would pick
 
 `dbt show` is perfect for quick checks while developing; `dbt ls` lets you test a selector before a big run.
 
+## Worked example
+
+Compiled SQL for one model in two environments:
+
+```sql
+-- models/marts/fct_orders.sql (what you write)
+select o.order_id, c.customer_key, o.amount
+from {{ ref('stg_orders') }} o
+join {{ ref('dim_customer') }} c on c.customer_id = o.customer_id
+```
+
+| Target | `ref('stg_orders')` compiles to |
+|---|---|
+| dev | `"wh_gold"."dbt_gautam_staging"."stg_orders"` |
+| prod | `"wh_gold"."shop_staging"."stg_orders"` |
+
+Same code, different tables: dev never reads or writes production.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Hard-coding table names between models | No lineage, wrong order, dev reads prod | Always `ref()` models |
+| Circular refs | "Found a cycle" error | Move shared logic into an upstream model |
+| Huge models with 15 CTEs doing everything | Hard to test and reuse | Split into staging → intermediate → marts |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -180,5 +235,11 @@ Name two problems.
 (1) It contains DDL: dbt wraps the model in its own `CREATE`, so this fails (and if it didn't, materializations wouldn't work). (2) It hard-codes `shop_staging.stg_orders` instead of `{{ ref('stg_orders') }}`, so dbt doesn't know the dependency (wrong run order, no lineage) and dev would read production tables. Correct version: `select * from {{ ref('stg_orders') }}`.
 </details>
 </div>
+
+## Recap
+
+- Model = one SELECT → one object; no DDL.
+- `ref()` resolves names per target and records dependencies.
+- The DAG sets run order, parallelism, selection and lineage.
 
 Next: sources, seeds, and organising models into staging, intermediate and marts.

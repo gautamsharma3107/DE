@@ -8,6 +8,34 @@ time: 60 min
 
 So far you've designed individual stars. This lesson zooms out to the **whole warehouse**: how do you organise dozens of sources and hundreds of tables? There are three classic answers. Interviewers love "Kimball or Inmon?" and, more and more, "What is Data Vault?".
 
+!!! tip "In plain words"
+    Three ways to plan a whole warehouse: **Kimball** builds business-facing stars directly (bottom-up),
+    **Inmon** builds one normalised company-wide model first and stars from it (top-down), and **Data
+    Vault** stores raw history in hubs, links and satellites so new sources are easy to add and audit.
+
+<div class="walk" data-title="Play the flow: same customer data, three architectures" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Sources</span><span class="ar"></span><span class="bx c-ghost">2. Kimball</span><span class="ar"></span><span class="bx c-ghost">3. Inmon</span><span class="ar"></span><span class="bx c-ghost">4. Data Vault</span><span class="ar"></span><span class="bx c-ghost">5. Then serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>CRM, web shop, billing</code></span></div></div>
+<p class="say" markdown="1">Three systems each have customers.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar hot"></span><span class="bx c-yellow">2. Kimball</span><span class="ar"></span><span class="bx c-ghost">3. Inmon</span><span class="ar"></span><span class="bx c-ghost">4. Data Vault</span><span class="ar"></span><span class="bx c-ghost">5. Then serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>conformed dim_customer → stars</code></span></div></div>
+<p class="say" markdown="1">Integrate straight into conformed dimensions used by stars.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar"></span><span class="bx c-green">2. Kimball</span><span class="ar hot"></span><span class="bx c-yellow">3. Inmon</span><span class="ar"></span><span class="bx c-ghost">4. Data Vault</span><span class="ar"></span><span class="bx c-ghost">5. Then serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>3NF enterprise warehouse → data marts</code></span></div></div>
+<p class="say" markdown="1">Integrate into a normalised EDW first, then build marts.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar"></span><span class="bx c-green">2. Kimball</span><span class="ar"></span><span class="bx c-green">3. Inmon</span><span class="ar hot"></span><span class="bx c-yellow">4. Data Vault</span><span class="ar"></span><span class="bx c-ghost">5. Then serve</span></div><div class="dg-row"><span class="bx c-blue">hub_customer (key)</span><span class="bx c-purple">sat_customer_crm</span><span class="bx c-purple">sat_customer_web</span></div></div>
+<p class="say" markdown="1">Hub holds the business key; each source's attributes go to its own satellite with load dates.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Sources</span><span class="ar"></span><span class="bx c-green">2. Kimball</span><span class="ar"></span><span class="bx c-green">3. Inmon</span><span class="ar"></span><span class="bx c-green">4. Data Vault</span><span class="ar hot"></span><span class="bx c-yellow">5. Then serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>stars built on top for Power BI</code></span></div></div>
+<p class="say" markdown="1">Whatever the core, Gold for reporting is usually a star.</p>
+</div>
+</div>
+
 ## Three philosophies in one picture
 
 <div class="dg">
@@ -152,6 +180,31 @@ stage = (spark.table("bronze.crm_customers")
 <div class="dg-cap">Vault loads are insert-only, which suits Delta tables (cheap appends, time travel). Star loads with MERGE and SCD2 suit the Warehouse's T-SQL. dbt (next section) has community packages such as AutomateDV / datavault4dbt that generate vault loading code.</div>
 </div>
 
+## Worked example
+
+One customer, two sources, in Data Vault:
+
+| hub_customer | | |
+|---|---|---|
+| **hk_customer** | **customer_id** | **load_ts** |
+| a1f… | C1 | 2026-03-01 |
+
+| sat_customer_crm | | | |
+|---|---|---|---|
+| **hk_customer** | **load_ts** | **city** | **hash_diff** |
+| a1f… | 2026-03-01 | Pune | 7c2… |
+| a1f… | 2026-03-05 | Delhi | 9e0… |
+
+Adding a third source = adding a new satellite: no change to existing tables. That's Data Vault's main selling point.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Reporting straight off Data Vault tables | Very complex queries | Build information marts (stars) on top |
+| Saying one approach is always best | Weak interview answer | Explain fit: speed (Kimball), integration (Inmon), change/audit (DV) |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -192,5 +245,12 @@ A hash of the business key can be computed **in staging, without a lookup**. Wit
 "Kimball is bottom-up: you build star schemas one business process at a time and keep them consistent with conformed dimensions. It delivers value fast and suits BI tools. Inmon is top-down: build an integrated 3NF enterprise warehouse first, then derive data marts, which gives strong integration but takes longer. In practice modern lakehouses blend them: Silver acts as the integrated, cleaned layer, and Gold holds Kimball stars for Power BI. When there are many volatile sources and strict audit needs, I'd consider a Data Vault in the integration layer, still with stars on top."
 </details>
 </div>
+
+## Recap
+
+- Kimball: bottom-up stars with conformed dimensions.
+- Inmon: top-down normalised EDW, then marts.
+- Data Vault: hubs, links, satellites; auditable and easy to extend.
+- In Fabric: often Silver ≈ integration layer, Gold = Kimball stars.
 
 Next: putting it all together in Fabric: where each model lives, star vs One Big Table, and Direct Lake rules.

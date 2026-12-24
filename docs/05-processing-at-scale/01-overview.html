@@ -30,6 +30,49 @@
 <p><strong>Tool focus: Spark performance on Microsoft Fabric</strong> (Fabric Runtime 2.0 = Apache Spark 4.1 with Delta Lake). Everything here also applies to Databricks, Synapse and open-source Spark; the Fabric-only features are labelled.</p>
 <p>In Section 3 you learned to write PySpark that gives the <strong>right answer</strong>. This section is about getting that answer <strong>fast and cheap</strong> when the data is 500 GB instead of 5 MB. In Fabric, every second a Spark session runs consumes <strong>capacity units (CUs)</strong> that your company pays for, so a job that takes 40 minutes instead of 4 is not just annoying, it's 10× the bill.</p>
 <p>The good news: slow Spark jobs are slow for a small number of reasons, and once you can <em>see</em> them, the fixes are well known.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>"At scale" means the data is too big for one machine, so the work is split across many cores.
+Making that fast is mostly about three things: <strong>read less</strong>, <strong>move less</strong> (shuffles), and <strong>keep every
+core equally busy</strong> (no skew). Every lesson in this section is one of those three.</p>
+</div>
+<div class="walk" data-title="Play the flow: where time goes in a Spark job">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Read</span><span class="ar"></span><span class="bx c-ghost">2. Compute</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle</span><span class="ar"></span><span class="bx c-ghost">4. Wait for slowest task</span><span class="ar"></span><span class="bx c-ghost">5. Write</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>scan 2 TB of Parquet</code></span></div>
+</div>
+<p class="say">Reading files: fixed by partition pruning, column pruning, file skipping and good file sizes.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Read</span><span class="ar hot"></span><span class="bx c-yellow">2. Compute</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle</span><span class="ar"></span><span class="bx c-ghost">4. Wait for slowest task</span><span class="ar"></span><span class="bx c-ghost">5. Write</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>filter, project, expressions</code></span></div>
+</div>
+<p class="say">CPU work in each task: fast with built-ins, slow with Python UDFs.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Read</span><span class="ar"></span><span class="bx c-green">2. Compute</span><span class="ar hot"></span><span class="bx c-yellow">3. Shuffle</span><span class="ar"></span><span class="bx c-ghost">4. Wait for slowest task</span><span class="ar"></span><span class="bx c-ghost">5. Write</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Exchange hashpartitioning(customer_id, 200)</code></span></div>
+</div>
+<p class="say">Moving rows between executors: disk + network + waiting. Usually the most expensive part.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Read</span><span class="ar"></span><span class="bx c-green">2. Compute</span><span class="ar"></span><span class="bx c-green">3. Shuffle</span><span class="ar hot"></span><span class="bx c-yellow">4. Wait for slowest task</span><span class="ar"></span><span class="bx c-ghost">5. Write</span></div>
+<div class="dg-row"><span class="bx c-green">199 tasks: 1 min</span><span class="bx c-red">1 task: 25 min</span></div>
+</div>
+<p class="say">A stage ends when its last task ends: skew makes everyone wait.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Read</span><span class="ar"></span><span class="bx c-green">2. Compute</span><span class="ar"></span><span class="bx c-green">3. Shuffle</span><span class="ar"></span><span class="bx c-green">4. Wait for slowest task</span><span class="ar hot"></span><span class="bx c-yellow">5. Write</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>1 file per task → small files?</code></span></div>
+</div>
+<p class="say">Writing many tiny files makes the <em>next</em> job slow. Compact and size files well.</p>
+</div>
+</div>
 <h2 id="the-big-picture">The big picture</h2>
 <div class="dg">
 <div class="dg-title">The five things that make Spark jobs slow</div>
@@ -280,7 +323,40 @@
 <li>Reading and writing Delta tables in a Fabric Lakehouse (Section 3, Lesson 16).</li>
 <li>The basics of Spark architecture from Section 3, Lesson 2. This section goes much deeper.</li>
 </ul>
-<p>Use a <strong>Fabric trial</strong> at <a href="https://app.fabric.microsoft.com/">app.fabric.microsoft.com</a> and a Lakehouse to run the examples. The official reference is <a href="https://learn.microsoft.com/fabric/data-engineering/spark-monitoring-best-practices">Spark monitoring and performance best practices in Fabric</a>.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="05-processing-at-scale/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/18-interview-practice.html">← ETL and orchestration interview practice</a><a class="next" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<p>Use a <strong>Fabric trial</strong> at <a href="https://app.fabric.microsoft.com/">app.fabric.microsoft.com</a> and a Lakehouse to run the examples. The official reference is <a href="https://learn.microsoft.com/fabric/data-engineering/spark-monitoring-best-practices">Spark monitoring and performance best practices in Fabric</a>.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adding more nodes first</td>
+<td>Costs more; skew or shuffles still dominate</td>
+<td>Find the bottleneck in the Spark UI first</td>
+</tr>
+<tr>
+<td>Changing five settings at once</td>
+<td>You can't tell which one helped</td>
+<td>Change one thing, measure, repeat</td>
+</tr>
+<tr>
+<td>Measuring a single run</td>
+<td>Caches and autoscale make numbers noisy</td>
+<td>Run several times and compare medians (Lesson 15)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Scale problems are read, shuffle, skew and write problems.</li>
+<li>The rule: measure → find the slow stage → fix one thing → measure again.</li>
+<li>Fabric adds capacity units, pools, NEE and resource profiles on top of Apache Spark.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="05-processing-at-scale/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/18-interview-practice.html">← ETL and orchestration interview practice</a><a class="next" href="../05-processing-at-scale/02-spark-execution-deep-dive.html">Spark execution deep dive: driver, executors, stages, tasks →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-big-picture">The big picture</a></li>
 <li><a href="#what-at-scale-actually-means">What "at scale" actually means</a></li>
@@ -289,6 +365,8 @@
 <li><a href="#the-one-rule">The one rule</a></li>
 <li><a href="#other-tools-mapped-to-microsoft-fabric">Other tools, mapped to Microsoft Fabric</a></li>
 <li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

@@ -30,6 +30,49 @@
 <p><strong>Tool focus: Microsoft Fabric</strong> (Fabric Warehouse with T-SQL, Lakehouse Delta tables with Spark, Direct Lake semantic models for Power BI). The ideas are tool-independent, so everything here also applies to Snowflake, Databricks, BigQuery or Synapse.</p>
 <p><strong>Data modeling</strong> means deciding <em>which tables exist, what one row in each table means, and how the tables connect</em>. It sounds small. It decides whether your dashboards are fast or slow, whether numbers are right or double-counted, and whether a new question takes five minutes or five days to answer.</p>
 <p>You already met the basics in SQL (<a href="../02-sql/14-normalisation.html">normalisation</a> and <a href="../02-sql/15-star-schema-facts-dimensions.html">star schemas</a>) and in Warehouses (<a href="../06-warehouses-lakehouses/10-gold-star-schema-direct-lake.html">the Gold layer</a>). This section goes much deeper. It covers the patterns interviewers love to ask about and the ones you need on a real project.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Data modelling is <strong>deciding the shape of your tables before you build them</strong>, like an architect's
+floor plan before bricks. A good model makes the common questions easy ("sales by month by city")
+and keeps numbers consistent everywhere they're shown.</p>
+</div>
+<div class="walk" data-title="Play the flow: from a business question to tables">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Question</span><span class="ar"></span><span class="bx c-ghost">2. Conceptual</span><span class="ar"></span><span class="bx c-ghost">3. Logical</span><span class="ar"></span><span class="bx c-ghost">4. Physical</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>"Revenue by product category per month"</code></span></div>
+</div>
+<p class="say">Start from what people need to answer.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Question</span><span class="ar hot"></span><span class="bx c-yellow">2. Conceptual</span><span class="ar"></span><span class="bx c-ghost">3. Logical</span><span class="ar"></span><span class="bx c-ghost">4. Physical</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div>
+<div class="dg-row"><span class="bx c-blue">Customer</span><span class="bx c-blue">Order</span><span class="bx c-blue">Product</span></div>
+</div>
+<p class="say">Name the things and how they relate (no columns yet).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Question</span><span class="ar"></span><span class="bx c-green">2. Conceptual</span><span class="ar hot"></span><span class="bx c-yellow">3. Logical</span><span class="ar"></span><span class="bx c-ghost">4. Physical</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Order(order_id PK, customer_id FK, order_date, …)</code></span></div>
+</div>
+<p class="say">Add attributes, keys and cardinality, tool-independent.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Question</span><span class="ar"></span><span class="bx c-green">2. Conceptual</span><span class="ar"></span><span class="bx c-green">3. Logical</span><span class="ar hot"></span><span class="bx c-yellow">4. Physical</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>CREATE TABLE gold.fact_sales (… BIGINT, DECIMAL(18,2) …)</code></span></div>
+</div>
+<p class="say">Decide real types, tables, and where they live in Fabric.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Question</span><span class="ar"></span><span class="bx c-green">2. Conceptual</span><span class="ar"></span><span class="bx c-green">3. Logical</span><span class="ar"></span><span class="bx c-green">4. Physical</span><span class="ar hot"></span><span class="bx c-yellow">5. Serve</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Direct Lake semantic model</code></span></div>
+</div>
+<p class="say">The physical star becomes a fast Power BI model.</p>
+</div>
+</div>
 <h2 id="why-a-whole-section-on-modelling">Why a whole section on modelling?</h2>
 <div class="dg">
 <div class="dg-title">The same question on a bad model and on a good model</div>
@@ -158,6 +201,34 @@
 <p class="admonition-title">How to study this section</p>
 <p>For each pattern, ask two questions: <em>"What business question breaks without it?"</em> and <em>"What does one row mean?"</em>. If you can answer both, you understand the pattern, and you can explain it in an interview.</p>
 </div>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modelling tables from the source system as-is</td>
+<td>Reports need 12 joins and are slow</td>
+<td>Design for questions: dimensional model in Gold</td>
+</tr>
+<tr>
+<td>Skipping the conceptual step</td>
+<td>Missed entities, wrong relationships</td>
+<td>Sketch entities and relationships first</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Conceptual → logical → physical.</li>
+<li>Normalised (3NF) models suit apps; dimensional (star) models suit analytics.</li>
+<li>In Fabric, Silver is usually normalised-ish; Gold is dimensional.</li>
+</ul>
 <p>Next: drawing conceptual and logical models as ER diagrams.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06a-data-modeling/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06-warehouses-lakehouses/18-interview-practice.html">← Interview practice</a><a class="next" href="../06a-data-modeling/02-er-diagrams-cardinality.html">ER diagrams, keys &amp; cardinality →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#why-a-whole-section-on-modelling">Why a whole section on modelling?</a></li>
@@ -167,6 +238,8 @@
 <li><a href="#your-learning-path">Your learning path</a></li>
 <li><a href="#visual-tools-in-this-section">Visual tools in this section</a></li>
 <li><a href="#the-vocabulary-youll-use-all-section">The vocabulary you'll use all section</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

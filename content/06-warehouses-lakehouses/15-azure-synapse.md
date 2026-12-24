@@ -8,6 +8,34 @@ time: 45 min
 
 Azure Synapse Analytics (2019) was Microsoft's previous "one workspace for analytics" product: SQL warehouse, Spark, pipelines and Power BI in one studio. **Microsoft Fabric is its successor**: most new investment goes into Fabric, and Microsoft provides migration tools from Synapse to Fabric. You still need Synapse knowledge, though, because many companies run it in production and job posts ask about it, especially the difference between **dedicated** and **serverless** SQL pools.
 
+!!! tip "In plain words"
+    Synapse was Microsoft's **previous all-in-one analytics studio**. Think of Fabric as Synapse
+    version 2: the same ideas (SQL pools, Spark, pipelines), but SaaS, on OneLake, with less to set up.
+    You learn Synapse mainly to maintain or migrate existing systems.
+
+<div class="walk" data-title="Play the flow: migrating a Synapse workload to Fabric" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Inventory</span><span class="ar"></span><span class="bx c-ghost">2. SQL</span><span class="ar"></span><span class="bx c-ghost">3. Spark</span><span class="ar"></span><span class="bx c-ghost">4. Pipelines</span><span class="ar"></span><span class="bx c-ghost">5. Data</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dedicated pool tables, serverless views, Spark notebooks, pipelines</code></span></div></div>
+<p class="say" markdown="1">List what exists.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Inventory</span><span class="ar hot"></span><span class="bx c-yellow">2. SQL</span><span class="ar"></span><span class="bx c-ghost">3. Spark</span><span class="ar"></span><span class="bx c-ghost">4. Pipelines</span><span class="ar"></span><span class="bx c-ghost">5. Data</span></div><div class="dg-row"><span class="bx c-ghost left"><code>dedicated SQL pool → Fabric Warehouse</code></span></div></div>
+<p class="say" markdown="1">Migrate schema and data (the migration assistant helps); remove DISTRIBUTION clauses.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Inventory</span><span class="ar"></span><span class="bx c-green">2. SQL</span><span class="ar hot"></span><span class="bx c-yellow">3. Spark</span><span class="ar"></span><span class="bx c-ghost">4. Pipelines</span><span class="ar"></span><span class="bx c-ghost">5. Data</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Synapse notebooks → Fabric notebooks + Environments</code></span></div></div>
+<p class="say" markdown="1">Move notebooks, libraries and Spark configs.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Inventory</span><span class="ar"></span><span class="bx c-green">2. SQL</span><span class="ar"></span><span class="bx c-green">3. Spark</span><span class="ar hot"></span><span class="bx c-yellow">4. Pipelines</span><span class="ar"></span><span class="bx c-ghost">5. Data</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Synapse pipelines → Fabric Data Factory pipelines</code></span></div></div>
+<p class="say" markdown="1">Recreate or import pipelines; replace linked services with connections.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Inventory</span><span class="ar"></span><span class="bx c-green">2. SQL</span><span class="ar"></span><span class="bx c-green">3. Spark</span><span class="ar"></span><span class="bx c-green">4. Pipelines</span><span class="ar hot"></span><span class="bx c-yellow">5. Data</span></div><div class="dg-row"><span class="bx c-ghost left"><code>ADLS Gen2 → OneLake shortcuts</code></span></div></div>
+<p class="say" markdown="1">Shortcuts let Fabric use existing lake data without copying.</p>
+</div>
+</div>
+
 ## What's inside a Synapse workspace
 
 <div class="dg">
@@ -133,6 +161,26 @@ AS SELECT customer_id, SUM(amount) AS total
 | Synapse Link | Mirroring | |
 | DWUs | Capacity Units | |
 
+## Worked example
+
+Dedicated vs serverless SQL pool on the same question ("total sales by month"):
+
+| | Dedicated SQL pool | Serverless SQL pool |
+|---|---|---|
+| Data location | Loaded into the pool's tables | Files in ADLS (Parquet/CSV/Delta) |
+| Billing | Provisioned DWUs per hour (pause to stop) | Per TB processed |
+| Good for | Predictable heavy BI workloads | Ad-hoc exploration of the lake |
+| Fabric successor | Fabric Warehouse | Lakehouse SQL analytics endpoint |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Starting new projects on Synapse | Building on the previous generation | Use Fabric for new work |
+| Leaving dedicated pools running | Paying 24/7 | Pause when idle |
+| Copying T-SQL with DISTRIBUTION/INDEX options to Fabric | Syntax errors | Remove them; Fabric manages layout |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -163,5 +211,11 @@ A dedicated pool at DW3000c is used only from 08:00 to 18:00 on weekdays, but th
 "A dedicated SQL pool is a provisioned MPP warehouse: you load data into its columnstore tables, choose DWUs and distributions across its 60 distributions, and pay per hour while it's running, so you pause it when idle. A serverless SQL pool has no storage: it queries Parquet, CSV or Delta files in ADLS with OPENROWSET or external tables and charges per TB processed, which is great for exploration and logical data warehouses. In Fabric, the dedicated pool's role is taken by the Fabric Warehouse, which autoscales and stores Delta in OneLake with no distributions to tune, and the serverless pool's role by the Lakehouse SQL analytics endpoint plus shortcuts."
 </details>
 </div>
+
+## Recap
+
+- Synapse: dedicated SQL pool, serverless SQL pool, Spark pools, pipelines.
+- Fabric is the successor; Microsoft provides migration tooling.
+- Map: dedicated → Warehouse, serverless → SQL endpoint, Spark → notebooks, ADLS → shortcuts.
 
 Next: put all the platforms side by side and learn to choose between them.

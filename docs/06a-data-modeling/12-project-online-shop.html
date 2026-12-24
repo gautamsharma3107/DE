@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">📐 Data Modeling › Practice</span><span class="time">⏱ 3–4 hours</span></div><article class="lesson" data-lesson="06a-data-modeling/12-project-online-shop.html"><h1 id="project-model-an-online-shop-end-to-end-in-fabric">Project: model an online shop end to end in Fabric</h1>
 <p>Time to use everything from this section on one realistic project. You'll go from business requirements to a working Gold layer in a <strong>Fabric Warehouse</strong> with SCD2 dimensions, two fact tables, a bridge table, quality checks and a Direct Lake semantic model. A browser version at the end lets you rehearse the core SQL without a Fabric account.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>This project is the whole section in one go: read a brief, plan the stars with a bus matrix,
+declare grains, choose SCD rules, build it in a Fabric Warehouse, test it, and publish a semantic
+model. Follow the steps in order: each decision feeds the next.</p>
+</div>
+<div class="walk" data-title="Play the flow: project roadmap">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Brief → bus matrix</span><span class="ar"></span><span class="bx c-ghost">2. Grains</span><span class="ar"></span><span class="bx c-ghost">3. Dimensions + SCD</span><span class="ar"></span><span class="bx c-ghost">4. Build in Warehouse</span><span class="ar"></span><span class="bx c-ghost">5. Test + serve</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>sales, returns × date, customer, product, promo</code></span></div>
+</div>
+<p class="say">Turn requirements into processes and shared dimensions.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Brief → bus matrix</span><span class="ar hot"></span><span class="bx c-yellow">2. Grains</span><span class="ar"></span><span class="bx c-ghost">3. Dimensions + SCD</span><span class="ar"></span><span class="bx c-ghost">4. Build in Warehouse</span><span class="ar"></span><span class="bx c-ghost">5. Test + serve</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>fact_sales: one row per order line</code></span></div>
+</div>
+<p class="say">Declare each fact's grain.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Brief → bus matrix</span><span class="ar"></span><span class="bx c-green">2. Grains</span><span class="ar hot"></span><span class="bx c-yellow">3. Dimensions + SCD</span><span class="ar"></span><span class="bx c-ghost">4. Build in Warehouse</span><span class="ar"></span><span class="bx c-ghost">5. Test + serve</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>dim_customer SCD2 (city, segment)</code></span></div>
+</div>
+<p class="say">Pick SCD type per attribute.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Brief → bus matrix</span><span class="ar"></span><span class="bx c-green">2. Grains</span><span class="ar"></span><span class="bx c-green">3. Dimensions + SCD</span><span class="ar hot"></span><span class="bx c-yellow">4. Build in Warehouse</span><span class="ar"></span><span class="bx c-ghost">5. Test + serve</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>CREATE TABLE … ; MERGE …</code></span></div>
+</div>
+<p class="say">T-SQL loads with surrogate keys and unknown members.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Brief → bus matrix</span><span class="ar"></span><span class="bx c-green">2. Grains</span><span class="ar"></span><span class="bx c-green">3. Dimensions + SCD</span><span class="ar"></span><span class="bx c-green">4. Build in Warehouse</span><span class="ar hot"></span><span class="bx c-yellow">5. Test + serve</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>row counts reconcile; Direct Lake model</code></span></div>
+</div>
+<p class="say">Quality checks, then the semantic model.</p>
+</div>
+</div>
 <h2 id="the-brief">The brief</h2>
 <blockquote>
 <p><strong>ShopKart</strong> sells electronics and home goods online across India. Leadership wants:
@@ -339,6 +382,28 @@ SELECT 'revenue mismatch', CASE WHEN ABS(
    (SELECT SUM(oi.quantity * p.unit_price) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id
       JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled')) > 0.01 THEN 1 ELSE 0 END;</div>
 
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Building before agreeing grains</td>
+<td>Rework later</td>
+<td>Write down grains first</td>
+</tr>
+<tr>
+<td>No reconciliation tests</td>
+<td>Silent wrong totals</td>
+<td>Compare Gold totals to Silver</td>
+</tr>
+</tbody>
+</table>
 <h2 id="deliverables-checklist">Deliverables checklist</h2>
 <ul>
 <li>[ ] Bus matrix and grain statements written down (a README in the repo)</li>
@@ -356,6 +421,12 @@ SELECT 'revenue mismatch', CASE WHEN ABS(
 <li>Add a <code>dim_customer_profile</code> <strong>mini-dimension</strong> for loyalty tier.</li>
 <li>Rebuild the same model with <strong>dbt</strong> in the next section and compare the amount of code.</li>
 </ol>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Bus matrix → grains → dimensions/SCD → build → test → semantic model.</li>
+<li>Use surrogate keys, unknown members, SCD2 where history matters, bridge for many-to-many.</li>
+<li>Reconcile Gold against Silver before publishing.</li>
+</ul>
 <p>Next: 25 interview questions on data modeling.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06a-data-modeling/12-project-online-shop.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06a-data-modeling/11-modelling-in-fabric.html">← Modelling in Fabric: star vs OBT, Direct Lake rules, conventions</a><a class="next" href="../06a-data-modeling/13-interview-practice.html">Interview practice →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-brief">The brief</a></li>
@@ -367,8 +438,10 @@ SELECT 'revenue mismatch', CASE WHEN ABS(
 <li><a href="#step-5-tests">Step 5: tests</a></li>
 <li><a href="#step-6-the-semantic-model">Step 6: the semantic model</a></li>
 <li><a href="#rehearse-the-core-in-your-browser">Rehearse the core in your browser</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#deliverables-checklist">Deliverables checklist</a></li>
 <li><a href="#extensions">Extensions</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

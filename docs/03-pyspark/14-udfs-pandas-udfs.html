@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Clean &amp; Customise</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="03-pyspark/14-udfs-pandas-udfs.html"><h1 id="udfs-and-pandas-udfs">UDFs and pandas UDFs</h1>
 <p>Sometimes no built-in function does what you need: a custom checksum, a business rule with ten branches, a call into a Python library. A <strong>UDF</strong> (user-defined function) lets you run your own Python code on every row. It's powerful, and it's also the most common reason PySpark jobs are slow. This lesson shows how to write UDFs, why they're slow, and the faster alternatives.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A UDF is a little Python helper you ask Spark to run on every row. The catch: every row has to
+leave Spark's fast engine, travel to Python and come back. A <strong>pandas UDF</strong> sends rows in big
+batches instead of one by one, which is much faster. A <strong>built-in</strong> function skips the trip entirely.</p>
+</div>
+<div class="walk" data-title="Play the flow: the cost of a Python UDF">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Spark JVM</span><span class="ar"></span><span class="bx c-ghost">2. Serialise</span><span class="ar"></span><span class="bx c-ghost">3. Python runs</span><span class="ar"></span><span class="bx c-ghost">4. Send back</span><span class="ar"></span><span class="bx c-ghost">5. pandas UDF</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>rows in Tungsten binary format</code></span></div>
+</div>
+<p class="say">Data lives in the fast JVM engine.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Spark JVM</span><span class="ar hot"></span><span class="bx c-yellow">2. Serialise</span><span class="ar"></span><span class="bx c-ghost">3. Python runs</span><span class="ar"></span><span class="bx c-ghost">4. Send back</span><span class="ar"></span><span class="bx c-ghost">5. pandas UDF</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>row → pickle → socket</code></span></div>
+</div>
+<p class="say">For a plain UDF each row is converted and sent to a Python worker process.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Spark JVM</span><span class="ar"></span><span class="bx c-green">2. Serialise</span><span class="ar hot"></span><span class="bx c-yellow">3. Python runs</span><span class="ar"></span><span class="bx c-ghost">4. Send back</span><span class="ar"></span><span class="bx c-ghost">5. pandas UDF</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>my_func(value)</code></span></div>
+</div>
+<p class="say">Your function runs once per row in Python: slow, and Catalyst can't optimise inside it.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Spark JVM</span><span class="ar"></span><span class="bx c-green">2. Serialise</span><span class="ar"></span><span class="bx c-green">3. Python runs</span><span class="ar hot"></span><span class="bx c-yellow">4. Send back</span><span class="ar"></span><span class="bx c-ghost">5. pandas UDF</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>result → pickle → JVM</code></span></div>
+</div>
+<p class="say">The result travels back and is converted again.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Spark JVM</span><span class="ar"></span><span class="bx c-green">2. Serialise</span><span class="ar"></span><span class="bx c-green">3. Python runs</span><span class="ar"></span><span class="bx c-green">4. Send back</span><span class="ar hot"></span><span class="bx c-yellow">5. pandas UDF</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Arrow batch of 10,000 rows → pandas Series → vectorised</code></span></div>
+</div>
+<p class="say">pandas UDFs ship columnar Arrow batches and run vectorised pandas code: often 10× faster or more.</p>
+</div>
+</div>
 <h2 id="rule-number-one">Rule number one</h2>
 <div class="keyidea">
 <p><strong>Use a built-in function if one exists.</strong> Check <code>pyspark.sql.functions</code> (and <code>F.expr</code> SQL functions) first. Most "I need a UDF" problems are solved by <code>when</code>, <code>regexp_*</code>, <code>transform</code>, <code>filter</code> on arrays, or a join to a lookup table.</p>
@@ -244,6 +287,70 @@
 <span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
 
+<h2 id="worked-example">Worked example</h2>
+<p>Same rule three ways: "mask all but the last 4 digits of a phone number".</p>
+<div class="highlight"><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([(</span><span class="s2">"9876543210"</span><span class="p">,)],</span> <span class="p">[</span><span class="s2">"phone"</span><span class="p">])</span>
+
+<span class="c1"># 1) plain UDF (slowest)</span>
+<span class="n">mask</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">udf</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="s2">"*"</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">-</span> <span class="mi">4</span><span class="p">)</span> <span class="o">+</span> <span class="n">s</span><span class="p">[</span><span class="o">-</span><span class="mi">4</span><span class="p">:],</span> <span class="s2">"string"</span><span class="p">)</span>
+<span class="c1"># 2) pandas UDF (batches)</span>
+<span class="nd">@F</span><span class="o">.</span><span class="n">pandas_udf</span><span class="p">(</span><span class="s2">"string"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">mask_pd</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">s</span><span class="o">.</span><span class="n">str</span><span class="p">[</span><span class="o">-</span><span class="mi">4</span><span class="p">:]</span><span class="o">.</span><span class="n">radd</span><span class="p">(</span><span class="s2">"******"</span><span class="p">)</span>
+<span class="c1"># 3) built-in (fastest, no Python at all)</span>
+<span class="n">builtin</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">expr</span><span class="p">(</span><span class="s2">"repeat('*', length(phone) - 4)"</span><span class="p">),</span> <span class="n">F</span><span class="o">.</span><span class="n">substring</span><span class="p">(</span><span class="s2">"phone"</span><span class="p">,</span> <span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+
+<span class="n">df</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">mask</span><span class="p">(</span><span class="s2">"phone"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"udf"</span><span class="p">),</span> <span class="n">mask_pd</span><span class="p">(</span><span class="s2">"phone"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"pandas"</span><span class="p">),</span> <span class="n">builtin</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"builtin"</span><span class="p">))</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>udf</th>
+<th>pandas</th>
+<th>builtin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>******3210</td>
+<td>******3210</td>
+<td>******3210</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UDF for logic a built-in already does</td>
+<td>Job is many times slower</td>
+<td>Check <code>F.</code> functions and <code>F.expr</code> first</td>
+</tr>
+<tr>
+<td>Wrong return type on the UDF</td>
+<td>Silent nulls in the output</td>
+<td>Declare the exact return type and test on a sample</td>
+</tr>
+<tr>
+<td>Not handling <code>None</code> inside a UDF</td>
+<td><code>TypeError</code> kills the job on one null row</td>
+<td>Guard: <code>if s is None: return None</code></td>
+</tr>
+<tr>
+<td>Calling an API per row inside a UDF</td>
+<td>Millions of HTTP calls, rate limits, retries</td>
+<td>Batch with <code>mapInPandas</code> or do lookups before Spark</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-replace-the-udf-easy">1. Replace the UDF <span class="tag easy">Easy</span></h4>
@@ -315,6 +422,8 @@
 <li><a href="#pandas-udfs-vectorised-and-much-faster">pandas UDFs: vectorised and much faster</a></li>
 <li><a href="#arrow-optimised-python-udfs">Arrow-optimised Python UDFs</a></li>
 <li><a href="#which-tool-when">Which tool when?</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

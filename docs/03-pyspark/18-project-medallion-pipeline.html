@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Practice</span><span class="time">⏱ 3 hours</span></div><article class="lesson" data-lesson="03-pyspark/18-project-medallion-pipeline.html"><h1 id="project-build-a-medallion-pipeline-in-a-fabric-lakehouse">Project: build a medallion pipeline in a Fabric Lakehouse</h1>
 <p>Time to put the whole section together. You'll build a small but realistic pipeline for an online shop: raw files land in OneLake, and three notebooks turn them into a clean star schema ready for Power BI. This is exactly the kind of project to describe in interviews.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>The medallion pattern is a <strong>three-room kitchen</strong>. Bronze is the delivery room (ingredients exactly
+as delivered), Silver is the prep room (washed, chopped, checked), Gold is the serving counter
+(dishes shaped for customers, i.e. a star schema for Power BI). Each room has its own notebook.</p>
+</div>
+<div class="walk" data-title="Play the flow: the project end to end">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Land raw</span><span class="ar"></span><span class="bx c-ghost">2. Bronze</span><span class="ar"></span><span class="bx c-ghost">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Serve + schedule</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Files/landing/orders_2026-03-01.json</code></span></div>
+</div>
+<p class="say">Generated source files land in the Lakehouse Files area.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Land raw</span><span class="ar hot"></span><span class="bx c-yellow">2. Bronze</span><span class="ar"></span><span class="bx c-ghost">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Serve + schedule</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>bronze_orders (+ _ingested_at, _source_file)</code></span></div>
+</div>
+<p class="say">Load as-is into Delta, adding audit columns. Never clean here.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Land raw</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar hot"></span><span class="bx c-yellow">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Serve + schedule</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>MERGE into silver_orders (typed, deduped)</code></span></div>
+</div>
+<p class="say">Clean, type, dedupe and upsert; bad rows go to quarantine; a quality gate checks counts.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Land raw</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar"></span><span class="bx c-green">3. Silver</span><span class="ar hot"></span><span class="bx c-yellow">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Serve + schedule</span></div>
+<div class="dg-row"><span class="bx c-yellow">fact_sales</span><span class="bx c-blue">dim_customer</span><span class="bx c-blue">dim_product</span><span class="bx c-blue">dim_date</span></div>
+</div>
+<p class="say">Build a star schema with surrogate keys and reconcile totals against Silver.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Land raw</span><span class="ar"></span><span class="bx c-green">2. Bronze</span><span class="ar"></span><span class="bx c-green">3. Silver</span><span class="ar"></span><span class="bx c-green">4. Gold</span><span class="ar hot"></span><span class="bx c-yellow">5. Serve + schedule</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>pipeline: bronze → silver → gold, daily 06:00</code></span></div>
+</div>
+<p class="say">A Fabric pipeline runs the three notebooks in order; Power BI reads Gold through Direct Lake.</p>
+</div>
+</div>
 <h2 id="what-youll-build">What you'll build</h2>
 <div class="dg">
 <div class="dg-title">The medallion architecture</div>
@@ -379,6 +422,38 @@
 <blockquote>
 <p>"I built a medallion pipeline in Microsoft Fabric. Raw JSON and CSV files land in a Lakehouse's Files area; a Bronze notebook appends them to Delta tables with lineage columns and skips already-loaded files, so reruns are safe. The Silver notebook casts types with try_cast, quarantines rows failing data-quality rules, deduplicates with row_number on the business key, and MERGEs into Silver using a watermark so only new data is processed. Gold builds a star schema plus a daily aggregate with V-Order for Power BI Direct Lake, and a reconciliation check asserts Gold revenue matches Silver. A Fabric pipeline runs the notebooks daily with failure alerts, and I compact tables weekly with OPTIMIZE."</p>
 </blockquote>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cleaning data in Bronze</td>
+<td>You can't replay history when rules change</td>
+<td>Keep Bronze raw; clean in Silver</td>
+</tr>
+<tr>
+<td>Re-appending every run without MERGE</td>
+<td>Duplicates grow every day</td>
+<td>Upsert Silver on the business key</td>
+</tr>
+<tr>
+<td>No reconciliation between layers</td>
+<td>Gold silently drifts from Silver</td>
+<td>Assert Gold totals = Silver totals for the same period</td>
+</tr>
+<tr>
+<td>One giant notebook</td>
+<td>Hard to rerun one layer or debug</td>
+<td>One notebook per layer, orchestrated by a pipeline</td>
+</tr>
+</tbody>
+</table>
 <h2 id="recap">Recap</h2>
 <ul>
 <li><strong>Bronze</strong>: append raw data as strings + lineage; idempotent by file.</li>
@@ -398,6 +473,7 @@
 <li><a href="#step-5-orchestrate-and-schedule">Step 5: orchestrate and schedule</a></li>
 <li><a href="#stretch-goals">Stretch goals</a></li>
 <li><a href="#how-to-talk-about-this-project-in-an-interview">How to talk about this project in an interview</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>
 </div>

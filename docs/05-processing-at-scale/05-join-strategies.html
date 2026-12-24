@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🚀 Processing at Scale › Spark Internals</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="05-processing-at-scale/05-join-strategies.html"><h1 id="join-strategies-broadcast-hash-sort-merge-shuffle-hash-and-nested-loop">Join strategies: broadcast hash, sort-merge, shuffle hash and nested loop</h1>
 <p>Joins are where most Spark time goes in real pipelines. The SQL meaning of a join (inner, left, anti…) is one thing; <strong>how</strong> Spark physically executes it is another. Spark has five physical strategies, and choosing the right one can turn a 40-minute job into a 2-minute one.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Spark picks <strong>how</strong> to join like you'd pick how to match two decks of cards. If one deck is tiny,
+give everyone a copy (broadcast). If both are huge, sort both decks by number and walk through them
+together (sort-merge). Picking the wrong method is the #1 cause of slow joins.</p>
+</div>
+<div class="walk" data-title="Play the flow: how Spark chooses a join strategy">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Hints?</span><span class="ar"></span><span class="bx c-ghost">2. Small side?</span><span class="ar"></span><span class="bx c-ghost">3. Shuffled hash?</span><span class="ar"></span><span class="bx c-ghost">4. Default big × big</span><span class="ar"></span><span class="bx c-ghost">5. No equality?</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>F.broadcast(dim) / /*+ MERGE */</code></span></div>
+</div>
+<p class="say">Hints in the query win first.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Hints?</span><span class="ar hot"></span><span class="bx c-yellow">2. Small side?</span><span class="ar"></span><span class="bx c-ghost">3. Shuffled hash?</span><span class="ar"></span><span class="bx c-ghost">4. Default big × big</span><span class="ar"></span><span class="bx c-ghost">5. No equality?</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>size &lt; autoBroadcastJoinThreshold (10 MB)</code></span></div>
+</div>
+<p class="say">If one side is estimated small and it's an equi-join, use <strong>broadcast hash join</strong>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Hints?</span><span class="ar"></span><span class="bx c-green">2. Small side?</span><span class="ar hot"></span><span class="bx c-yellow">3. Shuffled hash?</span><span class="ar"></span><span class="bx c-ghost">4. Default big × big</span><span class="ar"></span><span class="bx c-ghost">5. No equality?</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>preferSortMergeJoin=false / AQE local map</code></span></div>
+</div>
+<p class="say">Medium-size side that fits per partition: shuffled hash join (no sort).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Hints?</span><span class="ar"></span><span class="bx c-green">2. Small side?</span><span class="ar"></span><span class="bx c-green">3. Shuffled hash?</span><span class="ar hot"></span><span class="bx c-yellow">4. Default big × big</span><span class="ar"></span><span class="bx c-ghost">5. No equality?</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>sort-merge join: shuffle + sort both sides</code></span></div>
+</div>
+<p class="say">Both large → sort-merge join: robust but costly.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Hints?</span><span class="ar"></span><span class="bx c-green">2. Small side?</span><span class="ar"></span><span class="bx c-green">3. Shuffled hash?</span><span class="ar"></span><span class="bx c-green">4. Default big × big</span><span class="ar hot"></span><span class="bx c-yellow">5. No equality?</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>ON a.ts BETWEEN b.start AND b.end</code></span></div>
+</div>
+<p class="say">Non-equi join → broadcast nested loop or cartesian: can be very slow. Add an equality key if possible.</p>
+</div>
+</div>
 <h2 id="the-five-physical-join-strategies">The five physical join strategies</h2>
 <table>
 <thead>
@@ -281,6 +324,30 @@
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example">Worked example</h2>
+<p>Same join, two plans (orders 300 GB, stores 2 MB):</p>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Shuffle bytes</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sort-merge join (stats missing, broadcast not chosen)</td>
+<td>~300 GB</td>
+<td>18 min</td>
+</tr>
+<tr>
+<td><code>orders.join(F.broadcast(stores), "store_id")</code></td>
+<td>0 for orders</td>
+<td>2 min</td>
+</tr>
+</tbody>
+</table>
+<p>Check with <code>explain()</code>: you want <code>BroadcastHashJoin</code> and <code>BroadcastExchange</code>, not <code>SortMergeJoin</code> with two <code>Exchange hashpartitioning</code> nodes.</p>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-the-strategy-easy">1. Pick the strategy <span class="tag easy">Easy</span></h4>
@@ -342,6 +409,7 @@
 <li><a href="#shuffle-hash-join-the-middle-ground">Shuffle hash join: the middle ground</a></li>
 <li><a href="#non-equi-joins-watch-out">Non-equi joins: watch out</a></li>
 <li><a href="#common-join-performance-mistakes">Common join performance mistakes</a></li>
+<li><a href="#worked-example">Worked example</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

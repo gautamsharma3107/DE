@@ -35,6 +35,48 @@
 <div class="dg-row"><span class="bx c-yellow">Executors run identical tasks</span></div>
 </div>
 
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A temp view is a <strong>nickname</strong> for a DataFrame so you can query it with SQL. Nothing is copied:
+SQL and Python both turn into the same plan, so pick whichever reads better for each step.</p>
+</div>
+<div class="walk" data-title="Play the flow: mixing Python and SQL">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. DataFrame in Python</span><span class="ar"></span><span class="bx c-ghost">2. Give it a SQL name</span><span class="ar"></span><span class="bx c-ghost">3. Query with SQL</span><span class="ar"></span><span class="bx c-ghost">4. Same engine</span><span class="ar"></span><span class="bx c-ghost">5. Back to Python</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>orders = spark.read.table('silver_orders')</code></span></div>
+</div>
+<p class="say">Start with a DataFrame.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. DataFrame in Python</span><span class="ar hot"></span><span class="bx c-yellow">2. Give it a SQL name</span><span class="ar"></span><span class="bx c-ghost">3. Query with SQL</span><span class="ar"></span><span class="bx c-ghost">4. Same engine</span><span class="ar"></span><span class="bx c-ghost">5. Back to Python</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>orders.createOrReplaceTempView('v_orders')</code></span></div>
+</div>
+<p class="say">Register a temp view. It lives only in this Spark session.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. DataFrame in Python</span><span class="ar"></span><span class="bx c-green">2. Give it a SQL name</span><span class="ar hot"></span><span class="bx c-yellow">3. Query with SQL</span><span class="ar"></span><span class="bx c-ghost">4. Same engine</span><span class="ar"></span><span class="bx c-ghost">5. Back to Python</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>spark.sql('SELECT city, SUM(amount) FROM v_orders GROUP BY city')</code></span></div>
+</div>
+<p class="say">Run SQL with <code>spark.sql</code> or a <code>%%sql</code> cell.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. DataFrame in Python</span><span class="ar"></span><span class="bx c-green">2. Give it a SQL name</span><span class="ar"></span><span class="bx c-green">3. Query with SQL</span><span class="ar hot"></span><span class="bx c-yellow">4. Same engine</span><span class="ar"></span><span class="bx c-ghost">5. Back to Python</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>both → Catalyst → same physical plan</code></span></div>
+</div>
+<p class="say">The SQL and the equivalent PySpark produce the same plan and run at the same speed.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. DataFrame in Python</span><span class="ar"></span><span class="bx c-green">2. Give it a SQL name</span><span class="ar"></span><span class="bx c-green">3. Query with SQL</span><span class="ar"></span><span class="bx c-green">4. Same engine</span><span class="ar hot"></span><span class="bx c-yellow">5. Back to Python</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>result = spark.sql(...); result.write.saveAsTable('gold_city')</code></span></div>
+</div>
+<p class="say"><code>spark.sql</code> returns a DataFrame, so you can continue in Python.</p>
+</div>
+</div>
 <h2 id="running-sql-from-python">Running SQL from Python</h2>
 <div class="highlight"><pre><span></span><code><span class="n">result</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">"""</span>
 <span class="s2">    SELECT category, SUM(qty * price) AS revenue</span>
@@ -196,6 +238,67 @@
 <span class="n">gold</span> <span class="o">=</span> <span class="n">run_sql_file</span><span class="p">(</span><span class="s2">"Files/sql/gold_sales.sql"</span><span class="p">,</span> <span class="n">run_date</span><span class="o">=</span><span class="s2">"2026-11-01"</span><span class="p">)</span>
 </code></pre></div>
 
+<h2 id="worked-example">Worked example</h2>
+<p>Parameterised SQL with a safe named parameter (Spark 3.4+):</p>
+<div class="highlight"><pre><span></span><code><span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([(</span><span class="s2">"Pune"</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Delhi"</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Pune"</span><span class="p">,</span> <span class="mi">7</span><span class="p">)],</span> <span class="p">[</span><span class="s2">"city"</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">])</span> \
+     <span class="o">.</span><span class="n">createOrReplaceTempView</span><span class="p">(</span><span class="s2">"v_orders"</span><span class="p">)</span>
+
+<span class="n">min_amount</span> <span class="o">=</span> <span class="mi">6</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s1">'''</span>
+<span class="s1">    SELECT city, SUM(amount) AS revenue</span>
+<span class="s1">    FROM v_orders</span>
+<span class="s1">    WHERE amount &gt;= :min_amount</span>
+<span class="s1">    GROUP BY city</span>
+<span class="s1">'''</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">{</span><span class="s2">"min_amount"</span><span class="p">:</span> <span class="n">min_amount</span><span class="p">})</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>city</th>
+<th>revenue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pune</td>
+<td>17</td>
+</tr>
+</tbody>
+</table>
+<p>Delhi's only order (5) is below the threshold, so Delhi doesn't appear.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Building SQL with f-strings from user input</td>
+<td>SQL injection and quoting bugs</td>
+<td>Use <code>args={...}</code> named parameters</td>
+</tr>
+<tr>
+<td>Expecting a temp view to exist in another notebook</td>
+<td>"Table or view not found"</td>
+<td>Temp views are per session; save a Delta table to share</td>
+</tr>
+<tr>
+<td>Thinking SQL is slower (or faster) than PySpark</td>
+<td>Rewriting code for no gain</td>
+<td>Pick whichever reads better: same engine</td>
+</tr>
+<tr>
+<td>Using <code>QUALIFY</code> in Spark SQL</td>
+<td>Parse error in older runtimes</td>
+<td>Use a subquery with <code>row_number()</code> and <code>WHERE rn = 1</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-translate-to-sql-easy">1. Translate to SQL <span class="tag easy">Easy</span></h4>
@@ -269,6 +372,8 @@
 <li><a href="#sql-only-features-worth-knowing">SQL-only features worth knowing</a></li>
 <li><a href="#catalog-api-from-python">Catalog API from Python</a></li>
 <li><a href="#when-to-use-which">When to use which?</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

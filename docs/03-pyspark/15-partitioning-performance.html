@@ -33,6 +33,49 @@
 <div class="dg-row"><span class="bx c-blue">1. Read less<small>filters, column pruning,<br>partition pruning, file skipping</small></span><span class="bx c-green">2. Shuffle less<small>broadcast joins, filter before<br>groupBy/join, avoid needless sorts</small></span><span class="bx c-yellow">3. Balance the work<small>right number of partitions,<br>no skewed tasks</small></span><span class="bx c-purple">4. Don't repeat work<small>cache reused DataFrames,<br>avoid recomputation</small></span></div>
 </div>
 
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Speed in Spark is mostly about <strong>moving less data</strong>: read fewer files, shuffle fewer bytes,
+and keep every core busy with roughly equal-sized pieces of work. Partitioning decides how the data
+is cut into those pieces, both in memory and on disk.</p>
+</div>
+<div class="walk" data-title="Play the flow: a tuning loop">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Measure</span><span class="ar"></span><span class="bx c-ghost">2. Read less</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle less</span><span class="ar"></span><span class="bx c-ghost">4. Balance the work</span><span class="ar"></span><span class="bx c-ghost">5. Write well</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Spark UI: duration, shuffle bytes, spill</code></span></div>
+</div>
+<p class="say">Start from facts: which stage is slow, and why?</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar hot"></span><span class="bx c-yellow">2. Read less</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle less</span><span class="ar"></span><span class="bx c-ghost">4. Balance the work</span><span class="ar"></span><span class="bx c-ghost">5. Write well</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>filter on partition column, select needed columns</code></span></div>
+</div>
+<p class="say">Partition pruning and column pruning skip data before it's read.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar"></span><span class="bx c-green">2. Read less</span><span class="ar hot"></span><span class="bx c-yellow">3. Shuffle less</span><span class="ar"></span><span class="bx c-ghost">4. Balance the work</span><span class="ar"></span><span class="bx c-ghost">5. Write well</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>broadcast small tables, aggregate early</code></span></div>
+</div>
+<p class="say">Every avoided shuffle saves disk, network and waiting.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar"></span><span class="bx c-green">2. Read less</span><span class="ar"></span><span class="bx c-green">3. Shuffle less</span><span class="ar hot"></span><span class="bx c-yellow">4. Balance the work</span><span class="ar"></span><span class="bx c-ghost">5. Write well</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>repartition / AQE / salting</code></span></div>
+</div>
+<p class="say">Fix skew and very large or tiny partitions so all cores finish together.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar"></span><span class="bx c-green">2. Read less</span><span class="ar"></span><span class="bx c-green">3. Shuffle less</span><span class="ar"></span><span class="bx c-green">4. Balance the work</span><span class="ar hot"></span><span class="bx c-yellow">5. Write well</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>optimize write, OPTIMIZE, V-Order</code></span></div>
+</div>
+<p class="say">Fewer, larger files make the next read fast too. Re-measure.</p>
+</div>
+</div>
 <h2 id="in-memory-partitions">In-memory partitions</h2>
 <p>A DataFrame is split into <strong>partitions</strong>; each partition becomes one <strong>task</strong>. Too few partitions and cores sit idle; too many and Spark spends more time scheduling tiny tasks than working.</p>
 <div class="highlight"><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">)</span>
@@ -381,6 +424,63 @@
 <li><strong>Keep Delta tables healthy</strong>: compact small files with <code>OPTIMIZE</code>, avoid over-partitioning.</li>
 <li><strong>Measure</strong>: Spark UI stage times, shuffle read/write sizes, spill, and <code>explain()</code>.</li>
 </ol>
+<h2 id="worked-example">Worked example</h2>
+<p>Effect of <code>partitionBy</code> on disk for a query on one day:</p>
+<div class="highlight"><pre><span></span><code><span class="n">events</span><span class="o">.</span><span class="n">write</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"delta"</span><span class="p">)</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"event_date"</span><span class="p">)</span><span class="o">.</span><span class="n">saveAsTable</span><span class="p">(</span><span class="s2">"events_by_day"</span><span class="p">)</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"events_by_day"</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"event_date = '2026-03-01'"</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Table layout</th>
+<th>Files read for one day (365 days stored)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No partitioning, 3,650 files</td>
+<td>all 3,650 (then filter)</td>
+</tr>
+<tr>
+<td><code>partitionBy("event_date")</code></td>
+<td>~10 (only the <code>event_date=2026-03-01/</code> folder)</td>
+</tr>
+</tbody>
+</table>
+<p>Partition on a column you filter by often and that has <strong>low cardinality</strong> (days, not user IDs).</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>repartition(1)</code> before every write</td>
+<td>One core writes everything: slow</td>
+<td>Let optimize write size files, or use <code>coalesce</code> to a sensible number</td>
+</tr>
+<tr>
+<td><code>partitionBy</code> on a high-cardinality column</td>
+<td>Millions of tiny folders and files</td>
+<td>Partition by date/region; use clustering for IDs</td>
+</tr>
+<tr>
+<td>Caching everything "just in case"</td>
+<td>Memory pressure and spill</td>
+<td>Cache only DataFrames reused 2+ times, then <code>unpersist()</code></td>
+</tr>
+<tr>
+<td>Tuning without the Spark UI</td>
+<td>Guesswork; fixes the wrong stage</td>
+<td>Find the slow stage first, then change one thing at a time</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-repartition-or-coalesce-easy">1. repartition or coalesce? <span class="tag easy">Easy</span></h4>
@@ -451,6 +551,8 @@
 <li><a href="#reading-a-query-plan">Reading a query plan</a></li>
 <li><a href="#fabric-specific-performance-features">Fabric-specific performance features</a></li>
 <li><a href="#tuning-checklist">Tuning checklist</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

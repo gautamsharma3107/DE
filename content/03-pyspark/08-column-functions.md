@@ -10,6 +10,34 @@ time: 60 min
 
 All examples use the `orders` and `customers` sample from the previous lesson.
 
+!!! tip "In plain words"
+    `pyspark.sql.functions` (imported as `F`) is a giant toolbox. Find the drawer (strings, dates,
+    nulls, conditions, math), pick the tool, and apply it to a column. Built-ins run inside Spark's fast
+    engine; your own Python functions don't, so always check the toolbox first.
+
+<div class="walk" data-title="Play the flow: cleaning one column with built-ins" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Raw value</span><span class="ar"></span><span class="bx c-ghost">2. Trim + case</span><span class="ar"></span><span class="bx c-ghost">3. Fill nulls</span><span class="ar"></span><span class="bx c-ghost">4. Condition</span><span class="ar"></span><span class="bx c-ghost">5. Clean column</span></div><div class="dg-row"><span class="bx c-ghost left"><code>"  pune  " | null | "DELHI"</code></span></div></div>
+<p class="say" markdown="1">A messy city column.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Raw value</span><span class="ar hot"></span><span class="bx c-yellow">2. Trim + case</span><span class="ar"></span><span class="bx c-ghost">3. Fill nulls</span><span class="ar"></span><span class="bx c-ghost">4. Condition</span><span class="ar"></span><span class="bx c-ghost">5. Clean column</span></div><div class="dg-row"><span class="bx c-ghost left"><code>F.initcap(F.trim('city'))</code></span></div></div>
+<p class="say" markdown="1">String drawer: remove spaces, fix capitals → `Pune`, `Delhi`.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Raw value</span><span class="ar"></span><span class="bx c-green">2. Trim + case</span><span class="ar hot"></span><span class="bx c-yellow">3. Fill nulls</span><span class="ar"></span><span class="bx c-ghost">4. Condition</span><span class="ar"></span><span class="bx c-ghost">5. Clean column</span></div><div class="dg-row"><span class="bx c-ghost left"><code>F.coalesce('city', F.lit('Unknown'))</code></span></div></div>
+<p class="say" markdown="1">Null drawer: `coalesce` takes the first non-null value.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Raw value</span><span class="ar"></span><span class="bx c-green">2. Trim + case</span><span class="ar"></span><span class="bx c-green">3. Fill nulls</span><span class="ar hot"></span><span class="bx c-yellow">4. Condition</span><span class="ar"></span><span class="bx c-ghost">5. Clean column</span></div><div class="dg-row"><span class="bx c-ghost left"><code>F.when(col('city')=='Pune','West').otherwise('North')</code></span></div></div>
+<p class="say" markdown="1">Condition drawer: `when/otherwise` is CASE WHEN.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Raw value</span><span class="ar"></span><span class="bx c-green">2. Trim + case</span><span class="ar"></span><span class="bx c-green">3. Fill nulls</span><span class="ar"></span><span class="bx c-green">4. Condition</span><span class="ar hot"></span><span class="bx c-yellow">5. Clean column</span></div><div class="dg-row"><span class="bx c-ghost left"><code>"Pune","Unknown","Delhi" → region</code></span></div></div>
+<p class="say" markdown="1">Every step was a built-in, so Spark ran it all in optimised code.</p>
+</div>
+</div>
+
 ## when / otherwise: IF-THEN-ELSE for columns
 
 This is SQL's `CASE WHEN`. Conditions are checked **top to bottom**; the first true one wins.
@@ -201,6 +229,36 @@ Any SQL expression works inside `F.expr()` or `selectExpr`. It's perfectly fine 
 ```python
 orders.withColumn("discounted", F.expr("price * CASE WHEN qty >= 3 THEN 0.9 ELSE 1 END"))
 ```
+
+## Worked example
+
+Build a few derived columns for an orders row:
+
+```python
+o = spark.createDataFrame([("  pune ", "2026-03-15 18:42:00", 1234.567)],
+                          ["city", "ts", "amount"])
+o.select(
+    F.initcap(F.trim("city")).alias("city"),
+    F.to_date("ts").alias("order_date"),
+    F.date_format("ts", "EEEE").alias("weekday"),
+    F.round("amount", 2).alias("amount"),
+    F.when(F.col("amount") > 1000, "big").otherwise("small").alias("size"),
+).show()
+```
+
+| city | order_date | weekday | amount | size |
+|---|---|---|---|---|
+| Pune | 2026-03-15 | Sunday | 1234.57 | big |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| `when` without `otherwise` | Unmatched rows become null silently | Always add `.otherwise(...)` |
+| Comparing to null with `==` | `col == None` is never true | Use `isNull()` / `isNotNull()` or `eqNullSafe` |
+| Wrong date pattern letters | `MM` is month, `mm` is minutes: dates look random | Check patterns: `yyyy-MM-dd HH:mm:ss` |
+| Writing a UDF for something built in | 10–100× slower | Search `F.` functions or use `F.expr` with SQL |
+
 
 ## Practice
 

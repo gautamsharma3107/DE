@@ -8,6 +8,34 @@ time: 60 min
 
 Every pipeline fails eventually. Networks blip, APIs throttle, someone renames a column, a file arrives empty. What separates a junior pipeline from a production one is **what happens next**: does it recover by itself? Does it stop before bad data reaches the CEO's dashboard? Does the right person find out, with enough detail to fix it in five minutes?
 
+!!! tip "In plain words"
+    Failures come in two kinds: **hiccups** (network blip, throttling) that go away if you try again,
+    and **real problems** (bad data, wrong code) that never fix themselves. Retry the hiccups, stop on
+    real problems, and always tell a human clearly what broke.
+
+<div class="walk" data-title="Play the flow: what happens when an activity fails" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Activity fails</span><span class="ar"></span><span class="bx c-ghost">2. Retry</span><span class="ar"></span><span class="bx c-ghost">3. Still failing</span><span class="ar"></span><span class="bx c-ghost">4. On-failure path</span><span class="ar"></span><span class="bx c-ghost">5. Pipeline status</span></div><div class="dg-row"><span class="bx c-red">Copy orders ✗ timeout</span></div></div>
+<p class="say" markdown="1">The Copy times out talking to the source.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Activity fails</span><span class="ar hot"></span><span class="bx c-yellow">2. Retry</span><span class="ar"></span><span class="bx c-ghost">3. Still failing</span><span class="ar"></span><span class="bx c-ghost">4. On-failure path</span><span class="ar"></span><span class="bx c-ghost">5. Pipeline status</span></div><div class="dg-row"><span class="bx c-ghost left"><code>retry 1 of 3, wait 60 s</code></span></div></div>
+<p class="say" markdown="1">The activity's retry policy tries again after the interval.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Activity fails</span><span class="ar"></span><span class="bx c-green">2. Retry</span><span class="ar hot"></span><span class="bx c-yellow">3. Still failing</span><span class="ar"></span><span class="bx c-ghost">4. On-failure path</span><span class="ar"></span><span class="bx c-ghost">5. Pipeline status</span></div><div class="dg-row"><span class="bx c-red">Copy orders ✗ (3 retries used)</span></div></div>
+<p class="say" markdown="1">After all retries the activity is marked Failed.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Activity fails</span><span class="ar"></span><span class="bx c-green">2. Retry</span><span class="ar"></span><span class="bx c-green">3. Still failing</span><span class="ar hot"></span><span class="bx c-yellow">4. On-failure path</span><span class="ar"></span><span class="bx c-ghost">5. Pipeline status</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Copy —On fail→ Log error + Teams message</code></span></div></div>
+<p class="say" markdown="1">A red "on fail" arrow runs the error handler: log the error and alert.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Activity fails</span><span class="ar"></span><span class="bx c-green">2. Retry</span><span class="ar"></span><span class="bx c-green">3. Still failing</span><span class="ar"></span><span class="bx c-green">4. On-failure path</span><span class="ar hot"></span><span class="bx c-yellow">5. Pipeline status</span></div><div class="dg-row"><span class="bx c-red">Pipeline: Failed</span></div></div>
+<p class="say" markdown="1">Make sure the pipeline itself ends as Failed (e.g. with a Fail activity), so monitoring and parents know.</p>
+</div>
+</div>
+
 ## Two kinds of failure
 
 <div class="dg">
@@ -184,6 +212,28 @@ If a step fails halfway, leave things as they were before it started:
 - For files, write to a temp folder and **move** on success; a failure path can **Delete** the temp folder.
 - Keep watermarks/state updates as the **last** step (Lesson 3).
 
+## Worked example
+
+The four dependency arrows, with what runs:
+
+| Activity A ends | On success → B | On fail → C | On completion → D | On skip → E |
+|---|---|---|---|---|
+| Succeeded | runs | skipped | runs | skipped |
+| Failed | skipped | runs | runs | skipped |
+| Skipped | skipped | skipped | skipped | runs |
+
+Classic trap: one handler activity wired with **On fail** from *both* A and B only runs when **both** fail (arrows are AND-ed). Use one handler per activity, or a parent pipeline that catches the child's failure.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Retrying everything 10 times | Bad-data failures take an hour to alert | Retry only transient errors; 2–3 retries with a delay |
+| Error handler that "swallows" the failure | Pipeline shows green while data is missing | End the handler with a Fail activity |
+| Alerts with no context | "Pipeline failed" → 20 minutes of digging | Include pipeline, activity, run ID, error message and a link |
+| No timeout set | A hung activity blocks the whole night (default timeout is long) | Set a realistic timeout per activity |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -239,3 +289,10 @@ For the flow, I use success arrows for the main path, so downstream steps, espec
 Data problems are failures too: notebooks raise exceptions on quality checks, and Fail activities stop the pipeline on empty or suspicious loads. Finally, I monitor freshness separately, because a pipeline that never started never sends a failure alert."
 </details>
 </div>
+
+## Recap
+
+- Transient errors: retry. Permanent errors: fail fast.
+- Dependency arrows: on success, on fail, on completion, on skip; multiple arrows into one activity are AND-ed.
+- A good alert says what, where, when, why and how to start fixing.
+- Clean up after failure so the re-run is safe.

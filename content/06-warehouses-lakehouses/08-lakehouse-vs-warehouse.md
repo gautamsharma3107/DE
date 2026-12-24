@@ -8,6 +8,34 @@ time: 35 min
 
 "Should we use a Lakehouse or a Warehouse?" is one of the most common Fabric interview and design questions. The good news: because **both store Delta Parquet in OneLake and can query each other**, it's not a one-way door. The choice is mostly about **who writes the data and in which language**.
 
+!!! tip "In plain words"
+    Ask one question: **who writes the data, and in what language?** Spark/Python people → Lakehouse.
+    T-SQL people → Warehouse. Since both store Delta in OneLake and can read each other, picking one is
+    not a one-way door.
+
+<div class="walk" data-title="Play the flow: the decision in four questions" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Who writes?</span><span class="ar"></span><span class="bx c-ghost">2. Data types?</span><span class="ar"></span><span class="bx c-ghost">3. Need T-SQL writes / transactions?</span><span class="ar"></span><span class="bx c-ghost">4. Mix them</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div><div class="dg-row"><span class="bx c-blue">Python/Spark engineers</span><span class="bx c-purple">SQL developers</span></div></div>
+<p class="say" markdown="1">The team's skills matter most.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Who writes?</span><span class="ar hot"></span><span class="bx c-yellow">2. Data types?</span><span class="ar"></span><span class="bx c-ghost">3. Need T-SQL writes / transactions?</span><span class="ar"></span><span class="bx c-ghost">4. Mix them</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>files, JSON, images → Lakehouse</code></span></div></div>
+<p class="say" markdown="1">Unstructured or semi-structured data fits a Lakehouse.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Who writes?</span><span class="ar"></span><span class="bx c-green">2. Data types?</span><span class="ar hot"></span><span class="bx c-yellow">3. Need T-SQL writes / transactions?</span><span class="ar"></span><span class="bx c-ghost">4. Mix them</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>multi-table transactions, stored procs → Warehouse</code></span></div></div>
+<p class="say" markdown="1">Warehouse supports full DML and multi-table transactions.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Who writes?</span><span class="ar"></span><span class="bx c-green">2. Data types?</span><span class="ar"></span><span class="bx c-green">3. Need T-SQL writes / transactions?</span><span class="ar hot"></span><span class="bx c-yellow">4. Mix them</span><span class="ar"></span><span class="bx c-ghost">5. Serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Lakehouse bronze/silver → Warehouse gold</code></span></div></div>
+<p class="say" markdown="1">A common pattern: Spark for ingestion and cleaning, Warehouse for the Gold star.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Who writes?</span><span class="ar"></span><span class="bx c-green">2. Data types?</span><span class="ar"></span><span class="bx c-green">3. Need T-SQL writes / transactions?</span><span class="ar"></span><span class="bx c-green">4. Mix them</span><span class="ar hot"></span><span class="bx c-yellow">5. Serve</span></div><div class="dg-row"><span class="bx c-ghost left"><code>both → Direct Lake</code></span></div></div>
+<p class="say" markdown="1">Power BI reads either one the same way.</p>
+</div>
+</div>
+
 ## The one-sentence rule
 
 <div class="keyidea" markdown="1">
@@ -65,6 +93,14 @@ time: 35 min
 | **Eventhouse (KQL database)** | Real-time analytics on streaming/time-series data with KQL | Logs, telemetry, events queried seconds after arrival (Section 8) |
 | **Mirrored database** | Read-only replica of an external DB | You want an external DB's data in OneLake without pipelines (lesson 5) |
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Choosing by brand of feature, not by team | Team fights the tool | Start from who writes the data |
+| Copying Lakehouse data into the Warehouse | Duplicate storage and drift | Read across with three-part names |
+
+
 ## Scenario drills
 
 <div class="q" markdown="1">
@@ -110,5 +146,11 @@ Give the answer you'd say aloud in about 30 seconds.
 "Both store Delta tables in OneLake and can query each other, so it's mainly about who writes the data. If the team writes in Spark or Python, or we have files and semi-structured data, I use a Lakehouse, and SQL users still read it through the SQL analytics endpoint. If the team works in T-SQL, needs multi-table transactions, T-SQL MERGE, fine-grained SQL security, or we're migrating from a SQL warehouse, I use a Warehouse. Very often I combine them: Lakehouse for Bronze and Silver where engineers use Spark, Warehouse for the Gold star schema that BI developers own."
 </details>
 </div>
+
+## Recap
+
+- Lakehouse = Spark-first, any data, SQL endpoint read-only.
+- Warehouse = T-SQL-first, full DML and transactions.
+- Both are Delta in OneLake; mixing them is normal.
 
 Next: organising all of this into Bronze, Silver and Gold layers.

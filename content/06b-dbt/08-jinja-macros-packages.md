@@ -8,6 +8,34 @@ time: 55 min
 
 `ref()` and `is_incremental()` already showed you that dbt models aren't pure SQL: they're **templates** written in **Jinja**, a Python templating language. Jinja lets you loop, branch, reuse code as **macros**, and install other people's macros as **packages**. Used well, it removes copy-paste. Used badly, it makes SQL unreadable. This lesson shows both sides.
 
+!!! tip "In plain words"
+    Jinja lets SQL contain **little bits of code** (`{{ }}` and `{% %}`): variables, loops and ifs that
+    write SQL for you. A **macro** is a reusable Jinja function. **Packages** (like dbt_utils) are
+    libraries of macros and tests other people wrote.
+
+<div class="walk" data-title="Play the flow: from Jinja to plain SQL" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Write macro</span><span class="ar"></span><span class="bx c-ghost">2. Use it</span><span class="ar"></span><span class="bx c-ghost">3. Loop</span><span class="ar"></span><span class="bx c-ghost">4. Compile</span><span class="ar"></span><span class="bx c-ghost">5. Packages</span></div><div class="dg-row"><span class="bx c-ghost left"><code>{% macro cents_to_rupees(col) %} ({{ col }} / 100.0) {% endmacro %}</code></span></div></div>
+<p class="say" markdown="1">Define it once in macros/.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write macro</span><span class="ar hot"></span><span class="bx c-yellow">2. Use it</span><span class="ar"></span><span class="bx c-ghost">3. Loop</span><span class="ar"></span><span class="bx c-ghost">4. Compile</span><span class="ar"></span><span class="bx c-ghost">5. Packages</span></div><div class="dg-row"><span class="bx c-ghost left"><code>select {{ cents_to_rupees('amount_cents') }} as amount</code></span></div></div>
+<p class="say" markdown="1">Call it in any model.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write macro</span><span class="ar"></span><span class="bx c-green">2. Use it</span><span class="ar hot"></span><span class="bx c-yellow">3. Loop</span><span class="ar"></span><span class="bx c-ghost">4. Compile</span><span class="ar"></span><span class="bx c-ghost">5. Packages</span></div><div class="dg-row"><span class="bx c-ghost left"><code>{% for m in ['card','upi','cash'] %} sum(case when method='{{ m }}' …) {% endfor %}</code></span></div></div>
+<p class="say" markdown="1">Generate repetitive SQL.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write macro</span><span class="ar"></span><span class="bx c-green">2. Use it</span><span class="ar"></span><span class="bx c-green">3. Loop</span><span class="ar hot"></span><span class="bx c-yellow">4. Compile</span><span class="ar"></span><span class="bx c-ghost">5. Packages</span></div><div class="dg-row"><span class="bx c-ghost left"><code>select (amount_cents / 100.0) as amount, sum(case when method='card' …</code></span></div></div>
+<p class="say" markdown="1">dbt renders it into plain SQL.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Write macro</span><span class="ar"></span><span class="bx c-green">2. Use it</span><span class="ar"></span><span class="bx c-green">3. Loop</span><span class="ar"></span><span class="bx c-green">4. Compile</span><span class="ar hot"></span><span class="bx c-yellow">5. Packages</span></div><div class="dg-row"><span class="bx c-ghost left"><code>packages.yml: dbt-labs/dbt_utils → dbt deps</code></span></div></div>
+<p class="say" markdown="1">Install shared macros like `generate_surrogate_key`.</p>
+</div>
+</div>
+
 ## How Jinja works: compile first, run second
 
 <div class="dg">
@@ -204,6 +232,15 @@ select {{ dbt_utils.generate_surrogate_key(['order_id', 'product_id']) }} as sal
 <div class="dg-cap">dbt's own advice: favour readability over DRY. Someone debugging at 2 a.m. should be able to read the model.</div>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Macros for everything | Unreadable models | Use macros for genuinely repeated logic |
+| Trailing comma in Jinja loops | SQL syntax errors | Use `{% if not loop.last %},{% endif %}` |
+| Forgetting `dbt deps` | "dbt_utils is undefined" | Run `dbt deps` after editing packages.yml |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -255,5 +292,11 @@ select 'south' as region, count(*) as n from "wh"."staging"."stg_south_orders"
 "Macros are reusable Jinja functions that generate SQL, like a currency conversion or audit columns used across many models; they live in the macros folder and can also override dbt's built-ins such as generate_schema_name. Packages are shared dbt projects installed with dbt deps, for example dbt_utils for surrogate keys and extra tests, or dbt_expectations for richer tests. On Fabric I add tsql_utils and a dispatch setting so dbt_utils macros produce T-SQL."
 </details>
 </div>
+
+## Recap
+
+- `{{ }}` outputs, `{% %}` logic, `{# #}` comments.
+- Macros = reusable Jinja functions; packages = shared libraries.
+- Check compiled SQL in target/compiled when debugging.
 
 Next: tests, documentation and model contracts.

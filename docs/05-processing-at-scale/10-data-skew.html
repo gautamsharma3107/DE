@@ -31,6 +31,49 @@
 <p>Skew is the #1 reason a job "gets stuck at 199/200 tasks".</p>
 <div class="viz" data-viz="task-slots" data-title="Skew: one task holds up the stage (pick the third mode)"></div>
 
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Skew is a <strong>checkout queue problem</strong>: 199 tills have 2 customers each and one till has 400.
+Everyone waits for that one till. In Spark, one hot key (like a <code>null</code> customer or one giant
+country) puts most rows into one partition.</p>
+</div>
+<div class="walk" data-title="Play the flow: detect and fix skew">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Symptom</span><span class="ar"></span><span class="bx c-ghost">2. Find the key</span><span class="ar"></span><span class="bx c-ghost">3. Quick fixes</span><span class="ar"></span><span class="bx c-ghost">4. AQE skew join</span><span class="ar"></span><span class="bx c-ghost">5. Salting</span></div>
+<div class="dg-row"><span class="bx c-green">199 tasks: 40 s</span><span class="bx c-red">1 task: 22 min</span></div>
+</div>
+<p class="say">Stage stuck at 199/200 tasks.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Symptom</span><span class="ar hot"></span><span class="bx c-yellow">2. Find the key</span><span class="ar"></span><span class="bx c-ghost">3. Quick fixes</span><span class="ar"></span><span class="bx c-ghost">4. AQE skew join</span><span class="ar"></span><span class="bx c-ghost">5. Salting</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>df.groupBy('cust_id').count().orderBy(desc('count'))</code></span></div>
+</div>
+<p class="say">Count rows per key: one key has 40% of rows (often null or a default).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Symptom</span><span class="ar"></span><span class="bx c-green">2. Find the key</span><span class="ar hot"></span><span class="bx c-yellow">3. Quick fixes</span><span class="ar"></span><span class="bx c-ghost">4. AQE skew join</span><span class="ar"></span><span class="bx c-ghost">5. Salting</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>filter nulls out; broadcast the small side</code></span></div>
+</div>
+<p class="say">Nulls never match in joins: handle them separately. Broadcast avoids shuffling the skewed side.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Symptom</span><span class="ar"></span><span class="bx c-green">2. Find the key</span><span class="ar"></span><span class="bx c-green">3. Quick fixes</span><span class="ar hot"></span><span class="bx c-yellow">4. AQE skew join</span><span class="ar"></span><span class="bx c-ghost">5. Salting</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>spark.sql.adaptive.skewJoin.enabled=true</code></span></div>
+</div>
+<p class="say">AQE splits oversized join partitions automatically.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Symptom</span><span class="ar"></span><span class="bx c-green">2. Find the key</span><span class="ar"></span><span class="bx c-green">3. Quick fixes</span><span class="ar"></span><span class="bx c-green">4. AQE skew join</span><span class="ar hot"></span><span class="bx c-yellow">5. Salting</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>key + '_' + (rand()*10).cast('int')</code></span></div>
+</div>
+<p class="say">For aggregations: add a random suffix, aggregate twice (salted, then by real key).</p>
+</div>
+</div>
 <h2 id="where-skew-comes-from">Where skew comes from</h2>
 <table>
 <thead>
@@ -249,6 +292,64 @@
 
 <h2 id="skew-when-writing">Skew when writing</h2>
 <p><code>partitionBy("country")</code> with 60% of rows in <code>US</code> makes one huge folder written by few tasks. Options: let <strong>optimize write</strong> bin the data (Lesson 11), use the <code>REBALANCE</code> hint, cap file size with <code>.option("maxRecordsPerFile", 5_000_000)</code>, or partition by something more even (and use clustering for <code>country</code>).</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Two-step salted aggregation for a hot key:</p>
+<div class="highlight"><pre><span></span><code><span class="n">salted</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"salt"</span><span class="p">,</span> <span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">rand</span><span class="p">()</span> <span class="o">*</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"int"</span><span class="p">))</span>
+<span class="n">step1</span> <span class="o">=</span> <span class="n">salted</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"country"</span><span class="p">,</span> <span class="s2">"salt"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"s"</span><span class="p">))</span>   <span class="c1"># spread 10 ways</span>
+<span class="n">step2</span> <span class="o">=</span> <span class="n">step1</span><span class="o">.</span><span class="n">groupBy</span><span class="p">(</span><span class="s2">"country"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"s"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">))</span>            <span class="c1"># combine</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>country</th>
+<th>rows</th>
+<th>max task before</th>
+<th>max task after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IN (hot)</td>
+<td>800 M</td>
+<td>800 M rows in 1 task</td>
+<td>~80 M rows in each of 10 tasks</td>
+</tr>
+<tr>
+<td>others</td>
+<td>10 M each</td>
+<td>small</td>
+<td>small</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raising shuffle partitions to fix skew</td>
+<td>The hot key still lands in one partition</td>
+<td>Salt, split, or broadcast instead</td>
+</tr>
+<tr>
+<td>Ignoring null keys</td>
+<td>Millions of nulls pile into one task</td>
+<td>Filter or handle nulls separately</td>
+</tr>
+<tr>
+<td>Salting a join without exploding the other side</td>
+<td>Wrong (missing) matches</td>
+<td>Replicate the small side for every salt value</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-is-it-skew-easy">1. Is it skew? <span class="tag easy">Easy</span></h4>
@@ -303,6 +404,8 @@
 <li><a href="#step-1-detect-it">Step 1: detect it</a></li>
 <li><a href="#step-2-pick-the-right-fix">Step 2: pick the right fix</a></li>
 <li><a href="#skew-when-writing">Skew when writing</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

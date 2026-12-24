@@ -8,6 +8,34 @@ time: 45 min
 
 This is your workbench for the rest of the section. By the end you'll have a workspace, a Lakehouse, a notebook attached to it, and you'll know exactly which path to use for which kind of read or write.
 
+!!! tip "In plain words"
+    A **Lakehouse** is a folder in OneLake with two drawers: **Files** (any raw files, like a shared
+    drive) and **Tables** (Delta tables that SQL and Power BI understand). A **notebook** is where you
+    write PySpark; attach it to a Lakehouse and that Lakehouse becomes its default place to read and write.
+
+<div class="walk" data-title="Play the flow: setting up your Fabric workbench" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Workspace</span><span class="ar"></span><span class="bx c-ghost">2. Lakehouse</span><span class="ar"></span><span class="bx c-ghost">3. Upload a file</span><span class="ar"></span><span class="bx c-ghost">4. Notebook + attach</span><span class="ar"></span><span class="bx c-ghost">5. Read → write table</span></div><div class="dg-row"><span class="bx c-ghost left"><code>ws-de-learning</code></span></div></div>
+<p class="say" markdown="1">Create a workspace (on a Fabric or trial capacity). Everything else lives inside it.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Workspace</span><span class="ar hot"></span><span class="bx c-yellow">2. Lakehouse</span><span class="ar"></span><span class="bx c-ghost">3. Upload a file</span><span class="ar"></span><span class="bx c-ghost">4. Notebook + attach</span><span class="ar"></span><span class="bx c-ghost">5. Read → write table</span></div><div class="dg-row"><span class="bx c-ghost left"><code>lh_learning → Files/ + Tables/</code></span></div></div>
+<p class="say" markdown="1">Create a Lakehouse. You get a **Files** area for raw data and a **Tables** area for Delta tables, plus a SQL analytics endpoint.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Workspace</span><span class="ar"></span><span class="bx c-green">2. Lakehouse</span><span class="ar hot"></span><span class="bx c-yellow">3. Upload a file</span><span class="ar"></span><span class="bx c-ghost">4. Notebook + attach</span><span class="ar"></span><span class="bx c-ghost">5. Read → write table</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Files/raw/orders.csv</code></span></div></div>
+<p class="say" markdown="1">Upload a CSV to Files. It's just a file; nothing is a table yet.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Workspace</span><span class="ar"></span><span class="bx c-green">2. Lakehouse</span><span class="ar"></span><span class="bx c-green">3. Upload a file</span><span class="ar hot"></span><span class="bx c-yellow">4. Notebook + attach</span><span class="ar"></span><span class="bx c-ghost">5. Read → write table</span></div><div class="dg-row"><span class="bx c-ghost left"><code>default lakehouse = lh_learning</code></span></div></div>
+<p class="say" markdown="1">Create a notebook and attach the Lakehouse. Relative paths like `Files/...` now point to it.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Workspace</span><span class="ar"></span><span class="bx c-green">2. Lakehouse</span><span class="ar"></span><span class="bx c-green">3. Upload a file</span><span class="ar"></span><span class="bx c-green">4. Notebook + attach</span><span class="ar hot"></span><span class="bx c-yellow">5. Read → write table</span></div><div class="dg-row"><span class="bx c-ghost left"><code>spark.read.csv('Files/raw/orders.csv').write.saveAsTable('orders')</code></span></div></div>
+<p class="say" markdown="1">Read the file and save it as a Delta table. It appears under **Tables** and is instantly queryable with SQL.</p>
+</div>
+</div>
+
 ## The pieces of Fabric you'll touch
 
 <div class="dg">
@@ -196,6 +224,35 @@ Refresh the Lakehouse explorer: `orders_demo` appears under **Tables → dbo**. 
 - **Schedule**: notebook toolbar → *Run → Schedule*. Good for simple jobs.
 - **Pipeline**: add a *Notebook* activity in a Data pipeline to chain steps, pass parameters, retry on failure and alert (Section 4).
 - **Spark job definition**: run a `.py` file as a batch job (no notebook UI); uses ABFS paths.
+
+## Worked example
+
+Your first real cell, with what you should see:
+
+```python
+df = (spark.read.option("header", True).option("inferSchema", True)
+        .csv("Files/raw/orders.csv"))
+print(df.count(), "rows")          # 4 rows
+df.write.mode("overwrite").format("delta").saveAsTable("bronze_orders")
+display(spark.sql("SELECT status, COUNT(*) n FROM bronze_orders GROUP BY status"))
+```
+
+| status | n |
+|---|---|
+| paid | 3 |
+| refunded | 1 |
+
+Refresh the Lakehouse explorer: `bronze_orders` now sits under **Tables** with a small triangle icon (Delta).
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| No default lakehouse attached | `Files/...` paths fail with "path not found" | Attach a Lakehouse in the notebook's explorer, or use the full `abfss://` path |
+| Saving tables with spaces or capitals in names | Names are awkward in SQL and some tools | Use lower_snake_case: `silver_orders` |
+| Putting cleaned data in **Files** as Parquet | It's not a table: no SQL endpoint, no Direct Lake | Write Delta tables with `saveAsTable` |
+| Leaving sessions running | Your capacity keeps burning CUs | Stop the session when done; scheduled runs stop on their own |
+
 
 ## Practice
 

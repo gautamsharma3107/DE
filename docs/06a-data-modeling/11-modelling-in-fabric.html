@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">📐 Data Modeling › Architectures</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="06a-data-modeling/11-modelling-in-fabric.html"><h1 id="modelling-in-fabric-star-vs-obt-direct-lake-rules-conventions">Modelling in Fabric: star vs OBT, Direct Lake rules, conventions</h1>
 <p>You know the patterns. This lesson is about applying them <strong>in Microsoft Fabric</strong>: where each model lives, when a One Big Table beats a star, the rules a Direct Lake semantic model needs to stay fast, and the naming and data-type conventions that keep a Gold layer tidy.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>In Fabric, the model is only useful if Power BI can read it fast. That means <strong>a clean star in
+Gold</strong>, sensible data types, integer surrogate keys, consistent names, and tables (not views)
+so Direct Lake can load columns straight from the Delta files.</p>
+</div>
+<div class="walk" data-title="Play the flow: Gold model checklist, step by step">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Place it</span><span class="ar"></span><span class="bx c-ghost">2. Shape it</span><span class="ar"></span><span class="bx c-ghost">3. Type it</span><span class="ar"></span><span class="bx c-ghost">4. Name it</span><span class="ar"></span><span class="bx c-ghost">5. Serve it</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Gold in Warehouse (T-SQL) or Lakehouse (Spark)</code></span></div>
+</div>
+<p class="say">Choose by the team's language.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Place it</span><span class="ar hot"></span><span class="bx c-yellow">2. Shape it</span><span class="ar"></span><span class="bx c-ghost">3. Type it</span><span class="ar"></span><span class="bx c-ghost">4. Name it</span><span class="ar"></span><span class="bx c-ghost">5. Serve it</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>star: fact + dims; avoid snowflaking</code></span></div>
+</div>
+<p class="say">Stars beat deeply normalised models for Direct Lake.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Place it</span><span class="ar"></span><span class="bx c-green">2. Shape it</span><span class="ar hot"></span><span class="bx c-yellow">3. Type it</span><span class="ar"></span><span class="bx c-ghost">4. Name it</span><span class="ar"></span><span class="bx c-ghost">5. Serve it</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>BIGINT keys, DECIMAL money, DATE dates</code></span></div>
+</div>
+<p class="say">Small, precise types compress better.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Place it</span><span class="ar"></span><span class="bx c-green">2. Shape it</span><span class="ar"></span><span class="bx c-green">3. Type it</span><span class="ar hot"></span><span class="bx c-yellow">4. Name it</span><span class="ar"></span><span class="bx c-ghost">5. Serve it</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>fact_sales, dim_customer, snake_case</code></span></div>
+</div>
+<p class="say">Consistent names make models self-explanatory.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Place it</span><span class="ar"></span><span class="bx c-green">2. Shape it</span><span class="ar"></span><span class="bx c-green">3. Type it</span><span class="ar"></span><span class="bx c-green">4. Name it</span><span class="ar hot"></span><span class="bx c-yellow">5. Serve it</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Direct Lake semantic model + RLS</code></span></div>
+</div>
+<p class="say">Relationships one-to-many, single direction; security in the model.</p>
+</div>
+</div>
 <h2 id="where-each-layer-lives">Where each layer lives</h2>
 <div class="dg">
 <div class="dg-title">A typical Fabric workspace layout</div>
@@ -237,6 +280,33 @@
 <p class="say">A Direct Lake semantic model on the Gold tables: single-direction 1:N relationships, friendly names, DAX measures, keys hidden. Reports are fast without any import refresh.</p>
 </div>
 </div>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High-cardinality text columns in facts</td>
+<td>Large model, slow visuals</td>
+<td>Move text to dimensions; keep keys/measures in facts</td>
+</tr>
+<tr>
+<td>Views in Gold for Direct Lake</td>
+<td>DirectQuery fallback</td>
+<td>Materialise as tables</td>
+</tr>
+<tr>
+<td>Bi-directional relationships everywhere</td>
+<td>Ambiguous filters, slow</td>
+<td>Single direction unless truly needed</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-fix-the-model-medium">1. Fix the model <span class="tag medium">Medium</span></h4>
@@ -262,6 +332,12 @@
 <p><code>amount DECIMAL(19,4)</code>, <code>order_ts DATETIME2(6)</code>, and <code>customer_name VARCHAR(200)</code> (UTF-8 <code>VARCHAR</code> stores Unicode). Better still, move <code>customer_name</code> out of the fact into <code>dim_customer</code>.</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Gold = star schema of Delta tables.</li>
+<li>Direct Lake rules: tables not views, tidy types, V-Order, limited columns.</li>
+<li>Consistent names and audit columns; security in the semantic model.</li>
+</ul>
 <p>Next: the section project: model an online shop end to end in Fabric.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06a-data-modeling/11-modelling-in-fabric.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06a-data-modeling/10-kimball-inmon-data-vault.html">← Kimball vs Inmon vs Data Vault 2.0</a><a class="next" href="../06a-data-modeling/12-project-online-shop.html">Project: model an online shop end to end in Fabric →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#where-each-layer-lives">Where each layer lives</a></li>
@@ -272,7 +348,9 @@
 <li><a href="#audit-columns-on-every-gold-table">Audit columns on every Gold table</a></li>
 <li><a href="#security-belongs-in-the-model-too">Security belongs in the model too</a></li>
 <li><a href="#watch-a-gold-model-take-shape">Watch a Gold model take shape</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

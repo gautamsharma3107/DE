@@ -8,6 +8,34 @@ time: 40 min
 
 The source databases you extract from and the warehouse you load into are modelled in **opposite** ways, on purpose. Once you understand why, most modelling decisions become obvious.
 
+!!! tip "In plain words"
+    OLTP systems are **cash registers**: many tiny, fast writes, each fact stored once (normalised).
+    OLAP systems are **the monthly report**: few, huge reads that scan millions of rows, so data is
+    flattened into stars to need fewer joins.
+
+<div class="walk" data-title="Play the flow: normalised source → star" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. OLTP tables</span><span class="ar"></span><span class="bx c-ghost">2. Pick the event</span><span class="ar"></span><span class="bx c-ghost">3. Flatten lookups</span><span class="ar"></span><span class="bx c-ghost">4. Flatten again</span><span class="ar"></span><span class="bx c-ghost">5. Star</span></div><div class="dg-row"><span class="bx c-blue">orders</span><span class="bx c-blue">order_items</span><span class="bx c-blue">products</span><span class="bx c-blue">categories</span><span class="bx c-blue">customers</span><span class="bx c-blue">cities</span></div></div>
+<p class="say" markdown="1">Six normalised tables: one fact in one place.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. OLTP tables</span><span class="ar hot"></span><span class="bx c-yellow">2. Pick the event</span><span class="ar"></span><span class="bx c-ghost">3. Flatten lookups</span><span class="ar"></span><span class="bx c-ghost">4. Flatten again</span><span class="ar"></span><span class="bx c-ghost">5. Star</span></div><div class="dg-row"><span class="bx c-ghost left"><code>order line = fact</code></span></div></div>
+<p class="say" markdown="1">The measurable event becomes the fact table.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. OLTP tables</span><span class="ar"></span><span class="bx c-green">2. Pick the event</span><span class="ar hot"></span><span class="bx c-yellow">3. Flatten lookups</span><span class="ar"></span><span class="bx c-ghost">4. Flatten again</span><span class="ar"></span><span class="bx c-ghost">5. Star</span></div><div class="dg-row"><span class="bx c-ghost left"><code>products + categories → dim_product</code></span></div></div>
+<p class="say" markdown="1">Chains of lookups are denormalised into one dimension.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. OLTP tables</span><span class="ar"></span><span class="bx c-green">2. Pick the event</span><span class="ar"></span><span class="bx c-green">3. Flatten lookups</span><span class="ar hot"></span><span class="bx c-yellow">4. Flatten again</span><span class="ar"></span><span class="bx c-ghost">5. Star</span></div><div class="dg-row"><span class="bx c-ghost left"><code>customers + cities → dim_customer</code></span></div></div>
+<p class="say" markdown="1">Same for customers.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. OLTP tables</span><span class="ar"></span><span class="bx c-green">2. Pick the event</span><span class="ar"></span><span class="bx c-green">3. Flatten lookups</span><span class="ar"></span><span class="bx c-green">4. Flatten again</span><span class="ar hot"></span><span class="bx c-yellow">5. Star</span></div><div class="dg-row"><span class="bx c-yellow">fact_sales</span><span class="bx c-green">dim_product</span><span class="bx c-green">dim_customer</span><span class="bx c-green">dim_date</span></div></div>
+<p class="say" markdown="1">One join from the fact to each dimension.</p>
+</div>
+</div>
+
 ## Two kinds of workload
 
 <div class="dg">
@@ -109,6 +137,14 @@ A SQL database in Fabric automatically mirrors its data into OneLake as Delta, s
 - **One Big Table (OBT)**: flattening *everything*, facts included, into one table is popular for ML features and simple dashboards, but it breaks when two facts have different grains. You'll compare OBT and star in [modelling for Fabric](11-modelling-in-fabric.html).
 - **Snowflaking** (keeping a dimension partly normalised) is acceptable when a sub-dimension is shared and huge, but Power BI performs best with a pure star.
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Running analytics on the OLTP DB | Slows the app | Replicate (mirroring) and model for OLAP |
+| Normalising Gold to 3NF | Slow, complex reports | Use a star in Gold |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -145,5 +181,11 @@ FROM customers;</div>
 "Three reasons. **Load:** big analytical scans on the production database slow down the app for real customers. **Shape:** the 3NF model needs many joins and hides business rules (which status means cancelled?), so every analyst re-implements them differently. **History:** the source usually stores only the current state; when a customer moves city the old value is gone. A warehouse copies the data out (in Fabric by mirroring or pipelines), keeps history and remodels it as a star that's fast and consistent."
 </details>
 </div>
+
+## Recap
+
+- OLTP: many small writes, normalised, row storage.
+- OLAP: big scans, denormalised stars, column storage.
+- Fabric: SQL database/mirroring for OLTP sources, Lakehouse/Warehouse for OLAP.
 
 Next: Kimball's four-step method for designing a dimensional model, and the bus matrix.

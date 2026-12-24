@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Running in production</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/11-retries-errors-alerts.html"><h1 id="retries-error-handling-and-alerting">Retries, error handling and alerting</h1>
 <p>Every pipeline fails eventually. Networks blip, APIs throttle, someone renames a column, a file arrives empty. What separates a junior pipeline from a production one is <strong>what happens next</strong>: does it recover by itself? Does it stop before bad data reaches the CEO's dashboard? Does the right person find out, with enough detail to fix it in five minutes?</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Failures come in two kinds: <strong>hiccups</strong> (network blip, throttling) that go away if you try again,
+and <strong>real problems</strong> (bad data, wrong code) that never fix themselves. Retry the hiccups, stop on
+real problems, and always tell a human clearly what broke.</p>
+</div>
+<div class="walk" data-title="Play the flow: what happens when an activity fails">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Activity fails</span><span class="ar"></span><span class="bx c-ghost">2. Retry</span><span class="ar"></span><span class="bx c-ghost">3. Still failing</span><span class="ar"></span><span class="bx c-ghost">4. On-failure path</span><span class="ar"></span><span class="bx c-ghost">5. Pipeline status</span></div>
+<div class="dg-row"><span class="bx c-red">Copy orders ✗ timeout</span></div>
+</div>
+<p class="say">The Copy times out talking to the source.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Activity fails</span><span class="ar hot"></span><span class="bx c-yellow">2. Retry</span><span class="ar"></span><span class="bx c-ghost">3. Still failing</span><span class="ar"></span><span class="bx c-ghost">4. On-failure path</span><span class="ar"></span><span class="bx c-ghost">5. Pipeline status</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>retry 1 of 3, wait 60 s</code></span></div>
+</div>
+<p class="say">The activity's retry policy tries again after the interval.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Activity fails</span><span class="ar"></span><span class="bx c-green">2. Retry</span><span class="ar hot"></span><span class="bx c-yellow">3. Still failing</span><span class="ar"></span><span class="bx c-ghost">4. On-failure path</span><span class="ar"></span><span class="bx c-ghost">5. Pipeline status</span></div>
+<div class="dg-row"><span class="bx c-red">Copy orders ✗ (3 retries used)</span></div>
+</div>
+<p class="say">After all retries the activity is marked Failed.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Activity fails</span><span class="ar"></span><span class="bx c-green">2. Retry</span><span class="ar"></span><span class="bx c-green">3. Still failing</span><span class="ar hot"></span><span class="bx c-yellow">4. On-failure path</span><span class="ar"></span><span class="bx c-ghost">5. Pipeline status</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Copy —On fail→ Log error + Teams message</code></span></div>
+</div>
+<p class="say">A red "on fail" arrow runs the error handler: log the error and alert.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Activity fails</span><span class="ar"></span><span class="bx c-green">2. Retry</span><span class="ar"></span><span class="bx c-green">3. Still failing</span><span class="ar"></span><span class="bx c-green">4. On-failure path</span><span class="ar hot"></span><span class="bx c-yellow">5. Pipeline status</span></div>
+<div class="dg-row"><span class="bx c-red">Pipeline: Failed</span></div>
+</div>
+<p class="say">Make sure the pipeline itself ends as Failed (e.g. with a Fail activity), so monitoring and parents know.</p>
+</div>
+</div>
 <h2 id="two-kinds-of-failure">Two kinds of failure</h2>
 <div class="dg">
 <div class="dg-title">Retry the first kind. Alert on the second.</div>
@@ -290,6 +333,75 @@ Runbook: https://wiki.example.com/runbooks/pl_sales_nightly
 <li>For files, write to a temp folder and <strong>move</strong> on success; a failure path can <strong>Delete</strong> the temp folder.</li>
 <li>Keep watermarks/state updates as the <strong>last</strong> step (Lesson 3).</li>
 </ul>
+<h2 id="worked-example">Worked example</h2>
+<p>The four dependency arrows, with what runs:</p>
+<table>
+<thead>
+<tr>
+<th>Activity A ends</th>
+<th>On success → B</th>
+<th>On fail → C</th>
+<th>On completion → D</th>
+<th>On skip → E</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Succeeded</td>
+<td>runs</td>
+<td>skipped</td>
+<td>runs</td>
+<td>skipped</td>
+</tr>
+<tr>
+<td>Failed</td>
+<td>skipped</td>
+<td>runs</td>
+<td>runs</td>
+<td>skipped</td>
+</tr>
+<tr>
+<td>Skipped</td>
+<td>skipped</td>
+<td>skipped</td>
+<td>skipped</td>
+<td>runs</td>
+</tr>
+</tbody>
+</table>
+<p>Classic trap: one handler activity wired with <strong>On fail</strong> from <em>both</em> A and B only runs when <strong>both</strong> fail (arrows are AND-ed). Use one handler per activity, or a parent pipeline that catches the child's failure.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Retrying everything 10 times</td>
+<td>Bad-data failures take an hour to alert</td>
+<td>Retry only transient errors; 2–3 retries with a delay</td>
+</tr>
+<tr>
+<td>Error handler that "swallows" the failure</td>
+<td>Pipeline shows green while data is missing</td>
+<td>End the handler with a Fail activity</td>
+</tr>
+<tr>
+<td>Alerts with no context</td>
+<td>"Pipeline failed" → 20 minutes of digging</td>
+<td>Include pipeline, activity, run ID, error message and a link</td>
+</tr>
+<tr>
+<td>No timeout set</td>
+<td>A hung activity blocks the whole night (default timeout is long)</td>
+<td>Set a realistic timeout per activity</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-retry-or-not-easy">1. Retry or not? <span class="tag easy">Easy</span></h4>
@@ -332,7 +444,14 @@ Runbook: https://wiki.example.com/runbooks/pl_sales_nightly
 <p>For the flow, I use success arrows for the main path, so downstream steps, especially Gold and the report refresh, are skipped when anything upstream fails; consumers keep yesterday's correct data instead of partial data. At the end I have a generic handler: one dependency from the last activity with 'failure or skipped', which logs the run ID and error to an audit table, posts a Teams message with pipeline, run ID, failing step, error, impact and runbook link, and then a Fail activity so the run stays red.</p>
 <p>Data problems are failures too: notebooks raise exceptions on quality checks, and Fail activities stop the pipeline on empty or suspicious loads. Finally, I monitor freshness separately, because a pipeline that never started never sends a failure alert."</p>
 </details>
-</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/11-retries-errors-alerts.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">← Scheduling, triggers and cron expressions</a><a class="next" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Transient errors: retry. Permanent errors: fail fast.</li>
+<li>Dependency arrows: on success, on fail, on completion, on skip; multiple arrows into one activity are AND-ed.</li>
+<li>A good alert says what, where, when, why and how to start fixing.</li>
+<li>Clean up after failure so the re-run is safe.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/11-retries-errors-alerts.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/10-scheduling-triggers-cron.html">← Scheduling, triggers and cron expressions</a><a class="next" href="../04-etl-orchestration/12-monitoring-logging.html">Monitoring and logging pipelines →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#two-kinds-of-failure">Two kinds of failure</a></li>
 <li><a href="#retries-in-fabric">Retries in Fabric</a></li>
@@ -340,7 +459,10 @@ Runbook: https://wiki.example.com/runbooks/pl_sales_nightly
 <li><a href="#writing-good-error-messages">Writing good error messages</a></li>
 <li><a href="#alerting-telling-the-right-human">Alerting: telling the right human</a></li>
 <li><a href="#cleaning-up-after-failure">Cleaning up after failure</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

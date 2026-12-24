@@ -12,6 +12,34 @@ Skew is the #1 reason a job "gets stuck at 199/200 tasks".
 
 <div class="viz" data-viz="task-slots" data-title="Skew: one task holds up the stage (pick the third mode)"></div>
 
+!!! tip "In plain words"
+    Skew is a **checkout queue problem**: 199 tills have 2 customers each and one till has 400.
+    Everyone waits for that one till. In Spark, one hot key (like a `null` customer or one giant
+    country) puts most rows into one partition.
+
+<div class="walk" data-title="Play the flow: detect and fix skew" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Symptom</span><span class="ar"></span><span class="bx c-ghost">2. Find the key</span><span class="ar"></span><span class="bx c-ghost">3. Quick fixes</span><span class="ar"></span><span class="bx c-ghost">4. AQE skew join</span><span class="ar"></span><span class="bx c-ghost">5. Salting</span></div><div class="dg-row"><span class="bx c-green">199 tasks: 40 s</span><span class="bx c-red">1 task: 22 min</span></div></div>
+<p class="say" markdown="1">Stage stuck at 199/200 tasks.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Symptom</span><span class="ar hot"></span><span class="bx c-yellow">2. Find the key</span><span class="ar"></span><span class="bx c-ghost">3. Quick fixes</span><span class="ar"></span><span class="bx c-ghost">4. AQE skew join</span><span class="ar"></span><span class="bx c-ghost">5. Salting</span></div><div class="dg-row"><span class="bx c-ghost left"><code>df.groupBy('cust_id').count().orderBy(desc('count'))</code></span></div></div>
+<p class="say" markdown="1">Count rows per key: one key has 40% of rows (often null or a default).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Symptom</span><span class="ar"></span><span class="bx c-green">2. Find the key</span><span class="ar hot"></span><span class="bx c-yellow">3. Quick fixes</span><span class="ar"></span><span class="bx c-ghost">4. AQE skew join</span><span class="ar"></span><span class="bx c-ghost">5. Salting</span></div><div class="dg-row"><span class="bx c-ghost left"><code>filter nulls out; broadcast the small side</code></span></div></div>
+<p class="say" markdown="1">Nulls never match in joins: handle them separately. Broadcast avoids shuffling the skewed side.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Symptom</span><span class="ar"></span><span class="bx c-green">2. Find the key</span><span class="ar"></span><span class="bx c-green">3. Quick fixes</span><span class="ar hot"></span><span class="bx c-yellow">4. AQE skew join</span><span class="ar"></span><span class="bx c-ghost">5. Salting</span></div><div class="dg-row"><span class="bx c-ghost left"><code>spark.sql.adaptive.skewJoin.enabled=true</code></span></div></div>
+<p class="say" markdown="1">AQE splits oversized join partitions automatically.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Symptom</span><span class="ar"></span><span class="bx c-green">2. Find the key</span><span class="ar"></span><span class="bx c-green">3. Quick fixes</span><span class="ar"></span><span class="bx c-green">4. AQE skew join</span><span class="ar hot"></span><span class="bx c-yellow">5. Salting</span></div><div class="dg-row"><span class="bx c-ghost left"><code>key + '_' + (rand()*10).cast('int')</code></span></div></div>
+<p class="say" markdown="1">For aggregations: add a random suffix, aggregate twice (salted, then by real key).</p>
+</div>
+</div>
+
 ## Where skew comes from
 
 | Source | Example | Why it skews |
@@ -188,6 +216,30 @@ joined = hot.unionByName(rest)
 ## Skew when writing
 
 `partitionBy("country")` with 60% of rows in `US` makes one huge folder written by few tasks. Options: let **optimize write** bin the data (Lesson 11), use the `REBALANCE` hint, cap file size with `.option("maxRecordsPerFile", 5_000_000)`, or partition by something more even (and use clustering for `country`).
+
+## Worked example
+
+Two-step salted aggregation for a hot key:
+
+```python
+salted = events.withColumn("salt", (F.rand() * 10).cast("int"))
+step1 = salted.groupBy("country", "salt").agg(F.sum("amount").alias("s"))   # spread 10 ways
+step2 = step1.groupBy("country").agg(F.sum("s").alias("amount"))            # combine
+```
+
+| country | rows | max task before | max task after |
+|---|---|---|---|
+| IN (hot) | 800 M | 800 M rows in 1 task | ~80 M rows in each of 10 tasks |
+| others | 10 M each | small | small |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Raising shuffle partitions to fix skew | The hot key still lands in one partition | Salt, split, or broadcast instead |
+| Ignoring null keys | Millions of nulls pile into one task | Filter or handle nulls separately |
+| Salting a join without exploding the other side | Wrong (missing) matches | Replicate the small side for every salt value |
+
 
 ## Practice
 

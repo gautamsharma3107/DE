@@ -8,6 +8,34 @@ time: 50 min
 
 Alerts tell you something broke. **Monitoring** tells you everything else: what ran, how long it took, whether it's getting slower, how much data moved, and whether the data people use is fresh. Good monitoring turns "the dashboard looks wrong, can you check?" into "we spotted the slowdown on Tuesday and fixed it before anyone noticed".
 
+!!! tip "In plain words"
+    Alerts are the smoke alarm; monitoring is the **dashboard on the car**: speed, fuel, engine
+    temperature. It shows how long runs take, how much data moved, and whether the data is fresh,
+    so you notice trouble before it becomes a failure.
+
+<div class="walk" data-title="Play the flow: building a run log" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Run starts</span><span class="ar"></span><span class="bx c-ghost">2. Activities report</span><span class="ar"></span><span class="bx c-ghost">3. Run ends</span><span class="ar"></span><span class="bx c-ghost">4. Query trends</span><span class="ar"></span><span class="bx c-ghost">5. Freshness check</span></div><div class="dg-row"><span class="bx c-ghost left"><code>INSERT run_log(run_id, pipeline, start_ts, status='running')</code></span></div></div>
+<p class="say" markdown="1">Each run writes a row when it starts.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run starts</span><span class="ar hot"></span><span class="bx c-yellow">2. Activities report</span><span class="ar"></span><span class="bx c-ghost">3. Run ends</span><span class="ar"></span><span class="bx c-ghost">4. Query trends</span><span class="ar"></span><span class="bx c-ghost">5. Freshness check</span></div><div class="dg-row"><span class="bx c-ghost left"><code>rows_copied = 50,412; duration = 72 s</code></span></div></div>
+<p class="say" markdown="1">Capture rows and durations from activity outputs.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run starts</span><span class="ar"></span><span class="bx c-green">2. Activities report</span><span class="ar hot"></span><span class="bx c-yellow">3. Run ends</span><span class="ar"></span><span class="bx c-ghost">4. Query trends</span><span class="ar"></span><span class="bx c-ghost">5. Freshness check</span></div><div class="dg-row"><span class="bx c-ghost left"><code>UPDATE run_log SET status='succeeded', end_ts=...</code></span></div></div>
+<p class="say" markdown="1">Write the final status and metrics.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run starts</span><span class="ar"></span><span class="bx c-green">2. Activities report</span><span class="ar"></span><span class="bx c-green">3. Run ends</span><span class="ar hot"></span><span class="bx c-yellow">4. Query trends</span><span class="ar"></span><span class="bx c-ghost">5. Freshness check</span></div><div class="dg-row"><span class="bx c-ghost left"><code>avg duration last 30 days vs today</code></span></div></div>
+<p class="say" markdown="1">SQL on the log reveals slowdowns and odd row counts.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Run starts</span><span class="ar"></span><span class="bx c-green">2. Activities report</span><span class="ar"></span><span class="bx c-green">3. Run ends</span><span class="ar"></span><span class="bx c-green">4. Query trends</span><span class="ar hot"></span><span class="bx c-yellow">5. Freshness check</span></div><div class="dg-row"><span class="bx c-yellow">gold_sales last updated 26 h ago > 24 h SLA</span></div></div>
+<p class="say" markdown="1">Monitor the data itself: alert when a table is older than its SLA.</p>
+</div>
+</div>
+
 ## Four questions monitoring must answer
 
 <div class="dg">
@@ -214,6 +242,29 @@ log.info("table=%s after_dedupe=%d quarantined=%d", table_name, clean.count(), b
 5. Freshness checks run independently of the pipelines they watch.
 6. A weekly look at duration trends and capacity usage, before small slowdowns become missed SLAs.
 
+## Worked example
+
+A run log after a week, and what it tells you:
+
+| run_date | status | rows | minutes |
+|---|---|---|---|
+| Mar 1 | succeeded | 48,900 | 11 |
+| Mar 2 | succeeded | 50,120 | 12 |
+| Mar 3 | succeeded | 51,004 | 12 |
+| Mar 4 | succeeded | **0** | 3 |
+| Mar 5 | succeeded | 49,870 | **27** |
+
+Mar 4 "succeeded" with 0 rows (source outage, should have alerted). Mar 5 took twice as long (it processed two days, or the source got slower). Neither shows up if you only watch for failures.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Only monitoring failures | Silent 0-row runs and slowdowns go unnoticed | Track rows and durations; alert on anomalies |
+| Logs only in the Monitor hub | History expires and is hard to query | Write your own run log table |
+| No freshness SLA | Nobody knows when data is "late" | Define an SLA per table and check it |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -280,3 +331,9 @@ WHERE  rn = 1 AND n < 0.5 * avg7;
 "At three levels. Jobs: the Monitoring hub and run history for status, Gantt and errors, with alerts on failure and on runs exceeding expected duration. Data: every pipeline writes to a run-log table with run ID, table, period, rows read and written, and status; from it I check volume anomalies against a 7-day baseline, and an independent hourly job checks freshness against each table's SLA, which also catches pipelines that never started. Platform: workspace monitoring in an Eventhouse for KQL trend analysis and the Capacity Metrics app for cost and throttling. Alerts go to a Teams channel with run ID and runbook links, and we review duration trends weekly."
 </details>
 </div>
+
+## Recap
+
+- Monitoring answers: did it run, how long, how much data, is the data fresh?
+- Fabric Monitor hub shows runs; your own run-log table gives history and trends.
+- Monitor data freshness, not just job status.

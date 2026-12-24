@@ -28,6 +28,70 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">📐 Data Modeling › Dimensional modelling</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="06a-data-modeling/04-kimball-four-steps-bus-matrix.html"><h1 id="kimballs-4-steps-the-bus-matrix-conformed-dimensions">Kimball's 4 steps, the bus matrix &amp; conformed dimensions</h1>
 <p>Ralph Kimball's <em>The Data Warehouse Toolkit</em> gave the industry a simple, repeatable recipe for designing a dimensional model. Nearly every Power BI and Fabric Gold layer is built this way, and "walk me through how you'd design a star schema" is one of the most common data engineering interview questions. This lesson gives you the recipe and the planning tool (the <strong>bus matrix</strong>) that keeps many stars consistent.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Kimball's method is a <strong>four-question recipe</strong>: Which business process? What is one row? Who/what/
+when/where describes it? What numbers do we measure? Answer them in that order and the star schema
+practically designs itself.</p>
+</div>
+<div class="walk" data-title="Play the flow: the four steps">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. 1. Process</span><span class="ar"></span><span class="bx c-ghost">2. 2. Grain</span><span class="ar"></span><span class="bx c-ghost">3. 3. Dimensions</span><span class="ar"></span><span class="bx c-ghost">4. 4. Facts</span><span class="ar"></span><span class="bx c-ghost">5. Bus matrix</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>retail sales</code></span></div>
+</div>
+<p class="say">Pick one business process (an event the business measures).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. 1. Process</span><span class="ar hot"></span><span class="bx c-yellow">2. 2. Grain</span><span class="ar"></span><span class="bx c-ghost">3. 3. Dimensions</span><span class="ar"></span><span class="bx c-ghost">4. 4. Facts</span><span class="ar"></span><span class="bx c-ghost">5. Bus matrix</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>one row per product per receipt line</code></span></div>
+</div>
+<p class="say">State exactly what one fact row means. Most important step.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. 1. Process</span><span class="ar"></span><span class="bx c-green">2. 2. Grain</span><span class="ar hot"></span><span class="bx c-yellow">3. 3. Dimensions</span><span class="ar"></span><span class="bx c-ghost">4. 4. Facts</span><span class="ar"></span><span class="bx c-ghost">5. Bus matrix</span></div>
+<div class="dg-row"><span class="bx c-green">date</span><span class="bx c-green">store</span><span class="bx c-green">product</span><span class="bx c-green">promotion</span></div>
+</div>
+<p class="say">Who, what, when, where, why, how: descriptive context.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. 1. Process</span><span class="ar"></span><span class="bx c-green">2. 2. Grain</span><span class="ar"></span><span class="bx c-green">3. 3. Dimensions</span><span class="ar hot"></span><span class="bx c-yellow">4. 4. Facts</span><span class="ar"></span><span class="bx c-ghost">5. Bus matrix</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>quantity, sales_amount, discount_amount</code></span></div>
+</div>
+<p class="say">Numeric measures true at that grain.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. 1. Process</span><span class="ar"></span><span class="bx c-green">2. 2. Grain</span><span class="ar"></span><span class="bx c-green">3. 3. Dimensions</span><span class="ar"></span><span class="bx c-green">4. 4. Facts</span><span class="ar hot"></span><span class="bx c-yellow">5. Bus matrix</span></div>
+<div class="dg-row nowrap">
+<table class="dt">
+<tr>
+<th>process</th>
+<th>date</th>
+<th>product</th>
+<th>store</th>
+</tr>
+<tr>
+<td>sales</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>inventory</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Repeat per process; shared (conformed) dimensions tie stars together.</p>
+</div>
+</div>
 <h2 id="the-four-steps">The four steps</h2>
 <div class="dg">
 <div class="dg-title">Kimball's dimensional design process</div>
@@ -170,6 +234,33 @@
 </tr>
 </tbody>
 </table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Choosing dimensions before the grain</td>
+<td>Facts that don't fit the rows</td>
+<td>Declare the grain first</td>
+</tr>
+<tr>
+<td>Grain too coarse (daily totals)</td>
+<td>Can't answer detailed questions later</td>
+<td>Use the most atomic grain available</td>
+</tr>
+<tr>
+<td>Each team builds its own dim_customer</td>
+<td>Numbers don't agree across reports</td>
+<td>Conformed dimensions shared via the bus matrix</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-fix-the-grain-easy">1. Fix the grain <span class="tag easy">Easy</span></h4>
@@ -263,6 +354,12 @@
 <p>"I follow Kimball's four steps. First I pick one business process with the stakeholders, say online orders. Second I declare the grain, as atomic as possible: one row per order line. Third I find the dimensions by asking who, what, when, where and how about one row: customer, product, date, channel, promotion. Fourth I add the facts that are true at that grain: quantity, net amount, discount. I check every dimension is single-valued at the grain, put different-grain numbers in their own fact, and plan conformed dimensions with a bus matrix so later stars (returns, inventory) share date, product and customer. In Fabric I'd build it in the Gold warehouse and expose it through a Direct Lake semantic model."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Process → grain → dimensions → facts.</li>
+<li>Atomic grain gives the most flexibility.</li>
+<li>Bus matrix plans many stars; conformed dimensions keep numbers consistent.</li>
+</ul>
 <p>Next: the four kinds of fact table and how additive each measure is.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06a-data-modeling/04-kimball-four-steps-bus-matrix.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06a-data-modeling/03-oltp-vs-olap.html">← OLTP vs OLAP: normalised vs dimensional</a><a class="next" href="../06a-data-modeling/05-fact-table-types.html">Fact table types &amp; additivity →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-four-steps">The four steps</a></li>
@@ -271,7 +368,9 @@
 <li><a href="#conformed-dimensions-why-numbers-agree">Conformed dimensions: why numbers agree</a></li>
 <li><a href="#where-this-lives-in-fabric">Where this lives in Fabric</a></li>
 <li><a href="#gathering-requirements-questions-to-ask">Gathering requirements: questions to ask</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

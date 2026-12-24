@@ -8,6 +8,34 @@ time: 45 min
 
 These three words appear in almost every data engineering job post. They are not three products; they are three **designs** for storing analytics data. Each design was invented to fix the problems of the previous one, so the easiest way to understand them is as a story.
 
+!!! tip "In plain words"
+    A **warehouse** is a tidy supermarket: everything labelled and shelved, but only what fits the
+    shelves. A **lake** is a giant storeroom: anything fits, but it's hard to find or trust things. A
+    **lakehouse** is the storeroom with the supermarket's labels and checkout rules added on top.
+
+<div class="walk" data-title="Play the flow: how the designs evolved" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. App database</span><span class="ar"></span><span class="bx c-ghost">2. Warehouse</span><span class="ar"></span><span class="bx c-ghost">3. Lake</span><span class="ar"></span><span class="bx c-ghost">4. Problems of two systems</span><span class="ar"></span><span class="bx c-ghost">5. Lakehouse</span></div><div class="dg-row"><span class="bx c-ghost left"><code>OLTP: fast single-row writes</code></span></div></div>
+<p class="say" markdown="1">Running reports on the live app DB slows the app down.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. App database</span><span class="ar hot"></span><span class="bx c-yellow">2. Warehouse</span><span class="ar"></span><span class="bx c-ghost">3. Lake</span><span class="ar"></span><span class="bx c-ghost">4. Problems of two systems</span><span class="ar"></span><span class="bx c-ghost">5. Lakehouse</span></div><div class="dg-row"><span class="bx c-ghost left"><code>schema-on-write, SQL, ACID, expensive storage</code></span></div></div>
+<p class="say" markdown="1">Copy data into a separate, structured analytics database.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. App database</span><span class="ar"></span><span class="bx c-green">2. Warehouse</span><span class="ar hot"></span><span class="bx c-yellow">3. Lake</span><span class="ar"></span><span class="bx c-ghost">4. Problems of two systems</span><span class="ar"></span><span class="bx c-ghost">5. Lakehouse</span></div><div class="dg-row"><span class="bx c-ghost left"><code>cheap object storage, any file, schema-on-read</code></span></div></div>
+<p class="say" markdown="1">Store everything cheaply, including images and logs, but no transactions or quality.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. App database</span><span class="ar"></span><span class="bx c-green">2. Warehouse</span><span class="ar"></span><span class="bx c-green">3. Lake</span><span class="ar hot"></span><span class="bx c-yellow">4. Problems of two systems</span><span class="ar"></span><span class="bx c-ghost">5. Lakehouse</span></div><div class="dg-row"><span class="bx c-red">lake for ML</span><span class="bx c-red">warehouse for BI</span><span class="bx c-red">copies + drift</span></div></div>
+<p class="say" markdown="1">Many companies ran both, with copying and inconsistency.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. App database</span><span class="ar"></span><span class="bx c-green">2. Warehouse</span><span class="ar"></span><span class="bx c-green">3. Lake</span><span class="ar"></span><span class="bx c-green">4. Problems of two systems</span><span class="ar hot"></span><span class="bx c-yellow">5. Lakehouse</span></div><div class="dg-row"><span class="bx c-ghost left"><code>open files (Delta) + transaction log + SQL</code></span></div></div>
+<p class="say" markdown="1">Keep cheap open storage, add ACID tables and SQL on top: one copy for BI and ML.</p>
+</div>
+</div>
+
 ## Step 0: why not just query the app's database?
 
 An online shop's orders database (OLTP) is tuned to do tiny things very fast: insert one order, update one row, read one customer. Analytics asks the opposite: read **millions** of rows but only **a few columns**, then aggregate.
@@ -144,6 +172,14 @@ The lakehouse gives you:
 
 **Schema-on-write vs schema-on-read.** On write: the table rejects data that doesn't match its columns. On read: files are stored as-is and structure is applied when you query. Lakehouses do schema-on-read in Bronze/Files and schema-on-write in Silver/Gold tables.
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Calling any folder of Parquet a lakehouse | No ACID, no schema enforcement | A lakehouse needs a table format (Delta/Iceberg) with a log |
+| Saying warehouses are obsolete | Wrong: warehouses still fit T-SQL teams | Fabric has both, on the same storage |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -185,5 +221,11 @@ Answer in 4–5 sentences as you would in an interview.
 "A lakehouse stores data as open columnar files, usually Parquet, in cheap object storage like a data lake, but adds a transaction log through an open table format such as Delta Lake or Iceberg. The log gives warehouse features on top of those files: ACID transactions, UPDATE/DELETE/MERGE, schema enforcement and time travel. Because it's one open copy, Spark, SQL engines and BI tools all query the same tables, so we avoid the old two-tier setup of a lake plus a separate warehouse. In Microsoft Fabric, OneLake is that storage and every Lakehouse and Warehouse table is a Delta table, which is why Power BI can read them directly with Direct Lake."
 </details>
 </div>
+
+## Recap
+
+- Warehouse: structured, SQL, ACID. Lake: cheap, any format, little control.
+- Lakehouse: open table format on cheap storage, adding ACID, schema and SQL.
+- Fabric Lakehouse and Warehouse both store Delta in OneLake.
 
 Next: open up a Delta table and see exactly how the transaction log works.

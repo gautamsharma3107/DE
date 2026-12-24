@@ -28,6 +28,50 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Spark Foundations</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="03-pyspark/02-spark-architecture.html"><h1 id="how-spark-works-and-how-it-runs-in-fabric">How Spark works (and how it runs in Fabric)</h1>
 <p>Before writing PySpark, it pays to know what happens when you press <strong>Run</strong>. Most "why is my job slow?" and "why did it run out of memory?" questions are answered by the ideas on this page.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Think of a restaurant kitchen. The <strong>driver</strong> is the head chef who reads the order and splits it
+into jobs. The <strong>executors</strong> are cooks at different stations, each working on their own share of
+the ingredients (a <strong>partition</strong>). If two cooks need to swap ingredients (a <strong>shuffle</strong>), everyone
+has to wait for the swap, which is why shuffles are slow.</p>
+</div>
+<div class="walk" data-title="Play the flow: what happens when you press Run">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Driver builds plan</span><span class="ar"></span><span class="bx c-ghost">2. Split into stages</span><span class="ar"></span><span class="bx c-ghost">3. Tasks to executors</span><span class="ar"></span><span class="bx c-ghost">4. Shuffle exchange</span><span class="ar"></span><span class="bx c-ghost">5. Result to driver</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>df.groupBy('city').count()</code></span></div>
+</div>
+<p class="say">Your code runs on the <strong>driver</strong>. It builds a logical plan and Catalyst optimises it.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Driver builds plan</span><span class="ar hot"></span><span class="bx c-yellow">2. Split into stages</span><span class="ar"></span><span class="bx c-ghost">3. Tasks to executors</span><span class="ar"></span><span class="bx c-ghost">4. Shuffle exchange</span><span class="ar"></span><span class="bx c-ghost">5. Result to driver</span></div>
+<div class="dg-row"><span class="bx c-blue">Stage 1: read + partial count</span><span class="ar">shuffle</span><span class="bx c-blue">Stage 2: final count</span></div>
+</div>
+<p class="say">Every <strong>wide</strong> operation (groupBy, join) needs a shuffle, and each shuffle cuts the job into a new <strong>stage</strong>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Driver builds plan</span><span class="ar"></span><span class="bx c-green">2. Split into stages</span><span class="ar hot"></span><span class="bx c-yellow">3. Tasks to executors</span><span class="ar"></span><span class="bx c-ghost">4. Shuffle exchange</span><span class="ar"></span><span class="bx c-ghost">5. Result to driver</span></div>
+<div class="dg-row"><span class="bx c-purple">task p0</span><span class="bx c-purple">task p1</span><span class="bx c-purple">task p2</span><span class="bx c-purple">task p3</span></div>
+</div>
+<p class="say">Each stage becomes one <strong>task per partition</strong>. Executors run tasks in parallel, one per core.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Driver builds plan</span><span class="ar"></span><span class="bx c-green">2. Split into stages</span><span class="ar"></span><span class="bx c-green">3. Tasks to executors</span><span class="ar hot"></span><span class="bx c-yellow">4. Shuffle exchange</span><span class="ar"></span><span class="bx c-ghost">5. Result to driver</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>rows with the same city → same executor</code></span></div>
+</div>
+<p class="say">Between stages, executors write their output to disk and others fetch it over the network so equal keys meet.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Driver builds plan</span><span class="ar"></span><span class="bx c-green">2. Split into stages</span><span class="ar"></span><span class="bx c-green">3. Tasks to executors</span><span class="ar"></span><span class="bx c-green">4. Shuffle exchange</span><span class="ar hot"></span><span class="bx c-yellow">5. Result to driver</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>+------+-----+ |  city|count|</code></span></div>
+</div>
+<p class="say">Final tasks finish, and the small result goes back to the driver (for <code>show</code>) or is written to storage (for <code>write</code>).</p>
+</div>
+</div>
 <h2 id="why-one-computer-isnt-enough">Why one computer isn't enough</h2>
 <p>Your laptop has maybe 8 CPU cores and 16 GB of memory. A company's sales history might be 2 TB. With pandas you would have to load it all into memory, which is impossible. Even if it fit, one core would read it row by row.</p>
 <p>Spark solves two problems at once:</p>
@@ -282,6 +326,47 @@ Each partition is processed by a separate CPU core at the same time. 100 cores �
 <li><strong>Shuffle read/write</strong> columns show how much data crossed the network.</li>
 <li>A stage where one task takes 10× longer than the others means <strong>data skew</strong> (Lesson 15 explains how to fix it).</li>
 </ol>
+<h2 id="worked-example">Worked example</h2>
+<p>A 1 GB CSV with Fabric's default settings:</p>
+<ol>
+<li>The file is read in ~128 MB pieces → <strong>8 partitions</strong> → stage 1 has <strong>8 tasks</strong>.</li>
+<li><code>groupBy("city").count()</code> does a partial count inside each task, then <strong>shuffles</strong>.</li>
+<li>Stage 2 has <code>spark.sql.shuffle.partitions</code> tasks (200 by default; AQE coalesces most of the empty ones).</li>
+<li>With a Starter Pool of 2 executors × 4 cores = 8 cores, all 8 read tasks run at once: stage 1 is one "wave".</li>
+</ol>
+<p>So <code>df.groupBy("city").count().show()</code> = <strong>1 job, 2 stages, 8 + (few) tasks</strong>, which is exactly what the Spark UI will show you.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thinking more partitions is always faster</td>
+<td>Thousands of tiny tasks spend more time scheduling than working</td>
+<td>Aim for partitions of roughly 100–200 MB</td>
+</tr>
+<tr>
+<td>Running heavy Python logic on the driver</td>
+<td>Executors sit idle while one machine struggles</td>
+<td>Express logic as DataFrame operations so it runs on executors</td>
+</tr>
+<tr>
+<td>Ignoring the number of stages</td>
+<td>Every extra shuffle adds disk + network cost</td>
+<td>Check <code>explain()</code> for <code>Exchange</code> nodes and remove unneeded wide operations</td>
+</tr>
+<tr>
+<td>Assuming one slow task means a slow cluster</td>
+<td>You add capacity but the job stays slow</td>
+<td>Look for <strong>skew</strong>: one partition much bigger than the rest (Section 5)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-narrow-or-wide-easy">1. Narrow or wide? <span class="tag easy">Easy</span></h4>
@@ -351,6 +436,8 @@ Wide (shuffle): <code>groupBy().count()</code>, <code>orderBy</code>, <code>dist
 <li><a href="#the-dag-and-the-catalyst-optimizer">The DAG and the Catalyst optimizer</a></li>
 <li><a href="#how-this-maps-to-microsoft-fabric">How this maps to Microsoft Fabric</a></li>
 <li><a href="#reading-the-spark-ui-first-look">Reading the Spark UI (first look)</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

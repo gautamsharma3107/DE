@@ -8,6 +8,12 @@ time: 25 min
 
 Joins put tables **side by side** (more columns). Set operations stack results **on top of each other** (more rows).
 
+<div class="keyidea" markdown="1">
+**In plain English:** JOIN puts tables *side by side*. Set operations put query results *on top of each other*. UNION stacks them, INTERSECT keeps what's in both, and EXCEPT keeps what's in the first but not the second.
+
+**By the end you can:** combine results from several sources, remove or keep duplicates on purpose, and use EXCEPT to reconcile two tables.
+</div>
+
 <div class="dg">
 <div class="dg-row top">
 <div class="dg-col"><span class="dg-label">JOIN: side by side (more columns)</span><div class="dg-row nowrap"><table class="dt"><tr><th>A.id</th><th>A.name</th></tr><tr class="hl-b"><td>1</td><td>x</td></tr></table><table class="dt"><tr><th>B.city</th></tr><tr class="hl-y"><td>Pune</td></tr></table></div></div>
@@ -16,6 +22,33 @@ Joins put tables **side by side** (more columns). Set operations stack results *
 </div>
 
 Rules: both queries must have the **same number of columns** with compatible types. Column names come from the first query.
+
+## Watch the set operations
+
+Same two inputs, four different operators.
+
+<div class="walk" data-title="Stacking two lists of cities" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-blue">two inputs</span><span class="ar"></span><span class="bx round c-ghost">UNION ALL</span><span class="ar"></span><span class="bx round c-ghost">UNION</span><span class="ar"></span><span class="bx round c-ghost">INTERSECT</span><span class="ar"></span><span class="bx round c-ghost">EXCEPT</span></div><div class="dg-row top"><table class="dt"><caption>customer cities</caption><tr><th>city</th></tr><tr class="hl-y"><td>Mumbai</td></tr><tr class="hl-y"><td>Delhi</td></tr><tr class="hl-y"><td>Bengaluru</td></tr><tr><td>Hyderabad</td></tr><tr class="hl-y"><td>Pune</td></tr><tr><td>Chennai</td></tr><tr class="hl-y"><td>Delhi</td></tr></table><table class="dt"><caption>office cities</caption><tr><th>city</th></tr><tr class="hl-y"><td>Bengaluru</td></tr><tr class="hl-y"><td>Pune</td></tr><tr class="hl-y"><td>Mumbai</td></tr><tr class="hl-y"><td>Delhi</td></tr></table></div></div>
+<p class="say" markdown="1">Two queries with the <b>same number of columns</b>: cities where we have customers, and cities where we have offices. Yellow cities appear in both lists.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">two inputs</span><span class="ar"></span><span class="bx round c-blue">UNION ALL</span><span class="ar"></span><span class="bx round c-ghost">UNION</span><span class="ar"></span><span class="bx round c-ghost">INTERSECT</span><span class="ar"></span><span class="bx round c-ghost">EXCEPT</span></div><div class="dg-row top nowrap"><table class="dt"><caption>UNION ALL: 11 rows</caption><tr><th>city</th></tr><tr class="hl-y"><td>Mumbai</td></tr><tr class="hl-y"><td>Delhi</td></tr><tr class="hl-y"><td>Bengaluru</td></tr><tr><td>Hyderabad</td></tr><tr class="hl-y"><td>Pune</td></tr><tr><td>Chennai</td></tr><tr class="hl-y"><td>Delhi</td></tr><tr class="hl-y"><td>Bengaluru</td></tr><tr class="hl-y"><td>Pune</td></tr><tr class="hl-y"><td>Mumbai</td></tr><tr class="hl-y"><td>Delhi</td></tr></table></div></div>
+<p class="say" markdown="1"><code>UNION ALL</code> just stacks the second list under the first. Nothing is removed, so duplicates stay. It's the fastest option.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">two inputs</span><span class="ar"></span><span class="bx round c-green">UNION ALL</span><span class="ar"></span><span class="bx round c-blue">UNION</span><span class="ar"></span><span class="bx round c-ghost">INTERSECT</span><span class="ar"></span><span class="bx round c-ghost">EXCEPT</span></div><div class="dg-row top nowrap"><table class="dt"><caption>UNION</caption><tr><th>city</th></tr><tr class="hl-y"><td>Bengaluru</td></tr><tr><td>Chennai</td></tr><tr class="hl-y"><td>Delhi</td></tr><tr><td>Hyderabad</td></tr><tr class="hl-y"><td>Mumbai</td></tr><tr class="hl-y"><td>Pune</td></tr></table></div></div>
+<p class="say" markdown="1"><code>UNION</code> stacks and then removes duplicate rows (like DISTINCT). Delhi was in the customer list twice; now every city appears once.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">two inputs</span><span class="ar"></span><span class="bx round c-green">UNION ALL</span><span class="ar"></span><span class="bx round c-green">UNION</span><span class="ar"></span><span class="bx round c-blue">INTERSECT</span><span class="ar"></span><span class="bx round c-ghost">EXCEPT</span></div><div class="dg-row top nowrap"><table class="dt"><caption>INTERSECT</caption><tr><th>city</th></tr><tr><td>Bengaluru</td></tr><tr><td>Delhi</td></tr><tr><td>Mumbai</td></tr><tr><td>Pune</td></tr></table></div></div>
+<p class="say" markdown="1"><code>INTERSECT</code> keeps only rows found in <b>both</b> lists.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx round c-green">two inputs</span><span class="ar"></span><span class="bx round c-green">UNION ALL</span><span class="ar"></span><span class="bx round c-green">UNION</span><span class="ar"></span><span class="bx round c-green">INTERSECT</span><span class="ar"></span><span class="bx round c-blue">EXCEPT</span></div><div class="dg-row top nowrap"><table class="dt"><caption>EXCEPT</caption><tr><th>city</th></tr><tr><td>Chennai</td></tr><tr><td>Hyderabad</td></tr></table></div></div>
+<p class="say" markdown="1"><code>EXCEPT</code> keeps rows in the first list that are <b>not</b> in the second: customer cities with no office. (Oracle calls it MINUS.) Order matters: swap the queries and you get a different answer.</p>
+</div>
+</div>
 
 ## UNION vs UNION ALL
 
@@ -93,6 +126,75 @@ Run all four operations on the same two tables and watch which rows survive:
 
 <div class="viz" data-viz="sql-setops"></div>
 
+## Common mistakes (and how to fix them)
+
+Every query here really runs. Press **Run** on the wrong version to see the problem, then run the fix. (If you change data, press **Reset DB** afterwards.)
+
+### 1. Different number of columns
+
+Every query in a set operation must return the same number of columns, in a compatible order.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT city FROM customers
+UNION
+SELECT dept_name, location FROM departments;</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT city FROM customers
+UNION
+SELECT location FROM departments;</div>
+
+### 2. Columns in a different order
+
+Columns are matched by **position**, not by name. Swap them and you silently put names in the city column.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT name, city FROM customers
+UNION ALL
+SELECT location, dept_name FROM departments;</div>
+
+**✅ Right:** Keep the same order in every branch:
+
+<div class="sqlplay">SELECT name, city FROM customers
+UNION ALL
+SELECT dept_name, location FROM departments;</div>
+
+### 3. UNION when you meant UNION ALL
+
+UNION removes duplicates, which means sorting or hashing everything, and can delete rows that were genuinely repeated (two identical sales). In pipelines, default to UNION ALL.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT status FROM orders WHERE order_id &lt; 104
+UNION
+SELECT status FROM orders WHERE order_id >= 104;</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT status FROM orders WHERE order_id &lt; 104
+UNION ALL
+SELECT status FROM orders WHERE order_id >= 104;</div>
+
+### 4. ORDER BY in the middle
+
+Only one ORDER BY is allowed, at the very end, and it sorts the combined result.
+
+**❌ Wrong:**
+
+<div class="sqlplay">SELECT city FROM customers ORDER BY city
+UNION
+SELECT location FROM departments;</div>
+
+**✅ Right:**
+
+<div class="sqlplay">SELECT city FROM customers
+UNION
+SELECT location FROM departments
+ORDER BY 1;</div>
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -158,3 +260,32 @@ UNION ALL is needed in case the user name and movie title are the same string.
 - `INTERSECT` = in both; `EXCEPT` = in the first only.
 - Same column count and compatible types; `ORDER BY` goes at the very end.
 - `EXCEPT` both ways is a quick reconciliation test.
+
+### Cheat card
+
+```sql
+q1 UNION ALL q2    -- stack, keep duplicates (fast, default for pipelines)
+q1 UNION     q2    -- stack, remove duplicates
+q1 INTERSECT q2    -- rows in both
+q1 EXCEPT    q2    -- rows in q1 not in q2   (Oracle: MINUS)
+-- same column count, matched by POSITION; one ORDER BY at the end
+```
+
+### Check yourself
+
+Answer in your head first, then open the answer.
+
+<details class="solution" markdown="1"><summary>UNION or UNION ALL for appending yesterday's and today's sales?</summary>
+
+UNION ALL. Two identical sales are still two sales, and it's faster.
+</details>
+
+<details class="solution" markdown="1"><summary>Does a EXCEPT b equal b EXCEPT a?</summary>
+
+No. EXCEPT is directional: rows of the first query missing from the second.
+</details>
+
+<details class="solution" markdown="1"><summary>How are columns matched between the two queries?</summary>
+
+By position, not by name. The first query's names are used for the result.
+</details>

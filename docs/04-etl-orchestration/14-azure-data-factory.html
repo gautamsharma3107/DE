@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Other orchestrators</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/14-azure-data-factory.html"><h1 id="azure-data-factory-and-how-it-maps-to-fabric">Azure Data Factory, and how it maps to Fabric</h1>
 <p><strong>Azure Data Factory (ADF)</strong> is Microsoft's older, standalone cloud data-integration service, and it's still everywhere: thousands of companies run their pipelines on it, and job descriptions ask for it constantly. The good news: Fabric Data Factory is its successor and roughly 90% of the concepts are identical. This lesson teaches ADF <em>through</em> what you already know, so you can work on ADF projects, migrate them, and answer "ADF vs Fabric" in interviews.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Azure Data Factory is Fabric Data Factory's <strong>older sibling</strong>. Same family resemblance (pipelines,
+activities, copy), but ADF lives in your Azure subscription and needs extra wiring: <strong>linked
+services</strong> (connections), <strong>datasets</strong> (pointers to data) and <strong>integration runtimes</strong> (the compute).</p>
+</div>
+<div class="walk" data-title="Play the flow: how a Copy works in ADF">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Linked service</span><span class="ar"></span><span class="bx c-ghost">2. Dataset</span><span class="ar"></span><span class="bx c-ghost">3. Integration runtime</span><span class="ar"></span><span class="bx c-ghost">4. Pipeline activity</span><span class="ar"></span><span class="bx c-ghost">5. Trigger + publish</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>ls_sqlserver: server + auth (Key Vault secret)</code></span></div>
+</div>
+<p class="say">A linked service is the connection string.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Linked service</span><span class="ar hot"></span><span class="bx c-yellow">2. Dataset</span><span class="ar"></span><span class="bx c-ghost">3. Integration runtime</span><span class="ar"></span><span class="bx c-ghost">4. Pipeline activity</span><span class="ar"></span><span class="bx c-ghost">5. Trigger + publish</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>ds_orders: table dbo.Orders on ls_sqlserver</code></span></div>
+</div>
+<p class="say">A dataset points at specific data through a linked service.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Linked service</span><span class="ar"></span><span class="bx c-green">2. Dataset</span><span class="ar hot"></span><span class="bx c-yellow">3. Integration runtime</span><span class="ar"></span><span class="bx c-ghost">4. Pipeline activity</span><span class="ar"></span><span class="bx c-ghost">5. Trigger + publish</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Self-hosted IR on a VM inside the network</code></span></div>
+</div>
+<p class="say">The IR is the compute that actually moves the data (Azure IR, self-hosted, or SSIS IR).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Linked service</span><span class="ar"></span><span class="bx c-green">2. Dataset</span><span class="ar"></span><span class="bx c-green">3. Integration runtime</span><span class="ar hot"></span><span class="bx c-yellow">4. Pipeline activity</span><span class="ar"></span><span class="bx c-ghost">5. Trigger + publish</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Copy: source ds_orders → sink ds_adls_bronze</code></span></div>
+</div>
+<p class="say">The Copy activity uses two datasets.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Linked service</span><span class="ar"></span><span class="bx c-green">2. Dataset</span><span class="ar"></span><span class="bx c-green">3. Integration runtime</span><span class="ar"></span><span class="bx c-green">4. Pipeline activity</span><span class="ar hot"></span><span class="bx c-yellow">5. Trigger + publish</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>schedule / tumbling window / storage event trigger</code></span></div>
+</div>
+<p class="say">Publish from Git to the live factory and attach a trigger.</p>
+</div>
+</div>
 <h2 id="adf-at-a-glance">ADF at a glance</h2>
 <div class="dg">
 <div class="dg-title">ADF building blocks</div>
@@ -290,6 +333,71 @@
 <li><strong>CI/CD:</strong> ARM-template releases → Git integration + deployment pipelines + variable libraries.</li>
 <li><strong>Validate:</strong> run both side by side for a period, compare row counts and totals, then switch off ADF triggers.</li>
 </ol>
+<h2 id="worked-example">Worked example</h2>
+<p>The same ingestion in both tools:</p>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Azure Data Factory</th>
+<th>Fabric Data Factory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connection</td>
+<td>Linked service</td>
+<td>Connection (in Manage connections and gateways)</td>
+</tr>
+<tr>
+<td>Pointer to data</td>
+<td>Dataset</td>
+<td>Set inline in the activity</td>
+</tr>
+<tr>
+<td>Compute for on-prem</td>
+<td>Self-hosted integration runtime</td>
+<td>On-premises data gateway</td>
+</tr>
+<tr>
+<td>Destination</td>
+<td>ADLS Gen2 / Synapse / SQL</td>
+<td>Lakehouse / Warehouse in OneLake</td>
+</tr>
+<tr>
+<td>Deploy</td>
+<td>Git + ARM templates / CI</td>
+<td>Git integration + deployment pipelines</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hard-coding secrets in linked services</td>
+<td>Credentials leak through Git</td>
+<td>Store secrets in Azure Key Vault and reference them</td>
+</tr>
+<tr>
+<td>One dataset per table</td>
+<td>Hundreds of near-identical datasets</td>
+<td>Parameterised datasets (table name as a parameter)</td>
+</tr>
+<tr>
+<td>Assuming every ADF feature exists in Fabric</td>
+<td>Migration surprises (e.g. some triggers, mapping data flows)</td>
+<td>Check the ADF→Fabric feature list before migrating</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-translate-the-vocabulary-easy">1. Translate the vocabulary <span class="tag easy">Easy</span></h4>
@@ -321,7 +429,13 @@
 <summary>Show solution</summary>
 <p>"For a new analytics project where the destination is a lakehouse or warehouse in Fabric, I'd choose Fabric Data Factory: it's the successor, it's integrated with OneLake, notebooks and Power BI, Copy job and Mirroring cover incremental ingestion with little effort, and capacity-based billing is predictable. I'd consider ADF if we need SSIS packages, ADF-specific networking like managed VNet with private endpoints that Fabric doesn't yet match for our sources, or if the company already has a large, healthy ADF estate and no Fabric capacity. Skills transfer either way: pipelines, activities, expressions and patterns are nearly identical, and Fabric's Invoke pipeline can call ADF pipelines during a gradual migration."</p>
 </details>
-</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/14-azure-data-factory.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/13-orchestration-patterns.html">← Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a><a class="next" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>ADF = Azure-hosted predecessor of Fabric Data Factory; same pipeline/activity model.</li>
+<li>ADF extras: linked services, datasets, integration runtimes, ARM-based deployment.</li>
+<li>Fabric removes datasets and IR management and writes straight into OneLake.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/14-azure-data-factory.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/13-orchestration-patterns.html">← Orchestration patterns: fan-out/fan-in, dependencies, SLAs</a><a class="next" href="../04-etl-orchestration/15-apache-airflow.html">Apache Airflow: DAGs, operators, sensors and XComs →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#adf-at-a-glance">ADF at a glance</a></li>
 <li><a href="#datasets-and-linked-services-the-biggest-difference">Datasets and linked services: the biggest difference</a></li>
@@ -331,7 +445,10 @@
 <li><a href="#mapping-data-flows-in-one-paragraph">Mapping data flows in one paragraph</a></li>
 <li><a href="#adf-vs-fabric-data-factory">ADF vs Fabric Data Factory</a></li>
 <li><a href="#migrating-an-adf-pipeline-to-fabric-a-checklist">Migrating an ADF pipeline to Fabric: a checklist</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

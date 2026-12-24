@@ -28,6 +28,49 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🧱 dbt (data build tool) › History &amp; scale</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="06b-dbt/06-incremental-models.html"><h1 id="incremental-models-in-depth">Incremental models in depth</h1>
 <p>When a fact table reaches hundreds of millions of rows, rebuilding it every night wastes hours and capacity. An <strong>incremental model</strong> builds the table once, then on each later run processes <strong>only new or changed rows</strong> and merges them in. It's the most important performance tool in dbt, and the most common source of subtle bugs. This lesson shows both.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>An incremental model <strong>only processes what's new</strong> since the last run, then merges it into the
+existing table. The first run builds everything; later runs filter with <code>is_incremental()</code> and
+upsert by <code>unique_key</code>.</p>
+</div>
+<div class="walk" data-title="Play the flow: run 1 vs run 2 of an incremental model">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Run 1</span><span class="ar"></span><span class="bx c-ghost">2. Run 2 starts</span><span class="ar"></span><span class="bx c-ghost">3. Filter new rows</span><span class="ar"></span><span class="bx c-ghost">4. Merge</span><span class="ar"></span><span class="bx c-ghost">5. Full refresh</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>table doesn't exist → CREATE TABLE AS full SELECT</code></span></div>
+</div>
+<p class="say">First run builds all history.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar hot"></span><span class="bx c-yellow">2. Run 2 starts</span><span class="ar"></span><span class="bx c-ghost">3. Filter new rows</span><span class="ar"></span><span class="bx c-ghost">4. Merge</span><span class="ar"></span><span class="bx c-ghost">5. Full refresh</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>is_incremental() = true</code></span></div>
+</div>
+<p class="say">The table exists, so the incremental filter turns on.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Run 2 starts</span><span class="ar hot"></span><span class="bx c-yellow">3. Filter new rows</span><span class="ar"></span><span class="bx c-ghost">4. Merge</span><span class="ar"></span><span class="bx c-ghost">5. Full refresh</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>where updated_at &gt; (select max(updated_at) from {{ this }})</code></span></div>
+</div>
+<p class="say">Only rows newer than the table's latest are selected.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Run 2 starts</span><span class="ar"></span><span class="bx c-green">3. Filter new rows</span><span class="ar hot"></span><span class="bx c-yellow">4. Merge</span><span class="ar"></span><span class="bx c-ghost">5. Full refresh</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>MERGE target USING tmp ON order_id (unique_key)</code></span></div>
+</div>
+<p class="say">New rows inserted, changed rows updated.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Run 1</span><span class="ar"></span><span class="bx c-green">2. Run 2 starts</span><span class="ar"></span><span class="bx c-green">3. Filter new rows</span><span class="ar"></span><span class="bx c-green">4. Merge</span><span class="ar hot"></span><span class="bx c-yellow">5. Full refresh</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>dbt run --full-refresh -s fct_orders</code></span></div>
+</div>
+<p class="say">Rebuild from scratch when logic changes.</p>
+</div>
+</div>
 <h2 id="the-anatomy-of-an-incremental-model">The anatomy of an incremental model</h2>
 <div class="highlight"><pre><span></span><code><span class="c1">-- models/marts/core/fct_orders.sql</span>
 <span class="err">{{</span>
@@ -222,6 +265,69 @@ dbt<span class="w"> </span>retry<span class="w">          </span><span class="c1
 <li>The logic needs <strong>all history</strong> for each row (running totals over all time, "first order ever" flags): an incremental batch only sees new rows, so the results go wrong. Use a table, or restructure.</li>
 <li>Upstream data is regularly <strong>rewritten</strong> in the past (corrections months back): you'll need wide lookbacks or frequent full refreshes anyway.</li>
 </ul>
+<h2 id="worked-example">Worked example</h2>
+<div class="highlight"><pre><span></span><code><span class="err">{{</span><span class="w"> </span><span class="n">config</span><span class="p">(</span><span class="n">materialized</span><span class="o">=</span><span class="s1">'incremental'</span><span class="p">,</span><span class="w"> </span><span class="n">unique_key</span><span class="o">=</span><span class="s1">'order_id'</span><span class="p">,</span><span class="w"> </span><span class="n">incremental_strategy</span><span class="o">=</span><span class="s1">'merge'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+
+<span class="k">select</span><span class="w"> </span><span class="n">order_id</span><span class="p">,</span><span class="w"> </span><span class="n">customer_id</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="p">,</span><span class="w"> </span><span class="n">updated_at</span>
+<span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'stg_orders'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+<span class="err">{</span><span class="o">%</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">is_incremental</span><span class="p">()</span><span class="w"> </span><span class="o">%</span><span class="err">}</span>
+<span class="w">  </span><span class="k">where</span><span class="w"> </span><span class="n">updated_at</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="k">max</span><span class="p">(</span><span class="n">updated_at</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="n">this</span><span class="w"> </span><span class="err">}}</span><span class="p">)</span>
+<span class="err">{</span><span class="o">%</span><span class="w"> </span><span class="n">endif</span><span class="w"> </span><span class="o">%</span><span class="err">}</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Rows selected</th>
+<th>Table after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 (empty table)</td>
+<td>1,000,000 (all)</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>2 (next day)</td>
+<td>12,400 (10,000 new + 2,400 updated)</td>
+<td>1,010,000</td>
+</tr>
+<tr>
+<td>2 again (re-run)</td>
+<td>0</td>
+<td>1,010,000 (idempotent)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <code>unique_key</code> with merge</td>
+<td>Updated rows duplicated</td>
+<td>Set <code>unique_key</code> to the business key</td>
+</tr>
+<tr>
+<td>Strict <code>&gt;</code> with late-arriving data</td>
+<td>Late rows skipped forever</td>
+<td>Use a lookback window (e.g. <code>&gt; max - 3 days</code>) with merge</td>
+</tr>
+<tr>
+<td>Changing logic without <code>--full-refresh</code></td>
+<td>Old rows keep the old logic</td>
+<td>Full refresh after logic changes</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-a-strategy-easy">1. Pick a strategy <span class="tag easy">Easy</span></h4>
@@ -253,6 +359,12 @@ dbt<span class="w"> </span>retry<span class="w">          </span><span class="c1
 <p>"By default they don't: a filter on max(timestamp) skips rows that arrive with an older timestamp. I add a lookback window, for example reprocessing the last three days, and rely on merge with a unique key to make that idempotent. Where possible I filter on ingestion time instead of business time. In dbt 1.9+ microbatch does this with a lookback setting and lets me backfill or retry single days. I also schedule an occasional full refresh and keep a unique test on the key."</p>
 </details>
 </div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>is_incremental()</code> + <code>{{ this }}</code> filter new rows; <code>unique_key</code> enables upserts.</li>
+<li>Strategies: append, merge, delete+insert (adapter-dependent).</li>
+<li>Handle late data with a lookback; full-refresh after logic changes.</li>
+</ul>
 <p>Next: snapshots, dbt's built-in SCD Type 2.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="06b-dbt/06-incremental-models.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../06b-dbt/05-materializations.html">← Materializations: view, table, incremental, ephemeral</a><a class="next" href="../06b-dbt/07-snapshots.html">Snapshots: SCD Type 2 the dbt way →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-anatomy-of-an-incremental-model">The anatomy of an incremental model</a></li>
@@ -262,7 +374,10 @@ dbt<span class="w"> </span>retry<span class="w">          </span><span class="c1
 <li><a href="#schema-changes">Schema changes</a></li>
 <li><a href="#duplicates-the-classic-incremental-bug">Duplicates: the classic incremental bug</a></li>
 <li><a href="#when-not-to-go-incremental">When NOT to go incremental</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

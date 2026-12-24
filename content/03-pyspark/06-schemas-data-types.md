@@ -8,6 +8,34 @@ time: 55 min
 
 A **schema** is the list of columns, their types, and whether they can be null. Getting it right up front prevents a whole class of bugs: numbers stored as text, dates that won't sort, IDs that lose their leading zeros.
 
+!!! tip "In plain words"
+    A schema is the **label on every column**: its name, its type and whether it may be empty.
+    Get the labels right and dates sort like dates, money adds like money, and `00123` keeps its
+    leading zeros. Get them wrong and bugs hide in your data for months.
+
+<div class="walk" data-title="Play the flow: from messy text to typed columns" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Raw strings</span><span class="ar"></span><span class="bx c-ghost">2. Declare schema</span><span class="ar"></span><span class="bx c-ghost">3. Cast safely</span><span class="ar"></span><span class="bx c-ghost">4. Flatten nesting</span><span class="ar"></span><span class="bx c-ghost">5. Typed table</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>id</th><th>amount</th><th>day</th></tr><tr><td>"007"</td><td>"12.50"</td><td>"2026-01-05"</td></tr></table></div></div>
+<p class="say" markdown="1">Files from CSV or an API usually arrive as text.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Raw strings</span><span class="ar hot"></span><span class="bx c-yellow">2. Declare schema</span><span class="ar"></span><span class="bx c-ghost">3. Cast safely</span><span class="ar"></span><span class="bx c-ghost">4. Flatten nesting</span><span class="ar"></span><span class="bx c-ghost">5. Typed table</span></div><div class="dg-row"><span class="bx c-ghost left"><code>id STRING, amount DECIMAL(10,2), day DATE</code></span></div></div>
+<p class="say" markdown="1">Decide each column's type on purpose. IDs with leading zeros stay strings; money is DECIMAL.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Raw strings</span><span class="ar"></span><span class="bx c-green">2. Declare schema</span><span class="ar hot"></span><span class="bx c-yellow">3. Cast safely</span><span class="ar"></span><span class="bx c-ghost">4. Flatten nesting</span><span class="ar"></span><span class="bx c-ghost">5. Typed table</span></div><div class="dg-row"><span class="bx c-ghost left"><code>F.expr('try_cast(amount AS DECIMAL(10,2))')</code></span></div></div>
+<p class="say" markdown="1">Spark 4 is ANSI by default: a bad cast throws an error. `try_cast` returns null instead, so you can find bad rows.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Raw strings</span><span class="ar"></span><span class="bx c-green">2. Declare schema</span><span class="ar"></span><span class="bx c-green">3. Cast safely</span><span class="ar hot"></span><span class="bx c-yellow">4. Flatten nesting</span><span class="ar"></span><span class="bx c-ghost">5. Typed table</span></div><div class="dg-row"><span class="bx c-ghost left"><code>col('customer.city'), F.explode('items')</code></span></div></div>
+<p class="say" markdown="1">Structs use dot notation, arrays become rows with `explode`.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Raw strings</span><span class="ar"></span><span class="bx c-green">2. Declare schema</span><span class="ar"></span><span class="bx c-green">3. Cast safely</span><span class="ar"></span><span class="bx c-green">4. Flatten nesting</span><span class="ar hot"></span><span class="bx c-yellow">5. Typed table</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>id</th><th>amount</th><th>day</th></tr><tr><td>007</td><td>12.50</td><td>2026-01-05</td></tr></table></div></div>
+<p class="say" markdown="1">Now sums, date filters and joins behave correctly.</p>
+</div>
+</div>
+
 ## What a schema looks like
 
 ```python
@@ -217,6 +245,38 @@ df.write.mode("append").option("mergeSchema", "true").saveAsTable("orders")   # 
 ```
 
 That safety net is one of the big reasons we store tables as Delta (Lesson 16).
+
+## Worked example
+
+Flatten one nested order into rows:
+
+```python
+data = [("o1", {"city": "Pune"}, [{"sku": "A", "qty": 2}, {"sku": "B", "qty": 1}])]
+schema = "order_id STRING, customer STRUCT<city:STRING>, items ARRAY<STRUCT<sku:STRING, qty:INT>>"
+df = spark.createDataFrame(data, schema)
+
+(df.select("order_id", F.col("customer.city").alias("city"),
+           F.explode("items").alias("item"))
+   .select("order_id", "city", "item.sku", "item.qty")
+   .show())
+```
+
+| order_id | city | sku | qty |
+|---|---|---|---|
+| o1 | Pune | A | 2 |
+| o1 | Pune | B | 1 |
+
+One order with two items becomes two rows: the classic Bronze → Silver flattening step.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Storing money as `DOUBLE` | 0.1 + 0.2 = 0.30000000000000004 in totals | Use `DECIMAL(p, s)` for currency |
+| Casting IDs like `007` to INT | Leading zeros vanish and joins fail | Keep codes and IDs that aren't maths as STRING |
+| Plain `cast` on dirty data in Spark 4 | ANSI mode throws and the job fails | Use `try_cast` and route nulls to quarantine |
+| `explode` on an empty or null array | The parent row disappears | Use `explode_outer` when you must keep it |
+
 
 ## Practice
 

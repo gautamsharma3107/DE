@@ -8,6 +8,35 @@ time: 35 min
 
 Spark has three ways to hold distributed data. You will use **DataFrames** 99% of the time, but interviewers love asking about the other two, and knowing *why* DataFrames win teaches you how Spark thinks.
 
+!!! tip "In plain words"
+    An **RDD** is a box of Python objects: Spark can move the box around but can't look inside.
+    A **DataFrame** is a box with labelled columns and types, so Spark can see exactly what's inside
+    and plan smarter (skip columns, push filters down). That's why DataFrames are faster and why you'll
+    use them almost every time.
+
+<div class="walk" data-title="Play the flow: why the DataFrame route is faster" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Your code</span><span class="ar"></span><span class="bx c-ghost">2. Logical plan</span><span class="ar"></span><span class="bx c-ghost">3. Catalyst optimises</span><span class="ar"></span><span class="bx c-ghost">4. Tungsten executes</span><span class="ar"></span><span class="bx c-ghost">5. RDD: no shortcuts</span></div><div class="dg-row"><span class="bx c-ghost left"><code>df.filter(col('amount') > 100).select('id')</code></span></div></div>
+<p class="say" markdown="1">You describe **what** you want, with column names and types Spark understands.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Your code</span><span class="ar hot"></span><span class="bx c-yellow">2. Logical plan</span><span class="ar"></span><span class="bx c-ghost">3. Catalyst optimises</span><span class="ar"></span><span class="bx c-ghost">4. Tungsten executes</span><span class="ar"></span><span class="bx c-ghost">5. RDD: no shortcuts</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Project [id] ← Filter amount>100 ← Scan</code></span></div></div>
+<p class="say" markdown="1">Spark turns it into a tree of steps it can reason about.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Your code</span><span class="ar"></span><span class="bx c-green">2. Logical plan</span><span class="ar hot"></span><span class="bx c-yellow">3. Catalyst optimises</span><span class="ar"></span><span class="bx c-ghost">4. Tungsten executes</span><span class="ar"></span><span class="bx c-ghost">5. RDD: no shortcuts</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Scan(columns=[id, amount], filter=amount>100)</code></span></div></div>
+<p class="say" markdown="1">Catalyst pushes the filter and column list into the file reader, so less data is read at all.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Your code</span><span class="ar"></span><span class="bx c-green">2. Logical plan</span><span class="ar"></span><span class="bx c-green">3. Catalyst optimises</span><span class="ar hot"></span><span class="bx c-yellow">4. Tungsten executes</span><span class="ar"></span><span class="bx c-ghost">5. RDD: no shortcuts</span></div><div class="dg-row"><span class="bx c-ghost left"><code>compact binary rows + generated code</code></span></div></div>
+<p class="say" markdown="1">Rows are stored in compact binary and processed by generated JVM code, not Python objects.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Your code</span><span class="ar"></span><span class="bx c-green">2. Logical plan</span><span class="ar"></span><span class="bx c-green">3. Catalyst optimises</span><span class="ar"></span><span class="bx c-green">4. Tungsten executes</span><span class="ar hot"></span><span class="bx c-yellow">5. RDD: no shortcuts</span></div><div class="dg-row"><span class="bx c-ghost left"><code>rdd.filter(lambda r: r[3] > 100)</code></span></div></div>
+<p class="say" markdown="1">With an RDD, Spark can't see inside your lambda: it must read every column of every row and run Python on each one.</p>
+</div>
+</div>
+
 ## The three APIs in one picture
 
 <div class="dg">
@@ -135,6 +164,36 @@ psdf = ps.read_delta("Tables/orders")     # (handy for pandas users, but learn n
 
 !!! tip "Immutability catches beginners"
     `df.withColumn("x", F.lit(1))` does **not** change `df`. It returns a new DataFrame. Always assign: `df = df.withColumn("x", F.lit(1))`.
+
+## Worked example
+
+The same task both ways: total amount per customer.
+
+```python
+# RDD: you manage tuples by position
+rdd = spark.sparkContext.parallelize([("c1", 50), ("c2", 20), ("c1", 30)])
+rdd.reduceByKey(lambda a, b: a + b).collect()        # [('c1', 80), ('c2', 20)]
+
+# DataFrame: you name columns, Spark optimises
+df = spark.createDataFrame([("c1", 50), ("c2", 20), ("c1", 30)], ["cust", "amount"])
+df.groupBy("cust").sum("amount").show()
+```
+
+| cust | sum(amount) |
+|---|---|
+| c1 | 80 |
+| c2 | 20 |
+
+Same answer; the DataFrame version is shorter, readable, and runs in the optimised engine.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Reaching for RDDs because a tutorial used them | Slower code that Catalyst can't optimise | Default to DataFrames; use RDDs only for rare low-level needs |
+| Trying to use typed Datasets from Python | There's no Dataset API in PySpark | In Python, DataFrame is the structured API |
+| `df.rdd.map(...)` for a simple column change | Data leaves the fast engine and becomes Python objects | Use `withColumn` with built-in functions |
+
 
 ## Practice
 

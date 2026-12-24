@@ -8,6 +8,34 @@ time: 70 min
 
 Window functions compute a value **for every row** using a group of related rows (its "window"), without collapsing rows like `groupBy` does. Ranking, running totals, "previous order", "latest record per customer": they all use windows. The ideas are identical to SQL window functions (Section 2); this lesson shows the PySpark syntax and the patterns data engineers use daily.
 
+!!! tip "In plain words"
+    A window function lets each row look at its **neighbours** without merging rows together.
+    Picture each customer's orders lined up by date: you can number them, look at the previous one,
+    or keep a running total, while every original row stays in the result.
+
+<div class="walk" data-title="Play the flow: how a window function runs" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Rows</span><span class="ar"></span><span class="bx c-ghost">2. partitionBy</span><span class="ar"></span><span class="bx c-ghost">3. orderBy</span><span class="ar"></span><span class="bx c-ghost">4. Compute per row</span><span class="ar"></span><span class="bx c-ghost">5. Rows kept</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>cust</th><th>day</th><th>amt</th></tr><tr><td>A</td><td>1</td><td>10</td></tr><tr><td>B</td><td>1</td><td>5</td></tr><tr><td>A</td><td>2</td><td>20</td></tr></table></div></div>
+<p class="say" markdown="1">Orders in random order.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Rows</span><span class="ar hot"></span><span class="bx c-yellow">2. partitionBy</span><span class="ar"></span><span class="bx c-ghost">3. orderBy</span><span class="ar"></span><span class="bx c-ghost">4. Compute per row</span><span class="ar"></span><span class="bx c-ghost">5. Rows kept</span></div><div class="dg-row"><span class="bx c-blue">A: (1,10) (2,20)</span><span class="bx c-purple">B: (1,5)</span></div></div>
+<p class="say" markdown="1">`partitionBy('cust')` groups rows per customer (a shuffle by customer).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Rows</span><span class="ar"></span><span class="bx c-green">2. partitionBy</span><span class="ar hot"></span><span class="bx c-yellow">3. orderBy</span><span class="ar"></span><span class="bx c-ghost">4. Compute per row</span><span class="ar"></span><span class="bx c-ghost">5. Rows kept</span></div><div class="dg-row"><span class="bx c-ghost left"><code>orderBy('day')</code></span></div></div>
+<p class="say" markdown="1">Inside each group, rows are sorted by day.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Rows</span><span class="ar"></span><span class="bx c-green">2. partitionBy</span><span class="ar"></span><span class="bx c-green">3. orderBy</span><span class="ar hot"></span><span class="bx c-yellow">4. Compute per row</span><span class="ar"></span><span class="bx c-ghost">5. Rows kept</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>cust</th><th>day</th><th>amt</th><th>running</th></tr><tr><td>A</td><td>1</td><td>10</td><td>10</td></tr><tr><td>A</td><td>2</td><td>20</td><td>30</td></tr><tr><td>B</td><td>1</td><td>5</td><td>5</td></tr></table></div></div>
+<p class="say" markdown="1">`sum('amt').over(w)` adds up from the first row to the current row.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Rows</span><span class="ar"></span><span class="bx c-green">2. partitionBy</span><span class="ar"></span><span class="bx c-green">3. orderBy</span><span class="ar"></span><span class="bx c-green">4. Compute per row</span><span class="ar hot"></span><span class="bx c-yellow">5. Rows kept</span></div><div class="dg-row"><span class="bx c-ghost left"><code>3 rows in → 3 rows out</code></span></div></div>
+<p class="say" markdown="1">Unlike groupBy, every row survives, with the new column added.</p>
+</div>
+</div>
+
 ## groupBy vs window, side by side
 
 <div class="dg">
@@ -243,6 +271,33 @@ w_all = Window.partitionBy()                # one window = entire DataFrame (for
 - Every distinct `partitionBy` + `orderBy` combination needs a **shuffle and sort**. Reuse the same window spec where possible; Spark computes functions sharing a spec together.
 - Huge partitions (one customer with 100M rows) → skew. Consider a coarser approach or salting.
 - Filter early. A window over 3 months is far cheaper than over 10 years.
+
+## Worked example
+
+Latest order per customer (the most common window pattern in data engineering):
+
+```python
+from pyspark.sql import Window
+o = spark.createDataFrame([("A", 1, 10), ("A", 2, 20), ("B", 1, 5)], ["cust", "day", "amt"])
+w = Window.partitionBy("cust").orderBy(F.col("day").desc())
+(o.withColumn("rn", F.row_number().over(w))
+  .filter("rn = 1").drop("rn").show())
+```
+
+| cust | day | amt |
+|---|---|---|
+| A | 2 | 20 |
+| B | 1 | 5 |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Window without `partitionBy` | All rows go to one partition: very slow or out-of-memory | Always partition by a natural key |
+| `rank` when you need exactly one row | Ties return two "latest" rows | Use `row_number` and add a tie-breaker column |
+| Running total with only `orderBy` on duplicate dates | Default RANGE frame adds all tied rows at once | Set `rowsBetween(Window.unboundedPreceding, Window.currentRow)` |
+| `last()` without a frame | Returns the current row, not the partition's last | Use `unboundedFollowing` frame or order descending + `first()` |
+
 
 ## Practice
 

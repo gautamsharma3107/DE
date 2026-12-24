@@ -13,6 +13,34 @@ Your code is correct. Now it needs to be fast and cheap, because in Fabric every
 <div class="dg-row"><span class="bx c-blue">1. Read less<small>filters, column pruning,<br>partition pruning, file skipping</small></span><span class="bx c-green">2. Shuffle less<small>broadcast joins, filter before<br>groupBy/join, avoid needless sorts</small></span><span class="bx c-yellow">3. Balance the work<small>right number of partitions,<br>no skewed tasks</small></span><span class="bx c-purple">4. Don't repeat work<small>cache reused DataFrames,<br>avoid recomputation</small></span></div>
 </div>
 
+!!! tip "In plain words"
+    Speed in Spark is mostly about **moving less data**: read fewer files, shuffle fewer bytes,
+    and keep every core busy with roughly equal-sized pieces of work. Partitioning decides how the data
+    is cut into those pieces, both in memory and on disk.
+
+<div class="walk" data-title="Play the flow: a tuning loop" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Measure</span><span class="ar"></span><span class="bx c-ghost">2. Read less</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle less</span><span class="ar"></span><span class="bx c-ghost">4. Balance the work</span><span class="ar"></span><span class="bx c-ghost">5. Write well</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Spark UI: duration, shuffle bytes, spill</code></span></div></div>
+<p class="say" markdown="1">Start from facts: which stage is slow, and why?</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar hot"></span><span class="bx c-yellow">2. Read less</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle less</span><span class="ar"></span><span class="bx c-ghost">4. Balance the work</span><span class="ar"></span><span class="bx c-ghost">5. Write well</span></div><div class="dg-row"><span class="bx c-ghost left"><code>filter on partition column, select needed columns</code></span></div></div>
+<p class="say" markdown="1">Partition pruning and column pruning skip data before it's read.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar"></span><span class="bx c-green">2. Read less</span><span class="ar hot"></span><span class="bx c-yellow">3. Shuffle less</span><span class="ar"></span><span class="bx c-ghost">4. Balance the work</span><span class="ar"></span><span class="bx c-ghost">5. Write well</span></div><div class="dg-row"><span class="bx c-ghost left"><code>broadcast small tables, aggregate early</code></span></div></div>
+<p class="say" markdown="1">Every avoided shuffle saves disk, network and waiting.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar"></span><span class="bx c-green">2. Read less</span><span class="ar"></span><span class="bx c-green">3. Shuffle less</span><span class="ar hot"></span><span class="bx c-yellow">4. Balance the work</span><span class="ar"></span><span class="bx c-ghost">5. Write well</span></div><div class="dg-row"><span class="bx c-ghost left"><code>repartition / AQE / salting</code></span></div></div>
+<p class="say" markdown="1">Fix skew and very large or tiny partitions so all cores finish together.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Measure</span><span class="ar"></span><span class="bx c-green">2. Read less</span><span class="ar"></span><span class="bx c-green">3. Shuffle less</span><span class="ar"></span><span class="bx c-green">4. Balance the work</span><span class="ar hot"></span><span class="bx c-yellow">5. Write well</span></div><div class="dg-row"><span class="bx c-ghost left"><code>optimize write, OPTIMIZE, V-Order</code></span></div></div>
+<p class="say" markdown="1">Fewer, larger files make the next read fast too. Re-measure.</p>
+</div>
+</div>
+
 ## In-memory partitions
 
 A DataFrame is split into **partitions**; each partition becomes one **task**. Too few partitions and cores sit idle; too many and Spark spends more time scheduling tiny tasks than working.
@@ -250,6 +278,32 @@ orders_big.groupBy("seller_id").count().orderBy(F.desc("count")).show(5)
 8. **Fix skew**: AQE skew join, broadcast, or salting.
 9. **Keep Delta tables healthy**: compact small files with `OPTIMIZE`, avoid over-partitioning.
 10. **Measure**: Spark UI stage times, shuffle read/write sizes, spill, and `explain()`.
+
+## Worked example
+
+Effect of `partitionBy` on disk for a query on one day:
+
+```python
+events.write.format("delta").partitionBy("event_date").saveAsTable("events_by_day")
+spark.table("events_by_day").filter("event_date = '2026-03-01'").count()
+```
+
+| Table layout | Files read for one day (365 days stored) |
+|---|---|
+| No partitioning, 3,650 files | all 3,650 (then filter) |
+| `partitionBy("event_date")` | ~10 (only the `event_date=2026-03-01/` folder) |
+
+Partition on a column you filter by often and that has **low cardinality** (days, not user IDs).
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| `repartition(1)` before every write | One core writes everything: slow | Let optimize write size files, or use `coalesce` to a sensible number |
+| `partitionBy` on a high-cardinality column | Millions of tiny folders and files | Partition by date/region; use clustering for IDs |
+| Caching everything "just in case" | Memory pressure and spill | Cache only DataFrames reused 2+ times, then `unpersist()` |
+| Tuning without the Spark UI | Guesswork; fixes the wrong stage | Find the slow stage first, then change one thing at a time |
+
 
 ## Practice
 
