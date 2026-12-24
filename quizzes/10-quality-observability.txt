@@ -1,9 +1,9 @@
 # 01-overview
 Q: What's the difference between data quality and observability?
 + Quality = rules data must follow; observability = continuously watching data health to spot and explain problems
-- They're the same
-- Quality is about speed
-- Observability is only for logs
+- They're the same idea; observability is just the newer name tools use for data quality
+- Quality is about how fast data loads; observability is about how many users read it
+- Observability is only about application logs; quality covers the data in the tables
 = Rules catch known problems; observability catches unknown ones.
 
 Q: Which are the five pillars of data observability?
@@ -14,10 +14,10 @@ Q: Which are the five pillars of data observability?
 = You'll use these five words constantly.
 
 Q: A pipeline run shows "Succeeded" but loaded zero rows. Which check catches it?
+- A Git check on the last commit
+- A code-style check in CI
+- None; a success can't be wrong
 + A volume check (and freshness on the target)
-- A Git check
-- A font check
-- None
 = "Successful" jobs can still deliver wrong data.
 
 Q: Where should quality gates stop bad data?
@@ -64,17 +64,17 @@ Q: Total sales differ between the finance table and the sales dashboard. Which d
 = The same fact should agree everywhere.
 
 Q: How is a dimension score usually calculated?
+- A random guess by the data owner each week
 + Passing rows ÷ total rows, tracked over time
-- Random guess
-- Number of columns
-- File size
+- The number of columns in the checked table
+- The file size compared with yesterday's file
 = Trends matter more than a single score.
 
 Q: Two checks fail at 2%. Which matters more?
-- Always the first one
+- Always the first one in the run order, since it ran earliest
+- Neither; the same failure rate means the same importance
 + The one with greater business impact (e.g. wrong revenue vs a missing middle name)
-- Neither
-- The alphabetically first
+- The one whose name comes first alphabetically in the report
 = Severity comes from impact, not the percentage alone.
 
 # 03-observability-pillars
@@ -101,24 +101,24 @@ Q: What's the advantage of metadata checks (like Delta history or row counts)?
 
 Q: What should you monitor first on a new platform?
 + Freshness and volume on the critical tables
-- Everything at once
-- Only lineage
-- Font sizes
+- Everything at once, on every table
+- Only lineage, since it shows all else
+- Column names and their spelling
 = Start small, with the checks that catch the most.
 
 Q: How does lineage help during an incident?
 + It shows where bad data came from (upstream) and who is affected (downstream)
-- It fixes the data
-- It speeds up Spark
-- It encrypts data
+- It fixes the bad data automatically once the source is corrected
+- It speeds up Spark jobs so the reload finishes sooner
+- It encrypts affected tables so no one reads the bad data
 = Root cause and impact in one graph.
 
 # 04-freshness-sla
 Q: How is freshness measured?
 + Now minus the time of the last update (or newest record)
-- Number of rows
-- Column count
-- File size
+- The number of rows loaded in the last run
+- The number of columns the table has now
+- The size of the newest file in the table
 = A big gap means data stopped arriving.
 
 Q: SLI, SLO, SLA: which is the measurement?
@@ -129,32 +129,32 @@ Q: SLI, SLO, SLA: which is the measurement?
 = SLI = indicator (measure); SLO = target; SLA = promise to others.
 
 Q: How do you pick a freshness threshold?
+- Always 1 minute, so nothing is ever missed
+- Always 1 week, so alerts never get noisy
+- Whatever round number the team likes best
 + Schedule interval + normal run duration + a buffer
-- Always 1 minute
-- Always 1 week
-- Whatever looks nice
 = Too tight causes alert spam; too loose misses problems.
 
 Q: How can you avoid alert spam from freshness checks?
+- Alert every minute until someone fixes it
+- Turn the alerts off and check by hand
 + Alert once per breach, deduplicate, and warn before breaching
-- Alert every minute
-- Turn alerts off
-- Send to everyone
+- Send every alert to everyone in the team
 = People ignore noisy alerts.
 
 Q: What should happen when an SLA is breached?
+- Hide it until the data catches up
 + Notify the data consumers and log the result
-- Hide it
-- Delete the table
-- Restart Fabric
+- Delete the table so no one reads it
+- Restart Fabric to clear the backlog
 = Consumers can then avoid using stale numbers.
 
 # 05-volume-schema-changes
 Q: How do you check volume?
+- Compare the row count with a random number each day
+- Count the columns and check they match last week
+- Check that the file name contains today's date
 + Compare today's row count with history (e.g. recent average or same weekday)
-- Compare with a random number
-- Count columns
-- Check the file name
 = Zero rows and double loads are the classic failures.
 
 Q: A daily load is about twice the normal size. What's a likely cause?
@@ -173,31 +173,31 @@ Q: Which schema change is usually safe?
 
 Q: How can you get a table's schema cheaply in Fabric?
 + `DESCRIBE` / Delta history and table metadata
-- Read every row
-- Ask the owner
-- Guess
+- Read every row and infer the column types
+- Ask the table owner to send the column list
+- Guess it from the table's name and folder
 = Compare it with a saved baseline or contract.
 
 Q: A source renamed `customer_id` to `cust_id`. What does a schema check do?
+- Nothing; renames are invisible to a schema check, which only looks at types
+- Fixes the name automatically by renaming the column back in the target
+- Deletes the target table so it can be rebuilt with the new column name
 + Flags a removed column and an added column, so the load can stop before nulls flow downstream
-- Nothing
-- Fixes the name
-- Deletes the table
 = Without the check, the old column just becomes null.
 
 # 06-anomaly-detection
 Q: What is a z-score?
+- A file format for storing time series compactly
+- The percentage of rows that changed since yesterday
+- A cost metric showing spend per million rows
 + How many standard deviations a value is from the mean: (x − mean) ÷ std
-- A file format
-- A percentage
-- A cost metric
 = |z| > 3 is usually unusual.
 
 Q: Why is seasonality a problem for anomaly detection?
 + Normal patterns (like weekends being low) look like anomalies if you compare with all days
-- It isn't
-- It makes data smaller
-- It changes schemas
+- It isn't; anomaly checks ignore day-of-week patterns by default
+- It makes the data smaller, so the mean is harder to work out
+- It changes table schemas each season, which breaks the checks
 = Compare Mondays with Mondays.
 
 Q: Which method is robust to outliers in the history?
@@ -216,17 +216,17 @@ Q: Which KQL function finds time-series anomalies in Real-Time Intelligence?
 
 Q: What makes an anomaly alert useful?
 + It says the metric, expected vs actual, the table, an owner and a link to investigate
-- It just says "anomaly"
-- It fires every minute
-- It has no owner
+- It just says "anomaly" so it's quick to read on a phone
+- It fires every minute until someone looks at it
+- It goes to a shared inbox with no named owner
 = Actionable alerts get fixed.
 
 # 07-lineage-concepts
 Q: What does upstream lineage tell you?
+- Who uses the data downstream
+- How much the data costs to store
 + Where data came from: useful for root cause
-- Who uses the data
-- The data's cost
-- The schema
+- The data's schema and types
 = Downstream = who uses it: useful for impact analysis.
 
 Q: Which is the most detailed level of lineage?
@@ -237,24 +237,24 @@ Q: Which is the most detailed level of lineage?
 = Column lineage shows exactly which columns feed which.
 
 Q: How can lineage be captured?
+- Asking each team to list what they read
+- It can't be captured; only guessed
+- Only by hand-drawn diagrams in Visio
 + Parsing SQL, runtime events (OpenLineage) or platform metadata
-- Asking people
-- It can't
-- Only by hand-drawn diagrams
 = Automatic capture keeps it up to date.
 
 Q: You want to rename a column. What should you check first?
 + Downstream lineage: which tables, reports and people use it
-- Upstream lineage only
-- Nothing
-- The file size
+- Upstream lineage only: which source the column came from
+- Nothing; renames never affect any downstream item
+- The table's file size, to see how long it takes
 = Impact analysis before change.
 
 Q: Why combine lineage with ownership?
 + So you know who to contact about each affected asset
-- To save storage
-- It's required by law
-- To speed up queries
+- To save storage by removing unowned tables
+- It's required by law for every data table
+- To speed up queries on tables with owners
 = Lineage + owners = actionable.
 
 # 08-lineage-fabric-purview
@@ -266,46 +266,46 @@ Q: What does Fabric's lineage view show?
 = Use it for day-to-day debugging.
 
 Q: What does Microsoft Purview add?
+- Faster notebooks by caching Spark sessions
+- More capacity units for busy workspaces
+- Extra Power BI visuals for lineage charts
 + A cross-system Data Map with lineage, classifications and a glossary
-- Faster notebooks
-- More capacity
-- Power BI visuals
 = It spans sources beyond Fabric.
 
 Q: A number on a dashboard looks wrong. Where do you start tracing?
+- The capacity settings, to see if it was throttled
+- Git history, to find who last changed any file
+- The Admin portal, to check tenant settings
 + The report's upstream lineage: semantic model → Gold table → pipeline → source
-- The capacity settings
-- Git
-- The Admin portal
 = Walk upstream until you find where it went wrong.
 
 Q: When should you use Fabric lineage vs Purview?
+- Never use either; read the code to trace data
 + Fabric for daily debugging inside Fabric; Purview for estate-wide governance
-- Never use either
-- Purview only for Spark
-- Fabric only for AWS
+- Purview only for Spark; Fabric for everything else
+- Fabric only for AWS data; Purview only for Azure
 = They complement each other.
 
 Q: What does impact analysis tell you before changing an item?
+- How fast the item runs compared with last week
+- Who created the item and when they did it
 + Which downstream items and workspaces will be affected
-- How fast it is
-- Who created it
-- Its storage cost
+- How much the item costs to store each month
 = Notify the owners before you change things.
 
 # 09-data-contracts
 Q: What does a data contract contain?
+- Only a list of column names
+- A legal signature from both teams
+- Passwords for the source system
 + Schema, rules, SLA, ownership and versioning
-- Only a column list
-- A legal signature
-- Passwords
 = It's an agreement between producer and consumer.
 
 Q: Where should contracts live?
+- In an email thread between the teams
+- In the producer's head, explained on request
 + In Git, changed by pull requests reviewed by both sides
-- In email
-- In someone's head
-- In Power BI
+- In a Power BI report page for consumers
 = Changes become visible and reviewable.
 
 Q: Where is a contract enforced?
@@ -316,17 +316,17 @@ Q: Where is a contract enforced?
 = Catch breaks as early as possible.
 
 Q: What happens to rows that violate the contract at ingestion?
+- They're silently loaded, and fixed later downstream
 + They go to quarantine and the producer is notified
-- They're silently loaded
-- They're deleted without trace
-- The whole lake is wiped
+- They're deleted without any trace or notice
+- The whole lake is wiped and reloaded from source
 = Good data keeps flowing.
 
 Q: What should a breaking change to a contract come with?
+- Nothing; consumers adapt as needed
+- A surprise release on a Friday night
 + A new version and agreement from consumers
-- Nothing
-- A surprise
-- A deleted table
+- A deleted table and a fresh rebuild
 = Versioning gives consumers time to adapt.
 
 # 10-fabric-native-checks
@@ -339,23 +339,23 @@ Q: Which constraints do Delta tables support?
 
 Q: What are materialized lake views (MLVs)?
 + Declarative transformations in a Lakehouse with constraint actions (drop or fail on bad rows)
-- Power BI visuals
-- Backups
-- Spark settings
+- Power BI visuals that show live Lakehouse tables in a report
+- Backups of Lakehouse tables taken each night by Fabric
+- Spark settings that control how views are cached in memory
 = They combine transformation and quality rules.
 
 Q: When are notebook checks with quarantine the best fit?
+- Never; built-in checks always cover everything
 + When you need full control and custom logic, with bad rows kept for review
-- Never
-- Only for tiny tables
-- Only in Power BI
+- Only for tiny tables with a few hundred rows
+- Only inside Power BI, as part of a refresh
 = Most flexible, but you write the code.
 
 Q: What does Purview data quality offer?
+- Spark tuning advice for slow jobs
 + Profiling, rules and quality scores across sources
-- Spark tuning
-- Capacity resizing
-- Git integration
+- Automatic capacity resizing
+- Git integration for workspaces
 = A governance-level view of quality.
 
 Q: `ALTER TABLE orders ADD CONSTRAINT amt_pos CHECK (amount >= 0)`. What happens to a write with a negative amount?
@@ -367,10 +367,10 @@ Q: `ALTER TABLE orders ADD CONSTRAINT amt_pos CHECK (amount >= 0)`. What happens
 
 # 11-great-expectations
 Q: What's the GX chain of building blocks?
+- Notebook → table → report → dashboard → alert → email
 + Context → data source → batch → expectation suite → validation → checkpoint
-- Notebook → table → report
-- Source → sink → topic
-- Model → ref → DAG
+- Source → sink → topic → partition → offset → consumer
+- Model → ref → DAG → test → snapshot → seed
 = Checkpoints run validations and actions.
 
 Q: Which is a common GX expectation?
@@ -382,38 +382,38 @@ Q: Which is a common GX expectation?
 
 Q: What's the difference between blocking and warning expectations?
 + Blocking failures stop the pipeline; warnings are logged but let it continue
-- No difference
-- Warnings stop it; blocking doesn't
-- Both delete data
+- No difference; both stop the pipeline when they fail
+- Warnings stop the pipeline; blocking ones are only logged
+- Both delete the failing rows from the table automatically
 = Severity decides the action.
 
 Q: What are Data Docs?
+- Python docstrings on each expectation
+- A data dictionary of every column
 + Validation results rendered as a website
-- Python docstrings
-- A data dictionary
-- Power BI reports
+- Power BI reports built from results
 = Easy to share results with others.
 
 Q: How do you run GX inside a Fabric pipeline?
+- It can't run in Fabric; use a separate VM for it
+- Only through Excel, by exporting each table first
+- With a Copy job that has a validation step enabled
 + Call it from a notebook activity and store results in Delta
-- It can't run in Fabric
-- Only through Excel
-- With a Copy job
 = Results tables feed dashboards.
 
 # 12-dbt-tests-docs
 Q: What do `warn_if` and `error_if` let you set on a dbt test?
+- Colours for passing and failing tests in the docs site
 + Thresholds: e.g. warn above 10 failing rows, error above 100
-- Colours
-- Model names
-- Connection strings
+- Model names that the test applies to in the project
+- Connection strings for the warehouse the test runs on
 = Not every failure should break the build.
 
 Q: What is a singular test in dbt?
+- A test that only checks one column
+- A YAML-only test with no SQL at all
 + A custom SQL file in `tests/` that returns failing rows
-- A test with one column
-- A YAML-only test
-- A unit test
+- A unit test with mocked inputs
 = Generic tests are reusable; singular tests are one-off.
 
 Q: How do you check raw data is arriving on time in dbt?
@@ -424,32 +424,32 @@ Q: How do you check raw data is arriving on time in dbt?
 = Set warn and error thresholds per source.
 
 Q: What builds dbt's documentation site?
+- `dbt run --docs`
 + `dbt docs generate` (then `dbt docs serve`)
-- `dbt run`
-- `dbt deps`
-- `dbt snapshot`
+- `dbt deps --serve`
+- `dbt snapshot --docs`
 = Descriptions come from YAML.
 
 Q: What's a custom generic test?
+- A one-off test that can't be reused on other columns
+- A Python test file run by pytest next to dbt
 + A reusable test written as a macro, usable in YAML on any column
-- A test that can't be reused
-- A Python test
-- A Power BI rule
+- A Power BI data rule applied to the semantic model
 = Write once, apply everywhere.
 
 # 13-monitoring-dashboards-alerting
 Q: What feeds a data-health dashboard?
 + Ops tables like runs, dq_results and sla_results
-- Raw source files
-- Screenshots
-- Emails
+- Raw source files read directly
+- Screenshots of the Monitor hub
+- Emails sent by failed pipelines
 = Every check writes a row.
 
 Q: Which tiles belong on a data-health dashboard?
+- Stock prices, exchange rates and market news
 + Freshness, volume, DQ pass rate, failures and capacity
-- Stock prices
-- Weather
-- Social media likes
+- Weather forecasts for each data centre region
+- Social media likes on the team's latest posts
 = It's the one place to see platform health.
 
 Q: Which Fabric tool turns data conditions into alerts?
@@ -460,25 +460,25 @@ Q: Which Fabric tool turns data conditions into alerts?
 = Pipeline failure notifications also exist.
 
 Q: What makes alerts trustworthy?
+- Loud, frequent and impossible to miss
+- Sent to everyone in the company at once
 + Actionable, deduplicated, owned, and linked to a runbook
-- Loud and frequent
-- Sent to everyone
-- Vague
+- Vague, so they cover more possible causes
 = Noisy alerts get muted.
 
 Q: What's the difference between a dashboard and an alert?
+- No difference; both send a message when something breaks
+- Alerts are for browsing; dashboards push messages to people
 + A dashboard is for looking; an alert pushes a message when someone must act
-- No difference
-- Alerts are for looking
-- Dashboards send emails only
+- Dashboards only send emails; alerts only show charts
 = Two jobs, two tools.
 
 # 14-observability-platforms
 Q: What does an observability platform add over DIY checks?
+- Free compute for all your Spark and SQL jobs
 + Automatic baselines, anomaly alerts, lineage and incident tracking
-- Free compute
-- Faster Spark
-- Nothing
+- Faster Spark jobs through automatic tuning
+- Nothing that a few SQL checks can't already do
 = It saves building and tuning everything yourself.
 
 Q: Which is an open-source option?
@@ -489,10 +489,10 @@ Q: Which is an open-source option?
 = Monte Carlo, Bigeye and Metaplane are commercial.
 
 Q: When does building your own make more sense than buying?
+- A huge, multi-cloud estate with many teams
 + A small, single-platform estate with simple needs
-- A huge multi-cloud estate
-- Never
-- Always
+- Never; buying a platform is always better
+- Always; building is always cheaper overall
 = Buy when scale or platform count grows.
 
 Q: Which is a key evaluation question for a tool?
@@ -503,39 +503,39 @@ Q: Which is a key evaluation question for a tool?
 = Also check connectors, lineage depth, cost and security.
 
 Q: How do these platforms usually relate to Fabric?
+- They replace Fabric entirely, running all pipelines and storage themselves
+- They can't connect to Fabric at all; they only support Snowflake and Databricks
+- Only through Excel exports that are uploaded to the platform every day
 + They connect to Fabric's Warehouse/Lakehouse SQL endpoints and metadata, alongside native tools
-- They replace Fabric
-- They can't connect
-- Only through Excel
 = Many complement Fabric's built-in features.
 
 # 15-incident-response
 Q: What counts as a data incident?
 + Wrong, late or missing data that affects people or decisions
-- Any code change
-- A new feature
-- A slow laptop
+- Any code change merged to main
+- A new feature released to users
+- A slow laptop on someone's desk
 = Severity depends on impact.
 
 Q: What's the first priority in an incident?
 + Contain the impact and tell the affected users
-- Find someone to blame
-- Rewrite the pipeline
-- Wait and see
+- Find someone to blame for the failure
+- Rewrite the pipeline from scratch
+- Wait and see if it fixes itself
 = Then fix and verify.
 
 Q: What goes in a post-incident review?
 + Summary, impact, timeline, root cause, what went well and badly, and owned action items
-- Only the root cause
-- Names of people to blame
-- Nothing
+- Only the root cause, in one line, with no actions or timeline
+- Names of the people to blame, so it doesn't happen again
+- Nothing; once it's fixed the incident should be forgotten
 = Blameless reviews make teams learn.
 
 Q: Why write runbooks before incidents?
+- To fill a folder that auditors will check
 + Decisions under pressure are slower and worse; runbooks give tested steps
-- To fill a folder
-- Because lawyers require it
-- They're never used
+- Because lawyers require one for each table
+- They're never used, but look good on a wiki
 = Check → fix → after.
 
 Q: Every action item should have…
@@ -547,31 +547,31 @@ Q: Every action item should have…
 
 # 16-project-dq-framework
 Q: What's the core design of the framework?
+- One giant notebook with every check hard-coded inside it
 + A rules table → a rule engine → gate notebooks wired into the pipeline
-- One giant notebook
-- Manual checks
-- Excel macros
+- Manual checks run by an analyst each morning before reports
+- Excel macros that check exported tables and email results
 = Rules are data, not code.
 
 Q: How do you add a new check in this framework?
 + Insert a row in the rules table, with no code change
-- Edit every notebook
-- Redeploy Fabric
-- Email the team
+- Edit every gate notebook and add the new check by hand
+- Redeploy the whole Fabric workspace from Git
+- Email the team and ask someone to add it for you
 = Metadata-driven checks scale.
 
 Q: Where are check results stored?
+- Only in the notebook logs
+- Nowhere; they're shown once
+- In emails to the data team
 + Delta tables, used by reports and anomaly metrics
-- Only in logs
-- Nowhere
-- In email
 = History powers trends.
 
 Q: How do you prove the framework works?
+- Trust it, since the code looks correct
+- Run it once on clean data and see it pass
 + Deliberately break things and confirm the gates and alerts fire
-- Trust it
-- Run it once on clean data
-- Ask a colleague
+- Ask a colleague to read through the code
 = Testing failure paths is the real test.
 
 Q: Which Fabric item sends the alerts?
@@ -597,22 +597,22 @@ Q: What decides whether a failed check stops the pipeline or just warns?
 = Critical rules block; minor ones warn.
 
 Q: What are the incident steps?
+- Panic, hide, blame, rebuild, move on
 + Detect, triage, communicate, contain, fix, verify, learn
-- Panic, hide, blame
-- Delete, reload, hope
-- Ignore, wait
+- Delete, reload, hope, close the ticket
+- Ignore, wait, restart, see if it's back
 = Communication early is key.
 
 Q: Which Fabric features help with quality?
+- Only Power BI themes and report-level filters on the dashboards
+- Only OneDrive version history for the exported files
 + Notebook checks, Delta constraints, materialized lake views, Purview DQ, Activator and the lineage view
-- Only Power BI themes
-- Only OneDrive
-- None
+- None; Fabric has no quality features, so you need another tool
 = Know what each is for.
 
 Q: "The dashboard is wrong." What's your first question?
 + What exactly looks wrong and since when, then check freshness, volume and lineage upstream
-- Restart everything
-- Blame the source team
-- Rewrite the dashboard
+- Restart every pipeline and refresh the dashboard to see if it fixes itself
+- Blame the source team and ask them to resend all of yesterday's data
+- Rewrite the dashboard's measures from scratch, since they're probably wrong
 = Clarify, then trace.

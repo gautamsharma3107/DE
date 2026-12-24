@@ -1,59 +1,59 @@
 # 01-overview
 Q: What pain does Git remove?
 + Losing work and not knowing who changed what; it gives history and collaboration
-- Slow queries
-- Running out of disk
-- Network errors
+- Slow queries, by caching results between runs
+- Running out of disk, by compressing old files
+- Network errors, by retrying failed downloads
 = Pull requests add review on top.
 
 Q: What does Docker give you?
+- Faster SQL queries on any database
+- A free cloud account to deploy to
 + The same environment on every machine
-- Faster SQL
-- A cloud account
-- A database
+- A built-in database for your app
 = "Works on my machine" stops being a problem.
 
 Q: What does CI/CD do?
+- Writes the code for you from a short description
+- Replaces testing, so you no longer need any tests
+- Stores your pipeline's data between each run
 + Runs checks automatically on every change and deploys safely
-- Writes code for you
-- Replaces testing
-- Stores data
 = In Fabric, fabric-cicd and deployment pipelines handle deploys.
 
 Q: What's the difference between tests and data-quality checks?
+- No difference; both run on the same data at the same time
+- Tests check the data; data-quality checks check the code logic
 + Tests check code logic; data-quality checks check the actual data
-- No difference
-- Tests check data; DQ checks code
-- Both check fonts
+- Both only check formatting, like fonts and spacing in the files
 = You need both.
 
 Q: Where do most pipelines actually run?
+- On Windows desktops, started by hand each day
 + On Linux machines, controlled through the shell
-- On Windows desktops only
-- On phones
-- In Power BI
+- On phones and tablets, through mobile apps
+- Inside Power BI, as part of report refreshes
 = That's why Linux basics matter.
 
 # 02-git-basics
 Q: What are Git's three areas?
-+ Working directory → staging area → repository
 - Draft → final → archive
++ Working directory → staging area → repository
 - Local → cloud → backup
 - Bronze → Silver → Gold
 = `add` moves changes to staging; `commit` saves them to the repo.
 
 Q: What's the daily Git loop?
+- `init` → `clone` → `delete` (and `init` again next day)
+- `commit` → `add` → `status` (and `push` once a month)
+- `push` → `init` → `clone` (and `reset` to undo work)
 + `status` → `add` → `commit` → `push` (and `pull` to get others' work)
-- `init` → `clone` → `delete`
-- `commit` → `add` → `status`
-- `push` → `init`
 = Check status often.
 
 Q: What belongs in `.gitignore`?
+- Your source code and notebooks
+- The README and the licence file
 + Secrets, `.env` files, large data and generated files
-- Your source code
-- The README
-- Tests
+- Your tests and their fixtures
 = Once a secret is committed, it's in the history.
 
 Q: You need to undo a commit that's already pushed and shared. Which command is safe?
@@ -72,9 +72,9 @@ Q: What does `git restore file.py` do?
 
 Q: What makes a good commit message?
 + A short summary of what changed and why, in the imperative ("Add null check to orders load")
-- "stuff"
-- "fixed it"
-- The whole diff pasted in
+- "stuff" or "update", so it's quick to type every time
+- "fixed it", since the diff already shows what changed
+- The whole diff pasted in, so nothing is left out
 = Future you will thank you.
 
 # 03-git-branching-merging
@@ -86,67 +86,67 @@ Q: What is a branch in Git?
 = That's why branches are cheap.
 
 Q: When does a merge conflict happen?
+- On every merge, whatever the branches changed
+- Whenever new files are added on either branch
+- Whenever you pull, even with no local changes
 + When both branches changed the same lines differently
-- On every merge
-- When files are added
-- When you pull
 = Git can't guess which version is right.
 
 Q: How do you resolve a conflict?
 + Edit the file to the correct content, remove the markers, then `add` and `commit`
-- Delete the repo
-- Push with force
-- Ignore it
+- Delete the repo and clone it again from the remote
+- Push with `--force` so your version overwrites theirs
+- Ignore it; Git picks the newest change after a while
 = The `<<<<<<<`, `=======`, `>>>>>>>` markers show both versions.
 
 Q: Merge vs rebase in one line?
+- They're identical; rebase is just the newer name Git uses for merge
+- Rebase is for remote branches only; merge is for local branches only
+- Merge deletes the branch's commits; rebase keeps them all as they were
 + Merge keeps history as it happened (with a merge commit); rebase rewrites it into a straight line
-- They're identical
-- Rebase is for remote branches only
-- Merge deletes commits
 = Never rebase commits others are already using.
 
 Q: What's a squash merge?
+- Deleting the branch without merging it
+- Merging without any review or checks
+- A merge that always causes a conflict
 + Combining all of a branch's commits into one commit on the target
-- Deleting the branch
-- Merging without review
-- A conflict
 = It keeps main's history tidy.
 
 # 04-pull-requests-workflows
 Q: What makes up a pull request?
 + A branch, a description, a review and automated checks
-- Only code
-- An email
-- A Jira ticket
+- Only the changed code, with nothing else attached
+- An email to the team with the diff pasted in
+- A Jira ticket that links to the changed files
 = It's the gate before code reaches main.
 
 Q: What does branch protection do?
+- Encrypts the branch so only admins can read it
+- Deletes old branches that haven't changed in months
 + Enforces rules like required reviews and passing checks before merging into main
-- Encrypts the branch
-- Deletes old branches
-- Speeds up Git
+- Speeds up Git by caching the branch on the server
 = It makes the rules automatic.
 
 Q: What's trunk-based development?
 + Short-lived branches merged often into a main branch that's always releasable
-- Long-lived branches for months
-- No branches at all
-- Only one developer
+- Long-lived feature branches merged once every few months
+- No branches at all; everyone commits straight to production
+- Only one developer works on the code at any one time
 = GitFlow uses more branches and slower releases.
 
 Q: What does Fabric Git integration do?
 + Syncs workspace items (notebooks, pipelines…) with a Git branch in Azure DevOps or GitHub
-- Copies data into Git
-- Replaces Power BI
-- Runs tests
+- Copies all Lakehouse data into Git so tables can be versioned and reviewed
+- Replaces Power BI's own publishing, so reports are only released from Git
+- Runs unit tests on every notebook in a workspace each time it is saved
 = Workspaces become version-controlled.
 
 Q: What should a good PR description include?
+- Nothing; reviewers can read the diff themselves
+- Only a link to the ticket, with no other text
 + What changed, why, how you tested it, and risks/rollout
-- Nothing
-- Only a link
-- The whole code
+- The whole code pasted in, so nothing is missed
 = Reviewers can then review quickly and safely.
 
 # 05-linux-filesystem-commands
@@ -194,10 +194,10 @@ Q: Which command shows free disk space in readable units?
 
 # 06-linux-permissions-processes
 Q: What does `chmod 755 script.sh` give?
+- Everyone read, write and execute on the file
+- Nobody can read it, not even the owner
+- Owner read only; group and others get nothing
 + Owner read/write/execute; group and others read/execute
-- Everyone full access
-- Nobody can read
-- Owner read only
 = 7 = 4+2+1 (rwx), 5 = 4+1 (r-x).
 
 Q: Which command makes a script executable for its owner?
@@ -230,10 +230,10 @@ Q: How do you log in to servers without typing a password each time?
 
 # 07-shell-scripting-cron
 Q: What does `set -euo pipefail` do at the top of a script?
+- Makes the script run faster by skipping error checks
 + Stops on errors, on unset variables, and on failures inside pipes
-- Makes the script faster
-- Hides output
-- Runs in parallel
+- Hides all output so the logs stay short and clean
+- Runs every command in the script in parallel
 = Without it, scripts happily continue after a failure.
 
 Q: What is `$1` in a shell script?
@@ -245,9 +245,9 @@ Q: What is `$1` in a shell script?
 
 Q: What does `${1:-today}` mean?
 + Use the first argument, or `today` if it's missing
-- Delete argument 1
-- Always use today
-- An error
+- Delete the first argument, then use `today`
+- Always use `today`, ignoring any arguments
+- A syntax error; Bash doesn't allow this form
 = A handy default.
 
 Q: What does the cron line `0 2 * * *` do?
@@ -259,17 +259,17 @@ Q: What does the cron line `0 2 * * *` do?
 
 Q: What's `trap` used for?
 + Running clean-up code when the script exits or is interrupted
-- Catching animals
-- Hiding errors
-- Scheduling
+- Catching typos in variable names before the script runs
+- Hiding error messages so the cron email stays empty
+- Scheduling the script to run again after it finishes
 = E.g. delete temp files even if the script fails.
 
 # 08-docker-images-containers
 Q: What's the difference between an image and a container?
 + An image is a template; a container is a running instance of it
-- They're the same
-- A container is a template
-- Images run; containers are files
+- They're the same thing; "container" is just Docker's newer name
+- A container is the template; an image is a running copy of it
+- Images are what run; containers are only files on the disk
 = One image can start many containers.
 
 Q: Which Dockerfile instruction sets the starting image?
@@ -281,38 +281,38 @@ Q: Which Dockerfile instruction sets the starting image?
 
 Q: Why copy `requirements.txt` and run `pip install` BEFORE copying the rest of the code?
 + So the install layer is cached and only re-runs when requirements change
-- Docker requires that order
-- It makes the image bigger
-- To hide the code
+- Docker requires that order and fails the build otherwise
+- It makes the image bigger, which makes it more stable
+- To hide the code from anyone who inspects the image
 = Layer order decides cache reuse.
 
 Q: How do you make images smaller and safer?
+- Install every tool you might need, just in case
 + Use slim base images, multi-stage builds, and don't run as root
-- Install everything
-- Use latest tags everywhere
-- Store secrets in the image
+- Use `latest` tags everywhere so images stay current
+- Store secrets in the image so the app always finds them
 = Fewer packages = fewer vulnerabilities.
 
 Q: Where are images stored to share them?
+- In the Git repo, next to the Dockerfile
 + In a registry like Docker Hub or Azure Container Registry
-- In Git
-- In Excel
-- On a USB stick
+- In an Excel sheet listing each layer
+- On a USB stick passed around the team
 = Then `docker pull` gets them anywhere.
 
 Q: Does Fabric Spark need you to build Docker images?
 + No; Fabric runs Spark itself. Docker helps for local dev, APIs and jobs around Fabric
-- Yes, always
-- Only for notebooks
-- Only on Sundays
+- Yes, always; every Fabric notebook runs inside a custom image you push to a registry
+- Only for notebooks; Spark Job Definitions use Fabric's built-in runtime image
+- Only when using Python libraries; Scala and SQL code run without any image
 = Use Fabric Environments for libraries.
 
 # 09-docker-compose-volumes-networking
 Q: Why use a volume?
+- To give the container more CPU
 + So data survives when a container is removed
-- To speed up the CPU
-- To open ports
-- To build images
+- To open ports to the outside world
+- To build images faster next time
 = Containers are disposable; volumes aren't.
 
 Q: How do two containers on the same Compose network find each other?
@@ -330,17 +330,17 @@ Q: What does `docker compose up -d` do?
 = `logs -f` follows logs; `down` stops and removes.
 
 Q: What's a bind mount?
+- A network type that links two containers
+- A small database stored inside a container
 + Mapping a folder on your machine into a container
-- A network type
-- A database
-- A registry
+- A registry that stores images for a team
 = Great for live-editing code during development.
 
 Q: Which file defines services, networks and volumes for Compose?
 + `compose.yaml` (or `docker-compose.yml`)
-- `Dockerfile`
-- `requirements.txt`
-- `.gitignore`
+- `Dockerfile` (one per service)
+- `requirements.txt` (with a services list)
+- `.dockerignore` (with service entries)
 = One file describes the whole local stack.
 
 # 10-cicd-github-actions
@@ -359,10 +359,10 @@ Q: Which trigger runs a workflow when a pull request is opened or updated?
 = `push` runs on pushes; `schedule` runs on cron.
 
 Q: What should CI check for a data project?
+- Nothing; CI only builds and ships the code
 + Linting, unit tests and builds (and maybe data contract tests)
-- Nothing
-- Only spelling
-- Production data
+- Only spelling in comments and the README
+- Production data, by running every pipeline
 = Fail fast before merging.
 
 Q: How should a workflow log in to Azure?
@@ -374,31 +374,31 @@ Q: How should a workflow log in to Azure?
 
 Q: What does `fabric-cicd` do?
 + Deploys Fabric items from Git to workspaces from a pipeline
-- Runs Spark locally
-- Tests SQL
-- Creates capacities
+- Runs Fabric Spark locally on your laptop for tests
+- Tests SQL queries against a copy of the Warehouse
+- Creates new Fabric capacities for each environment
 = It's a Python library used in GitHub Actions or Azure Pipelines.
 
 # 11-azure-devops-fabric-deployment
 Q: Why separate Dev, Test and Prod workspaces?
+- To use more capacity, so jobs run faster in each one
 + So changes are built and tested before they affect real users and data
-- To use more capacity
-- Fabric requires three
-- For colours
+- Fabric requires exactly three workspaces per project
+- So each environment can have its own colour theme
 = Each environment can have its own capacity and data.
 
 Q: What are Fabric deployment pipelines?
 + A built-in way to promote items from Dev → Test → Prod, with deployment rules
-- Data pipelines
-- Spark jobs
-- GitHub Actions
+- Data pipelines that copy tables between workspaces each night
+- Spark jobs that rebuild every item in the target workspace
+- GitHub Actions workflows that Fabric runs on your behalf
 = Rules swap things like data source connections per stage.
 
 Q: What's the Git-based deployment alternative?
+- Copying each item by hand between workspaces
+- Emailing exported notebooks to the Prod admin
 + Azure Pipelines or GitHub Actions with `fabric-cicd`
-- Copying by hand
-- Emailing notebooks
-- Power BI apps
+- Publishing Power BI apps from each workspace
 = It fits teams that want everything in code.
 
 Q: How should environment differences (like connection strings) be handled?
@@ -410,24 +410,24 @@ Q: How should environment differences (like connection strings) be handled?
 
 Q: What should happen before deploying to Prod?
 + An approval (and passing tests in Test)
-- Nothing
-- A coin flip
-- A reboot
+- Nothing; deploy as soon as Dev builds
+- A coin flip between two team members
+- A reboot of the Fabric capacity first
 = Approvals give a human gate.
 
 # 12-testing-data-pipelines
 Q: What does the testing pyramid recommend?
+- Only end-to-end tests, since they cover everything at once
 + Many unit tests, fewer integration tests, very few end-to-end tests
-- Only end-to-end tests
-- No tests
-- Equal numbers of each
+- No tests at all; data-quality checks are enough on their own
+- Equal numbers of unit, integration and end-to-end tests
 = Unit tests are fast and cheap.
 
 Q: How do you make pipeline code testable?
 + Put logic in pure functions and keep I/O (reading/writing) at the edges
-- Put everything in one big cell
-- Use global variables
-- Avoid functions
+- Put everything in one big notebook cell so it runs together
+- Use global variables so every function can see the data
+- Avoid functions and write each step inline, top to bottom
 = Pure functions are easy to call in tests.
 
 Q: What does `@pytest.mark.parametrize` give you?
@@ -438,17 +438,17 @@ Q: What does `@pytest.mark.parametrize` give you?
 = Each case is reported separately.
 
 Q: Why mock an external API in a test?
+- APIs can never be called from inside a test runner
 + Tests stay fast, free and predictable, with no real network calls
-- APIs can't be called
-- To test the API provider
-- To skip testing
+- To test the API provider's own code for bugs
+- To skip testing the code that calls the API at all
 = `unittest.mock` or `monkeypatch` replace the call.
 
 Q: What does `pytest-cov` measure?
+- The quality of the data your pipeline loads
+- How fast each API call in the tests returns
 + Which lines of code your tests ran (coverage)
-- Data quality
-- API speed
-- Memory
+- How much memory each test uses while it runs
 = Low coverage shows untested code.
 
 # 13-data-quality-checks
@@ -460,10 +460,10 @@ Q: Which is NOT one of the six data quality dimensions?
 = The six are completeness, uniqueness, validity, accuracy, consistency, timeliness.
 
 Q: Which checks fit the Silver layer?
+- Only whether the raw files arrived on time
 + Nulls in required columns, uniqueness of keys, value ranges
-- Only file arrival
-- Only report totals
-- Nothing
+- Only whether report totals match finance
+- Nothing; checks belong in Gold only
 = Bronze: schema and freshness; Gold: reconciliation.
 
 Q: What are the three reactions when a check fails?
@@ -474,25 +474,25 @@ Q: What are the three reactions when a check fails?
 = Choose by how harmful bad data would be.
 
 Q: How do you check uniqueness of `order_id` in SQL?
+- `SELECT DISTINCT * FROM t` should return the same number of rows as the table
+- `SELECT COUNT(*) FROM t WHERE order_id IS NOT NULL` should equal the row count
+- `SELECT MAX(order_id) - MIN(order_id) + 1 FROM t` should equal the row count
 + `SELECT order_id, COUNT(*) FROM t GROUP BY order_id HAVING COUNT(*) > 1` should return nothing
-- `SELECT DISTINCT *`
-- `SELECT COUNT(*) FROM t`
-- `DELETE FROM t`
 = Any returned rows are duplicates.
 
 Q: What does a freshness check verify?
+- That every column name is spelled the way the docs say
+- That the table exists and has at least one row in it
+- That the data files are encrypted with the right key
 + That the latest data is recent enough (e.g. max(load_time) within 2 hours)
-- That columns are spelled right
-- That the table exists
-- That data is encrypted
 = Fresh data is part of quality.
 
 # 14-great-expectations-dbt-tests
 Q: In Great Expectations, what is an expectation?
+- A hope that the data will look right once it lands
+- A plain Python test function run by pytest
+- A schema registered in a schema registry
 + A declarative rule about data, like "column order_id values are unique"
-- A hope
-- A Python test function
-- A schema registry
 = Expectations are grouped into suites and validated against data.
 
 Q: What does a dbt test query return when the test passes?
@@ -517,32 +517,32 @@ Q: When is dbt tests a natural choice over GX?
 = GX suits Python/Spark pipelines and richer profiling.
 
 Q: Can the same rule (e.g. "amount ≥ 0") be written in both tools?
+- Only in GX; dbt can't check value ranges
+- Only in dbt; GX can't check numeric rules
+- Neither; this needs a custom Python script
 + Yes: an expectation in GX, or a test in dbt
-- Only in GX
-- Only in dbt
-- Neither
 = Choose the tool that fits where the data is processed.
 
 # 15-code-quality
 Q: What does a formatter do?
+- Finds bugs like undefined names
+- Runs the unit tests on each save
 + Rewrites code into one consistent style automatically
-- Finds bugs
-- Runs tests
-- Deploys code
+- Deploys code after each commit
 = No more style arguments in reviews.
 
 Q: What does a linter do?
 + Finds likely bugs and bad patterns, like unused imports or undefined names
-- Formats code only
-- Compiles Python
-- Deploys
+- Formats code into one style only, without reporting any problems
+- Compiles Python into machine code so it runs faster
+- Deploys the code once every check in CI has passed
 = ruff does linting and formatting fast.
 
 Q: What does pre-commit do?
+- Writes and makes the commit for you
+- Pushes code to the remote after each save
 + Runs checks (format, lint…) automatically before each commit
-- Commits for you
-- Pushes code
-- Deletes branches
+- Deletes branches that have been merged
 = CI runs the same checks again.
 
 Q: How should code quality work with Fabric notebooks?
@@ -554,53 +554,53 @@ Q: How should code quality work with Fabric notebooks?
 
 Q: Why add type hints?
 + They make contracts clear and let tools catch mistakes early
-- Python requires them
-- They make code run faster
-- They replace tests
+- Python requires them on every function since 3.12
+- They make the code run faster at runtime
+- They replace the need for any unit tests
 = mypy or pyright check them.
 
 # 16-environment-management
 Q: What does a virtual environment give each project?
+- Its own virtual machine with a separate OS
+- Its own cloud account and billing
 + Its own isolated set of installed packages
-- Its own computer
-- A cloud account
-- Faster Python
+- A faster Python interpreter for that project
 = No version clashes between projects.
 
 Q: What does a lock file do?
+- Locks the computer while installs run
+- Encrypts the code so others can't read it
+- Stops anyone from installing new packages
 + Pins exact versions of every dependency so installs are reproducible
-- Locks the computer
-- Encrypts code
-- Stops installs
 = Poetry and uv create lock files.
 
 Q: What is pyenv for?
 + Installing and switching between several Python versions
-- Managing packages
-- Running tests
-- Formatting code
+- Managing the packages in each project
+- Running the tests in a clean environment
+- Formatting code to one consistent style
 = Each project can use the Python version it needs.
 
 Q: What is uv?
+- A small database for storing Python packages
+- A Linux command for showing disk usage
 + A fast, all-in-one Python package and project manager
-- A database
-- A Linux command
-- A Fabric item
+- A Fabric item for scheduling Python jobs
 = It replaces pip, venv and more for many teams.
 
 Q: What do Fabric Environments pin?
 + Libraries and Spark settings for notebooks and jobs
-- Power BI themes
-- Capacities
-- Git branches
+- Power BI themes and report colours
+- Capacities and their SKU sizes
+- Git branches for each workspace
 = Attach them to notebooks or set a workspace default.
 
 # 17-logging-error-handling
 Q: What should a pipeline log?
+- Every password and token it uses, for audits
+- Nothing, since logs slow the pipeline down
+- Only "hello" at the start, to show it ran
 + Start and end, row counts, durations and important decisions
-- Every password
-- Nothing
-- Only "hello"
 = Never log secrets or personal data.
 
 Q: Which log level fits "loaded 10,000 rows"?
@@ -611,39 +611,39 @@ Q: Which log level fits "loaded 10,000 rows"?
 = DEBUG is for detailed troubleshooting; ERROR for failures.
 
 Q: What's the right way to handle a transient network error?
+- Catch every exception and ignore it
 + Catch that specific exception and retry with backoff
-- Catch everything and ignore
-- Crash with no message
-- Restart the server
+- Crash with no message so it's obvious
+- Restart the whole server and try again
 = Fail loudly for errors that won't fix themselves.
 
 Q: Where can Fabric notebook logs be analysed long-term?
+- Only in the cell output, which is kept forever
+- In Power BI themes attached to each report
 + In log tables you write (plus the Monitoring hub for runs)
-- Only in the cell output
-- In Power BI themes
-- Nowhere
+- Nowhere; logs are deleted when the session ends
 = Tables let you query trends.
 
 Q: What should never appear in logs?
+- Row counts for each step
+- Timestamps for each event
+- Run IDs for each pipeline run
 + Secrets, tokens and sensitive personal data
-- Row counts
-- Timestamps
-- Run IDs
 = Logs are read by many people and tools.
 
 # 18-project-structure-packaging
 Q: Which files are in a standard Python project layout?
+- Only `main.py`, with every function in it
 + `src/`, `tests/`, `pyproject.toml`, `README.md`
-- Only `main.py`
-- Only notebooks
-- `setup.exe`
+- Only notebooks, one per pipeline step
+- `setup.exe`, `config.ini` and `run.bat`
 = The layout keeps code, tests and metadata tidy.
 
 Q: What's `pyproject.toml` for?
+- Storing the project's sample data in TOML format
+- Logging each run's results in a structured way
 + Describing the project: metadata, dependencies and tool settings
-- Storing data
-- Logging
-- Secrets
+- Holding secrets like API keys for the project
 = It's the modern single config file.
 
 Q: How do you build a wheel?
@@ -669,10 +669,10 @@ Q: How do you use your own package in Fabric?
 
 # 19-documentation-standards
 Q: What should a README answer?
+- Only the author's name and contact email
 + What it is, why it exists, how to run it and how to change it
-- Only the author's name
-- Nothing
-- The full code
+- Nothing; good code doesn't need a README
+- The full code, pasted in for easy reading
 = It's the front door of a repo.
 
 Q: What are comments best used for?
@@ -683,39 +683,39 @@ Q: What are comments best used for?
 = Docstrings describe what functions do.
 
 Q: What does an ADR record?
+- Daily standup notes: what each person did and plans to do next
+- Test results from each CI run, kept for later audits by the team
+- Passwords and keys used by each environment, kept in one place
 + An architecture decision: context, options considered, the decision and its consequences
-- Daily standups
-- Test results
-- Passwords
 = Future readers learn why things are the way they are.
 
 Q: What is a runbook?
 + Step-by-step instructions for handling specific alerts and operations
-- A running log of code
-- A book about jogging
-- A dashboard
+- A running log of every code change made
+- A book about jogging for remote workers
+- A dashboard that shows live pipeline runs
 = On-call engineers follow it under pressure.
 
 Q: What's a data dictionary?
+- A Python dict that maps column names to their values
+- A spell checker for column and table names
 + A description of tables and columns: meaning, type, owner and rules
-- A Python dict
-- A spell checker
-- A schema registry
+- A schema registry for Kafka message formats
 = It helps people use data correctly.
 
 # 20-project-fabric-repo-with-ci
 Q: What makes changes "safe" in this project?
+- Working directly in Prod so changes are seen at once
+- Skipping reviews so changes ship without waiting
 + Repo + tests + pre-commit + CI on every pull request
-- Working directly in prod
-- Skipping reviews
-- Manual copy and paste
+- Manual copy and paste of notebooks between workspaces
 = Every change is checked before merging.
 
 Q: How is the Dev workspace connected?
+- By emailing exported items to the repo
+- By a OneLake shortcut to the repo folder
+- It isn't connected to the repo at all
 + Fabric Git integration to the repo
-- By email
-- By a shortcut
-- It isn't
 = Test and Prod get deployments, not direct edits.
 
 Q: How do changes reach Test and Prod?
@@ -726,17 +726,17 @@ Q: How do changes reach Test and Prod?
 = Promotion is automated and repeatable.
 
 Q: What does branch protection enforce in the team workflow?
+- At least one commit per developer per day
+- Only one developer working at any time
+- No branches; everyone commits to main
 + Reviews and passing checks before merge
-- Daily commits
-- One developer only
-- No branches
 = It makes good habits automatic.
 
 Q: How should you describe this project in an interview?
 + As a story: problem, what you built, how changes flow safely, and what you learned
-- By listing tools only
-- By reading YAML aloud
-- You shouldn't mention it
+- By listing every tool you used, with no story around it
+- By reading the CI YAML aloud, line by line, to show detail
+- You shouldn't mention it, since it's only a practice project
 = Practise the demo script.
 
 # 21-interview-practice
@@ -748,29 +748,29 @@ Q: Merge vs rebase: which rewrites history?
 = Never rebase shared commits.
 
 Q: A cron job ran but did nothing. What do you check first?
+- The keyboard and screen on the server
 + Its logs, the environment (PATH, variables) and the time zone
-- The keyboard
-- Docker Hub
-- Power BI
+- Docker Hub, for a newer base image
+- Power BI, for a failed report refresh
 = Cron runs with a minimal environment.
 
 Q: Docker image vs container in one line?
+- Same thing, different names
+- Container = template; image = running
+- Image = server; container = disk
 + Image = template; container = running instance
-- Same thing
-- Container = template
-- Image = server
 = One image, many containers.
 
 Q: CI vs CD in one line?
 + CI checks every change automatically; CD deploys passing changes to environments
-- Same thing
-- CD tests; CI deploys
-- Neither is automated
+- Same thing; CD is just a newer name for CI used by cloud vendors
+- CD runs the tests on each change; CI deploys passing changes to prod
+- Neither is automated; both are checklists a person follows by hand
 = Together they make releases routine.
 
 Q: Why both unit tests and data-quality checks?
+- One is enough; teams pick whichever they like better
+- DQ checks replace unit tests once the pipeline is live
+- Unit tests replace DQ checks once coverage is over 80%
 + Unit tests catch bugs in logic; DQ checks catch bad data even when the code is right
-- One is enough
-- DQ checks replace tests
-- Tests replace DQ checks
 = Bad input can break correct code.
