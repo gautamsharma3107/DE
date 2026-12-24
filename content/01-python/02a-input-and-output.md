@@ -8,6 +8,13 @@ time: 55 min
 
 Every program does three things: it takes something **in**, works on it, and sends something **out**. In this lesson you learn the two built-in doors to the outside world:
 
+<div class="keyidea" markdown="1">
+**In plain English:** `print(...)` shows something on the screen. `input()` waits for the user to type a line and press Enter, then hands you that line **as text** (always a `str`, even if they typed a number). Most bugs in this lesson come from forgetting that second part.
+
+**Analogy:** `input()` is a letterbox: whatever arrives is an envelope of text. You have to open it (`int(...)`, `.split()`) before you can use what's inside.
+</div>
+
+
 - `print()` sends text **out** to the screen.
 - `input()` takes text **in** from the keyboard.
 
@@ -480,6 +487,77 @@ cat raw_emails.txt | python clean.py | sort | uniq     # chained with other tool
 | Extra spaces in the output | Wrong Answer on HackerRank | check `sep` and `end`, compare exactly |
 | `sys.stdin.readline()` for a string | keeps the `"\n"` | add `.strip()` |
 | `f"{x:.2f}"` on a string | `ValueError` | convert with `float(x)` first |
+
+<!-- selfcontained -->
+## Worked example: read a HackerRank-style input
+
+Coding sites send input as lines of text. A classic format: the first line says **how many** numbers follow, the second line has the numbers separated by spaces. Here the "keyboard" has already typed `4` and `10 20 5 15`. Watch how each piece of text becomes a number.
+
+<!-- trace: Reading "4" and "10 20 5 15" from the keyboard
+#! stdin: 4\n10 20 5 15
+n = int(input())               #> input() returned the text "4"; int() turned it into the number {n}.
+line = input()                 #> The second line arrives as ONE string: {line!r}.
+parts = line.split()           #> .split() cuts the text at spaces: a list of 4 strings (still text!).
+nums = [int(p) for p in parts] #> Convert every piece to an int. Now we can do maths: {nums}.
+total = sum(nums)
+print(f"count={n} total={total} max={max(nums)}")
+print(f"average={total / n:.2f}")   #> :.2f means "2 digits after the decimal point".
+-->
+<div class="viz" data-viz="trace" data-title="Reading &quot;4&quot; and &quot;10 20 5 15&quot; from the keyboard" data-trace="{&quot;code&quot;:[&quot;n = int(input())&quot;,&quot;line = input()&quot;,&quot;parts = line.split()&quot;,&quot;nums = [int(p) for p in parts]&quot;,&quot;total = sum(nums)&quot;,&quot;print(f\&quot;count={n} total={total} max={max(nums)}\&quot;)&quot;,&quot;print(f\&quot;average={total / n:.2f}\&quot;)&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;input() returned the text \&quot;4\&quot;; int() turned it into the number 4.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;The second line arrives as ONE string: &#x27;10 20 5 15&#x27;.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;&quot;],[&quot;parts&quot;,&quot;[&#x27;10&#x27;, &#x27;20&#x27;, &#x27;5&#x27;, &#x27;15&#x27;]&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;.split() cuts the text at spaces: a list of 4 strings (still text!).&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;&quot;],[&quot;parts&quot;,&quot;[&#x27;10&#x27;, &#x27;20&#x27;, &#x27;5&#x27;, &#x27;15&#x27;]&quot;,&quot;&quot;],[&quot;nums&quot;,&quot;[10, 20, 5, 15]&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Convert every piece to an int. Now we can do maths: [10, 20, 5, 15].&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;&quot;],[&quot;parts&quot;,&quot;[&#x27;10&#x27;, &#x27;20&#x27;, &#x27;5&#x27;, &#x27;15&#x27;]&quot;,&quot;&quot;],[&quot;nums&quot;,&quot;[10, 20, 5, 15]&quot;,&quot;&quot;],[&quot;total&quot;,&quot;50&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 5 ran: `total = sum(nums)`. Now total = 50.&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;&quot;],[&quot;parts&quot;,&quot;[&#x27;10&#x27;, &#x27;20&#x27;, &#x27;5&#x27;, &#x27;15&#x27;]&quot;,&quot;&quot;],[&quot;nums&quot;,&quot;[10, 20, 5, 15]&quot;,&quot;&quot;],[&quot;total&quot;,&quot;50&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;count=4 total=50 max=20&quot;],&quot;msg&quot;:&quot;Line 6 ran: `print(f\&quot;count={n} total={total} max={max(nums)}\&quot;)`. It printed: count=4 total=50 max=20&quot;},{&quot;line&quot;:7,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;&quot;],[&quot;parts&quot;,&quot;[&#x27;10&#x27;, &#x27;20&#x27;, &#x27;5&#x27;, &#x27;15&#x27;]&quot;,&quot;&quot;],[&quot;nums&quot;,&quot;[10, 20, 5, 15]&quot;,&quot;&quot;],[&quot;total&quot;,&quot;50&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;count=4 total=50 max=20&quot;,&quot;average=12.50&quot;],&quot;msg&quot;:&quot;:.2f means \&quot;2 digits after the decimal point\&quot;. It printed: average=12.50&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;line&quot;,&quot;&#x27;10 20 5 15&#x27;&quot;,&quot;&quot;],[&quot;parts&quot;,&quot;[&#x27;10&#x27;, &#x27;20&#x27;, &#x27;5&#x27;, &#x27;15&#x27;]&quot;,&quot;&quot;],[&quot;nums&quot;,&quot;[10, 20, 5, 15]&quot;,&quot;&quot;],[&quot;total&quot;,&quot;50&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;count=4 total=50 max=20&quot;,&quot;average=12.50&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+<div class="dg">
+<div class="dg-title">From keyboard to numbers: the 3-step recipe</div>
+<div class="dg-row">
+<span class="bx c-yellow">"10 20 5 15"<small>input() → one str</small></span>
+<span class="ar">.split()</span>
+<span class="bx c-purple">["10","20","5","15"]<small>list of str</small></span>
+<span class="ar">int() each</span>
+<span class="bx c-green">[10, 20, 5, 15]<small>list of int</small></span>
+</div>
+<div class="dg-cap">Shortcut you'll see everywhere: <code>nums = list(map(int, input().split()))</code> does all three steps in one line.</div>
+</div>
+
+## Common mistakes (and how to fix them)
+
+**1. Forgetting that `input()` returns text.**
+
+```python
+age = input("Age? ")      # user types 30
+print(age + 1)            # ❌ TypeError: can only concatenate str (not "int") to str
+age = int(input("Age? ")) # ✅ convert immediately
+```
+
+**2. Calling `int()` on a whole line of several numbers.**
+
+```python
+int("10 20 5")                       # ❌ ValueError: invalid literal for int()
+[int(x) for x in "10 20 5".split()]  # ✅ [10, 20, 5]
+```
+
+**3. Printing extra text on coding sites.** The judge compares your output character by character.
+
+```python
+x = int(input("Enter a number: "))   # ❌ the prompt text becomes part of your output
+x = int(input())                     # ✅ no prompt on HackerRank/LeetCode
+```
+
+**4. Gluing numbers to text with `+`.** Use an f-string (or commas in `print`).
+
+```python
+print("Total: " + 42)      # ❌ TypeError
+print("Total:", 42)        # ✅ Total: 42
+print(f"Total: {42}")      # ✅ Total: 42
+```
+
+**5. Unwanted spaces or newlines.** `print` adds a space between items and a newline at the end. Control it with `sep` and `end`.
+
+```python
+print(1, 2, 3)              # 1 2 3
+print(1, 2, 3, sep=",")     # 1,2,3
+print("no newline", end="") # the next print continues on the same line
+```
+
+**6. Rounding vs formatting.** `f"{x:.2f}"` changes only how the number is *shown*; `round(x, 2)` changes the value. For output, prefer the f-string.
 
 ## Practice
 

@@ -8,6 +8,13 @@ time: 60 min
 
 In the functions lesson you learned that **functions are values**: you can store them in variables and pass them to other functions. This lesson is about using that idea every day:
 
+<div class="keyidea" markdown="1">
+**In plain English:** in Python a function is a value, like a number: you can store it in a variable or pass it to another function. A **lambda** is a tiny function written in one line with no name (`lambda x: x * 2`). **map** applies a function to every item, **filter** keeps the items where a function says True, and **reduce** combines all items into one value. Their most common use in real code is `sorted(rows, key=lambda r: r["amount"])`.
+
+**Analogy:** you hand a helper an *instruction card* ("double it", "is it positive?") and a pile of items. map = "do this to each", filter = "keep only these", reduce = "add them all into one pile".
+</div>
+
+
 - `lambda` writes a tiny function in one line, right where you need it.
 - `map`, `filter` and `reduce` apply a function to every item of a collection.
 - `sorted`, `min`, `max` and friends take a `key=` function that tells them **what to compare**.
@@ -361,6 +368,59 @@ funcs = [lambda i=i: i for i in range(3)]
 <div class="dg-row"><span class="bx c-green">lambda i=0</span><span class="bx c-green">lambda i=1</span><span class="bx c-green">lambda i=2</span><span class="ar">each has its own copy</span><span class="bx c-green">0, 1, 2</span></div>
 <div class="dg-cap">The next lesson (scope and closures) explains exactly how a function remembers outside variables.</div>
 </div>
+
+<!-- selfcontained -->
+## Worked example: map and filter are lazy
+
+`map` and `filter` don't do any work when you call them. They return a **lazy iterator** that does the work only when something asks for the next item (here, `list(...)`). The functions below have names so you can see each call happen. Watch: line 7 creates the map and **nothing is called yet**.
+
+<!-- trace: map() and filter() only work when asked
+def is_valid(amount):
+    return amount > 0
+def add_tax(amount):
+    return round(amount * 1.18, 2)
+amounts = [100, -5, 250]
+valid = filter(is_valid, amounts)      #> filter() returned straight away without calling is_valid even once. valid is a lazy filter object.
+taxed = map(add_tax, valid)            #> Same for map(): no add_tax calls yet. Two lazy steps are now chained.
+result = list(taxed)                   #> list() pulls items one at a time: filter calls is_valid, and each item that passes goes to add_tax. Result: {result}.
+print(result)
+-->
+<div class="viz" data-viz="trace" data-title="map() and filter() only work when asked" data-trace="{&quot;code&quot;:[&quot;def is_valid(amount):&quot;,&quot;    return amount &gt; 0&quot;,&quot;def add_tax(amount):&quot;,&quot;    return round(amount * 1.18, 2)&quot;,&quot;amounts = [100, -5, 250]&quot;,&quot;valid = filter(is_valid, amounts)&quot;,&quot;taxed = map(add_tax, valid)&quot;,&quot;result = list(taxed)&quot;,&quot;print(result)&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;is_valid&quot;,&quot;function is_valid()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 1 defines the function is_valid(). Nothing inside it runs yet: Python only remembers it under the name is_valid.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;is_valid&quot;,&quot;function is_valid()&quot;,&quot;&quot;],[&quot;add_tax&quot;,&quot;function add_tax()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 3 defines the function add_tax(). Nothing inside it runs yet: Python only remembers it under the name add_tax.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;is_valid&quot;,&quot;function is_valid()&quot;,&quot;&quot;],[&quot;add_tax&quot;,&quot;function add_tax()&quot;,&quot;&quot;],[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 5 ran: `amounts = [100, -5, 250]`. Now amounts = [100, -5, 250].&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;is_valid&quot;,&quot;function is_valid()&quot;,&quot;&quot;],[&quot;add_tax&quot;,&quot;function add_tax()&quot;,&quot;&quot;],[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;filter() returned straight away without calling is_valid even once. valid is a lazy filter object.&quot;},{&quot;line&quot;:7,&quot;vars&quot;:[[&quot;is_valid&quot;,&quot;function is_valid()&quot;,&quot;&quot;],[&quot;add_tax&quot;,&quot;function add_tax()&quot;,&quot;&quot;],[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Same for map(): no add_tax calls yet. Two lazy steps are now chained.&quot;},{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;amount&quot;,&quot;100&quot;,&quot;new&quot;]],&quot;glob&quot;:[[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;is_valid()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling is_valid(). A new frame is created with its own variables: amount = 100.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;amount&quot;,&quot;100&quot;,&quot;&quot;]],&quot;glob&quot;:[[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;is_valid()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;is_valid() returns True and its frame is thrown away.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;amount&quot;,&quot;100&quot;,&quot;new&quot;]],&quot;glob&quot;:[[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;add_tax()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling add_tax(). A new frame is created with its own variables: amount = 100.&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;amount&quot;,&quot;100&quot;,&quot;&quot;]],&quot;glob&quot;:[[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;add_tax()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;add_tax() returns 118.0 and its frame is thrown away.&quot;},{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;amount&quot;,&quot;-5&quot;,&quot;changed&quot;]],&quot;glob&quot;:[[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;is_valid()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling is_valid(). A new frame is created with its own variables: amount = -5.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;amount&quot;,&quot;-5&quot;,&quot;&quot;]],&quot;glob&quot;:[[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;is_valid()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;is_valid() returns False and its frame is thrown away.&quot;},{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;amount&quot;,&quot;250&quot;,&quot;changed&quot;]],&quot;glob&quot;:[[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;is_valid()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling is_valid(). A new frame is created with its own variables: amount = 250.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;amount&quot;,&quot;250&quot;,&quot;&quot;]],&quot;glob&quot;:[[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;is_valid()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;is_valid() returns True and its frame is thrown away.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;amount&quot;,&quot;250&quot;,&quot;changed&quot;]],&quot;glob&quot;:[[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;add_tax()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling add_tax(). A new frame is created with its own variables: amount = 250.&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;amount&quot;,&quot;250&quot;,&quot;&quot;]],&quot;glob&quot;:[[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;&quot;]],&quot;stack&quot;:[&quot;main program&quot;,&quot;add_tax()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;add_tax() returns 295.0 and its frame is thrown away.&quot;},{&quot;line&quot;:8,&quot;vars&quot;:[[&quot;is_valid&quot;,&quot;function is_valid()&quot;,&quot;&quot;],[&quot;add_tax&quot;,&quot;function add_tax()&quot;,&quot;&quot;],[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;&quot;],[&quot;result&quot;,&quot;[118.0, 295.0]&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;list() pulls items one at a time: filter calls is_valid, and each item that passes goes to add_tax. Result: [118.0, 295.0].&quot;},{&quot;line&quot;:9,&quot;vars&quot;:[[&quot;is_valid&quot;,&quot;function is_valid()&quot;,&quot;&quot;],[&quot;add_tax&quot;,&quot;function add_tax()&quot;,&quot;&quot;],[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;&quot;],[&quot;result&quot;,&quot;[118.0, 295.0]&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;[118.0, 295.0]&quot;],&quot;msg&quot;:&quot;Line 9 ran: `print(result)`. It printed: [118.0, 295.0]&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;is_valid&quot;,&quot;function is_valid()&quot;,&quot;&quot;],[&quot;add_tax&quot;,&quot;function add_tax()&quot;,&quot;&quot;],[&quot;amounts&quot;,&quot;[100, -5, 250]&quot;,&quot;&quot;],[&quot;valid&quot;,&quot;&lt;filter object&gt;&quot;,&quot;&quot;],[&quot;taxed&quot;,&quot;&lt;map object&gt;&quot;,&quot;&quot;],[&quot;result&quot;,&quot;[118.0, 295.0]&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;[118.0, 295.0]&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+<div class="dg">
+<div class="dg-title">The three tools at a glance</div>
+<div class="dg-row"><span class="bx c-blue"><code>map(f, [1, 2, 3])</code></span><span class="ar">f on each</span><span class="bx c-green">[f(1), f(2), f(3)]<small>same length</small></span></div>
+<div class="dg-row"><span class="bx c-yellow"><code>filter(ok, [1, -2, 3])</code></span><span class="ar">keep if ok</span><span class="bx c-green">[1, 3]<small>same or shorter</small></span></div>
+<div class="dg-row"><span class="bx c-purple"><code>reduce(add, [1, 2, 3])</code></span><span class="ar">combine</span><span class="bx c-green">6<small>one value</small></span></div>
+<div class="dg-cap">In everyday Python, a comprehension is usually clearer than map/filter. The idea matters because PySpark (<code>rdd.map</code>, <code>filter</code>) and pandas (<code>.apply</code>) use exactly this pattern.</div>
+</div>
+
+## Common mistakes (and how to fix them)
+
+**1. Printing a map and seeing `<map object at 0x...>`.** It's lazy. Wrap it: `list(map(f, items))`.
+
+**2. Using a map/filter result twice.** A lazy iterator can be consumed only **once**.
+
+```python
+m = map(str.upper, ["a", "b"])
+list(m)   # ['A', 'B']
+list(m)   # ❌ [] (already used up). Store list(m) in a variable if you need it again.
+```
+
+**3. Calling the function instead of passing it.**
+
+```python
+map(add_tax(), amounts)   # ❌ TypeError: add_tax() missing 1 required positional argument
+map(add_tax, amounts)     # ✅ pass the function itself, no ()
+```
+
+**4. Writing big logic in a lambda.** A lambda is one expression only: no `if` blocks, no assignments, no loops. If it doesn't fit on one short line, use `def`.
+
+**5. The lambda-in-a-loop trap.** `[lambda: i for i in range(3)]` all return 2, because `i` is looked up when the lambda *runs*. Fix with a default: `lambda i=i: i`.
+
+**6. `reduce` without a start value on an empty list** raises `TypeError`. Pass an initial value: `reduce(add, items, 0)`. (Or just use `sum`.)
+
+**7. `sorted(..., key=lambda r: r["amount"])` with missing keys.** One row without `"amount"` raises `KeyError`. Use `r.get("amount", 0)`.
 
 ## Practice
 

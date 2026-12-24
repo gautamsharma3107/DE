@@ -18,6 +18,7 @@ refreshes) the `<div class="viz" data-viz="trace">` line right after the comment
 `#> text` at the end of a line is a narration shown when that line has just run.
 It is removed from the displayed code. `{name}` inside it is replaced by the
 variable's value at that moment (format_map on the current locals).
+A first line `#! stdin: 3\n10 20` feeds that text to input() (not displayed).
 """
 from __future__ import annotations
 
@@ -73,7 +74,7 @@ def visible(ns: dict) -> dict:
     return out
 
 
-def trace(code_lines: list[str], notes: dict[int, str]) -> list[dict]:
+def trace(code_lines: list[str], notes: dict[int, str], stdin: str = "") -> list[dict]:
     src = "\n".join(code_lines)
     compiled = compile(src, FN, "exec")
     steps: list[dict] = []
@@ -169,13 +170,17 @@ def trace(code_lines: list[str], notes: dict[int, str]) -> list[dict]:
                 msg = f"{scope}() returns {extra} and its frame is thrown away."
         if kind == "line" and printed and (not steps or steps[-1]["out"] != printed) and "print" in code_lines[line - 1]:
             msg += f" It printed: {printed[-1]}"
-        steps.append({"line": line, "vars": vars_, "glob": gvars, "stack": names, "out": printed[-12:], "msg": msg.strip()})
+        if kind == "line" and steps and steps[-1].get("k") == "line" and steps[-1]["line"] == line and steps[-1]["depth"] == len(stack):
+            steps.pop()  # a comprehension fires one event per item on the same line: keep only the last
+        steps.append({"k": kind, "depth": len(stack), "line": line, "vars": vars_, "glob": gvars, "stack": names, "out": printed[-12:], "msg": msg.strip()})
 
     def tracer(frame, event, arg):
         if frame.f_code.co_filename != FN:
             return None
         fid = id(frame)
         if event == "call":
+            if frame.f_code.co_name in ("<lambda>", "<genexpr>", "<listcomp>", "<dictcomp>", "<setcomp>"):
+                return None
             stack.append(frame)
             last_line[fid] = None
             if frame.f_code.co_name != "<module>":
@@ -219,8 +224,9 @@ def trace(code_lines: list[str], notes: dict[int, str]) -> list[dict]:
                 steps[-1]["err"] = True
         return tracer
 
-    real = sys.stdout
+    real, real_in = sys.stdout, sys.stdin
     sys.stdout = out
+    sys.stdin = io.StringIO(stdin)
     sys.settrace(tracer)
     err = None
     try:
@@ -229,7 +235,7 @@ def trace(code_lines: list[str], notes: dict[int, str]) -> list[dict]:
         err = e
     finally:
         sys.settrace(None)
-        sys.stdout = real
+        sys.stdout, sys.stdin = real, real_in
     if err is not None:
         if isinstance(err, RuntimeError) and str(err) == "too many steps":
             raise SystemExit(f"Trace has more than {MAX_STEPS} steps; shorten the snippet:\n{src}")
@@ -238,11 +244,17 @@ def trace(code_lines: list[str], notes: dict[int, str]) -> list[dict]:
     else:
         steps.append({"line": 0, "vars": steps[-1]["vars"] if steps else [], "glob": [], "stack": [], "out": out.getvalue().splitlines()[-12:],
                       "msg": "Done. The program reached the end."})
+    for st in steps:
+        st.pop("k", None)
+        st.pop("depth", None)
     return steps
 
 
 def build_div(title: str, code: str) -> str:
     raw = code.split("\n")
+    stdin = ""
+    if raw and raw[0].startswith("#! stdin:"):
+        stdin = raw.pop(0)[len("#! stdin:"):].strip().encode().decode("unicode_escape") + "\n"
     shown, notes = [], {}
     for i, ln in enumerate(raw, 1):
         m = NOTE.search(ln)
@@ -250,7 +262,7 @@ def build_div(title: str, code: str) -> str:
             notes[i] = m.group(1).strip()
             ln = ln[: m.start()]
         shown.append(ln.rstrip())
-    steps = trace(shown, notes)
+    steps = trace(shown, notes, stdin)
     data = json.dumps({"code": shown, "steps": steps}, ensure_ascii=False, separators=(",", ":"))
     return f'<div class="viz" data-viz="trace" data-title="{html.escape(title.strip(), quote=True)}" data-trace="{html.escape(data, quote=True)}"></div>\n'
 

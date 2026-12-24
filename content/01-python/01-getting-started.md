@@ -6,6 +6,13 @@ time: 30 min
 
 # Getting Started with Python
 
+<div class="keyidea" markdown="1">
+**In plain English:** a Python program is a list of instructions in a text file. Python reads it **from the top line to the bottom line**, one line at a time, and does what each line says. That's all "running a program" means.
+
+**Analogy:** a recipe. You follow step 1, then step 2, then step 3. If a step is written wrong ("add 2 cups of flour" with a typo), the cook stops and tells you which step confused them. Python does the same: it stops and prints an error that names the line.
+</div>
+
+
 ## Why Python for data engineering?
 
 Python is the most-used language in data engineering. You will use it to:
@@ -186,6 +193,81 @@ A good habit: copy the last line of any error into a search engine. Thousands of
 | `NameError` | Variable/function name is misspelled or not created yet |
 | `TypeError` | Wrong kind of value, e.g. `"5" + 3` |
 | `ValueError` | Right type, bad value, e.g. `int("abc")` |
+
+<!-- selfcontained -->
+## Worked example: watch Python read your program
+
+Here is a tiny program that a data engineer might write on day one: it has a few numbers (rows loaded per day) and prints a summary. Press **▶ Play** (or step with **▶|**) and watch three things: the **blue line** (what just ran), the **variables** box (what Python remembers), and **printed** (what appears on screen).
+
+<!-- trace: A first program, one line at a time
+rows_monday = 120         #> Python creates a variable called rows_monday and stores 120 in it. Nothing is printed: storing is silent.
+rows_tuesday = 80         #> Another variable: rows_tuesday = {rows_tuesday}.
+total = rows_monday + rows_tuesday   #> Python first works out the right side (120 + 80 = {total}), then stores the answer in total.
+print("Rows loaded:", total)         #> print() is what shows text on the screen. Look at the 'printed' box.
+print("Average per day:", total / 2) #> total / 2 = {total} / 2 = 100.0. Dividing with / always gives a decimal number.
+-->
+<div class="viz" data-viz="trace" data-title="A first program, one line at a time" data-trace="{&quot;code&quot;:[&quot;rows_monday = 120&quot;,&quot;rows_tuesday = 80&quot;,&quot;total = rows_monday + rows_tuesday&quot;,&quot;print(\&quot;Rows loaded:\&quot;, total)&quot;,&quot;print(\&quot;Average per day:\&quot;, total / 2)&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[[&quot;rows_monday&quot;,&quot;120&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Python creates a variable called rows_monday and stores 120 in it. Nothing is printed: storing is silent.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;rows_monday&quot;,&quot;120&quot;,&quot;&quot;],[&quot;rows_tuesday&quot;,&quot;80&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Another variable: rows_tuesday = 80.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;rows_monday&quot;,&quot;120&quot;,&quot;&quot;],[&quot;rows_tuesday&quot;,&quot;80&quot;,&quot;&quot;],[&quot;total&quot;,&quot;200&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Python first works out the right side (120 + 80 = 200), then stores the answer in total.&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;rows_monday&quot;,&quot;120&quot;,&quot;&quot;],[&quot;rows_tuesday&quot;,&quot;80&quot;,&quot;&quot;],[&quot;total&quot;,&quot;200&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;Rows loaded: 200&quot;],&quot;msg&quot;:&quot;print() is what shows text on the screen. Look at the &#x27;printed&#x27; box. It printed: Rows loaded: 200&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;rows_monday&quot;,&quot;120&quot;,&quot;&quot;],[&quot;rows_tuesday&quot;,&quot;80&quot;,&quot;&quot;],[&quot;total&quot;,&quot;200&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;Rows loaded: 200&quot;,&quot;Average per day: 100.0&quot;],&quot;msg&quot;:&quot;total / 2 = 200 / 2 = 100.0. Dividing with / always gives a decimal number. It printed: Average per day: 100.0&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;rows_monday&quot;,&quot;120&quot;,&quot;&quot;],[&quot;rows_tuesday&quot;,&quot;80&quot;,&quot;&quot;],[&quot;total&quot;,&quot;200&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;Rows loaded: 200&quot;,&quot;Average per day: 100.0&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+What to notice:
+
+1. Lines run **in order**, top to bottom. Line 3 can use `rows_monday` only because line 1 already ran.
+2. Assigning a value (`=`) prints nothing. Only `print()` shows output.
+3. On the right of `=`, Python **calculates first**, then stores the result on the left.
+
+<div class="dg">
+<div class="dg-title">The life of one line: <code>total = rows_monday + rows_tuesday</code></div>
+<div class="dg-row">
+<span class="bx c-yellow">1. Look up<small>rows_monday → 120<br>rows_tuesday → 80</small></span>
+<span class="ar">then</span>
+<span class="bx c-blue">2. Calculate<small>120 + 80 = 200</small></span>
+<span class="ar">then</span>
+<span class="bx c-green">3. Store<small>total → 200</small></span>
+</div>
+<div class="dg-cap">Right side first, left side last. Read <code>=</code> as "becomes", not "equals".</div>
+</div>
+
+## Common mistakes (and how to fix them)
+
+**1. Using a variable before creating it.** Python reads top to bottom, so the order of lines matters.
+
+```python
+# ❌ wrong: total is used on line 1 but only created on line 2
+print(total)
+total = 200
+# NameError: name 'total' is not defined
+```
+
+```python
+# ✅ right: create first, use after
+total = 200
+print(total)
+```
+
+**2. Wrong indentation.** Spaces at the start of a line mean "this belongs to the line above". A stray space is an error.
+
+```python
+# ❌ wrong
+ print("hello")      # IndentationError: unexpected indent
+```
+
+```python
+# ✅ right: top-level lines start at column 0
+print("hello")
+```
+
+**3. Forgetting quotes around text.** Without quotes, Python thinks the word is a variable name.
+
+```python
+print(hello)     # ❌ NameError: name 'hello' is not defined
+print("hello")   # ✅ prints hello
+```
+
+**4. Typing `python` commands inside the Python prompt (or the other way round).** If you see `>>>`, you're *inside* Python: type Python code. If you see `$` or `C:\>`, you're in the terminal: type `python my_script.py`.
+
+**5. Reading only the first line of an error.** The useful part of a Python error is at the **bottom**: the error type and message, plus the line number just above it. Read errors bottom-up.
+
+!!! tip "How to rely on these notes"
+    In every lesson in this section you will find the same building blocks: a plain-English summary at the top, diagrams, a **▶ run-it-line-by-line** player, common mistakes, practice questions with hidden solutions, and a recap. If you can predict what the player will show *before* you press Next, you have understood the lesson.
 
 ## Practice
 
