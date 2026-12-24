@@ -8,6 +8,34 @@ time: 60 min
 
 A batch pipeline runs on a schedule and processes a chunk of data. Writing one that works **once** is easy. Writing one that still gives correct numbers after a crash, a retry, a re-run, a late file and a backfill of last year is the real skill. This lesson gives you the patterns that make that possible. They are the same in Fabric, Airflow, Dagster or plain Python.
 
+!!! tip "In plain words"
+    A good batch pipeline is like a **photocopier with an undo button**: run it twice and you get the
+    same result (idempotent), run it for last March and it only touches last March (backfill), and if it
+    crashes halfway nothing is left half-written.
+
+<div class="walk" data-title="Play the flow: an idempotent incremental load" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Read watermark</span><span class="ar"></span><span class="bx c-ghost">2. Extract changes</span><span class="ar"></span><span class="bx c-ghost">3. Stage</span><span class="ar"></span><span class="bx c-ghost">4. MERGE into target</span><span class="ar"></span><span class="bx c-ghost">5. Advance watermark</span></div><div class="dg-row"><table class="dt"><tr><th>table</th><th>last_loaded</th></tr><tr><td>orders</td><td>2026-03-01 23:59</td></tr></table></div></div>
+<p class="say" markdown="1">Look up where the last successful run stopped.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read watermark</span><span class="ar hot"></span><span class="bx c-yellow">2. Extract changes</span><span class="ar"></span><span class="bx c-ghost">3. Stage</span><span class="ar"></span><span class="bx c-ghost">4. MERGE into target</span><span class="ar"></span><span class="bx c-ghost">5. Advance watermark</span></div><div class="dg-row"><span class="bx c-ghost left"><code>WHERE updated_at > '2026-03-01 23:59' AND updated_at <= :run_end</code></span></div></div>
+<p class="say" markdown="1">Copy only rows changed since then, up to a fixed end time.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read watermark</span><span class="ar"></span><span class="bx c-green">2. Extract changes</span><span class="ar hot"></span><span class="bx c-yellow">3. Stage</span><span class="ar"></span><span class="bx c-ghost">4. MERGE into target</span><span class="ar"></span><span class="bx c-ghost">5. Advance watermark</span></div><div class="dg-row"><span class="bx c-ghost left"><code>stg_orders (overwrite)</code></span></div></div>
+<p class="say" markdown="1">Land the batch in a staging table you can overwrite safely.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read watermark</span><span class="ar"></span><span class="bx c-green">2. Extract changes</span><span class="ar"></span><span class="bx c-green">3. Stage</span><span class="ar hot"></span><span class="bx c-yellow">4. MERGE into target</span><span class="ar"></span><span class="bx c-ghost">5. Advance watermark</span></div><div class="dg-row"><span class="bx c-ghost left"><code>MERGE silver_orders USING stg_orders ON order_id</code></span></div></div>
+<p class="say" markdown="1">Upsert by business key. Running it twice gives the same result.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Read watermark</span><span class="ar"></span><span class="bx c-green">2. Extract changes</span><span class="ar"></span><span class="bx c-green">3. Stage</span><span class="ar"></span><span class="bx c-green">4. MERGE into target</span><span class="ar hot"></span><span class="bx c-yellow">5. Advance watermark</span></div><div class="dg-row"><table class="dt"><tr><th>table</th><th>last_loaded</th></tr><tr><td>orders</td><td>2026-03-02 23:59</td></tr></table></div></div>
+<p class="say" markdown="1">Only after the MERGE succeeds, move the watermark. A crash before this just repeats the same safe batch.</p>
+</div>
+</div>
+
 ## The golden rule: idempotency
 
 **Idempotent** means: *running the pipeline twice for the same input gives exactly the same result as running it once.* No duplicates, no missing rows, no double-counted revenue.
@@ -239,6 +267,28 @@ Use this for every pipeline you build, and in interviews when asked "how would y
 8. **Lineage:** audit columns on every table?
 9. **Failure:** retries, alerts, and does a failure leave consumers on yesterday's good data?
 
+## Worked example
+
+Why the order of steps matters. Suppose the run crashes after loading but before finishing:
+
+| Design | Re-run after crash | Result |
+|---|---|---|
+| `INSERT` new rows, watermark updated **first** | Skips the failed batch | **Rows lost** |
+| `INSERT` new rows, watermark updated **last** | Reloads the batch | **Duplicates** |
+| `MERGE` on key, watermark updated **last** | Reloads the batch | **Correct**: idempotent |
+
+The last row is the pattern to remember: *upsert by key, then advance the watermark.*
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Using `INSERT` for incremental loads | Re-runs create duplicates | MERGE on the business key, or delete-then-insert the partition |
+| Watermark = `now()` at the end of the run | Rows written during the run are skipped forever | Use a fixed `run_end` captured at the start, or the max value actually loaded |
+| Watermark on a column that isn't updated on change | Edits to old rows are never picked up | Use a reliable `updated_at`/rowversion, or CDC |
+| Backfills that run the normal daily logic with `now()` | Backfill loads today's data 365 times | Parameterise every run with its own date window |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -311,3 +361,10 @@ Then run it for each day from 2024-01-01 onwards: a ForEach over a list of dates
 - **Failure:** retries on copy, alert on failure, Gold only rebuilt if Silver succeeded.
 </details>
 </div>
+
+## Recap
+
+- Idempotent = running twice gives the same result. Achieve it with MERGE, partition overwrite or delete+insert.
+- Incremental loads use a watermark (max updated_at) or CDC (the source's change log).
+- Advance the watermark only after the load succeeds.
+- Parameterise runs by date window so backfills are just more runs.

@@ -12,6 +12,35 @@ In Section 3 you wrote PySpark notebooks that turn raw files into clean Delta ta
 
 This section teaches you to design pipelines that are boring in the best way: they run by themselves, they can be re-run safely, and when they fail, they fail loudly and cleanly.
 
+!!! tip "In plain words"
+    A data pipeline is a **conveyor belt**: it picks data up from where it's created (apps, files,
+    APIs), cleans and reshapes it, and drops it where people analyse it. **Orchestration** is the
+    factory manager who decides when each belt starts, what order they run in, and who gets a call when
+    one jams.
+
+<div class="walk" data-title="Play the flow: a daily pipeline" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Trigger</span><span class="ar"></span><span class="bx c-ghost">2. Extract</span><span class="ar"></span><span class="bx c-ghost">3. Transform</span><span class="ar"></span><span class="bx c-ghost">4. Check</span><span class="ar"></span><span class="bx c-ghost">5. Serve + alert</span></div><div class="dg-row"><span class="bx c-ghost left"><code>every day 02:00</code></span></div></div>
+<p class="say" markdown="1">A schedule (or an event, like a file arriving) starts the pipeline.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Trigger</span><span class="ar hot"></span><span class="bx c-yellow">2. Extract</span><span class="ar"></span><span class="bx c-ghost">3. Transform</span><span class="ar"></span><span class="bx c-ghost">4. Check</span><span class="ar"></span><span class="bx c-ghost">5. Serve + alert</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Copy job: ERP → bronze (only rows changed since yesterday)</code></span></div></div>
+<p class="say" markdown="1">Pull new data from the source. Incremental loads copy only what changed.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Trigger</span><span class="ar"></span><span class="bx c-green">2. Extract</span><span class="ar hot"></span><span class="bx c-yellow">3. Transform</span><span class="ar"></span><span class="bx c-ghost">4. Check</span><span class="ar"></span><span class="bx c-ghost">5. Serve + alert</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Notebook: bronze → silver → gold</code></span></div></div>
+<p class="say" markdown="1">Clean, join and aggregate the data into tables people can use.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Trigger</span><span class="ar"></span><span class="bx c-green">2. Extract</span><span class="ar"></span><span class="bx c-green">3. Transform</span><span class="ar hot"></span><span class="bx c-yellow">4. Check</span><span class="ar"></span><span class="bx c-ghost">5. Serve + alert</span></div><div class="dg-row"><span class="bx c-ghost left"><code>row counts > 0, no null keys</code></span></div></div>
+<p class="say" markdown="1">A quality gate stops bad data before it reaches reports.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Trigger</span><span class="ar"></span><span class="bx c-green">2. Extract</span><span class="ar"></span><span class="bx c-green">3. Transform</span><span class="ar"></span><span class="bx c-green">4. Check</span><span class="ar hot"></span><span class="bx c-yellow">5. Serve + alert</span></div><div class="dg-row"><span class="bx c-green">Power BI refreshed</span><span class="bx c-red">on failure: Teams alert</span></div></div>
+<p class="say" markdown="1">Reports update. If anything failed, the right person is told immediately.</p>
+</div>
+</div>
+
 ## The big picture
 
 <div class="dg">
@@ -135,3 +164,33 @@ You should be comfortable with:
 - PySpark notebooks and Delta tables in a Fabric Lakehouse (Section 3), because pipelines will run those notebooks.
 
 Get a free **Microsoft Fabric trial** at [app.fabric.microsoft.com](https://app.fabric.microsoft.com/) so you can click along. The official reference is the [Data Factory in Microsoft Fabric documentation](https://learn.microsoft.com/fabric/data-factory/).
+
+## Worked example
+
+A real pipeline, described the way you'd say it in an interview:
+
+| Step | Tool in Fabric | What it does | Typical time |
+|---|---|---|---|
+| 1. Start | Schedule, 02:00 daily | Starts the run | – |
+| 2. Extract | Copy job (incremental) | Copies ~50k changed orders from SQL Server | 3 min |
+| 3. Transform | Notebook activity | Bronze → Silver MERGE, then Gold star | 8 min |
+| 4. Check | Notebook returns row counts; If Condition | Fails the run if Gold has 0 rows | 10 s |
+| 5. Serve | Semantic model refresh | Direct Lake picks up new data | 1 min |
+| 6. Alert | Teams/Outlook activity on failure | Messages the on-call engineer | – |
+
+Total ≈ 12 minutes; data is ready long before the 07:00 business deadline.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Reloading the full source every night | Runs get slower and costlier as data grows | Load incrementally with a watermark or CDC |
+| No alert on failure | Stale dashboards are discovered by the business, not you | Add a failure path that messages a human |
+| Transforming inside the copy step | Hard to debug and to re-run | Land raw first (bronze), transform in a separate step |
+| Scheduling by hope ("source is usually done by 1am") | Pipeline runs on half-loaded data | Wait for a signal (file arrives / control table) or add a check |
+
+## Recap
+
+- Pipeline = extract, transform, load; orchestration = when, in what order, and what happens on failure.
+- In Fabric: Copy job/Copy activity to ingest, notebooks or SQL to transform, pipelines to orchestrate.
+- Incremental loads, quality gates and alerts are what make a pipeline production-ready.

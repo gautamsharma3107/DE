@@ -28,6 +28,71 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Foundations</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/03-batch-pipeline-design.html"><h1 id="batch-pipeline-design-full-incremental-idempotent">Batch pipeline design: full, incremental, idempotent</h1>
 <p>A batch pipeline runs on a schedule and processes a chunk of data. Writing one that works <strong>once</strong> is easy. Writing one that still gives correct numbers after a crash, a retry, a re-run, a late file and a backfill of last year is the real skill. This lesson gives you the patterns that make that possible. They are the same in Fabric, Airflow, Dagster or plain Python.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A good batch pipeline is like a <strong>photocopier with an undo button</strong>: run it twice and you get the
+same result (idempotent), run it for last March and it only touches last March (backfill), and if it
+crashes halfway nothing is left half-written.</p>
+</div>
+<div class="walk" data-title="Play the flow: an idempotent incremental load">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Read watermark</span><span class="ar"></span><span class="bx c-ghost">2. Extract changes</span><span class="ar"></span><span class="bx c-ghost">3. Stage</span><span class="ar"></span><span class="bx c-ghost">4. MERGE into target</span><span class="ar"></span><span class="bx c-ghost">5. Advance watermark</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>table</th>
+<th>last_loaded</th>
+</tr>
+<tr>
+<td>orders</td>
+<td>2026-03-01 23:59</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Look up where the last successful run stopped.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Read watermark</span><span class="ar hot"></span><span class="bx c-yellow">2. Extract changes</span><span class="ar"></span><span class="bx c-ghost">3. Stage</span><span class="ar"></span><span class="bx c-ghost">4. MERGE into target</span><span class="ar"></span><span class="bx c-ghost">5. Advance watermark</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>WHERE updated_at &gt; '2026-03-01 23:59' AND updated_at &lt;= :run_end</code></span></div>
+</div>
+<p class="say">Copy only rows changed since then, up to a fixed end time.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Read watermark</span><span class="ar"></span><span class="bx c-green">2. Extract changes</span><span class="ar hot"></span><span class="bx c-yellow">3. Stage</span><span class="ar"></span><span class="bx c-ghost">4. MERGE into target</span><span class="ar"></span><span class="bx c-ghost">5. Advance watermark</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>stg_orders (overwrite)</code></span></div>
+</div>
+<p class="say">Land the batch in a staging table you can overwrite safely.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Read watermark</span><span class="ar"></span><span class="bx c-green">2. Extract changes</span><span class="ar"></span><span class="bx c-green">3. Stage</span><span class="ar hot"></span><span class="bx c-yellow">4. MERGE into target</span><span class="ar"></span><span class="bx c-ghost">5. Advance watermark</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>MERGE silver_orders USING stg_orders ON order_id</code></span></div>
+</div>
+<p class="say">Upsert by business key. Running it twice gives the same result.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Read watermark</span><span class="ar"></span><span class="bx c-green">2. Extract changes</span><span class="ar"></span><span class="bx c-green">3. Stage</span><span class="ar"></span><span class="bx c-green">4. MERGE into target</span><span class="ar hot"></span><span class="bx c-yellow">5. Advance watermark</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>table</th>
+<th>last_loaded</th>
+</tr>
+<tr>
+<td>orders</td>
+<td>2026-03-02 23:59</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Only after the MERGE succeeds, move the watermark. A crash before this just repeats the same safe batch.</p>
+</div>
+</div>
 <h2 id="the-golden-rule-idempotency">The golden rule: idempotency</h2>
 <p><strong>Idempotent</strong> means: <em>running the pipeline twice for the same input gives exactly the same result as running it once.</em> No duplicates, no missing rows, no double-counted revenue.</p>
 <p>Why does it matter so much? Because pipelines <strong>will</strong> run twice. A retry after a timeout, an engineer clicking "Rerun", an orchestrator recovering after an outage, a backfill. If your pipeline isn't idempotent, every one of those quietly corrupts data.</p>
@@ -320,6 +385,67 @@
 <li><strong>Lineage:</strong> audit columns on every table?</li>
 <li><strong>Failure:</strong> retries, alerts, and does a failure leave consumers on yesterday's good data?</li>
 </ol>
+<h2 id="worked-example">Worked example</h2>
+<p>Why the order of steps matters. Suppose the run crashes after loading but before finishing:</p>
+<table>
+<thead>
+<tr>
+<th>Design</th>
+<th>Re-run after crash</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INSERT</code> new rows, watermark updated <strong>first</strong></td>
+<td>Skips the failed batch</td>
+<td><strong>Rows lost</strong></td>
+</tr>
+<tr>
+<td><code>INSERT</code> new rows, watermark updated <strong>last</strong></td>
+<td>Reloads the batch</td>
+<td><strong>Duplicates</strong></td>
+</tr>
+<tr>
+<td><code>MERGE</code> on key, watermark updated <strong>last</strong></td>
+<td>Reloads the batch</td>
+<td><strong>Correct</strong>: idempotent</td>
+</tr>
+</tbody>
+</table>
+<p>The last row is the pattern to remember: <em>upsert by key, then advance the watermark.</em></p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Using <code>INSERT</code> for incremental loads</td>
+<td>Re-runs create duplicates</td>
+<td>MERGE on the business key, or delete-then-insert the partition</td>
+</tr>
+<tr>
+<td>Watermark = <code>now()</code> at the end of the run</td>
+<td>Rows written during the run are skipped forever</td>
+<td>Use a fixed <code>run_end</code> captured at the start, or the max value actually loaded</td>
+</tr>
+<tr>
+<td>Watermark on a column that isn't updated on change</td>
+<td>Edits to old rows are never picked up</td>
+<td>Use a reliable <code>updated_at</code>/rowversion, or CDC</td>
+</tr>
+<tr>
+<td>Backfills that run the normal daily logic with <code>now()</code></td>
+<td>Backfill loads today's data 365 times</td>
+<td>Parameterise every run with its own date window</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-is-it-idempotent-easy">1. Is it idempotent? <span class="tag easy">Easy</span></h4>
@@ -383,7 +509,14 @@
 <li><strong>Failure:</strong> retries on copy, alert on failure, Gold only rebuilt if Silver succeeded.</li>
 </ul>
 </details>
-</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/03-batch-pipeline-design.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/02-etl-vs-elt.html">← ETL vs ELT: when to use which</a><a class="next" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Idempotent = running twice gives the same result. Achieve it with MERGE, partition overwrite or delete+insert.</li>
+<li>Incremental loads use a watermark (max updated_at) or CDC (the source's change log).</li>
+<li>Advance the watermark only after the load succeeds.</li>
+<li>Parameterise runs by date window so backfills are just more runs.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/03-batch-pipeline-design.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/02-etl-vs-elt.html">← ETL vs ELT: when to use which</a><a class="next" href="../04-etl-orchestration/04-orchestration-concepts.html">Orchestration concepts: DAGs, dependencies, schedulers →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#the-golden-rule-idempotency">The golden rule: idempotency</a></li>
 <li><a href="#full-load-vs-incremental-load">Full load vs incremental load</a></li>
@@ -392,7 +525,10 @@
 <li><a href="#designing-the-steps-staging-atomic-swaps-and-audit-columns">Designing the steps: staging, atomic swaps and audit columns</a></li>
 <li><a href="#handling-duplicates">Handling duplicates</a></li>
 <li><a href="#the-pipeline-design-checklist">The pipeline design checklist</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

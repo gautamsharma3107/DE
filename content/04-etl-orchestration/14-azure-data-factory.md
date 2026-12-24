@@ -8,6 +8,34 @@ time: 45 min
 
 **Azure Data Factory (ADF)** is Microsoft's older, standalone cloud data-integration service, and it's still everywhere: thousands of companies run their pipelines on it, and job descriptions ask for it constantly. The good news: Fabric Data Factory is its successor and roughly 90% of the concepts are identical. This lesson teaches ADF *through* what you already know, so you can work on ADF projects, migrate them, and answer "ADF vs Fabric" in interviews.
 
+!!! tip "In plain words"
+    Azure Data Factory is Fabric Data Factory's **older sibling**. Same family resemblance (pipelines,
+    activities, copy), but ADF lives in your Azure subscription and needs extra wiring: **linked
+    services** (connections), **datasets** (pointers to data) and **integration runtimes** (the compute).
+
+<div class="walk" data-title="Play the flow: how a Copy works in ADF" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Linked service</span><span class="ar"></span><span class="bx c-ghost">2. Dataset</span><span class="ar"></span><span class="bx c-ghost">3. Integration runtime</span><span class="ar"></span><span class="bx c-ghost">4. Pipeline activity</span><span class="ar"></span><span class="bx c-ghost">5. Trigger + publish</span></div><div class="dg-row"><span class="bx c-ghost left"><code>ls_sqlserver: server + auth (Key Vault secret)</code></span></div></div>
+<p class="say" markdown="1">A linked service is the connection string.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Linked service</span><span class="ar hot"></span><span class="bx c-yellow">2. Dataset</span><span class="ar"></span><span class="bx c-ghost">3. Integration runtime</span><span class="ar"></span><span class="bx c-ghost">4. Pipeline activity</span><span class="ar"></span><span class="bx c-ghost">5. Trigger + publish</span></div><div class="dg-row"><span class="bx c-ghost left"><code>ds_orders: table dbo.Orders on ls_sqlserver</code></span></div></div>
+<p class="say" markdown="1">A dataset points at specific data through a linked service.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Linked service</span><span class="ar"></span><span class="bx c-green">2. Dataset</span><span class="ar hot"></span><span class="bx c-yellow">3. Integration runtime</span><span class="ar"></span><span class="bx c-ghost">4. Pipeline activity</span><span class="ar"></span><span class="bx c-ghost">5. Trigger + publish</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Self-hosted IR on a VM inside the network</code></span></div></div>
+<p class="say" markdown="1">The IR is the compute that actually moves the data (Azure IR, self-hosted, or SSIS IR).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Linked service</span><span class="ar"></span><span class="bx c-green">2. Dataset</span><span class="ar"></span><span class="bx c-green">3. Integration runtime</span><span class="ar hot"></span><span class="bx c-yellow">4. Pipeline activity</span><span class="ar"></span><span class="bx c-ghost">5. Trigger + publish</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Copy: source ds_orders → sink ds_adls_bronze</code></span></div></div>
+<p class="say" markdown="1">The Copy activity uses two datasets.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Linked service</span><span class="ar"></span><span class="bx c-green">2. Dataset</span><span class="ar"></span><span class="bx c-green">3. Integration runtime</span><span class="ar"></span><span class="bx c-green">4. Pipeline activity</span><span class="ar hot"></span><span class="bx c-yellow">5. Trigger + publish</span></div><div class="dg-row"><span class="bx c-ghost left"><code>schedule / tumbling window / storage event trigger</code></span></div></div>
+<p class="say" markdown="1">Publish from Git to the live factory and attach a trigger.</p>
+</div>
+</div>
+
 ## ADF at a glance
 
 <div class="dg">
@@ -154,6 +182,27 @@ Microsoft's direction is clear, though: Fabric Data Factory is "the next generat
 7. **CI/CD:** ARM-template releases → Git integration + deployment pipelines + variable libraries.
 8. **Validate:** run both side by side for a period, compare row counts and totals, then switch off ADF triggers.
 
+## Worked example
+
+The same ingestion in both tools:
+
+| Piece | Azure Data Factory | Fabric Data Factory |
+|---|---|---|
+| Connection | Linked service | Connection (in Manage connections and gateways) |
+| Pointer to data | Dataset | Set inline in the activity |
+| Compute for on-prem | Self-hosted integration runtime | On-premises data gateway |
+| Destination | ADLS Gen2 / Synapse / SQL | Lakehouse / Warehouse in OneLake |
+| Deploy | Git + ARM templates / CI | Git integration + deployment pipelines |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Hard-coding secrets in linked services | Credentials leak through Git | Store secrets in Azure Key Vault and reference them |
+| One dataset per table | Hundreds of near-identical datasets | Parameterised datasets (table name as a parameter) |
+| Assuming every ADF feature exists in Fabric | Migration surprises (e.g. some triggers, mapping data flows) | Check the ADF→Fabric feature list before migrating |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -194,3 +243,9 @@ A tumbling window trigger creates a series of fixed-size, contiguous, non-overla
 "For a new analytics project where the destination is a lakehouse or warehouse in Fabric, I'd choose Fabric Data Factory: it's the successor, it's integrated with OneLake, notebooks and Power BI, Copy job and Mirroring cover incremental ingestion with little effort, and capacity-based billing is predictable. I'd consider ADF if we need SSIS packages, ADF-specific networking like managed VNet with private endpoints that Fabric doesn't yet match for our sources, or if the company already has a large, healthy ADF estate and no Fabric capacity. Skills transfer either way: pipelines, activities, expressions and patterns are nearly identical, and Fabric's Invoke pipeline can call ADF pipelines during a gradual migration."
 </details>
 </div>
+
+## Recap
+
+- ADF = Azure-hosted predecessor of Fabric Data Factory; same pipeline/activity model.
+- ADF extras: linked services, datasets, integration runtimes, ARM-based deployment.
+- Fabric removes datasets and IR management and writes straight into OneLake.

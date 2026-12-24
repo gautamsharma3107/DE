@@ -29,6 +29,49 @@
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔁 ETL/ELT &amp; Orchestration › Fabric Data Factory</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="04-etl-orchestration/07-dataflows-gen2.html"><h1 id="dataflows-gen2-low-code-transformation-with-power-query">Dataflows Gen2: low-code transformation with Power Query</h1>
 <p>A <strong>Dataflow Gen2</strong> is Fabric's low-code ETL tool. It uses <strong>Power Query</strong>, the same editor that's inside Excel and Power BI Desktop, so you build transformations by clicking ("remove blank rows", "split column", "merge with customers") while Power Query records each click as a step. Then you choose a <strong>data destination</strong> (Lakehouse, Warehouse…) and Fabric loads the result.</p>
 <p>Data engineers mostly use notebooks for heavy work, but you'll meet dataflows constantly: analysts build them, finance teams love them, and they're the fastest way to tame small messy files. You need to be able to read, fix and orchestrate them.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A Dataflow Gen2 is <strong>Excel's Power Query, but for pipelines</strong>. You clean data by clicking, Power
+Query writes down every click as a step (in a language called M), and Fabric replays those steps
+each time the dataflow refreshes, then saves the result to a table.</p>
+</div>
+<div class="walk" data-title="Play the flow: a dataflow refresh">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Get data</span><span class="ar"></span><span class="bx c-ghost">2. Applied steps</span><span class="ar"></span><span class="bx c-ghost">3. Query folding</span><span class="ar"></span><span class="bx c-ghost">4. Destination</span><span class="ar"></span><span class="bx c-ghost">5. Refresh</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Source = Sql.Database("srv", "shop")</code></span></div>
+</div>
+<p class="say">Connect to a source.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Get data</span><span class="ar hot"></span><span class="bx c-yellow">2. Applied steps</span><span class="ar"></span><span class="bx c-ghost">3. Query folding</span><span class="ar"></span><span class="bx c-ghost">4. Destination</span><span class="ar"></span><span class="bx c-ghost">5. Refresh</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Removed columns → Filtered rows → Changed type</code></span></div>
+</div>
+<p class="say">Each click becomes a recorded step.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Get data</span><span class="ar"></span><span class="bx c-green">2. Applied steps</span><span class="ar hot"></span><span class="bx c-yellow">3. Query folding</span><span class="ar"></span><span class="bx c-ghost">4. Destination</span><span class="ar"></span><span class="bx c-ghost">5. Refresh</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>steps → one SQL query run by the source</code></span></div>
+</div>
+<p class="say">If steps can be translated to SQL, the <strong>source</strong> does the work: fast. Steps that can't fold pull data into the mashup engine.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Get data</span><span class="ar"></span><span class="bx c-green">2. Applied steps</span><span class="ar"></span><span class="bx c-green">3. Query folding</span><span class="ar hot"></span><span class="bx c-yellow">4. Destination</span><span class="ar"></span><span class="bx c-ghost">5. Refresh</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>Lakehouse table silver_customers (replace)</code></span></div>
+</div>
+<p class="say">Set a data destination: Lakehouse, Warehouse, and more; replace or append.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Get data</span><span class="ar"></span><span class="bx c-green">2. Applied steps</span><span class="ar"></span><span class="bx c-green">3. Query folding</span><span class="ar"></span><span class="bx c-green">4. Destination</span><span class="ar hot"></span><span class="bx c-yellow">5. Refresh</span></div>
+<div class="dg-row"><span class="bx c-green">refresh ✓ 2m 10s</span></div>
+</div>
+<p class="say">Run manually, on a schedule, or from a pipeline's Dataflow activity.</p>
+</div>
+</div>
 <h2 id="how-a-dataflow-thinks-a-recipe-of-steps">How a dataflow thinks: a recipe of steps</h2>
 <div class="walk" data-title="Cleaning a messy vendor CSV, one Applied Step at a time">
 <div class="frame">
@@ -189,6 +232,57 @@ in
 </tbody>
 </table>
 <p>A practical rule many teams follow: <strong>dataflows for small, business-owned sources; notebooks for the core pipelines.</strong> Both are orchestrated by the same pipeline.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Folding check on the same three steps:</p>
+<table>
+<thead>
+<tr>
+<th>Step order</th>
+<th>Folds?</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Filter <code>Country = 'IN'</code> → Remove columns → Change type</td>
+<td>✅ all</td>
+<td>Source runs <code>SELECT a,b,c FROM t WHERE Country='IN'</code></td>
+</tr>
+<tr>
+<td>Add custom M column with <code>Text.Proper</code> → Filter</td>
+<td>❌ from the custom step</td>
+<td>Whole table is pulled, then filtered locally</td>
+</tr>
+</tbody>
+</table>
+<p>Right-click a step → <strong>View data source query</strong>: if it's greyed out, folding stopped there. Put foldable steps (filters, column removal) <strong>first</strong>.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Non-foldable step early in the query</td>
+<td>Whole table is downloaded before filtering</td>
+<td>Filter and remove columns first, custom logic last</td>
+</tr>
+<tr>
+<td>No data destination set</td>
+<td>Refresh succeeds but no table is written</td>
+<td>Set the destination and check the mapping</td>
+</tr>
+<tr>
+<td>Using Dataflows for 100M-row transforms</td>
+<td>Slow and capacity-hungry</td>
+<td>Use a notebook or Warehouse SQL for heavy work</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-applied-steps-easy">1. Applied steps <span class="tag easy">Easy</span></h4>
@@ -225,14 +319,23 @@ in
 <summary>Show solution</summary>
 <p>"First I'd measure which ones cost the most in the Capacity Metrics app and check the slow ones for broken query folding and full reloads that could be incremental. Quick wins: reorder steps so filters fold, enable incremental refresh for big date-based tables, turn on staging where heavy joins don't fold. For the biggest, most critical flows I'd move the logic to Spark notebooks or Warehouse SQL, which scale better and are easier to test, and keep dataflows for the small, business-owned sources where they shine. All of them would run from pipelines so dependencies and alerts are handled in one place."</p>
 </details>
-</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/07-dataflows-gen2.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/06-copy-activity-copy-job.html">← Ingesting data: Copy activity, Copy job and Mirroring</a><a class="next" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Dataflow Gen2 = Power Query + a destination, low-code ETL.</li>
+<li>Query folding pushes work to the source; keep foldable steps first.</li>
+<li>Dataflows can be run from pipelines; notebooks are better for large or complex transforms.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="04-etl-orchestration/07-dataflows-gen2.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../04-etl-orchestration/06-copy-activity-copy-job.html">← Ingesting data: Copy activity, Copy job and Mirroring</a><a class="next" href="../04-etl-orchestration/08-notebook-sql-activities.html">Running notebooks and SQL from pipelines →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#how-a-dataflow-thinks-a-recipe-of-steps">How a dataflow thinks: a recipe of steps</a></li>
 <li><a href="#query-folding-why-some-dataflows-are-fast-and-others-crawl">Query folding: why some dataflows are fast and others crawl</a></li>
 <li><a href="#data-destinations">Data destinations</a></li>
 <li><a href="#running-dataflows-from-a-pipeline">Running dataflows from a pipeline</a></li>
 <li><a href="#dataflow-gen2-vs-notebook-which-should-transform">Dataflow Gen2 vs notebook: which should transform?</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

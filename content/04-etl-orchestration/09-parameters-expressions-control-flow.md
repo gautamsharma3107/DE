@@ -8,6 +8,34 @@ time: 75 min
 
 A pipeline with everything hard-coded loads one table. A pipeline built with **parameters**, **expressions** and **control-flow activities** can load fifty tables, any date, in dev or prod, from one design. This lesson is where pipelines start to feel like programming, and it ends with the pattern every data team uses: the **metadata-driven pipeline**.
 
+!!! tip "In plain words"
+    Parameters turn a pipeline into a **function**: instead of "load the orders table", it becomes
+    "load table X for date Y". Expressions (`@...`) are the formulas that fill in those blanks, and
+    control-flow activities (Lookup, ForEach, If) are the loops and if-statements.
+
+<div class="walk" data-title="Play the flow: a metadata-driven ingestion" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Control table</span><span class="ar"></span><span class="bx c-ghost">2. Lookup</span><span class="ar"></span><span class="bx c-ghost">3. ForEach</span><span class="ar"></span><span class="bx c-ghost">4. Copy per item</span><span class="ar"></span><span class="bx c-ghost">5. Add a table = add a row</span></div><div class="dg-row"><table class="dt"><tr><th>source_table</th><th>target</th><th>enabled</th></tr><tr><td>orders</td><td>bronze_orders</td><td>1</td></tr><tr><td>customers</td><td>bronze_customers</td><td>1</td></tr></table></div></div>
+<p class="say" markdown="1">A table lists what to load.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Control table</span><span class="ar hot"></span><span class="bx c-yellow">2. Lookup</span><span class="ar"></span><span class="bx c-ghost">3. ForEach</span><span class="ar"></span><span class="bx c-ghost">4. Copy per item</span><span class="ar"></span><span class="bx c-ghost">5. Add a table = add a row</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SELECT * FROM control WHERE enabled = 1</code></span></div></div>
+<p class="say" markdown="1">Lookup activity reads the list into the pipeline.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Control table</span><span class="ar"></span><span class="bx c-green">2. Lookup</span><span class="ar hot"></span><span class="bx c-yellow">3. ForEach</span><span class="ar"></span><span class="bx c-ghost">4. Copy per item</span><span class="ar"></span><span class="bx c-ghost">5. Add a table = add a row</span></div><div class="dg-row"><span class="bx c-ghost left"><code>items: @activity('Lookup').output.value</code></span></div></div>
+<p class="say" markdown="1">ForEach loops over each row (in parallel by default).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Control table</span><span class="ar"></span><span class="bx c-green">2. Lookup</span><span class="ar"></span><span class="bx c-green">3. ForEach</span><span class="ar hot"></span><span class="bx c-yellow">4. Copy per item</span><span class="ar"></span><span class="bx c-ghost">5. Add a table = add a row</span></div><div class="dg-row"><span class="bx c-ghost left"><code>source: @item().source_table  sink: @item().target</code></span></div></div>
+<p class="say" markdown="1">Inside the loop, one Copy uses the current row's values.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Control table</span><span class="ar"></span><span class="bx c-green">2. Lookup</span><span class="ar"></span><span class="bx c-green">3. ForEach</span><span class="ar"></span><span class="bx c-green">4. Copy per item</span><span class="ar hot"></span><span class="bx c-yellow">5. Add a table = add a row</span></div><div class="dg-row"><span class="bx c-green">no pipeline change needed</span></div></div>
+<p class="say" markdown="1">Onboarding a new table means inserting a row in the control table: no new pipeline.</p>
+</div>
+</div>
+
 ## Three kinds of values
 
 | | Pipeline **parameter** | Pipeline **variable** | **Variable library** value |
@@ -221,6 +249,27 @@ AS
 !!! note "One failed table"
     If `customers` fails, the other iterations still run (they're independent), and the ForEach is marked **Failed** at the end, so downstream steps on its success path don't run. Only `customers`' watermark stays put, so tomorrow's run catches it up automatically. That's the power of per-table state.
 
+## Worked example
+
+Evaluate these expressions for a run started on 2026-03-05 with parameter `days_back = 1`:
+
+| Expression | Result |
+|---|---|
+| `@pipeline().parameters.days_back` | `1` |
+| `@formatDateTime(addDays(utcNow(), -1), 'yyyy-MM-dd')` | `2026-03-04` |
+| `@concat('Files/raw/orders_', formatDateTime(utcNow(), 'yyyyMMdd'), '.csv')` | `Files/raw/orders_20260305.csv` |
+| `@if(equals(pipeline().parameters.days_back, 0), 'full', 'incremental')` | `incremental` |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Hard-coding table names and dates | One pipeline per table, painful backfills | Use parameters and a control table |
+| ForEach with too much parallelism | Source throttled, copies fail | Set the batch count (e.g. 4–8) |
+| Setting a variable inside a parallel ForEach | Race conditions: values overwrite each other | Run sequentially, or avoid shared variables |
+| Lookup on huge results | Lookup has row/size limits | Look up a list of tables, not the data itself |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -282,3 +331,9 @@ Advantages: adding a table is a row insert, not development; one pattern means c
 Risks: one bug affects every table; debugging is harder because everything is dynamic; parallelism must be tuned so the source isn't overloaded; the control table becomes critical config that needs access control, versioning and validation. I mitigate with audit logging per table and run ID, sensible batch counts, a per-table failure that doesn't block others, and keeping the config in source control."
 </details>
 </div>
+
+## Recap
+
+- Parameters = inputs; variables = values set during the run; expressions start with `@`.
+- Lookup → ForEach → Copy is the metadata-driven ingestion pattern.
+- If Condition / Switch branch; Until + Wait poll; Fail stops the run with a clear message.

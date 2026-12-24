@@ -18,6 +18,35 @@ The "E" and "L" of ELT, getting data **into** Fabric, is the part of the job you
 <div class="dg-cap">Batch, scheduled ingestion = Copy activity or Copy job. "Always up to date" replica of a supported database = Mirroring.</div>
 </div>
 
+!!! tip "In plain words"
+    Copying data is like moving house: you need to know **where from** (source connection),
+    **where to** (destination), and **what goes where** (column mapping). Copy activity is a single move you
+    put inside a pipeline; Copy job is a moving company you hire that handles full and incremental moves
+    for many tables by itself.
+
+<div class="walk" data-title="Play the flow: what a Copy activity does" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Connect to source</span><span class="ar"></span><span class="bx c-ghost">2. Read rows</span><span class="ar"></span><span class="bx c-ghost">3. Map columns</span><span class="ar"></span><span class="bx c-ghost">4. Write</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SQL Server via on-premises data gateway</code></span></div></div>
+<p class="say" markdown="1">Read with a connection (and a gateway if the source is on-premises or private).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Connect to source</span><span class="ar hot"></span><span class="bx c-yellow">2. Read rows</span><span class="ar"></span><span class="bx c-ghost">3. Map columns</span><span class="ar"></span><span class="bx c-ghost">4. Write</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>query: SELECT * FROM orders WHERE updated_at > @{watermark}</code></span></div></div>
+<p class="say" markdown="1">Run a query or read a table/file. A query lets you copy only changes.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Connect to source</span><span class="ar"></span><span class="bx c-green">2. Read rows</span><span class="ar hot"></span><span class="bx c-yellow">3. Map columns</span><span class="ar"></span><span class="bx c-ghost">4. Write</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div><div class="dg-row"><table class="dt"><tr><th>source</th><th>→</th><th>destination</th></tr><tr><td>OrderID</td><td>→</td><td>order_id</td></tr><tr><td>Amt</td><td>→</td><td>amount</td></tr></table></div></div>
+<p class="say" markdown="1">Match source columns to destination columns and types.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Connect to source</span><span class="ar"></span><span class="bx c-green">2. Read rows</span><span class="ar"></span><span class="bx c-green">3. Map columns</span><span class="ar hot"></span><span class="bx c-yellow">4. Write</span><span class="ar"></span><span class="bx c-ghost">5. Report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Lakehouse table bronze_orders (append)</code></span></div></div>
+<p class="say" markdown="1">Write to a Lakehouse table, Warehouse, or files.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Connect to source</span><span class="ar"></span><span class="bx c-green">2. Read rows</span><span class="ar"></span><span class="bx c-green">3. Map columns</span><span class="ar"></span><span class="bx c-green">4. Write</span><span class="ar hot"></span><span class="bx c-yellow">5. Report</span></div><div class="dg-row"><span class="bx c-ghost left"><code>rowsRead: 50,412  rowsCopied: 50,412  duration: 00:01:12</code></span></div></div>
+<p class="say" markdown="1">The activity output shows rows read/written and throughput: use them in later steps or logs.</p>
+</div>
+</div>
+
 ## Part 1: The Copy activity
 
 A Copy activity reads from a **source**, optionally maps columns and converts types, and writes to a **destination**. It moves data through Fabric's managed copy service: no Spark, no code.
@@ -180,6 +209,26 @@ Use it when you want an up-to-date analytical copy without managing incremental 
 | Dynamic logic | Full expressions, loops, branches | Limited | None |
 | Schedule | Pipeline's schedule/trigger | Own schedule(s), or a pipeline | Always on |
 
+## Worked example
+
+Choosing the tool for three real requests:
+
+| Request | Pick | Why |
+|---|---|---|
+| "Copy 40 tables from Azure SQL every hour, only changes" | **Copy job** (incremental) | Built-in watermark tracking for many tables, no pipeline logic needed |
+| "Copy one file from SFTP, then run a notebook, then email" | **Copy activity** in a pipeline | It's one step of a bigger orchestrated flow |
+| "Keep a live replica of our Azure SQL DB in OneLake" | **Mirroring** | Continuous, near real-time replication, no schedules |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Copying `SELECT *` from huge tables every run | Hours of copy, high cost, source overload | Filter by watermark or use Copy job's incremental mode |
+| Ignoring the Copy output numbers | Silent 0-row loads go unnoticed | Log `rowsCopied` and alert on 0 when data is expected |
+| Auto-mapping columns by position | Columns shift when the source adds one | Map by name, and fail on unexpected schema changes |
+| Writing with `overwrite` for incremental data | Previous loads are wiped | Append to bronze, then MERGE into silver |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -240,3 +289,10 @@ Create a **Copy job** with incremental copy, using **CDC** (deletes captured) an
 Then measure: the copy's duration breakdown (queue time, read time, write time) shows where the time goes.
 </details>
 </div>
+
+## Recap
+
+- Copy activity = one copy step inside a pipeline; Copy job = standalone, multi-table, full or incremental.
+- Mirroring = continuous replication of a supported database into OneLake.
+- Use a query or watermark to copy only changes.
+- Check and log rowsRead/rowsCopied.

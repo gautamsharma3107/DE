@@ -8,6 +8,34 @@ time: 45 min
 
 **Data Factory** is the data-integration part of Microsoft Fabric. It's where you move data in, and where you orchestrate everything else (notebooks, SQL, refreshes). It's the next generation of Azure Data Factory (Lesson 14), rebuilt as a SaaS experience: no servers, no integration runtimes to manage, everything saved straight into your Fabric workspace and OneLake.
 
+!!! tip "In plain words"
+    Fabric Data Factory is the **transport and control room** of Fabric. Copy job and Copy activity
+    are the trucks that bring data in, Dataflows Gen2 are the click-to-clean workbench, and **pipelines**
+    are the control panel that runs everything in order on a schedule.
+
+<div class="walk" data-title="Play the flow: building your first pipeline" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. New pipeline</span><span class="ar"></span><span class="bx c-ghost">2. Add activities</span><span class="ar"></span><span class="bx c-ghost">3. Connect with arrows</span><span class="ar"></span><span class="bx c-ghost">4. Configure</span><span class="ar"></span><span class="bx c-ghost">5. Run + monitor</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Workspace → + New item → Data pipeline</code></span></div></div>
+<p class="say" markdown="1">Create a pipeline item in your workspace.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. New pipeline</span><span class="ar hot"></span><span class="bx c-yellow">2. Add activities</span><span class="ar"></span><span class="bx c-ghost">3. Connect with arrows</span><span class="ar"></span><span class="bx c-ghost">4. Configure</span><span class="ar"></span><span class="bx c-ghost">5. Run + monitor</span></div><div class="dg-row"><span class="bx c-blue">Copy data</span><span class="ar"></span><span class="bx c-blue">Notebook</span></div></div>
+<p class="say" markdown="1">Drag activities onto the canvas: a Copy to ingest, a Notebook to transform.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. New pipeline</span><span class="ar"></span><span class="bx c-green">2. Add activities</span><span class="ar hot"></span><span class="bx c-yellow">3. Connect with arrows</span><span class="ar"></span><span class="bx c-ghost">4. Configure</span><span class="ar"></span><span class="bx c-ghost">5. Run + monitor</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Copy —On success→ Notebook</code></span></div></div>
+<p class="say" markdown="1">Drag the green "on success" handle to set the order.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. New pipeline</span><span class="ar"></span><span class="bx c-green">2. Add activities</span><span class="ar"></span><span class="bx c-green">3. Connect with arrows</span><span class="ar hot"></span><span class="bx c-yellow">4. Configure</span><span class="ar"></span><span class="bx c-ghost">5. Run + monitor</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Settings: source, destination, notebook, parameters</code></span></div></div>
+<p class="say" markdown="1">Fill in each activity's tabs; set retry and timeout on the General tab.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. New pipeline</span><span class="ar"></span><span class="bx c-green">2. Add activities</span><span class="ar"></span><span class="bx c-green">3. Connect with arrows</span><span class="ar"></span><span class="bx c-green">4. Configure</span><span class="ar hot"></span><span class="bx c-yellow">5. Run + monitor</span></div><div class="dg-row"><span class="bx c-green">Copy ✓ 1m 12s</span><span class="bx c-green">Notebook ✓ 4m 03s</span></div></div>
+<p class="say" markdown="1">Validate, Run, and watch each activity's status and duration in the Output tab.</p>
+</div>
+</div>
+
 ## The five Data Factory items
 
 When you click **+ New item** in a Fabric workspace, the Data Factory section offers several items. Knowing which one to pick is the first design decision, and a favourite interview question.
@@ -170,6 +198,15 @@ Real teams never edit the production pipeline directly:
 <div class="dg-cap">Fabric <b>deployment pipelines</b> copy items between stage workspaces. A <b>Variable library</b> item holds values that differ per stage (server names, connection IDs, email lists), so the same pipeline points at the dev database in dev and the prod database in prod without editing it.</div>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Doing heavy transformations in many tiny activities | Slow, expensive, hard to read | Ingest with Copy, transform in one notebook or SQL step |
+| Leaving default retry = 0 everywhere | A single network blip fails the night's run | Set 2–3 retries with an interval on external-facing activities |
+| Building directly in production | Broken pipelines in prod, no history | Use Git integration and deployment pipelines (dev → test → prod) |
+
+
 ## Practice
 
 <div class="q" markdown="1">
@@ -215,3 +252,10 @@ The default timeout is 12 hours, so the copy waited all morning. Set **Timeout**
 "For pure data movement, especially many tables with incremental loads, I'd use a Copy job: it handles watermark or CDC incremental copy and stores the state for me, supports merge/upsert writes, and has its own schedule. I'd use a pipeline when the copy is one step in a bigger workflow, with dependencies on notebooks, conditional logic, loops, custom error handling or alerts. The two combine nicely: a pipeline can run a Copy job through the Copy job activity, then continue with transformations."
 </details>
 </div>
+
+## Recap
+
+- Data Factory items: pipeline, Copy job, Dataflow Gen2, mirroring, and Apache Airflow job.
+- Pipelines orchestrate; Copy moves data; Dataflows transform with clicks; notebooks/SQL transform with code.
+- Every activity has a General tab with timeout and retry settings.
+- Use Git + deployment pipelines to move work from dev to prod.
