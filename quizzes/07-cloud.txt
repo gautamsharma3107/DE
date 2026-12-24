@@ -1,0 +1,812 @@
+# 01-overview
+Q: What does "the cloud" mainly let you do?
++ Rent compute and storage on demand and pay for what you use
+- Store data only on your own laptop
+- Avoid all costs
+- Run code without any computers
+= The servers are real; you just don't buy or run them yourself.
+
+Q: What kind of service is Microsoft Fabric?
+- IaaS
+- PaaS
++ SaaS
+- On-premises
+= Fabric is a SaaS analytics platform that runs on Azure.
+
+Q: Which is the single most interview-tested cloud idea in this section?
++ Use identities instead of passwords and keys
+- Always pick the cheapest region
+- Use the portal for everything
+- Never use storage
+= Managed identities and tokens remove secrets you could leak.
+
+Q: Which identity service does Fabric use?
+- AWS IAM
++ Microsoft Entra ID
+- Google accounts
+- Local Windows users
+= Entra ID (formerly Azure AD) signs users and services in.
+
+Q: Which four pillars does the section cover?
++ Storage, compute, identity and cost
+- Python, SQL, Spark and Power BI
+- Bronze, Silver, Gold and Platinum
+- Red, green, blue and yellow
+= Every cloud has these same building blocks.
+
+# 02-cloud-fundamentals
+Q: In IaaS, what do you manage?
++ The operating system and everything above it
+- Nothing
+- Only the data
+- Only the physical servers
+= PaaS removes the OS; SaaS removes almost everything.
+
+Q: What's an availability zone?
+- A country
++ A separate data centre (or group) inside a region, with its own power and network
+- A pricing plan
+- A storage tier
+= Spreading across zones survives a data-centre failure.
+
+Q: What's the difference between high availability and disaster recovery?
+- They're the same
++ HA survives a component or zone failure; DR recovers from a whole-region failure
+- DR is for small outages
+- HA is only for storage
+= DR is measured with RPO and RTO.
+
+Q: What does RPO measure?
++ How much data you can afford to lose (time since the last good copy)
+- How long recovery takes
+- The price of a region
+- The number of users
+= RTO is how long until you're back up.
+
+Q: Which pricing model is cheapest but can be taken away at short notice?
+- Pay-as-you-go
+- Reserved
++ Spot
+- Free tier
+= Spot suits interruptible batch work.
+
+Q: What's "scale out"?
+- A bigger machine
++ Adding more machines
+- Deleting data
+- Moving regions
+= Scale up = bigger machine; scale out = more machines.
+
+# 03-azure-organisation
+Q: What's the Azure hierarchy from top to bottom?
++ Tenant → management groups → subscriptions → resource groups → resources
+- Resource → subscription → tenant
+- Region → zone → tenant
+- Workspace → lakehouse → tenant
+= Permissions and policies flow downward.
+
+Q: How many resource groups can one resource belong to?
++ Exactly one
+- Two
+- Any number
+- None
+= Group resources that share a lifecycle.
+
+Q: What is Azure Resource Manager (ARM)?
+- A VM type
++ The single API behind the portal, CLI, Bicep and Terraform
+- A storage account
+- A billing report
+= Every create or change goes through ARM.
+
+Q: A role assigned at the subscription level applies to…
+- Nothing below it
++ Every resource group and resource inside the subscription
+- Only the subscription's name
+- Other subscriptions
+= Inheritance is why you assign at the narrowest scope possible.
+
+Q: Where do Fabric workspaces live?
+- In Azure resource groups
++ In the Fabric tenant, not in resource groups (only the capacity is an Azure resource)
+- In AWS
+- In Key Vault
+= Fabric capacities are Azure resources; workspaces aren't.
+
+# 04-azure-storage-adls
+Q: What turns Blob Storage into ADLS Gen2?
++ Enabling the hierarchical namespace
+- A different region
+- Buying more space
+- Turning on encryption
+= It gives real folders, fast renames and POSIX-style ACLs.
+
+Q: What's the structure of ADLS Gen2?
++ Storage account → container → folders → files
+- Container → account → table
+- File → folder → account
+- Workspace → item → row
+= Spark paths follow the same order.
+
+Q: Which access tier is cheapest to store but slow and costly to read?
+- Hot
+- Cool
++ Archive
+- Premium
+= Archive data must be rehydrated before reading.
+
+Q: Which redundancy option copies data to a second region?
+- LRS
+- ZRS
++ GRS (or GZRS)
+- None
+= LRS = 3 copies in one data centre; ZRS = across zones; GRS adds another region.
+
+Q: What does a Spark path to ADLS look like?
++ `abfss://container@account.dfs.core.windows.net/path`
+- `http://account/container`
+- `C:\container\path`
+- `s3://container/path`
+= Note the `dfs` endpoint.
+
+Q: What's OneLake under the hood?
+- A SQL database
++ ADLS Gen2
+- S3
+- A file share
+= Tools that speak ADLS can talk to OneLake.
+
+# 05-azure-compute
+Q: Which option gives the most control and the most to manage?
++ Virtual machines
+- Azure Functions
+- Fabric Spark
+- Logic Apps
+= Managed services trade control for less work.
+
+Q: A tiny piece of code should run each time a file arrives. Best fit?
+- A big Spark cluster
++ Azure Functions (serverless)
+- A VM running 24/7
+- Excel
+= Pay per run, no servers.
+
+Q: Big data transformations across terabytes fit best on…
++ Managed Spark (Fabric, Databricks, Synapse)
+- Azure Functions
+- A single small VM
+- Logic Apps
+= Spark spreads work across many machines.
+
+Q: How should compute authenticate to storage?
+- With a password in the code
++ As a managed identity
+- With an account key in a text file
+- Anonymously
+= No secrets to store or leak.
+
+Q: You need more CPU on one VM. That's scaling…
++ Up
+- Out
+- Down
+- Sideways
+= Scaling out means more VMs.
+
+# 06-identity-entra-id
+Q: What's the difference between authentication and authorization?
++ Authentication = who you are; authorization = what you may do
+- They're the same
+- Authentication = what you may do
+- Authorization = your password
+= Entra ID authenticates; RBAC, ACLs and Fabric roles authorise.
+
+Q: What is a service principal?
+- A human user
++ An identity for an application or automation
+- A storage account
+- A network
+= Apps sign in as service principals.
+
+Q: What's special about a managed identity?
++ Azure manages its credentials, so there's no secret for you to store or rotate
+- It's for humans
+- It never expires
+- It can only read data
+= It's tied to an Azure resource like a VM or Function.
+
+Q: What travels to a service to prove identity after sign-in?
+- Your password
++ A token (JWT), which expires after about an hour
+- Your email
+- A cookie only
+= Short-lived tokens limit damage if stolen.
+
+Q: Which Python class tries several ways to get Azure credentials automatically?
++ `DefaultAzureCredential`
+- `PasswordCredential`
+- `requests.Session`
+- `os.environ`
+= It works locally (your login) and in Azure (managed identity).
+
+# 07-access-control-rbac
+Q: What does least privilege mean?
++ Give the smallest role, at the narrowest scope, preferably to a group
+- Give everyone Owner
+- Give no one access
+- Give access by email
+= It limits damage from mistakes and attacks.
+
+Q: What three parts make an Azure RBAC role assignment?
++ A role, an identity (security principal) and a scope
+- A user, a password and a region
+- A table, a column and a row
+- A key, a vault and a secret
+= E.g. Storage Blob Data Reader + finance group + one container.
+
+Q: Owner on a storage account lets you read its blobs through Entra auth automatically.
+- True
++ False: management roles and data roles are different; you need a data role like Storage Blob Data Reader
+- True, only on weekends
+- Only for ADLS
+= Management plane ≠ data plane.
+
+Q: What do ADLS ACLs add on top of RBAC?
++ Folder and file-level read/write/execute permissions
+- Network rules
+- Encryption keys
+- Billing limits
+= Set default ACLs so new files inherit them.
+
+Q: Which are Fabric's four workspace roles?
++ Admin, Member, Contributor, Viewer
+- Owner, Editor, Reader, Guest
+- Root, Sudo, User, Nobody
+- Gold, Silver, Bronze, Raw
+= Item sharing and OneLake security roles give finer control.
+
+Q: How should you test a permissions design?
+- As an admin
++ With a non-admin test account
+- By reading the docs
+- Not at all
+= Admins see everything, which hides mistakes.
+
+# 08-key-vault-secrets
+Q: What does Azure Key Vault store?
++ Secrets, keys and certificates, all versioned
+- Large datasets
+- Spark jobs
+- Power BI reports
+= It's the safe place for anything you can't remove.
+
+Q: Which role should a workload that only reads secrets get?
+- Key Vault Administrator
++ Key Vault Secrets User
+- Owner
+- Contributor
+= Admins who manage secrets get Key Vault Secrets Officer.
+
+Q: How do you read a Key Vault secret in a Fabric notebook?
++ `notebookutils.credentials.getSecret(vault_url, secret_name)`
+- `open("secret.txt")`
+- `print(secret)`
+- `spark.read.secret()`
+= The notebook's identity must have access to the vault.
+
+Q: Which settings protect the vault from accidental or malicious deletion?
++ Soft delete and purge protection
+- Public access
+- Shared keys
+- Spot pricing
+= Deleted secrets can then be recovered.
+
+Q: What's the best secret of all?
+- A long one
++ No secret at all: use managed identities where possible
+- One stored in Git
+- One shared by email
+= Key Vault is for what's left.
+
+# 09-networking-basics
+Q: How many addresses does `10.0.0.0/24` contain?
+- 16
++ 256
+- 65,536
+- 24
+= /24 leaves 8 bits for hosts: 2⁸ = 256 (Azure reserves 5 per subnet).
+
+Q: What does a private endpoint do?
++ Gives a service a private IP inside your VNet, removing the internet path
+- Makes a service public
+- Speeds up the internet
+- Encrypts the disk
+= Traffic stays on Microsoft's private network.
+
+Q: What do private endpoints need to work properly?
+- A bigger VM
++ Private DNS zones so the service name resolves to the private IP
+- A VPN to AWS
+- Nothing
+= Wrong DNS is the most common private endpoint bug.
+
+Q: How does Fabric reach data on a company's on-premises SQL Server?
++ Through an on-premises data gateway
+- Directly over the internet with a password
+- It can't
+- With a shortcut to C:\
+= The gateway makes outbound connections to Fabric.
+
+Q: Which feature lets Fabric read a storage account whose firewall is closed?
++ Trusted workspace access (using the workspace identity)
+- Opening the firewall to everyone
+- Copying files by hand
+- Turning off the firewall at night
+= Only your chosen workspace gets through.
+
+# 10-infrastructure-as-code
+Q: What is Infrastructure as Code?
++ Defining infrastructure in version-controlled text files instead of clicking in a portal
+- Writing Python in a VM
+- Documenting servers in Word
+- A cloud region
+= It's repeatable, reviewable and recoverable.
+
+Q: Which Azure IaC option is multi-cloud?
+- ARM JSON
+- Bicep
++ Terraform
+- PowerShell only
+= Bicep is Azure-native and simpler than ARM JSON.
+
+Q: What's the Terraform loop?
++ write → `init` → `plan` → `apply`
+- apply → plan → init
+- code → push → pray
+- build → test → deploy only
+= `plan` shows what will change before anything does.
+
+Q: What does Terraform state do?
+- Stores your code
++ Remembers what Terraform has created, so it can compute changes
+- Holds passwords only
+- Runs the resources
+= Losing or corrupting state is serious.
+
+Q: How should different environments get different settings in Terraform?
++ Variables with a `.tfvars` file per environment
+- Hard-coded values in every file
+- Separate copies of all code with edits
+- Comments
+= Never hard-code secrets in tfvars either.
+
+# 10a-terraform-state-modules-environments
+Q: Where should a team keep Terraform state?
+- On one person's laptop
++ In a remote backend (e.g. a blob container) with locking and Entra auth
+- In Git
+- In email
+= Locking stops two applies from clashing.
+
+Q: Someone changed a resource in the portal. What is that called?
++ Drift
+- State
+- A module
+- A plan
+= Resolve it by applying the code or updating the code, never by ignoring it.
+
+Q: What does `terraform import` do?
+- Imports Python packages
++ Brings an existing, manually-created resource under Terraform management
+- Deletes resources
+- Downloads state
+= Then write code matching the resource.
+
+Q: What are modules for?
++ Packaging a tested set of resources so each environment reuses the same shape
+- Storing secrets
+- Running tests
+- Importing data
+= Environments become instances of one module.
+
+Q: Why treat Terraform state as a secret?
+- It contains your code
++ It can contain sensitive values like connection strings and keys
+- It's large
+- Terraform requires it
+= Protect it with access control.
+
+# 10b-iac-cicd-and-fabric
+Q: In a good IaC pipeline, who runs `apply` in production?
+- Any developer from a laptop
++ The pipeline, applying the plan that was reviewed in the pull request
+- Nobody
+- The CEO
+= "No human applies" keeps changes reviewed and repeatable.
+
+Q: How should a CI pipeline authenticate to Azure?
++ OIDC federation: short-lived tokens tied to the repo, with no stored secret
+- A long-lived client secret in plain text
+- An admin's password
+- Anonymously
+= Federated credentials remove another secret.
+
+Q: What does Azure Policy add around Terraform?
+- Faster deploys
++ Guardrails that block or flag non-compliant resources, even ones made in the portal
+- More state files
+- Cost savings automatically
+= It catches drift and bad patterns.
+
+Q: In Fabric, what does Terraform typically manage?
++ Platform pieces: capacities, workspaces and role assignments
+- The contents of every notebook cell
+- Power BI visuals
+- Lakehouse rows
+= Item content moves with Git integration and deployment pipelines.
+
+Q: Why have a gate between dev and prod applies?
+- To slow things down
++ So a person can check the dev result before production changes
+- Terraform requires it
+- To save state
+= Dev first, then gated prod.
+
+# 11-cost-monitoring
+Q: Which is NOT a common cloud cost driver?
+- Compute time
+- Storage size and tier
+- Data egress
++ The number of lines in your README
+= Transactions and egress surprise many teams.
+
+Q: What do tags help with?
++ Assigning cost to owners, projects and environments
+- Encryption
+- Faster queries
+- Network routing
+= Cost Analysis can group by tag.
+
+Q: What warns you before a bill gets too big?
+- Nothing
++ Budgets with alerts
+- Private endpoints
+- Key Vault
+= Set them on day one.
+
+Q: In Azure Monitor, what are logs queried with?
++ KQL
+- Python only
+- T-SQL only
+- Regex
+= Metrics are numbers; logs are events; alerts act on both.
+
+Q: Which Fabric tool shows capacity CU usage?
++ The Capacity Metrics app
+- The Monitoring hub
+- OneLake catalog
+- Lakehouse explorer
+= The Monitoring hub shows runs.
+
+# 12-fabric-capacity-workspaces
+Q: What is a Fabric capacity?
++ A shared pool of capacity units (CUs), bought as an F SKU, that workspaces use
+- A storage account
+- A Power BI report
+- A user licence only
+= All workloads in assigned workspaces draw from it.
+
+Q: Over what period are background operations (like scheduled jobs) smoothed?
+- 1 second
+- 5 minutes
++ 24 hours
+- 1 week
+= Smoothing spreads a spike's cost so short bursts don't throttle you.
+
+Q: What's the first stage of throttling when a capacity is overloaded?
++ Interactive operations are delayed
+- Everything is rejected
+- Data is deleted
+- The capacity is paused
+= Then interactive requests are rejected, then everything.
+
+Q: What do domains do in Fabric?
+- Host websites
++ Group workspaces by business area for governance
+- Store files
+- Run Spark
+= Domains support data mesh style ownership.
+
+Q: Before resizing a capacity, what should you do?
++ Measure usage with the Capacity Metrics app
+- Double it
+- Delete workspaces
+- Ask a friend
+= Data beats guessing.
+
+# 13-aws-for-data-engineers
+Q: What's AWS's equivalent of Azure Blob/ADLS?
++ S3
+- EC2
+- IAM
+- Glue
+= Object storage, read by Spark as `s3://...`.
+
+Q: What's the AWS equivalent of an Azure managed identity?
+- An access key in code
++ An IAM role attached to the service
+- An S3 bucket
+- A VPC
+= Roles give temporary credentials.
+
+Q: What does Athena do?
++ Serverless SQL directly over files in S3
+- Runs VMs
+- Manages users
+- Streams events
+= It bills per data scanned, so Parquet and partitions save money.
+
+Q: What is AWS Glue?
+- A file format
++ Managed Spark ETL plus the Glue Data Catalog
+- A warehouse
+- A queue
+= EMR gives full Spark/Hadoop clusters.
+
+Q: Which is AWS's data warehouse?
+- S3
+- Athena
++ Redshift
+- Kinesis
+= Kinesis and MSK are streaming services.
+
+# 14-gcp-for-data-engineers
+Q: What's GCP's hierarchy?
++ Organization → folders → projects
+- Tenant → subscription → resource group
+- Account → bucket → file
+- Region → zone → project
+= Billing and IAM attach at each level.
+
+Q: What's Google's equivalent of a managed identity?
++ A service account
+- A bucket
+- A project
+- A slot
+= Workloads run as service accounts.
+
+Q: Which GCP service runs Apache Beam pipelines for batch and streaming?
+- Dataproc
++ Dataflow
+- BigQuery
+- Pub/Sub
+= Dataproc is managed Spark/Hadoop.
+
+Q: What's GCP's messaging (event) service?
++ Pub/Sub
+- GCS
+- Dataflow
+- Looker
+= Similar to Event Hubs or Kinesis.
+
+Q: How do you cut a BigQuery bill on on-demand pricing?
++ Partition and cluster tables and select fewer columns
+- Use SELECT * everywhere
+- Add more projects
+- Turn off caching
+= You pay for bytes scanned.
+
+# 15-data-governance
+Q: Which is NOT part of data governance?
+- Helping people discover data
+- Explaining data (lineage, glossary)
+- Protecting data (labels, access)
++ Making queries run faster
+= Governance is discover, understand, protect, trust.
+
+Q: What does endorsement (Promoted / Certified) do in Fabric?
++ Signals which items are trustworthy to use
+- Encrypts items
+- Speeds them up
+- Deletes old items
+= Certified items are vetted by approved people.
+
+Q: What do sensitivity labels do?
++ Classify data (e.g. Confidential) and can drive protection that follows it, even into exports
+- Change colours
+- Compress data
+- Name tables
+= Labels come from Microsoft Purview Information Protection.
+
+Q: What's the Unity Catalog object hierarchy?
++ metastore → catalog → schema → table
+- tenant → workspace → item
+- bucket → folder → file
+- table → row → column
+= Tables are named `catalog.schema.table`.
+
+Q: Which Microsoft tool scans and classifies data across many sources, not just Fabric?
+- OneLake catalog
++ Microsoft Purview
+- Key Vault
+- Azure Monitor
+= Purview's Data Map covers Azure, on-premises and multi-cloud sources.
+
+# 15a-purview-deep-dive
+Q: What's the Purview mental model?
++ Scan → curate → protect → audit
+- Code → test → deploy
+- Extract → load → transform
+- Plan → apply → destroy
+= Each step builds on the previous one.
+
+Q: How does Purview classification find personal data?
+- Only from column names
++ By sampling values and matching patterns (like credit card or email formats)
+- By asking users
+- It can't
+= A column called `x7` holding emails is still found.
+
+Q: Why are sensitivity labels called "the hinge"?
++ Protection, DLP policies and audit all key off them, and exports keep them
+- They're shaped like hinges
+- They hold doors open
+- They're optional decorations
+= Label once, enforce everywhere.
+
+Q: What identity should a Purview scan use?
+- A global admin
++ A least-privilege identity with read access to metadata and samples
+- An anonymous user
+- Your personal account
+= Scanning doesn't need write access.
+
+Q: What lives in the Purview Unified Catalog?
++ Glossary terms, data products and data quality
+- Spark clusters
+- Power BI visuals
+- Terraform state
+= It's where business meaning is curated.
+
+# 15b-onelake-catalog-unity-catalog
+Q: What's the OneLake catalog?
++ Fabric's place to find, understand and trust items (Explore and Govern tabs)
+- A paper catalogue
+- A storage account
+- A Spark library
+= It shows endorsement, domains, tags and lineage.
+
+Q: In Unity Catalog, what does a user need besides SELECT on a table?
++ USE CATALOG and USE SCHEMA on the parents
+- Owner on the workspace
+- Nothing
+- A Fabric licence
+= Missing parent USE rights is a classic "permission denied" puzzle.
+
+Q: What's Delta Sharing?
+- A file share
++ An open protocol for sharing Delta tables with other organisations or platforms
+- A Fabric item
+- A backup tool
+= Unity Catalog uses it to share data without copies.
+
+Q: A company uses both Fabric and Databricks. How can data move between them without copies?
++ Shortcuts or catalog federation/mirroring
+- Email CSVs
+- Rebuild everything twice
+- It's impossible
+= Each catalog governs its own engine; bridges avoid duplicates.
+
+Q: Where does Purview sit relative to both catalogs?
++ Above both, for classification, labels and estate-wide view
+- Inside Spark
+- Nowhere
+- Only in AWS
+= It complements the platform catalogs.
+
+# 16-cloud-architecture-patterns
+Q: What are the four principles of data mesh?
++ Domain ownership, data as a product, self-serve platform, federated governance
+- Bronze, Silver, Gold, Platinum
+- Extract, load, transform, serve
+- Speed, cost, scale, security
+= Fabric domains support this style.
+
+Q: What's the difference between Lambda and Kappa architectures?
++ Lambda has separate batch and speed (streaming) layers; Kappa uses one streaming path
+- Kappa has three layers
+- Lambda is only for AWS
+- They're identical
+= Kappa avoids maintaining two code paths.
+
+Q: What is hub-and-spoke networking?
++ A central hub VNet with shared services, connected to many spoke VNets per workload
+- A bicycle wheel
+- One flat network
+- A Spark setting
+= It's part of Azure landing zones.
+
+Q: Which is NOT one of the Well-Architected pillars?
+- Reliability
+- Security
+- Cost optimisation
++ Colour scheme
+= The five are reliability, security, cost, operational excellence and performance.
+
+Q: How should you answer a cloud architecture interview question?
++ Clarify requirements, pick a pattern, explain it, and name the trade-offs
+- Name as many services as possible
+- Draw only the database
+- Say "it depends" and stop
+= Trade-offs show judgement.
+
+# 17-project-secure-lakehouse
+Q: What's the very first step of the project?
++ Set a budget
+- Open the firewall
+- Write a notebook
+- Delete old data
+= Cost guardrails come before resources.
+
+Q: What replaces storage account keys in the project?
++ The Fabric workspace identity with RBAC
+- A password in the notebook
+- A shared access key
+- Nothing; storage is public
+= No keys to leak.
+
+Q: What's the one remaining secret stored in Key Vault for?
+- The storage account
++ Something that can't use an identity (like an external API key)
+- The Fabric capacity
+- Terraform
+= Use identities for everything that supports them.
+
+Q: How does Fabric read the ADLS files without copying them?
++ A OneLake shortcut
+- A Copy job
+- Email
+- A VPN
+= Data stays in ADLS.
+
+Q: How do you prove the security works?
++ Test access from an identity that should be denied, and from one that should be allowed
+- Trust the docs
+- Check as an admin only
+- Skip testing
+= Verifying both sides proves the design.
+
+# 18-interview-practice
+Q: What answer pattern is suggested for cloud questions?
++ Define → structure → example → trade-off
+- Guess → hope → move on
+- List all services
+- Ask the interviewer to answer
+= It keeps answers clear and complete.
+
+Q: RBAC vs ACLs in one line?
++ RBAC grants roles at a scope (like a container); ACLs grant read/write/execute on specific folders and files
+- They're identical
+- ACLs are for VMs
+- RBAC is only for Fabric
+= They work together on ADLS Gen2.
+
+Q: Why prefer managed identities to keys?
++ No secrets to store, rotate or leak; access is controlled by RBAC
+- They're faster
+- Keys are illegal
+- They're free
+= The most-tested cloud security idea.
+
+Q: How do you control cloud cost? Name the core levers.
++ Switch off idle compute, right-size, process incrementally, use storage tiers, budgets and alerts
+- Buy the biggest SKU
+- Ignore it
+- Use only free tiers
+= Always mention monitoring the spend too.
+
+Q: What's AWS's and GCP's name for Azure Blob Storage?
++ S3 and Cloud Storage (GCS)
+- EC2 and BigQuery
+- IAM and Pub/Sub
+- Glue and Dataflow
+= Mapping terms shows transferable knowledge.
