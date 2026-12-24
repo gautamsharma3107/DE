@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Foundations</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="07-cloud/03-azure-organisation.html"><h1 id="how-azure-is-organised-tenants-to-resources">How Azure is organised: tenants to resources</h1>
 <p>Every Azure thing you'll ever create lives at a specific place in a hierarchy. Knowing that hierarchy tells you <strong>who pays</strong> for it, <strong>who can access</strong> it, and <strong>which policies</strong> apply to it. It's the map you need before anything else.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Azure is organised like a company's filing system. The <strong>tenant</strong> is the company, <strong>management groups</strong> are departments, <strong>subscriptions</strong> are budgets with their own bill, <strong>resource groups</strong> are folders, and <strong>resources</strong> are the files. Permissions and policies set high up flow down to everything below, just like a rule set for a department applies to every folder in it.</p>
+</div>
 <h2 id="the-hierarchy">The hierarchy</h2>
 <div class="dg">
 <div class="dg-title">From your organisation down to a single storage account</div>
@@ -249,6 +253,51 @@ az<span class="w"> </span>group<span class="w"> </span>delete<span class="w"> </
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example-organising-a-small-data-platform">Worked example: organising a small data platform</h2>
+<p>Gautam's team needs dev and prod environments for a sales lakehouse.</p>
+<ol>
+<li><strong>Two subscriptions</strong>: <code>sub-data-dev</code> and <code>sub-data-prod</code>. Separate bills and a hard wall between environments.</li>
+<li>In each, <strong>resource groups by lifecycle</strong>: <code>rg-sales-storage-dev</code>, <code>rg-sales-compute-dev</code>, <code>rg-security-dev</code>. Things that are created and deleted together live together.</li>
+<li><strong>Tags</strong> on every group: <code>env=dev</code>, <code>owner=data-team</code>, <code>costcentre=CC104</code>. Cost reports can now be split by team.</li>
+<li>An <strong>Azure Policy</strong> at the subscription: "only Central India and South India regions allowed".</li>
+<li>RBAC: the data-engineers group gets <strong>Contributor</strong> on the dev subscription but only <strong>Reader</strong> on prod.</li>
+</ol>
+<p>Result: a developer can experiment freely in dev, cannot break prod, and finance can see exactly what the sales project costs.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Putting dev and prod in one resource group</td>
+<td>Split environments at least by resource group, ideally by subscription, so a cleanup in dev can't touch prod.</td>
+</tr>
+<tr>
+<td>Granting access at the subscription when a resource group would do</td>
+<td>Assign roles at the narrowest scope that works; everything below inherits it.</td>
+</tr>
+<tr>
+<td>Not tagging resources</td>
+<td>Add owner/env/cost-centre tags from day one; finding the owner of an orphaned resource later is painful.</td>
+</tr>
+<tr>
+<td>Deleting a resource group without checking its contents</td>
+<td><code>az resource list -g &lt;rg&gt;</code> first: deleting the group deletes <strong>everything</strong> in it.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Tenant → management groups → subscriptions → resource groups → resources.</li>
+<li>Permissions (RBAC) and rules (Policy) are inherited downwards.</li>
+<li>A resource lives in exactly one resource group; group by lifecycle.</li>
+<li>Azure Resource Manager is the single API behind portal, CLI, Bicep and Terraform.</li>
+<li>Fabric capacities are Azure resources; Fabric workspaces live in the Fabric tenant, not in resource groups.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-inheritance-easy">1. Inheritance <span class="tag easy">Easy</span></h4>
@@ -290,6 +339,9 @@ az<span class="w"> </span>group<span class="w"> </span>delete<span class="w"> </
 <li><a href="#working-with-azure-portal-cli-cloud-shell">Working with Azure: portal, CLI, Cloud Shell</a></li>
 <li><a href="#where-fabric-fits-in-this-hierarchy">Where Fabric fits in this hierarchy</a></li>
 <li><a href="#same-idea-other-clouds">Same idea, other clouds</a></li>
+<li><a href="#worked-example-organising-a-small-data-platform">Worked example: organising a small data platform</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

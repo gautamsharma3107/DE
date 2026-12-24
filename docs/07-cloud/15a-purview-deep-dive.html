@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Other clouds</span><span class="time">⏱ 65 min</span></div><article class="lesson" data-lesson="07-cloud/15a-purview-deep-dive.html"><h1 id="microsoft-purview-deep-dive-scan-classify-protect">Microsoft Purview deep dive: scan, classify, protect</h1>
 <p>The governance lesson introduced the cast. This one goes deep on <strong>Microsoft Purview</strong> — the tool behind the interview questions "how do you find all PII in the estate?" and "how do you stop it leaking?". Purview's job splits into three verbs: <strong>scan</strong> (build the inventory), <strong>classify</strong> (find what's sensitive), <strong>protect</strong> (make labels do something).</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Purview works in three moves: <strong>scan</strong> (find and list data across Azure, Fabric and on-premises), <strong>curate</strong> (describe it with glossary terms and group it into data products) and <strong>protect</strong> (apply labels and policies that actually stop data leaking). Think of it as a librarian who catalogues every book, writes the summaries and locks the restricted section.</p>
+</div>
 <h2 id="the-mental-model">The mental model</h2>
 <div class="dg">
 <div class="dg-title">Purview in one picture</div>
@@ -97,6 +101,38 @@
 <li><strong>Policies in audit/warn mode first</strong> — watch what <em>would</em> be blocked for two weeks, fix the false positives, then enforce.</li>
 <li><strong>Curate the top 50 assets</strong> — glossary + owners + certification for the tables everyone uses; don't try to document all 40,000.</li>
 </ol>
+<h2 id="worked-example-classifying-a-new-storage-account">Worked example: classifying a new storage account</h2>
+<ol>
+<li>Register <code>stsalesprod</code> as a data source in the Purview Data Map, in a collection for the sales domain.</li>
+<li>Give Purview's managed identity <em>Storage Blob Data Reader</em> on the account.</li>
+<li>Create a scan with the system rule set; schedule weekly.</li>
+<li>Results: <code>customers.csv</code> columns <code>email</code> and <code>phone</code> get classifications <em>Email Address</em> and <em>Phone Number</em>.</li>
+<li>Link the asset to the glossary term "Customer" and to the <em>Customer 360</em> data product.</li>
+<li>A sensitivity label policy applies <strong>Confidential</strong> to files with those classifications.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scanning with an over-privileged identity</td>
+<td>Purview only needs read roles on the sources.</td>
+</tr>
+<tr>
+<td>Expecting scans to see data behind private networks without setup</td>
+<td>Use a managed VNet runtime or self-hosted integration runtime.</td>
+</tr>
+<tr>
+<td>Making a glossary nobody maintains</td>
+<td>Assign term owners and keep the glossary small and business-led.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-which-layer-easy">1. Which layer? <span class="tag easy">Easy</span></h4>
@@ -135,6 +171,8 @@
 <li><a href="#curate-glossary-data-products-quality">Curate: glossary, data products, quality</a></li>
 <li><a href="#protect-labels-that-actually-do-something">Protect: labels that actually do something</a></li>
 <li><a href="#setting-it-up-the-order-that-works">Setting it up: the order that works</a></li>
+<li><a href="#worked-example-classifying-a-new-storage-account">Worked example: classifying a new storage account</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

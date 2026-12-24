@@ -8,6 +8,10 @@ time: 65 min
 
 The last lesson gave you the IaC idea and Terraform basics. This one covers what actually separates "ran terraform once" from "runs Terraform in a team": how state really works, structuring code with modules, and promoting the same code through dev → test → prod.
 
+!!! note "In plain words"
+    Terraform has a memory called **state**: a file listing every resource it created and their real IDs. Each `plan` compares three things: your code, the state and the real cloud. Keep state safe (in a locked remote backend), reuse code with **modules**, and give each environment its own folder and state file so a mistake in dev can't touch prod.
+
+
 ## State: Terraform's memory
 
 Terraform's superpower — and its sharpest edge — is the **state file** (`terraform.tfstate`): a JSON map linking each resource block in your code to the real resource ID in Azure.
@@ -129,6 +133,24 @@ same code ──merge──▶ plan on PR ──review──▶ apply dev ──
 ```
 
 The next lesson wires exactly that into CI/CD, including how Fabric itself fits (there is a Microsoft Fabric Terraform provider for workspaces and capacities — and some things it deliberately doesn't manage).
+
+## Worked example: a drift incident
+
+Someone manually changed the storage account to allow public access in the portal.
+
+1. Next PR's `terraform plan` shows: `~ public_network_access_enabled = true -> false` (1 to change).
+2. You now decide: was the manual change correct? It wasn't, so **apply**, which puts reality back to match the code.
+3. If it had been correct, you'd **change the code** to `true`, and the plan would then show no changes.
+4. Prevent repeats: remove portal Contributor rights for humans in prod; deploy only via the pipeline identity.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Two people running apply at the same time with local state | Use a remote backend (Azure Storage) with state locking. |
+| Hand-editing the state file | Use `terraform state mv`, `import` or `removed` blocks instead. |
+| One state file for all environments | One state per environment (and per large component) limits the blast radius. |
+| Using Terraform workspaces as the only environment separator | Folder-per-environment makes differences visible and reviewable. |
 
 ## Practice
 

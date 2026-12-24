@@ -8,6 +8,33 @@ time: 45 min
 
 Storage holds the data; **compute** does the work. Azure offers a dozen ways to run code, from a raw virtual machine to a fully managed Spark notebook in Fabric. A data engineer needs to know which one fits which job, and what each costs when it sits idle.
 
+!!! note "In plain words"
+    Compute is the engine that does the work on your data. Azure offers a menu from "you manage everything" (virtual machines) to "you just write the function" (Azure Functions) to "you just write the notebook" (Fabric Spark). The general rule: pick the most managed option that still does the job, because every layer you manage yourself is a layer you must patch, scale and pay for while idle.
+
+<div class="walk" data-title="Picking compute for a job, step by step" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Job: transform 50 GB daily</span><span class="ar">?</span><span class="bx c-ghost">Is it big-data shaped?<small>joins, aggregates, many files</small></span></div></div>
+<p class="say" markdown="1">Start with the **shape** of the work. Large joins and aggregations over many files are Spark-shaped.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Big data?</span><span class="ar hot">yes</span><span class="bx c-green">Fabric Spark / Databricks<small>managed clusters</small></span></div></div>
+<p class="say" markdown="1">Spark-shaped work goes to a managed Spark service. You never build a cluster by hand.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Small event, seconds of work?</span><span class="ar hot">yes</span><span class="bx c-yellow">Azure Function<small>pay per execution</small></span></div></div>
+<p class="say" markdown="1">Tiny event-driven tasks (a file arrived, call an API) fit **serverless** functions: no server, pay per run.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Needs a special OS / legacy app?</span><span class="ar hot">yes</span><span class="bx c-red">Virtual machine<small>you patch it</small></span></div></div>
+<p class="say" markdown="1">Only when nothing managed fits do you use a VM, such as a self-hosted gateway or a legacy tool.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Packaged app in a container?</span><span class="ar hot">yes</span><span class="bx c-purple">Container Apps / AKS<small>scale on demand</small></span></div></div>
+<p class="say" markdown="1">A containerised service (an API or a scheduled container job) goes to Container Apps, or AKS for large Kubernetes estates.</p>
+</div>
+</div>
+
+
 ## The compute spectrum
 
 <div class="dg">
@@ -115,6 +142,33 @@ You buy a **capacity** (F2, F4, … F2048) measured in **Capacity Units (CUs)**.
 | Container Apps / AKS | ECS / Fargate / EKS | Cloud Run / GKE |
 | Azure Databricks / HDInsight | Databricks on AWS / EMR | Databricks on GCP / Dataproc |
 | Fabric capacity / Synapse | Redshift, Glue, EMR Serverless | BigQuery slots, Dataflow |
+
+## Worked example: a file-arrival trigger
+
+Requirement: when a vendor drops `prices.csv` into `raw/incoming/`, validate the header and move it to `raw/validated/`.
+
+1. Work is tiny (one file, a few seconds) and event-driven → **Azure Function** with a blob trigger (or Event Grid).
+2. The Function runs with a **managed identity** that has *Storage Blob Data Contributor* on that container only.
+3. Bad header → move to `raw/rejected/` and log a warning.
+4. The heavy transform later runs in **Fabric Spark** on a schedule.
+
+Cost: a few rupees a month, versus a VM idling 24×7.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Running a VM 24×7 for a job that takes 10 minutes | Use serverless (Functions, Container Apps jobs) or managed Spark that stops when idle. |
+| Using Spark for tiny files and simple API calls | Spark has start-up overhead; use Python notebooks, Functions or a pipeline activity for small work. |
+| Forgetting the Function timeout | Consumption-plan Functions have time limits; long work belongs in a pipeline, Spark or a container job. |
+| Oversizing clusters 'just in case' | Start small, look at the Spark UI/monitoring hub, then scale; enable autoscale. |
+
+## Recap
+
+- Spectrum: VMs (most control) → containers → serverless functions → managed Spark/SQL (least to manage).
+- Choose by workload shape: big data → Spark; small events → Functions; containers → Container Apps/AKS.
+- Scale up = bigger machine; scale out = more machines.
+- Every compute should run as a managed identity, never with stored passwords.
 
 ## Practice
 

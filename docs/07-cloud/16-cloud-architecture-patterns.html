@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Architecture &amp; practice</span><span class="time">⏱ 65 min</span></div><article class="lesson" data-lesson="07-cloud/16-cloud-architecture-patterns.html"><h1 id="cloud-architecture-patterns-for-data-engineering">Cloud architecture patterns for data engineering</h1>
 <p>You now know the building blocks. Architecture is choosing and connecting them for a real company, with trade-offs you can explain. This lesson covers the patterns that come up in design interviews and real projects, drawn on Azure and Fabric.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Architecture patterns are proven blueprints, like house plans an architect reuses. Instead of inventing a design every time, you pick the pattern that fits (medallion lakehouse, hub-and-spoke network, data mesh, Lambda/Kappa streaming) and adapt it. Interviewers mostly want to hear <strong>why</strong> you chose a pattern and what trade-offs you accepted.</p>
+</div>
 <h2 id="pattern-1-the-medallion-lakehouse-on-fabric">Pattern 1: The medallion lakehouse on Fabric</h2>
 <p>The default modern pattern: land raw data, refine it in layers, serve it.</p>
 <div class="dg">
@@ -251,6 +255,50 @@
 <p class="say">"I chose X over Y because…; if the requirement were Z I'd change this." Interviewers reward reasoning more than the "right" product.</p>
 </div>
 </div>
+<h2 id="worked-example-choosing-a-pattern-for-a-retail-client">Worked example: choosing a pattern for a retail client</h2>
+<p>Requirements: 200 stores send sales hourly; HQ wants daily dashboards; the e-commerce team wants near-real-time stock; strict data residency in India; three business units want ownership of their data.</p>
+<ol>
+<li><strong>Medallion lakehouse on Fabric</strong> for sales (Bronze → Silver → Gold, Direct Lake reports).</li>
+<li><strong>Kappa-style streaming</strong> for stock: Eventstream → Eventhouse, with a shortcut into the lakehouse for history.</li>
+<li><strong>Data mesh-lite with Fabric domains</strong>: one domain per business unit, shared conformed dimensions.</li>
+<li><strong>Landing zone</strong>: dedicated subscription, Central India region policy, private endpoints on ADLS.</li>
+<li><strong>DR</strong>: ZRS storage, IaC to rebuild workspaces, documented RPO/RTO.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Naming patterns without trade-offs</td>
+<td>Always say what you gain and what it costs (complexity, latency, money).</td>
+</tr>
+<tr>
+<td>Using Lambda architecture by default</td>
+<td>Two code paths double the work; Kappa or micro-batch is often enough.</td>
+</tr>
+<tr>
+<td>Data mesh in a 5-person team</td>
+<td>Mesh is an organisational pattern; small teams usually need a well-run central platform.</td>
+</tr>
+<tr>
+<td>Designing without non-functional requirements</td>
+<td>Ask about latency, volume, security and cost before drawing boxes.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Medallion: Bronze (raw) → Silver (clean) → Gold (business-ready).</li>
+<li>Landing zones / hub-and-spoke give governance and networking foundations.</li>
+<li>Data mesh: domain ownership, data as a product, self-serve platform, federated governance.</li>
+<li>Lambda = batch + speed layers; Kappa = one streaming path.</li>
+<li>Well-Architected pillars: reliability, security, cost, operational excellence, performance.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-the-pattern-easy">1. Pick the pattern <span class="tag easy">Easy</span></h4>
@@ -292,6 +340,9 @@
 <li><a href="#pattern-7-reliability-and-disaster-recovery">Pattern 7: Reliability and disaster recovery</a></li>
 <li><a href="#well-architected-the-five-pillars">Well-Architected: the five pillars</a></li>
 <li><a href="#how-to-answer-an-architecture-question">How to answer an architecture question</a></li>
+<li><a href="#worked-example-choosing-a-pattern-for-a-retail-client">Worked example: choosing a pattern for a retail client</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

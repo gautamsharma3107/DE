@@ -8,6 +8,33 @@ time: 45 min
 
 Before learning any one cloud, learn the ideas that every cloud shares. If you understand this lesson, Azure, AWS and GCP become "the same thing with different names".
 
+!!! note "In plain words"
+    On-premises is like owning a car: you pay upfront and maintain it, even when it's parked. Cloud is like a taxi app: you pay per trip and someone else maintains the cars. The trade-off is control versus convenience. This lesson gives you the vocabulary every cloud conversation uses: service models (IaaS/PaaS/SaaS), regions and zones, high availability versus disaster recovery, and pricing models.
+
+<div class="walk" data-title="From &#x27;I need compute&#x27; to a running job in the cloud" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">You<small>need a Spark cluster</small></span><span class="ar">request</span><span class="bx c-ghost">Cloud provider<small>API / portal</small></span></div></div>
+<p class="say" markdown="1">You ask for resources through an API or the portal. No purchase order, no waiting weeks for hardware.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Cloud provider</span><span class="ar hot">picks a host in</span><span class="bx c-yellow">Region: Central India<small>3 availability zones</small></span></div></div>
+<p class="say" markdown="1">The provider places your resource in the **region** you chose. Inside a region, **availability zones** are separate data centres with their own power and cooling.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Zone 1<small>VM</small></span></div><div class="dg-row"><span class="bx c-yellow">Zone 2<small>VM</small></span></div><div class="dg-row"><span class="bx c-yellow">Zone 3<small>VM</small></span></div></div>
+<p class="say" markdown="1">Spreading copies across zones gives **high availability**: one data centre can fail and the service keeps running.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Your job</span><span class="ar">reads</span><span class="bx c-green">Storage<small>separate from compute</small></span><span class="ar">bill</span><span class="bx c-purple">Meter<small>per second / per GB</small></span></div></div>
+<p class="say" markdown="1">Compute and storage are **separate**, so you can switch compute off and keep the data. The meter bills each one independently.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Job finished</span><span class="ar hot">scale to zero</span><span class="bx c-green">Data still in storage<small>you pay only for GBs</small></span></div></div>
+<p class="say" markdown="1">When the job ends, compute scales to zero. This elasticity is why cloud is cheaper for spiky data workloads.</p>
+</div>
+</div>
+
+
 ## What "the cloud" actually is
 
 A cloud provider runs huge data centres full of servers, disks and network gear. It slices them up and **rents** the slices to you through a website (the portal) and an API. Five properties make it "cloud" rather than "someone else's server room" (this list comes from the US NIST definition and interviewers like it):
@@ -168,6 +195,33 @@ The single biggest architectural idea in modern data platforms:
 </div>
 <div class="dg-cap">Because data sits in cheap object storage in an open format, many engines can read the same copy, and you pay for compute only while it runs.</div>
 </div>
+
+## Worked example: choosing a pricing model for three workloads
+
+A team has three workloads. Pick the cheapest safe pricing model for each.
+
+1. **Nightly 2-hour Spark batch, can be retried.** Interruptible work → **spot / low-priority** VMs (up to ~90% cheaper). If a VM is reclaimed, the job retries.
+2. **A Fabric capacity used 9-to-6 every working day for 3 years.** Steady, predictable use → **reserved capacity** (1- or 3-year commitment) gives a big discount over pay-as-you-go.
+3. **A new proof of concept for two weeks.** Unknown usage → **pay-as-you-go**, and pause the capacity at night.
+
+Rule of thumb: *steady → reserve, spiky but interruptible → spot, unknown → pay-as-you-go.*
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Thinking 'high availability' means 'backed up' | HA keeps a service running through a failure; **DR** recovers after a whole-region disaster. You usually need both. |
+| Assuming the cloud provider secures everything | Shared responsibility: Microsoft secures the data centre; **you** secure identities, data access and configuration. |
+| Leaving compute running 24×7 for a nightly job | Use auto-pause, scale-to-zero or serverless so you pay only while work runs. |
+| Picking a region by habit | Choose for data residency rules, latency to users and service availability (not every service is in every region). |
+
+## Recap
+
+- IaaS = you manage the OS; PaaS = you manage code and data; SaaS = you just use it (Fabric is SaaS).
+- Region = geographic area; availability zone = separate data centre inside it.
+- HA survives a component failure; DR survives a region failure (measured by RPO and RTO).
+- Pay-as-you-go, reserved and spot are the three pricing levers.
+- Separating storage from compute lets each scale and be billed on its own.
 
 ## Practice
 

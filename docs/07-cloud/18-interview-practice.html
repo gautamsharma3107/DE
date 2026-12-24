@@ -28,6 +28,42 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Architecture &amp; practice</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="07-cloud/18-interview-practice.html"><h1 id="cloud-interview-practice">Cloud interview practice</h1>
 <p>25 cloud questions of the kind asked in data engineering interviews, from screening to design rounds. Say each answer <strong>out loud</strong> before opening it; interviewers judge how clearly you explain. Each answer points to the lesson that covers it.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Use this page like flashcards. Read a question, answer <strong>out loud</strong> in 60–90 seconds, then open the solution and compare. Good answers follow a pattern: define the term in one line, give a Fabric/Azure example, mention one trade-off or pitfall. That pattern works for nearly every cloud question.</p>
+</div>
+<div class="walk" data-title="How to answer any cloud interview question">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Question<small>'How do you secure ADLS?'</small></span><span class="ar hot">1. define</span><span class="bx c-green">One-line definition</span></div>
+</div>
+<p class="say">Start with a crisp definition or the goal: <em>'Make sure only the right identities reach the data, over the right network.'</em></p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Definition</span><span class="ar">2. layers</span><span class="bx c-yellow">Identity · Network · Data<small>RBAC/ACL · private endpoint · encryption/labels</small></span></div>
+</div>
+<p class="say">Organise the answer into 2–4 layers. Interviewers love structure.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Layers</span><span class="ar">3. example</span><span class="bx c-blue">Real example<small>'Fabric workspace identity + trusted access'</small></span></div>
+</div>
+<p class="say">Give one concrete example from Fabric or a project you built.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Example</span><span class="ar">4. trade-off</span><span class="bx c-red">Pitfall / trade-off<small>'private endpoints need DNS'</small></span></div>
+</div>
+<p class="say">Finish with a pitfall or trade-off. It shows real experience.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">Done in ~90 s</span><span class="ar hot">pause</span><span class="bx c-ghost">Invite follow-up<small>'Happy to go deeper on any layer'</small></span></div>
+</div>
+<p class="say">Stop and invite a follow-up rather than talking for five minutes.</p>
+</div>
+</div>
 <div class="dg">
 <div class="dg-title">What interviewers check in the cloud round</div>
 <div class="dg-row top">
@@ -316,7 +352,36 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Next:</strong> Section 8 takes these foundations into <strong>streaming</strong>: Kafka concepts, Event Hubs and Fabric Real-Time Intelligence.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="07-cloud/18-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../07-cloud/17-project-secure-lakehouse.html">← Project: a secure ADLS + Fabric platform</a><a class="next" href="../08-streaming/01-overview.html">Overview &amp; Roadmap →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<p><strong>Next:</strong> Section 8 takes these foundations into <strong>streaming</strong>: Kafka concepts, Event Hubs and Fabric Real-Time Intelligence.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reading answers without saying your own first</td>
+<td>Answer aloud before opening the solution; recall is what interviews test.</td>
+</tr>
+<tr>
+<td>Listing services without saying why</td>
+<td>Every service you name should come with the reason you'd use it.</td>
+</tr>
+<tr>
+<td>Saying 'I'd use a service principal with a secret' as the default</td>
+<td>Lead with managed/workspace identity; mention secrets only as a fallback.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Answer pattern: define → structure → example → trade-off.</li>
+<li>The most-tested topics: identity vs keys, RBAC vs ACLs, private endpoints, Fabric capacity, cost control, IaC.</li>
+<li>Always map AWS/GCP terms back to Azure/Fabric to show transferable knowledge.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="07-cloud/18-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../07-cloud/17-project-secure-lakehouse.html">← Project: a secure ADLS + Fabric platform</a><a class="next" href="../08-streaming/01-overview.html">Overview &amp; Roadmap →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#fundamentals">Fundamentals</a></li>
 <li><a href="#storage">Storage</a></li>
@@ -326,6 +391,8 @@
 <li><a href="#other-clouds-governance">Other clouds &amp; governance</a></li>
 <li><a href="#design">Design</a></li>
 <li><a href="#quick-fire-glossary">Quick-fire glossary</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

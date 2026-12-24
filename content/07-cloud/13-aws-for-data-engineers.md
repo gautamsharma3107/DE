@@ -8,6 +8,33 @@ time: 70 min
 
 AWS is the largest cloud, and many job descriptions list it even at "Azure shops" (data often arrives from a partner's S3 bucket). You don't need to master it, but you should be able to read an AWS architecture, write an IAM policy and explain how it maps to Azure and Fabric.
 
+!!! note "In plain words"
+    AWS has the same building blocks as Azure with different names. **S3** is storage, **IAM** is identity and permissions, **EC2** is virtual machines, **Glue** is managed Spark plus a catalog, **Athena** runs SQL directly on S3 files, and **EMR** gives you full Spark/Hadoop clusters. Learn the mapping and your Azure/Fabric knowledge transfers almost directly.
+
+<div class="walk" data-title="A typical AWS data flow" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">App / source</span><span class="ar hot">upload</span><span class="bx c-yellow">S3 raw bucket<small>s3://sales-raw/</small></span></div></div>
+<p class="say" markdown="1">Files land in an S3 bucket. S3 is object storage, like Blob/ADLS.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">S3 raw</span><span class="ar">crawler</span><span class="bx c-green">Glue Data Catalog<small>tables + schemas</small></span></div></div>
+<p class="say" markdown="1">A Glue **crawler** scans files and registers table definitions in the Glue Data Catalog, which acts like a metastore.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Glue ETL job (Spark)</span><span class="ar">reads/writes</span><span class="bx c-yellow">S3 curated<small>Parquet / Iceberg</small></span></div></div>
+<p class="say" markdown="1">A Glue job (managed PySpark) cleans the data and writes Parquet or Iceberg tables to a curated bucket.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Analyst</span><span class="ar">SQL</span><span class="bx c-purple">Athena</span><span class="ar">scans</span><span class="bx c-yellow">S3 curated</span></div></div>
+<p class="say" markdown="1">Athena runs serverless SQL over S3 using the catalog. You pay per TB scanned, so partitioning and Parquet save money.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Every step</span><span class="ar">IAM role</span><span class="bx c-ghost">Least-privilege policy</span></div></div>
+<p class="say" markdown="1">Each service runs with an **IAM role** that allows only the buckets and actions it needs, just like managed identities in Azure.</p>
+</div>
+</div>
+
+
 ## The AWS data stack at a glance
 
 <div class="dg">
@@ -195,6 +222,36 @@ Managed big-data clusters: **Spark**, Hive, Presto/Trino, HBase, Flink. Three fl
 | Redshift | Fabric Warehouse |
 | Kinesis | Event Hubs / Eventstream |
 | QuickSight | Power BI |
+
+## Worked example: translating an Azure design to AWS
+
+Azure/Fabric design: ADLS raw → Fabric notebook → Delta in Lakehouse → SQL endpoint for analysts; identity = workspace identity.
+
+AWS version:
+
+1. ADLS raw → **S3** bucket `sales-raw`.
+2. Fabric notebook → **Glue job** (or EMR Serverless) running PySpark.
+3. Delta in Lakehouse → **Iceberg/Delta tables in S3** registered in the **Glue Data Catalog**.
+4. SQL endpoint → **Athena** (or Redshift Spectrum).
+5. Workspace identity → an **IAM role** assumed by the Glue job, with a policy for those buckets only.
+
+Saying this mapping out loud is a strong interview answer when the company is on AWS.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Using IAM users with access keys for services | Services should assume **IAM roles**; keys are long-lived secrets. |
+| Querying CSV in Athena at scale | Convert to Parquet/Iceberg and partition; Athena bills per data scanned. |
+| Public S3 buckets | Keep *Block Public Access* on; share via roles or presigned URLs. |
+| Assuming S3 is a file system | S3 has no real folders; 'renames' are copy + delete, so design paths carefully. |
+
+## Recap
+
+- S3 ≈ Blob/ADLS; IAM roles ≈ managed identities; EC2 ≈ VMs.
+- Glue = managed Spark ETL + Data Catalog; Athena = serverless SQL on S3; EMR = full clusters.
+- Redshift is AWS's warehouse; Kinesis/MSK are its streaming services.
+- Pay-per-scan engines reward Parquet and partitioning.
 
 ## Practice
 

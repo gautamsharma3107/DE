@@ -8,6 +8,10 @@ time: 50 min
 
 Every Azure thing you'll ever create lives at a specific place in a hierarchy. Knowing that hierarchy tells you **who pays** for it, **who can access** it, and **which policies** apply to it. It's the map you need before anything else.
 
+!!! note "In plain words"
+    Azure is organised like a company's filing system. The **tenant** is the company, **management groups** are departments, **subscriptions** are budgets with their own bill, **resource groups** are folders, and **resources** are the files. Permissions and policies set high up flow down to everything below, just like a rule set for a department applies to every folder in it.
+
+
 ## The hierarchy
 
 <div class="dg">
@@ -144,6 +148,35 @@ Fabric has its own hierarchy that partly overlaps Azure's:
 | Subscription | **Account** | **Project** |
 | Resource group | (no direct equivalent; tags, CloudFormation stacks) | (no direct equivalent; labels) |
 | Azure Policy | Service Control Policies (SCPs), AWS Config rules | Organization Policy |
+
+## Worked example: organising a small data platform
+
+Gautam's team needs dev and prod environments for a sales lakehouse.
+
+1. **Two subscriptions**: `sub-data-dev` and `sub-data-prod`. Separate bills and a hard wall between environments.
+2. In each, **resource groups by lifecycle**: `rg-sales-storage-dev`, `rg-sales-compute-dev`, `rg-security-dev`. Things that are created and deleted together live together.
+3. **Tags** on every group: `env=dev`, `owner=data-team`, `costcentre=CC104`. Cost reports can now be split by team.
+4. An **Azure Policy** at the subscription: "only Central India and South India regions allowed".
+5. RBAC: the data-engineers group gets **Contributor** on the dev subscription but only **Reader** on prod.
+
+Result: a developer can experiment freely in dev, cannot break prod, and finance can see exactly what the sales project costs.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Putting dev and prod in one resource group | Split environments at least by resource group, ideally by subscription, so a cleanup in dev can't touch prod. |
+| Granting access at the subscription when a resource group would do | Assign roles at the narrowest scope that works; everything below inherits it. |
+| Not tagging resources | Add owner/env/cost-centre tags from day one; finding the owner of an orphaned resource later is painful. |
+| Deleting a resource group without checking its contents | `az resource list -g <rg>` first: deleting the group deletes **everything** in it. |
+
+## Recap
+
+- Tenant → management groups → subscriptions → resource groups → resources.
+- Permissions (RBAC) and rules (Policy) are inherited downwards.
+- A resource lives in exactly one resource group; group by lifecycle.
+- Azure Resource Manager is the single API behind portal, CLI, Bicep and Terraform.
+- Fabric capacities are Azure resources; Fabric workspaces live in the Fabric tenant, not in resource groups.
 
 ## Practice
 

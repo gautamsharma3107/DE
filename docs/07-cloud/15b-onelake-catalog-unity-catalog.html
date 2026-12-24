@@ -28,6 +28,42 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Other clouds</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="07-cloud/15b-onelake-catalog-unity-catalog.html"><h1 id="catalogs-in-practice-onelake-catalog-and-unity-catalog">Catalogs in practice: OneLake catalog and Unity Catalog</h1>
 <p>Every platform now ships a catalog, and "which catalog governs what?" is a favourite architecture interview question. This lesson goes hands-on with the two you'll actually meet: <strong>OneLake catalog</strong> (Fabric's built-in one) and <strong>Databricks Unity Catalog</strong> — then how they coexist.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>A catalog is the "search engine plus permissions system" for your data. In Fabric, the <strong>OneLake catalog</strong> lists every item you can see, with owners, endorsements and lineage. In Databricks, <strong>Unity Catalog</strong> organises data as <code>catalog.schema.table</code> and controls who can read each level. Many companies have both, and you connect them with shortcuts or mirroring instead of copying data.</p>
+</div>
+<div class="walk" data-title="Sharing a Databricks table with Fabric users, no copy">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">Databricks<small>Unity Catalog: sales.gold.orders</small></span><span class="ar">stores Delta in</span><span class="bx c-yellow">ADLS Gen2<small>managed location</small></span></div>
+</div>
+<p class="say">The table is governed by Unity Catalog and its Delta files live in ADLS.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Fabric<small>Mirrored Azure Databricks catalog item</small></span><span class="ar">reads metadata</span><span class="bx c-purple">Unity Catalog</span></div>
+</div>
+<p class="say">Fabric's mirrored Databricks catalog item reads Unity Catalog's table list, so the tables show up in Fabric.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Fabric</span><span class="ar hot">OneLake shortcuts</span><span class="bx c-yellow">Same Delta files<small>no copy</small></span></div>
+</div>
+<p class="say">Behind the scenes it creates shortcuts to the same Delta files, so nothing is duplicated.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Analyst in Fabric</span><span class="ar">SQL endpoint / Power BI</span><span class="bx c-green">orders</span></div>
+</div>
+<p class="say">Fabric users query through the SQL analytics endpoint or Direct Lake reports.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-ghost">Permissions</span><span class="ar hot">check both sides</span><span class="bx c-ghost">UC grants for the connection + Fabric item access</span></div>
+</div>
+<p class="say">Access needs both sides lined up: the identity used must be allowed in Unity Catalog, and Fabric users need access to the item.</p>
+</div>
+</div>
 <h2 id="onelake-catalog-fabrics-front-door">OneLake catalog: Fabric's front door</h2>
 <p>The OneLake catalog is where Fabric users <strong>find, trust and govern</strong> data. Two faces:</p>
 <p><strong>Explore</strong> — search every item you're allowed to see across the tenant, filtered by domain, workspace, item type or endorsement. Each item page shows schema, owner, lineage and sensitivity label.</p>
@@ -131,6 +167,38 @@
 <div class="dg-row"><span class="bx c-red wide">Purview above both: scan, classify, label, DLP, audit</span></div>
 </div>
 
+<h2 id="worked-example-finding-trusted-data-in-the-onelake-catalog">Worked example: finding trusted data in the OneLake catalog</h2>
+<p>An analyst needs "monthly revenue".</p>
+<ol>
+<li>Open the OneLake catalog, search "revenue".</li>
+<li>Filter <strong>Endorsement = Certified</strong> and <strong>Domain = Finance</strong>.</li>
+<li>Open the semantic model's details: owner, description, last refresh, sensitivity label.</li>
+<li>Check <strong>lineage</strong> to see it is built from <code>gold.fact_sales</code>.</li>
+<li>Request access if needed, rather than exporting someone's spreadsheet.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copying Databricks tables into Fabric with pipelines</td>
+<td>Use mirroring/shortcuts; copies drift and double governance work.</td>
+</tr>
+<tr>
+<td>Assuming Fabric respects Unity Catalog row filters automatically</td>
+<td>Check how permissions flow; design access on both platforms.</td>
+</tr>
+<tr>
+<td>Leaving items unendorsed</td>
+<td>Endorse Gold items so users can find the trustworthy ones.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-the-tool-easy">1. Pick the tool <span class="tag easy">Easy</span></h4>
@@ -175,6 +243,8 @@
 <li><a href="#unity-catalog-databricks-governance-layer">Unity Catalog: Databricks' governance layer</a></li>
 <li><a href="#side-by-side">Side by side</a></li>
 <li><a href="#when-you-have-both-fabric-and-databricks">When you have both Fabric and Databricks</a></li>
+<li><a href="#worked-example-finding-trusted-data-in-the-onelake-catalog">Worked example: finding trusted data in the OneLake catalog</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

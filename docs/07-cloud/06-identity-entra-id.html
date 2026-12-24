@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Identity &amp; security</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="07-cloud/06-identity-entra-id.html"><h1 id="identity-microsoft-entra-id-service-principals-and-managed-identities">Identity: Microsoft Entra ID, service principals and managed identities</h1>
 <p>In the cloud, <strong>identity is the new perimeter</strong>. There's no office firewall around your data lake; what protects it is <em>who</em> is allowed to sign in and <em>what</em> each identity may do. This lesson covers the "who". Lesson 7 covers the "what".</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p><strong>Authentication</strong> answers "who are you?" and <strong>authorization</strong> answers "what may you do?". Microsoft Entra ID is Azure's passport office: it checks identities and issues short-lived <strong>tokens</strong>. People have user accounts; apps get <strong>service principals</strong>; Azure resources get <strong>managed identities</strong>, which are service principals whose password Azure manages, so there's nothing for you to leak.</p>
+</div>
 <h2 id="authentication-vs-authorization">Authentication vs authorization</h2>
 <div class="split">
 <div>
@@ -215,6 +219,51 @@ az<span class="w"> </span>ad<span class="w"> </span>sp<span class="w"> </span>cr
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example-replacing-a-password-in-a-nightly-job">Worked example: replacing a password in a nightly job</h2>
+<p>Before: an ADF pipeline copies from ADLS using a storage <strong>account key</strong> stored in the linked service.</p>
+<p>After, step by step:</p>
+<ol>
+<li>Turn on ADF's <strong>system-assigned managed identity</strong> (it's created in Entra ID automatically).</li>
+<li>On the storage container, give that identity <strong>Storage Blob Data Reader</strong> (RBAC).</li>
+<li>Change the linked service authentication to <strong>System-assigned managed identity</strong>.</li>
+<li>Test the connection, run the pipeline, then <strong>disable shared key access</strong> on the storage account.</li>
+</ol>
+<p>Result: no secret exists anywhere, and the access shows up in logs as the ADF identity, not "someone with the key".</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Confusing authentication with authorization</td>
+<td>Entra ID proves identity; RBAC/ACLs/Fabric roles decide permissions. Both must succeed.</td>
+</tr>
+<tr>
+<td>Running production pipelines as a person's account</td>
+<td>Use a managed identity, workspace identity or service principal.</td>
+</tr>
+<tr>
+<td>Long-lived client secrets for CI/CD</td>
+<td>Use <strong>federated credentials</strong> (OIDC) so GitHub/Azure DevOps get tokens without a secret.</td>
+</tr>
+<tr>
+<td>Assigning roles to individual users</td>
+<td>Assign to <strong>groups</strong>; add and remove people from the group.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Authentication = who you are (Entra ID); authorization = what you may do (RBAC, ACLs, Fabric roles).</li>
+<li>Identities: users, groups, service principals (apps), managed identities (Azure resources), Fabric workspace identity.</li>
+<li>Tokens (JWTs) carry identity to services and expire in about an hour.</li>
+<li>Managed identities and federated credentials remove secrets entirely.</li>
+<li><code>DefaultAzureCredential</code> and <code>notebookutils.credentials.getToken</code> get tokens for you.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-authn-or-authz-easy">1. AuthN or AuthZ? <span class="tag easy">Easy</span></h4>
@@ -263,6 +312,9 @@ az<span class="w"> </span>ad<span class="w"> </span>sp<span class="w"> </span>cr
 <li><a href="#which-identity-should-my-workload-use">Which identity should my workload use?</a></li>
 <li><a href="#using-entra-id-from-fabric-and-python">Using Entra ID from Fabric and Python</a></li>
 <li><a href="#same-idea-other-clouds">Same idea, other clouds</a></li>
+<li><a href="#worked-example-replacing-a-password-in-a-nightly-job">Worked example: replacing a password in a nightly job</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

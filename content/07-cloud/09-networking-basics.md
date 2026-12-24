@@ -8,6 +8,10 @@ time: 60 min
 
 Identity decides *who* can access data. Networking decides *from where*. Many companies require that production data is **never reachable from the public internet**, and data engineers get pulled into those designs ("why can't Fabric see the storage account?"). You don't need to be a network engineer, but you must speak the language.
 
+!!! note "In plain words"
+    Networking decides **which roads lead to your data**. By default, Azure services have a public address on the internet (protected by identity). A **VNet** is your private road network; a **private endpoint** gives a service an address on that private network so traffic never crosses the internet. Fabric, being SaaS, reaches private resources through gateways, trusted workspace access or managed private endpoints.
+
+
 ## IP addresses and CIDR in two minutes
 
 Every machine on a network has an **IP address** like `10.20.1.4`. Networks are written in **CIDR notation**: `10.20.0.0/16` means "the first 16 bits are fixed", i.e. `10.20.0.0` to `10.20.255.255` (65,536 addresses).
@@ -136,6 +140,33 @@ Fabric is SaaS, so its compute doesn't live in your VNet. To reach locked-down s
 | Service endpoint | Gateway VPC endpoint (S3, DynamoDB) | Private Google Access |
 | VNet peering | VPC peering / Transit Gateway | VPC peering / Network Connectivity Center |
 | ExpressRoute / VPN Gateway | Direct Connect / Site-to-Site VPN | Cloud Interconnect / Cloud VPN |
+
+## Worked example: locking down a storage account for Fabric
+
+Goal: ADLS `stsalesprod` must not be reachable from the internet, but Fabric must still read it.
+
+1. Storage → Networking → **public network access: enabled from selected networks** (or disabled), with no IP ranges added.
+2. Add a **resource instance rule** for your Fabric workspace (trusted workspace access), and give the **workspace identity** a data role.
+3. Create the OneLake **shortcut** using the workspace identity.
+4. Test: from your laptop, `az storage blob list` now fails with *AuthorizationFailure* (network), while the Fabric shortcut works.
+5. For on-premises SQL, install an **on-premises data gateway** on a server inside the corporate network.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Treating 'private endpoint' and 'service endpoint' as the same | A private endpoint gives the service a private IP in your VNet; a service endpoint only tags traffic from a subnet. |
+| Forgetting private DNS | Without the `privatelink` DNS zone, names still resolve to the public IP and connections fail. |
+| Overlapping CIDR ranges between VNets or on-prem | Plan address space up front; overlapping ranges can't be peered. |
+| Blaming permissions for a network block | Read the error: 403 *AuthorizationPermissionMismatch* = RBAC; *This request is not authorized* from a firewall = network. |
+
+## Recap
+
+- CIDR (e.g. 10.0.0.0/16) defines an address range; subnets carve it up.
+- Public endpoint + identity is secure by default; private endpoints remove the internet path.
+- Private endpoints need private DNS zones to work.
+- Fabric reaches private data through gateways, trusted workspace access and managed private endpoints.
+- On-premises: VPN gateway or ExpressRoute for networks, on-premises data gateway for Fabric.
 
 ## Practice
 

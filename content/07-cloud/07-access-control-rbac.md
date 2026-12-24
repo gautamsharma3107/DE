@@ -8,6 +8,10 @@ time: 70 min
 
 You know *who* someone is (Lesson 6). Now decide *what they may do*. Data engineers set up permissions constantly, and "403 Forbidden" is one of the most common errors you'll debug. This lesson gives you the full model, on Azure and in Fabric.
 
+!!! note "In plain words"
+    Access control is the set of locks on your data. Azure RBAC is the building-level key card ("may enter the sales floor"). ADLS **ACLs** are locks on individual folders and files ("may open the finance cabinet"). Fabric adds its own layers: workspace roles, item sharing, and OneLake security on tables and folders. **Least privilege** means everyone gets the smallest key that still lets them do their job.
+
+
 ## The golden rule: least privilege
 
 Give each identity **only** the permissions it needs, at the **narrowest scope**, for **as long as** it needs them. A pipeline that only reads `raw/` shouldn't be able to delete `gold/`. Least privilege limits the blast radius of mistakes and of stolen credentials.
@@ -179,6 +183,34 @@ Inside a Warehouse or SQL analytics endpoint you also have classic T-SQL securit
 | ADLS ACLs | S3 bucket policies/ACLs, Lake Formation grants | GCS IAM + (legacy) ACLs |
 | OneLake security RLS/CLS | Lake Formation row/column filters | BigQuery row access policies, column-level policy tags |
 | PIM | IAM Identity Center temporary elevated access | Privileged Access Manager |
+
+## Worked example: designing permissions for a finance analyst
+
+Asha (finance analyst) must read curated finance tables in Fabric, and nothing in raw.
+
+1. Put Asha in the Entra group `grp-finance-readers`.
+2. Fabric: do **not** make the group a workspace Member. Share only the **Gold Lakehouse SQL endpoint / semantic model** with Read access, or give the group the *Viewer* role in a dedicated `finance-gold` workspace.
+3. If the Gold data is a shortcut to ADLS, the **workspace identity** (not Asha) reads storage, with *Storage Blob Data Reader* on `curated/finance/` only.
+4. Verify: sign in as a test user in the group; reading a raw table must fail.
+
+Least privilege achieved: the group, not the person, holds access, and only to Gold.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Giving Owner or Contributor 'to make it work' | Find the specific data role (e.g. *Storage Blob Data Reader*); management roles don't even grant data access. |
+| Forgetting that ACLs need execute (x) on every parent folder | Grant `--x` on each folder down the path, plus `r--` on the files. |
+| Adding many people as Fabric workspace Admin | Most users need Viewer or item-level share; Admin is for a couple of owners. |
+| Default ACLs not set | Without default ACLs, new files written later don't inherit the folder's permissions. |
+
+## Recap
+
+- Least privilege: smallest role, narrowest scope, assigned to groups.
+- Azure RBAC = role + identity + scope; data roles differ from management roles.
+- ADLS ACLs give folder/file-level read/write/execute; set default ACLs for inheritance.
+- Fabric: workspace roles (Admin, Member, Contributor, Viewer), item sharing, OneLake security roles.
+- Always test access with a non-admin account.
 
 ## Practice
 

@@ -8,6 +8,10 @@ time: 70 min
 
 In Fabric you don't size clusters; you size **one thing**: the **capacity**. Get it wrong and either you waste money or your users see "capacity limit exceeded" during month-end. This lesson explains how capacity really works (smoothing, bursting, throttling), how to size and operate it, and how to organise workspaces and domains around it.
 
+!!! note "In plain words"
+    A Fabric **capacity** is a shared pool of compute power, measured in Capacity Units (CU), that you buy as an F SKU (F2, F4 … F2048). Every notebook, pipeline, warehouse query and report in the workspaces assigned to it draws from that pool. Short spikes can **burst** above the size and are **smoothed** over time; if you keep overspending, Fabric **throttles** (slows, then rejects) work.
+
+
 ## Capacity: the pool everyone shares
 
 A **Fabric capacity** is a dedicated pool of compute measured in **Capacity Units (CUs)**. Every operation in every workspace assigned to that capacity (a Spark job, a SQL query, a pipeline copy, a report click) consumes CUs from the same pool.
@@ -177,6 +181,33 @@ The **admin portal** (for Fabric administrators) controls **tenant settings**, e
 | Pause / resume | Auto-terminate | Auto-suspend / resume | Reservations idle |
 | Workspace | Workspace | Database / schema + roles | Project / dataset |
 | Domain | Unity Catalog catalogs | Accounts/databases per domain | Projects per domain |
+
+## Worked example: sizing a first capacity
+
+A team plans: nightly Spark loads (~1 hour), a Warehouse used by 20 analysts in office hours, and Power BI reports.
+
+1. Start a **trial or F4/F8** in dev and run a realistic week of work.
+2. Open the **Fabric Capacity Metrics app**: look at the CU % line and the throttling tabs.
+3. If background CU stays below ~70% and there is no interactive delay, keep the size; if it regularly hits 100% with throttling, step up one SKU.
+4. Split heavy dev experiments onto a separate small capacity so they can't slow prod reports.
+5. Once usage is steady for months, consider **reserved** pricing for prod.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| One capacity for dev, test and prod | A runaway dev notebook can throttle prod reports; separate capacities (or at least prod) are safer. |
+| Sizing by guess | Measure with the Capacity Metrics app during a realistic workload. |
+| Pausing a capacity that still has users | Pausing makes all items on it unavailable; schedule only for dev/test. |
+| Thinking bursting is free extra power | Burst is borrowed from the future; it's paid back by smoothing and can lead to throttling. |
+
+## Recap
+
+- Capacity = shared CU pool bought as an F SKU; workspaces are assigned to a capacity.
+- Interactive operations smooth over minutes; background operations smooth over 24 hours.
+- Throttling stages: delay interactive → reject interactive → reject everything.
+- Workspaces hold items and roles; domains group workspaces for governance.
+- Measure with the Capacity Metrics app before resizing.
 
 ## Practice
 
