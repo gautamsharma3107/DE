@@ -15,6 +15,33 @@ You don't have to choose between SQL and PySpark. Both compile to the **same pla
 <div class="dg-row"><span class="bx c-yellow">Executors run identical tasks</span></div>
 </div>
 
+!!! tip "In plain words"
+    A temp view is a **nickname** for a DataFrame so you can query it with SQL. Nothing is copied:
+    SQL and Python both turn into the same plan, so pick whichever reads better for each step.
+
+<div class="walk" data-title="Play the flow: mixing Python and SQL" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. DataFrame in Python</span><span class="ar"></span><span class="bx c-ghost">2. Give it a SQL name</span><span class="ar"></span><span class="bx c-ghost">3. Query with SQL</span><span class="ar"></span><span class="bx c-ghost">4. Same engine</span><span class="ar"></span><span class="bx c-ghost">5. Back to Python</span></div><div class="dg-row"><span class="bx c-ghost left"><code>orders = spark.read.table('silver_orders')</code></span></div></div>
+<p class="say" markdown="1">Start with a DataFrame.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. DataFrame in Python</span><span class="ar hot"></span><span class="bx c-yellow">2. Give it a SQL name</span><span class="ar"></span><span class="bx c-ghost">3. Query with SQL</span><span class="ar"></span><span class="bx c-ghost">4. Same engine</span><span class="ar"></span><span class="bx c-ghost">5. Back to Python</span></div><div class="dg-row"><span class="bx c-ghost left"><code>orders.createOrReplaceTempView('v_orders')</code></span></div></div>
+<p class="say" markdown="1">Register a temp view. It lives only in this Spark session.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. DataFrame in Python</span><span class="ar"></span><span class="bx c-green">2. Give it a SQL name</span><span class="ar hot"></span><span class="bx c-yellow">3. Query with SQL</span><span class="ar"></span><span class="bx c-ghost">4. Same engine</span><span class="ar"></span><span class="bx c-ghost">5. Back to Python</span></div><div class="dg-row"><span class="bx c-ghost left"><code>spark.sql('SELECT city, SUM(amount) FROM v_orders GROUP BY city')</code></span></div></div>
+<p class="say" markdown="1">Run SQL with `spark.sql` or a `%%sql` cell.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. DataFrame in Python</span><span class="ar"></span><span class="bx c-green">2. Give it a SQL name</span><span class="ar"></span><span class="bx c-green">3. Query with SQL</span><span class="ar hot"></span><span class="bx c-yellow">4. Same engine</span><span class="ar"></span><span class="bx c-ghost">5. Back to Python</span></div><div class="dg-row"><span class="bx c-ghost left"><code>both → Catalyst → same physical plan</code></span></div></div>
+<p class="say" markdown="1">The SQL and the equivalent PySpark produce the same plan and run at the same speed.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. DataFrame in Python</span><span class="ar"></span><span class="bx c-green">2. Give it a SQL name</span><span class="ar"></span><span class="bx c-green">3. Query with SQL</span><span class="ar"></span><span class="bx c-green">4. Same engine</span><span class="ar hot"></span><span class="bx c-yellow">5. Back to Python</span></div><div class="dg-row"><span class="bx c-ghost left"><code>result = spark.sql(...); result.write.saveAsTable('gold_city')</code></span></div></div>
+<p class="say" markdown="1">`spark.sql` returns a DataFrame, so you can continue in Python.</p>
+</div>
+</div>
+
 ## Running SQL from Python
 
 ```python
@@ -155,6 +182,39 @@ def run_sql_file(path: str, **params):
 
 gold = run_sql_file("Files/sql/gold_sales.sql", run_date="2026-11-01")
 ```
+
+## Worked example
+
+Parameterised SQL with a safe named parameter (Spark 3.4+):
+
+```python
+spark.createDataFrame([("Pune", 10), ("Delhi", 5), ("Pune", 7)], ["city", "amount"]) \
+     .createOrReplaceTempView("v_orders")
+
+min_amount = 6
+spark.sql('''
+    SELECT city, SUM(amount) AS revenue
+    FROM v_orders
+    WHERE amount >= :min_amount
+    GROUP BY city
+''', args={"min_amount": min_amount}).show()
+```
+
+| city | revenue |
+|---|---|
+| Pune | 17 |
+
+Delhi's only order (5) is below the threshold, so Delhi doesn't appear.
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Building SQL with f-strings from user input | SQL injection and quoting bugs | Use `args={...}` named parameters |
+| Expecting a temp view to exist in another notebook | "Table or view not found" | Temp views are per session; save a Delta table to share |
+| Thinking SQL is slower (or faster) than PySpark | Rewriting code for no gain | Pick whichever reads better: same engine |
+| Using `QUALIFY` in Spark SQL | Parse error in older runtimes | Use a subquery with `row_number()` and `WHERE rn = 1` |
+
 
 ## Practice
 

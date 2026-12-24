@@ -29,6 +29,49 @@
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › DataFrame Basics</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="03-pyspark/08-column-functions.html"><h1 id="column-functions-whenotherwise-strings-dates-and-math">Column functions: when/otherwise, strings, dates and math</h1>
 <p><code>pyspark.sql.functions</code> has 400+ built-in functions. You don't need to memorise them; you need to know the <strong>families</strong> and where to look. Built-ins run inside Spark's optimised engine, so always reach for one before writing your own Python function (Lesson 14).</p>
 <p>All examples use the <code>orders</code> and <code>customers</code> sample from the previous lesson.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p><code>pyspark.sql.functions</code> (imported as <code>F</code>) is a giant toolbox. Find the drawer (strings, dates,
+nulls, conditions, math), pick the tool, and apply it to a column. Built-ins run inside Spark's fast
+engine; your own Python functions don't, so always check the toolbox first.</p>
+</div>
+<div class="walk" data-title="Play the flow: cleaning one column with built-ins">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Raw value</span><span class="ar"></span><span class="bx c-ghost">2. Trim + case</span><span class="ar"></span><span class="bx c-ghost">3. Fill nulls</span><span class="ar"></span><span class="bx c-ghost">4. Condition</span><span class="ar"></span><span class="bx c-ghost">5. Clean column</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>"  pune  " | null | "DELHI"</code></span></div>
+</div>
+<p class="say">A messy city column.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Raw value</span><span class="ar hot"></span><span class="bx c-yellow">2. Trim + case</span><span class="ar"></span><span class="bx c-ghost">3. Fill nulls</span><span class="ar"></span><span class="bx c-ghost">4. Condition</span><span class="ar"></span><span class="bx c-ghost">5. Clean column</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>F.initcap(F.trim('city'))</code></span></div>
+</div>
+<p class="say">String drawer: remove spaces, fix capitals → <code>Pune</code>, <code>Delhi</code>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Raw value</span><span class="ar"></span><span class="bx c-green">2. Trim + case</span><span class="ar hot"></span><span class="bx c-yellow">3. Fill nulls</span><span class="ar"></span><span class="bx c-ghost">4. Condition</span><span class="ar"></span><span class="bx c-ghost">5. Clean column</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>F.coalesce('city', F.lit('Unknown'))</code></span></div>
+</div>
+<p class="say">Null drawer: <code>coalesce</code> takes the first non-null value.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Raw value</span><span class="ar"></span><span class="bx c-green">2. Trim + case</span><span class="ar"></span><span class="bx c-green">3. Fill nulls</span><span class="ar hot"></span><span class="bx c-yellow">4. Condition</span><span class="ar"></span><span class="bx c-ghost">5. Clean column</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>F.when(col('city')=='Pune','West').otherwise('North')</code></span></div>
+</div>
+<p class="say">Condition drawer: <code>when/otherwise</code> is CASE WHEN.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Raw value</span><span class="ar"></span><span class="bx c-green">2. Trim + case</span><span class="ar"></span><span class="bx c-green">3. Fill nulls</span><span class="ar"></span><span class="bx c-green">4. Condition</span><span class="ar hot"></span><span class="bx c-yellow">5. Clean column</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>"Pune","Unknown","Delhi" → region</code></span></div>
+</div>
+<p class="say">Every step was a built-in, so Spark ran it all in optimised code.</p>
+</div>
+</div>
 <h2 id="when-otherwise-if-then-else-for-columns">when / otherwise: IF-THEN-ELSE for columns</h2>
 <p>This is SQL's <code>CASE WHEN</code>. Conditions are checked <strong>top to bottom</strong>; the first true one wins.</p>
 <div class="highlight"><pre><span></span><code><span class="n">orders</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span>
@@ -289,6 +332,71 @@
 <div class="highlight"><pre><span></span><code><span class="n">orders</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"discounted"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">expr</span><span class="p">(</span><span class="s2">"price * CASE WHEN qty &gt;= 3 THEN 0.9 ELSE 1 END"</span><span class="p">))</span>
 </code></pre></div>
 
+<h2 id="worked-example">Worked example</h2>
+<p>Build a few derived columns for an orders row:</p>
+<div class="highlight"><pre><span></span><code><span class="n">o</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([(</span><span class="s2">"  pune "</span><span class="p">,</span> <span class="s2">"2026-03-15 18:42:00"</span><span class="p">,</span> <span class="mf">1234.567</span><span class="p">)],</span>
+                          <span class="p">[</span><span class="s2">"city"</span><span class="p">,</span> <span class="s2">"ts"</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">])</span>
+<span class="n">o</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+    <span class="n">F</span><span class="o">.</span><span class="n">initcap</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">trim</span><span class="p">(</span><span class="s2">"city"</span><span class="p">))</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"city"</span><span class="p">),</span>
+    <span class="n">F</span><span class="o">.</span><span class="n">to_date</span><span class="p">(</span><span class="s2">"ts"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"order_date"</span><span class="p">),</span>
+    <span class="n">F</span><span class="o">.</span><span class="n">date_format</span><span class="p">(</span><span class="s2">"ts"</span><span class="p">,</span> <span class="s2">"EEEE"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"weekday"</span><span class="p">),</span>
+    <span class="n">F</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">),</span>
+    <span class="n">F</span><span class="o">.</span><span class="n">when</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1000</span><span class="p">,</span> <span class="s2">"big"</span><span class="p">)</span><span class="o">.</span><span class="n">otherwise</span><span class="p">(</span><span class="s2">"small"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"size"</span><span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>city</th>
+<th>order_date</th>
+<th>weekday</th>
+<th>amount</th>
+<th>size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pune</td>
+<td>2026-03-15</td>
+<td>Sunday</td>
+<td>1234.57</td>
+<td>big</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>when</code> without <code>otherwise</code></td>
+<td>Unmatched rows become null silently</td>
+<td>Always add <code>.otherwise(...)</code></td>
+</tr>
+<tr>
+<td>Comparing to null with <code>==</code></td>
+<td><code>col == None</code> is never true</td>
+<td>Use <code>isNull()</code> / <code>isNotNull()</code> or <code>eqNullSafe</code></td>
+</tr>
+<tr>
+<td>Wrong date pattern letters</td>
+<td><code>MM</code> is month, <code>mm</code> is minutes: dates look random</td>
+<td>Check patterns: <code>yyyy-MM-dd HH:mm:ss</code></td>
+</tr>
+<tr>
+<td>Writing a UDF for something built in</td>
+<td>10–100× slower</td>
+<td>Search <code>F.</code> functions or use <code>F.expr</code> with SQL</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-calculate-special-bonus-easy">1. Calculate Special Bonus <span class="tag easy">Easy</span></h4>
@@ -389,6 +497,8 @@
 <li><a href="#math-functions">Math functions</a></li>
 <li><a href="#hashing-and-ids">Hashing and IDs</a></li>
 <li><a href="#expr-when-you-think-in-sql">expr: when you think in SQL</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

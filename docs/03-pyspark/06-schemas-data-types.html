@@ -28,6 +28,75 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › DataFrame Basics</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="03-pyspark/06-schemas-data-types.html"><h1 id="schemas-data-types">Schemas &amp; data types</h1>
 <p>A <strong>schema</strong> is the list of columns, their types, and whether they can be null. Getting it right up front prevents a whole class of bugs: numbers stored as text, dates that won't sort, IDs that lose their leading zeros.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A schema is the <strong>label on every column</strong>: its name, its type and whether it may be empty.
+Get the labels right and dates sort like dates, money adds like money, and <code>00123</code> keeps its
+leading zeros. Get them wrong and bugs hide in your data for months.</p>
+</div>
+<div class="walk" data-title="Play the flow: from messy text to typed columns">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Raw strings</span><span class="ar"></span><span class="bx c-ghost">2. Declare schema</span><span class="ar"></span><span class="bx c-ghost">3. Cast safely</span><span class="ar"></span><span class="bx c-ghost">4. Flatten nesting</span><span class="ar"></span><span class="bx c-ghost">5. Typed table</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>id</th>
+<th>amount</th>
+<th>day</th>
+</tr>
+<tr>
+<td>"007"</td>
+<td>"12.50"</td>
+<td>"2026-01-05"</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Files from CSV or an API usually arrive as text.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Raw strings</span><span class="ar hot"></span><span class="bx c-yellow">2. Declare schema</span><span class="ar"></span><span class="bx c-ghost">3. Cast safely</span><span class="ar"></span><span class="bx c-ghost">4. Flatten nesting</span><span class="ar"></span><span class="bx c-ghost">5. Typed table</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>id STRING, amount DECIMAL(10,2), day DATE</code></span></div>
+</div>
+<p class="say">Decide each column's type on purpose. IDs with leading zeros stay strings; money is DECIMAL.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Raw strings</span><span class="ar"></span><span class="bx c-green">2. Declare schema</span><span class="ar hot"></span><span class="bx c-yellow">3. Cast safely</span><span class="ar"></span><span class="bx c-ghost">4. Flatten nesting</span><span class="ar"></span><span class="bx c-ghost">5. Typed table</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>F.expr('try_cast(amount AS DECIMAL(10,2))')</code></span></div>
+</div>
+<p class="say">Spark 4 is ANSI by default: a bad cast throws an error. <code>try_cast</code> returns null instead, so you can find bad rows.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Raw strings</span><span class="ar"></span><span class="bx c-green">2. Declare schema</span><span class="ar"></span><span class="bx c-green">3. Cast safely</span><span class="ar hot"></span><span class="bx c-yellow">4. Flatten nesting</span><span class="ar"></span><span class="bx c-ghost">5. Typed table</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>col('customer.city'), F.explode('items')</code></span></div>
+</div>
+<p class="say">Structs use dot notation, arrays become rows with <code>explode</code>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Raw strings</span><span class="ar"></span><span class="bx c-green">2. Declare schema</span><span class="ar"></span><span class="bx c-green">3. Cast safely</span><span class="ar"></span><span class="bx c-green">4. Flatten nesting</span><span class="ar hot"></span><span class="bx c-yellow">5. Typed table</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>id</th>
+<th>amount</th>
+<th>day</th>
+</tr>
+<tr>
+<td>007</td>
+<td>12.50</td>
+<td>2026-01-05</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Now sums, date filters and joins behave correctly.</p>
+</div>
+</div>
 <h2 id="what-a-schema-looks-like">What a schema looks like</h2>
 <div class="highlight"><pre><span></span><code><span class="n">df</span><span class="o">.</span><span class="n">printSchema</span><span class="p">()</span>
 </code></pre></div>
@@ -403,6 +472,75 @@
 </code></pre></div>
 
 <p>That safety net is one of the big reasons we store tables as Delta (Lesson 16).</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Flatten one nested order into rows:</p>
+<div class="highlight"><pre><span></span><code><span class="n">data</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"o1"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"city"</span><span class="p">:</span> <span class="s2">"Pune"</span><span class="p">},</span> <span class="p">[{</span><span class="s2">"sku"</span><span class="p">:</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"qty"</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span> <span class="p">{</span><span class="s2">"sku"</span><span class="p">:</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"qty"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}])]</span>
+<span class="n">schema</span> <span class="o">=</span> <span class="s2">"order_id STRING, customer STRUCT&lt;city:STRING&gt;, items ARRAY&lt;STRUCT&lt;sku:STRING, qty:INT&gt;&gt;"</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">schema</span><span class="p">)</span>
+
+<span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"customer.city"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"city"</span><span class="p">),</span>
+           <span class="n">F</span><span class="o">.</span><span class="n">explode</span><span class="p">(</span><span class="s2">"items"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"item"</span><span class="p">))</span>
+   <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">,</span> <span class="s2">"item.sku"</span><span class="p">,</span> <span class="s2">"item.qty"</span><span class="p">)</span>
+   <span class="o">.</span><span class="n">show</span><span class="p">())</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>order_id</th>
+<th>city</th>
+<th>sku</th>
+<th>qty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>o1</td>
+<td>Pune</td>
+<td>A</td>
+<td>2</td>
+</tr>
+<tr>
+<td>o1</td>
+<td>Pune</td>
+<td>B</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>One order with two items becomes two rows: the classic Bronze → Silver flattening step.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storing money as <code>DOUBLE</code></td>
+<td>0.1 + 0.2 = 0.30000000000000004 in totals</td>
+<td>Use <code>DECIMAL(p, s)</code> for currency</td>
+</tr>
+<tr>
+<td>Casting IDs like <code>007</code> to INT</td>
+<td>Leading zeros vanish and joins fail</td>
+<td>Keep codes and IDs that aren't maths as STRING</td>
+</tr>
+<tr>
+<td>Plain <code>cast</code> on dirty data in Spark 4</td>
+<td>ANSI mode throws and the job fails</td>
+<td>Use <code>try_cast</code> and route nulls to quarantine</td>
+</tr>
+<tr>
+<td><code>explode</code> on an empty or null array</td>
+<td>The parent row disappears</td>
+<td>Use <code>explode_outer</code> when you must keep it</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-write-the-schema-easy">1. Write the schema <span class="tag easy">Easy</span></h4>
@@ -472,6 +610,8 @@
 <li><a href="#casting-changing-a-columns-type">Casting: changing a column's type</a></li>
 <li><a href="#nested-data-structs-arrays-and-maps">Nested data: structs, arrays and maps</a></li>
 <li><a href="#nullability-and-schema-enforcement">Nullability and schema enforcement</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

@@ -8,6 +8,34 @@ time: 65 min
 
 These five methods are 80% of everyday PySpark. Master them and most pipelines become "chain a few of these together".
 
+!!! tip "In plain words"
+    Five verbs do most of the work: **select** (pick columns), **filter** (pick rows),
+    **withColumn** (add or change a column), **orderBy** (sort) and **drop/rename** (tidy up).
+    Each returns a *new* DataFrame, so you chain them like steps in a recipe.
+
+<div class="walk" data-title="Play the flow: a chain of transformations" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Start</span><span class="ar"></span><span class="bx c-ghost">2. filter</span><span class="ar"></span><span class="bx c-ghost">3. withColumn</span><span class="ar"></span><span class="bx c-ghost">4. select</span><span class="ar"></span><span class="bx c-ghost">5. orderBy</span></div><div class="dg-row"><table class="dt"><tr><th>name</th><th>city</th><th>salary</th></tr><tr><td>Asha</td><td>Pune</td><td>70</td></tr><tr><td>Ben</td><td>Delhi</td><td>40</td></tr><tr><td>Chen</td><td>Pune</td><td>55</td></tr></table></div></div>
+<p class="say" markdown="1">A small employees DataFrame.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar hot"></span><span class="bx c-yellow">2. filter</span><span class="ar"></span><span class="bx c-ghost">3. withColumn</span><span class="ar"></span><span class="bx c-ghost">4. select</span><span class="ar"></span><span class="bx c-ghost">5. orderBy</span></div><div class="dg-row"><span class="bx c-ghost left"><code>filter(col('salary') >= 50)</code></span></div></div>
+<p class="say" markdown="1">Keep rows where salary ≥ 50: Ben is removed.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar"></span><span class="bx c-green">2. filter</span><span class="ar hot"></span><span class="bx c-yellow">3. withColumn</span><span class="ar"></span><span class="bx c-ghost">4. select</span><span class="ar"></span><span class="bx c-ghost">5. orderBy</span></div><div class="dg-row"><span class="bx c-ghost left"><code>withColumn('bonus', col('salary') * 0.1)</code></span></div></div>
+<p class="say" markdown="1">Add a computed column for every remaining row.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar"></span><span class="bx c-green">2. filter</span><span class="ar"></span><span class="bx c-green">3. withColumn</span><span class="ar hot"></span><span class="bx c-yellow">4. select</span><span class="ar"></span><span class="bx c-ghost">5. orderBy</span></div><div class="dg-row"><span class="bx c-ghost left"><code>select('name', 'bonus')</code></span></div></div>
+<p class="say" markdown="1">Keep only the columns you need downstream.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar"></span><span class="bx c-green">2. filter</span><span class="ar"></span><span class="bx c-green">3. withColumn</span><span class="ar"></span><span class="bx c-green">4. select</span><span class="ar hot"></span><span class="bx c-yellow">5. orderBy</span></div><div class="dg-row"><table class="dt"><tr><th>name</th><th>bonus</th></tr><tr><td>Asha</td><td>7.0</td></tr><tr><td>Chen</td><td>5.5</td></tr></table></div></div>
+<p class="say" markdown="1">Sort by bonus descending. Nothing ran until `show()`; Spark executed the whole chain as one plan.</p>
+</div>
+</div>
+
 ## Sample data for the next few lessons
 
 Run this once in your notebook. Lessons 7 to 13 all use these two DataFrames.
@@ -226,6 +254,37 @@ delivered_summary.show()
 </div>
 <div class="dg-cap">PySpark reads in the order the data flows (FROM → WHERE → SELECT → ORDER BY), which many people find easier than SQL's written order.</div>
 </div>
+
+## Worked example
+
+LeetCode-style: "Find customers who never ordered" without a join, then the high earners per city.
+
+```python
+emp = spark.createDataFrame(
+    [("Asha", "Pune", 70), ("Ben", "Delhi", 40), ("Chen", "Pune", 55)],
+    ["name", "city", "salary"])
+
+(emp.filter(F.col("salary") >= 50)
+    .withColumn("band", F.when(F.col("salary") >= 60, "high").otherwise("mid"))
+    .select("name", "city", "band")
+    .orderBy("city", "name")
+    .show())
+```
+
+| name | city | band |
+|---|---|---|
+| Asha | Pune | high |
+| Chen | Pune | mid |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Calling `df.withColumn(...)` without assigning | The change is lost: DataFrames are immutable | Write `df = df.withColumn(...)` or chain the calls |
+| Using Python `and`/`or` in filters | `ValueError: Cannot convert column into bool` | Use `&`, `|`, `~` with parentheses: `(a > 1) & (b < 2)` |
+| `withColumn` in a loop over 100 columns | Huge plans and very slow planning | Use `withColumns({...})` or one `select` |
+| `orderBy` in the middle of a pipeline | An expensive global sort that later steps ignore | Sort only at the end, when the order is actually needed |
+
 
 ## Practice (LeetCode problems, PySpark style)
 

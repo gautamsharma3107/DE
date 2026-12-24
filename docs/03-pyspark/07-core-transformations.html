@@ -28,6 +28,87 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › DataFrame Basics</span><span class="time">⏱ 65 min</span></div><article class="lesson" data-lesson="03-pyspark/07-core-transformations.html"><h1 id="core-transformations-select-filter-withcolumn-drop-alias">Core transformations: select, filter, withColumn, drop, alias</h1>
 <p>These five methods are 80% of everyday PySpark. Master them and most pipelines become "chain a few of these together".</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Five verbs do most of the work: <strong>select</strong> (pick columns), <strong>filter</strong> (pick rows),
+<strong>withColumn</strong> (add or change a column), <strong>orderBy</strong> (sort) and <strong>drop/rename</strong> (tidy up).
+Each returns a <em>new</em> DataFrame, so you chain them like steps in a recipe.</p>
+</div>
+<div class="walk" data-title="Play the flow: a chain of transformations">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Start</span><span class="ar"></span><span class="bx c-ghost">2. filter</span><span class="ar"></span><span class="bx c-ghost">3. withColumn</span><span class="ar"></span><span class="bx c-ghost">4. select</span><span class="ar"></span><span class="bx c-ghost">5. orderBy</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>name</th>
+<th>city</th>
+<th>salary</th>
+</tr>
+<tr>
+<td>Asha</td>
+<td>Pune</td>
+<td>70</td>
+</tr>
+<tr>
+<td>Ben</td>
+<td>Delhi</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Chen</td>
+<td>Pune</td>
+<td>55</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">A small employees DataFrame.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar hot"></span><span class="bx c-yellow">2. filter</span><span class="ar"></span><span class="bx c-ghost">3. withColumn</span><span class="ar"></span><span class="bx c-ghost">4. select</span><span class="ar"></span><span class="bx c-ghost">5. orderBy</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>filter(col('salary') &gt;= 50)</code></span></div>
+</div>
+<p class="say">Keep rows where salary ≥ 50: Ben is removed.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar"></span><span class="bx c-green">2. filter</span><span class="ar hot"></span><span class="bx c-yellow">3. withColumn</span><span class="ar"></span><span class="bx c-ghost">4. select</span><span class="ar"></span><span class="bx c-ghost">5. orderBy</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>withColumn('bonus', col('salary') * 0.1)</code></span></div>
+</div>
+<p class="say">Add a computed column for every remaining row.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar"></span><span class="bx c-green">2. filter</span><span class="ar"></span><span class="bx c-green">3. withColumn</span><span class="ar hot"></span><span class="bx c-yellow">4. select</span><span class="ar"></span><span class="bx c-ghost">5. orderBy</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>select('name', 'bonus')</code></span></div>
+</div>
+<p class="say">Keep only the columns you need downstream.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Start</span><span class="ar"></span><span class="bx c-green">2. filter</span><span class="ar"></span><span class="bx c-green">3. withColumn</span><span class="ar"></span><span class="bx c-green">4. select</span><span class="ar hot"></span><span class="bx c-yellow">5. orderBy</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>name</th>
+<th>bonus</th>
+</tr>
+<tr>
+<td>Asha</td>
+<td>7.0</td>
+</tr>
+<tr>
+<td>Chen</td>
+<td>5.5</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Sort by bonus descending. Nothing ran until <code>show()</code>; Spark executed the whole chain as one plan.</p>
+</div>
+</div>
 <h2 id="sample-data-for-the-next-few-lessons">Sample data for the next few lessons</h2>
 <p>Run this once in your notebook. Lessons 7 to 13 all use these two DataFrames.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">functions</span> <span class="k">as</span> <span class="n">F</span>
@@ -313,6 +394,72 @@
 <div class="dg-cap">PySpark reads in the order the data flows (FROM → WHERE → SELECT → ORDER BY), which many people find easier than SQL's written order.</div>
 </div>
 
+<h2 id="worked-example">Worked example</h2>
+<p>LeetCode-style: "Find customers who never ordered" without a join, then the high earners per city.</p>
+<div class="highlight"><pre><span></span><code><span class="n">emp</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">(</span>
+    <span class="p">[(</span><span class="s2">"Asha"</span><span class="p">,</span> <span class="s2">"Pune"</span><span class="p">,</span> <span class="mi">70</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Ben"</span><span class="p">,</span> <span class="s2">"Delhi"</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Chen"</span><span class="p">,</span> <span class="s2">"Pune"</span><span class="p">,</span> <span class="mi">55</span><span class="p">)],</span>
+    <span class="p">[</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">,</span> <span class="s2">"salary"</span><span class="p">])</span>
+
+<span class="p">(</span><span class="n">emp</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"salary"</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">50</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"band"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">when</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"salary"</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">60</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">)</span><span class="o">.</span><span class="n">otherwise</span><span class="p">(</span><span class="s2">"mid"</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"city"</span><span class="p">,</span> <span class="s2">"band"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="s2">"city"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">show</span><span class="p">())</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>city</th>
+<th>band</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>Pune</td>
+<td>high</td>
+</tr>
+<tr>
+<td>Chen</td>
+<td>Pune</td>
+<td>mid</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Calling <code>df.withColumn(...)</code> without assigning</td>
+<td>The change is lost: DataFrames are immutable</td>
+<td>Write <code>df = df.withColumn(...)</code> or chain the calls</td>
+</tr>
+<tr>
+<td>Using Python <code>and</code>/<code>or</code> in filters</td>
+<td><code>ValueError: Cannot convert column into bool</code></td>
+<td>Use <code>&amp;</code>, <code>|</code>, <code>~</code> with parentheses: <code>(a &gt; 1) &amp; (b &lt; 2)</code></td>
+</tr>
+<tr>
+<td><code>withColumn</code> in a loop over 100 columns</td>
+<td>Huge plans and very slow planning</td>
+<td>Use <code>withColumns({...})</code> or one <code>select</code></td>
+</tr>
+<tr>
+<td><code>orderBy</code> in the middle of a pipeline</td>
+<td>An expensive global sort that later steps ignore</td>
+<td>Sort only at the end, when the order is actually needed</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice-leetcode-problems-pyspark-style">Practice (LeetCode problems, PySpark style)</h2>
 <p>These are real LeetCode "Pandas/SQL" problems. Solve them with the DataFrame API. Create the input DataFrame from the example on LeetCode.</p>
 <div class="q">
@@ -410,6 +557,8 @@
 <li><a href="#sorting-and-limiting">Sorting and limiting</a></li>
 <li><a href="#distinct-and-dropduplicates-preview">distinct and dropDuplicates (preview)</a></li>
 <li><a href="#chaining-it-all-together">Chaining it all together</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice-leetcode-problems-pyspark-style">Practice (LeetCode problems, PySpark style)</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

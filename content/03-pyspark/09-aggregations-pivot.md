@@ -8,6 +8,34 @@ time: 60 min
 
 Aggregating turns many rows into a few summary rows: revenue per city, orders per month, average basket per customer. It's SQL's `GROUP BY`, and it's the backbone of every Gold-layer table and dashboard.
 
+!!! tip "In plain words"
+    Aggregating is folding a long list into a short summary: 10 million sales rows become one row
+    per city with the total. `groupBy` chooses the buckets; `agg` says what to calculate in each bucket
+    (sum, count, average…).
+
+<div class="walk" data-title="Play the flow: groupBy + agg across a cluster" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Rows spread out</span><span class="ar"></span><span class="bx c-ghost">2. Partial sums</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle by key</span><span class="ar"></span><span class="bx c-ghost">4. Final sums</span><span class="ar"></span><span class="bx c-ghost">5. Optional pivot</span></div><div class="dg-row"><span class="bx c-blue">p0: Pune 10, Delhi 5</span><span class="bx c-blue">p1: Pune 7, Delhi 3</span></div></div>
+<p class="say" markdown="1">Sales rows are split over partitions.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Rows spread out</span><span class="ar hot"></span><span class="bx c-yellow">2. Partial sums</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle by key</span><span class="ar"></span><span class="bx c-ghost">4. Final sums</span><span class="ar"></span><span class="bx c-ghost">5. Optional pivot</span></div><div class="dg-row"><span class="bx c-purple">p0: Pune 10, Delhi 5</span><span class="bx c-purple">p1: Pune 7, Delhi 3</span></div></div>
+<p class="say" markdown="1">Each task first sums **its own** rows per city (map-side partial aggregation).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Rows spread out</span><span class="ar"></span><span class="bx c-green">2. Partial sums</span><span class="ar hot"></span><span class="bx c-yellow">3. Shuffle by key</span><span class="ar"></span><span class="bx c-ghost">4. Final sums</span><span class="ar"></span><span class="bx c-ghost">5. Optional pivot</span></div><div class="dg-row"><span class="bx c-yellow">Pune: 10, 7</span><span class="bx c-yellow">Delhi: 5, 3</span></div></div>
+<p class="say" markdown="1">Partial results move so each city's numbers land on one task. Only small partials travel, not every row.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Rows spread out</span><span class="ar"></span><span class="bx c-green">2. Partial sums</span><span class="ar"></span><span class="bx c-green">3. Shuffle by key</span><span class="ar hot"></span><span class="bx c-yellow">4. Final sums</span><span class="ar"></span><span class="bx c-ghost">5. Optional pivot</span></div><div class="dg-row"><span class="bx c-green">Pune 17</span><span class="bx c-green">Delhi 8</span></div></div>
+<p class="say" markdown="1">The receiving task adds the partials: the final answer.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Rows spread out</span><span class="ar"></span><span class="bx c-green">2. Partial sums</span><span class="ar"></span><span class="bx c-green">3. Shuffle by key</span><span class="ar"></span><span class="bx c-green">4. Final sums</span><span class="ar hot"></span><span class="bx c-yellow">5. Optional pivot</span></div><div class="dg-row"><table class="dt"><tr><th></th><th>Jan</th><th>Feb</th></tr><tr><td>Pune</td><td>9</td><td>8</td></tr></table></div></div>
+<p class="say" markdown="1">`pivot('month')` turns month values into columns for a report-style table.</p>
+</div>
+</div>
+
 ## Whole-table aggregates
 
 No grouping: the entire DataFrame collapses into **one row**.
@@ -225,6 +253,40 @@ On older Spark you'll see the `stack` SQL function: `F.expr("stack(3, '2026-01',
 - Spark does **partial aggregation** before the shuffle automatically for `sum`, `count`, `min`, `max`, `avg`.
 - `collect_list` on a huge group (millions of values for one key) can run an executor out of memory.
 - A key with far more rows than others (e.g. `city = NULL` for half the data) creates **skew**; see Lesson 15.
+
+## Worked example
+
+Revenue per city and month, then pivoted:
+
+```python
+s = spark.createDataFrame(
+    [("Pune", "Jan", 10), ("Pune", "Feb", 7), ("Delhi", "Jan", 5), ("Pune", "Jan", 3)],
+    ["city", "month", "amount"])
+
+s.groupBy("city").agg(F.sum("amount").alias("revenue"),
+                      F.count("*").alias("orders")).show()
+s.groupBy("city").pivot("month", ["Jan", "Feb"]).sum("amount").show()
+```
+
+| city | revenue | orders |
+|---|---|---|
+| Pune | 20 | 3 |
+| Delhi | 5 | 1 |
+
+| city | Jan | Feb |
+|---|---|---|
+| Pune | 13 | 7 |
+| Delhi | 5 | null |
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| `count('col')` when you meant all rows | Nulls in that column aren't counted | Use `count('*')` for row counts |
+| `pivot` without listing values | An extra job scans data to find distinct values | Pass the list: `pivot('month', ['Jan','Feb'])` |
+| Filtering on an aggregate before `agg` | Error, or the wrong rows | Aggregate first, then `filter` the result (HAVING) |
+| `countDistinct` on huge data for dashboards | Big shuffle and memory use | Use `approx_count_distinct` when ±2% is fine |
+
 
 ## Practice
 

@@ -8,6 +8,34 @@ time: 65 min
 
 Real data is messy: missing values, the same customer typed three ways, duplicate events from a retrying API, `"N/A"` in a number column. Turning **Bronze** (raw) into **Silver** (clean, trustworthy) is mostly the work in this lesson.
 
+!!! tip "In plain words"
+    Cleaning is turning a messy drawer into a labelled one: same spelling for the same thing,
+    numbers stored as numbers, no duplicates, and bad items put aside (quarantined) instead of
+    thrown away. Do it in a fixed order and the steps stay simple.
+
+<div class="walk" data-title="Play the flow: Bronze to Silver cleaning" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Profile</span><span class="ar"></span><span class="bx c-ghost">2. Standardise text</span><span class="ar"></span><span class="bx c-ghost">3. Fix types</span><span class="ar"></span><span class="bx c-ghost">4. Dedupe</span><span class="ar"></span><span class="bx c-ghost">5. Validate + quarantine</span></div><div class="dg-row"><span class="bx c-ghost left"><code>nulls, distinct values, min/max</code></span></div></div>
+<p class="say" markdown="1">Look before you touch: count nulls, list odd values, check ranges.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Profile</span><span class="ar hot"></span><span class="bx c-yellow">2. Standardise text</span><span class="ar"></span><span class="bx c-ghost">3. Fix types</span><span class="ar"></span><span class="bx c-ghost">4. Dedupe</span><span class="ar"></span><span class="bx c-ghost">5. Validate + quarantine</span></div><div class="dg-row"><span class="bx c-ghost left"><code>trim, lower/initcap, map 'N/A' → null</code></span></div></div>
+<p class="say" markdown="1">Make the same value look the same everywhere.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Profile</span><span class="ar"></span><span class="bx c-green">2. Standardise text</span><span class="ar hot"></span><span class="bx c-yellow">3. Fix types</span><span class="ar"></span><span class="bx c-ghost">4. Dedupe</span><span class="ar"></span><span class="bx c-ghost">5. Validate + quarantine</span></div><div class="dg-row"><span class="bx c-ghost left"><code>try_cast(amount AS DECIMAL(10,2))</code></span></div></div>
+<p class="say" markdown="1">Convert text to proper types; failures become null you can catch.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Profile</span><span class="ar"></span><span class="bx c-green">2. Standardise text</span><span class="ar"></span><span class="bx c-green">3. Fix types</span><span class="ar hot"></span><span class="bx c-yellow">4. Dedupe</span><span class="ar"></span><span class="bx c-ghost">5. Validate + quarantine</span></div><div class="dg-row"><span class="bx c-ghost left"><code>row_number() over (partition by id order by updated_at desc) = 1</code></span></div></div>
+<p class="say" markdown="1">Keep the latest version of each record.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Profile</span><span class="ar"></span><span class="bx c-green">2. Standardise text</span><span class="ar"></span><span class="bx c-green">3. Fix types</span><span class="ar"></span><span class="bx c-green">4. Dedupe</span><span class="ar hot"></span><span class="bx c-yellow">5. Validate + quarantine</span></div><div class="dg-row"><span class="bx c-green">good rows → silver</span><span class="bx c-red">bad rows → quarantine</span></div></div>
+<p class="say" markdown="1">Rule-check every row; split good from bad and assert the counts.</p>
+</div>
+</div>
+
 ## A messy sample
 
 ```python
@@ -251,6 +279,36 @@ silver = clean_orders(raw)
 ```
 
 Small, pure functions like this (DataFrame in, DataFrame out) are easy to test with a 5-row DataFrame, which is exactly what Section 9 (CI/CD) will do.
+
+## Worked example
+
+Three raw rows, one pass of cleaning:
+
+| raw id | raw city | raw amount | → | id | city | amount | where |
+|---|---|---|---|---|---|---|---|
+| 1 | " pune" | "10.50" | | 1 | Pune | 10.50 | silver |
+| 1 | "Pune" | "10.50" | | – | – | – | duplicate, dropped |
+| 2 | "N/A" | "abc" | | 2 | null | null | quarantine (amount invalid) |
+
+```python
+clean = (raw
+  .withColumn("city", F.initcap(F.trim(F.when(F.col("city") == "N/A", None).otherwise(F.col("city")))))
+  .withColumn("amount", F.expr("try_cast(amount AS DECIMAL(10,2))"))
+  .dropDuplicates(["id", "city", "amount"]))
+good = clean.filter(F.col("amount").isNotNull())
+bad  = clean.filter(F.col("amount").isNull())
+assert good.count() + bad.count() == clean.count()
+```
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Dropping bad rows silently | Data disappears and nobody knows why totals moved | Quarantine them with a reason column |
+| `dropDuplicates()` on all columns | Near-duplicates (different `ingested_at`) survive | Dedupe on the business key, ordered by latest timestamp |
+| Filling every null with 0 | Averages and counts become wrong | Fill only where 0 truly means zero; leave unknowns null |
+| Cleaning before profiling | You fix the wrong things and miss real problems | Profile first, then write rules |
+
 
 ## Practice
 

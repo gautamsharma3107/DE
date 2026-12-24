@@ -28,6 +28,99 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">⚡ PySpark &amp; DataFrames › Combine &amp; Summarise</span><span class="time">⏱ 70 min</span></div><article class="lesson" data-lesson="03-pyspark/11-window-functions.html"><h1 id="window-functions-in-pyspark">Window functions in PySpark</h1>
 <p>Window functions compute a value <strong>for every row</strong> using a group of related rows (its "window"), without collapsing rows like <code>groupBy</code> does. Ranking, running totals, "previous order", "latest record per customer": they all use windows. The ideas are identical to SQL window functions (Section 2); this lesson shows the PySpark syntax and the patterns data engineers use daily.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A window function lets each row look at its <strong>neighbours</strong> without merging rows together.
+Picture each customer's orders lined up by date: you can number them, look at the previous one,
+or keep a running total, while every original row stays in the result.</p>
+</div>
+<div class="walk" data-title="Play the flow: how a window function runs">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">1. Rows</span><span class="ar"></span><span class="bx c-ghost">2. partitionBy</span><span class="ar"></span><span class="bx c-ghost">3. orderBy</span><span class="ar"></span><span class="bx c-ghost">4. Compute per row</span><span class="ar"></span><span class="bx c-ghost">5. Rows kept</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>cust</th>
+<th>day</th>
+<th>amt</th>
+</tr>
+<tr>
+<td>A</td>
+<td>1</td>
+<td>10</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>A</td>
+<td>2</td>
+<td>20</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Orders in random order.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Rows</span><span class="ar hot"></span><span class="bx c-yellow">2. partitionBy</span><span class="ar"></span><span class="bx c-ghost">3. orderBy</span><span class="ar"></span><span class="bx c-ghost">4. Compute per row</span><span class="ar"></span><span class="bx c-ghost">5. Rows kept</span></div>
+<div class="dg-row"><span class="bx c-blue">A: (1,10) (2,20)</span><span class="bx c-purple">B: (1,5)</span></div>
+</div>
+<p class="say"><code>partitionBy('cust')</code> groups rows per customer (a shuffle by customer).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Rows</span><span class="ar"></span><span class="bx c-green">2. partitionBy</span><span class="ar hot"></span><span class="bx c-yellow">3. orderBy</span><span class="ar"></span><span class="bx c-ghost">4. Compute per row</span><span class="ar"></span><span class="bx c-ghost">5. Rows kept</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>orderBy('day')</code></span></div>
+</div>
+<p class="say">Inside each group, rows are sorted by day.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Rows</span><span class="ar"></span><span class="bx c-green">2. partitionBy</span><span class="ar"></span><span class="bx c-green">3. orderBy</span><span class="ar hot"></span><span class="bx c-yellow">4. Compute per row</span><span class="ar"></span><span class="bx c-ghost">5. Rows kept</span></div>
+<div class="dg-row">
+<table class="dt">
+<tr>
+<th>cust</th>
+<th>day</th>
+<th>amt</th>
+<th>running</th>
+</tr>
+<tr>
+<td>A</td>
+<td>1</td>
+<td>10</td>
+<td>10</td>
+</tr>
+<tr>
+<td>A</td>
+<td>2</td>
+<td>20</td>
+<td>30</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1</td>
+<td>5</td>
+<td>5</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say"><code>sum('amt').over(w)</code> adds up from the first row to the current row.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">1. Rows</span><span class="ar"></span><span class="bx c-green">2. partitionBy</span><span class="ar"></span><span class="bx c-green">3. orderBy</span><span class="ar"></span><span class="bx c-green">4. Compute per row</span><span class="ar hot"></span><span class="bx c-yellow">5. Rows kept</span></div>
+<div class="dg-row"><span class="bx c-ghost left"><code>3 rows in → 3 rows out</code></span></div>
+</div>
+<p class="say">Unlike groupBy, every row survives, with the new column added.</p>
+</div>
+</div>
 <h2 id="groupby-vs-window-side-by-side">groupBy vs window, side by side</h2>
 <div class="dg">
 <div class="dg-row top">
@@ -434,6 +527,68 @@
 <li>Huge partitions (one customer with 100M rows) → skew. Consider a coarser approach or salting.</li>
 <li>Filter early. A window over 3 months is far cheaper than over 10 years.</li>
 </ul>
+<h2 id="worked-example">Worked example</h2>
+<p>Latest order per customer (the most common window pattern in data engineering):</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyspark.sql</span><span class="w"> </span><span class="kn">import</span> <span class="n">Window</span>
+<span class="n">o</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">createDataFrame</span><span class="p">([(</span><span class="s2">"A"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="s2">"B"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)],</span> <span class="p">[</span><span class="s2">"cust"</span><span class="p">,</span> <span class="s2">"day"</span><span class="p">,</span> <span class="s2">"amt"</span><span class="p">])</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">Window</span><span class="o">.</span><span class="n">partitionBy</span><span class="p">(</span><span class="s2">"cust"</span><span class="p">)</span><span class="o">.</span><span class="n">orderBy</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"day"</span><span class="p">)</span><span class="o">.</span><span class="n">desc</span><span class="p">())</span>
+<span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">withColumn</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">,</span> <span class="n">F</span><span class="o">.</span><span class="n">row_number</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+  <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"rn = 1"</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"rn"</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">())</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>cust</th>
+<th>day</th>
+<th>amt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>2</td>
+<td>20</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Do this instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Window without <code>partitionBy</code></td>
+<td>All rows go to one partition: very slow or out-of-memory</td>
+<td>Always partition by a natural key</td>
+</tr>
+<tr>
+<td><code>rank</code> when you need exactly one row</td>
+<td>Ties return two "latest" rows</td>
+<td>Use <code>row_number</code> and add a tie-breaker column</td>
+</tr>
+<tr>
+<td>Running total with only <code>orderBy</code> on duplicate dates</td>
+<td>Default RANGE frame adds all tied rows at once</td>
+<td>Set <code>rowsBetween(Window.unboundedPreceding, Window.currentRow)</code></td>
+</tr>
+<tr>
+<td><code>last()</code> without a frame</td>
+<td>Returns the current row, not the partition's last</td>
+<td>Use <code>unboundedFollowing</code> frame or order descending + <code>first()</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-second-highest-salary-medium">1. Second Highest Salary <span class="tag medium">Medium</span></h4>
@@ -549,6 +704,8 @@
 <li><a href="#running-totals-and-moving-averages-frames">Running totals and moving averages: frames</a></li>
 <li><a href="#whole-partition-aggregates-percent-of-total">Whole-partition aggregates: percent of total</a></li>
 <li><a href="#performance-notes">Performance notes</a></li>
+<li><a href="#worked-example">Worked example</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

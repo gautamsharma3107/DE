@@ -8,6 +8,34 @@ time: 75 min
 
 Every table in a Fabric Lakehouse is a **Delta table**. Delta turns a folder of Parquet files into something that behaves like a database table: safe concurrent writes, updates and deletes, schema enforcement and a full history. This lesson covers everything you'll do with Delta day to day.
 
+!!! tip "In plain words"
+    A Delta table is a folder of Parquet files **plus a diary** (`_delta_log`). Every change writes
+    a new diary entry saying which files were added or removed. Readers follow the diary, so they
+    always see a complete version, and you can flip back to old pages (time travel).
+
+<div class="walk" data-title="Play the flow: what a MERGE does to a Delta table" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Version 0</span><span class="ar"></span><span class="bx c-ghost">2. Updates arrive</span><span class="ar"></span><span class="bx c-ghost">3. Rewrite affected files</span><span class="ar"></span><span class="bx c-ghost">4. Commit to the log</span><span class="ar"></span><span class="bx c-ghost">5. Time travel</span></div><div class="dg-row"><span class="bx c-blue">part-001.parquet (id 1, 2)</span></div></div>
+<p class="say" markdown="1">The table starts with one file; `_delta_log/000.json` lists it.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Version 0</span><span class="ar hot"></span><span class="bx c-yellow">2. Updates arrive</span><span class="ar"></span><span class="bx c-ghost">3. Rewrite affected files</span><span class="ar"></span><span class="bx c-ghost">4. Commit to the log</span><span class="ar"></span><span class="bx c-ghost">5. Time travel</span></div><div class="dg-row"><table class="dt"><tr><th>id</th><th>change</th></tr><tr><td>2</td><td>update</td></tr><tr><td>3</td><td>insert</td></tr></table></div></div>
+<p class="say" markdown="1">A batch with one changed row and one new row.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Version 0</span><span class="ar"></span><span class="bx c-green">2. Updates arrive</span><span class="ar hot"></span><span class="bx c-yellow">3. Rewrite affected files</span><span class="ar"></span><span class="bx c-ghost">4. Commit to the log</span><span class="ar"></span><span class="bx c-ghost">5. Time travel</span></div><div class="dg-row"><span class="bx c-ghost">part-001 (removed)</span><span class="bx c-green">part-002 (id 1, 2′, 3)</span></div></div>
+<p class="say" markdown="1">Parquet files can't be edited, so MERGE writes new files and marks the old ones removed.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Version 0</span><span class="ar"></span><span class="bx c-green">2. Updates arrive</span><span class="ar"></span><span class="bx c-green">3. Rewrite affected files</span><span class="ar hot"></span><span class="bx c-yellow">4. Commit to the log</span><span class="ar"></span><span class="bx c-ghost">5. Time travel</span></div><div class="dg-row"><span class="bx c-ghost left"><code>_delta_log/001.json: add part-002, remove part-001</code></span></div></div>
+<p class="say" markdown="1">One atomic commit. Readers see version 0 or version 1, never half of it.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">1. Version 0</span><span class="ar"></span><span class="bx c-green">2. Updates arrive</span><span class="ar"></span><span class="bx c-green">3. Rewrite affected files</span><span class="ar"></span><span class="bx c-green">4. Commit to the log</span><span class="ar hot"></span><span class="bx c-yellow">5. Time travel</span></div><div class="dg-row"><span class="bx c-ghost left"><code>SELECT * FROM t VERSION AS OF 0</code></span></div></div>
+<p class="say" markdown="1">The old file is still there until VACUUM, so you can read or restore version 0.</p>
+</div>
+</div>
+
 ## What a Delta table really is
 
 <div class="dg">
@@ -331,6 +359,39 @@ SHOW TBLPROPERTIES sales;
 ```
 
 `numFiles` divided into `sizeInBytes` tells you the average file size. If it's a few MB, it's time to `OPTIMIZE`.
+
+## Worked example
+
+An upsert you can run as-is:
+
+```python
+from delta.tables import DeltaTable
+spark.createDataFrame([(1, "Asha"), (2, "Ben")], ["id", "name"]) \
+     .write.format("delta").mode("overwrite").saveAsTable("dim_person")
+
+updates = spark.createDataFrame([(2, "Benjamin"), (3, "Chen")], ["id", "name"])
+(DeltaTable.forName(spark, "dim_person").alias("t")
+   .merge(updates.alias("s"), "t.id = s.id")
+   .whenMatchedUpdateAll().whenNotMatchedInsertAll().execute())
+```
+
+| id | name (v0) | → | id | name (v1) |
+|---|---|---|---|---|
+| 1 | Asha | | 1 | Asha |
+| 2 | Ben | | 2 | Benjamin |
+| | | | 3 | Chen |
+
+`DESCRIBE HISTORY dim_person` now shows version 0 (CREATE) and version 1 (MERGE).
+
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Duplicate keys in the MERGE source | Error: multiple source rows matched | Dedupe the source to one row per key first |
+| `VACUUM` with a very short retention | Time travel and running readers break | Keep the default 7 days unless you know why |
+| `mode('overwrite')` to change one day | The whole table is replaced | Use `replaceWhere` for partial overwrite |
+| Never running OPTIMIZE on streaming/append tables | Thousands of small files, slow reads | Schedule OPTIMIZE (or enable auto compaction) |
+
 
 ## Practice
 
