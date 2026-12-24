@@ -1,0 +1,668 @@
+# 01-overview
+Q: What does orchestration decide?
+- How to clean the data
++ When tasks run, in what order, and what happens when one fails
+- Which database to buy
+- The colour of the dashboard
+= ETL does the work; orchestration runs it at the right time in the right order.
+
+Q: In Fabric, which item usually orchestrates the steps of a pipeline?
+- A Lakehouse
++ A Data Factory pipeline
+- A semantic model
+- A KQL database
+= Copy job/activity ingests, notebooks or SQL transform, and pipelines tie them together.
+
+Q: What's described as the most important trick in this section?
+- Full reloads every time
++ Incremental loads: only process what changed
+- Manual runs
+- Bigger clusters
+= Incremental loads keep runs fast and cheap as data grows.
+
+Q: What turns a working pipeline into a production-ready one?
+- More columns
++ Incremental loads, quality gates and alerts
+- Running it by hand
+- A prettier notebook
+= Production pipelines handle failure and bad data, not just the happy path.
+
+Q: A daily pipeline drawn as boxes and arrows with no loops is a:
++ DAG (directed acyclic graph)
+- Star schema
+- Linked list
+- Pivot table
+= Each arrow says "this must finish before that starts".
+
+# 02-etl-vs-elt
+Q: What's the difference between ETL and ELT?
+- They're the same
++ ETL transforms before loading; ELT loads raw data first and transforms inside the platform
+- ELT never transforms
+- ETL never loads
+= Modern lakehouses like Fabric are ELT-first.
+
+Q: What's ELT's big advantage?
+- It needs no storage
++ Raw data is kept (Bronze), so you can always rebuild or re-transform later
+- It never needs SQL
+- It's always cheaper
+= If logic changes, re-run the transform from raw.
+
+Q: When is ETL still the right answer?
+- Never
++ When sensitive data must be masked before it's stored, or the target is small and strict
+- When data is big
+- When you use Fabric
+= Transforming first keeps the raw sensitive values out of the store.
+
+Q: In Fabric's ELT style, which tool typically lands raw data?
++ A Copy job or Copy activity
+- Power BI
+- A semantic model
+- Excel
+= Notebooks, SQL or dbt then transform it.
+
+Q: What does "reverse ETL" mean?
+- Deleting data
++ Sending modelled data from the warehouse back into business tools like a CRM
+- Loading data backwards
+- Undoing a load
+= It's a term you'll hear in interviews.
+
+# 03-batch-pipeline-design
+Q: What does idempotent mean for a pipeline?
+- It runs very fast
++ Running it twice for the same input gives the same result, with no duplicates
+- It never fails
+- It runs once a day
+= Idempotency makes retries and re-runs safe.
+
+Q: Which technique makes a load idempotent?
+- Plain append every time
++ MERGE, partition overwrite, or delete-then-insert for the window
+- Running it only once
+- Turning off retries
+= Plain appends duplicate data on a re-run.
+
+Q: What is a watermark in an incremental load?
+- A logo
++ The highest `updated_at` (or ID) already loaded, used to fetch only newer rows
+- A backup
+- A type of index
+= Next run: `WHERE updated_at > last_watermark`.
+
+Q: When should you advance the watermark?
+- Before the load starts
++ Only after the load succeeds
+- Every hour regardless
+- Never
+= Moving it early can skip data forever if the load fails.
+
+Q: What's CDC?
+- A data format
++ Change data capture: reading the source's change log of inserts, updates and deletes
+- A cloud region
+- A Spark setting
+= CDC catches deletes that a timestamp watermark misses.
+
+Q: Why parameterise runs by a date window?
+- It looks neat
++ A backfill is then just more runs with older dates
+- Dates are required by Fabric
+- It avoids SQL
+= The same pipeline handles today and history.
+
+# 04-orchestration-concepts
+Q: Why isn't plain cron enough for data pipelines?
+- Cron can't run at night
++ It has no dependencies, retries, state tracking or alerts between tasks
+- Cron is too expensive
+- Cron only runs Python
+= Orchestrators add all the things cron lacks.
+
+Q: When does an orchestrator run a task in a DAG?
+- At random
++ Once all its upstream (parent) tasks have succeeded
+- Before its parents
+- Only when someone clicks it
+= Dependencies are the arrows in the DAG.
+
+Q: What's the critical path of a DAG?
+- The first task
++ The longest chain of dependent tasks, which sets the total run time
+- The task with most retries
+- The shortest branch
+= Speeding up anything off the critical path doesn't shorten the run.
+
+Q: A task's parent failed, so it never ran. What state is it in?
+- success
++ upstream_failed (or skipped)
+- running
+- queued forever
+= It didn't fail itself; its dependency did.
+
+Q: Which of these can start a pipeline?
+- Only a schedule
++ A schedule, an event (like a file arriving), or another pipeline
+- Only a manual click
+- Only an email
+= Event-driven starts avoid waiting on fixed times.
+
+# 05-fabric-data-factory-tour
+Q: Which of these is NOT a Fabric Data Factory item?
+- Pipeline
+- Copy job
+- Dataflow Gen2
++ Semantic model
+= Semantic models belong to Power BI. Data Factory also has mirroring and Apache Airflow jobs.
+
+Q: What's the job of a Dataflow Gen2?
+- Orchestrating notebooks
++ Low-code transformation with Power Query
+- Storing tables
+- Streaming events
+= Pipelines orchestrate; Copy moves data; Dataflows transform with clicks.
+
+Q: Where do you set timeout and retry for an activity?
++ On the activity's General tab
+- In the Lakehouse settings
+- In Power BI
+- You can't
+= Every activity has its own timeout and retry settings.
+
+Q: How do you move pipelines from dev to prod in Fabric?
+- Copy and paste by hand
++ Git integration plus deployment pipelines
+- Email the JSON
+- Rebuild them in prod
+= This keeps environments consistent and reviewable.
+
+Q: Pipelines mostly ____, while notebooks mostly ____.
+- transform; orchestrate
++ orchestrate; transform with code
+- store; visualise
+- stream; batch
+= Use each tool for what it's good at.
+
+# 06-copy-activity-copy-job
+Q: What's the difference between a Copy activity and a Copy job?
+- None
++ A Copy activity is one step inside a pipeline; a Copy job is a standalone item that copies many tables, full or incremental
+- A Copy job only copies one file
+- A Copy activity needs no pipeline
+= Copy job is the simpler choice for bulk ingestion.
+
+Q: What does Mirroring do?
+- Makes a backup copy once
++ Continuously replicates a supported database into OneLake
+- Copies Power BI reports
+- Mirrors the screen
+= It keeps a near-real-time copy without building pipelines.
+
+Q: How do you copy only changed rows from a source database?
++ Use a source query or a watermark column so only new or updated rows are read
+- Copy everything every time
+- Delete the source after copying
+- Use a bigger capacity
+= Full copies get slower and costlier as data grows.
+
+Q: After a copy, which numbers should you check and log?
+- The time of day only
++ rowsRead and rowsCopied
+- The pipeline's colour
+- The number of activities
+= A mismatch means rows were skipped or failed.
+
+Q: You need several tables from one database landed daily with minimal setup. Best fit?
+- A notebook writing each table by hand
++ A Copy job
+- Dataflow Gen2 per table
+- Power BI
+= Copy job handles many tables and incremental copy in one item.
+
+# 07-dataflows-gen2
+Q: What is query folding?
+- Hiding queries
++ Pushing Power Query steps down to the source so the source does the work
+- Compressing results
+- Running steps in reverse
+= Folded steps are fast; unfoldable steps pull data into the engine.
+
+Q: How should you order steps in a dataflow for speed?
+- Put unfoldable steps first
++ Keep foldable steps (filters, column choices) first
+- Alphabetically
+- It doesn't matter
+= Once a step breaks folding, everything after runs locally.
+
+Q: What's a data destination in Dataflow Gen2?
+- The source system
++ Where the output is written, such as a Lakehouse or Warehouse table
+- A Power BI report
+- A log file
+= Gen2 dataflows write results to a destination.
+
+Q: When is a notebook better than a dataflow for transforms?
+- Never
++ For large data or complex logic
+- For tiny one-off clicks
+- When you don't know Python
+= Dataflows suit low-code, moderate transformations.
+
+Q: Can a pipeline run a Dataflow Gen2?
++ Yes, with a Dataflow activity
+- No
+- Only on weekends
+- Only through Power BI
+= That lets dataflows sit inside orchestrated pipelines.
+
+# 08-notebook-sql-activities
+Q: How does a pipeline pass values into a notebook?
+- By email
++ Base parameters on the Notebook activity fill the notebook's parameters cell
+- Global variables
+- It can't
+= Mark one cell as the parameters cell in the notebook.
+
+Q: How does a notebook send a value back to the pipeline?
+- `print(value)`
++ `notebookutils.notebook.exit(value)`
+- `return value`
+- Write a file only
+= The pipeline reads it from the activity's output (`exitValue`).
+
+Q: Which expression reads a notebook's exit value in a pipeline?
++ `@activity('Name').output.result.exitValue`
+- `@notebook.exit`
+- `@pipeline().exit`
+- `@variables('exit')`
+= Then use it in If Condition or Set Variable.
+
+Q: Which activity runs SQL in a Warehouse?
+- Copy activity
++ Stored procedure or Script activity
+- Web activity
+- Wait activity
+= Use them for SQL transforms inside the pipeline.
+
+Q: What does `notebookutils.notebook.runMultiple` do?
+- Runs a notebook many times by accident
++ Runs several notebooks from one notebook, in parallel or with dependencies, sharing one session
+- Deletes notebooks
+- Schedules a pipeline
+= It's a code-first way to orchestrate notebooks.
+
+Q: Why should a notebook "fail fast"?
+- To save keystrokes
++ So the pipeline sees a failure right away and runs its failure path, instead of continuing with bad data
+- Fabric requires it
+- To make logs shorter
+= Raise an error early when inputs are missing or checks fail.
+
+# 09-parameters-expressions-control-flow
+Q: What's the difference between a pipeline parameter and a variable?
+- None
++ Parameters are inputs fixed when the run starts; variables can be set during the run
+- Variables are inputs
+- Parameters change during the run
+= Use Set Variable to change a variable.
+
+Q: How do pipeline expressions start?
++ With `@`
+- With `$`
+- With `#`
+- With `=`
+= For example `@pipeline().parameters.run_date`.
+
+Q: What's the metadata-driven ingestion pattern?
+- One Copy activity per table, built by hand
++ Lookup (read a list of tables) → ForEach → Copy
+- Dataflow → Power BI
+- Wait → Fail
+= Add a table by adding a row to the control table, not by editing the pipeline.
+
+Q: Which activity stops a run with your own clear error message?
+- Wait
++ Fail
+- Until
+- Set Variable
+= A custom message makes alerts much easier to act on.
+
+Q: How do you poll until a file appears?
+- ForEach
++ Until with a Wait inside it
+- If Condition alone
+- Switch
+= Add a timeout so it doesn't wait forever.
+
+# 10-scheduling-triggers-cron
+Q: In a 5-field cron expression, what's the order?
+- hour minute day month weekday
++ minute hour day-of-month month day-of-week
+- second minute hour day month
+- day month year hour minute
+= `30 2 * * *` means 02:30 every day.
+
+Q: What does `0 6 * * 1` mean?
+- 6 minutes past every hour
++ 06:00 every Monday
+- 06:00 on the 1st of each month
+- Every 6 hours
+= The last field is day of week (1 = Monday).
+
+Q: What's important to confirm for every schedule?
+- The font
++ The time zone
+- The pipeline's name length
+- The capacity's colour
+= "6 AM" in UTC is not 6 AM in India.
+
+Q: Pipeline B needs A's output. What's better than scheduling B one hour after A?
+- Scheduling B two hours after
++ Chaining B to run when A succeeds (a dependency), not a guessed gap
+- Running both at the same time
+- Running B first
+= Guessed gaps break when A runs late.
+
+Q: Why prevent overlapping runs of the same pipeline?
+- It saves electricity
++ Two runs writing the same tables at once can corrupt or duplicate data
+- Fabric forbids it
+- Logs get longer
+= Use concurrency limits or a lock.
+
+# 11-retries-errors-alerts
+Q: Which errors should be retried?
+- All errors forever
++ Transient ones like timeouts, throttling (429) or brief network issues
+- Bad credentials
+- Wrong SQL syntax
+= Permanent errors fail again; fail fast and alert instead.
+
+Q: What are the four dependency conditions (arrows) between activities?
++ On success, on fail, on completion, on skip
+- Start, stop, pause, resume
+- Yes, no, maybe, later
+- Red, green, blue, grey
+= "On completion" runs whether the previous step succeeded or failed.
+
+Q: An activity has two incoming arrows. When does it run?
+- When either finishes
++ Only when both conditions are met (they are AND-ed)
+- Never
+- Twice
+= This catches people out when building failure handlers.
+
+Q: What makes a good alert?
+- "Pipeline failed"
++ What failed, where, when, why, and how to start fixing it
+- A long stack trace only
+- An emoji
+= Actionable alerts get fixed faster.
+
+Q: Why clean up after a failed run?
+- To hide the failure
++ So the re-run starts from a safe state, without half-written data
+- To save the logs
+- It's optional
+= Delete partial outputs or roll back staging.
+
+# 12-monitoring-logging
+Q: Which question does monitoring NOT need to answer?
+- Did it run?
+- How long did it take?
+- Is the data fresh?
++ Who wrote the first line of code?
+= Monitoring covers runs, duration, volume and freshness.
+
+Q: Where do you see pipeline runs across Fabric?
+- The Lakehouse explorer
++ The Monitor hub
+- Power BI only
+- OneLake file explorer
+= It lists runs, durations and errors.
+
+Q: Why build your own run-log table?
+- The Monitor hub is broken
++ It keeps history you can query for trends: durations, row counts, failures
+- Fabric requires it
+- To store passwords
+= You can chart "rows loaded per day" and spot anomalies.
+
+Q: A job succeeded but loaded data from three days ago. What did you miss?
+- Job status
++ Data freshness monitoring
+- The cron expression
+- The retry count
+= Monitor the data itself, not just whether the job ran.
+
+Q: What's an SLA in this context?
+- A software licence
++ A promise like "sales data ready by 07:00 every day"
+- A SQL function
+- A Spark setting
+= Freshness checks tell you if the SLA is at risk.
+
+# 13-orchestration-patterns
+Q: What is fan-out / fan-in?
+- Cooling servers
++ Splitting work into parallel branches, then waiting for all to finish before continuing
+- Running one task twice
+- Deleting tasks
+= ForEach (parallel) then a single step after it.
+
+Q: What's a quality gate (circuit breaker)?
+- A firewall
++ A check that stops the pipeline before bad data is published
+- A retry policy
+- A scheduler
+= Publish only if checks pass.
+
+Q: What's a sensor in orchestration?
+- A temperature monitor
++ A task that waits for a condition, like a file arriving or another job finishing
+- A logging library
+- A type of join
+= Sensors need a timeout so they don't wait forever.
+
+Q: Why use parent and child pipelines?
+- To make it slower
++ To reuse a child pipeline (like "load one table") from several parents
+- Fabric requires two pipelines
+- To hide errors
+= It's the pipeline equivalent of functions.
+
+Q: In an interview, why name the pattern you're using?
+- It sounds fancy
++ It shows you know standard designs and makes your explanation clear and quick
+- Interviewers count keywords
+- Patterns are required by law
+= "Lookup → ForEach fan-out → quality gate → publish" says a lot in few words.
+
+# 14-azure-data-factory
+Q: How does Azure Data Factory relate to Fabric Data Factory?
+- They're unrelated
++ ADF is the Azure predecessor with the same pipeline and activity model
+- ADF is newer
+- Fabric DF is only for streaming
+= Skills move across easily.
+
+Q: Which ADF concepts does Fabric remove or simplify?
+- Pipelines and activities
++ Datasets and integration runtime management
+- Expressions
+- Triggers
+= Fabric uses connections directly and writes straight into OneLake.
+
+Q: What is an integration runtime in ADF?
+- A Python version
++ The compute that runs activities, including a self-hosted one to reach on-premises data
+- A database
+- A report
+= In Fabric, an on-premises data gateway plays that role.
+
+Q: What's a linked service in ADF?
+- A web link
++ A saved connection to a data store or service
+- A pipeline template
+- A monitoring alert
+= Datasets then point at specific tables or files through a linked service.
+
+Q: How is ADF usually deployed between environments?
+- By hand
++ ARM templates with Git-based CI/CD
+- Email
+- Power BI apps
+= Fabric uses Git integration and deployment pipelines instead.
+
+# 15-apache-airflow
+Q: In Airflow, how do you say task B runs after task A?
++ `a >> b`
+- `a + b`
+- `b << a << b`
+- `a.then(b)`
+= `>>` sets downstream order.
+
+Q: What are XComs for?
+- Storing big datasets
++ Passing small values (like a file path or a count) between tasks
+- Scheduling
+- Logging
+= Large data belongs in storage; pass a reference via XCom.
+
+Q: What does a sensor do in Airflow?
+- Measures CPU
++ Waits for something, like a file or another DAG's task, before continuing
+- Sends alerts
+- Writes data
+= Use deferrable sensors or reschedule mode so they don't hog worker slots.
+
+Q: What's Airflow's equivalent of a ForEach?
+- XCom
++ Dynamic task mapping (`.expand()`)
+- A sensor
+- catchup
+= It creates one task instance per item at run time.
+
+Q: What does `catchup=True` do for a DAG with a start date in the past?
+- Nothing
++ Creates runs for every missed interval since the start date
+- Deletes old runs
+- Runs only the latest interval
+= Usually set `catchup=False` unless you want automatic backfill.
+
+Q: Why should a DAG file avoid heavy work at the top level?
+- Python forbids it
++ The scheduler parses DAG files often, so heavy top-level code slows everything
+- It changes the schedule
+- Tasks can't see it
+= Put work inside tasks, not at import time.
+
+# 16-dagster-prefect
+Q: What is Dagster's central idea?
+- Tasks only
++ Software-defined assets: you declare the data assets (tables) and their dependencies
+- Low-code drag and drop
+- Cron replacement only
+= The orchestrator then knows what data exists and how fresh it is.
+
+Q: What's Prefect's style?
++ Python-first flows and tasks, with decorators on normal functions
+- XML configuration
+- SQL only
+- Drag and drop only
+= `@flow` and `@task` turn functions into orchestrated steps.
+
+Q: How is Airflow usually described compared with Dagster?
+- Asset-centric
++ Task-centric
+- Event-only
+- Spreadsheet-based
+= Airflow thinks in tasks; Dagster thinks in data assets.
+
+Q: How do these three differ from Fabric pipelines?
+- They're all low-code
++ They're code-first; Fabric pipelines are mostly low-code
+- They only run in Fabric
+- They can't schedule
+= Choose based on the team's skills and stack.
+
+Q: In an interview, how should you answer "which orchestrator would you pick?"
+- Always say Airflow
++ Explain trade-offs based on the team, the stack and requirements
+- Say none are needed
+- Pick the newest one
+= There's no single right answer; reasoning is what's graded.
+
+# 17-project-medallion-orchestration
+Q: What's the first thing the finished pipeline checks before processing?
+- The weather
++ That the expected data has arrived
+- Power BI refresh
+- The run log size
+= Processing missing data creates empty or wrong outputs.
+
+Q: What does the run-log table record?
++ Each run's status, timings, row counts and errors
+- Raw data
+- Passwords
+- Notebook code
+= It's the history you'll use for monitoring and interviews.
+
+Q: How is a backfill built in this project?
+- A brand new pipeline with different logic
++ A loop that calls the same daily pipeline for each date
+- By editing data by hand
+- By turning off checks
+= Reusing the same pipeline guarantees the same logic.
+
+Q: Why does the pipeline have a single failure handler?
+- To save money
++ So every failure is logged and alerted the same way
+- Fabric allows only one
+- To skip retries
+= Consistent failure handling is easier to operate.
+
+Q: How should you describe this project in an interview?
+- "I built a pipeline"
++ With numbers: run time, rows, the SLA and how failures are handled
+- By reading the code aloud
+- By showing screenshots only
+= Concrete numbers make the story believable.
+
+# 18-interview-practice
+Q: What structure is suggested for pipeline design answers?
++ Clarify → ingest → transform → orchestrate → operate
+- Code → test → deploy
+- Ingest → done
+- Draw → guess → hope
+= Starting with clarifying questions shows maturity.
+
+Q: Which word means "safe to run twice"?
+- Incremental
++ Idempotent
+- Atomic
+- Eventual
+= It's one of the most important words in DE interviews.
+
+Q: What's the difference between a watermark and CDC?
+- None
++ A watermark filters by a column like updated_at; CDC reads the source's change log, including deletes
+- CDC is a schedule
+- A watermark captures deletes
+= CDC is more complete but needs source support.
+
+Q: A daily pipeline must be ready by 7 AM. Which term is that?
+- DAG
++ SLA
+- XCom
+- Cron
+= Design backwards from the deadline.
+
+Q: What's a backfill?
+- Adding more columns
++ Re-running a pipeline for past dates
+- Filling nulls
+- A Fabric item
+= Parameterised, idempotent pipelines make backfills easy.
