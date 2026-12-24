@@ -2,15 +2,15 @@
 Q: What is PySpark?
 - A Python version of pandas that runs on one core
 + The Python API for Apache Spark, which spreads work across many cores and machines
-- A database
-- A visualisation tool
+- A database engine that stores tables in Python files
+- A visualisation library for drawing charts from DataFrames
 = You write Python; Spark runs it in parallel over partitions of the data.
 
 Q: What does "lazy evaluation" mean in Spark?
-- Spark runs slowly on purpose
+- Spark runs each line immediately but saves results for later
+- Spark only processes a sample of the data to save time
+- Spark waits until the cluster is idle before running code
 + Transformations only build a plan; nothing runs until an action like `count()` or `write`
-- Spark skips rows it doesn't like
-- Code runs only at night
 = Waiting lets Spark optimise the whole plan before running it.
 
 Q: Which of these is an action (it actually runs the job)?
@@ -21,25 +21,25 @@ Q: Which of these is an action (it actually runs the job)?
 = Transformations return a new DataFrame; actions return results or write data.
 
 Q: In a Fabric notebook, what do you get without any setup?
-- Nothing; you must install Spark
 + A ready Spark session (`spark`) and a Lakehouse to read from and write to
-- Only pandas
-- A SQL Server instance
+- Nothing; you must install Spark and create a session first
+- Only pandas; Spark needs a separate cluster
+- A SQL Server instance with your tables already loaded
 = Fabric gives you a managed Spark session as soon as the notebook starts.
 
 Q: What's the usual shape of a PySpark job?
 + Read → transform (lazy) → action → write a Delta table
-- Write → read → delete
-- Transform → read → print
-- Only read
+- Write → read → delete the source files
+- Transform → read → print the results
+- Action → transform → read, so data is cached first
 = Most pipelines read raw data, clean it and save it as a Delta table.
 
 # 02-spark-architecture
 Q: What does the Spark driver do?
-- Stores all the data
+- Stores all the data and sends copies to executors
+- Runs every task itself while executors stand by
+- Only writes the final files at the end of a job
 + Plans the job and schedules tasks on the executors
-- Runs every task itself
-- Only writes files
 = Executors do the actual work, one task per partition.
 
 Q: How many tasks run for a stage over a DataFrame with 200 partitions?
@@ -64,10 +64,10 @@ Q: What splits a Spark job into stages?
 = Inside a stage, tasks run without exchanging data.
 
 Q: What does the Catalyst optimizer do?
-- Adds more executors
+- Adds more executors when a job runs slowly
+- Compresses files on disk to save storage
 + Rewrites your plan, for example pushing filters down and pruning unused columns
-- Compresses files
-- Schedules notebooks
+- Schedules notebooks to run at the best time
 = You can see the optimised plan with `.explain()`.
 
 Q: In Fabric, what is the hierarchy from top to bottom?
@@ -86,10 +86,10 @@ Q: Which API should you use for almost all PySpark work?
 = DataFrames have named, typed columns and are optimised by Catalyst and Tungsten.
 
 Q: Why are DataFrames usually faster than RDDs?
-- They use more memory
+- They keep every row in memory, while RDDs use disk
+- RDDs can only run on one core at a time
+- DataFrames skip rows that look like duplicates
 + Spark knows the schema, so Catalyst and Tungsten can optimise the plan and storage
-- RDDs run on one core only
-- DataFrames skip data
 = RDDs are opaque Python objects Spark can't optimise.
 
 Q: Is the typed Dataset API available in Python?
@@ -100,10 +100,10 @@ Q: Is the typed Dataset API available in Python?
 = In Python, DataFrame is the main API.
 
 Q: How do DataFrames differ from pandas DataFrames?
-- They're identical
+- They're identical; Spark just renamed pandas
+- pandas is distributed across machines; Spark runs on one
+- Spark DataFrames are changed in place, like pandas
 + Spark DataFrames are lazy, immutable and distributed; pandas is eager, mutable and single-machine
-- pandas is distributed
-- Spark DataFrames can be changed in place
 = Each Spark transformation returns a new DataFrame.
 
 Q: When might you still meet RDDs?
@@ -115,17 +115,17 @@ Q: When might you still meet RDDs?
 
 # 04-fabric-notebooks-lakehouse
 Q: What are the two areas of a Fabric Lakehouse?
-- Input and Output
 + `Files/` (any files) and `Tables/` (Delta tables)
-- Bronze and Gold
-- SQL and Python
+- `Input/` and `Output/`, for raw and finished data
+- `Bronze/` and `Gold/`, created automatically
+- `SQL/` and `Python/`, one per language
 = Raw files land in Files; managed Delta tables live in Tables.
 
 Q: What does the default (pinned) lakehouse of a notebook decide?
-- The notebook's language
+- Which language the notebook cells run in by default
 + What relative paths like `Files/...` and bare table names point to
-- The Spark version
-- Who can open the notebook
+- Which Spark version the session starts with
+- Which users are allowed to open the notebook
 = Change the default lakehouse and the same code reads a different place.
 
 Q: Which path form reaches a file in ANY lakehouse, not just the default one?
@@ -143,25 +143,25 @@ Q: When you save a Delta table in a Lakehouse, who can query it right away?
 = Tables are instantly visible to SQL and Power BI.
 
 Q: What's a parameter cell in a Fabric notebook for?
-- Storing passwords
+- Storing passwords so other cells can read them safely
+- Setting chart sizes and colours for `display()`
 + Letting a pipeline pass values (like a run date) into the notebook
-- Making charts
-- Importing libraries
+- Importing the libraries every other cell needs
 = Pipelines override the parameter cell's defaults at run time.
 
 # 05-creating-reading-dataframes
 Q: What's the reader pattern in Spark?
+- `spark.open(path).read(format)`
+- `pd.read_csv(path)` passed to `spark.load()`
+- `spark.load_all(path, format=...)`
 + `spark.read.format(...).option(...).schema(...).load(path)`
-- `spark.open(path)`
-- `read_csv(path)` only
-- `spark.load_all()`
 = Every format uses the same chain with different options.
 
 Q: Why avoid `inferSchema=True` for CSV in production?
-- It's not supported
+- It isn't supported for CSV, only for JSON
 + It reads the data an extra time and may guess wrong types that change between files
-- It makes everything an integer
-- It's illegal in Fabric
+- It turns every column into an integer
+- Fabric blocks it on production workspaces
 = Give an explicit schema instead.
 
 Q: Spark reads JSON as what by default?
@@ -172,10 +172,10 @@ Q: Spark reads JSON as what by default?
 = Use `multiLine=True` for a pretty-printed JSON array.
 
 Q: Why are Parquet and Delta faster to read than CSV?
-- They're smaller fonts
+- They're always kept in memory by Fabric
 + They're columnar and typed, so Spark reads only needed columns and skips the parsing
-- They're always in memory
-- They have no rows
+- They store each row as one compressed line of text
+- They have no schema, so Spark skips type checks
 = Columnar formats also store min/max stats for skipping.
 
 Q: How do you read a Lakehouse Delta table by name?
@@ -194,10 +194,10 @@ Q: How can you record which file each row came from?
 
 # 06-schemas-data-types
 Q: What is a Spark schema?
-- A diagram
+- A diagram of how tables relate to each other
+- A list of the file paths a DataFrame was read from
 + A `StructType` of fields, each with a name, a type and whether it can be null
-- A list of file paths
-- A SQL query
+- The SQL query that created the DataFrame
 = It's also writable as a short DDL string like `"id STRING, amount DECIMAL(10,2)"`.
 
 Q: Which type is right for money?
@@ -208,10 +208,10 @@ Q: Which type is right for money?
 = Floats have rounding errors; DECIMAL stores exact values.
 
 Q: Why keep IDs like `"00123"` and phone numbers as strings?
-- Strings are faster
+- Strings are processed faster than numbers in Spark
+- Spark refuses to store numbers longer than 5 digits
 + Converting to numbers drops leading zeros and you never do maths on them
-- Spark requires it
-- Strings take less space
+- Strings use less storage than integers in Parquet
 = Codes are labels, not quantities.
 
 Q: In Spark 4 (ANSI mode on), what's the difference between `cast` and `try_cast` for a bad value?
@@ -229,10 +229,10 @@ Q: How do you turn an array column into one row per element?
 = Structs use dot notation (`address.city`); maps use `["key"]`.
 
 Q: What does a Delta table do when you write a DataFrame with an extra column?
-- Silently adds it
+- Silently adds the new column to the table
+- Drops the extra column and writes the rest
 + Rejects the write (schema enforcement) unless you allow `mergeSchema`
-- Drops the column
-- Renames it
+- Renames the column to match an existing one
 = Schema enforcement protects tables from accidental changes.
 
 # 07-core-transformations
@@ -253,30 +253,30 @@ Q: How do you keep rows where `email` is null?
 Q: What does `withColumn("total", F.col("qty") * F.col("price"))` do?
 - Changes the existing DataFrame in place
 + Returns a new DataFrame with a `total` column added (or replaced)
-- Deletes `qty`
-- Runs the job immediately
+- Replaces `qty` with the multiplied value
+- Runs the job immediately and returns the total
 = DataFrames are immutable; assign the result.
 
 Q: Why prefer `withColumns({...})` over many chained `withColumn` calls?
-- It's the only way
+- `withColumn` is deprecated and will stop working in Spark 4
 + Each `withColumn` adds a step to the plan; `withColumns` adds many columns at once, which is more efficient
-- `withColumn` is deprecated
-- It sorts the columns
+- `withColumns` sorts the new columns alphabetically
+- Only `withColumns` can add columns with expressions
 = Long chains of `withColumn` can bloat the plan.
 
 Q: What does `selectExpr("amount * 2 AS doubled")` let you do?
-- Run Python code
+- Run a Python expression on each row
+- Read a file and select columns in one step
 + Write SQL expressions inside a select
-- Read a file
-- Join tables
+- Join two tables on an expression
 = Handy when you think in SQL.
 
 # 08-column-functions
 Q: Which PySpark construct is the same as SQL `CASE WHEN`?
+- `F.if_else(cond, a, b)`
+- `F.case(...).then(...)`
 + `F.when(...).when(...).otherwise(...)`
-- `F.if_else`
-- `F.case`
-- `F.switch`
+- `F.switch(col, {...})`
 = Conditions are checked in order; without `otherwise`, unmatched rows get null.
 
 Q: In a date pattern, what's the difference between `MM` and `mm`?
@@ -337,17 +337,17 @@ Q: What does `pivot("month")` do after `groupBy("product")`?
 = Passing the list of values to `pivot` saves Spark an extra pass to find them.
 
 Q: Why give every aggregate an `.alias()`?
-- It's faster
 + Otherwise columns get names like `sum(amount)` that are awkward to use
-- Spark requires it
-- To sort them
+- Aliased aggregates run faster
+- Spark refuses to run unnamed aggregates
+- Aliases sort the result by that column
 = Clean names make downstream code readable.
 
 Q: Why filter and drop unneeded columns before a groupBy?
-- It doesn't matter
+- It doesn't matter; Spark always reads every column
+- Filters don't work after a groupBy
 + Grouping shuffles data, so less data means a cheaper shuffle
-- Filters don't work after groupBy
-- Fewer columns increase accuracy
+- Fewer columns make the aggregates more accurate
 = Push work before the expensive shuffle.
 
 # 10-joins
@@ -359,46 +359,46 @@ Q: Which join type keeps left rows that HAVE a match, without adding right-side 
 = `left_semi` is SQL's EXISTS; `left_anti` is NOT EXISTS.
 
 Q: How do you find orders with no matching customer?
-- inner join
+- `orders.join(customers, "customer_id", "inner")`
+- `orders.join(customers, "customer_id", "left_semi")`
+- `orders.crossJoin(customers)` then drop matches
 + `orders.join(customers, "customer_id", "left_anti")`
-- cross join
-- union
 = Anti joins return only the rows with no match.
 
 Q: Why join on a column name (`on="id"`) instead of an expression?
-- It's faster
 + Spark keeps one `id` column instead of two duplicate ones
-- Expressions aren't allowed
-- It sorts the output
+- Joining on names is always faster than expressions
+- Expressions aren't allowed in Spark joins
+- Name joins sort the output by the key
 = Duplicate column names cause "ambiguous column" errors later.
 
 Q: Do null keys match each other in a normal join?
-- Yes
+- Yes, NULL always equals NULL in Spark
+- Only in left joins, not inner joins
 + No; use `eqNullSafe` if nulls should match
-- Only in left joins
-- Only for strings
+- Only when the keys are strings
 = `NULL = NULL` is not true in SQL or Spark.
 
 Q: How does Spark usually join a huge table with a small one efficiently?
-- Sort-merge join
 + Broadcast join: copy the small table to every executor, so the big one isn't shuffled
-- Cross join
-- Nested loops on the driver
+- Sort-merge join: shuffle and sort both tables by the key
+- Cross join, then filter rows where the keys match
+- Collect both tables to the driver and loop over them
 = Big × big usually uses sort-merge, which shuffles both sides.
 
 Q: What's the difference between `union` and a join?
-- No difference
 + A union stacks rows; a join adds columns by matching keys
-- A join stacks rows
-- A union matches keys
+- A join stacks rows; a union adds columns
+- A union matches keys; a join doesn't
+- There's none; both combine two DataFrames the same way
 = Use `unionByName` so columns line up by name, not position.
 
 # 11-window-functions
 Q: How do you build a window in PySpark?
+- `df.window(partition, order)` then `.row_number()`
+- `F.window("col", "5 minutes")` on any column
+- `df.groupBy(...).window()` then an aggregate
 + `Window.partitionBy(...).orderBy(...)` then `F.row_number().over(w)`
-- `df.window(...)`
-- `F.window(...)` only
-- `groupBy(...).window()`
 = The window spec says which rows each row can "see".
 
 Q: Which function picks exactly one row per key, even with ties?
@@ -409,24 +409,24 @@ Q: Which function picks exactly one row per key, even with ties?
 = `rank` and `dense_rank` give tied rows the same number.
 
 Q: What's the "latest record per key" recipe?
-- `groupBy(key).max()`
+- `groupBy(key).max()` across all columns
+- `distinct()` on the whole DataFrame
 + `row_number` over `partitionBy(key).orderBy(desc("updated_at"))`, then `filter(rn == 1)`
-- `distinct()`
-- `dropDuplicates()` with no columns
+- `dropDuplicates()` with no column list
 = It's the standard way to dedupe change data.
 
 Q: What do `lag` and `lead` do?
-- Delay the job
+- Delay the job until earlier stages finish
+- Sort the partition by the given column
 + Read the previous or next row's value in the same partition
-- Sort the data
-- Count rows
+- Count rows before and after the current one
 = Great for "change since yesterday".
 
 Q: What's the danger of a window with no `partitionBy` on big data?
-- None
 + All rows go to one partition (one task), which is slow and can run out of memory
-- It returns no rows
-- It skips nulls
+- None; Spark adds a partition automatically
+- It returns no rows at all
+- It skips rows where the order column is null
 = Spark warns about this; partition whenever you can.
 
 # 12-spark-sql-temp-views
@@ -438,89 +438,89 @@ Q: What does `spark.sql("SELECT ...")` return?
 = SQL and PySpark share the same optimizer and run equally fast.
 
 Q: What does `df.createOrReplaceTempView("orders")` do?
-- Saves a permanent table
+- Saves a permanent `orders` table in the Lakehouse
+- Writes the DataFrame as a Delta file named `orders`
+- Replaces `df` with an empty view called `orders`
 + Lets SQL in this session refer to the DataFrame as `orders`
-- Writes a Delta file
-- Deletes `df`
 = Temp views disappear when the session ends; tables persist in the Lakehouse.
 
 Q: How should you pass a Python value into Spark SQL?
-- An f-string
+- An f-string: `spark.sql(f"... WHERE d = '{run_date}'")`
+- String concatenation with `+` around the value
+- A global Python variable that SQL can see
 + Named parameters, like `spark.sql("... WHERE d = :d", args={"d": run_date})`
-- String concatenation
-- A global variable
 = Parameters avoid injection and quoting bugs.
 
 Q: What's a `%%sql` cell in a Fabric notebook?
-- A comment
 + A cell that runs Spark SQL directly and sees the same views and tables
-- A connection to Azure SQL
-- A Python cell
+- A comment cell that documents SQL for readers
+- A connection to an Azure SQL database
+- A Python cell that formats SQL strings
 = It's handy for quick checks and DDL.
 
 Q: Which is faster: the same logic in Spark SQL or in PySpark?
-- Spark SQL
-- PySpark
 + They're the same; both compile to the same optimised plan
-- It depends on the weather
+- Spark SQL, because it skips the Python interpreter entirely
+- PySpark, because SQL has to be parsed first
+- Spark SQL for joins, PySpark for filters
 = Pick whichever reads better.
 
 # 13-data-cleaning
 Q: What should you do before cleaning a dataset?
-- Delete nulls straight away
+- Delete every row with a null straight away
 + Profile it: null counts, distinct counts and duplicates per column
-- Write it to Gold
-- Cast everything to string
+- Write it to Gold so analysts can see it early
+- Cast every column to string so nothing fails
 = Profiling tells you what problems actually exist.
 
 Q: Two rows are exact copies. Which call removes one?
 + `distinct()` (or `dropDuplicates()`)
-- `row_number`
-- `filter`
-- `union`
+- `row_number()` with no window
+- `filter(F.col("*").isDuplicate())`
+- `union()` with itself
 = For "latest per key", use `row_number` instead.
 
 Q: After `try_cast`, what should you check?
-- Nothing
 + How many new nulls appeared, which shows how many values were bad
-- The file size
-- The number of columns
+- Nothing; `try_cast` fixes bad values automatically
+- The file size of the output table
+- The number of columns in the DataFrame
 = A jump in nulls means the source data changed.
 
 Q: What should happen to rows that fail validation rules?
-- Delete silently
+- Delete them silently so the table stays clean
+- Keep them in the table and flag nothing
+- Convert their bad values to zeros
 + Send them to a quarantine table with the reason
-- Keep them and hope
-- Convert them to zeros
 = You keep good data flowing and can fix and replay the rest.
 
 Q: Why add assertions (like "no null keys") to a pipeline?
-- To slow it down
+- Spark requires assertions before any write
+- To slow the pipeline so problems are easier to see
+- To sort the data by key before writing
 + So bad data makes the pipeline fail loudly instead of silently polluting tables
-- Spark requires them
-- To sort data
 = A loud failure is easier to fix than a wrong dashboard.
 
 # 14-udfs-pandas-udfs
 Q: What's rule number one about UDFs?
-- Use them everywhere
+- Use UDFs everywhere, because they're easier to read
 + Use built-in functions first; a UDF is a last resort
-- Always write them in Scala
-- Never use built-ins
+- Always write UDFs in Scala for speed
+- Never use built-in functions inside a UDF
 = Built-ins run inside the JVM and can be optimised.
 
 Q: Why are plain Python UDFs slow?
-- Python can't do maths
 + Every row is serialised between the JVM and Python, and Spark can't optimise inside them
-- They run on the driver only
-- They're limited to 10 rows
+- Python can't do maths as fast as Java
+- They only run on the driver, never on executors
+- They process at most 10 rows per call
 = They also block optimisations like predicate pushdown.
 
 Q: Why are pandas UDFs much faster?
-- They skip data
+- They skip rows that pandas considers duplicates
+- They run on the GPU automatically
 + They process Arrow batches as pandas Series, vectorised instead of row by row
-- They run on GPUs
-- They cache everything
+- They cache every result between runs
 = Arrow moves data in columnar batches.
 
 Q: What must you declare when writing a UDF?
@@ -531,10 +531,10 @@ Q: What must you declare when writing a UDF?
 = A wrong return type silently gives nulls.
 
 Q: Which can often replace a UDF on array columns?
-- A for loop on the driver
+- A Python `for` loop over `collect()` on the driver
 + Higher-order functions like `transform`, `filter` and `aggregate`
-- `collect()`
-- `toPandas()`
+- `toPandas()`, then loop over the pandas DataFrame
+- `explode`, a UDF and `collect_list` every time
 = They run natively in Spark.
 
 # 15-partitioning-performance
@@ -546,31 +546,31 @@ Q: What's a good in-memory partition size to aim for?
 = Too small means overhead; too big means slow tasks and memory pressure.
 
 Q: What's the difference between `repartition` and `coalesce`?
-- None
+- `coalesce` always shuffles; `repartition` never does
+- `repartition` can only reduce partitions; `coalesce` can increase them
 + `repartition` shuffles and can go up or down; `coalesce` avoids a shuffle and can only reduce
-- `coalesce` always shuffles
-- `repartition` only reduces
+- None; they're two names for the same function
 = Use `coalesce` to cut the number of output files cheaply.
 
 Q: What does `partitionBy("date")` on write enable?
-- Faster writes always
+- Faster writes for every table, whatever the filter
 + Partition pruning: queries filtering on date read only the matching folders
-- Automatic indexing
-- Encryption
+- Automatic indexing of the date column
+- Encryption of each date's folder separately
 = Choose low-cardinality columns that are often filtered; avoid tiny files.
 
 Q: When should you `cache()` a DataFrame?
-- Always
 + When it's reused by several actions; call `unpersist()` afterwards
-- Never
-- Before every write
+- Always, right after every read
+- Never; Spark caches everything automatically
+- Before every write, so the write is faster
 = Caching something used once only wastes memory.
 
 Q: What does Adaptive Query Execution (AQE) do?
-- Writes queries for you
+- Writes the SQL for you from a description
 + Adjusts the plan at run time: merges small shuffle partitions, switches to broadcast joins, splits skewed partitions
-- Adds executors
-- Compresses files
+- Adds executors when a job is slow
+- Compresses shuffle files to save disk
 = It's on by default in modern Spark.
 
 Q: One key has far more rows than others, so one task runs forever. What's this called?
@@ -582,45 +582,45 @@ Q: One key has far more rows than others, so one task runs forever. What's this 
 
 # 16-delta-lake-fabric
 Q: What is a Delta table made of?
-- A single CSV
+- A single large CSV file with a header row
+- A SQL Server database stored in OneLake
 + Parquet data files plus a `_delta_log` transaction log
-- A SQL Server database
-- JSON files only
+- JSON files only, one per row
 = The log makes each write an atomic, versioned commit.
 
 Q: What does MERGE do on a Delta table?
-- Joins two tables for reading
+- Joins two tables for reading without changing either
 + Upserts: updates matching rows, inserts new ones (and can delete)
-- Combines two lakehouses
-- Compacts files
+- Combines two lakehouses into one
+- Compacts small files into bigger ones
 = Dedupe the source first, or MERGE fails on multiple matches.
 
 Q: How do you read a Delta table as it was yesterday?
-- You can't
+- You can't; Delta keeps only the latest version
+- Restore yesterday's backup from Azure
 + Time travel with `versionAsOf` or `timestampAsOf`
-- Restore a backup
-- Read the CSV copy
+- Read the CSV copy Delta saves each night
 = `DESCRIBE HISTORY` lists the versions.
 
 Q: What does `OPTIMIZE` do?
-- Deletes old versions
+- Deletes old versions to save storage
+- Adds an index on every column
 + Compacts many small files into fewer, larger ones
-- Adds indexes
-- Changes the schema
+- Changes column types to smaller ones
 = Small files slow down reads.
 
 Q: What does `VACUUM` do, and what's the safe retention?
-- Compacts files; 0 hours
+- Compacts small files into bigger ones; any retention is fine
+- Deletes old files no longer referenced; 0 hours is safest
+- Backs up the table to another lakehouse; keep 30 days
 + Deletes old files no longer referenced; keep at least 7 days
-- Adds columns; 1 day
-- Backs up the table; 30 days
 = Vacuuming too aggressively breaks time travel and running readers.
 
 Q: What is V-Order in Fabric?
-- A security feature
 + A write-time layout optimisation for Parquet that speeds up reads, especially for Power BI Direct Lake
-- A table version number
-- A partitioning scheme
+- A security feature that orders who can read a table
+- The version number of a Delta table
+- A partitioning scheme that splits tables by value
 = Use it for tables Power BI reads.
 
 # 17-pyspark-interview-practice
@@ -633,30 +633,30 @@ Q: "Users active on consecutive days" is which classic pattern?
 
 Q: "Group a user's clicks into sessions with a 30-minute gap" is called:
 + Sessionisation, using `lag` to find gaps and a running sum to number sessions
-- Bucketing
-- Broadcasting
-- Salting
+- Bucketing, using `bucketBy` on the user ID
+- Broadcasting, sending each user's clicks to every executor
+- Salting, adding random numbers to each user's key
 = A new session starts whenever the gap to the previous click exceeds 30 minutes.
 
 Q: What makes an incremental load idempotent?
-- Running it only once
+- Running it only once, so it never repeats
+- Always writing in append mode
 + Re-running it for the same input gives the same result (no duplicates), e.g. via MERGE or replaceWhere
-- Using append mode always
-- Deleting the table first
+- Deleting the target table before every run
 = Idempotency makes retries safe.
 
 Q: "Find the top 3 products per category, ties included." Which function?
-- row_number
 + dense_rank (or rank) over a window per category
-- ntile
-- lag
+- `row_number` over a window per category
+- `ntile(3)` over a window per category
+- `lag` over a window ordered by sales
 = row_number would cut ties arbitrarily.
 
 Q: What's a quick way to reconcile two DataFrames?
-- Compare their file sizes
+- Compare the file sizes of the two tables
 + `exceptAll` both ways, plus comparing counts and sums
-- `union` them
-- Sort and print
+- `union` them and check the row count doubles
+- Sort both and print them side by side
 = Empty differences in both directions mean they match.
 
 # 18-project-medallion-pipeline
@@ -668,29 +668,29 @@ Q: What does the Bronze layer hold?
 = Bronze keeps the original so you can always rebuild.
 
 Q: What happens in Silver?
-- Nothing
+- Nothing; Silver is a copy of Bronze for safety
+- Building dashboards and Power BI reports
 + Typing, validation, quarantine, dedupe and an incremental MERGE
-- Building dashboards
-- Raw file landing
+- Landing raw files exactly as they arrive
 = Silver is clean, conformed data.
 
 Q: What does Gold contain?
-- Raw JSON
 + Business-ready star schemas and aggregates for reporting
-- Quarantined rows
-- Log files
+- Raw JSON files from the source APIs
+- Rows that failed validation in Silver
+- Log files from each pipeline run
 = Gold tables use V-Order for fast Direct Lake reports.
 
 Q: What does a watermark do in an incremental Silver load?
-- Adds a logo
+- Adds a logo to each row to show where it came from
 + Remembers the last processed timestamp so each run only reads new data
-- Deletes old data
-- Encrypts the table
+- Deletes data older than a set date
+- Encrypts the table so only Silver can read it
 = It keeps each run small and fast.
 
 Q: How do you run Bronze → Silver → Gold on a schedule in Fabric?
-- Manually every morning
+- Run each notebook by hand every morning
+- Use cron on your laptop to open the notebooks
 + Orchestrate the notebooks with a Fabric Data Factory pipeline and a schedule
-- Use cron on your laptop
-- It runs by itself
+- Nothing is needed; Fabric runs notebooks by itself
 = The pipeline also handles order, retries and alerts.
