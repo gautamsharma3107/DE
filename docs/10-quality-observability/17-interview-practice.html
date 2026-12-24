@@ -28,6 +28,42 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔍 Quality &amp; Observability › Practice</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="10-quality-observability/17-interview-practice.html"><h1 id="quality-and-observability-interview-practice">Quality and observability interview practice</h1>
 <p>25 questions of the kind asked in data engineering interviews about data quality, observability, lineage and incidents. Say each answer <strong>out loud</strong> before opening the model answer: interviewers listen for clear structure and real examples as much as for facts. Each answer points back to the lesson that covers it.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Data-quality and observability questions test whether you can keep data trustworthy in production. Answer aloud, then compare. Strong answers name the dimension or pillar, give a concrete check (SQL or Fabric feature), say what happens on failure and mention who gets told.</p>
+</div>
+<div class="walk" data-title="Answering 'How do you make sure data is correct?'">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Question</span><span class="ar hot">1. layers</span><span class="bx c-green">Bronze · Silver · Gold checks</span></div>
+</div>
+<p class="say">Start by placing checks per layer: schema and freshness on Bronze; nulls, uniqueness and ranges on Silver; reconciliation on Gold.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Layers</span><span class="ar">2. tools</span><span class="bx c-yellow">Notebook gates · Delta constraints · GX/dbt tests</span></div>
+</div>
+<p class="say">Name the tools you'd use in Fabric and why.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Tools</span><span class="ar">3. on failure</span><span class="bx c-red">Block · quarantine · warn</span></div>
+</div>
+<p class="say">Explain severity: what stops the pipeline and what only warns.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-red">Failure</span><span class="ar">4. observe</span><span class="bx c-purple">Freshness/volume monitors · Activator alerts · lineage</span></div>
+</div>
+<p class="say">Add ongoing observability and alerting with owners.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">Observe</span><span class="ar">5. learn</span><span class="bx c-ghost">Postmortems → new checks</span></div>
+</div>
+<p class="say">Close the loop: every incident becomes a new check.</p>
+</div>
+</div>
 <div class="dg">
 <div class="dg-title">What interviewers are really checking</div>
 <div class="dg-row top">
@@ -230,12 +266,44 @@
 <summary>Show answer</summary>
 <p>Use STAR with numbers. Example: "<strong>Situation:</strong> our sales dashboard had two or three data incidents a month, usually reported by users. <strong>Task:</strong> I was asked to make the data trustworthy. <strong>Action:</strong> I built a metadata-driven quality framework in Fabric: a rules table, a PySpark engine, gates after Silver and Gold that skip downstream steps on failure, a freshness monitor independent of the pipelines, same-weekday anomaly detection on row counts, and a health dashboard with Activator alerts to owners. I also agreed a data contract with the CRM team after a column rename broke us. <strong>Result:</strong> over the next quarter, incidents found by users dropped from about 8 to 1, average time to detect went from a day to under an hour, and the CRM team now runs the contract check in their CI." Practise your own version with real numbers from the project in Lesson 16. <em>(Lessons 9, 15, 16)</em></p>
 </details>
-</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="10-quality-observability/17-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../10-quality-observability/16-project-dq-framework.html">← Project: build a data quality framework in Fabric</a><a class="next" href="../11-ai-ml-for-de/01-overview.html">Overview &amp; Roadmap →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</div>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Listing tools without saying what happens on failure</td>
+<td>Always say: block, quarantine or warn, and who is notified.</td>
+</tr>
+<tr>
+<td>Forgetting freshness</td>
+<td>Mention it first; it's the most common silent failure.</td>
+</tr>
+<tr>
+<td>No example</td>
+<td>Describe one real or project incident and the check it led to.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>DQ dimensions + observability pillars are the vocabulary.</li>
+<li>Checks per layer; severity decides the action.</li>
+<li>Fabric: notebooks, Delta constraints, MLVs, Purview DQ, Activator, lineage view.</li>
+<li>Incidents: detect, triage, communicate, contain, fix, verify, learn.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="10-quality-observability/17-interview-practice.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../10-quality-observability/16-project-dq-framework.html">← Project: build a data quality framework in Fabric</a><a class="next" href="../11-ai-ml-for-de/01-overview.html">Overview &amp; Roadmap →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#concepts">Concepts</a></li>
 <li><a href="#hands-on">Hands-on</a></li>
 <li><a href="#fabric-and-tools">Fabric and tools</a></li>
 <li><a href="#operations-and-design">Operations and design</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

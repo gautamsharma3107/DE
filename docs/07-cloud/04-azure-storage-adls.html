@@ -28,6 +28,43 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Azure services</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="07-cloud/04-azure-storage-adls.html"><h1 id="azure-storage-blob-storage-and-adls-gen2">Azure Storage: Blob Storage and ADLS Gen2</h1>
 <p>Almost every data platform on Azure starts with a <strong>storage account</strong>. Raw files land there from vendors and apps, Spark reads and writes Parquet/Delta there, and Fabric's own OneLake is built on the same technology. This lesson explains how it works, how to configure it properly, and how it connects to Fabric.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A storage account is a giant hard drive in the cloud that you reach over HTTPS. <strong>Blob Storage</strong> treats it like a flat bucket of files. <strong>ADLS Gen2</strong> is the same account with one switch turned on (hierarchical namespace), which gives you real folders and folder-level permissions, and that's what analytics engines like Spark want. OneLake in Fabric is built on the same technology.</p>
+</div>
+<div class="walk" data-title="A file's journey into ADLS Gen2 and out to Spark">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Source system<small>orders_2026-12-24.csv</small></span><span class="ar hot">HTTPS upload</span><span class="bx c-yellow">Storage account<small>stsalesdev</small></span></div>
+</div>
+<p class="say">A pipeline or script uploads the file over HTTPS. The storage account is the top-level name: <code>stsalesdev.dfs.core.windows.net</code>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">Account</span><span class="ar">contains</span><span class="bx c-green">Container<small>raw</small></span><span class="ar">contains</span><span class="bx c-green">Folder<small>sales/2026/12/24/</small></span></div>
+</div>
+<p class="say">Inside the account: a <strong>container</strong> (like a drive), then <strong>folders</strong>. With hierarchical namespace ON, folders are real objects, so renaming one is a single fast operation.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">File stored</span><span class="ar">3 copies (LRS)</span><span class="bx c-ghost">Same data centre</span></div>
+<div class="dg-row"><span class="bx c-green">File stored</span><span class="ar">or ZRS / GRS</span><span class="bx c-ghost">Other zones / region</span></div>
+</div>
+<p class="say">Redundancy decides how many copies exist and where. LRS keeps 3 copies in one data centre; ZRS spreads them over zones; GRS also copies to a paired region.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Spark / Fabric shortcut</span><span class="ar hot">abfss://raw@stsalesdev...</span><span class="bx c-yellow">ADLS Gen2</span><span class="ar">RBAC + ACL check</span><span class="bx c-green">Allowed</span></div>
+</div>
+<p class="say">Spark reads with the <code>abfss://</code> path. Storage checks the caller's identity against RBAC roles and folder ACLs before returning bytes.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-ghost">30 days later</span><span class="ar">lifecycle rule</span><span class="bx c-blue">Cool tier</span><span class="ar">180 days</span><span class="bx c-purple">Archive tier</span></div>
+</div>
+<p class="say">A lifecycle policy moves old files to cheaper tiers automatically. Archive is cheapest but takes hours to read back.</p>
+</div>
+</div>
 <h2 id="one-storage-account-four-services">One storage account, four services</h2>
 <div class="dg">
 <div class="dg-title">What lives inside a storage account</div>
@@ -402,6 +439,60 @@ azcopy<span class="w"> </span>copy<span class="w"> </span><span class="s2">"./ex
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example-designing-the-folder-layout-for-a-lake">Worked example: designing the folder layout for a lake</h2>
+<p>You land daily sales files from 3 countries. A good layout:</p>
+<div class="highlight"><pre><span></span><code>raw/sales/country=IN/ingest_date=2026-12-24/orders.csv
+raw/sales/country=US/ingest_date=2026-12-24/orders.csv
+curated/sales/orders/  (Delta table)
+</code></pre></div>
+
+<p>Why it works:</p>
+<ol>
+<li><strong>Zones as containers</strong> (<code>raw</code>, <code>curated</code>) so you can grant different access per zone.</li>
+<li><strong><code>key=value</code> folders</strong> let Spark prune partitions: a query for <code>country=IN</code> reads only that folder.</li>
+<li><strong>ingest_date</strong> makes reruns safe: reprocessing a day overwrites one folder.</li>
+<li>ACL: the India team's identity gets read on <code>raw/sales/country=IN/</code> only.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creating the account without hierarchical namespace</td>
+<td>Upgrading later is a one-way migration with limits; turn HNS <strong>on</strong> when you create any analytics account.</td>
+</tr>
+<tr>
+<td>Using account keys or SAS tokens in code</td>
+<td>Use Entra ID identities with RBAC/ACLs; disable shared-key access where possible.</td>
+</tr>
+<tr>
+<td>Millions of tiny files</td>
+<td>Batch small files or compact them into larger (100 MB–1 GB) files; tiny files slow every reader.</td>
+</tr>
+<tr>
+<td>Putting rarely read data in Hot tier forever</td>
+<td>Add lifecycle rules to move it to Cool/Cold/Archive.</td>
+</tr>
+<tr>
+<td>Choosing LRS for critical production data</td>
+<td>Use ZRS (zone failure) or GZRS/RA-GZRS (region failure) for data you can't lose.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Storage account → container → folders → files; ADLS Gen2 = Blob + hierarchical namespace.</li>
+<li>Access tiers (Hot, Cool, Cold, Archive) trade storage price against read cost and speed.</li>
+<li>Redundancy: LRS, ZRS, GRS, GZRS: more copies in more places costs more.</li>
+<li>Spark reads <code>abfss://container@account.dfs.core.windows.net/path</code>.</li>
+<li>Secure with identities + RBAC/ACLs, private endpoints and no shared keys.</li>
+<li>OneLake is ADLS Gen2 under the hood, and shortcuts can point at your own ADLS accounts.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-write-the-path-easy">1. Write the path <span class="tag easy">Easy</span></h4>
@@ -460,6 +551,9 @@ azcopy<span class="w"> </span>copy<span class="w"> </span><span class="s2">"./ex
 <li><a href="#reading-and-writing-from-code">Reading and writing from code</a></li>
 <li><a href="#where-onelake-fits">Where OneLake fits</a></li>
 <li><a href="#same-idea-other-clouds">Same idea, other clouds</a></li>
+<li><a href="#worked-example-designing-the-folder-layout-for-a-lake">Worked example: designing the folder layout for a lake</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

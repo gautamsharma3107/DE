@@ -8,6 +8,10 @@ time: 65 min
 
 The governance lesson introduced the cast. This one goes deep on **Microsoft Purview** — the tool behind the interview questions "how do you find all PII in the estate?" and "how do you stop it leaking?". Purview's job splits into three verbs: **scan** (build the inventory), **classify** (find what's sensitive), **protect** (make labels do something).
 
+!!! tip "In plain words"
+    Purview works in three moves: **scan** (find and list data across Azure, Fabric and on-premises), **curate** (describe it with glossary terms and group it into data products) and **protect** (apply labels and policies that actually stop data leaking). Think of it as a librarian who catalogues every book, writes the summaries and locks the restricted section.
+
+
 ## The mental model
 
 <div class="dg">
@@ -75,6 +79,23 @@ This is the "data marketplace" story interviewers like: scans make it complete, 
 4. **Label taxonomy small** — 4–5 labels max; more and people guess.
 5. **Policies in audit/warn mode first** — watch what *would* be blocked for two weeks, fix the false positives, then enforce.
 6. **Curate the top 50 assets** — glossary + owners + certification for the tables everyone uses; don't try to document all 40,000.
+
+## Worked example: classifying a new storage account
+
+1. Register `stsalesprod` as a data source in the Purview Data Map, in a collection for the sales domain.
+2. Give Purview's managed identity *Storage Blob Data Reader* on the account.
+3. Create a scan with the system rule set; schedule weekly.
+4. Results: `customers.csv` columns `email` and `phone` get classifications *Email Address* and *Phone Number*.
+5. Link the asset to the glossary term "Customer" and to the *Customer 360* data product.
+6. A sensitivity label policy applies **Confidential** to files with those classifications.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Scanning with an over-privileged identity | Purview only needs read roles on the sources. |
+| Expecting scans to see data behind private networks without setup | Use a managed VNet runtime or self-hosted integration runtime. |
+| Making a glossary nobody maintains | Assign term owners and keep the glossary small and business-led. |
 
 ## Practice
 

@@ -8,6 +8,10 @@ time: 45 min
 
 You now have millions of embeddings. A user types a question; you embed it; now you need the 5 stored vectors most similar to it, **in under 100 milliseconds**, usually with filters like "only English" or "only documents this user may read". Comparing the question with every single vector (brute force) gets slow quickly. A **vector database** stores vectors with their metadata and builds special **indexes** that find near neighbours fast.
 
+!!! tip "In plain words"
+    A vector database stores embeddings and finds the nearest ones to a query vector fast. Comparing against every vector (exact search) is too slow for millions of items, so it uses **approximate nearest neighbour (ANN)** indexes like HNSW that find almost-the-best matches in milliseconds. Options range from pgvector in Postgres to managed services, and in Fabric, Eventhouse can store and search vectors.
+
+
 ## What a vector database stores
 
 <div class="dg">
@@ -167,6 +171,32 @@ You can load the vectors from a Lakehouse embedding table with a notebook or a p
 
 !!! warning "Pre-filter vs post-filter"
     *Post-filtering* finds the top 5 nearest and then removes the ones the user can't see: you might end up with 0 results. *Pre-filtering* restricts the search to allowed vectors first. For permissions and tenant isolation, make sure your database applies the filter **during** the search, and test it.
+
+## Worked example: choosing a store
+
+| Need | Good fit |
+|---|---|
+| 50k help articles, team already on Postgres | **pgvector** (plain SQL, one less system) |
+| 100M vectors, no ops team | Managed service (e.g. Azure AI Search, Pinecone) |
+| Keyword + vector "hybrid" search | Azure AI Search, Weaviate, or Elasticsearch |
+| Everything in Fabric, events and text together | **Eventhouse** with `series_cosine_similarity` |
+
+The data engineer also decides: chunk metadata to store (source, permissions, updated_at), how to delete stale chunks and how to re-index when the embedding model changes.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Storing vectors without metadata | Store source ID, chunk ID, permissions and timestamps for filtering and deletes. |
+| Never deleting chunks of removed documents | Sync deletes, or the assistant cites deleted content. |
+| Changing embedding model without full re-index | Old and new vectors aren't comparable; rebuild. |
+
+## Recap
+
+- Stores vectors + metadata; queries by similarity.
+- Exact (flat) vs approximate (HNSW, IVF) search; trade recall for speed.
+- Options: pgvector, Pinecone, Weaviate, Azure AI Search, Eventhouse.
+- DE decisions: metadata, filters, sync, re-indexing, cost.
 
 ## Practice
 

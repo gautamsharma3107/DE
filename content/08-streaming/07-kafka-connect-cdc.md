@@ -8,6 +8,10 @@ time: 55 min
 
 You've written a producer and a consumer by hand. Now imagine doing that for 40 systems: Postgres, SQL Server, MongoDB, S3, Snowflake, Elasticsearch… Each needs retries, offset tracking, scaling and monitoring. **Kafka Connect** is a framework that does all of that for you: you write a small **JSON config** instead of code.
 
+!!! tip "In plain words"
+    **Kafka Connect** moves data in and out of Kafka without you writing producer/consumer code: a *source* connector reads from a system into Kafka, a *sink* connector writes from Kafka to a system. **Change Data Capture (CDC)** is a special source that reads a database's transaction log, so every insert, update and delete becomes an event, without slowing the database with queries.
+
+
 ## Source and sink connectors
 
 <div class="dg">
@@ -138,6 +142,32 @@ In Fabric you rarely run Kafka Connect yourself. **Eventstream sources are manag
 
 !!! tip "Mirroring vs CDC stream: which one?"
     If you just want an up-to-date **copy** of a database in OneLake to query, use **Mirroring**. If you want to **react to individual changes** (alert when an order is cancelled, enrich and route events, keep the full history of changes), use an **Eventstream CDC source**.
+
+## Worked example: CDC from SQL Server to a lakehouse
+
+Goal: keep `silver.customers` in sync with an operational SQL Server table.
+
+1. Enable CDC on the table in SQL Server.
+2. Debezium SQL Server source connector publishes change events (`op = c/u/d`, `before`, `after`) to topic `sqlsrv.dbo.customers`.
+3. A Spark stream reads the topic and uses `foreachBatch` + **MERGE** into `silver.customers`: insert on `c`, update on `u`, delete (or soft-delete) on `d`.
+4. Keep the raw events in Bronze for audit and replay.
+
+In Fabric, **Mirroring** or Eventstream's CDC sources can replace steps 1–3 for supported databases with no code.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Polling tables with `SELECT * WHERE updated_at > ...` and calling it CDC | Query-based capture misses deletes and hard updates; log-based CDC sees everything. |
+| Appending CDC events to Silver | Apply them with MERGE on the primary key, in order. |
+| No dead-letter queue on sinks | Configure `errors.tolerance` + DLQ so one bad record doesn't stop the connector. |
+
+## Recap
+
+- Source connectors bring data into Kafka; sink connectors push it out.
+- Log-based CDC (Debezium) turns inserts/updates/deletes into events.
+- Apply CDC with MERGE on keys; keep raw changes for replay.
+- Fabric alternatives: Mirroring, Eventstream CDC sources, Copy job.
 
 ## Practice
 

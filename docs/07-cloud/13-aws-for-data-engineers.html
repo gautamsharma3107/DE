@@ -28,6 +28,42 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Other clouds</span><span class="time">⏱ 70 min</span></div><article class="lesson" data-lesson="07-cloud/13-aws-for-data-engineers.html"><h1 id="aws-for-data-engineers-s3-iam-ec2-glue-athena-emr">AWS for data engineers: S3, IAM, EC2, Glue, Athena, EMR</h1>
 <p>AWS is the largest cloud, and many job descriptions list it even at "Azure shops" (data often arrives from a partner's S3 bucket). You don't need to master it, but you should be able to read an AWS architecture, write an IAM policy and explain how it maps to Azure and Fabric.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>AWS has the same building blocks as Azure with different names. <strong>S3</strong> is storage, <strong>IAM</strong> is identity and permissions, <strong>EC2</strong> is virtual machines, <strong>Glue</strong> is managed Spark plus a catalog, <strong>Athena</strong> runs SQL directly on S3 files, and <strong>EMR</strong> gives you full Spark/Hadoop clusters. Learn the mapping and your Azure/Fabric knowledge transfers almost directly.</p>
+</div>
+<div class="walk" data-title="A typical AWS data flow">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">App / source</span><span class="ar hot">upload</span><span class="bx c-yellow">S3 raw bucket<small>s3://sales-raw/</small></span></div>
+</div>
+<p class="say">Files land in an S3 bucket. S3 is object storage, like Blob/ADLS.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">S3 raw</span><span class="ar">crawler</span><span class="bx c-green">Glue Data Catalog<small>tables + schemas</small></span></div>
+</div>
+<p class="say">A Glue <strong>crawler</strong> scans files and registers table definitions in the Glue Data Catalog, which acts like a metastore.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">Glue ETL job (Spark)</span><span class="ar">reads/writes</span><span class="bx c-yellow">S3 curated<small>Parquet / Iceberg</small></span></div>
+</div>
+<p class="say">A Glue job (managed PySpark) cleans the data and writes Parquet or Iceberg tables to a curated bucket.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Analyst</span><span class="ar">SQL</span><span class="bx c-purple">Athena</span><span class="ar">scans</span><span class="bx c-yellow">S3 curated</span></div>
+</div>
+<p class="say">Athena runs serverless SQL over S3 using the catalog. You pay per TB scanned, so partitioning and Parquet save money.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-ghost">Every step</span><span class="ar">IAM role</span><span class="bx c-ghost">Least-privilege policy</span></div>
+</div>
+<p class="say">Each service runs with an <strong>IAM role</strong> that allows only the buckets and actions it needs, just like managed identities in Azure.</p>
+</div>
+</div>
 <h2 id="the-aws-data-stack-at-a-glance">The AWS data stack at a glance</h2>
 <div class="dg">
 <div class="dg-title">A typical AWS lakehouse</div>
@@ -331,6 +367,51 @@ aws<span class="w"> </span>s3<span class="w"> </span>sync<span class="w"> </span
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example-translating-an-azure-design-to-aws">Worked example: translating an Azure design to AWS</h2>
+<p>Azure/Fabric design: ADLS raw → Fabric notebook → Delta in Lakehouse → SQL endpoint for analysts; identity = workspace identity.</p>
+<p>AWS version:</p>
+<ol>
+<li>ADLS raw → <strong>S3</strong> bucket <code>sales-raw</code>.</li>
+<li>Fabric notebook → <strong>Glue job</strong> (or EMR Serverless) running PySpark.</li>
+<li>Delta in Lakehouse → <strong>Iceberg/Delta tables in S3</strong> registered in the <strong>Glue Data Catalog</strong>.</li>
+<li>SQL endpoint → <strong>Athena</strong> (or Redshift Spectrum).</li>
+<li>Workspace identity → an <strong>IAM role</strong> assumed by the Glue job, with a policy for those buckets only.</li>
+</ol>
+<p>Saying this mapping out loud is a strong interview answer when the company is on AWS.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Using IAM users with access keys for services</td>
+<td>Services should assume <strong>IAM roles</strong>; keys are long-lived secrets.</td>
+</tr>
+<tr>
+<td>Querying CSV in Athena at scale</td>
+<td>Convert to Parquet/Iceberg and partition; Athena bills per data scanned.</td>
+</tr>
+<tr>
+<td>Public S3 buckets</td>
+<td>Keep <em>Block Public Access</em> on; share via roles or presigned URLs.</td>
+</tr>
+<tr>
+<td>Assuming S3 is a file system</td>
+<td>S3 has no real folders; 'renames' are copy + delete, so design paths carefully.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>S3 ≈ Blob/ADLS; IAM roles ≈ managed identities; EC2 ≈ VMs.</li>
+<li>Glue = managed Spark ETL + Data Catalog; Athena = serverless SQL on S3; EMR = full clusters.</li>
+<li>Redshift is AWS's warehouse; Kinesis/MSK are its streaming services.</li>
+<li>Pay-per-scan engines reward Parquet and partitioning.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-write-an-iam-policy-medium">1. Write an IAM policy <span class="tag medium">Medium</span></h4>
@@ -389,6 +470,9 @@ aws<span class="w"> </span>s3<span class="w"> </span>sync<span class="w"> </span
 <li><a href="#emr-elastic-mapreduce">EMR: Elastic MapReduce</a></li>
 <li><a href="#other-aws-services-youll-see">Other AWS services you'll see</a></li>
 <li><a href="#mapping-cheat-sheet-aws-azurefabric">Mapping cheat sheet: AWS → Azure/Fabric</a></li>
+<li><a href="#worked-example-translating-an-azure-design-to-aws">Worked example: translating an Azure design to AWS</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

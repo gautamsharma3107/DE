@@ -8,6 +8,33 @@ time: 40 min
 
 Even with managed identities, some secrets remain: an API key from a SaaS vendor, a password for a legacy SQL Server, a client secret for a tool that can't use federation. **Azure Key Vault** is where those live, so they never appear in code, notebooks, pipelines or Git.
 
+!!! tip "In plain words"
+    Key Vault is a bank safe for passwords and keys. Your code never stores a secret; instead it shows its identity at the vault's counter and asks for the secret when needed. That means there is exactly one place where each secret lives, one place to change it (rotation), and a log of everyone who read it.
+
+<div class="walk" data-title="A notebook fetches an API key from Key Vault" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Fabric notebook<small>needs crm-api-key</small></span><span class="ar hot">who am I?</span><span class="bx c-purple">Entra ID</span></div></div>
+<p class="say" markdown="1">The notebook runs as an identity (you, or the pipeline's identity). It first gets a token from Entra ID, with no password involved.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Notebook</span><span class="ar">token: Bearer eyJ…</span><span class="bx c-yellow">Key Vault<small>kv-sales-dev</small></span></div></div>
+<p class="say" markdown="1">It presents the token to Key Vault and asks for the secret `crm-api-key`.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Key Vault</span><span class="ar">RBAC check</span><span class="bx c-ghost">Has 'Key Vault Secrets User'?</span></div></div>
+<p class="say" markdown="1">Key Vault checks RBAC. Only identities with *Secrets User* (or higher) can read values. The read is logged.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Key Vault</span><span class="ar hot">secret value</span><span class="bx c-blue">Notebook</span><span class="ar">Authorization header</span><span class="bx c-green">Vendor API</span></div></div>
+<p class="say" markdown="1">The value goes into memory only, is used in the request header, and is never printed or saved.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Admin rotates key</span><span class="ar">new version</span><span class="bx c-yellow">Key Vault</span><span class="ar">next run gets 'latest'</span><span class="bx c-blue">Notebook</span></div></div>
+<p class="say" markdown="1">To rotate, an admin adds a new version. The next run automatically gets the new value with no code change.</p>
+</div>
+</div>
+
+
 ## What goes wrong without a vault
 
 <div class="dg">
@@ -115,6 +142,33 @@ All Azure storage and Fabric data is **encrypted at rest** by default with Micro
 | Key Vault secrets | Secrets Manager (and SSM Parameter Store) | Secret Manager |
 | Key Vault keys / Managed HSM | KMS / CloudHSM | Cloud KMS / Cloud HSM |
 | CMK on storage | SSE-KMS on S3 | CMEK on GCS/BigQuery |
+
+## Worked example: moving a hard-coded password into Key Vault
+
+Start: `password = "Etl@2026!"` in a Fabric notebook.
+
+1. Create the secret: `az keyvault secret set --vault-name kv-sales-dev --name sql01-etl-password --value "<new value>"`.
+2. Grant the workspace identity (or your user for testing) **Key Vault Secrets User** on the vault.
+3. Replace the line with `password = notebookutils.credentials.getSecret("https://kv-sales-dev.vault.azure.net/", "sql01-etl-password")`.
+4. **Rotate** the old password on the SQL server, because it was exposed in notebook history.
+5. Search Git history for the old value; enable secret scanning.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Printing a secret to check it worked | Check its length or the API response instead; never log or display values. |
+| One shared vault for every app and environment | Use one vault per app per environment to limit blast radius. |
+| Forgetting purge protection when the vault holds encryption keys | Turn it on; a deleted key can make encrypted data unreadable forever. |
+| Deleting the leaked line from Git and moving on | Rotate the secret; history, forks and caches still contain it. |
+
+## Recap
+
+- Key Vault stores secrets (strings), keys (crypto) and certificates, all versioned.
+- Access via RBAC: workloads get *Key Vault Secrets User*, admins *Secrets Officer*.
+- Fabric: `notebookutils.credentials.getSecret(vault_url, name)`; ADF: Key Vault linked service.
+- Protect the vault: soft delete + purge protection, private endpoint, logging, rotation.
+- Best secret is no secret: prefer managed identities, then Key Vault for what's left.
 
 ## Practice
 

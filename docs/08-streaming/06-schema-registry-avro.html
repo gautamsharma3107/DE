@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Apache Kafka</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="08-streaming/06-schema-registry-avro.html"><h1 id="schema-registry-avro-json-schema">Schema Registry, Avro &amp; JSON Schema</h1>
 <p>Kafka stores bytes. It has no idea whether <code>amount</code> is a number or a string, or that the field used to be called <code>total</code>. The <strong>producer team</strong> and the <strong>consumer team</strong> (often different teams, different companies even) must agree on the shape of every event. That agreement is a <strong>schema</strong>, and the service that stores and enforces schemas is a <strong>Schema Registry</strong>.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Producers and consumers must agree on the <strong>shape</strong> of each event, just like two people need the same language. A <strong>Schema Registry</strong> is the shared dictionary: producers register a schema (Avro, Protobuf or JSON Schema) and send only a small schema ID with each event; consumers look up the ID to decode it. <strong>Compatibility rules</strong> stop a producer from making a change that would break existing consumers.</p>
+</div>
 <p>Without one, this happens on a random Tuesday:</p>
 <div class="walk" data-title="How a schema change breaks production">
 <div class="frame">
@@ -290,6 +294,48 @@
 <li>Important difference from Confluent: Fabric currently <strong>doesn't enforce compatibility modes</strong>. Saving v2 doesn't prove it's safe. Apply the rules above yourself and review changes with consumer owners before publishing.</li>
 </ul>
 <p>Azure Event Hubs also has a built-in <strong>Schema Registry</strong> (schema groups with compatibility settings) if your producers use Event Hubs directly.</p>
+<h2 id="worked-example-adding-a-field-safely">Worked example: adding a field safely</h2>
+<p>Schema v1 for <code>orders</code>: <code>order_id</code>, <code>amount</code>. The team wants <code>currency</code>.</p>
+<ol>
+<li>Add <code>currency</code> <strong>with a default</strong> (<code>"INR"</code>) → v2.</li>
+<li>Registry compatibility is <strong>BACKWARD</strong> (default): can consumers on v2 read v1 data? Yes, because missing <code>currency</code> takes the default. Registration succeeds.</li>
+<li>Deploy <strong>consumers first</strong> (they can read both versions), then producers.</li>
+<li>A teammate tries to rename <code>amount</code> to <code>total</code>. The registry rejects it (incompatible). Instead: add <code>total</code> with a default, migrate, and remove <code>amount</code> later.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adding a required field with no default</td>
+<td>Give new fields defaults so old data stays readable.</td>
+</tr>
+<tr>
+<td>Renaming fields</td>
+<td>Renames are delete + add; add the new field, migrate, then retire the old one.</td>
+</tr>
+<tr>
+<td>Sending plain JSON with no contract</td>
+<td>Use JSON Schema at least, so bad events are rejected at the door.</td>
+</tr>
+<tr>
+<td>Upgrading producers before consumers under BACKWARD compatibility</td>
+<td>Upgrade consumers first.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Serialization formats: JSON (readable, big), Avro/Protobuf (compact, schema-driven).</li>
+<li>Registry stores versioned schemas; each message carries a schema ID.</li>
+<li>Compatibility modes: BACKWARD, FORWARD, FULL (and transitive variants).</li>
+<li>Safe changes: add optional fields with defaults; avoid renames and type changes.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-compatible-or-not-easy">1. Compatible or not? <span class="tag easy">Easy</span></h4>
@@ -347,6 +393,9 @@ Against: devices or partner systems may not support Avro, and JSON is easier to 
 <li><a href="#schema-evolution-and-compatibility">Schema evolution and compatibility</a></li>
 <li><a href="#code-producing-and-consuming-avro">Code: producing and consuming Avro</a></li>
 <li><a href="#schemas-in-microsoft-fabric">Schemas in Microsoft Fabric</a></li>
+<li><a href="#worked-example-adding-a-field-safely">Worked example: adding a field safely</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

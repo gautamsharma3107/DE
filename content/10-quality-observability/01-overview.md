@@ -8,6 +8,10 @@ time: 15 min
 
 **Tool focus: Microsoft Fabric** (Monitoring hub, Activator, materialized lake view constraints, lineage view, Microsoft Purview). Great Expectations, dbt tests and the big observability platforms (Monte Carlo, Soda and friends) are covered too, so you can talk about all of them in interviews.
 
+!!! tip "In plain words"
+    A pipeline can finish with a green tick and still deliver wrong data: zero rows, duplicates, yesterday's file again. **Data quality** is about rules the data must follow; **observability** is about continuously watching data health (freshness, volume, schema, distribution, lineage) so you notice problems before your users do. Think of it as smoke detectors for your data platform.
+
+
 By now you can build pipelines that land data in Bronze, clean it into Silver and model it into Gold, on a schedule, with retries and alerts. But there's an uncomfortable truth every data engineer learns the hard way:
 
 > **A pipeline can finish green and still deliver wrong data.**
@@ -121,3 +125,30 @@ You should be comfortable with:
 - Fabric pipelines, failure paths and the run log from Section 4, especially *Retries, error handling and alerting* and *Monitoring and logging*.
 
 Get a free **Microsoft Fabric trial** at [app.fabric.microsoft.com](https://app.fabric.microsoft.com/) to follow along. Official references: [Lineage in Fabric](https://learn.microsoft.com/fabric/governance/lineage), [Data quality in materialized lake views](https://learn.microsoft.com/fabric/data-engineering/materialized-lake-views/data-quality) and [Microsoft Purview data quality](https://learn.microsoft.com/purview/unified-catalog-data-quality-fabric-lakehouse).
+
+## Worked example: a 'successful' run that was wrong
+
+The nightly pipeline succeeded at 02:40. At 09:15 the sales head asks why yesterday's revenue is ₹0.
+
+What observability would have caught, and when:
+
+1. **Volume**: Silver received 0 rows versus ~48,000 normally → alert at 02:41.
+2. **Freshness**: `max(order_date)` in Gold is two days old → alert at 06:00 SLA check.
+3. **Lineage**: shows the Bronze source file was empty, which points straight to the vendor's export.
+
+With these checks, the data team knows at 02:41, pauses the Gold refresh and messages the business before they open the report.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Treating 'pipeline succeeded' as 'data is good' | Add data checks; job status only says the code ran. |
+| Alerting on everything | Start with freshness and volume on your most important tables. |
+| No owner per table | Every monitored table needs someone who acts on its alerts. |
+
+## Recap
+
+- Data quality = rules; observability = continuous health watching.
+- Five pillars: freshness, volume, schema, distribution, lineage.
+- Checks live at each medallion layer; gates stop bad data reaching Gold.
+- Fabric tools: notebooks, Delta constraints, materialized lake views, Purview DQ, Activator.

@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🔍 Quality &amp; Observability › Operating</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="10-quality-observability/15-incident-response.html"><h1 id="incident-response-for-data-pipelines">Incident response for data pipelines</h1>
 <p>Monitoring tells you something is wrong. <strong>Incident response</strong> is what you do next, calmly and in the right order, so that the damage stays small, people are kept informed, the data is repaired, and the same thing doesn't happen again. Good incident response is a big part of what makes a data engineer "senior".</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A data incident is any time bad, late or missing data affects people. Handling it well follows a fixed order: <strong>detect</strong>, <strong>triage</strong> (how bad?), <strong>communicate</strong>, <strong>contain</strong> (stop the damage spreading), <strong>fix</strong>, <strong>verify</strong> and <strong>learn</strong> with a blameless postmortem. Having this routine means you stay calm and quick when it happens at 7 AM before a board meeting.</p>
+</div>
 <h2 id="what-counts-as-a-data-incident">What counts as a data incident?</h2>
 <p>A <strong>data incident</strong> is any time data that people rely on is <strong>wrong, missing, late or exposed</strong>:</p>
 <ul>
@@ -280,6 +284,17 @@ Backfill missing dates with pl_backfill_vendor (start_date, end_date). Close the
 </tbody>
 </table>
 <p>In a small team one person may wear two hats, but separating "fixing" from "communicating" is what keeps updates regular when the fix is hard.</p>
+<h2 id="worked-example-the-first-30-minutes-of-a-sev2">Worked example: the first 30 minutes of a SEV2</h2>
+<p>07:05 Freshness alert: <code>gold.fact_sales</code> 26 h old.</p>
+<ol>
+<li><strong>07:07 Triage</strong>: daily sales report for 300 users; board pack at 10:00 → <strong>SEV2</strong>.</li>
+<li><strong>07:10 Communicate</strong>: post in the business channel: "Sales data delayed; next update 07:40."</li>
+<li><strong>07:12 Contain</strong>: mark the report with a banner "Data as of 23 Dec"; pause downstream exports.</li>
+<li><strong>07:20 Diagnose</strong>: lineage → ingest pipeline copy timed out; source DB was patched overnight.</li>
+<li><strong>07:35 Fix</strong>: rerun ingest, then Silver and Gold.</li>
+<li><strong>07:55 Verify</strong>: freshness OK, row counts normal, reconciled totals match source.</li>
+<li><strong>08:00 Close</strong> with an update; postmortem scheduled.</li>
+</ol>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-the-severity-easy">1. Pick the severity <span class="tag easy">Easy</span></h4>
@@ -337,6 +352,7 @@ Backfill missing dates with pl_backfill_vendor (start_date, end_date). Close the
 <li><a href="#the-incident-lifecycle">The incident lifecycle</a></li>
 <li><a href="#runbooks-decide-the-steps-before-the-incident">Runbooks: decide the steps before the incident</a></li>
 <li><a href="#roles-in-a-bigger-incident">Roles in a bigger incident</a></li>
+<li><a href="#worked-example-the-first-30-minutes-of-a-sev2">Worked example: the first 30 minutes of a SEV2</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

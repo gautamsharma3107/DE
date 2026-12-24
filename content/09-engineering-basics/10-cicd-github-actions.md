@@ -8,6 +8,10 @@ time: 80 min
 
 **CI/CD** turns "I hope it works" into "a machine checked it". Every time someone pushes code, an automated pipeline lints it, tests it and, once approved, deploys it the same way every time.
 
+!!! tip "In plain words"
+    **Continuous Integration (CI)** automatically checks every change (lint, tests) when you push. **Continuous Delivery/Deployment (CD)** automatically ships checked changes to environments. GitHub Actions runs these steps on GitHub's machines, defined in YAML files under `.github/workflows/`. For Fabric, the `fabric-cicd` Python library deploys items from your repo to workspaces.
+
+
 - **CI, Continuous Integration:** every change is **automatically built and tested** as soon as it's pushed, so problems surface within minutes, while the change is small and fresh in your head.
 - **CD, Continuous Delivery / Deployment:** tested changes are **automatically promoted** through environments (Dev → Test → Prod). *Delivery* = ready to release with one approval click. *Deployment* = released to prod automatically with no human step.
 
@@ -233,6 +237,40 @@ unpublish_all_orphan_items(workspace)   # delete in-scope items no longer in Git
 ```
 
 A `parameter.yml` in the repository directory swaps environment-specific values (lakehouse IDs, connection strings) during deployment, so the notebook committed from Dev points at the Test lakehouse when deployed to Test. Lesson 11 builds the full Dev → Test → Prod flow.
+
+## Worked example: a minimal CI workflow
+
+```yaml
+name: ci
+on: [pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest -q
+```
+
+Every PR now shows a green tick or a red cross. Turn on branch protection to require it before merging.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Secrets in workflow files | Use GitHub secrets or, better, OIDC federation to Azure. |
+| CI that takes 30 minutes | Cache dependencies, run fast unit tests on every PR and slow tests nightly. |
+| Deploying to prod on every push | Use environments with required reviewers for prod. |
+
+## Recap
+
+- Workflow → jobs → steps; triggers like `push`, `pull_request`, `schedule`.
+- CI: lint, test, build. CD: deploy to Dev → Test → Prod.
+- Use OIDC for Azure login; environments for approvals.
+- `fabric-cicd` deploys Fabric items from Git to workspaces.
 
 ## Practice
 

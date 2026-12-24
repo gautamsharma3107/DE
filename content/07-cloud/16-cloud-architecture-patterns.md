@@ -8,6 +8,10 @@ time: 65 min
 
 You now know the building blocks. Architecture is choosing and connecting them for a real company, with trade-offs you can explain. This lesson covers the patterns that come up in design interviews and real projects, drawn on Azure and Fabric.
 
+!!! tip "In plain words"
+    Architecture patterns are proven blueprints, like house plans an architect reuses. Instead of inventing a design every time, you pick the pattern that fits (medallion lakehouse, hub-and-spoke network, data mesh, Lambda/Kappa streaming) and adapt it. Interviewers mostly want to hear **why** you chose a pattern and what trade-offs you accepted.
+
+
 ## Pattern 1: The medallion lakehouse on Fabric
 
 The default modern pattern: land raw data, refine it in layers, serve it.
@@ -145,6 +149,33 @@ Microsoft's **Azure Well-Architected Framework** (AWS and GCP have the same idea
 <p class="say" markdown="1">"I chose X over Y because…; if the requirement were Z I'd change this." Interviewers reward reasoning more than the "right" product.</p>
 </div>
 </div>
+
+## Worked example: choosing a pattern for a retail client
+
+Requirements: 200 stores send sales hourly; HQ wants daily dashboards; the e-commerce team wants near-real-time stock; strict data residency in India; three business units want ownership of their data.
+
+1. **Medallion lakehouse on Fabric** for sales (Bronze → Silver → Gold, Direct Lake reports).
+2. **Kappa-style streaming** for stock: Eventstream → Eventhouse, with a shortcut into the lakehouse for history.
+3. **Data mesh-lite with Fabric domains**: one domain per business unit, shared conformed dimensions.
+4. **Landing zone**: dedicated subscription, Central India region policy, private endpoints on ADLS.
+5. **DR**: ZRS storage, IaC to rebuild workspaces, documented RPO/RTO.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Naming patterns without trade-offs | Always say what you gain and what it costs (complexity, latency, money). |
+| Using Lambda architecture by default | Two code paths double the work; Kappa or micro-batch is often enough. |
+| Data mesh in a 5-person team | Mesh is an organisational pattern; small teams usually need a well-run central platform. |
+| Designing without non-functional requirements | Ask about latency, volume, security and cost before drawing boxes. |
+
+## Recap
+
+- Medallion: Bronze (raw) → Silver (clean) → Gold (business-ready).
+- Landing zones / hub-and-spoke give governance and networking foundations.
+- Data mesh: domain ownership, data as a product, self-serve platform, federated governance.
+- Lambda = batch + speed layers; Kappa = one streaming path.
+- Well-Architected pillars: reliability, security, cost, operational excellence, performance.
 
 ## Practice
 

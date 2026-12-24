@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">☁️ Cloud (Azure, AWS, GCP) › Identity &amp; security</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="07-cloud/09-networking-basics.html"><h1 id="networking-basics-vnets-private-endpoints-and-gateways">Networking basics: VNets, private endpoints and gateways</h1>
 <p>Identity decides <em>who</em> can access data. Networking decides <em>from where</em>. Many companies require that production data is <strong>never reachable from the public internet</strong>, and data engineers get pulled into those designs ("why can't Fabric see the storage account?"). You don't need to be a network engineer, but you must speak the language.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Networking decides <strong>which roads lead to your data</strong>. By default, Azure services have a public address on the internet (protected by identity). A <strong>VNet</strong> is your private road network; a <strong>private endpoint</strong> gives a service an address on that private network so traffic never crosses the internet. Fabric, being SaaS, reaches private resources through gateways, trusted workspace access or managed private endpoints.</p>
+</div>
 <h2 id="ip-addresses-and-cidr-in-two-minutes">IP addresses and CIDR in two minutes</h2>
 <p>Every machine on a network has an <strong>IP address</strong> like <code>10.20.1.4</code>. Networks are written in <strong>CIDR notation</strong>: <code>10.20.0.0/16</code> means "the first 16 bits are fixed", i.e. <code>10.20.0.0</code> to <code>10.20.255.255</code> (65,536 addresses).</p>
 <table>
@@ -253,6 +257,50 @@
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example-locking-down-a-storage-account-for-fabric">Worked example: locking down a storage account for Fabric</h2>
+<p>Goal: ADLS <code>stsalesprod</code> must not be reachable from the internet, but Fabric must still read it.</p>
+<ol>
+<li>Storage → Networking → <strong>public network access: enabled from selected networks</strong> (or disabled), with no IP ranges added.</li>
+<li>Add a <strong>resource instance rule</strong> for your Fabric workspace (trusted workspace access), and give the <strong>workspace identity</strong> a data role.</li>
+<li>Create the OneLake <strong>shortcut</strong> using the workspace identity.</li>
+<li>Test: from your laptop, <code>az storage blob list</code> now fails with <em>AuthorizationFailure</em> (network), while the Fabric shortcut works.</li>
+<li>For on-premises SQL, install an <strong>on-premises data gateway</strong> on a server inside the corporate network.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Treating 'private endpoint' and 'service endpoint' as the same</td>
+<td>A private endpoint gives the service a private IP in your VNet; a service endpoint only tags traffic from a subnet.</td>
+</tr>
+<tr>
+<td>Forgetting private DNS</td>
+<td>Without the <code>privatelink</code> DNS zone, names still resolve to the public IP and connections fail.</td>
+</tr>
+<tr>
+<td>Overlapping CIDR ranges between VNets or on-prem</td>
+<td>Plan address space up front; overlapping ranges can't be peered.</td>
+</tr>
+<tr>
+<td>Blaming permissions for a network block</td>
+<td>Read the error: 403 <em>AuthorizationPermissionMismatch</em> = RBAC; <em>This request is not authorized</em> from a firewall = network.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>CIDR (e.g. 10.0.0.0/16) defines an address range; subnets carve it up.</li>
+<li>Public endpoint + identity is secure by default; private endpoints remove the internet path.</li>
+<li>Private endpoints need private DNS zones to work.</li>
+<li>Fabric reaches private data through gateways, trusted workspace access and managed private endpoints.</li>
+<li>On-premises: VPN gateway or ExpressRoute for networks, on-premises data gateway for Fabric.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-cidr-easy">1. CIDR <span class="tag easy">Easy</span></h4>
@@ -294,6 +342,9 @@
 <li><a href="#connecting-on-premises-to-azure">Connecting on-premises to Azure</a></li>
 <li><a href="#debugging-network-problems">Debugging network problems</a></li>
 <li><a href="#same-idea-other-clouds">Same idea, other clouds</a></li>
+<li><a href="#worked-example-locking-down-a-storage-account-for-fabric">Worked example: locking down a storage account for Fabric</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🛠️ Engineering Basics › Version control with Git</span><span class="time">⏱ 75 min</span></div><article class="lesson" data-lesson="09-engineering-basics/03-git-branching-merging.html"><h1 id="branching-merging-and-rebasing">Branching, merging and rebasing</h1>
 <p>A <strong>branch</strong> lets you work on a change without disturbing anyone else. You make commits on your branch; <code>main</code> stays clean and deployable. When your work is ready, you <strong>combine</strong> it back into <code>main</code> by merging, rebasing or squashing. This lesson shows each one visually, then how to handle the scary part: <strong>merge conflicts</strong>.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>A <strong>branch</strong> is just a movable label pointing at a commit, a safe copy of the project's timeline where you can work without disturbing others. When your work is ready you <strong>merge</strong> it back. If two people changed the same lines, Git asks you to choose in a <strong>merge conflict</strong>, which is normal and fixable.</p>
+</div>
 <h2 id="what-a-branch-really-is">What a branch really is</h2>
 <p>A branch is <strong>just a name pointing at one commit</strong>. Creating a branch doesn't copy any files; it writes a 41-byte file. That's why branches are cheap and you should use them for everything.</p>
 <div class="dg">
@@ -210,6 +214,51 @@ git<span class="w"> </span>diff<span class="w"> </span>main...feature/dedupe-ord
 </div>
 </div>
 <p>A common, safe combination: <strong>rebase your own feature branch on <code>main</code></strong> to keep it up to date and tidy, then <strong>merge (or squash-merge) via a pull request</strong>.</p>
+<h2 id="worked-example-resolving-a-conflict">Worked example: resolving a conflict</h2>
+<p>You and a teammate both edited the same line in <code>config.yaml</code>.</p>
+<div class="highlight"><pre><span></span><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+batch_size: 500
+=======
+batch_size: 1000
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/bigger-batches
+</code></pre></div>
+
+<ol>
+<li>Talk to your teammate or read the PR: which value is right? Say 1000.</li>
+<li>Edit the file to keep <code>batch_size: 1000</code> and delete the markers.</li>
+<li><code>git add config.yaml</code> then <code>git commit</code> (or <code>git rebase --continue</code> if rebasing).</li>
+<li>Run tests again before pushing.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rebasing a branch others are using</td>
+<td>Only rebase your own unpublished branches; merge shared ones.</td>
+</tr>
+<tr>
+<td>Long-lived feature branches</td>
+<td>Merge small changes often to avoid huge conflicts.</td>
+</tr>
+<tr>
+<td>Resolving conflicts without running tests</td>
+<td>Re-run tests; a conflict resolution can compile but still be wrong.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Branch = pointer to a commit; HEAD = where you are.</li>
+<li>Fast-forward, merge commit, squash, rebase are the four ways to combine.</li>
+<li>Conflicts happen when the same lines change; edit, add, commit.</li>
+<li>Merge preserves history; rebase rewrites it into a straight line.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-predict-the-graph-easy">1. Predict the graph <span class="tag easy">Easy</span></h4>
@@ -277,6 +326,9 @@ git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> 
 <li><a href="#merge-conflicts-demystified">Merge conflicts, demystified</a></li>
 <li><a href="#other-everyday-tools">Other everyday tools</a></li>
 <li><a href="#merge-vs-rebase-the-interview-answer">Merge vs rebase: the interview answer</a></li>
+<li><a href="#worked-example-resolving-a-conflict">Worked example: resolving a conflict</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

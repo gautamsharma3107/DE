@@ -8,6 +8,33 @@ time: 90 min
 
 25 questions in the style real data engineering interviews use, from screening questions to design rounds. **Answer out loud first**, then open the model answer. The answers are deliberately written the way you'd *say* them: short, structured, with a concrete example.
 
+!!! tip "In plain words"
+    Use these questions as active practice: answer aloud first, then compare with the solution. Streaming interviews revolve around a few core ideas: logs and partitions, consumer groups and lag, delivery guarantees and idempotency, event time with windows and watermarks, and how Fabric RTI fits together. Master those and most questions become variations.
+
+<div class="walk" data-title="A framework for any streaming design question" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Question<small>'Design real-time fraud alerts'</small></span><span class="ar hot">1. requirements</span><span class="bx c-green">Latency · volume · correctness</span></div></div>
+<p class="say" markdown="1">Clarify: how fast (seconds?), how much (events/s), and can we tolerate duplicates or losses?</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Requirements</span><span class="ar">2. ingest</span><span class="bx c-purple">Event Hubs / Eventstream<small>key = card_id, N partitions</small></span></div></div>
+<p class="say" markdown="1">Choose the log, the partition key (for ordering) and partition count (for scale).</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Ingest</span><span class="ar">3. process</span><span class="bx c-yellow">Spark / KQL<small>windows + watermark + state</small></span></div></div>
+<p class="say" markdown="1">Describe processing: windows, watermarks, joins with reference data and where state lives.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Process</span><span class="ar">4. sink</span><span class="bx c-green">Idempotent sink<small>MERGE on event_id + Activator</small></span></div></div>
+<p class="say" markdown="1">Explain how you avoid duplicates and how results reach users or actions.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Sink</span><span class="ar">5. operate</span><span class="bx c-red">Monitor lag, DLQ, replay plan</span></div></div>
+<p class="say" markdown="1">Finish with operations: lag alerts, dead-letter handling and how to replay after a bug.</p>
+</div>
+</div>
+
+
 <div class="dg">
 <div class="dg-title">How streaming questions are usually scored</div>
 <div class="dg-row"><span class="bx c-blue">Concept<small>do you know the term?</small></span><span class="ar"></span><span class="bx c-purple">Mechanism<small>can you explain how it works?</small></span><span class="ar"></span><span class="bx c-yellow">Trade-off<small>when is it the wrong choice?</small></span><span class="ar"></span><span class="bx c-green">Experience<small>a real example / Fabric specifics</small></span></div>
@@ -277,3 +304,17 @@ Cover the right column and test yourself.
 | Fabric item for alerts on streams? | Activator |
 | Event Hubs equivalent of a Kafka topic? | Event hub |
 | Event Hubs feature that writes events to files? | Capture |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Jumping to tools before requirements | Ask about latency, volume and correctness first. |
+| Saying 'Kafka guarantees exactly-once' with no detail | Explain idempotent producers, checkpoints and idempotent sinks. |
+| Forgetting operations | Mention lag monitoring, DLQ and replay in every design. |
+
+## Recap
+
+- Core topics: partitions/keys, consumer groups/lag, guarantees, windows/watermarks, checkpoints.
+- Design answer: requirements → ingest → process → sink → operate.
+- In Fabric: Eventstream, Eventhouse/KQL, Real-Time Dashboards, Activator, Spark Structured Streaming.

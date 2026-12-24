@@ -8,6 +8,10 @@ time: 70 min
 
 Clicking in the portal is fine for learning. In a real team, **every environment is built from code**: the storage account, its containers, the Key Vault, role assignments, the Fabric capacity and workspaces. That code lives in Git, is reviewed in pull requests and is deployed by CI/CD. That's **Infrastructure as Code (IaC)**.
 
+!!! tip "In plain words"
+    Infrastructure as Code (IaC) means describing your cloud setup in text files instead of clicking in the portal. Like a recipe, the same file always produces the same kitchen, in dev or prod. Because it's text, you can review it in a pull request, keep its history in Git and rebuild everything after a disaster. **Terraform** is the most common tool; **Bicep** is Azure's own.
+
+
 ## Why IaC?
 
 <div class="split" markdown="1">
@@ -302,6 +306,35 @@ What belongs in IaC vs elsewhere:
 | ARM / Bicep | CloudFormation / CDK | Infrastructure Manager (Terraform-based), formerly Deployment Manager |
 | Terraform `azurerm` | Terraform `aws` | Terraform `google` |
 | `what-if` | change sets | `terraform plan` |
+
+## Worked example: adding a new container through IaC
+
+A teammate asks for a new `bronze` container in dev.
+
+1. Edit `main.tf`: add an `azurerm_storage_container "bronze"` block pointing at the existing account.
+2. `terraform fmt` and `terraform validate` locally.
+3. `terraform plan -var-file=env/dev.tfvars` shows **1 to add, 0 to change, 0 to destroy**. Read it!
+4. Open a PR; CI posts the same plan as a comment; a reviewer approves.
+5. On merge, the pipeline runs `terraform apply` for dev. For prod, the same code runs with `prod.tfvars` after an approval gate.
+
+No one clicked in the portal, so dev and prod stay identical.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Clicking changes in the portal after using IaC | Portal edits cause **drift**; make every change in code, or import it. |
+| Running `apply` without reading the plan | Always read the plan, especially lines that say *destroy* or *must be replaced*. |
+| Committing `terraform.tfstate` or `.tfvars` with secrets | Keep state in a remote backend; get secrets from Key Vault or pipeline variables. |
+| Copy-pasting the whole config per environment | Use variables and modules; one codebase, many `.tfvars`. |
+
+## Recap
+
+- IaC = infrastructure in version-controlled text: repeatable, reviewable, recoverable.
+- Azure options: ARM JSON (low level), Bicep (Azure-native), Terraform (multi-cloud).
+- Terraform loop: write → `init` → `plan` → `apply`; state remembers what exists.
+- Variables + `.tfvars` per environment; never hard-code secrets.
+- Run IaC from CI/CD so every change goes through a PR.
 
 ## Practice
 

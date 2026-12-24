@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Fabric Real-Time Intelligence</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="08-streaming/13-fabric-rti-tour.html"><h1 id="tour-of-fabric-real-time-intelligence">Tour of Fabric Real-Time Intelligence</h1>
 <p><strong>Real-Time Intelligence (RTI)</strong> is the part of Microsoft Fabric for data in motion. It bundles everything you've learned so far (a broker, stream processing, a fast analytics store, dashboards and alerts) into a few managed items that share OneLake, workspaces and security with the rest of Fabric.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>Fabric <strong>Real-Time Intelligence (RTI)</strong> is a set of items that together form a complete streaming platform: <strong>Real-Time hub</strong> to discover streams, <strong>Eventstream</strong> to ingest and transform, <strong>Eventhouse/KQL database</strong> to store and query fast-moving data, <strong>Real-Time Dashboards</strong> to visualise it and <strong>Activator</strong> to trigger actions. You can build an end-to-end streaming solution with very little code.</p>
+</div>
 <p>This lesson is the map. The next three lessons go deep on Eventstream and KQL.</p>
 <h2 id="the-items-in-the-order-data-flows-through-them">The items, in the order data flows through them</h2>
 <div class="dg">
@@ -273,6 +277,44 @@
 
 <h2 id="capacity-and-cost-briefly">Capacity and cost, briefly</h2>
 <p>Everything in RTI consumes <strong>Fabric capacity units (CU)</strong>: Eventstream while running (by throughput level), Eventhouse compute while active (it can scale down when idle; a <strong>minimum consumption</strong> setting keeps it always-ready), and queries/dashboards as they run. For learning, the trial capacity is plenty. In production, watch the <strong>Capacity Metrics app</strong> and pause or right-size what you don't need.</p>
+<h2 id="worked-example-freezer-monitoring-in-rti">Worked example: freezer monitoring in RTI</h2>
+<ol>
+<li>Sensors send temperatures to an <strong>Eventstream</strong> (custom endpoint source).</li>
+<li>Eventstream filters out malformed readings and routes to an <strong>Eventhouse</strong> table <code>FreezerReadings</code>.</li>
+<li>A KQL query computes the 1-minute average per freezer.</li>
+<li>A <strong>Real-Time Dashboard</strong> tile shows the average with auto-refresh.</li>
+<li><strong>Activator</strong> rule: if a freezer's average is above −15 °C for 3 minutes, send a Teams message to the store manager.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Using a Lakehouse for second-level dashboards</td>
+<td>Eventhouse/KQL is designed for fast queries on fresh event data.</td>
+</tr>
+<tr>
+<td>Building custom alerting code</td>
+<td>Use Activator rules for conditions and actions.</td>
+</tr>
+<tr>
+<td>Forgetting retention and caching policies</td>
+<td>Set Eventhouse retention and hot-cache periods to control cost.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Real-Time hub: catalogue of streams. Eventstream: ingest + transform + route.</li>
+<li>Eventhouse: KQL databases for fast time-series queries; OneLake availability exposes tables as Delta.</li>
+<li>Real-Time Dashboards and Activator turn data into views and actions.</li>
+<li>Everything runs on your Fabric capacity CUs.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-the-item-easy">1. Pick the item <span class="tag easy">Easy</span></h4>
@@ -306,6 +348,9 @@
 <li><a href="#activator">Activator</a></li>
 <li><a href="#how-the-pieces-connect-a-typical-design">How the pieces connect: a typical design</a></li>
 <li><a href="#capacity-and-cost-briefly">Capacity and cost, briefly</a></li>
+<li><a href="#worked-example-freezer-monitoring-in-rti">Worked example: freezer monitoring in RTI</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

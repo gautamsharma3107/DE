@@ -8,6 +8,10 @@ time: 45 min
 
 **Lineage** is the family tree of your data: where each table came from, what transformed it, and everything that depends on it. On a calm day it's documentation. During an incident it's the most useful map you have, because it answers the two questions everyone asks: *"what caused this?"* and *"who else is affected?"*
 
+!!! tip "In plain words"
+    Lineage is the family tree of your data: which sources fed a table (**upstream**) and which reports and models depend on it (**downstream**). Upstream lineage finds the **root cause** of a problem; downstream lineage shows the **impact** of a change before you make it.
+
+
 ## The lineage graph
 
 Lineage is a **directed graph**. Nodes are data assets (sources, tables, views, models, reports). Edges are "this was built from that". It's the same DAG idea as orchestration (Section 4), but drawn for **data** rather than for **jobs**.
@@ -116,6 +120,32 @@ A lineage graph without owners tells you *what* is affected, not *who* to call. 
 - a **criticality** tag (does an exec dashboard depend on it?).
 
 Fabric workspaces have **contact lists**, and impact analysis can **email the contacts of every affected workspace** in one click (next lesson).
+
+## Worked example: impact analysis before a change
+
+You want to rename `silver.orders.amt` to `amount`.
+
+1. Open downstream lineage for `silver.orders`: 3 Gold tables, 1 semantic model, 4 reports, 1 ML feature pipeline.
+2. Column-level lineage shows only `gold.fact_sales` and the ML pipeline use `amt`.
+3. Plan: add `amount`, keep `amt` for two weeks, update the two consumers, then drop `amt`.
+4. Message the owners shown on each downstream item.
+
+Without lineage you'd find the consumers when they break.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Relying on people's memory for dependencies | Use automated lineage (Fabric lineage view, Purview, OpenLineage). |
+| Only table-level lineage for column changes | Use column-level lineage where available, or search code. |
+| Lineage without owners | Pair each node with an owner to know whom to tell. |
+
+## Recap
+
+- Upstream = where it came from (root cause); downstream = who uses it (impact).
+- Levels: dataset, column, job/run.
+- Captured by parsing SQL, runtime events (OpenLineage) or platform metadata.
+- Use for debugging, impact analysis, compliance and trust.
 
 ## Practice
 

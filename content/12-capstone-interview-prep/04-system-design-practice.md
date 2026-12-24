@@ -8,6 +8,33 @@ time: 90 min
 
 Six prompts of rising difficulty. For each: set a 30-minute timer, talk your design **out loud** through the 8 steps (requirements → ingestion → storage → processing → serving → orchestration → quality → security/cost), sketch the diagram, *then* open the model answer. The solutions are deliberately terse — compare structure and trade-offs, not wording.
 
+!!! tip "In plain words"
+    Practice is where the framework becomes automatic. For each prompt: set a 30-minute timer, talk through the eight steps **out loud** (recording yourself helps), sketch the diagram on paper, and only then open the model answer. Compare your structure and trade-offs, not your wording.
+
+<div class="walk" data-title="How to run one practice session" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Read the prompt</span><span class="ar hot">2 min</span><span class="bx c-green">Write requirements<small>volume · latency · users · constraints</small></span></div></div>
+<p class="say" markdown="1">Spend two minutes listing requirements and estimating numbers. Write down any assumptions.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Requirements</span><span class="ar">20 min</span><span class="bx c-yellow">Talk the 8 steps aloud<small>sketch boxes and arrows</small></span></div></div>
+<p class="say" markdown="1">Talk through ingestion, storage, processing and serving, then orchestration, quality, security and cost, while sketching.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Design</span><span class="ar">5 min</span><span class="bx c-purple">Name 2–3 trade-offs<small>'I chose X over Y because…'</small></span></div></div>
+<p class="say" markdown="1">Finish by naming trade-offs and what you'd change at 10× the scale.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Done</span><span class="ar">open</span><span class="bx c-ghost">Model answer<small>compare structure</small></span></div></div>
+<p class="say" markdown="1">Now open the model answer. Did you cover every step? Did you name the main risk it names?</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Gaps found</span><span class="ar">note</span><span class="bx c-red">Revise one lesson<small>e.g. CDC, watermarks</small></span></div></div>
+<p class="say" markdown="1">Write down each gap and revise that lesson before the next prompt.</p>
+</div>
+</div>
+
+
 <div class="q" markdown="1">
 #### 1. Hotel chain nightly reporting <span class="tag easy">Easy</span>
 40 hotels each run a local property-management system (SQL Server). Head office wants occupancy, revenue and booking-source dashboards, fresh by 7 am. ~50 MB/hotel/day.
@@ -70,3 +97,31 @@ Target = standard medallion lakehouse, but the question is **process**: (1) inve
 
 !!! tip "After each scenario"
     Score yourself on four lines: Did I extract requirements before designing? Did the latency requirement choose batch/streaming — or did a buzzword? Did I name failure modes unprompted? Did I state at least two trade-offs as "X because…, Y if…"? Four yeses = interview-ready on that scenario.
+
+## Worked example: scoring your own attempt
+
+After each prompt, score yourself 0–2 on each:
+
+| Area | 0 | 1 | 2 |
+|---|---|---|---|
+| Requirements | none | some | numbers + assumptions |
+| Data journey | gaps | complete | complete + reasons |
+| Quality/monitoring | missing | mentioned | specific checks |
+| Security/cost | missing | mentioned | specific controls |
+| Trade-offs | none | one | two or more |
+
+A score of 8+ out of 10 means you're interview-ready for that shape.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Reading the answer before trying | Attempt first; recall builds skill. |
+| Practising silently | Talk out loud; interviews are spoken. |
+| Over-engineering small problems | Fit the design to the volume and latency asked. |
+
+## Recap
+
+- 30 minutes, out loud, 8 steps, then compare.
+- Score yourself on requirements, journey, quality, security/cost and trade-offs.
+- Revise the lesson behind each gap.

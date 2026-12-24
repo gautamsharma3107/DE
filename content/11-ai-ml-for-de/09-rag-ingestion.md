@@ -8,6 +8,10 @@ time: 50 min
 
 An LLM knows a lot about the world, but nothing about **your** refund policy, **your** product manuals or **yesterday's** incident report. And it can't be retrained every time a document changes. **Retrieval-Augmented Generation (RAG)** solves this: at question time, we *retrieve* the most relevant pieces of our documents and paste them into the prompt, so the model *generates* an answer grounded in them.
 
+!!! tip "In plain words"
+    RAG (retrieval-augmented generation) lets an AI answer from **your** documents. Before any question is asked, an ingestion pipeline must load the documents, clean them, split them into chunks, embed each chunk and store the vectors with metadata. This lesson is about that pipeline, which is a classic incremental data pipeline with a vector index at the end.
+
+
 RAG has two halves. This lesson is about the half that is pure data engineering: the **ingestion pipeline** that turns a pile of documents into a clean, searchable, up-to-date index. If this half is wrong, no prompt engineering can save the answers.
 
 ## The whole picture first
@@ -160,6 +164,33 @@ The delete condition limits deletions to documents that were part of this run, s
 <div class="dg-row"><span class="bx c-grey">⏰ schedule<small>hourly / nightly</small></span><span class="ar"></span><span class="bx c-yellow">Copy activity<small>SharePoint / blob → Files</small></span><span class="ar"></span><span class="bx c-blue">📓 parse + chunk</span><span class="ar"></span><span class="bx c-purple">📓 embed changed</span><span class="ar"></span><span class="bx c-green">📓 sync index</span><span class="ar"></span><span class="bx c-red">📓 checks<small>counts, freshness</small></span></div>
 <div class="dg-cap">On failure, send a Teams alert (Section 4). Track: documents processed, chunks added/updated/deleted, embedding tokens used, docs with zero chunks, and index freshness (newest <code>last_modified</code> in the index vs in the source).</div>
 </div>
+
+## Worked example: incremental re-embedding
+
+500 help articles; 12 changed today.
+
+1. Load articles with `updated_at`; compute `content_hash` per article.
+2. Compare with yesterday's hashes in `rag.documents`: 12 changed, 1 deleted, 487 unchanged.
+3. For the 12 changed: delete their old chunks, re-chunk, embed (~60 chunks), upsert.
+4. For the deleted one: delete its chunks from the index.
+5. Log counts: 60 embedded, 1 deleted, cost ≈ 60 × tokens.
+
+Re-embedding all 500 daily would cost ~40× more for the same result.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Re-embedding everything nightly | Use hashes to process only changed documents. |
+| Chunks with no source metadata | Keep doc ID, title, URL, section and permissions on each chunk. |
+| Ignoring tables and headings when parsing | Use a parser that preserves structure; it improves retrieval. |
+
+## Recap
+
+- Load → parse/clean → chunk → embed → index, incrementally.
+- Chunk by structure with overlap; keep metadata.
+- Hash content to embed only changes; sync deletes.
+- Schedule and monitor like any pipeline.
 
 ## Practice
 

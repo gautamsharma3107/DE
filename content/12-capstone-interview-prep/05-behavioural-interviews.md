@@ -8,6 +8,33 @@ time: 50 min
 
 "Tell me about a time…" questions feel unfair to prepare for — they aren't. Behavioural rounds are a **storytelling format with a rubric**, and data engineering has a predictable set of questions. Five prepared stories cover nearly all of them.
 
+!!! tip "In plain words"
+    Behavioural questions ("Tell me about a time…") check how you work with people and problems. Answer with **STAR**: the **Situation**, your **Task**, the **Actions** *you* took and the **Result**, ideally with a number. Prepare five strong stories in advance and you can adapt them to almost any question.
+
+<div class="walk" data-title="Building one STAR answer" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Question<small>'Tell me about a time you fixed a data problem'</small></span><span class="ar hot">pick</span><span class="bx c-green">One of your 5 prepared stories</span></div></div>
+<p class="say" markdown="1">Map the question to one of your five prepared stories rather than inventing one on the spot.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">S — Situation<small>1–2 sentences of context</small></span><span class="ar"></span><span class="bx c-green">T — Task<small>what YOU were responsible for</small></span></div></div>
+<p class="say" markdown="1">Set the scene quickly, then say what you personally had to achieve.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">A — Action<small>3–4 concrete steps, 'I…'</small></span></div></div>
+<p class="say" markdown="1">Spend most of the time on actions: what you did, in order, and why.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">R — Result<small>number or clear outcome</small></span><span class="ar">+</span><span class="bx c-ghost">Lesson learned</span></div></div>
+<p class="say" markdown="1">Close with a measurable result and one sentence on what you learned.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">~2 minutes</span><span class="ar hot">stop</span><span class="bx c-blue">Invite follow-ups</span></div></div>
+<p class="say" markdown="1">Stop at about two minutes and let the interviewer dig in.</p>
+</div>
+</div>
+
+
 ## STAR, tuned for engineers
 
 <div class="dg">
@@ -47,6 +74,27 @@ Write these out before your first interview. Each should have a 90-second versio
 | "Questions for us?" | Did you think about *their* problems (always have 3 ready) |
 
 Good closing questions to ask them: "What does the on-call/incident load look like for the data team?" · "What's the messiest data problem you have right now?" · "How does the team decide between building in Fabric/Spark vs buying a tool?" — each shows you've internalised the job, not just the title.
+
+## Worked example: turning a weak answer into STAR
+
+Weak: *"Once a pipeline failed and I fixed it."*
+
+STAR:
+
+- **Situation**: Our nightly sales pipeline started loading duplicates after a source change; finance reports were 8% too high.
+- **Task**: As the pipeline owner, I had to fix the data before month-end close in 2 days.
+- **Action**: I traced lineage to a retry that appended twice, changed the load to MERGE on order_id, backfilled 10 days and added a uniqueness check that blocks Gold.
+- **Result**: Reports matched finance's ledger the next morning; no duplicate incidents in the 4 months since.
+
+Specific, owned by "I", with a measurable result.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Saying 'we' for everything | Say what **you** did; mention the team for context. |
+| No result or number | End with a measurable outcome or what you learned. |
+| Stories that are too long | Aim for about 2 minutes; let them ask follow-ups. |
 
 ## Practice
 

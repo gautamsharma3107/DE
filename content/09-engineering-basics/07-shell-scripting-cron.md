@@ -8,6 +8,10 @@ time: 70 min
 
 When you catch yourself typing the same five commands every morning, put them in a **shell script**. When it must happen every morning at 06:00 without you, schedule it with **cron**. Bash scripts are everywhere in data engineering: container entrypoints, CI steps, "download yesterday's file and load it" jobs, backup and cleanup tasks.
 
+!!! tip "In plain words"
+    A shell script is a list of commands saved in a file so you can run them again with one word. Start every script with `set -euo pipefail` so it stops at the first error instead of carrying on with broken data. **cron** runs scripts on a schedule, like an alarm clock for jobs.
+
+
 ## Your first script
 
 ```bash
@@ -210,6 +214,42 @@ Type any expression and see exactly when it fires (the same tool as in Section 4
 5. **No retries, no alerts, no dependencies.** Cron just starts things. If the download fails, nobody knows and the next step doesn't wait.
 
 That last point is why data teams graduate from cron to **orchestrators** (Section 4): Fabric pipelines with schedules, Airflow, Dagster. They use the same cron syntax for schedules but add retries, dependencies, backfills, logs and alerts. Cron remains perfect for small machine-level chores: cleanup, log rotation, a single health check.
+
+## Worked example: a nightly download script
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+DAY=${1:-$(date -d yesterday +%F)}
+OUT="/data/raw/rates_${DAY}.json"
+log() { echo "$(date '+%F %T') $*"; }
+log "Downloading rates for $DAY"
+curl -fsS "https://api.example.com/rates?date=$DAY" -o "$OUT"
+[ -s "$OUT" ] || { log "Empty file"; exit 1; }
+log "Saved $(wc -c < "$OUT") bytes"
+```
+
+Crontab line to run it at 02:15 every day:
+
+```text
+15 2 * * * /opt/etl/get_rates.sh >> /var/log/etl/rates.log 2>&1
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| No `set -euo pipefail` | Without it, a failed `curl` is ignored and later steps process garbage. |
+| Unquoted variables | Quote `"$VAR"` to survive spaces and empty values. |
+| Cron jobs with no logging | Redirect output to a log file (`>> log 2>&1`). |
+| Assuming cron has your PATH | Use full paths or set PATH at the top of the crontab. |
+
+## Recap
+
+- Shebang + `set -euo pipefail` at the top of every script.
+- Arguments `$1`, defaults `${1:-x}`, conditions `[ ]`, loops `for`/`while`.
+- Functions and `trap` for logging and cleanup.
+- Cron format: minute hour day-of-month month day-of-week.
 
 ## Practice
 

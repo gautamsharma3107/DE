@@ -8,6 +8,10 @@ time: 45 min
 
 A **feature** is a measurable fact about an entity that might help predict something. A **feature pipeline** is the scheduled job that computes those facts from raw data and stores them in a **feature table**. If you've built Gold tables, you're already 80% of the way there. This lesson covers the other 20%, which is where ML projects quietly fail: **time**.
 
+!!! tip "In plain words"
+    A feature pipeline turns raw events (orders, clicks, tickets) into the numbers a model learns from, such as "orders in the last 30 days". The golden rule is **no peeking into the future**: a feature for 1 November may only use data that existed on 1 November. The **point-in-time join** enforces that rule when building training data.
+
+
 ## From raw events to features
 
 <div class="dg">
@@ -187,6 +191,37 @@ SELECT * FROM ranked WHERE rn = 1;
 - The job is **idempotent** (re-run a date → same result) and **backfillable**.
 - **Quality checks** run after each load: row count ≈ number of active entities, null rates, value ranges (Lesson 13).
 - Training and scoring read the **same table**.
+
+## Worked example: a 30-day order count without leakage
+
+```python
+from pyspark.sql import functions as F, Window
+daily = (orders.groupBy("customer_id", F.to_date("order_ts").alias("d"))
+               .agg(F.count("*").alias("n")))
+w = (Window.partitionBy("customer_id").orderBy(F.col("d").cast("timestamp").cast("long"))
+           .rangeBetween(-29 * 86400, 0))
+features = daily.withColumn("orders_30d", F.sum("n").over(w))
+```
+
+1. Aggregate to one row per customer per day.
+2. Window covers the **current day and 29 days before**, never after.
+3. Training labels on date *T* join to the feature row with the latest `d ≤ T` (point-in-time join).
+4. Save as `features.customer_daily` with `feature_date`, so the same table serves training and scoring.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Plain joins on customer_id for training | Use point-in-time joins on (key, date ≤ label date). |
+| Computing features with today's snapshot for old labels | Store feature history by date. |
+| No documentation of feature definitions | Write each feature's definition, window and source. |
+
+## Recap
+
+- Features: counts, sums, ratios, recency, categorical encodings, embeddings.
+- No future data: windows end at the feature date.
+- Point-in-time join = latest feature row at or before the label time.
+- Batch features daily; streaming features for real-time needs.
 
 ## Practice
 

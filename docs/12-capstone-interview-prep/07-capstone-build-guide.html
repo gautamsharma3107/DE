@@ -28,6 +28,42 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🎯 Capstone &amp; Interview Prep › Capstone Project</span><span class="time">⏱ 8 h (spread over sessions)</span></div><article class="lesson" data-lesson="12-capstone-interview-prep/07-capstone-build-guide.html"><h1 id="capstone-build-guide-milestone-by-milestone">Capstone build guide, milestone by milestone</h1>
 <p>Work through the eight milestones in order; each ends with a <strong>checkpoint</strong> you can show. Code here is the skeleton — enough to unblock you, not a copy-paste solution. When you're stuck, the named lesson has the depth.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>This is the step-by-step build. Each milestone adds one layer (workspace and Bronze, robust ingestion, Silver with gates, Gold star, dashboard, orchestration, Git/CI, monitoring) and ends with a <strong>checkpoint</strong> you can show. Code here is a skeleton to unblock you; the linked lessons have the depth.</p>
+</div>
+<div class="walk" data-title="The eight milestones">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">M1 Workspace + Bronze</span><span class="ar hot"></span><span class="bx c-blue">M2 Async, resumable ingestion</span></div>
+</div>
+<p class="say">First get rows into Bronze; then make ingestion robust with retries, rate limits and resume support.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">M2</span><span class="ar">clean</span><span class="bx c-green">M3 Silver + quality gate</span></div>
+</div>
+<p class="say">Silver parses JSON into typed tables and a gate blocks bad data.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-green">M3</span><span class="ar">model</span><span class="bx c-purple">M4 Gold star</span><span class="ar">visualise</span><span class="bx c-purple">M5 Dashboard</span></div>
+</div>
+<p class="say">Build the star schema, then the Direct Lake report.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-purple">M5</span><span class="ar">schedule</span><span class="bx c-yellow">M6 Orchestration<small>pipeline + retries</small></span></div>
+</div>
+<p class="say">Schedule everything in a Fabric pipeline with dependencies and retries.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-yellow">M6</span><span class="ar">professionalise</span><span class="bx c-red">M7 Git + tests + CI</span><span class="ar">observe</span><span class="bx c-red">M8 Monitoring + README</span></div>
+</div>
+<p class="say">Connect to Git, add tests and CI, then monitoring and a README.</p>
+</div>
+</div>
 <h2 id="milestone-1-workspace-lakehouse-first-bronze-rows">Milestone 1: workspace, lakehouse, first bronze rows</h2>
 <p>Create a Fabric workspace on trial/paid capacity → New item → <strong>Lakehouse</strong> <code>lh_citypulse</code> (keep schemas enabled). In a notebook:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
@@ -136,7 +172,70 @@
 <div class="admonition tip">
 <p class="admonition-title">When something breaks</p>
 <p>Something will. Write it down when it does — the broken run, the cause, the fix. Those notes become your incident story (lesson 12.5), which is the most valuable thing the capstone produces.</p>
-</div></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="12-capstone-interview-prep/07-capstone-build-guide.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../12-capstone-interview-prep/06-capstone-overview.html">← Capstone: the end-to-end project</a><a class="next" href="../12-capstone-interview-prep/08-capstone-interview-story.html">Selling the capstone: resume, demo, stories →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</div>
+<h2 id="worked-example-a-checkpoint-log">Worked example: a checkpoint log</h2>
+<p>Keep a simple log in your README as you go:</p>
+<table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Date</th>
+<th>Checkpoint evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>2 Jan</td>
+<td>7 days × 10 cities in <code>bronze.weather_raw</code></td>
+</tr>
+<tr>
+<td>M2</td>
+<td>4 Jan</td>
+<td>Re-run skipped already-loaded days (resume works)</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>6 Jan</td>
+<td>Gate blocked a test file with null temps</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>8 Jan</td>
+<td>Star schema diagram + row counts</td>
+</tr>
+</tbody>
+</table>
+<p>This log becomes your interview timeline and proves steady progress.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hard-coding API keys or cities in code</td>
+<td>Use parameters/config tables; these APIs need no key, but keep the habit.</td>
+</tr>
+<tr>
+<td>Skipping the resume logic in M2</td>
+<td>Resumable ingestion is a strong interview talking point.</td>
+</tr>
+<tr>
+<td>No tests until the end</td>
+<td>Add a test with each milestone; M7 then just wires CI.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Eight milestones, each with a checkpoint.</li>
+<li>Robust ingestion, gated Silver, star Gold, Direct Lake report.</li>
+<li>Orchestration, Git/CI and monitoring make it production-like.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="12-capstone-interview-prep/07-capstone-build-guide.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../12-capstone-interview-prep/06-capstone-overview.html">← Capstone: the end-to-end project</a><a class="next" href="../12-capstone-interview-prep/08-capstone-interview-story.html">Selling the capstone: resume, demo, stories →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#milestone-1-workspace-lakehouse-first-bronze-rows">Milestone 1: workspace, lakehouse, first bronze rows</a></li>
 <li><a href="#milestone-2-real-ingestion-async-polite-resumable">Milestone 2: real ingestion — async, polite, resumable</a></li>
@@ -146,6 +245,9 @@
 <li><a href="#milestone-6-orchestration">Milestone 6: orchestration</a></li>
 <li><a href="#milestone-7-git-tests-ci">Milestone 7: Git + tests + CI</a></li>
 <li><a href="#milestone-8-monitoring-the-readme">Milestone 8: monitoring + the README</a></li>
+<li><a href="#worked-example-a-checkpoint-log">Worked example: a checkpoint log</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

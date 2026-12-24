@@ -8,6 +8,10 @@ time: 55 min
 
 "Is today's data there yet?" is the question your stakeholders ask most. Freshness monitoring answers it automatically, and SLAs turn "the data should be fresh" into a promise with numbers that everyone agrees on.
 
+!!! tip "In plain words"
+    Freshness answers "how old is the newest data?". It's the most important check because the most common failure is *nothing happening*: a job didn't run, a file didn't arrive. **SLI** is what you measure (minutes since last update), **SLO** is your internal target (< 6 hours, 99% of days) and **SLA** is the promise to the business, with consequences if broken.
+
+
 ## Why freshness is the most important check
 
 <div class="dg">
@@ -222,6 +226,35 @@ WHERE status = 'ERROR' AND COALESCE(prev_status, 'OK') <> 'ERROR'
 | **Soda** | `freshness(_loaded_at) < 26h` |
 | **Monte Carlo / Bigeye** | Learned automatically from the table's update history |
 | **Fabric** | Custom check (above) + Activator; MLV refresh history in the lineage view |
+
+## Worked example: a freshness check for Gold
+
+SLA: *"Sales Gold is ready by 07:00 IST every day."*
+
+```sql
+SELECT DATEDIFF(minute, MAX(_loaded_at), SYSUTCDATETIME()) AS minutes_stale
+FROM gold.fact_sales;
+```
+
+1. Run the check at **06:30 IST** (warning) and **07:00 IST** (breach).
+2. 06:30, `minutes_stale = 1,500` (about 25 h) → warn the on-call engineer: last night's load hasn't landed.
+3. 07:00, still stale → page + post in the business channel: "Sales data delayed, ETA 08:00".
+4. Record the breach in `ops.sla_results` for the monthly report.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Using `max(order_date)` when there are no orders on Sundays | Use a load timestamp (`_loaded_at`) or account for business calendars. |
+| Same threshold for every table | Set thresholds from each table's schedule and users' needs. |
+| Alerting every 5 minutes for the same breach | Deduplicate alerts; notify once, then on recovery. |
+
+## Recap
+
+- Freshness = now − last update; catches silent failures.
+- SLI (measure) → SLO (target) → SLA (promise).
+- Threshold = schedule + normal duration + buffer.
+- Warn before breach; notify consumers on breach; log results.
 
 ## Practice
 

@@ -8,6 +8,10 @@ time: 60 min
 
 Two of the cheapest checks catch a huge share of real incidents at the front door, in Bronze: **did the right amount of data arrive?** and **did its shape change?** Catch these early and the problem never reaches Silver, Gold or a dashboard.
 
+!!! tip "In plain words"
+    Two very common silent failures: the **amount** of data is wrong (half the rows, double the rows, zero rows) and the **shape** changed (a column renamed, removed or changed type). Volume checks compare today's row count with the normal range; schema checks compare today's columns with yesterday's (or a contract) and alert on differences.
+
+
 ## Part 1: Volume checks
 
 ### What volume problems look like
@@ -275,6 +279,38 @@ raw = (spark.read.schema(expected)
          .option("mode", "FAILFAST")          # error on a malformed row instead of NULLing it
          .csv("Files/landing/orders/2026-11-02/"))
 ```
+
+## Worked example: catching a renamed column
+
+Yesterday Bronze had `cust_id`; today the vendor sends `customer_id`.
+
+```python
+expected = {"order_id": "string", "cust_id": "string", "amount": "double"}
+actual = dict(spark.table("bronze_orders").dtypes)
+added   = set(actual) - set(expected)     # {'customer_id'}
+removed = set(expected) - set(actual)     # {'cust_id'}
+if removed:
+    raise ValueError(f"Breaking schema change, removed: {removed}")
+```
+
+1. Removed columns are **breaking** → fail and alert.
+2. Added columns are **non-breaking** → log and notify.
+3. Volume check also flags 0 rows in Silver's `cust_id` join, confirming the impact.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Fixed row-count thresholds | Compare with a rolling baseline (same weekday, last N weeks). |
+| Letting Delta `mergeSchema` silently accept everything | Detect and review schema changes; only auto-accept additive ones. |
+| Checking only row counts, not keys | Also check distinct keys and null rates after joins. |
+
+## Recap
+
+- Volume: compare counts with history; watch zero and double loads.
+- Schema: compare columns and types with a baseline or contract.
+- Added = usually safe; removed/renamed/type-changed = breaking.
+- Delta history and `DESCRIBE` give cheap metadata.
 
 ## Practice
 

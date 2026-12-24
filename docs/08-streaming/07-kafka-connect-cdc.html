@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Apache Kafka</span><span class="time">⏱ 55 min</span></div><article class="lesson" data-lesson="08-streaming/07-kafka-connect-cdc.html"><h1 id="kafka-connect-connectors-cdc">Kafka Connect, connectors &amp; CDC</h1>
 <p>You've written a producer and a consumer by hand. Now imagine doing that for 40 systems: Postgres, SQL Server, MongoDB, S3, Snowflake, Elasticsearch… Each needs retries, offset tracking, scaling and monitoring. <strong>Kafka Connect</strong> is a framework that does all of that for you: you write a small <strong>JSON config</strong> instead of code.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p><strong>Kafka Connect</strong> moves data in and out of Kafka without you writing producer/consumer code: a <em>source</em> connector reads from a system into Kafka, a <em>sink</em> connector writes from Kafka to a system. <strong>Change Data Capture (CDC)</strong> is a special source that reads a database's transaction log, so every insert, update and delete becomes an event, without slowing the database with queries.</p>
+</div>
 <h2 id="source-and-sink-connectors">Source and sink connectors</h2>
 <div class="dg">
 <div class="dg-title">Kafka Connect moves data in and out of Kafka without code</div>
@@ -248,6 +252,45 @@ curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </spa
 <p class="admonition-title">Mirroring vs CDC stream: which one?</p>
 <p>If you just want an up-to-date <strong>copy</strong> of a database in OneLake to query, use <strong>Mirroring</strong>. If you want to <strong>react to individual changes</strong> (alert when an order is cancelled, enrich and route events, keep the full history of changes), use an <strong>Eventstream CDC source</strong>.</p>
 </div>
+<h2 id="worked-example-cdc-from-sql-server-to-a-lakehouse">Worked example: CDC from SQL Server to a lakehouse</h2>
+<p>Goal: keep <code>silver.customers</code> in sync with an operational SQL Server table.</p>
+<ol>
+<li>Enable CDC on the table in SQL Server.</li>
+<li>Debezium SQL Server source connector publishes change events (<code>op = c/u/d</code>, <code>before</code>, <code>after</code>) to topic <code>sqlsrv.dbo.customers</code>.</li>
+<li>A Spark stream reads the topic and uses <code>foreachBatch</code> + <strong>MERGE</strong> into <code>silver.customers</code>: insert on <code>c</code>, update on <code>u</code>, delete (or soft-delete) on <code>d</code>.</li>
+<li>Keep the raw events in Bronze for audit and replay.</li>
+</ol>
+<p>In Fabric, <strong>Mirroring</strong> or Eventstream's CDC sources can replace steps 1–3 for supported databases with no code.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Polling tables with <code>SELECT * WHERE updated_at &gt; ...</code> and calling it CDC</td>
+<td>Query-based capture misses deletes and hard updates; log-based CDC sees everything.</td>
+</tr>
+<tr>
+<td>Appending CDC events to Silver</td>
+<td>Apply them with MERGE on the primary key, in order.</td>
+</tr>
+<tr>
+<td>No dead-letter queue on sinks</td>
+<td>Configure <code>errors.tolerance</code> + DLQ so one bad record doesn't stop the connector.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Source connectors bring data into Kafka; sink connectors push it out.</li>
+<li>Log-based CDC (Debezium) turns inserts/updates/deletes into events.</li>
+<li>Apply CDC with MERGE on keys; keep raw changes for replay.</li>
+<li>Fabric alternatives: Mirroring, Eventstream CDC sources, Copy job.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-source-or-sink-easy">1. Source or sink? <span class="tag easy">Easy</span></h4>
@@ -292,6 +335,9 @@ curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </spa
 <li><a href="#example-a-sink-connector-with-a-dead-letter-queue">Example: a sink connector with a dead-letter queue</a></li>
 <li><a href="#change-data-capture-cdc">Change Data Capture (CDC)</a></li>
 <li><a href="#kafka-connect-vs-fabric">Kafka Connect vs Fabric</a></li>
+<li><a href="#worked-example-cdc-from-sql-server-to-a-lakehouse">Worked example: CDC from SQL Server to a lakehouse</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

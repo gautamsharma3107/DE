@@ -8,6 +8,10 @@ time: 3–4 hours
 
 Time to put the whole section together. You'll build a small but real **metadata-driven data quality framework** in a Fabric Lakehouse: rules live in a table (not in code), one notebook runs every rule for any table, results are stored, a quality gate stops bad data before Gold, freshness and volume are monitored, a dashboard shows health, and Activator alerts the owner.
 
+!!! tip "In plain words"
+    In this project you build a reusable data-quality framework in Fabric: rules stored in a table (not hard-coded), a rule engine notebook that runs them, gate notebooks that stop the pipeline on blocking failures, metrics for anomaly detection, a Power BI health report and Activator alerts. You finish by deliberately breaking data to prove it works.
+
+
 It's exactly the kind of thing you can describe in an interview as *"I built our data quality framework"*, so keep notes as you go.
 
 ## What you'll build
@@ -299,6 +303,35 @@ Write down what happened for each. That list is your evidence in an interview.
 - [ ] A dashboard shows health at a glance and trends over time.
 - [ ] Alerts go to an owner, fire once per problem, and include what, impact and a link.
 - [ ] You've broken it on purpose and every break was caught.
+
+## Worked example: adding a new rule without code changes
+
+A new requirement: `silver.orders.currency` must be INR, USD or EUR.
+
+1. Insert one row into `dq_rules`:
+
+| rule_id | table | column | check | params | severity |
+|---|---|---|---|---|---|
+| R017 | silver.orders | currency | in_set | INR,USD,EUR | blocking |
+
+2. Next pipeline run: the rule engine reads `dq_rules`, builds the check and runs it.
+3. A test row with `currency = 'GBP'` fails R017 → gate raises → Gold not refreshed → Activator alert.
+4. No notebook was edited; that's the point of a rules-driven framework.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Hard-coding rules in notebooks | Store rules as data so adding one is an insert, not a code change. |
+| Not testing the framework by breaking data | Inject nulls, duplicates and stale data to prove each gate works. |
+| No history of results | Write every run to `dq_results` for trends and anomaly detection. |
+
+## Recap
+
+- Rules table → rule engine → gate notebooks → pipeline.
+- Results to Delta tables for reports and anomaly metrics.
+- Activator alerts on failures and SLA breaches.
+- Prove it works by deliberately breaking things.
 
 ## Practice
 

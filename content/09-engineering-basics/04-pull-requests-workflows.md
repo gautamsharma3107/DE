@@ -8,6 +8,33 @@ time: 70 min
 
 Git on your laptop saves *your* history. A team needs more: a place to **propose** a change, let a colleague **review** it, let automation **test** it, and only then **merge** it. That's a **pull request** (GitHub's name) or **merge request** (GitLab's name). Azure DevOps also calls it a pull request.
 
+!!! tip "In plain words"
+    A pull request (PR) is a request to merge your branch, plus a conversation about it. Teammates review the code, CI runs tests, and only when both are happy does the change go in. **Branch protection** makes these rules automatic, and Fabric's **Git integration** connects workspaces to branches so notebook and pipeline changes go through the same review.
+
+<div class="walk" data-title="The life of a pull request" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Your branch<small>fix/null-discount</small></span><span class="ar hot">open PR</span><span class="bx c-green">Pull request<small>description: what, why, how tested</small></span></div></div>
+<p class="say" markdown="1">You push your branch and open a PR with a clear description: what changed, why, how you tested it and any risk.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">PR</span><span class="ar">triggers</span><span class="bx c-yellow">CI checks<small>lint · tests · build</small></span></div></div>
+<p class="say" markdown="1">CI runs automatically. Red checks block merging until fixed.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">PR</span><span class="ar">request</span><span class="bx c-purple">Reviewer<small>comments, suggestions</small></span></div></div>
+<p class="say" markdown="1">A reviewer reads the diff and comments. You reply, push fixes, and the PR updates.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-ghost">Branch protection</span><span class="ar">requires</span><span class="bx c-green">1 approval + green CI</span></div></div>
+<p class="say" markdown="1">Branch protection on `main` enforces the rules: required reviews, passing checks, no direct pushes.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Approved + green</span><span class="ar hot">squash merge</span><span class="bx c-blue">main</span><span class="ar">deploy</span><span class="bx c-purple">Fabric Dev workspace</span></div></div>
+<p class="say" markdown="1">The PR merges (often squashed into one commit) and the change flows to the Dev workspace via Git integration.</p>
+</div>
+</div>
+
+
 This lesson covers PRs and code review, the branching strategies teams use (GitHub Flow, Git Flow, trunk-based), branch protection, and how all of it works with a **Microsoft Fabric workspace connected to Git**.
 
 ## Anatomy of a pull request
@@ -190,6 +217,41 @@ Good for bulk edits, refactoring and reviewing, but you can't *run* notebooks lo
 ### Conflicts in Fabric
 
 If the same item changed in the workspace **and** in the branch, Fabric marks it **Conflict**. You can resolve in the UI by choosing the workspace version or the Git version, or, for anything non-trivial, branch out, resolve in Git with the normal conflict process (Lesson 3), and update the workspace.
+
+## Worked example: a good PR description
+
+```markdown
+## What
+Keep orders with null discount in silver.orders (treat as 0).
+
+## Why
+~2% of orders were silently dropped since 12 Dec (ticket DATA-231).
+
+## How I tested
+- New unit test test_null_discount_kept
+- Ran on Dev: silver row count now matches bronze (48,210 = 48,210)
+
+## Risk / rollout
+Low. Backfill 12–24 Dec after merge.
+```
+
+A reviewer can approve this in minutes because every question is already answered.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Huge PRs touching 40 files | Keep PRs small and focused; split refactors from features. |
+| Empty PR descriptions | Write what, why, how tested and risk. |
+| Taking review comments personally | Reviews are about the code; ask questions and explain choices. |
+| Pushing directly to main | Protect main: require PRs, approvals and passing checks. |
+
+## Recap
+
+- PR = branch + description + review + checks.
+- Branch protection automates the rules.
+- Strategies: trunk-based (short branches, main always releasable) or GitFlow (more branches, slower).
+- Fabric Git integration syncs workspace items with a branch (Azure DevOps or GitHub).
 
 ## Practice
 

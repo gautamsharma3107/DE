@@ -8,6 +8,10 @@ time: 75 min
 
 Time to write real code. You'll run Kafka on your laptop, write a **producer** that sends order events, and a **consumer** that reads them safely. Then you'll point the exact same code at **Fabric Eventstream**, because Eventstream's custom endpoint speaks Kafka.
 
+!!! tip "In plain words"
+    A **producer** is code that sends events; a **consumer** is code that reads them in a loop. With the `confluent-kafka` Python library, the producer buffers messages and sends them in batches, calling you back when each is safely stored. The consumer repeatedly calls `poll()`, processes what it got and commits its position. The same code works against Fabric Eventstream's Kafka endpoint by changing the connection settings.
+
+
 We use **`confluent-kafka`**, the most widely used Python client (it wraps the fast C library `librdkafka`). The config names you'll learn are the same in Java, Go and every other Kafka client.
 
 ## Step 0: run Kafka locally
@@ -264,6 +268,43 @@ That's the payoff of learning Kafka properly: the code doesn't care whether the 
 | `MSG_SIZE_TOO_LARGE` | Message over the broker limit (1 MB default; Event Hubs 1 MB). Store big payloads in OneLake and send a reference |
 | Consumer gets nothing | `auto.offset.reset=latest` on a new group, or a different `group.id` already consumed it |
 | Messages out of order | No key, or ordering across partitions assumed |
+
+## Worked example: a safe producer configuration
+
+You need no lost and no duplicated writes from your producer:
+
+```python
+from confluent_kafka import Producer
+p = Producer({
+    "bootstrap.servers": "localhost:9092",
+    "acks": "all",                 # wait for all in-sync replicas
+    "enable.idempotence": True,    # retries don't create duplicates
+    "linger.ms": 20,               # small wait to batch messages
+    "compression.type": "lz4",
+})
+def done(err, msg):
+    if err: print("FAILED", err)
+p.produce("orders", key="C42", value='{"order_id": 1}', on_delivery=done)
+p.flush()   # don't exit before the buffer is sent
+```
+
+Each setting maps to a guarantee: `acks=all` (durability), idempotence (no duplicates from retries), `flush()` (nothing left in memory).
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Forgetting `flush()` before the script exits | Buffered messages are lost; always flush or poll for callbacks. |
+| Never calling `poll()` on the producer | Delivery callbacks only run when you poll; call `p.poll(0)` in loops. |
+| Processing for minutes inside the consumer loop | The group thinks you died and rebalances; keep work short or hand off. |
+| Not closing the consumer | Call `consumer.close()` so the group rebalances cleanly and offsets are committed. |
+
+## Recap
+
+- Producer: `produce()` buffers, background thread sends, callback confirms.
+- Consumer: `subscribe()` → loop `poll()` → process → commit.
+- `acks=all` + idempotence for safe production.
+- Switching to Fabric/Event Hubs = new bootstrap server + SASL settings.
 
 ## Practice
 
