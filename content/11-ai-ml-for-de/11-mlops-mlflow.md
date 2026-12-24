@@ -8,6 +8,10 @@ time: 50 min
 
 **MLOps** is DevOps for machine learning: the practices and tools that take a model from "works in a data scientist's notebook" to "runs reliably in production, is retrained safely, and can be audited". A large part of MLOps is just good data engineering applied to models: orchestration, versioning, testing, monitoring.
 
+!!! note "In plain words"
+    MLOps is DevOps for models: track every training run, version models, deploy them safely and retrain when data changes. **MLflow** is the standard tool, and it's built into Fabric: **experiments** record parameters, metrics and artifacts for each run; the **model registry** stores versioned models you can load for scoring.
+
+
 ## Why models need their own "ops"
 
 Ordinary code changes only when someone edits it. A model can go bad **without anyone touching it**, because the world (and therefore the data) changes. So an ML system has three things that change, not one.
@@ -168,6 +172,37 @@ if problems:
 | **New data volume** | Retrain after N new labelled rows | Growing products |
 
 Whatever the trigger, the **gates** stay: validate data, compare with the champion, promote only if better.
+
+## Worked example: tracking a training run in Fabric
+
+```python
+import mlflow
+mlflow.set_experiment("churn-model")
+with mlflow.start_run():
+    mlflow.log_param("training_table_version", 42)
+    model = train(X_train, y_train)
+    mlflow.log_metric("auc_valid", 0.87)
+    mlflow.sklearn.log_model(model, "model", registered_model_name="churn-model")
+```
+
+1. The run appears in the Fabric **experiment** item with params and metrics.
+2. A new version of the **ML model** item `churn-model` is registered.
+3. Compare runs side by side; promote the best version for batch scoring.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Training in a notebook with no tracking | Log every run with MLflow. |
+| Not recording data versions | Log the Delta version or dataset hash. |
+| Retraining on a fixed calendar regardless of drift | Combine schedule with drift and performance triggers. |
+
+## Recap
+
+- Lifecycle: data → train → evaluate → register → deploy → monitor → retrain.
+- MLflow: experiments, runs, params, metrics, artifacts, model registry.
+- Orchestrate training like any pipeline.
+- Retrain on schedule, drift or performance drop.
 
 ## Practice
 

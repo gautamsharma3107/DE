@@ -8,6 +8,20 @@ time: 60 min
 
 Documentation is how your work survives your absence. A pipeline nobody understands gets rewritten (expensive) or left alone until it breaks (more expensive). Data teams need a few specific kinds of docs, each answering a different person's question:
 
+<div class="dg">
+<div class="dg-title">Who reads what</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-blue">New teammate<small>"How do I run this?"</small></span><span class="ar ar-down"></span><span class="bx c-ghost">README</span></div>
+<div class="dg-col"><span class="bx c-purple">Developer changing code<small>"What does this function do?"</small></span><span class="ar ar-down"></span><span class="bx c-ghost">Docstrings, type hints, comments</span></div>
+<div class="dg-col"><span class="bx c-green">Analyst / BI developer<small>"What does this column mean?"</small></span><span class="ar ar-down"></span><span class="bx c-ghost">Data dictionary, lineage, catalog descriptions</span></div>
+<div class="dg-col"><span class="bx c-yellow">Future architect<small>"Why is it built this way?"</small></span><span class="ar ar-down"></span><span class="bx c-ghost">Architecture Decision Records</span></div>
+<div class="dg-col"><span class="bx c-red">On-call engineer, 3 a.m.<small>"It failed. What now?"</small></span><span class="ar ar-down"></span><span class="bx c-ghost">Runbook</span></div>
+</div>
+</div>
+
+**Docs-as-code:** keep these as Markdown files **in the Git repo**, next to the code. They're reviewed in the same PRs, versioned with the code, and can't drift into an outdated wiki nobody owns.
+
+
 !!! note "In plain words"
     Documentation is a letter to your future self and new teammates. A **README** explains what the project does and how to run it; **docstrings** explain functions; a **data dictionary** explains every table and column; **ADRs** (Architecture Decision Records) explain why big choices were made. Good docs make you look senior in interviews and save hours every week.
 
@@ -33,20 +47,6 @@ Documentation is how your work survives your absence. A pipeline nobody understa
 <p class="say" markdown="1">Keep docs in the same repo and update them in the same PR as the code.</p>
 </div>
 </div>
-
-
-<div class="dg">
-<div class="dg-title">Who reads what</div>
-<div class="dg-row top">
-<div class="dg-col"><span class="bx c-blue">New teammate<small>"How do I run this?"</small></span><span class="ar ar-down"></span><span class="bx c-ghost">README</span></div>
-<div class="dg-col"><span class="bx c-purple">Developer changing code<small>"What does this function do?"</small></span><span class="ar ar-down"></span><span class="bx c-ghost">Docstrings, type hints, comments</span></div>
-<div class="dg-col"><span class="bx c-green">Analyst / BI developer<small>"What does this column mean?"</small></span><span class="ar ar-down"></span><span class="bx c-ghost">Data dictionary, lineage, catalog descriptions</span></div>
-<div class="dg-col"><span class="bx c-yellow">Future architect<small>"Why is it built this way?"</small></span><span class="ar ar-down"></span><span class="bx c-ghost">Architecture Decision Records</span></div>
-<div class="dg-col"><span class="bx c-red">On-call engineer, 3 a.m.<small>"It failed. What now?"</small></span><span class="ar ar-down"></span><span class="bx c-ghost">Runbook</span></div>
-</div>
-</div>
-
-**Docs-as-code:** keep these as Markdown files **in the Git repo**, next to the code. They're reviewed in the same PRs, versioned with the code, and can't drift into an outdated wiki nobody owns.
 
 ## 1. The README
 

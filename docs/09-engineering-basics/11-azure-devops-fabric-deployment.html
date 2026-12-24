@@ -28,15 +28,15 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🛠️ Engineering Basics › CI/CD and testing</span><span class="time">⏱ 85 min</span></div><article class="lesson" data-lesson="09-engineering-basics/11-azure-devops-fabric-deployment.html"><h1 id="azure-devops-pipelines-and-fabric-deployment-dev-test-prod">Azure DevOps pipelines and Fabric deployment (Dev → Test → Prod)</h1>
 <p>Many companies that use Microsoft Fabric also use <strong>Azure DevOps</strong>: <em>Azure Repos</em> for Git, <em>Azure Boards</em> for tickets, and <em>Azure Pipelines</em> for CI/CD. This lesson shows how to move Fabric items safely from <strong>Dev → Test → Prod</strong>, using:</p>
-<div class="admonition note">
-<p class="admonition-title">In plain words</p>
-<p>Real teams keep at least three Fabric workspaces: <strong>Dev</strong> for building, <strong>Test</strong> for checking and <strong>Prod</strong> for users. Moving changes between them is called deployment. You can use Fabric's built-in <strong>deployment pipelines</strong> (click-based, with rules for connections) or a <strong>Git-based</strong> approach with Azure Pipelines or GitHub Actions using <code>fabric-cicd</code>. Either way, nobody edits Prod by hand.</p>
-</div>
 <ol>
 <li><strong>Fabric deployment pipelines</strong>: Fabric's built-in, click-based promotion between workspaces.</li>
 <li><strong>Azure Pipelines</strong> (YAML): code-first CI/CD, often running the <strong>fabric-cicd</strong> library.</li>
 <li><strong>Variable libraries / parameter files / deployment rules</strong>: so each environment points at <em>its own</em> lakehouse, database and settings.</li>
 </ol>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Real teams keep at least three Fabric workspaces: <strong>Dev</strong> for building, <strong>Test</strong> for checking and <strong>Prod</strong> for users. Moving changes between them is called deployment. You can use Fabric's built-in <strong>deployment pipelines</strong> (click-based, with rules for connections) or a <strong>Git-based</strong> approach with Azure Pipelines or GitHub Actions using <code>fabric-cicd</code>. Either way, nobody edits Prod by hand.</p>
+</div>
 <h2 id="why-separate-environments">Why separate environments?</h2>
 <div class="dg">
 <div class="dg-title">Three workspaces, three purposes</div>

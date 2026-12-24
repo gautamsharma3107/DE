@@ -28,6 +28,42 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🎯 Capstone &amp; Interview Prep › System Design Interviews</span><span class="time">⏱ 75 min</span></div><article class="lesson" data-lesson="12-capstone-interview-prep/03-system-design-worked-examples.html"><h1 id="worked-designs-four-pipelines-end-to-end">Worked designs: four pipelines, end to end</h1>
 <p>The framework, applied. Four scenarios that between them cover ~80% of real "design a pipeline" interviews. For each: requirements, the diagram, the step-by-step reasoning, and the trade-offs a strong candidate says out loud.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Most data-engineering design questions are variations of four shapes: a <strong>daily batch</strong> analytics platform, a <strong>real-time streaming</strong> feed, an <strong>API integration</strong> with partners, and <strong>database replication with CDC</strong>. Learn these four designs well and you can adapt one to almost any prompt.</p>
+</div>
+<div class="walk" data-title="Recognise the shape, then reuse the design">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-blue">Prompt<small>'Partner sends us files nightly'</small></span><span class="ar hot">key signals</span><span class="bx c-ghost">Latency? Source type? Change pattern?</span></div>
+</div>
+<p class="say">Listen for three signals: how fresh the data must be, what kind of source it is, and how changes arrive.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-ghost">Daily, files or DB extracts</span><span class="ar"></span><span class="bx c-green">Design 1<small>Daily batch analytics</small></span></div>
+</div>
+<p class="say">Daily freshness from files or extracts → the classic <strong>batch</strong> medallion design.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-ghost">Seconds, events/clicks</span><span class="ar"></span><span class="bx c-yellow">Design 2<small>Real-time streaming</small></span></div>
+</div>
+<p class="say">Seconds of latency from event sources → the <strong>streaming</strong> design with a hot and a cold path.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-ghost">External REST APIs</span><span class="ar"></span><span class="bx c-purple">Design 3<small>API ingestion</small></span></div>
+</div>
+<p class="say">Third-party APIs with paging and rate limits → the <strong>API ingestion</strong> design.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx c-ghost">Keep a copy of an OLTP DB in sync</span><span class="ar"></span><span class="bx c-red">Design 4<small>CDC replication</small></span></div>
+</div>
+<p class="say">Inserts, updates and deletes from an operational database → the <strong>CDC</strong> design (or Fabric Mirroring).</p>
+</div>
+</div>
 <h2 id="design-1-daily-e-commerce-analytics-the-classic-batch">Design 1: Daily e-commerce analytics (the classic batch)</h2>
 <p><strong>Prompt:</strong> "We're an online shop. Orders live in Azure SQL, product data in an ERP API, clickstream lands as files. Leadership wants dashboards, fresh daily, 8 am."</p>
 <p><strong>Requirements extracted:</strong> ~5 GB/day growing; latency = daily (batch!); 3 source types; consumers = BI.</p>
@@ -72,6 +108,38 @@
 <div class="dg-cap">Interviews feel infinite; the middle of your answer is the same every time. Master the edges.</div>
 </div>
 
+<h2 id="worked-example-adapting-a-shape-to-a-new-prompt">Worked example: adapting a shape to a new prompt</h2>
+<p>New prompt: <em>"Ingest data from 15 SaaS tools (HubSpot, Stripe, Zendesk…) into a warehouse for marketing analytics."</em></p>
+<ol>
+<li>Recognise the shape: <strong>API partner ingestion</strong> (Design 3).</li>
+<li>Reuse its pieces: metadata-driven ingestion, incremental cursors per source, rate-limit handling, raw JSON to Bronze.</li>
+<li>Adapt: many sources → consider a managed connector tool or Fabric Copy job connectors where available; custom notebooks only for the rest.</li>
+<li>Add marketing-specific Gold: attribution fact table, conformed customer dimension.</li>
+<li>Mention the trade-off: buy connectors (faster, licence cost) vs build (control, maintenance).</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Memorising designs word for word</td>
+<td>Learn the shape and the reasons, then adapt.</td>
+</tr>
+<tr>
+<td>Using streaming for everything</td>
+<td>Match latency to the requirement; batch is often correct.</td>
+</tr>
+<tr>
+<td>Ignoring backfills and reruns</td>
+<td>Explain how you'd reload history safely (idempotent MERGE).</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-adapt-design-1-medium">1. Adapt design 1 <span class="tag medium">Medium</span></h4>
@@ -109,6 +177,8 @@
 <li><a href="#design-3-api-partner-ingestion-the-integration-one">Design 3: API partner ingestion (the integration one)</a></li>
 <li><a href="#design-4-database-replication-with-cdc-the-sync-one">Design 4: Database replication with CDC (the sync one)</a></li>
 <li><a href="#the-pattern-across-all-four">The pattern across all four</a></li>
+<li><a href="#worked-example-adapting-a-shape-to-a-new-prompt">Worked example: adapting a shape to a new prompt</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

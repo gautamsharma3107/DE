@@ -8,14 +8,14 @@ time: 70 min
 
 Lesson 5 taught you to move around and read files. This lesson covers the four things that cause most "it doesn't work on the server" problems:
 
-!!! note "In plain words"
-    Every file in Linux has an **owner**, a **group** and permission bits saying who may **read**, **write** or **execute** it. Every running program is a **process** with an ID you can inspect and stop. **Environment variables** pass settings to programs, and **SSH** lets you log in to remote servers securely with keys instead of passwords.
-
-
 1. **Permissions:** "Permission denied" when running a script or reading a file.
 2. **Processes:** a job that hangs, eats all memory, or must keep running after you log out.
 3. **Environment variables:** where configuration and secrets come from.
 4. **SSH:** how you securely log in to remote machines and how Git authenticates.
+
+
+!!! note "In plain words"
+    Every file in Linux has an **owner**, a **group** and permission bits saying who may **read**, **write** or **execute** it. Every running program is a **process** with an ID you can inspect and stop. **Environment variables** pass settings to programs, and **SSH** lets you log in to remote servers securely with keys instead of passwords.
 
 ## Users and groups
 

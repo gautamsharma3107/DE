@@ -8,10 +8,6 @@ time: 70 min
 
 Code is read far more often than it's written. A pipeline you wrote in a hurry today will be debugged by someone else (or a sleepy you) at 2 a.m. in six months. Four cheap tools make code easier to read and catch bugs **before** it runs:
 
-!!! note "In plain words"
-    Code quality tools are spell-checkers for code. A **formatter** (ruff format, Black) makes every file look the same so reviews focus on logic. A **linter** (ruff) spots bugs and bad habits. **Type hints** say what each function expects. **pre-commit** runs all of these automatically before each commit, so quality never depends on remembering.
-
-
 <div class="dg">
 <div class="dg-title">Four tools, four jobs</div>
 <div class="dg-row top">
@@ -21,6 +17,10 @@ Code is read far more often than it's written. A pipeline you wrote in a hurry t
 <div class="dg-col"><span class="bx c-green">pre-commit<small>git hook manager</small></span><small>Runs all of the above<br>automatically on every<br>git commit.</small></div>
 </div>
 </div>
+
+
+!!! note "In plain words"
+    Code quality tools are spell-checkers for code. A **formatter** (ruff format, Black) makes every file look the same so reviews focus on logic. A **linter** (ruff) spots bugs and bad habits. **Type hints** say what each function expects. **pre-commit** runs all of these automatically before each commit, so quality never depends on remembering.
 
 ## Formatting: let a machine decide
 

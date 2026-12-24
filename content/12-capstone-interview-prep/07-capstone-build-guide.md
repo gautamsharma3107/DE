@@ -8,6 +8,33 @@ time: 8 h (spread over sessions)
 
 Work through the eight milestones in order; each ends with a **checkpoint** you can show. Code here is the skeleton — enough to unblock you, not a copy-paste solution. When you're stuck, the named lesson has the depth.
 
+!!! note "In plain words"
+    This is the step-by-step build. Each milestone adds one layer (workspace and Bronze, robust ingestion, Silver with gates, Gold star, dashboard, orchestration, Git/CI, monitoring) and ends with a **checkpoint** you can show. Code here is a skeleton to unblock you; the linked lessons have the depth.
+
+<div class="walk" data-title="The eight milestones" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">M1 Workspace + Bronze</span><span class="ar hot"></span><span class="bx c-blue">M2 Async, resumable ingestion</span></div></div>
+<p class="say" markdown="1">First get rows into Bronze; then make ingestion robust with retries, rate limits and resume support.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">M2</span><span class="ar">clean</span><span class="bx c-green">M3 Silver + quality gate</span></div></div>
+<p class="say" markdown="1">Silver parses JSON into typed tables and a gate blocks bad data.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">M3</span><span class="ar">model</span><span class="bx c-purple">M4 Gold star</span><span class="ar">visualise</span><span class="bx c-purple">M5 Dashboard</span></div></div>
+<p class="say" markdown="1">Build the star schema, then the Direct Lake report.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">M5</span><span class="ar">schedule</span><span class="bx c-yellow">M6 Orchestration<small>pipeline + retries</small></span></div></div>
+<p class="say" markdown="1">Schedule everything in a Fabric pipeline with dependencies and retries.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">M6</span><span class="ar">professionalise</span><span class="bx c-red">M7 Git + tests + CI</span><span class="ar">observe</span><span class="bx c-red">M8 Monitoring + README</span></div></div>
+<p class="say" markdown="1">Connect to Git, add tests and CI, then monitoring and a README.</p>
+</div>
+</div>
+
+
 ## Milestone 1: workspace, lakehouse, first bronze rows
 
 Create a Fabric workspace on trial/paid capacity → New item → **Lakehouse** `lh_citypulse` (keep schemas enabled). In a notebook:
@@ -145,3 +172,30 @@ Add a small `monitor` notebook at the end of the pipeline: freshness (max loaded
 
 !!! tip "When something breaks"
     Something will. Write it down when it does — the broken run, the cause, the fix. Those notes become your incident story (lesson 12.5), which is the most valuable thing the capstone produces.
+
+## Worked example: a checkpoint log
+
+Keep a simple log in your README as you go:
+
+| Milestone | Date | Checkpoint evidence |
+|---|---|---|
+| M1 | 2 Jan | 7 days × 10 cities in `bronze.weather_raw` |
+| M2 | 4 Jan | Re-run skipped already-loaded days (resume works) |
+| M3 | 6 Jan | Gate blocked a test file with null temps |
+| M4 | 8 Jan | Star schema diagram + row counts |
+
+This log becomes your interview timeline and proves steady progress.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Hard-coding API keys or cities in code | Use parameters/config tables; these APIs need no key, but keep the habit. |
+| Skipping the resume logic in M2 | Resumable ingestion is a strong interview talking point. |
+| No tests until the end | Add a test with each milestone; M7 then just wires CI. |
+
+## Recap
+
+- Eight milestones, each with a checkpoint.
+- Robust ingestion, gated Silver, star Gold, Direct Lake report.
+- Orchestration, Git/CI and monitoring make it production-like.

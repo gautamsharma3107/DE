@@ -8,6 +8,10 @@ time: 40 min
 
 A trained model sitting in a registry earns nothing. It earns its keep when its predictions reach a person or a system: a list of at-risk customers in the CRM, a fraud flag before a payment is approved, a product recommendation on a web page. Getting predictions there is called **serving** or **inference**, and choosing the right style is a design decision you'll make again and again.
 
+!!! note "In plain words"
+    Serving means getting predictions to where they're used. **Batch** scores a whole table on a schedule (cheapest, simplest, and in Fabric just `PREDICT`). **Streaming** scores events as they arrive. **Real-time** endpoints answer an API call in milliseconds. Whatever the mode, log every prediction so you can measure accuracy later.
+
+
 ## Three ways to serve predictions
 
 <div class="dg">
@@ -163,6 +167,35 @@ GROUP BY s.model_version;
 ```
 
 That query is model monitoring, and it's just a join you could write in Section 2.
+
+## Worked example: daily batch scoring with PREDICT
+
+```python
+from synapse.ml.predict import MLFlowTransformer
+model = MLFlowTransformer(input_cols=feature_cols, output_col="churn_score",
+                          model_name="churn-model", model_version=7)
+scored = model.transform(spark.table("features.customer_today"))
+scored.write.mode("overwrite").saveAsTable("gold.churn_scores")
+```
+
+1. Runs after the feature pipeline each morning.
+2. CRM reads `gold.churn_scores` to plan calls.
+3. A month later, join scores with actual cancellations to measure real precision.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Building a real-time API when daily scores suffice | Choose batch unless decisions happen within seconds. |
+| Not logging predictions | Store inputs, scores and model version for monitoring and audits. |
+| Unpinned model versions in production | Reference an explicit version and promote deliberately. |
+
+## Recap
+
+- Batch (scheduled tables), streaming (events), real-time (APIs).
+- Fabric batch: PREDICT / MLFlowTransformer on Spark.
+- Log predictions to close the feedback loop.
+- LLMs are served via APIs; treat them as external services.
 
 ## Practice
 

@@ -8,14 +8,14 @@ time: 60 min
 
 In batch you write `GROUP BY day`. In streaming, the data never ends, so "group everything" can never finish. Instead you group by **windows of time**. To do that correctly you need to answer two questions that batch never asks:
 
-!!! note "In plain words"
-    Events carry the time they **happened** (event time), but they may **arrive** late (processing time), like a postcard posted on Monday arriving Thursday. **Windows** group endless events into time buckets (tumbling, hopping, sliding, session). A **watermark** says "I'll wait this long for late events, then close the window and forget its state".
-
-
 1. **Which time?** When the event happened, or when it reached you?
 2. **How long do you wait** for stragglers before declaring a window's answer final?
 
 This lesson answers both, with animations. The ideas apply identically to Spark, Eventstream, Flink, Kafka Streams and KQL.
+
+
+!!! note "In plain words"
+    Events carry the time they **happened** (event time), but they may **arrive** late (processing time), like a postcard posted on Monday arriving Thursday. **Windows** group endless events into time buckets (tumbling, hopping, sliding, session). A **watermark** says "I'll wait this long for late events, then close the window and forget its state".
 
 ## Event time vs processing time
 

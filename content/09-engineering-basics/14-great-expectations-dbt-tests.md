@@ -8,6 +8,20 @@ time: 80 min
 
 In Lesson 13 you wrote data quality checks by hand. That works, but every team ends up reinventing the same things: a list of rules, a way to run them, a results format, a report. Two tools are named in job descriptions again and again because they standardise exactly this:
 
+- **Great Expectations (GX)**: a Python library where rules are called **expectations**. Works on pandas, Spark and SQL data. Fits naturally in **Fabric notebooks**.
+- **dbt tests**: if your transformations are SQL models built with **dbt**, tests are declared in YAML right next to the model. Fits **Fabric Warehouse** (and Lakehouse SQL via Spark adapters).
+
+<div class="dg">
+<div class="dg-title">Same rule, three ways</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-grey">Hand-written (Lesson 13)</span><small>df.groupBy("order_id").count()<br>.filter("count &gt; 1")</small></div>
+<div class="dg-col"><span class="bx c-blue">Great Expectations</span><small>ExpectColumnValuesToBeUnique(<br>column="order_id")</small></div>
+<div class="dg-col"><span class="bx c-yellow">dbt test</span><small>columns:<br>  - name: order_id<br>    data_tests: [unique, not_null]</small></div>
+</div>
+<div class="dg-cap">The tools add: a shared vocabulary, ready-made rules, result reports, and history.</div>
+</div>
+
+
 !!! note "In plain words"
     Instead of hand-writing every check, you can use tools. **Great Expectations (GX)** lets you declare expectations in Python ("column `order_id` is never null") and produces readable reports. **dbt tests** declare checks in YAML next to your SQL models (`unique`, `not_null`, `relationships`). Pick the one that matches where your transformations live.
 
@@ -28,20 +42,6 @@ In Lesson 13 you wrote data quality checks by hand. That works, but every team e
 <div class="dg"><div class="dg-row"><span class="bx c-purple">Checkpoint</span><span class="ar">actions</span><span class="bx c-red">Fail pipeline / alert</span></div><div class="dg-row"><span class="bx c-purple">Checkpoint</span><span class="ar">actions</span><span class="bx c-ghost">Save results / Data Docs</span></div></div>
 <p class="say" markdown="1">A **checkpoint** runs validations and triggers actions: fail the run, send a message and save results.</p>
 </div>
-</div>
-
-
-- **Great Expectations (GX)**: a Python library where rules are called **expectations**. Works on pandas, Spark and SQL data. Fits naturally in **Fabric notebooks**.
-- **dbt tests**: if your transformations are SQL models built with **dbt**, tests are declared in YAML right next to the model. Fits **Fabric Warehouse** (and Lakehouse SQL via Spark adapters).
-
-<div class="dg">
-<div class="dg-title">Same rule, three ways</div>
-<div class="dg-row top">
-<div class="dg-col"><span class="bx c-grey">Hand-written (Lesson 13)</span><small>df.groupBy("order_id").count()<br>.filter("count &gt; 1")</small></div>
-<div class="dg-col"><span class="bx c-blue">Great Expectations</span><small>ExpectColumnValuesToBeUnique(<br>column="order_id")</small></div>
-<div class="dg-col"><span class="bx c-yellow">dbt test</span><small>columns:<br>  - name: order_id<br>    data_tests: [unique, not_null]</small></div>
-</div>
-<div class="dg-cap">The tools add: a shared vocabulary, ready-made rules, result reports, and history.</div>
 </div>
 
 ## Great Expectations (GX Core 1.x)

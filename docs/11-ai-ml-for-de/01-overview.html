@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🤖 AI/ML for Data Engineers › Foundations</span><span class="time">⏱ 20 min</span></div><article class="lesson" data-lesson="11-ai-ml-for-de/01-overview.html"><h1 id="aiml-for-data-engineers-overview-roadmap">AI/ML for Data Engineers: Overview &amp; Roadmap</h1>
 <p><strong>Tool focus: Microsoft Fabric</strong> (Lakehouse feature tables, Fabric notebooks, ML experiments and ML models built on MLflow, <code>PREDICT</code>, AI functions, Eventhouse as a vector database, Copilot and Fabric data agents). Feast, MLflow, Pinecone, Weaviate, pgvector and Azure AI Search are covered too, so you can talk about all of them in interviews.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Most of the work behind AI is data work. A machine-learning model is only as good as the features it learns from, and an AI assistant that answers from company documents (RAG) is mostly an ingestion pipeline: load, clean, chunk, embed, index. As a data engineer you build those pipelines, keep them fresh and correct, and make sure sensitive data is protected.</p>
+</div>
 <p>Almost every data engineering job description now has a line like <em>"support ML and AI initiatives"</em>, <em>"build pipelines for LLM applications"</em> or <em>"experience with vector databases a plus"</em>. This section explains what that actually means for <strong>you</strong>, the data engineer.</p>
 <p>Here's the most important sentence in the whole section:</p>
 <blockquote>
@@ -271,7 +275,65 @@
 <p class="admonition-title">You do not need advanced maths</p>
 <p>You'll see a little arithmetic (averages, a dot product, a logarithm in the drift lesson), always explained step by step. You don't need to know how neural networks are trained to be an excellent data engineer for ML. You need to know <strong>what the model expects from the data</strong>, and how to deliver it reliably.</p>
 </div>
-<p>Get a free <strong>Microsoft Fabric trial</strong> at <a href="https://app.fabric.microsoft.com/">app.fabric.microsoft.com</a> to follow along. Copilot and data agents need a paid F2+ capacity, so those lessons explain what you'd see even if you can't click along. Official starting points: <a href="https://learn.microsoft.com/fabric/data-science/data-science-overview">Data Science in Fabric</a>, <a href="https://learn.microsoft.com/fabric/data-science/ai-functions/overview">AI functions</a> and <a href="https://learn.microsoft.com/fabric/real-time-intelligence/vector-database">Eventhouse as a vector database</a>.</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="11-ai-ml-for-de/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../10-quality-observability/17-interview-practice.html">← Quality and observability interview practice</a><a class="next" href="../11-ai-ml-for-de/02-ml-fundamentals.html">ML Fundamentals for Data Engineers →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<p>Get a free <strong>Microsoft Fabric trial</strong> at <a href="https://app.fabric.microsoft.com/">app.fabric.microsoft.com</a> to follow along. Copilot and data agents need a paid F2+ capacity, so those lessons explain what you'd see even if you can't click along. Official starting points: <a href="https://learn.microsoft.com/fabric/data-science/data-science-overview">Data Science in Fabric</a>, <a href="https://learn.microsoft.com/fabric/data-science/ai-functions/overview">AI functions</a> and <a href="https://learn.microsoft.com/fabric/real-time-intelligence/vector-database">Eventhouse as a vector database</a>.</p>
+<h2 id="worked-example-spotting-the-data-engineering-work-in-an-ai-project">Worked example: spotting the data-engineering work in an AI project</h2>
+<p>Project: <em>"A support assistant that answers customer questions from our help articles and predicts which tickets will escalate."</em></p>
+<table>
+<thead>
+<tr>
+<th>AI piece</th>
+<th>Data-engineering work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Escalation model</td>
+<td>Feature pipeline from tickets (counts, durations), point-in-time training set, daily batch scoring</td>
+</tr>
+<tr>
+<td>Help-article assistant</td>
+<td>Ingest articles, chunk, embed only changed ones, keep a vector index in sync</td>
+</tr>
+<tr>
+<td>Ticket enrichment</td>
+<td>Call an LLM (Fabric AI functions) to classify and summarise tickets in batch</td>
+</tr>
+<tr>
+<td>Trust</td>
+<td>Mask PII, monitor drift, evaluate retrieval with a golden set</td>
+</tr>
+</tbody>
+</table>
+<p>Roughly 80% of this list is pipelines, tables and quality checks, which is exactly your skill set.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thinking AI work is only for data scientists</td>
+<td>Data engineers own the pipelines models and RAG depend on.</td>
+</tr>
+<tr>
+<td>Sending raw personal data to models</td>
+<td>Mask or remove PII before training or prompting.</td>
+</tr>
+<tr>
+<td>Building AI features without monitoring</td>
+<td>Monitor freshness, drift and quality like any pipeline.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Two families: classic ML (features → model → predictions) and generative AI (LLMs, embeddings, RAG).</li>
+<li>DE work: feature pipelines, training data, vector indexes, LLM enrichment, monitoring.</li>
+<li>Fabric: notebooks, MLflow experiments/models, PREDICT, AI functions, Eventhouse vectors, data agents.</li>
+</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="11-ai-ml-for-de/01-overview.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../10-quality-observability/17-interview-practice.html">← Quality and observability interview practice</a><a class="next" href="../11-ai-ml-for-de/02-ml-fundamentals.html">ML Fundamentals for Data Engineers →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#where-data-engineering-meets-ai">Where data engineering meets AI</a></li>
 <li><a href="#two-families-of-ai-work">Two families of AI work</a></li>
@@ -281,6 +343,9 @@
 <li><a href="#your-learning-path">Your learning path</a></li>
 <li><a href="#tools-youll-hear-about-mapped-to-microsoft-fabric">Tools you'll hear about, mapped to Microsoft Fabric</a></li>
 <li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#worked-example-spotting-the-data-engineering-work-in-an-ai-project">Worked example: spotting the data-engineering work in an AI project</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

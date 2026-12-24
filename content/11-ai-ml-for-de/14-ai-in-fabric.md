@@ -21,6 +21,10 @@ Fabric has AI in three different roles, and mixing them up is the most common so
 </div>
 </div>
 
+
+!!! note "In plain words"
+    Fabric has AI in three places: **Copilot** helps you write code, SQL and reports; **AI functions** and **PREDICT** add AI steps inside your pipelines; **data agents** let business users ask questions in plain English over your lakehouses, warehouses and semantic models. They need a paid F SKU capacity (F2 or above for most features) and tenant settings switched on.
+
 ## Before you start: requirements
 
 Most AI features need:
@@ -153,6 +157,31 @@ This is where your skills matter. A data agent is only as good as the data and c
 | Score all customers every night | PREDICT in a notebook, scheduled by a pipeline |
 | Let managers ask questions about sales in Teams | Data agent over a semantic model, published to Microsoft 365 Copilot |
 | Semantic search over manuals | Chunk + `ai.embed` in a Lakehouse, vectors in Eventhouse or Azure AI Search |
+
+## Worked example: picking the right AI feature
+
+| Task | Use |
+|---|---|
+| "Write a PySpark function to dedupe orders" | **Copilot** in the notebook |
+| Classify 1M support tickets nightly | **AI functions** in a notebook |
+| Score customers with your churn model | **PREDICT** / MLFlowTransformer |
+| Let sales managers ask "Top 5 products last quarter in Delhi?" | **Data agent** over the Gold semantic model |
+
+For the data agent: add clear table and column descriptions and example questions. The agent is only as good as your Gold model and its documentation.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Pointing a data agent at messy Silver tables | Use a well-modelled, documented Gold layer. |
+| Pasting Copilot code without reading it | Review and test generated code like a teammate's PR. |
+| Forgetting capacity and tenant settings | Check SKU requirements and admin settings first. |
+
+## Recap
+
+- Copilot = assistant for building; AI functions/PREDICT = AI inside pipelines; data agents = Q&A for users.
+- Requires paid capacity and tenant settings.
+- Good descriptions and Gold models make AI features accurate.
 
 ## Practice
 

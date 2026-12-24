@@ -28,15 +28,15 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🌊 Streaming › Stream processing</span><span class="time">⏱ 60 min</span></div><article class="lesson" data-lesson="08-streaming/09-time-windows-watermarks.html"><h1 id="event-time-windows-watermarks">Event time, windows &amp; watermarks</h1>
 <p>In batch you write <code>GROUP BY day</code>. In streaming, the data never ends, so "group everything" can never finish. Instead you group by <strong>windows of time</strong>. To do that correctly you need to answer two questions that batch never asks:</p>
-<div class="admonition note">
-<p class="admonition-title">In plain words</p>
-<p>Events carry the time they <strong>happened</strong> (event time), but they may <strong>arrive</strong> late (processing time), like a postcard posted on Monday arriving Thursday. <strong>Windows</strong> group endless events into time buckets (tumbling, hopping, sliding, session). A <strong>watermark</strong> says "I'll wait this long for late events, then close the window and forget its state".</p>
-</div>
 <ol>
 <li><strong>Which time?</strong> When the event happened, or when it reached you?</li>
 <li><strong>How long do you wait</strong> for stragglers before declaring a window's answer final?</li>
 </ol>
 <p>This lesson answers both, with animations. The ideas apply identically to Spark, Eventstream, Flink, Kafka Streams and KQL.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>Events carry the time they <strong>happened</strong> (event time), but they may <strong>arrive</strong> late (processing time), like a postcard posted on Monday arriving Thursday. <strong>Windows</strong> group endless events into time buckets (tumbling, hopping, sliding, session). A <strong>watermark</strong> says "I'll wait this long for late events, then close the window and forget its state".</p>
+</div>
 <h2 id="event-time-vs-processing-time">Event time vs processing time</h2>
 <div class="dg">
 <div class="dg-title">One event, three timestamps</div>

@@ -8,6 +8,33 @@ time: 3–4 hours
 
 Time to put the whole section together. You'll build the data side of an AI support system for a fictional online shop, **ShopCo**, in Microsoft Fabric. It's the kind of project you can describe in an interview from start to finish, because it touches every lesson: features, LLM enrichment, embeddings, a vector index, RAG retrieval, a model with MLflow, batch scoring, and monitoring.
 
+!!! note "In plain words"
+    This project combines everything in the section into one support-analytics platform in Fabric: tickets flow through Bronze and Silver with PII masked, AI functions classify them, help articles are chunked and embedded into a vector index, retrieval is measured with a golden set, an escalation model is trained with MLflow and batch-scored, and monitoring watches drift and freshness.
+
+<div class="walk" data-title="The project end to end" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Ticket CSVs + help articles</span><span class="ar">ingest</span><span class="bx c-yellow">Bronze<small>raw, as received</small></span></div></div>
+<p class="say" markdown="1">Generate sample tickets and articles, then land them in Bronze unchanged.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Bronze</span><span class="ar">clean + mask PII</span><span class="bx c-green">Silver tickets<small>emails/phones masked</small></span></div></div>
+<p class="say" markdown="1">Silver cleans data and masks personal information before any AI step sees it.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Silver</span><span class="ar">AI functions</span><span class="bx c-purple">Gold ticket_categories<small>category · sentiment · summary</small></span></div></div>
+<p class="say" markdown="1">AI functions classify and summarise tickets in batch, with results cached in a table.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Articles</span><span class="ar">chunk + embed changed</span><span class="bx c-purple">Vector index<small>Eventhouse</small></span></div><div class="dg-row"><span class="bx c-purple">Index</span><span class="ar">golden set</span><span class="bx c-ghost">recall@5</span></div></div>
+<p class="say" markdown="1">Articles become chunks and embeddings in a vector store; a golden set measures retrieval quality.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Silver</span><span class="ar">features + MLflow</span><span class="bx c-purple">Escalation model</span><span class="ar">PREDICT daily</span><span class="bx c-green">Gold scores</span></div><div class="dg-row"><span class="bx c-green">Scores</span><span class="ar">monitor</span><span class="bx c-red">Drift + freshness alerts</span></div></div>
+<p class="say" markdown="1">Features train an escalation model tracked in MLflow; daily scoring writes Gold scores; monitoring alerts on drift and staleness.</p>
+</div>
+</div>
+
+
 ## What you'll build
 
 <div class="dg">
@@ -285,3 +312,26 @@ Create a pipeline `pl_support_ai_nightly`: notebooks `01` → `02` → `03` → 
 > "I built the data platform for a support AI use case in Fabric. Tickets land in Bronze, get de-duplicated and PII-masked in Silver, then enriched with LLM classification and sentiment through Fabric AI functions, incrementally and with a quarantine table for invalid outputs. Help articles are chunked by heading, embedded, and loaded into an Eventhouse for vector search, which I evaluated with a golden question set: recall@3 went from X to Y when I changed the chunking. On top, I built point-in-time features and an escalation model tracked in MLflow, scored nightly with PREDICT, and monitored quarantine rate, label mix, feature drift with PSI and index freshness, with Activator alerts."
 
 Every sentence in that answer maps to a lesson in this section, and each one invites a follow-up question you can now answer.
+
+## Worked example: what to show in an interview
+
+1. **Architecture diagram** of the walk above.
+2. **PII masking**: show a Silver row before/after.
+3. **Cost control**: "AI functions ran only on new tickets, cached by ticket_id."
+4. **Quality**: "Retrieval recall@5 went from 78% to 90% with hybrid search."
+5. **MLOps**: MLflow run comparison and the registered model version used in production.
+6. **Monitoring**: the drift chart and the Activator alert.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Skipping PII masking in a demo | Interviewers notice; mask from the start. |
+| No numbers | Report recall, accuracy, cost and run times. |
+| Leaving the capacity on | Pause it after each session. |
+
+## Recap
+
+- Bronze → Silver (PII masked) → AI enrichment → RAG index → ML model → monitoring.
+- Each step maps to a lesson in this section.
+- Measure everything: cost, recall, accuracy, freshness.

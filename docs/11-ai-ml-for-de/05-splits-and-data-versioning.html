@@ -32,6 +32,10 @@
 <li><strong>"How do we test the model honestly?"</strong> That's about <strong>splitting</strong> data into training, validation and test sets without leaking information between them.</li>
 <li><strong>"Can we rebuild exactly the data this model was trained on?"</strong> That's about <strong>data versioning</strong>, so that six months later, when an auditor or a confused data scientist asks, you can answer "yes, here it is".</li>
 </ol>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>To know if a model really works, you test it on data it never saw. You <strong>split</strong> data into training, validation and test sets, usually by time for business data. <strong>Data versioning</strong> records exactly which data each model learned from, so you can reproduce or explain it later. Delta Lake's time travel gives you this almost for free in Fabric.</p>
+</div>
 <h2 id="why-we-split-at-all">Why we split at all</h2>
 <p>A model judged on the same data it learned from is like a student marked on the exact questions they practised. It will look perfect and tell you nothing. So we hold some data back.</p>
 <div class="dg">
@@ -200,6 +204,50 @@
 </tr>
 </tbody>
 </table>
+<h2 id="worked-example-a-time-based-split-with-a-version-stamp">Worked example: a time-based split with a version stamp</h2>
+<div class="highlight"><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"features.churn_training"</span><span class="p">)</span>
+<span class="n">train</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"snapshot_date &lt;  '2026-09-01'"</span><span class="p">)</span>
+<span class="n">valid</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"snapshot_date &gt;= '2026-09-01' AND snapshot_date &lt; '2026-10-01'"</span><span class="p">)</span>
+<span class="n">test</span>  <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"snapshot_date &gt;= '2026-10-01'"</span><span class="p">)</span>
+<span class="n">version</span> <span class="o">=</span> <span class="n">spark</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">"DESCRIBE HISTORY features.churn_training LIMIT 1"</span><span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()[</span><span class="s2">"version"</span><span class="p">]</span>
+<span class="n">mlflow</span><span class="o">.</span><span class="n">log_param</span><span class="p">(</span><span class="s2">"training_table_version"</span><span class="p">,</span> <span class="n">version</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Months later: <code>spark.read.option("versionAsOf", version).table("features.churn_training")</code> returns exactly what model v7 learned from.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random splits on time-based data</td>
+<td>Split by time so the test set is truly 'the future'.</td>
+</tr>
+<tr>
+<td>Same customer in train and test</td>
+<td>Use group-based splits when rows of one entity are related.</td>
+</tr>
+<tr>
+<td>Not logging data versions</td>
+<td>Log Delta versions (or hashes) with every training run.</td>
+</tr>
+<tr>
+<td>VACUUM deleting old versions you rely on</td>
+<td>Set retention to cover your reproducibility window, or snapshot training sets.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Train / validation / test; test is touched once.</li>
+<li>Strategies: random, stratified, group, time-based.</li>
+<li>Deterministic splits: hash of a key, fixed seeds, date cut-offs.</li>
+<li>Version data: Delta time travel, logged with MLflow runs.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-pick-the-split-easy">1. Pick the split <span class="tag easy">Easy</span></h4>
@@ -231,6 +279,9 @@
 <li><a href="#making-splits-deterministic-in-a-pipeline">Making splits deterministic in a pipeline</a></li>
 <li><a href="#data-versioning-what-exactly-did-model-v7-learn-from">Data versioning: "what exactly did model v7 learn from?"</a></li>
 <li><a href="#other-data-versioning-tools">Other data versioning tools</a></li>
+<li><a href="#worked-example-a-time-based-split-with-a-version-stamp">Worked example: a time-based split with a version stamp</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

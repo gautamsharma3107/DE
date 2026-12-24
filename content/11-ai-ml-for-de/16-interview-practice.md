@@ -8,6 +8,33 @@ time: 60 min
 
 25 questions of the kind asked when a data engineering role "supports ML and AI". Say each answer **out loud** before opening the model answer. Interviewers aren't checking whether you can train a neural network; they're checking whether you can build **reliable data systems for models**, and whether you understand the traps (leakage, skew, drift, stale indexes, runaway LLM costs). Each answer points back to the lesson that covers it.
 
+!!! note "In plain words"
+    AI/ML interviews for data engineers focus on the data side: features without leakage, reproducible training data, embedding and RAG pipelines, LLM steps that are reliable and cheap, and monitoring. Answer aloud first, then compare. Show you understand how models fail because of data, and how you'd prevent it.
+
+<div class="walk" data-title="Answering &#x27;Design a RAG pipeline for our docs&#x27;" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Question</span><span class="ar hot">1. requirements</span><span class="bx c-green">Sources · size · freshness · permissions</span></div></div>
+<p class="say" markdown="1">Clarify: which documents, how many, how often they change and who may see what.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Requirements</span><span class="ar">2. ingestion</span><span class="bx c-yellow">Load → parse → chunk → embed changed only</span></div></div>
+<p class="say" markdown="1">Describe incremental ingestion with hashing and metadata on every chunk.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Ingestion</span><span class="ar">3. store</span><span class="bx c-purple">Vector index + metadata<small>permission filters</small></span></div></div>
+<p class="say" markdown="1">Choose a store and explain permission filtering at retrieval time.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Store</span><span class="ar">4. retrieval</span><span class="bx c-green">Hybrid search + rerank + citations</span></div></div>
+<p class="say" markdown="1">Explain query-time flow and how answers cite sources.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Retrieval</span><span class="ar">5. evaluate + operate</span><span class="bx c-red">Golden set · recall@k · cost · freshness alerts</span></div></div>
+<p class="say" markdown="1">Finish with evaluation and monitoring, which shows production thinking.</p>
+</div>
+</div>
+
+
 <div class="dg">
 <div class="dg-title">What interviewers are really checking</div>
 <div class="dg-row top">
@@ -256,3 +283,18 @@ Three groups. **Copilot** to help me build: code in notebooks, Dataflow Gen2 tra
 - Build the [project](15-project-support-ai.html) and prepare the two-minute story at its end.
 - Re-do the practice questions in Lessons 3, 8, 10 and 13; those topics come up most.
 - Practise explaining one diagram from this section on a whiteboard (the RAG flow or the training pipeline with gates). Drawing it while you talk is very convincing in interviews.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Talking only about the LLM | Spend most of the answer on data: ingestion, quality, permissions, evaluation. |
+| No mention of leakage for ML questions | Always mention point-in-time correctness. |
+| Ignoring cost | Estimate tokens and caching strategy. |
+
+## Recap
+
+- ML data: features, labels, leakage, splits, versioning.
+- GenAI data: embeddings, chunking, vector stores, RAG evaluation.
+- LLM steps: batch, cache, validate, govern.
+- Ops: MLflow, serving modes, drift, monitoring.

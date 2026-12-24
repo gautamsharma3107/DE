@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🤖 AI/ML for Data Engineers › MLOps &amp; quality</span><span class="time">⏱ 50 min</span></div><article class="lesson" data-lesson="11-ai-ml-for-de/11-mlops-mlflow.html"><h1 id="mlops-ml-pipelines-mlflow-model-registry">MLOps: ML Pipelines, MLflow &amp; Model Registry</h1>
 <p><strong>MLOps</strong> is DevOps for machine learning: the practices and tools that take a model from "works in a data scientist's notebook" to "runs reliably in production, is retrained safely, and can be audited". A large part of MLOps is just good data engineering applied to models: orchestration, versioning, testing, monitoring.</p>
+<div class="admonition note">
+<p class="admonition-title">In plain words</p>
+<p>MLOps is DevOps for models: track every training run, version models, deploy them safely and retrain when data changes. <strong>MLflow</strong> is the standard tool, and it's built into Fabric: <strong>experiments</strong> record parameters, metrics and artifacts for each run; the <strong>model registry</strong> stores versioned models you can load for scoring.</p>
+</div>
 <h2 id="why-models-need-their-own-ops">Why models need their own "ops"</h2>
 <p>Ordinary code changes only when someone edits it. A model can go bad <strong>without anyone touching it</strong>, because the world (and therefore the data) changes. So an ML system has three things that change, not one.</p>
 <div class="dg">
@@ -214,6 +218,51 @@
 </tbody>
 </table>
 <p>Whatever the trigger, the <strong>gates</strong> stay: validate data, compare with the champion, promote only if better.</p>
+<h2 id="worked-example-tracking-a-training-run-in-fabric">Worked example: tracking a training run in Fabric</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
+<span class="n">mlflow</span><span class="o">.</span><span class="n">set_experiment</span><span class="p">(</span><span class="s2">"churn-model"</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">mlflow</span><span class="o">.</span><span class="n">start_run</span><span class="p">():</span>
+    <span class="n">mlflow</span><span class="o">.</span><span class="n">log_param</span><span class="p">(</span><span class="s2">"training_table_version"</span><span class="p">,</span> <span class="mi">42</span><span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">train</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+    <span class="n">mlflow</span><span class="o">.</span><span class="n">log_metric</span><span class="p">(</span><span class="s2">"auc_valid"</span><span class="p">,</span> <span class="mf">0.87</span><span class="p">)</span>
+    <span class="n">mlflow</span><span class="o">.</span><span class="n">sklearn</span><span class="o">.</span><span class="n">log_model</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">,</span> <span class="n">registered_model_name</span><span class="o">=</span><span class="s2">"churn-model"</span><span class="p">)</span>
+</code></pre></div>
+
+<ol>
+<li>The run appears in the Fabric <strong>experiment</strong> item with params and metrics.</li>
+<li>A new version of the <strong>ML model</strong> item <code>churn-model</code> is registered.</li>
+<li>Compare runs side by side; promote the best version for batch scoring.</li>
+</ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training in a notebook with no tracking</td>
+<td>Log every run with MLflow.</td>
+</tr>
+<tr>
+<td>Not recording data versions</td>
+<td>Log the Delta version or dataset hash.</td>
+</tr>
+<tr>
+<td>Retraining on a fixed calendar regardless of drift</td>
+<td>Combine schedule with drift and performance triggers.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Lifecycle: data → train → evaluate → register → deploy → monitor → retrain.</li>
+<li>MLflow: experiments, runs, params, metrics, artifacts, model registry.</li>
+<li>Orchestrate training like any pipeline.</li>
+<li>Retrain on schedule, drift or performance drop.</li>
+</ul>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-reproduce-run-4f2a-medium">1. Reproduce run 4f2a <span class="tag medium">Medium</span></h4>
@@ -245,6 +294,9 @@
 <li><a href="#mlflow-the-standard-toolkit">MLflow: the standard toolkit</a></li>
 <li><a href="#the-training-pipeline-orchestrated">The training pipeline, orchestrated</a></li>
 <li><a href="#when-to-retrain">When to retrain</a></li>
+<li><a href="#worked-example-tracking-a-training-run-in-fabric">Worked example: tracking a training run in Fabric</a></li>
+<li><a href="#common-mistakes">Common mistakes</a></li>
+<li><a href="#recap">Recap</a></li>
 <li><a href="#practice">Practice</a></li>
 </ul>
 </div>

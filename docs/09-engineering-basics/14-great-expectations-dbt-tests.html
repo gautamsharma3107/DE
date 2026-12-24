@@ -28,6 +28,20 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🛠️ Engineering Basics › Data quality</span><span class="time">⏱ 80 min</span></div><article class="lesson" data-lesson="09-engineering-basics/14-great-expectations-dbt-tests.html"><h1 id="great-expectations-and-dbt-tests">Great Expectations and dbt tests</h1>
 <p>In Lesson 13 you wrote data quality checks by hand. That works, but every team ends up reinventing the same things: a list of rules, a way to run them, a results format, a report. Two tools are named in job descriptions again and again because they standardise exactly this:</p>
+<ul>
+<li><strong>Great Expectations (GX)</strong>: a Python library where rules are called <strong>expectations</strong>. Works on pandas, Spark and SQL data. Fits naturally in <strong>Fabric notebooks</strong>.</li>
+<li><strong>dbt tests</strong>: if your transformations are SQL models built with <strong>dbt</strong>, tests are declared in YAML right next to the model. Fits <strong>Fabric Warehouse</strong> (and Lakehouse SQL via Spark adapters).</li>
+</ul>
+<div class="dg">
+<div class="dg-title">Same rule, three ways</div>
+<div class="dg-row top">
+<div class="dg-col"><span class="bx c-grey">Hand-written (Lesson 13)</span><small>df.groupBy("order_id").count()<br>.filter("count &gt; 1")</small></div>
+<div class="dg-col"><span class="bx c-blue">Great Expectations</span><small>ExpectColumnValuesToBeUnique(<br>column="order_id")</small></div>
+<div class="dg-col"><span class="bx c-yellow">dbt test</span><small>columns:<br>  - name: order_id<br>    data_tests: [unique, not_null]</small></div>
+</div>
+<div class="dg-cap">The tools add: a shared vocabulary, ready-made rules, result reports, and history.</div>
+</div>
+
 <div class="admonition note">
 <p class="admonition-title">In plain words</p>
 <p>Instead of hand-writing every check, you can use tools. <strong>Great Expectations (GX)</strong> lets you declare expectations in Python ("column <code>order_id</code> is never null") and produces readable reports. <strong>dbt tests</strong> declare checks in YAML next to your SQL models (<code>unique</code>, <code>not_null</code>, <code>relationships</code>). Pick the one that matches where your transformations live.</p>
@@ -59,20 +73,6 @@
 <p class="say">A <strong>checkpoint</strong> runs validations and triggers actions: fail the run, send a message and save results.</p>
 </div>
 </div>
-<ul>
-<li><strong>Great Expectations (GX)</strong>: a Python library where rules are called <strong>expectations</strong>. Works on pandas, Spark and SQL data. Fits naturally in <strong>Fabric notebooks</strong>.</li>
-<li><strong>dbt tests</strong>: if your transformations are SQL models built with <strong>dbt</strong>, tests are declared in YAML right next to the model. Fits <strong>Fabric Warehouse</strong> (and Lakehouse SQL via Spark adapters).</li>
-</ul>
-<div class="dg">
-<div class="dg-title">Same rule, three ways</div>
-<div class="dg-row top">
-<div class="dg-col"><span class="bx c-grey">Hand-written (Lesson 13)</span><small>df.groupBy("order_id").count()<br>.filter("count &gt; 1")</small></div>
-<div class="dg-col"><span class="bx c-blue">Great Expectations</span><small>ExpectColumnValuesToBeUnique(<br>column="order_id")</small></div>
-<div class="dg-col"><span class="bx c-yellow">dbt test</span><small>columns:<br>  - name: order_id<br>    data_tests: [unique, not_null]</small></div>
-</div>
-<div class="dg-cap">The tools add: a shared vocabulary, ready-made rules, result reports, and history.</div>
-</div>
-
 <h2 id="great-expectations-gx-core-1x">Great Expectations (GX Core 1.x)</h2>
 <h3 id="the-concepts">The concepts</h3>
 <div class="dg">

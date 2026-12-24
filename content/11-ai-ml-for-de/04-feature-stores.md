@@ -8,6 +8,10 @@ time: 35 min
 
 In the last lesson you built a feature table. Now imagine 15 data scientists each building their own version of `orders_30d`, slightly differently, in their own notebooks, and three production services computing it a fourth way. A **feature store** is the fix: one governed place where features are **defined once, computed once, and served both for training and for live predictions**.
 
+!!! note "In plain words"
+    A feature store is a shared library of features. It keeps an **offline** store (history, for training) and an **online** store (latest values, for fast predictions), computed from one definition so training and serving always match. Tools like Feast provide this; in Fabric you can build the same pattern from Delta tables, a point-in-time join helper and a low-latency store such as Eventhouse or Cosmos DB.
+
+
 ## The problem a feature store solves
 
 <div class="dg">
@@ -176,6 +180,30 @@ latest = (spark.read.table("gold.fs_customer_daily")
 <div class="dg-row"><span class="bx c-blue">Real-time predictions in ms?</span><span class="ar hot">yes</span><span class="bx c-purple">You need an online store + materialisation (or a feature store product)</span></div>
 <div class="dg-cap">Feature stores add moving parts. Interviewers like candidates who say "it depends on latency needs and how many teams share features" rather than "always use one".</div>
 </div>
+
+## Worked example: the same feature, two uses
+
+Feature `orders_30d` for customer C42:
+
+1. **Offline** (Delta table, many dates): used to build training data for the churn model as of each label date.
+2. **Online** (key-value store, latest only): `C42 → orders_30d = 7`, read in milliseconds by an API scoring a live session.
+3. One pipeline computes the value and writes **both** stores, so training and serving can't drift apart.
+4. A registry entry documents owner, definition and freshness.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Buying a feature store for one model | Start with well-documented feature tables; add a store when many teams reuse features. |
+| Online and offline computed by different code | One definition, materialised to both. |
+| No freshness monitoring on the online store | Stale online features silently degrade predictions. |
+
+## Recap
+
+- Offline = history for training; online = latest for serving.
+- Benefits: reuse, consistency, point-in-time correctness, discovery.
+- Feast, Databricks Feature Engineering, SageMaker/Vertex feature stores.
+- Fabric pattern: Delta feature tables + PIT join + optional online store.
 
 ## Practice
 

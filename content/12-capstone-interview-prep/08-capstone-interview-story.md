@@ -8,6 +8,29 @@ time: 35 min
 
 A finished project nobody hears about is a hobby. This lesson converts City Pulse (or your variant) into the three places it earns money: the resume, the live demo, and your interview answers.
 
+!!! note "In plain words"
+    A project only helps if you can explain it clearly. Turn City Pulse into **resume bullets** that pass screening (action + tech + number), a **90-second demo** you can give on any call, and several **behavioural stories** mined from real problems you hit while building it. Then prepare for the follow-up questions interviewers always ask.
+
+<div class="walk" data-title="From project to interview material" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-blue">Capstone work</span><span class="ar hot">summarise</span><span class="bx c-green">3 resume bullets<small>action + tech + number</small></span></div></div>
+<p class="say" markdown="1">Write three bullets: what you built, with which tools, and a measurable result.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">Bullets</span><span class="ar">show</span><span class="bx c-yellow">90-second demo<small>problem → architecture → result</small></span></div></div>
+<p class="say" markdown="1">Rehearse a 90-second demo: the problem, the flow diagram and one impressive detail.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">Demo</span><span class="ar">mine</span><span class="bx c-purple">STAR stories<small>a bug, a trade-off, a lesson</small></span></div></div>
+<p class="say" markdown="1">Turn real moments from the build into STAR stories.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">Stories</span><span class="ar">prepare</span><span class="bx c-red">Follow-up questions<small>'Why Lakehouse?', 'What at 100× scale?'</small></span></div></div>
+<p class="say" markdown="1">Prepare answers for the usual follow-ups on choices, scale and failures.</p>
+</div>
+</div>
+
+
 ## Resume bullets that survive screening
 
 Recruiters scan ~30 seconds; the bullets must carry **scale, stack and outcome**, not duties. Formula: *verb + what + stack + number/quality signal*.
@@ -52,6 +75,22 @@ The red run is deliberately in the script: *nothing* signals real experience lik
 - *"What was the hardest part?"* — have a real one ready (usually: parallel-array JSON parsing, timezone alignment across sources, or making loads truly idempotent). "Nothing was hard" reads as "project was trivial".
 - *"What would you do differently?"* — name one genuine regret + its fix (e.g. "I'd add data contracts on the silver schema from day one; a source field rename cost me an evening").
 - *"Is this production-grade?"* — calibrated honesty: "It has the production *shape* — orchestration, idempotency, quality gates, CI, monitoring. Real production would add secrets rotation, environments with deployment pipelines, finer-grained access, and an SLA with an on-call owner."
+
+## Worked example: a resume bullet, before and after
+
+Before: *"Made a data pipeline in Fabric for weather data."*
+
+After: *"Built an end-to-end Microsoft Fabric lakehouse (PySpark, Delta, Direct Lake) ingesting 2 public APIs with resumable async ingestion and quality gates; automated with pipelines and GitHub Actions CI, running 30+ days with zero manual fixes."*
+
+Action verb, specific tech, scale or reliability number.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Bullets that list tools only | Add what you achieved and a number. |
+| A demo that starts with code | Start with the problem and the architecture picture. |
+| Overclaiming | Say it's a personal project; depth of understanding impresses more than size. |
 
 ## Practice
 

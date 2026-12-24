@@ -8,6 +8,10 @@ time: 35 min
 
 You don't need to become a data scientist. But you do need to speak their language, because they're your customers. When a data scientist says *"the label is leaking"*, *"we have training/serving skew"* or *"I need the features as of the prediction time"*, you should know exactly what they mean and what to build. This lesson gives you that vocabulary.
 
+!!! note "In plain words"
+    A machine-learning model is a function learned from examples. You give it many rows of **features** (inputs like "number of past orders") with the **label** (the answer, like "did the customer churn?"), and it learns a pattern. Later it predicts the label for new rows. **Training** happens occasionally on historical data; **inference** (prediction) happens on fresh data, and both must see features computed the same way.
+
+
 ## What is a model, really?
 
 A **machine learning model** is a function that was *learned from examples* instead of written by hand.
@@ -148,6 +152,34 @@ Line by line: read the table, pick feature columns and the label, hold back 20% 
 <div class="dg-row"><span class="bx c-grey wide">⏱ Data pipeline schedules it all · 📊 Power BI shows predictions · 🔍 Monitoring hub watches the runs</span></div>
 <div class="dg-cap">Everything shares OneLake, so the feature table your notebook writes is immediately readable by the training notebook, the scoring job and Power BI, without copies.</div>
 </div>
+
+## Worked example: churn prediction, data view
+
+Goal: predict which customers will cancel next month.
+
+1. **Row** = one customer at one snapshot date (e.g. 1 Nov).
+2. **Features** (as of 1 Nov): orders in last 90 days, days since last order, support tickets in last 30 days, plan type.
+3. **Label**: did they cancel between 1 Nov and 30 Nov? (1/0)
+4. **Train** on snapshots from Jan–Sep, **validate** on Oct, **test** on Nov.
+5. **Inference**: on 1 Dec compute the same features for every active customer and score them.
+
+The data engineer's job: features computed *only* from data available on each snapshot date, the same code for training and scoring.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Using information from after the prediction date (leakage) | Compute features only from data available at the snapshot time. |
+| Different feature code for training and scoring | Share one feature pipeline for both. |
+| Judging a fraud model by accuracy | With rare positives use precision, recall or AUC. |
+
+## Recap
+
+- Model = learned function; features in, prediction out.
+- Supervised (labels), unsupervised (patterns), and generative AI.
+- Training (historical, occasional) vs inference (fresh, frequent).
+- Models need complete, consistent, leak-free, well-documented data.
+- Fabric: notebooks + MLflow experiments + ML models + PREDICT.
 
 ## Practice
 

@@ -8,6 +8,10 @@ time: 45 min
 
 The index is built. Now a question arrives. In the next second the system must find the right chunks, respect who's asking, fit them into a prompt, and get an answer back. Then, the part most teams skip: you must **prove** it works, and notice when it stops working. Retrieval quality is measurable, and measuring it is a natural job for a data engineer.
 
+!!! note "In plain words"
+    When a user asks a question, RAG embeds it, retrieves the most relevant chunks, and puts them into the prompt so the LLM answers from facts. Retrieval quality decides answer quality, so you **measure** it with a **golden set** of questions whose correct sources you know, using metrics like recall@k. Security matters too: users must only retrieve chunks they're allowed to see.
+
+
 ## The question-time flow
 
 <div class="walk" data-title="What happens when someone asks a question" markdown="1">
@@ -153,6 +157,31 @@ These are usually scored by a second LLM acting as a judge (**LLM-as-a-judge**),
 <div class="dg-row"><span class="bx c-purple">📉 top-1 score trend<small>falling = drift in questions</small></span><span class="bx c-green">⏱ latency p95<small>retrieval vs LLM time</small></span><span class="bx c-grey">💰 tokens per day<small>cost tracking</small></span></div>
 <div class="dg-cap">Cluster the questions with low scores or thumbs-down (embeddings again!) to find topics where documents are missing, and send that list to the content owners.</div>
 </div>
+
+## Worked example: measuring recall@5
+
+Golden set: 50 questions, each with the article that answers it.
+
+1. For each question, retrieve the top 5 chunks.
+2. Hit if any of the 5 come from the correct article.
+3. Result: 41 hits of 50 → **recall@5 = 82%**.
+4. Try hybrid (keyword + vector) search: 46/50 → **92%**.
+5. Keep the better setup and rerun the golden set on every change to chunking or models.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Judging RAG by a few manual chats | Use a golden set and metrics. |
+| Filtering permissions after generation | Filter by permissions at retrieval time, before the LLM sees anything. |
+| Stuffing 30 chunks into the prompt | Fewer, better-ranked chunks (rerank) give better answers and cost less. |
+
+## Recap
+
+- Question → embed → retrieve (filter by permission) → rerank → prompt → answer with citations.
+- Improve retrieval: hybrid search, reranking, query rewriting, better chunks.
+- Evaluate retrieval (recall@k, MRR) and answers (faithfulness, relevance).
+- Monitor in production: no-answer rate, feedback, latency, cost.
 
 ## Practice
 
