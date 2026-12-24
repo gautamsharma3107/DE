@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › SQL Basics</span><span class="time">⏱ 25 min</span></div><article class="lesson" data-lesson="02-sql/04-order-by-limit.html"><h1 id="order-by-limit-top">ORDER BY, LIMIT &amp; TOP</h1>
 <p>Without <code>ORDER BY</code>, the database returns rows in <strong>no guaranteed order</strong>. If order matters, always say so.</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> a table has no built-in order. <code>ORDER BY</code> sorts the result, and <code>LIMIT</code> (or <code>TOP</code> in Fabric/SQL Server) keeps only the first few rows. Together they answer "top 5" and "latest 10" questions.</p>
+<p><strong>By the end you can:</strong> sort by several columns, control where NULLs go, page through results, and avoid the tie trap.</p>
+</div>
 <h2 id="order-by">ORDER BY</h2>
 <div class="sqlplay">SELECT first_name, salary
 FROM employees
@@ -87,6 +91,49 @@ LIMIT 4 OFFSET 4;</div>
 <p>ORDER BY and LIMIT are the LAST two steps of the pipeline — replay the full execution order and watch when they fire (and why ORDER BY can use your aliases but WHERE cannot):</p>
 <div class="viz" data-viz="sql-exec-order"></div>
 
+<h2 id="watch-order-by-and-limit-work">Watch ORDER BY and LIMIT work</h2>
+<p>Watch what happens when two people tie for the last place in a "top 4".</p>
+<div class="walk" data-title="ORDER BY salary DESC LIMIT 4: the tie trap">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-blue">FROM</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY</span><span class="ar"></span><span class="bx round c-ghost">LIMIT</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>FROM employees</caption><tr><th>first_name</th><th>salary</th></tr><tr><td>Priya</td><td>250000</td></tr><tr><td>Rahul</td><td>150000</td></tr><tr><td>Asha</td><td>170000</td></tr><tr><td>Vikram</td><td>120000</td></tr><tr><td>Meena</td><td>120000</td></tr><tr><td>Arjun</td><td>110000</td></tr><tr><td>Kavya</td><td>75000</td></tr><tr><td>Rohan</td><td>80000</td></tr><tr><td>Neha</td><td>90000</td></tr><tr><td>Gautam</td><td>95000</td></tr></table>
+</div>
+</div>
+<p class="say">FROM gives the rows in whatever order the database stored them. That order is <b>not guaranteed</b>; never rely on it.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">SELECT</span><span class="ar"></span><span class="bx round c-blue">ORDER BY</span><span class="ar"></span><span class="bx round c-ghost">LIMIT</span></div>
+<div class="dg-row"><code>ORDER BY salary DESC</code></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>sorted</caption><tr><th>first_name</th><th>salary</th></tr><tr><td>Priya</td><td>250000</td></tr><tr><td>Asha</td><td>170000</td></tr><tr><td>Rahul</td><td>150000</td></tr><tr class="hl-y"><td>Vikram</td><td>120000</td></tr><tr class="hl-y"><td>Meena</td><td>120000</td></tr><tr><td>Arjun</td><td>110000</td></tr><tr><td>Gautam</td><td>95000</td></tr><tr><td>Neha</td><td>90000</td></tr><tr><td>Rohan</td><td>80000</td></tr><tr><td>Kavya</td><td>75000</td></tr></table>
+</div>
+</div>
+<p class="say"><code>ORDER BY salary DESC</code> sorts biggest first. Vikram and Meena tie at 120000 (yellow).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">SELECT</span><span class="ar"></span><span class="bx round c-green">ORDER BY</span><span class="ar"></span><span class="bx round c-blue">LIMIT</span></div>
+<div class="dg-row"><code>LIMIT 4</code></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>LIMIT 4 cuts here</caption><tr><th>first_name</th><th>salary</th></tr><tr class="hl-g"><td>Priya</td><td>250000</td></tr><tr class="hl-g"><td>Asha</td><td>170000</td></tr><tr class="hl-g"><td>Rahul</td><td>150000</td></tr><tr class="hl-g"><td>Vikram</td><td>120000</td></tr><tr class="hl-y"><td>Meena</td><td>120000</td></tr><tr class="hl-r"><td>Arjun</td><td>110000</td></tr><tr class="hl-r"><td>Gautam</td><td>95000</td></tr><tr class="hl-r"><td>Neha</td><td>90000</td></tr><tr class="hl-r"><td>Rohan</td><td>80000</td></tr><tr class="hl-r"><td>Kavya</td><td>75000</td></tr></table>
+</div>
+</div>
+<p class="say"><code>LIMIT 4</code> keeps the first 4 rows and throws away the rest. But 4th place is a tie: the database picked one of the two and dropped the other. Run it on another engine and you may get the other person.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">SELECT</span><span class="ar"></span><span class="bx round c-green">ORDER BY</span><span class="ar"></span><span class="bx round c-blue">LIMIT</span></div>
+<div class="dg-row"><code>ORDER BY salary DESC, emp_id LIMIT 4</code></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>deterministic top 4</caption><tr><th>first_name</th><th>salary</th></tr><tr><td>Priya</td><td>250000</td></tr><tr><td>Asha</td><td>170000</td></tr><tr><td>Rahul</td><td>150000</td></tr><tr><td>Vikram</td><td>120000</td></tr></table>
+</div>
+</div>
+<p class="say">Fix 1: add a <b>tie-breaker</b> so the order is fully defined: <code>ORDER BY salary DESC, emp_id</code>. Fix 2 (keep everyone tied): use <code>DENSE_RANK()</code> from the window-functions lesson.</p>
+</div>
+</div>
 <h2 id="the-same-thing-in-t-sql-sql-server-microsoft-fabric-warehouse">The same thing in T-SQL (SQL Server / Microsoft Fabric Warehouse)</h2>
 <p>T-SQL doesn't use <code>LIMIT</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- Top 3</span>
@@ -105,6 +152,40 @@ LIMIT 4 OFFSET 4;</div>
 <p class="admonition-title">Ties</p>
 <p>"Top 3 salaries" with <code>LIMIT 3</code> cuts arbitrarily if two people share 3rd place. (Vikram and Meena both earn 120000.) Window functions like <code>DENSE_RANK()</code> handle ties properly; see the window functions lesson.</p>
 </div>
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p>Every query here really runs. Press <strong>Run</strong> on the wrong version to see the problem, then run the fix. (If you change data, press <strong>Reset DB</strong> afterwards.)</p>
+<h3 id="1-relying-on-the-order-rows-come-back-in">1. Relying on the order rows come back in</h3>
+<p>Without <code>ORDER BY</code> the order is whatever the engine finds convenient. It can change after an update, an index change or on a bigger cluster. If order matters, write ORDER BY.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT first_name FROM employees LIMIT 3;   -- "first 3"... by what?</div>
+
+<p><strong>✅ Right:</strong> Say what "first" means:</p>
+<div class="sqlplay">SELECT first_name, hire_date FROM employees ORDER BY hire_date LIMIT 3;</div>
+
+<h3 id="2-limit-without-a-tie-breaker">2. LIMIT without a tie-breaker</h3>
+<p>If the sort column has ties, which tied row survives the cut is random. Add a unique column (like the id) at the end of ORDER BY.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT first_name, salary FROM employees ORDER BY salary DESC LIMIT 4;</div>
+
+<p><strong>✅ Right:</strong></p>
+<div class="sqlplay">SELECT first_name, salary FROM employees ORDER BY salary DESC, emp_id LIMIT 4;</div>
+
+<h3 id="3-desc-only-applies-to-one-column">3. DESC only applies to one column</h3>
+<p><code>ORDER BY dept_id, salary DESC</code> sorts dept_id <strong>ascending</strong> and only salary descending. Each column needs its own direction.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT first_name, dept_id, salary FROM employees ORDER BY dept_id, salary DESC;</div>
+
+<p><strong>✅ Right:</strong> If you want both descending, say it twice:</p>
+<div class="sqlplay">SELECT first_name, dept_id, salary FROM employees ORDER BY dept_id DESC, salary DESC;</div>
+
+<h3 id="4-sorting-numbers-stored-as-text">4. Sorting numbers stored as text</h3>
+<p>Text sorts character by character, so <code>'10'</code> comes before <code>'9'</code>. Cast to a number before sorting.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT v FROM (SELECT '9' AS v UNION ALL SELECT '10' UNION ALL SELECT '100') ORDER BY v;</div>
+
+<p><strong>✅ Right:</strong></p>
+<div class="sqlplay">SELECT v FROM (SELECT '9' AS v UNION ALL SELECT '10' UNION ALL SELECT '100') ORDER BY CAST(v AS INTEGER);</div>
+
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-newest-hires-easy">1. Newest hires <span class="tag easy">Easy</span></h4>
@@ -164,11 +245,36 @@ LIMIT 4 OFFSET 4;</div>
 <li><code>LIMIT n OFFSET m</code> (SQLite/PostgreSQL/MySQL) vs <code>TOP n</code> / <code>OFFSET … FETCH</code> (T-SQL, Fabric).</li>
 <li>No <code>ORDER BY</code> = no guaranteed order.</li>
 <li>The full logical order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.</li>
-</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/04-order-by-limit.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/03-where.html">← WHERE (filtering rows)</a><a class="next" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</ul>
+<h3 id="cheat-card">Cheat card</h3>
+<div class="highlight"><pre><span></span><code><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">dept_id</span><span class="w"> </span><span class="k">ASC</span><span class="p">,</span><span class="w"> </span><span class="n">salary</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">emp_id</span><span class="w">   </span><span class="c1">-- direction per column + tie-breaker</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="n">NULLS</span><span class="w"> </span><span class="k">LAST</span><span class="w">                     </span><span class="c1">-- PostgreSQL / SQLite</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="k">OFFSET</span><span class="w"> </span><span class="mi">20</span><span class="w">                           </span><span class="c1">-- rows 21–30</span>
+<span class="c1">-- T-SQL / Fabric Warehouse:</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">TOP</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="p">...</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">emp_id</span><span class="w"> </span><span class="k">OFFSET</span><span class="w"> </span><span class="mi">20</span><span class="w"> </span><span class="k">ROWS</span><span class="w"> </span><span class="k">FETCH</span><span class="w"> </span><span class="k">NEXT</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="k">ROWS</span><span class="w"> </span><span class="k">ONLY</span>
+</code></pre></div>
+
+<h3 id="check-yourself">Check yourself</h3>
+<p>Answer in your head first, then open the answer.</p>
+<details class="solution">
+<summary>Which runs first, ORDER BY or LIMIT?</summary>
+<p>ORDER BY. LIMIT is the very last step, so it cuts the already-sorted rows.</p>
+</details>
+<details class="solution">
+<summary>Why can ORDER BY use a SELECT alias but WHERE can't?</summary>
+<p>ORDER BY runs after SELECT, so the alias exists by then.</p>
+</details>
+<details class="solution">
+<summary>How do you get page 3 with 10 rows per page?</summary>
+<p><code>ORDER BY id LIMIT 10 OFFSET 20</code> (T-SQL: <code>OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY</code>).</p>
+</details></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/04-order-by-limit.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/03-where.html">← WHERE (filtering rows)</a><a class="next" href="../02-sql/05-functions-case-null.html">Functions, CASE &amp; NULL handling →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#order-by">ORDER BY</a></li>
 <li><a href="#limit-only-the-first-n-rows">LIMIT: only the first N rows</a></li>
+<li><a href="#watch-order-by-and-limit-work">Watch ORDER BY and LIMIT work</a></li>
 <li><a href="#the-same-thing-in-t-sql-sql-server-microsoft-fabric-warehouse">The same thing in T-SQL (SQL Server / Microsoft Fabric Warehouse)</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

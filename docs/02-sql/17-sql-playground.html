@@ -28,12 +28,201 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › Practice</span><span class="time">⏱ self-paced</span></div><article class="lesson" data-lesson="02-sql/17-sql-playground.html"><h1 id="sql-playground">SQL Playground</h1>
 <p>A blank editor on the practice database. Write anything you like. Several statements separated by <code>;</code> are fine; every result is shown.</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> this page is your sandbox. Type any SQL against the practice database and press Run. Nothing you do here can break anything: <em>Reset DB</em> restores the original data.</p>
+<p><strong>Best way to use it:</strong> build every query in small steps and run after each one, exactly like the walkthrough below.</p>
+</div>
 <div class="sqlplay">-- Tables: departments, employees, customers, products, orders, order_items
 -- Tip: list every table and its columns
 SELECT name, sql FROM sqlite_master WHERE type = 'table';</div>
 
 <div class="sqlplay">SELECT * FROM orders LIMIT 5;</div>
 
+<h2 id="watch-a-query-get-built-step-by-step">Watch a query get built step by step</h2>
+<p>Don't write a 20-line query in one go. Grow it a clause at a time and look at the rows after each step.</p>
+<div class="walk" data-title="Build any query in small steps: top 3 cities by delivered revenue">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-blue">FROM + JOIN</span><span class="ar"></span><span class="bx round c-ghost">WHERE</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY + LIMIT</span></div>
+<div class="dg-row"><code>FROM orders o JOIN customers c USING (customer_id) JOIN order_items oi USING (order_id) JOIN products p USING (product_id)</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>order_id</th>
+<th>city</th>
+<th>status</th>
+<th>line_value</th>
+</tr>
+<tr>
+<td>101</td>
+<td>Mumbai</td>
+<td>delivered</td>
+<td>110000</td>
+</tr>
+<tr>
+<td>101</td>
+<td>Mumbai</td>
+<td>delivered</td>
+<td>1400</td>
+</tr>
+<tr>
+<td>102</td>
+<td>Delhi</td>
+<td>delivered</td>
+<td>1500</td>
+</tr>
+<tr>
+<td>103</td>
+<td>Mumbai</td>
+<td>delivered</td>
+<td>36000</td>
+</tr>
+<tr>
+<td>103</td>
+<td>Mumbai</td>
+<td>delivered</td>
+<td>4500</td>
+</tr>
+<tr>
+<td>104</td>
+<td>Bengaluru</td>
+<td>cancelled</td>
+<td>55000</td>
+</tr>
+<tr>
+<td>105</td>
+<td>Hyderabad</td>
+<td>delivered</td>
+<td>8500</td>
+</tr>
+<tr>
+<td>105</td>
+<td>Hyderabad</td>
+<td>delivered</td>
+<td>700</td>
+</tr>
+<tr>
+<td colspan="4">… 10 more rows</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Start with FROM and the joins, and SELECT a few raw columns. Run it. Do the rows look right? (Check the row count: one row per order item.)</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM + JOIN</span><span class="ar"></span><span class="bx round c-blue">WHERE</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY + LIMIT</span></div>
+<div class="dg-row"><code>WHERE o.status = &#x27;delivered&#x27;</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>order_id</th>
+<th>city</th>
+<th>status</th>
+<th>line_value</th>
+</tr>
+<tr class="hl-g">
+<td>101</td>
+<td>Mumbai</td>
+<td>delivered</td>
+<td>110000</td>
+</tr>
+<tr class="hl-g">
+<td>101</td>
+<td>Mumbai</td>
+<td>delivered</td>
+<td>1400</td>
+</tr>
+<tr class="hl-g">
+<td>102</td>
+<td>Delhi</td>
+<td>delivered</td>
+<td>1500</td>
+</tr>
+<tr class="hl-g">
+<td>103</td>
+<td>Mumbai</td>
+<td>delivered</td>
+<td>36000</td>
+</tr>
+<tr class="hl-g">
+<td>103</td>
+<td>Mumbai</td>
+<td>delivered</td>
+<td>4500</td>
+</tr>
+<tr class="hl-g">
+<td>105</td>
+<td>Hyderabad</td>
+<td>delivered</td>
+<td>8500</td>
+</tr>
+<tr class="hl-g">
+<td>105</td>
+<td>Hyderabad</td>
+<td>delivered</td>
+<td>700</td>
+</tr>
+<tr class="hl-g">
+<td>107</td>
+<td>Delhi</td>
+<td>delivered</td>
+<td>1400</td>
+</tr>
+<tr>
+<td colspan="4">… 5 more rows</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Add WHERE and run again. Only delivered orders remain.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM + JOIN</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-blue">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">ORDER BY + LIMIT</span></div>
+<div class="dg-row"><code>GROUP BY c.city</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>city</th>
+<th>revenue</th>
+</tr>
+<tr>
+<td>Bengaluru</td>
+<td>24000</td>
+</tr>
+<tr>
+<td>Delhi</td>
+<td>17900</td>
+</tr>
+<tr>
+<td>Hyderabad</td>
+<td>9200</td>
+</tr>
+<tr>
+<td>Mumbai</td>
+<td>151900</td>
+</tr>
+<tr>
+<td>Pune</td>
+<td>40000</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Add GROUP BY and the aggregate. One row per city now.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM + JOIN</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-green">GROUP BY</span><span class="ar"></span><span class="bx round c-blue">ORDER BY + LIMIT</span></div>
+<div class="dg-row"><code>ORDER BY revenue DESC LIMIT 3</code></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>result</caption><tr><th>city</th><th>revenue</th></tr><tr><td>Mumbai</td><td>151900</td></tr><tr><td>Pune</td><td>40000</td></tr><tr><td>Bengaluru</td><td>24000</td></tr></table>
+</div>
+</div>
+<p class="say">Finally sort and cut. Building a query this way, and running it after every step, is how professionals avoid big confusing bugs.</p>
+</div>
+</div>
 <h2 id="schema-reference">Schema reference</h2>
 <div class="highlight"><pre><span></span><code>departments (dept_id PK, dept_name, location)
 employees   (emp_id PK, first_name, last_name, email, dept_id → departments,
@@ -53,10 +242,43 @@ order_items (order_id → orders, product_id → products, quantity)   PK (order
 </div>
 
 <h2 id="notes-on-the-engine">Notes on the engine</h2>
-<p>The playground runs <strong>SQLite</strong> in your browser. It supports joins (including RIGHT and FULL), CTEs, recursive CTEs, window functions, <code>EXPLAIN QUERY PLAN</code>, <code>ON CONFLICT</code> upserts and transactions. Things that differ in T-SQL / Microsoft Fabric are pointed out in each lesson (<code>TOP</code> vs <code>LIMIT</code>, <code>DATEADD</code> vs <code>DATE(…, '+1 day')</code>, <code>LEN</code> vs <code>LENGTH</code>).</p></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/17-sql-playground.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/16-sql-interview-practice.html">← SQL Interview Practice (curated list + DE problems)</a><a class="next" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+<p>The playground runs <strong>SQLite</strong> in your browser. It supports joins (including RIGHT and FULL), CTEs, recursive CTEs, window functions, <code>EXPLAIN QUERY PLAN</code>, <code>ON CONFLICT</code> upserts and transactions. Things that differ in T-SQL / Microsoft Fabric are pointed out in each lesson (<code>TOP</code> vs <code>LIMIT</code>, <code>DATEADD</code> vs <code>DATE(…, '+1 day')</code>, <code>LEN</code> vs <code>LENGTH</code>).</p>
+<h2 id="reading-error-messages">Reading error messages</h2>
+<h3 id="1-no-such-table-no-such-column">1. <code>no such table</code> / <code>no such column</code></h3>
+<p>A name is misspelt or doesn't exist. Check the schema reference below; names are things like <code>order_items</code>, <code>first_name</code>, <code>unit_price</code>.</p>
+<h3 id="2-near-from-syntax-error">2. <code>near "FROM": syntax error</code></h3>
+<p>Usually a missing or extra comma, or a missing bracket just before the word mentioned in the error.</p>
+<h3 id="3-ambiguous-column-name">3. <code>ambiguous column name</code></h3>
+<p>Two joined tables both have that column. Prefix it with a table alias (<code>c.customer_id</code>).</p>
+<h3 id="4-a-query-that-returns-far-too-many-rows">4. A query that returns far too many rows</h3>
+<p>A join is missing its ON condition, or you joined on the wrong key. Check with <code>SELECT COUNT(*)</code> after each join.</p>
+<h2 id="recap">Recap</h2>
+<h3 id="cheat-card">Cheat card</h3>
+<div class="highlight"><pre><span></span><code><span class="n">Build</span><span class="w"> </span><span class="k">order</span><span class="p">:</span><span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">JOINs</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">check</span><span class="w"> </span><span class="k">rows</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">HAVING</span>
+<span class="w">              </span><span class="err">→</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="n">columns</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">LIMIT</span>
+<span class="k">Check</span><span class="w"> </span><span class="n">often</span><span class="p">:</span><span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">...</span><span class="w">  </span><span class="k">after</span><span class="w"> </span><span class="k">every</span><span class="w"> </span><span class="k">join</span>
+</code></pre></div>
+
+<h3 id="check-yourself">Check yourself</h3>
+<p>Answer in your head first, then open the answer.</p>
+<details class="solution">
+<summary>You add a JOIN and the row count jumps from 12 to 40. What happened?</summary>
+<p>Fan-out (one row matched several on the other side) or a missing/wrong join condition.</p>
+</details>
+<details class="solution">
+<summary>How do you undo changes you made to the practice data?</summary>
+<p>Press <em>Reset DB</em> in any editor.</p>
+</details>
+<details class="solution">
+<summary>What's the fastest way to find a bug in a long query?</summary>
+<p>Run it in pieces: start from FROM, add one clause at a time, and look at the rows after each step.</p>
+</details></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/17-sql-playground.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/16-sql-interview-practice.html">← SQL Interview Practice (curated list + DE problems)</a><a class="next" href="../03-pyspark/01-overview.html">Overview &amp; Roadmap →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
+<li><a href="#watch-a-query-get-built-step-by-step">Watch a query get built step by step</a></li>
 <li><a href="#schema-reference">Schema reference</a></li>
 <li><a href="#notes-on-the-engine">Notes on the engine</a></li>
+<li><a href="#reading-error-messages">Reading error messages</a></li>
+<li><a href="#recap">Recap</a></li>
 </ul>
 </div>
 </aside></div>

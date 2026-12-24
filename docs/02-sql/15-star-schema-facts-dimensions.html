@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › Data Modelling</span><span class="time">⏱ 75 min</span></div><article class="lesson" data-lesson="02-sql/15-star-schema-facts-dimensions.html"><h1 id="star-schema-fact-dimension-tables-scds">Star Schema, Fact &amp; Dimension Tables, SCDs</h1>
 <p><strong>Dimensional modelling</strong> (from Ralph Kimball) is the standard way to design analytics tables in a data warehouse or lakehouse. Power BI, and therefore Microsoft Fabric's semantic models, are built around it.</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> a star schema is how warehouses organise data for reporting. A central <strong>fact table</strong> records events with numbers (sales, quantities). Around it sit <strong>dimension tables</strong> that describe the who/what/when/where (customer, product, date). Reports join the fact to dimensions and add up the numbers.</p>
+<p><strong>By the end you can:</strong> pick a grain, design fact and dimension tables, use surrogate keys and a date dimension, and handle changing dimensions with SCD types 1 and 2.</p>
+</div>
 <h2 id="facts-and-dimensions">Facts and dimensions</h2>
 <p>Think of any business question: "<strong>Revenue</strong> by <strong>product category</strong> by <strong>month</strong> in <strong>Mumbai</strong>."</p>
 <ul>
@@ -74,6 +78,155 @@
 <li><strong>Fast</strong>: few joins, and dimensions are small.</li>
 <li><strong>BI-friendly</strong>: Power BI relationships map 1:1 to it.</li>
 </ul>
+<h2 id="watch-a-star-query-run">Watch a star query run</h2>
+<p>The fact table holds the numbers; the dimensions add the words you group by.</p>
+<div class="walk" data-title="A star-schema query: fact → dimensions → totals">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-blue">fact rows</span><span class="ar"></span><span class="bx round c-ghost">join dim_product</span><span class="ar"></span><span class="bx round c-ghost">join dim_date</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">result</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>fact_sales</caption><tr><th>order_id</th><th>date_key</th><th>product_key</th><th>quantity</th><th>revenue</th></tr><tr><td>101</td><td>2024-01-03</td><td>1</td><td>2</td><td>110000</td></tr><tr><td>101</td><td>2024-01-03</td><td>4</td><td>2</td><td>1400</td></tr><tr><td>102</td><td>2024-01-09</td><td>3</td><td>1</td><td>1500</td></tr><tr><td>103</td><td>2024-01-17</td><td>2</td><td>3</td><td>36000</td></tr><tr><td>103</td><td>2024-01-17</td><td>3</td><td>3</td><td>4500</td></tr><tr><td>105</td><td>2024-02-14</td><td>5</td><td>1</td><td>8500</td></tr><tr><td>105</td><td>2024-02-14</td><td>4</td><td>1</td><td>700</td></tr><tr><td>106</td><td>2024-02-20</td><td>1</td><td>5</td><td>275000</td></tr><tr><td colspan="5">… 9 more rows</td></tr></table>
+</div>
+</div>
+<p class="say">Here <code>order_items</code> plays the <b>fact table</b>: one row per product per order (the grain), with numbers you can add up (<code>quantity</code>, <code>revenue</code>) and keys pointing at dimensions.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">fact rows</span><span class="ar"></span><span class="bx round c-blue">join dim_product</span><span class="ar"></span><span class="bx round c-ghost">join dim_date</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">result</span></div>
+<div class="dg-row"><code>JOIN dim_product p ON p.product_key = f.product_key</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>order_id</th>
+<th>category</th>
+<th>revenue</th>
+</tr>
+<tr class="hl-b">
+<td>101</td>
+<td>Electronics</td>
+<td>110000</td>
+</tr>
+<tr class="hl-y">
+<td>101</td>
+<td>Accessories</td>
+<td>1400</td>
+</tr>
+<tr class="hl-y">
+<td>102</td>
+<td>Accessories</td>
+<td>1500</td>
+</tr>
+<tr class="hl-b">
+<td>103</td>
+<td>Electronics</td>
+<td>36000</td>
+</tr>
+<tr class="hl-y">
+<td>103</td>
+<td>Accessories</td>
+<td>4500</td>
+</tr>
+<tr class="hl-g">
+<td>105</td>
+<td>Furniture</td>
+<td>8500</td>
+</tr>
+<tr class="hl-y">
+<td>105</td>
+<td>Accessories</td>
+<td>700</td>
+</tr>
+<tr class="hl-b">
+<td>106</td>
+<td>Electronics</td>
+<td>275000</td>
+</tr>
+<tr>
+<td colspan="3">… 9 more rows</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Join to <b>dim_product</b> to swap the key for descriptive words like <code>category</code>.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">fact rows</span><span class="ar"></span><span class="bx round c-green">join dim_product</span><span class="ar"></span><span class="bx round c-blue">join dim_date</span><span class="ar"></span><span class="bx round c-ghost">GROUP BY</span><span class="ar"></span><span class="bx round c-ghost">result</span></div>
+<div class="dg-row"><code>JOIN dim_date d ON d.date_key = f.date_key</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>order_id</th>
+<th>category</th>
+<th>month</th>
+<th>revenue</th>
+</tr>
+<tr class="hl-b">
+<td>101</td>
+<td>Electronics</td>
+<td>2024-01</td>
+<td>110000</td>
+</tr>
+<tr class="hl-y">
+<td>101</td>
+<td>Accessories</td>
+<td>2024-01</td>
+<td>1400</td>
+</tr>
+<tr class="hl-y">
+<td>102</td>
+<td>Accessories</td>
+<td>2024-01</td>
+<td>1500</td>
+</tr>
+<tr class="hl-b">
+<td>103</td>
+<td>Electronics</td>
+<td>2024-01</td>
+<td>36000</td>
+</tr>
+<tr class="hl-y">
+<td>103</td>
+<td>Accessories</td>
+<td>2024-01</td>
+<td>4500</td>
+</tr>
+<tr class="hl-g">
+<td>105</td>
+<td>Furniture</td>
+<td>2024-02</td>
+<td>8500</td>
+</tr>
+<tr class="hl-y">
+<td>105</td>
+<td>Accessories</td>
+<td>2024-02</td>
+<td>700</td>
+</tr>
+<tr class="hl-b">
+<td>106</td>
+<td>Electronics</td>
+<td>2024-02</td>
+<td>275000</td>
+</tr>
+<tr>
+<td colspan="4">… 9 more rows</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">Join to <b>dim_date</b> for the month. (A real date dimension has one row per day with month, quarter, weekday, holiday flags…)</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">fact rows</span><span class="ar"></span><span class="bx round c-green">join dim_product</span><span class="ar"></span><span class="bx round c-green">join dim_date</span><span class="ar"></span><span class="bx round c-green">GROUP BY</span><span class="ar"></span><span class="bx round c-blue">result</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>revenue by month and category</caption><tr><th>month</th><th>category</th><th>revenue</th></tr><tr class="hl-y"><td>2024-01</td><td>Accessories</td><td>7400</td></tr><tr class="hl-b"><td>2024-01</td><td>Electronics</td><td>146000</td></tr><tr class="hl-y"><td>2024-02</td><td>Accessories</td><td>700</td></tr><tr class="hl-b"><td>2024-02</td><td>Electronics</td><td>335000</td></tr><tr class="hl-g"><td>2024-02</td><td>Furniture</td><td>8500</td></tr><tr class="hl-y"><td>2024-03</td><td>Accessories</td><td>4400</td></tr><tr class="hl-b"><td>2024-03</td><td>Electronics</td><td>67000</td></tr><tr class="hl-g"><td>2024-03</td><td>Furniture</td><td>17000</td></tr><tr class="hl-y"><td>2024-04</td><td>Accessories</td><td>6000</td></tr><tr class="hl-b"><td>2024-04</td><td>Electronics</td><td>24000</td></tr><tr class="hl-g"><td>2024-04</td><td>Furniture</td><td>34000</td></tr></table>
+</div>
+</div>
+<p class="say">GROUP BY the dimension columns and SUM the fact column. This "join the star, group by dimension attributes, sum the measures" shape is 90% of BI queries.</p>
+</div>
+</div>
 <h2 id="snowflake-schema">Snowflake schema</h2>
 <p>Dimensions are normalised into sub-dimensions (e.g. <code>dim_product → dim_category → dim_department</code>). Saves a little space, costs extra joins. Star is generally preferred for BI; Power BI performs best with a star.</p>
 <div class="dg">
@@ -426,6 +579,22 @@ SELECT * FROM dim_customer_scd2 WHERE customer_id = 1;</div>
 </div>
 
 <p>The star schema lives in <strong>Gold</strong>. You'll build this end to end in later sections.</p>
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p>Every query here really runs. Press <strong>Run</strong> on the wrong version to see the problem, then run the fix. (If you change data, press <strong>Reset DB</strong> afterwards.)</p>
+<h3 id="1-mixing-grains-in-one-fact-table">1. Mixing grains in one fact table</h3>
+<p>If some rows are per order and others per order line, any SUM double counts. Decide the grain ("one row per order line") and stick to it. Put different grains in different fact tables.</p>
+<h3 id="2-summing-a-non-additive-measure">2. Summing a non-additive measure</h3>
+<p>Prices, ratios and balances can't simply be added. Summing <code>unit_price</code> across lines gives a meaningless number; sum <code>quantity * unit_price</code> instead, or average the ratio carefully.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT SUM(p.unit_price) AS meaningless FROM order_items oi JOIN products p USING (product_id);</div>
+
+<p><strong>✅ Right:</strong></p>
+<div class="sqlplay">SELECT SUM(oi.quantity * p.unit_price) AS revenue FROM order_items oi JOIN products p USING (product_id);</div>
+
+<h3 id="3-joining-facts-to-an-scd2-dimension-on-the-natural-key">3. Joining facts to an SCD2 dimension on the natural key</h3>
+<p>An SCD2 dimension has several rows per customer (one per version). Joining on <code>customer_id</code> instead of the surrogate key multiplies fact rows. Join on the surrogate key, or on the natural key <strong>plus</strong> the date range / <code>is_current</code> flag.</p>
+<h3 id="4-dropping-facts-with-no-matching-dimension">4. Dropping facts with no matching dimension</h3>
+<p>An INNER JOIN to a dimension silently drops facts whose key is missing (late-arriving dimension rows). Point unknown keys at a special "Unknown" dimension row (key -1) so totals still add up.</p>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-fact-or-dimension-easy">1. Fact or dimension? <span class="tag easy">Easy</span></h4>
@@ -484,10 +653,34 @@ SELECT * FROM dim_customer_scd2 WHERE customer_id = 1;</div>
 <li>Decide the <strong>grain</strong> first; use surrogate keys; always have a date dimension.</li>
 <li>SCD Type 1 overwrites, Type 2 adds versioned rows (<code>valid_from</code>, <code>valid_to</code>, <code>is_current</code>).</li>
 <li>Star schemas live in the Gold layer of a medallion lakehouse.</li>
-</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/15-star-schema-facts-dimensions.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/14-normalisation.html">← Normalisation (1NF, 2NF, 3NF, BCNF)</a><a class="next" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</ul>
+<h3 id="cheat-card">Cheat card</h3>
+<div class="highlight"><pre><span></span><code><span class="n">grain</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="n">what</span><span class="w"> </span><span class="n">ONE</span><span class="w"> </span><span class="n">fact</span><span class="w"> </span><span class="k">row</span><span class="w"> </span><span class="n">means</span><span class="w"> </span><span class="p">(</span><span class="n">decide</span><span class="w"> </span><span class="k">first</span><span class="o">!</span><span class="p">)</span>
+<span class="n">fact</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="n">keys</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">numeric</span><span class="w"> </span><span class="n">measures</span><span class="w"> </span><span class="p">(</span><span class="n">additive</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">semi</span><span class="o">-</span><span class="n">additive</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">non</span><span class="o">-</span><span class="n">additive</span><span class="p">)</span>
+<span class="n">dimension</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">surrogate</span><span class="w"> </span><span class="k">key</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">descriptive</span><span class="w"> </span><span class="n">attributes</span><span class="w"> </span><span class="p">(</span><span class="n">wide</span><span class="p">,</span><span class="w"> </span><span class="n">denormalised</span><span class="p">)</span>
+<span class="n">SCD</span><span class="w"> </span><span class="mi">1</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="n">overwrite</span><span class="w"> </span><span class="p">(</span><span class="k">no</span><span class="w"> </span><span class="n">history</span><span class="p">)</span>
+<span class="n">SCD</span><span class="w"> </span><span class="mi">2</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="k">row</span><span class="w"> </span><span class="n">per</span><span class="w"> </span><span class="n">change</span><span class="p">:</span><span class="w"> </span><span class="n">valid_from</span><span class="p">,</span><span class="w"> </span><span class="n">valid_to</span><span class="p">,</span><span class="w"> </span><span class="n">is_current</span>
+<span class="n">query</span><span class="w"> </span><span class="n">shape</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">fact</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">dims</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">dim</span><span class="w"> </span><span class="n">attributes</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">measures</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="check-yourself">Check yourself</h3>
+<p>Answer in your head first, then open the answer.</p>
+<details class="solution">
+<summary>What's the first decision when designing a fact table?</summary>
+<p>The <strong>grain</strong>: what one row represents.</p>
+</details>
+<details class="solution">
+<summary>Why use a surrogate key in a dimension?</summary>
+<p>It's stable and compact, independent of source systems, and lets SCD2 keep several versions of the same natural key.</p>
+</details>
+<details class="solution">
+<summary>SCD1 vs SCD2?</summary>
+<p>SCD1 overwrites the old value (no history). SCD2 adds a new row and closes the old one, keeping full history.</p>
+</details></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/15-star-schema-facts-dimensions.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/14-normalisation.html">← Normalisation (1NF, 2NF, 3NF, BCNF)</a><a class="next" href="../02-sql/16-sql-interview-practice.html">SQL Interview Practice (curated list + DE problems) →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#facts-and-dimensions">Facts and dimensions</a></li>
 <li><a href="#the-star-schema">The star schema</a></li>
+<li><a href="#watch-a-star-query-run">Watch a star query run</a></li>
 <li><a href="#snowflake-schema">Snowflake schema</a></li>
 <li><a href="#step-1-choose-the-grain">Step 1: choose the grain</a></li>
 <li><a href="#types-of-facts">Types of facts</a></li>
@@ -496,6 +689,7 @@ SELECT * FROM dim_customer_scd2 WHERE customer_id = 1;</div>
 <li><a href="#build-a-star-schema-from-the-practice-database">Build a star schema from the practice database</a></li>
 <li><a href="#slowly-changing-dimensions-scd">Slowly Changing Dimensions (SCD)</a></li>
 <li><a href="#medallion-architecture-where-this-fits">Medallion architecture (where this fits)</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

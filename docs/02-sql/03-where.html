@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › SQL Basics</span><span class="time">⏱ 45 min</span></div><article class="lesson" data-lesson="02-sql/03-where.html"><h1 id="where-filtering-rows">WHERE: Filtering Rows</h1>
 <p><code>WHERE</code> keeps only the rows that match a condition.</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> <code>WHERE</code> is a filter. It looks at each row, asks a yes/no question about it, and keeps only the rows where the answer is <em>yes</em>. It never changes columns, only which rows survive.</p>
+<p><strong>By the end you can:</strong> combine conditions with AND/OR/NOT, use IN, BETWEEN and LIKE, and handle <code>NULL</code> correctly (the #1 source of silent bugs).</p>
+</div>
 <div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">columns</span>
 <span class="k">FROM</span><span class="w"> </span><span class="k">table</span>
 <span class="k">WHERE</span><span class="w"> </span><span class="n">condition</span><span class="p">;</span>
@@ -299,6 +303,104 @@ WHERE dept_id <> 1;</div>
 <p class="admonition-title">The NOT IN + NULL trap</p>
 <p><code>WHERE x NOT IN (1, 2, NULL)</code> returns <strong>no rows at all</strong>, because <code>x &lt;&gt; NULL</code> is unknown. Be careful when the list comes from a subquery that might contain NULLs. <code>NOT EXISTS</code> (subqueries lesson) is safer.</p>
 </div>
+<h2 id="watch-null-break-a-filter">Watch NULL break a filter</h2>
+<p>This is the classic trap. Step through and watch which row quietly vanishes.</p>
+<div class="walk" data-title="WHERE dept_id &lt;&gt; 2: where did Gautam go?">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-blue">FROM</span><span class="ar"></span><span class="bx round c-ghost">WHERE</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>FROM employees</caption><tr><th>first_name</th><th>dept_id</th></tr><tr><td>Priya</td><td>1</td></tr><tr><td>Rahul</td><td>1</td></tr><tr><td>Asha</td><td>2</td></tr><tr><td>Vikram</td><td>2</td></tr><tr><td>Meena</td><td>2</td></tr><tr><td>Arjun</td><td>3</td></tr><tr><td>Kavya</td><td>3</td></tr><tr><td>Rohan</td><td>3</td></tr><tr><td>Neha</td><td>4</td></tr><tr><td>Gautam</td><td><i>NULL</i></td></tr></table>
+</div>
+</div>
+<p class="say">FROM hands all 10 employees to WHERE. Look at the last row: Gautam has <b>no department yet</b> (<code>NULL</code>).</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-blue">WHERE</span><span class="ar"></span><span class="bx round c-ghost">SELECT</span></div>
+<div class="dg-row"><code>WHERE dept_id &lt;&gt; 2</code></div>
+<div class="dg-row top nowrap">
+<table class="dt">
+<tr>
+<th>first_name</th>
+<th>dept_id</th>
+<th>dept_id &lt;&gt; 2 ?</th>
+</tr>
+<tr class="hl-g">
+<td>Priya</td>
+<td>1</td>
+<td>TRUE</td>
+</tr>
+<tr class="hl-g">
+<td>Rahul</td>
+<td>1</td>
+<td>TRUE</td>
+</tr>
+<tr class="hl-r">
+<td>Asha</td>
+<td>2</td>
+<td>FALSE</td>
+</tr>
+<tr class="hl-r">
+<td>Vikram</td>
+<td>2</td>
+<td>FALSE</td>
+</tr>
+<tr class="hl-r">
+<td>Meena</td>
+<td>2</td>
+<td>FALSE</td>
+</tr>
+<tr class="hl-g">
+<td>Arjun</td>
+<td>3</td>
+<td>TRUE</td>
+</tr>
+<tr class="hl-g">
+<td>Kavya</td>
+<td>3</td>
+<td>TRUE</td>
+</tr>
+<tr class="hl-g">
+<td>Rohan</td>
+<td>3</td>
+<td>TRUE</td>
+</tr>
+<tr class="hl-g">
+<td>Neha</td>
+<td>4</td>
+<td>TRUE</td>
+</tr>
+<tr class="hl-y">
+<td>Gautam</td>
+<td><i>NULL</i></td>
+<td>UNKNOWN</td>
+</tr>
+</table>
+</div>
+</div>
+<p class="say">WHERE tests each row. Green = TRUE, red = FALSE. Gautam is <b>yellow</b>: <code>NULL &lt;&gt; 2</code> is not TRUE or FALSE but <b>UNKNOWN</b>, because "is an unknown department different from 2?" can't be answered.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-blue">SELECT</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>result: 6 rows</caption><tr><th>first_name</th><th>dept_id</th></tr><tr><td>Priya</td><td>1</td></tr><tr><td>Rahul</td><td>1</td></tr><tr><td>Arjun</td><td>3</td></tr><tr><td>Kavya</td><td>3</td></tr><tr><td>Rohan</td><td>3</td></tr><tr><td>Neha</td><td>4</td></tr></table>
+</div>
+</div>
+<p class="say">Only <b>TRUE</b> rows survive. UNKNOWN is thrown away exactly like FALSE, so Gautam silently disappears: 6 rows, not 7. This surprises almost everyone the first time.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">FROM</span><span class="ar"></span><span class="bx round c-green">WHERE</span><span class="ar"></span><span class="bx round c-blue">SELECT</span></div>
+<div class="dg-row"><code>WHERE dept_id &lt;&gt; 2 OR dept_id IS NULL</code></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>fixed: 7 rows</caption><tr><th>first_name</th><th>dept_id</th></tr><tr><td>Priya</td><td>1</td></tr><tr><td>Rahul</td><td>1</td></tr><tr><td>Arjun</td><td>3</td></tr><tr><td>Kavya</td><td>3</td></tr><tr><td>Rohan</td><td>3</td></tr><tr><td>Neha</td><td>4</td></tr><tr class="hl-y"><td>Gautam</td><td><i>NULL</i></td></tr></table>
+</div>
+</div>
+<p class="say">If you want "everyone not in department 2, including people with no department", say so: <code>WHERE dept_id &lt;&gt; 2 OR dept_id IS NULL</code>. Now 7 rows.</p>
+</div>
+</div>
 <h2 id="logical-order-where-runs-before-select">Logical order: WHERE runs before SELECT</h2>
 <p>The database processes a query in this order (you write it differently!):</p>
 <div class="highlight"><pre><span></span><code>FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT
@@ -312,6 +414,55 @@ WHERE dept_id <> 1;</div>
 <p>Replay the execution-order animation from the last lesson and focus on step 2 — watch WHERE test each row before any grouping or selecting happens:</p>
 <div class="viz" data-viz="sql-exec-order"></div>
 
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p>Every query here really runs. Press <strong>Run</strong> on the wrong version to see the problem, then run the fix. (If you change data, press <strong>Reset DB</strong> afterwards.)</p>
+<h3 id="1-writing-null-instead-of-is-null">1. Writing <code>= NULL</code> instead of <code>IS NULL</code></h3>
+<p><code>NULL</code> means <em>unknown</em>, so <code>email = NULL</code> is never TRUE, not even for rows that are NULL. You get zero rows and no error.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT first_name FROM employees WHERE email = NULL;</div>
+
+<p><strong>✅ Right:</strong> Use <code>IS NULL</code> / <code>IS NOT NULL</code>:</p>
+<div class="sqlplay">SELECT first_name FROM employees WHERE email IS NULL;</div>
+
+<h3 id="2-mixing-and-and-or-without-brackets">2. Mixing AND and OR without brackets</h3>
+<p><code>AND</code> is evaluated before <code>OR</code>. The query below reads as <em>dept 3 OR (dept 2 AND salary &gt; 150000)</em>, so it returns every Sales employee regardless of salary.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT first_name, dept_id, salary FROM employees
+WHERE dept_id = 3 OR dept_id = 2 AND salary > 150000;</div>
+
+<p><strong>✅ Right:</strong> Add brackets to say what you mean (or use <code>dept_id IN (2, 3)</code>). Now only Asha qualifies:</p>
+<div class="sqlplay">SELECT first_name, dept_id, salary FROM employees
+WHERE (dept_id = 3 OR dept_id = 2) AND salary > 150000;</div>
+
+<h3 id="3-not-in-with-a-null-in-the-list">3. NOT IN with a NULL in the list</h3>
+<p>If the list contains a NULL, <code>NOT IN</code> returns <strong>no rows at all</strong>: <code>x &lt;&gt; NULL</code> is UNKNOWN for every row. This often happens when the list comes from a subquery.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT first_name FROM employees
+WHERE dept_id NOT IN (SELECT dept_id FROM employees WHERE emp_id IN (1, 10));</div>
+
+<p><strong>✅ Right:</strong> Filter NULLs out of the subquery, or use <code>NOT EXISTS</code>:</p>
+<div class="sqlplay">SELECT first_name FROM employees
+WHERE dept_id NOT IN (SELECT dept_id FROM employees WHERE emp_id IN (1, 10) AND dept_id IS NOT NULL);</div>
+
+<h3 id="4-between-with-dates-and-times">4. BETWEEN with dates and times</h3>
+<p><code>BETWEEN</code> includes both ends. With a timestamp column, <code>BETWEEN '2024-01-01' AND '2024-01-31'</code> misses everything after midnight on the 31st. A half-open range is safer.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">-- an order placed at 2:30 pm on 31 January
+SELECT ts FROM (SELECT '2024-01-31 14:30:00' AS ts)
+WHERE ts BETWEEN '2024-01-01' AND '2024-01-31';</div>
+
+<p><strong>✅ Right:</strong> No rows! Prefer <code>&gt;= start AND &lt; next_start</code>. It works for dates and timestamps alike:</p>
+<div class="sqlplay">SELECT ts FROM (SELECT '2024-01-31 14:30:00' AS ts)
+WHERE ts >= '2024-01-01' AND ts &lt; '2024-02-01';</div>
+
+<h3 id="5-using-an-alias-in-where">5. Using an alias in WHERE</h3>
+<p>WHERE runs before SELECT, so aliases don't exist yet. (SQLite allows it as a quirk; PostgreSQL, SQL Server and Fabric throw an error.)</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">-- fails on most databases:
+-- SELECT salary / 12 AS monthly FROM employees WHERE monthly > 10000;
+SELECT first_name, salary / 12 AS monthly FROM employees WHERE salary / 12 > 10000;</div>
+
+<p>Repeat the expression (as above) or filter in an outer query/CTE.</p>
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-big-orders-easy">1. Big orders <span class="tag easy">Easy</span></h4>
@@ -403,7 +554,31 @@ WHERE dept_id <> 1;</div>
 <li><code>IN</code> for lists, <code>BETWEEN</code> for inclusive ranges, <code>LIKE</code> with <code>%</code> and <code>_</code> for patterns.</li>
 <li>NULL needs <code>IS NULL</code> / <code>IS NOT NULL</code>; comparisons with NULL are unknown.</li>
 <li><code>WHERE</code> runs before <code>SELECT</code>, so it can't see column aliases.</li>
-</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/03-where.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/02-select-from.html">← SELECT and FROM</a><a class="next" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</ul>
+<h3 id="cheat-card">Cheat card</h3>
+<div class="highlight"><pre><span></span><code><span class="k">WHERE</span><span class="w"> </span><span class="n">salary</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100000</span><span class="w">                     </span><span class="c1">-- = &lt;&gt; &lt; &gt; &lt;= &gt;=</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">dept_id</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w">                   </span><span class="c1">-- any of a list</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">hire_date</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="s1">'2020-01-01'</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">hire_date</span><span class="w"> </span><span class="o">&lt;</span><span class="w">  </span><span class="s1">'2021-01-01'</span><span class="w">           </span><span class="c1">-- half-open date range</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'A%'</span><span class="w">                      </span><span class="c1">-- % = any text, _ = one char</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">email</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="w">                       </span><span class="c1">-- never = NULL</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">c</span><span class="w">                      </span><span class="c1">-- brackets around OR</span>
+</code></pre></div>
+
+<h3 id="check-yourself">Check yourself</h3>
+<p>Answer in your head first, then open the answer.</p>
+<details class="solution">
+<summary>Why does WHERE dept_id &lt;&gt; 2 not return employees with no department?</summary>
+<p>For them, <code>NULL &lt;&gt; 2</code> is UNKNOWN, and WHERE keeps only TRUE rows. Add <code>OR dept_id IS NULL</code>.</p>
+</details>
+<details class="solution">
+<summary>Is BETWEEN 1 AND 5 inclusive?</summary>
+<p>Yes, both 1 and 5 are included.</p>
+</details>
+<details class="solution">
+<summary>Which is evaluated first, AND or OR?</summary>
+<p>AND. Use brackets whenever you mix them.</p>
+</details></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/03-where.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/02-select-from.html">← SELECT and FROM</a><a class="next" href="../02-sql/04-order-by-limit.html">ORDER BY, LIMIT &amp; TOP →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
 <li><a href="#comparison-operators">Comparison operators</a></li>
 <li><a href="#combining-conditions-and-or-not">Combining conditions: AND, OR, NOT</a></li>
@@ -411,7 +586,9 @@ WHERE dept_id <> 1;</div>
 <li><a href="#between-a-range-inclusive">BETWEEN: a range (inclusive)</a></li>
 <li><a href="#like-pattern-matching-on-text">LIKE: pattern matching on text</a></li>
 <li><a href="#null-the-missing-value">NULL: the missing value</a></li>
+<li><a href="#watch-null-break-a-filter">Watch NULL break a filter</a></li>
 <li><a href="#logical-order-where-runs-before-select">Logical order: WHERE runs before SELECT</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>

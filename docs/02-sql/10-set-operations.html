@@ -28,6 +28,10 @@
 <main class="content">
 <div class="page-grid"><div class="page-main"><div class="lesson-meta"><span class="crumb">🗃️ SQL › SQL Core</span><span class="time">⏱ 25 min</span></div><article class="lesson" data-lesson="02-sql/10-set-operations.html"><h1 id="set-operations-union-intersect-except">Set Operations: UNION, INTERSECT, EXCEPT</h1>
 <p>Joins put tables <strong>side by side</strong> (more columns). Set operations stack results <strong>on top of each other</strong> (more rows).</p>
+<div class="keyidea">
+<p><strong>In plain English:</strong> JOIN puts tables <em>side by side</em>. Set operations put query results <em>on top of each other</em>. UNION stacks them, INTERSECT keeps what's in both, and EXCEPT keeps what's in the first but not the second.</p>
+<p><strong>By the end you can:</strong> combine results from several sources, remove or keep duplicates on purpose, and use EXCEPT to reconcile two tables.</p>
+</div>
 <div class="dg">
 <div class="dg-row top">
 <div class="dg-col"><span class="dg-label">JOIN: side by side (more columns)</span><div class="dg-row nowrap"><table class="dt"><tr><th>A.id</th><th>A.name</th></tr><tr class="hl-b"><td>1</td><td>x</td></tr></table><table class="dt"><tr><th>B.city</th></tr><tr class="hl-y"><td>Pune</td></tr></table></div></div>
@@ -36,6 +40,56 @@
 </div>
 
 <p>Rules: both queries must have the <strong>same number of columns</strong> with compatible types. Column names come from the first query.</p>
+<h2 id="watch-the-set-operations">Watch the set operations</h2>
+<p>Same two inputs, four different operators.</p>
+<div class="walk" data-title="Stacking two lists of cities">
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-blue">two inputs</span><span class="ar"></span><span class="bx round c-ghost">UNION ALL</span><span class="ar"></span><span class="bx round c-ghost">UNION</span><span class="ar"></span><span class="bx round c-ghost">INTERSECT</span><span class="ar"></span><span class="bx round c-ghost">EXCEPT</span></div>
+<div class="dg-row top">
+<table class="dt"><caption>customer cities</caption><tr><th>city</th></tr><tr class="hl-y"><td>Mumbai</td></tr><tr class="hl-y"><td>Delhi</td></tr><tr class="hl-y"><td>Bengaluru</td></tr><tr><td>Hyderabad</td></tr><tr class="hl-y"><td>Pune</td></tr><tr><td>Chennai</td></tr><tr class="hl-y"><td>Delhi</td></tr></table>
+<table class="dt"><caption>office cities</caption><tr><th>city</th></tr><tr class="hl-y"><td>Bengaluru</td></tr><tr class="hl-y"><td>Pune</td></tr><tr class="hl-y"><td>Mumbai</td></tr><tr class="hl-y"><td>Delhi</td></tr></table>
+</div>
+</div>
+<p class="say">Two queries with the <b>same number of columns</b>: cities where we have customers, and cities where we have offices. Yellow cities appear in both lists.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">two inputs</span><span class="ar"></span><span class="bx round c-blue">UNION ALL</span><span class="ar"></span><span class="bx round c-ghost">UNION</span><span class="ar"></span><span class="bx round c-ghost">INTERSECT</span><span class="ar"></span><span class="bx round c-ghost">EXCEPT</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>UNION ALL: 11 rows</caption><tr><th>city</th></tr><tr class="hl-y"><td>Mumbai</td></tr><tr class="hl-y"><td>Delhi</td></tr><tr class="hl-y"><td>Bengaluru</td></tr><tr><td>Hyderabad</td></tr><tr class="hl-y"><td>Pune</td></tr><tr><td>Chennai</td></tr><tr class="hl-y"><td>Delhi</td></tr><tr class="hl-y"><td>Bengaluru</td></tr><tr class="hl-y"><td>Pune</td></tr><tr class="hl-y"><td>Mumbai</td></tr><tr class="hl-y"><td>Delhi</td></tr></table>
+</div>
+</div>
+<p class="say"><code>UNION ALL</code> just stacks the second list under the first. Nothing is removed, so duplicates stay. It's the fastest option.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">two inputs</span><span class="ar"></span><span class="bx round c-green">UNION ALL</span><span class="ar"></span><span class="bx round c-blue">UNION</span><span class="ar"></span><span class="bx round c-ghost">INTERSECT</span><span class="ar"></span><span class="bx round c-ghost">EXCEPT</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>UNION</caption><tr><th>city</th></tr><tr class="hl-y"><td>Bengaluru</td></tr><tr><td>Chennai</td></tr><tr class="hl-y"><td>Delhi</td></tr><tr><td>Hyderabad</td></tr><tr class="hl-y"><td>Mumbai</td></tr><tr class="hl-y"><td>Pune</td></tr></table>
+</div>
+</div>
+<p class="say"><code>UNION</code> stacks and then removes duplicate rows (like DISTINCT). Delhi was in the customer list twice; now every city appears once.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">two inputs</span><span class="ar"></span><span class="bx round c-green">UNION ALL</span><span class="ar"></span><span class="bx round c-green">UNION</span><span class="ar"></span><span class="bx round c-blue">INTERSECT</span><span class="ar"></span><span class="bx round c-ghost">EXCEPT</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>INTERSECT</caption><tr><th>city</th></tr><tr><td>Bengaluru</td></tr><tr><td>Delhi</td></tr><tr><td>Mumbai</td></tr><tr><td>Pune</td></tr></table>
+</div>
+</div>
+<p class="say"><code>INTERSECT</code> keeps only rows found in <b>both</b> lists.</p>
+</div>
+<div class="frame">
+<div class="dg">
+<div class="dg-row"><span class="bx round c-green">two inputs</span><span class="ar"></span><span class="bx round c-green">UNION ALL</span><span class="ar"></span><span class="bx round c-green">UNION</span><span class="ar"></span><span class="bx round c-green">INTERSECT</span><span class="ar"></span><span class="bx round c-blue">EXCEPT</span></div>
+<div class="dg-row top nowrap">
+<table class="dt"><caption>EXCEPT</caption><tr><th>city</th></tr><tr><td>Chennai</td></tr><tr><td>Hyderabad</td></tr></table>
+</div>
+</div>
+<p class="say"><code>EXCEPT</code> keeps rows in the first list that are <b>not</b> in the second: customer cities with no office. (Oracle calls it MINUS.) Order matters: swap the queries and you get a different answer.</p>
+</div>
+</div>
 <h2 id="union-vs-union-all">UNION vs UNION ALL</h2>
 <div class="sqlplay">SELECT city FROM customers
 UNION                       -- removes duplicates (extra work: sorts/hashes)
@@ -103,6 +157,57 @@ SELECT customer_id FROM orders;</div>
 <p>Run all four operations on the same two tables and watch which rows survive:</p>
 <div class="viz" data-viz="sql-setops"></div>
 
+<h2 id="common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</h2>
+<p>Every query here really runs. Press <strong>Run</strong> on the wrong version to see the problem, then run the fix. (If you change data, press <strong>Reset DB</strong> afterwards.)</p>
+<h3 id="1-different-number-of-columns">1. Different number of columns</h3>
+<p>Every query in a set operation must return the same number of columns, in a compatible order.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT city FROM customers
+UNION
+SELECT dept_name, location FROM departments;</div>
+
+<p><strong>✅ Right:</strong></p>
+<div class="sqlplay">SELECT city FROM customers
+UNION
+SELECT location FROM departments;</div>
+
+<h3 id="2-columns-in-a-different-order">2. Columns in a different order</h3>
+<p>Columns are matched by <strong>position</strong>, not by name. Swap them and you silently put names in the city column.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT name, city FROM customers
+UNION ALL
+SELECT location, dept_name FROM departments;</div>
+
+<p><strong>✅ Right:</strong> Keep the same order in every branch:</p>
+<div class="sqlplay">SELECT name, city FROM customers
+UNION ALL
+SELECT dept_name, location FROM departments;</div>
+
+<h3 id="3-union-when-you-meant-union-all">3. UNION when you meant UNION ALL</h3>
+<p>UNION removes duplicates, which means sorting or hashing everything, and can delete rows that were genuinely repeated (two identical sales). In pipelines, default to UNION ALL.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT status FROM orders WHERE order_id &lt; 104
+UNION
+SELECT status FROM orders WHERE order_id >= 104;</div>
+
+<p><strong>✅ Right:</strong></p>
+<div class="sqlplay">SELECT status FROM orders WHERE order_id &lt; 104
+UNION ALL
+SELECT status FROM orders WHERE order_id >= 104;</div>
+
+<h3 id="4-order-by-in-the-middle">4. ORDER BY in the middle</h3>
+<p>Only one ORDER BY is allowed, at the very end, and it sorts the combined result.</p>
+<p><strong>❌ Wrong:</strong></p>
+<div class="sqlplay">SELECT city FROM customers ORDER BY city
+UNION
+SELECT location FROM departments;</div>
+
+<p><strong>✅ Right:</strong></p>
+<div class="sqlplay">SELECT city FROM customers
+UNION
+SELECT location FROM departments
+ORDER BY 1;</div>
+
 <h2 id="practice">Practice</h2>
 <div class="q">
 <h4 id="1-all-dates-in-the-system-easy">1. All dates in the system <span class="tag easy">Easy</span></h4>
@@ -160,11 +265,35 @@ SELECT customer_id FROM orders;</div>
 <li><code>INTERSECT</code> = in both; <code>EXCEPT</code> = in the first only.</li>
 <li>Same column count and compatible types; <code>ORDER BY</code> goes at the very end.</li>
 <li><code>EXCEPT</code> both ways is a quick reconciliation test.</li>
-</ul></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/10-set-operations.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/09-ctes.html">← CTEs (WITH) &amp; Recursive Queries</a><a class="next" href="../02-sql/11-window-functions.html">Window Functions →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
+</ul>
+<h3 id="cheat-card">Cheat card</h3>
+<div class="highlight"><pre><span></span><code><span class="n">q1</span><span class="w"> </span><span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="n">q2</span><span class="w">    </span><span class="c1">-- stack, keep duplicates (fast, default for pipelines)</span>
+<span class="n">q1</span><span class="w"> </span><span class="k">UNION</span><span class="w">     </span><span class="n">q2</span><span class="w">    </span><span class="c1">-- stack, remove duplicates</span>
+<span class="n">q1</span><span class="w"> </span><span class="k">INTERSECT</span><span class="w"> </span><span class="n">q2</span><span class="w">    </span><span class="c1">-- rows in both</span>
+<span class="n">q1</span><span class="w"> </span><span class="k">EXCEPT</span><span class="w">    </span><span class="n">q2</span><span class="w">    </span><span class="c1">-- rows in q1 not in q2   (Oracle: MINUS)</span>
+<span class="c1">-- same column count, matched by POSITION; one ORDER BY at the end</span>
+</code></pre></div>
+
+<h3 id="check-yourself">Check yourself</h3>
+<p>Answer in your head first, then open the answer.</p>
+<details class="solution">
+<summary>UNION or UNION ALL for appending yesterday's and today's sales?</summary>
+<p>UNION ALL. Two identical sales are still two sales, and it's faster.</p>
+</details>
+<details class="solution">
+<summary>Does a EXCEPT b equal b EXCEPT a?</summary>
+<p>No. EXCEPT is directional: rows of the first query missing from the second.</p>
+</details>
+<details class="solution">
+<summary>How are columns matched between the two queries?</summary>
+<p>By position, not by name. The first query's names are used for the result.</p>
+</details></article><label class="done-box"><input type="checkbox" id="done-check" data-lesson="02-sql/10-set-operations.html"> I have finished this lesson</label><div class="pager"><a class="prev" href="../02-sql/09-ctes.html">← CTEs (WITH) &amp; Recursive Queries</a><a class="next" href="../02-sql/11-window-functions.html">Window Functions →</a></div></div><aside class="toc"><strong>On this page</strong><div class="toc">
 <ul>
+<li><a href="#watch-the-set-operations">Watch the set operations</a></li>
 <li><a href="#union-vs-union-all">UNION vs UNION ALL</a></li>
 <li><a href="#intersect-in-both">INTERSECT: in both</a></li>
 <li><a href="#except-in-the-first-but-not-the-second">EXCEPT: in the first but not the second</a></li>
+<li><a href="#common-mistakes-and-how-to-fix-them">Common mistakes (and how to fix them)</a></li>
 <li><a href="#practice">Practice</a></li>
 <li><a href="#recap">Recap</a></li>
 </ul>
