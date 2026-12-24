@@ -6,6 +6,13 @@ time: 40 min
 
 # Modules, Packages & Virtual Environments
 
+<div class="keyidea" markdown="1">
+**In plain English:** a **module** is just a `.py` file; `import` lets one file use functions from another. A **package** is a folder of modules. **pip** downloads packages other people wrote (like `pandas`). A **virtual environment** (venv) is a private folder of installed packages for one project, so project A's `pandas 1.5` doesn't clash with project B's `pandas 2.2`.
+
+**Analogy:** modules are chapters, a package is a book, pip is the bookshop, and a venv is a separate bookshelf for each project so the books don't get mixed up.
+</div>
+
+
 ## Modules: code in another file
 
 Any `.py` file is a **module**. You can import its functions into other files.
@@ -210,6 +217,56 @@ parser.add_argument("--dry-run", action="store_true")
 args = parser.parse_args()
 print(args.date, args.dry_run)
 ```
+
+<!-- selfcontained -->
+## Worked example: what `import` and `__name__` do
+
+When you run a file directly, Python sets its `__name__` to `"__main__"`. When another file *imports* it, `__name__` is the module's own name instead. That's how `if __name__ == "__main__":` lets a file be both a reusable module **and** a runnable script.
+
+<!-- trace: A script that is also an importable module
+import math                         #> import runs math's code once and gives you the name 'math'. Python caches it, so a second import is free.
+from statistics import mean         #> 'from … import' copies just one name into this file: mean.
+def summarise(values):
+    return {"mean": mean(values), "max": max(values), "sqrt_n": round(math.sqrt(len(values)), 2)}
+if __name__ == "__main__":          #> We ran this file directly, so __name__ is "__main__" and the block runs. If another file did 'import report', it would be skipped.
+    print(summarise([4, 8, 15, 16]))
+-->
+<div class="viz" data-viz="trace" data-title="A script that is also an importable module" data-trace="{&quot;code&quot;:[&quot;import math&quot;,&quot;from statistics import mean&quot;,&quot;def summarise(values):&quot;,&quot;    return {\&quot;mean\&quot;: mean(values), \&quot;max\&quot;: max(values), \&quot;sqrt_n\&quot;: round(math.sqrt(len(values)), 2)}&quot;,&quot;if __name__ == \&quot;__main__\&quot;:&quot;,&quot;    print(summarise([4, 8, 15, 16]))&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;import runs math&#x27;s code once and gives you the name &#x27;math&#x27;. Python caches it, so a second import is free.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;mean&quot;,&quot;function mean()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;&#x27;from … import&#x27; copies just one name into this file: mean.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;mean&quot;,&quot;function mean()&quot;,&quot;&quot;],[&quot;summarise&quot;,&quot;function summarise()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 3 defines the function summarise(). Nothing inside it runs yet: Python only remembers it under the name summarise.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;mean&quot;,&quot;function mean()&quot;,&quot;&quot;],[&quot;summarise&quot;,&quot;function summarise()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;We ran this file directly, so __name__ is \&quot;__main__\&quot; and the block runs. If another file did &#x27;import report&#x27;, it would be skipped.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;values&quot;,&quot;[4, 8, 15, 16]&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;summarise()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Calling summarise(). A new frame is created with its own variables: values = [4, 8, 15, 16].&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;values&quot;,&quot;[4, 8, 15, 16]&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;summarise()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;summarise() returns {&#x27;mean&#x27;: 10.75, &#x27;max&#x27;: 16, &#x27;sqrt_n&#x27;: 2.0} and its frame is thrown away.&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;mean&quot;,&quot;function mean()&quot;,&quot;&quot;],[&quot;summarise&quot;,&quot;function summarise()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;{&#x27;mean&#x27;: 10.75, &#x27;max&#x27;: 16, &#x27;sqrt_n&#x27;: 2.0}&quot;],&quot;msg&quot;:&quot;Line 6 ran: `print(summarise([4, 8, 15, 16]))`. It printed: {&#x27;mean&#x27;: 10.75, &#x27;max&#x27;: 16, &#x27;sqrt_n&#x27;: 2.0}&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;mean&quot;,&quot;function mean()&quot;,&quot;&quot;],[&quot;summarise&quot;,&quot;function summarise()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;{&#x27;mean&#x27;: 10.75, &#x27;max&#x27;: 16, &#x27;sqrt_n&#x27;: 2.0}&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+<div class="walk" data-title="Setting up a project with a virtual environment" markdown="1">
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-grey">my_pipeline/<small>main.py · requirements.txt</small></span><span class="ar">python -m venv .venv</span><span class="bx c-blue">my_pipeline/.venv/<small>its own python + empty site-packages</small></span></div></div>
+<p class="say" markdown="1">`python -m venv .venv` creates a folder with a private copy of the Python launcher and an empty place for packages. Nothing is installed globally.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-yellow">activate<small>Windows: .venv\Scripts\activate<br>Mac/Linux: source .venv/bin/activate</small></span><span class="ar">prompt shows</span><span class="bx c-green">(.venv) $</span></div></div>
+<p class="say" markdown="1">**Activating** changes your terminal so `python` and `pip` now mean the ones inside `.venv`. The `(.venv)` prefix in the prompt tells you it worked.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-purple">pip install -r requirements.txt</span><span class="ar">downloads into</span><span class="bx c-blue">.venv/…/site-packages<small>pandas, requests, …</small></span></div></div>
+<p class="say" markdown="1">Packages land inside this project's `.venv` only. `requirements.txt` lists exact versions so a teammate (or a server) can rebuild the same environment.</p>
+</div>
+<div class="frame" markdown="1">
+<div class="dg"><div class="dg-row"><span class="bx c-green">python main.py<small>import pandas ✔</small></span><span class="ar">deactivate</span><span class="bx c-grey">back to system Python<small>import pandas ✘</small></span></div></div>
+<p class="say" markdown="1">Run your code while activated. `deactivate` leaves. Never commit `.venv` to Git: add it to `.gitignore` and commit `requirements.txt` instead.</p>
+</div>
+</div>
+
+## Common mistakes (and how to fix them)
+
+**1. `ModuleNotFoundError` right after `pip install`.** `pip` installed into a different Python than the one running your code. Activate the venv first, or use `python -m pip install ...` so pip and python always match.
+
+**2. Naming your file after a library.** A file called `pandas.py`, `json.py` or `random.py` in your folder gets imported *instead of* the real library. Rename it (and delete any `__pycache__`).
+
+**3. Code at the top level of a module runs on import.** Put "do the work" code under `if __name__ == "__main__":` so importing the file doesn't run the pipeline.
+
+**4. `from module import *`.** It dumps unknown names into your file and can silently overwrite yours. Import what you use.
+
+**5. Circular imports.** `a.py` imports `b.py`, which imports `a.py` → `ImportError` or half-initialised modules. Move the shared code into a third module.
+
+**6. Committing `.venv` or not pinning versions.** Commit `requirements.txt` (`pip freeze > requirements.txt`), never the venv folder.
+
+**7. Using `print` for diagnostics in pipelines.** Use the `logging` module so you get levels, timestamps and can switch detail on/off without editing code.
 
 ## Practice
 

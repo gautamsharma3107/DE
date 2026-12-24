@@ -132,12 +132,17 @@ def trace(code_lines: list[str], notes: dict[int, str], stdin: str = "") -> list
         changed = [f"{v[0]} = {v[1]}" for v in vars_ if v[2]]
         code = code_lines[line - 1].strip()
         head = code.split(" ", 1)[0].rstrip(":")
+        if head == "async" and " " in code:
+            code = code.split(" ", 1)[1]
+            head = code.split(" ", 1)[0].rstrip(":")
         if kind == "line" and head in ("for", "while") and not in_body(line, nxt):
             msg = ("The loop has no more items, so it ends." if head == "for" else "The condition is now False, so the loop stops.") + " Python jumps past the indented block."
         elif not msg and kind == "line":
             if head in ("def", "class"):
                 name = re.split(r"[ (:]", code.split(" ", 1)[1])[0]
                 msg = f"Line {line} defines {'the function ' + name + '()' if head == 'def' else 'the class ' + name}. Nothing inside it runs yet: Python only remembers it under the name {name}."
+            elif head == "assert":
+                msg = f"Line {line}: the assert check is True, so nothing happens and the code carries on. (A failing assert raises AssertionError.)"
             elif head == "try":
                 msg = f"Line {line} enters a try block. If any line inside fails, Python jumps to the matching except."
             elif head == "except":
@@ -152,8 +157,11 @@ def trace(code_lines: list[str], notes: dict[int, str], stdin: str = "") -> list
                 if changed:
                     msg += " Now " + ", ".join(changed) + "."
         if not msg:
-            if kind == "call" and frame.f_code.co_flags & 0x20 and id(frame) in started:
+            if kind == "call" and frame.f_code.co_flags & 0xA0 and id(frame) in started:
                 msg = f"Resuming {scope}() exactly where it paused."
+            elif kind == "call" and frame.f_code.co_flags & 0x80:
+                started.add(id(frame))
+                msg = f"The event loop starts running {scope}(). Its variables: " + (", ".join(f"{v[0]} = {v[1]}" for v in vars_) or "none") + "."
             elif kind == "call" and frame.f_code.co_flags & 0x20:
                 started.add(id(frame))
                 msg = f"The for loop asks {scope}() for its first value, so its body starts running now. Its variables: " + (", ".join(f"{v[0]} = {v[1]}" for v in vars_) or "none") + "."
@@ -162,8 +170,12 @@ def trace(code_lines: list[str], notes: dict[int, str], stdin: str = "") -> list
         if kind == "return":
             if extra == "<raise>":
                 msg = f"{scope}() stops early because of the error. Its frame is thrown away and the error travels up to whoever called it."
+            elif "await" in code_lines[line - 1] and frame.f_code.co_flags & 0x80:
+                msg = f"{scope}() pauses at await and gives control back to the event loop, which runs another task meanwhile. Its variables are kept."
             elif "yield" in code_lines[line - 1]:
                 msg = f"{scope}() pauses at yield and hands back {extra}. Its variables are kept, ready for the next request."
+            elif frame.f_code.co_flags & 0x80:
+                msg = f"{scope}() finishes and returns {extra}."
             elif frame.f_code.co_flags & 0x20:
                 msg = f"{scope}() reaches its end: no more values. The loop that was asking for values now stops."
             else:
@@ -181,6 +193,8 @@ def trace(code_lines: list[str], notes: dict[int, str], stdin: str = "") -> list
         if event == "call":
             if frame.f_code.co_name in ("<lambda>", "<genexpr>", "<listcomp>", "<dictcomp>", "<setcomp>"):
                 return None
+            if frame.f_code.co_name != "<module>" and code_lines[frame.f_code.co_firstlineno - 1].lstrip().startswith(("class ", "@dataclass")):
+                return None  # a class body: just defines methods, not interesting to step through
             stack.append(frame)
             last_line[fid] = None
             if frame.f_code.co_name != "<module>":
@@ -206,7 +220,9 @@ def trace(code_lines: list[str], notes: dict[int, str], stdin: str = "") -> list
             elif prev is not None and fid in raised:
                 snap(frame, prev, "return", "<raise>")
             elif prev is not None:
-                if prev in notes:
+                txt = code_lines[prev - 1].strip()
+                pausing = frame.f_code.co_flags & 0x80 and "await" in txt
+                if not pausing and (prev in notes or not txt.startswith(("return", "yield"))):
                     snap(frame, prev, "line")
                 snap(frame, prev, "return", "<raise>" if fid in raised else short(arg))
             if stack and stack[-1] is frame:
@@ -214,6 +230,8 @@ def trace(code_lines: list[str], notes: dict[int, str], stdin: str = "") -> list
             last_line.pop(fid, None)
         elif event == "exception":
             exc = arg[1]
+            if isinstance(exc, (StopIteration, StopAsyncIteration, GeneratorExit)):
+                return tracer
             raised.add(fid)
             prev = last_line.get(fid)
             if prev is not None and not getattr(exc, "_traced", False):

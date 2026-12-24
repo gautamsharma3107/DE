@@ -8,6 +8,13 @@ time: 70 min
 
 You need 200 pages from a paginated API. Each call takes ~1 second. One after another: **200 seconds, of which your CPU works for about 2**. The other 198 are spent *waiting* for the network. Concurrency is how you stop paying for the waiting — and "pull from an API faster" is one of the most common real data-engineering wins.
 
+<div class="keyidea" markdown="1">
+**In plain English:** most ingestion code spends its time **waiting** (for an API, a database, a disk). **Concurrency** means doing something useful during that waiting. With **asyncio**, a function marked `async def` can `await` a slow operation; while it waits, Python's **event loop** runs another task. One thread, many waits overlapping. For heavy **calculation** (not waiting), use separate **processes** instead.
+
+**Analogy:** one chef with three pots. Instead of staring at pot 1 until it boils, the chef puts it on, starts pot 2, chops for pot 3, and comes back when each one needs attention. One chef, three dishes in the time of about one.
+</div>
+
+
 ## First, name the bottleneck
 
 - **I/O-bound** — waiting on network, disk or a database. The CPU is idle. *This is 90% of data engineering:* API calls, file reads, DB queries.
@@ -160,6 +167,54 @@ Same API as the thread pool, but each worker is a separate Python process with i
 | Parse/compress 50 big files | `ProcessPoolExecutor` |
 | FastAPI endpoint that calls other APIs | it's already async — just `await` (lesson 35) |
 | Spark job | Spark parallelises for you — don't thread inside executors |
+
+<!-- selfcontained -->
+## Worked example: two downloads sharing one thread
+
+`fetch()` pretends to download a page: `await asyncio.sleep(...)` stands in for waiting on the network. `asyncio.gather` starts both at once. Step through and watch the call stack: `fetch("A")` **pauses at await**, and the event loop immediately starts `fetch("B")` instead of waiting.
+
+<!-- trace: asyncio: pause at await, let another task run
+import asyncio
+async def fetch(page, seconds):
+    print("start", page)
+    await asyncio.sleep(seconds)          #> Pretend we're waiting for the network.
+    print("done", page)
+    return page.lower()
+async def main():
+    results = await asyncio.gather(fetch("A", 0.02), fetch("B", 0.01))   #> gather waited for BOTH tasks and kept the results in order: {results}.
+    print(results)
+asyncio.run(main())
+-->
+<div class="viz" data-viz="trace" data-title="asyncio: pause at await, let another task run" data-trace="{&quot;code&quot;:[&quot;import asyncio&quot;,&quot;async def fetch(page, seconds):&quot;,&quot;    print(\&quot;start\&quot;, page)&quot;,&quot;    await asyncio.sleep(seconds)&quot;,&quot;    print(\&quot;done\&quot;, page)&quot;,&quot;    return page.lower()&quot;,&quot;async def main():&quot;,&quot;    results = await asyncio.gather(fetch(\&quot;A\&quot;, 0.02), fetch(\&quot;B\&quot;, 0.01))&quot;,&quot;    print(results)&quot;,&quot;asyncio.run(main())&quot;],&quot;steps&quot;:[{&quot;line&quot;:1,&quot;vars&quot;:[],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 1 ran: `import asyncio`.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;fetch&quot;,&quot;function fetch()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 2 defines the function fetch(). Nothing inside it runs yet: Python only remembers it under the name fetch.&quot;},{&quot;line&quot;:7,&quot;vars&quot;:[[&quot;fetch&quot;,&quot;function fetch()&quot;,&quot;&quot;],[&quot;main&quot;,&quot;function main()&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;Line 7 defines the function main(). Nothing inside it runs yet: Python only remembers it under the name main.&quot;},{&quot;line&quot;:7,&quot;vars&quot;:[],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;main()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;The event loop starts running main(). Its variables: none.&quot;},{&quot;line&quot;:8,&quot;vars&quot;:[],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;main()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;main() pauses at await and gives control back to the event loop, which runs another task meanwhile. Its variables are kept.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;page&quot;,&quot;&#x27;A&#x27;&quot;,&quot;new&quot;],[&quot;seconds&quot;,&quot;0.02&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;fetch()&quot;],&quot;out&quot;:[],&quot;msg&quot;:&quot;The event loop starts running fetch(). Its variables: page = &#x27;A&#x27;, seconds = 0.02.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;page&quot;,&quot;&#x27;A&#x27;&quot;,&quot;&quot;],[&quot;seconds&quot;,&quot;0.02&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;fetch()&quot;],&quot;out&quot;:[&quot;start A&quot;],&quot;msg&quot;:&quot;Line 3 ran: `print(\&quot;start\&quot;, page)`. It printed: start A&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;page&quot;,&quot;&#x27;A&#x27;&quot;,&quot;&quot;],[&quot;seconds&quot;,&quot;0.02&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;fetch()&quot;],&quot;out&quot;:[&quot;start A&quot;],&quot;msg&quot;:&quot;fetch() pauses at await and gives control back to the event loop, which runs another task meanwhile. Its variables are kept.&quot;},{&quot;line&quot;:2,&quot;vars&quot;:[[&quot;page&quot;,&quot;&#x27;B&#x27;&quot;,&quot;changed&quot;],[&quot;seconds&quot;,&quot;0.01&quot;,&quot;changed&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;fetch()&quot;],&quot;out&quot;:[&quot;start A&quot;],&quot;msg&quot;:&quot;The event loop starts running fetch(). Its variables: page = &#x27;B&#x27;, seconds = 0.01.&quot;},{&quot;line&quot;:3,&quot;vars&quot;:[[&quot;page&quot;,&quot;&#x27;B&#x27;&quot;,&quot;&quot;],[&quot;seconds&quot;,&quot;0.01&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;fetch()&quot;],&quot;out&quot;:[&quot;start A&quot;,&quot;start B&quot;],&quot;msg&quot;:&quot;Line 3 ran: `print(\&quot;start\&quot;, page)`. It printed: start B&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;page&quot;,&quot;&#x27;B&#x27;&quot;,&quot;&quot;],[&quot;seconds&quot;,&quot;0.01&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;fetch()&quot;],&quot;out&quot;:[&quot;start A&quot;,&quot;start B&quot;],&quot;msg&quot;:&quot;fetch() pauses at await and gives control back to the event loop, which runs another task meanwhile. Its variables are kept.&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;page&quot;,&quot;&#x27;B&#x27;&quot;,&quot;&quot;],[&quot;seconds&quot;,&quot;0.01&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;fetch()&quot;],&quot;out&quot;:[&quot;start A&quot;,&quot;start B&quot;],&quot;msg&quot;:&quot;Resuming fetch() exactly where it paused.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;page&quot;,&quot;&#x27;B&#x27;&quot;,&quot;&quot;],[&quot;seconds&quot;,&quot;0.01&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;fetch()&quot;],&quot;out&quot;:[&quot;start A&quot;,&quot;start B&quot;,&quot;done B&quot;],&quot;msg&quot;:&quot;Line 5 ran: `print(\&quot;done\&quot;, page)`. It printed: done B&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;page&quot;,&quot;&#x27;B&#x27;&quot;,&quot;&quot;],[&quot;seconds&quot;,&quot;0.01&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;fetch()&quot;],&quot;out&quot;:[&quot;start A&quot;,&quot;start B&quot;,&quot;done B&quot;],&quot;msg&quot;:&quot;fetch() finishes and returns &#x27;b&#x27;.&quot;},{&quot;line&quot;:4,&quot;vars&quot;:[[&quot;page&quot;,&quot;&#x27;A&#x27;&quot;,&quot;changed&quot;],[&quot;seconds&quot;,&quot;0.02&quot;,&quot;changed&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;fetch()&quot;],&quot;out&quot;:[&quot;start A&quot;,&quot;start B&quot;,&quot;done B&quot;],&quot;msg&quot;:&quot;Resuming fetch() exactly where it paused.&quot;},{&quot;line&quot;:5,&quot;vars&quot;:[[&quot;page&quot;,&quot;&#x27;A&#x27;&quot;,&quot;&quot;],[&quot;seconds&quot;,&quot;0.02&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;fetch()&quot;],&quot;out&quot;:[&quot;start A&quot;,&quot;start B&quot;,&quot;done B&quot;,&quot;done A&quot;],&quot;msg&quot;:&quot;Line 5 ran: `print(\&quot;done\&quot;, page)`. It printed: done A&quot;},{&quot;line&quot;:6,&quot;vars&quot;:[[&quot;page&quot;,&quot;&#x27;A&#x27;&quot;,&quot;&quot;],[&quot;seconds&quot;,&quot;0.02&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;fetch()&quot;],&quot;out&quot;:[&quot;start A&quot;,&quot;start B&quot;,&quot;done B&quot;,&quot;done A&quot;],&quot;msg&quot;:&quot;fetch() finishes and returns &#x27;a&#x27;.&quot;},{&quot;line&quot;:8,&quot;vars&quot;:[],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;main()&quot;],&quot;out&quot;:[&quot;start A&quot;,&quot;start B&quot;,&quot;done B&quot;,&quot;done A&quot;],&quot;msg&quot;:&quot;Resuming main() exactly where it paused.&quot;},{&quot;line&quot;:9,&quot;vars&quot;:[[&quot;results&quot;,&quot;[&#x27;a&#x27;, &#x27;b&#x27;]&quot;,&quot;new&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;main()&quot;],&quot;out&quot;:[&quot;start A&quot;,&quot;start B&quot;,&quot;done B&quot;,&quot;done A&quot;,&quot;[&#x27;a&#x27;, &#x27;b&#x27;]&quot;],&quot;msg&quot;:&quot;Line 9 ran: `print(results)`. Now results = [&#x27;a&#x27;, &#x27;b&#x27;]. It printed: [&#x27;a&#x27;, &#x27;b&#x27;]&quot;},{&quot;line&quot;:9,&quot;vars&quot;:[[&quot;results&quot;,&quot;[&#x27;a&#x27;, &#x27;b&#x27;]&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;,&quot;main()&quot;],&quot;out&quot;:[&quot;start A&quot;,&quot;start B&quot;,&quot;done B&quot;,&quot;done A&quot;,&quot;[&#x27;a&#x27;, &#x27;b&#x27;]&quot;],&quot;msg&quot;:&quot;main() finishes and returns None.&quot;},{&quot;line&quot;:10,&quot;vars&quot;:[[&quot;fetch&quot;,&quot;function fetch()&quot;,&quot;&quot;],[&quot;main&quot;,&quot;function main()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[&quot;main program&quot;],&quot;out&quot;:[&quot;start A&quot;,&quot;start B&quot;,&quot;done B&quot;,&quot;done A&quot;,&quot;[&#x27;a&#x27;, &#x27;b&#x27;]&quot;],&quot;msg&quot;:&quot;Line 10 ran: `asyncio.run(main())`.&quot;},{&quot;line&quot;:0,&quot;vars&quot;:[[&quot;fetch&quot;,&quot;function fetch()&quot;,&quot;&quot;],[&quot;main&quot;,&quot;function main()&quot;,&quot;&quot;]],&quot;glob&quot;:[],&quot;stack&quot;:[],&quot;out&quot;:[&quot;start A&quot;,&quot;start B&quot;,&quot;done B&quot;,&quot;done A&quot;,&quot;[&#x27;a&#x27;, &#x27;b&#x27;]&quot;],&quot;msg&quot;:&quot;Done. The program reached the end.&quot;}]}"></div>
+
+Notice in the **printed** box: `start A`, `start B`, then `done B` *before* `done A`, because B's wait was shorter. Total time ≈ the longest wait, not the sum.
+
+<div class="dg">
+<div class="dg-title">Sequential vs async: three 1-second API calls</div>
+<div class="dg-row"><span class="bx c-red">sequential<small>wait A ▸ wait B ▸ wait C = ~3 s</small></span></div>
+<div class="dg-row"><span class="bx c-green">async<small>wait A<br>wait B<br>wait C &nbsp;(overlapping) = ~1 s</small></span></div>
+<div class="dg-cap">Async helps <b>waiting</b> (I/O-bound) work. For CPU-bound work (heavy maths on data), use <code>ProcessPoolExecutor</code> or Spark.</div>
+</div>
+
+## Common mistakes (and how to fix them)
+
+**1. Calling an async function without `await`.** `fetch("A", 1)` alone just creates a coroutine object and never runs it (you'll get a "coroutine was never awaited" warning).
+
+**2. Using blocking calls inside `async def`.** `time.sleep(1)` or `requests.get(...)` freeze the whole event loop, so nothing else runs. Use `await asyncio.sleep(1)` and an async client like `httpx.AsyncClient` or `aiohttp`.
+
+**3. Awaiting in a loop when you meant to run in parallel.**
+
+```python
+for p in pages:
+    await fetch(p)                                   # ❌ one after another
+await asyncio.gather(*(fetch(p) for p in pages))     # ✅ all at once
+```
+
+**4. Firing 10,000 requests at once.** You'll be rate-limited or banned. Limit concurrency with `asyncio.Semaphore(10)`.
+
+**5. Expecting threads to speed up CPU work.** Because of the GIL, only one thread runs Python code at a time. Threads help waiting, not calculating.
+
+**6. Forgetting timeouts and error handling.** One hung request can block `gather` forever. Use `asyncio.wait_for(..., timeout=10)` and `gather(..., return_exceptions=True)` so one failure doesn't cancel the rest.
 
 ## Practice
 
