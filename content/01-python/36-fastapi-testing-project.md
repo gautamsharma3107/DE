@@ -6,11 +6,10 @@ time: 45 min
 
 # FastAPI 5: Testing, Project Structure & Deployment
 
-<div class="keyidea" markdown="1">
-**In plain English:** FastAPI's **TestClient** lets a test call your API like a real client (`client.get("/orders/1")`) without starting a server, then check the status code and JSON. **Dependency overrides** let a test swap the real database or auth for a fake one. Then you organise a bigger API into **routers** (one file per resource), add a version prefix (`/v1`), and run it in production with several worker processes behind a proper server.
+!!! tip "In plain words"
+    FastAPI's **TestClient** lets a test call your API like a real client (`client.get("/orders/1")`) without starting a server, then check the status code and JSON. **Dependency overrides** let a test swap the real database or auth for a fake one. Then you organise a bigger API into **routers** (one file per resource), add a version prefix (`/v1`), and run it in production with several worker processes behind a proper server.
 
-**Analogy:** a flight simulator. You practise every situation (good request, missing item, bad key) on the ground, with fake weather (overrides), before real passengers board.
-</div>
+    **Analogy:** a flight simulator. You practise every situation (good request, missing item, bad key) on the ground, with fake weather (overrides), before real passengers board.
 
 
 ## Testing with TestClient

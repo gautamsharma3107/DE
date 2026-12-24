@@ -8,11 +8,10 @@ time: 50 min
 
 **FastAPI** is a modern Python framework for building APIs. It's fast, uses type hints for validation, and generates interactive documentation automatically. Data teams use it to serve data to apps, expose ML models and build internal tools.
 
-<div class="keyidea" markdown="1">
-**In plain English:** FastAPI lets you turn ordinary Python functions into web endpoints. You write `@app.get("/orders/{order_id}")` above a function, and FastAPI calls that function whenever someone requests that URL. It reads values from the URL path and query string, **converts them to the types in your function's signature** (`order_id: int`), rejects bad input with a clear error, and turns whatever you return into JSON.
+!!! tip "In plain words"
+    FastAPI lets you turn ordinary Python functions into web endpoints. You write `@app.get("/orders/{order_id}")` above a function, and FastAPI calls that function whenever someone requests that URL. It reads values from the URL path and query string, **converts them to the types in your function's signature** (`order_id: int`), rejects bad input with a clear error, and turns whatever you return into JSON.
 
-**Analogy:** a receptionist with a list: "requests for `/orders/...` go to Desk 3". The receptionist also checks the paperwork (types) before anyone reaches the desk, and sends back a polite error if a form is filled in wrong.
-</div>
+    **Analogy:** a receptionist with a list: "requests for `/orders/...` go to Desk 3". The receptionist also checks the paperwork (types) before anyone reaches the desk, and sends back a polite error if a form is filled in wrong.
 
 
 ## Install and run

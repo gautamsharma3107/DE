@@ -6,11 +6,10 @@ time: 45 min
 
 # Lists & Tuples
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **list** is an ordered collection you can change: add, remove, sort, replace items (`[3, 1, 2]`). A **tuple** is the same idea but frozen: once made, it can't change (`(3, 1, 2)`). Use a list for "a bunch of things that grows" (rows read from a file) and a tuple for "one fixed record" (a latitude/longitude pair).
+!!! tip "In plain words"
+    A **list** is an ordered collection you can change: add, remove, sort, replace items (`[3, 1, 2]`). A **tuple** is the same idea but frozen: once made, it can't change (`(3, 1, 2)`). Use a list for "a bunch of things that grows" (rows read from a file) and a tuple for "one fixed record" (a latitude/longitude pair).
 
-**Analogy:** a list is a shopping list on a whiteboard: you add, cross out and reorder. A tuple is a printed receipt: you can read it, but you can't edit it.
-</div>
+    **Analogy:** a list is a shopping list on a whiteboard: you add, cross out and reorder. A tuple is a printed receipt: you can read it, but you can't edit it.
 
 
 ## Lists: an ordered, changeable collection

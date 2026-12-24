@@ -8,11 +8,10 @@ time: 45 min
 
 A **decorator** wraps a function to add extra behaviour (timing, logging, retries, checking login) **without changing the function's code**. You'll see them everywhere: FastAPI's `@app.get(...)`, Airflow's `@task`, Prefect's `@flow`.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **decorator** wraps a function with extra behaviour (timing, logging, retrying) without changing the function's code. Writing `@timer` above `def load():` is just shorthand for `load = timer(load)`: the name `load` now points at a *wrapper* function that does something before and after calling the original.
+!!! tip "In plain words"
+    A **decorator** wraps a function with extra behaviour (timing, logging, retrying) without changing the function's code. Writing `@timer` above `def load():` is just shorthand for `load = timer(load)`: the name `load` now points at a *wrapper* function that does something before and after calling the original.
 
-**Analogy:** gift wrapping. The present (your function) is unchanged, but whoever picks it up meets the wrapping first. Stack two decorators and you have two layers of paper.
-</div>
+    **Analogy:** gift wrapping. The present (your function) is unchanged, but whoever picks it up meets the wrapping first. Stack two decorators and you have two layers of paper.
 
 
 ## Step 1: functions can take and return functions

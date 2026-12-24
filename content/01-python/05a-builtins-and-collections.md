@@ -8,11 +8,10 @@ time: 60 min
 
 Python ships with about 70 **built-in functions** that are always available, no `import` needed: `len`, `sum`, `sorted`, `zip` and friends. It also ships a module called `collections` with five upgraded containers that solve everyday problems (counting, grouping, queues, records) in one line.
 
-<div class="keyidea" markdown="1">
-**In plain English:** Python ships with ready-made tools so you don't write the same loops again and again. **Built-ins** like `len`, `sum`, `min`, `max`, `sorted`, `enumerate`, `zip`, `any`, `all` are always available. The **collections** module adds smarter containers: `Counter` (counts things), `defaultdict` (a dict that creates missing keys for you), `deque` (fast add/remove at both ends) and `namedtuple` (a tuple with field names).
+!!! tip "In plain words"
+    Python ships with ready-made tools so you don't write the same loops again and again. **Built-ins** like `len`, `sum`, `min`, `max`, `sorted`, `enumerate`, `zip`, `any`, `all` are always available. The **collections** module adds smarter containers: `Counter` (counts things), `defaultdict` (a dict that creates missing keys for you), `deque` (fast add/remove at both ends) and `namedtuple` (a tuple with field names).
 
-**Analogy:** built-ins are the kitchen tools already in the drawer (knife, spoon, scales). `collections` is the specialised gadget shelf: an egg slicer does one job, but does it perfectly.
-</div>
+    **Analogy:** built-ins are the kitchen tools already in the drawer (knife, spoon, scales). `collections` is the specialised gadget shelf: an egg slicer does one job, but does it perfectly.
 
 
 Knowing these well is the difference between writing 12 lines of loops and writing one clear line. Interviewers notice.

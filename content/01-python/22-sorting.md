@@ -8,11 +8,10 @@ time: 60 min
 
 In real code you'll call `sorted()` (Python uses **Timsort**, O(n log n)). But interviews ask how sorting works, and sorting ideas power database joins and Spark shuffles.
 
-<div class="keyidea" markdown="1">
-**In plain English:** sorting puts items in order. Simple sorts (bubble, selection, insertion) compare neighbours or pick the smallest each round: easy to understand, but O(n²). Fast sorts (merge sort, quick sort) **divide** the list into halves, sort the halves, and combine: O(n log n). In real code you call `sorted()` or `.sort()` (Python's Timsort, O(n log n) and stable); you learn the algorithms because interviews ask, and because their ideas (divide and conquer, partitioning) appear everywhere, including Spark's shuffle-sort.
+!!! tip "In plain words"
+    Sorting puts items in order. Simple sorts (bubble, selection, insertion) compare neighbours or pick the smallest each round: easy to understand, but O(n²). Fast sorts (merge sort, quick sort) **divide** the list into halves, sort the halves, and combine: O(n log n). In real code you call `sorted()` or `.sort()` (Python's Timsort, O(n log n) and stable); you learn the algorithms because interviews ask, and because their ideas (divide and conquer, partitioning) appear everywhere, including Spark's shuffle-sort.
 
-**Analogy:** insertion sort is how you sort playing cards in your hand. Merge sort is two people each sorting half a deck, then merging the two piles by always taking the smaller top card.
-</div>
+    **Analogy:** insertion sort is how you sort playing cards in your hand. Merge sort is two people each sorting half a deck, then merging the two piles by always taking the smaller top card.
 
 
 ## Overview

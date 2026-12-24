@@ -8,11 +8,10 @@ time: 60 min
 
 In the functions lesson you learned that **functions are values**: you can store them in variables and pass them to other functions. This lesson is about using that idea every day:
 
-<div class="keyidea" markdown="1">
-**In plain English:** in Python a function is a value, like a number: you can store it in a variable or pass it to another function. A **lambda** is a tiny function written in one line with no name (`lambda x: x * 2`). **map** applies a function to every item, **filter** keeps the items where a function says True, and **reduce** combines all items into one value. Their most common use in real code is `sorted(rows, key=lambda r: r["amount"])`.
+!!! tip "In plain words"
+    In Python a function is a value, like a number: you can store it in a variable or pass it to another function. A **lambda** is a tiny function written in one line with no name (`lambda x: x * 2`). **map** applies a function to every item, **filter** keeps the items where a function says True, and **reduce** combines all items into one value. Their most common use in real code is `sorted(rows, key=lambda r: r["amount"])`.
 
-**Analogy:** you hand a helper an *instruction card* ("double it", "is it positive?") and a pile of items. map = "do this to each", filter = "keep only these", reduce = "add them all into one pile".
-</div>
+    **Analogy:** you hand a helper an *instruction card* ("double it", "is it positive?") and a pile of items. map = "do this to each", filter = "keep only these", reduce = "add them all into one pile".
 
 
 - `lambda` writes a tiny function in one line, right where you need it.

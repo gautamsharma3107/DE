@@ -8,11 +8,10 @@ time: 60 min
 
 **Object-Oriented Programming (OOP)** groups data and the functions that work on that data into one unit called a **class**.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **class** is a blueprint that bundles data (**attributes**) with the functions that work on that data (**methods**). An **object** (or **instance**) is one thing built from the blueprint. `__init__` runs automatically when you create an object and fills in its starting data. `self` simply means "this particular object".
+!!! tip "In plain words"
+    A **class** is a blueprint that bundles data (**attributes**) with the functions that work on that data (**methods**). An **object** (or **instance**) is one thing built from the blueprint. `__init__` runs automatically when you create an object and fills in its starting data. `self` simply means "this particular object".
 
-**Analogy:** a class is the architect's plan for a house; objects are the actual houses built from it. Every house has the same layout (methods), but each has its own paint colour and owner (attributes). `self` is "this house" when you're standing inside one.
-</div>
+    **Analogy:** a class is the architect's plan for a house; objects are the actual houses built from it. Every house has the same layout (methods), but each has its own paint colour and owner (attributes). `self` is "this house" when you're standing inside one.
 
 
 - A **class** is a blueprint (e.g. the design of a car).

@@ -8,11 +8,10 @@ time: 45 min
 
 Data engineers often process files **bigger than memory**. Generators let you handle data one piece at a time, so a 50 GB file uses almost no RAM.
 
-<div class="keyidea" markdown="1">
-**In plain English:** an **iterator** hands you items one at a time, only when you ask (`next()`), and remembers where it stopped. A **generator** is the easiest way to make one: write a normal function but use `yield` instead of `return`. Each `yield` hands out one value and **pauses** the function; the next request resumes it right after the `yield`. Because only one item exists at a time, you can stream a 50 GB file with almost no memory.
+!!! tip "In plain words"
+    An **iterator** hands you items one at a time, only when you ask (`next()`), and remembers where it stopped. A **generator** is the easiest way to make one: write a normal function but use `yield` instead of `return`. Each `yield` hands out one value and **pauses** the function; the next request resumes it right after the `yield`. Because only one item exists at a time, you can stream a 50 GB file with almost no memory.
 
-**Analogy:** a list is a whole cake on the table. A generator is a baker who makes one slice each time you ask, and waits in between.
-</div>
+    **Analogy:** a list is a whole cake on the table. A generator is a baker who makes one slice each time you ask, and waits in between.
 
 
 ## Iterables and iterators

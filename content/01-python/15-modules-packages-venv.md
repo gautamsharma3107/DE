@@ -6,11 +6,10 @@ time: 40 min
 
 # Modules, Packages & Virtual Environments
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **module** is just a `.py` file; `import` lets one file use functions from another. A **package** is a folder of modules. **pip** downloads packages other people wrote (like `pandas`). A **virtual environment** (venv) is a private folder of installed packages for one project, so project A's `pandas 1.5` doesn't clash with project B's `pandas 2.2`.
+!!! tip "In plain words"
+    A **module** is just a `.py` file; `import` lets one file use functions from another. A **package** is a folder of modules. **pip** downloads packages other people wrote (like `pandas`). A **virtual environment** (venv) is a private folder of installed packages for one project, so project A's `pandas 1.5` doesn't clash with project B's `pandas 2.2`.
 
-**Analogy:** modules are chapters, a package is a book, pip is the bookshop, and a venv is a separate bookshelf for each project so the books don't get mixed up.
-</div>
+    **Analogy:** modules are chapters, a package is a book, pip is the bookshop, and a venv is a separate bookshelf for each project so the books don't get mixed up.
 
 
 ## Modules: code in another file

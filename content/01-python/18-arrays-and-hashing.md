@@ -6,11 +6,10 @@ time: 75 min
 
 # Arrays, Hashing, Two Pointers & Sliding Window
 
-<div class="keyidea" markdown="1">
-**In plain English:** an **array** (a Python list) stores items in numbered slots, so reading `a[i]` is instant, but searching for a value means checking slot by slot. A **hash table** (dict/set) remembers where each value lives, so "have I seen this?" and "what's stored under this key?" are instant. Most easy and medium interview problems are solved by one trick: **trade a little memory (a dict) for a lot of speed**.
+!!! tip "In plain words"
+    An **array** (a Python list) stores items in numbered slots, so reading `a[i]` is instant, but searching for a value means checking slot by slot. A **hash table** (dict/set) remembers where each value lives, so "have I seen this?" and "what's stored under this key?" are instant. Most easy and medium interview problems are solved by one trick: **trade a little memory (a dict) for a lot of speed**.
 
-**Analogy:** an array is a row of numbered lockers; a hash table is a receptionist who knows instantly which locker your name is in.
-</div>
+    **Analogy:** an array is a row of numbered lockers; a hash table is a receptionist who knows instantly which locker your name is in.
 
 
 ## Arrays (Python lists)

@@ -6,11 +6,10 @@ time: 45 min
 
 # Variables, Data Types & Operators
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **variable** is a name you give to a value so you can use it later (`price = 250`). Every value has a **type** that says what kind of thing it is: a whole number (`int`), a decimal (`float`), text (`str`), or yes/no (`bool`). The type decides what you can do with it: you can add two numbers, but "adding" two pieces of text glues them together.
+!!! tip "In plain words"
+    A **variable** is a name you give to a value so you can use it later (`price = 250`). Every value has a **type** that says what kind of thing it is: a whole number (`int`), a decimal (`float`), text (`str`), or yes/no (`bool`). The type decides what you can do with it: you can add two numbers, but "adding" two pieces of text glues them together.
 
-**Analogy:** labelled jars in a kitchen. The label is the variable name, the contents are the value, and the type is what's inside (flour, sugar, water). You wouldn't pour water into a flour recipe, and Python won't add `"5"` (text) to `5` (number) for you.
-</div>
+    **Analogy:** labelled jars in a kitchen. The label is the variable name, the contents are the value, and the type is what's inside (flour, sugar, water). You wouldn't pour water into a flour recipe, and Python won't add `"5"` (text) to `5` (number) for you.
 
 
 ## What is a variable?

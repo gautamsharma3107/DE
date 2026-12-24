@@ -8,11 +8,10 @@ time: 75 min
 
 A **graph** is a set of **nodes** (vertices) connected by **edges**.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **graph** is a set of things (**nodes**) and connections between them (**edges**): cities and roads, people and friendships, or tables and the pipelines that feed them. Store it as an **adjacency list**: a dict from each node to its neighbours. **BFS** explores level by level with a queue (finds the shortest path in steps). **DFS** goes as deep as possible first with recursion or a stack. Always keep a **visited** set so you never loop forever.
+!!! tip "In plain words"
+    A **graph** is a set of things (**nodes**) and connections between them (**edges**): cities and roads, people and friendships, or tables and the pipelines that feed them. Store it as an **adjacency list**: a dict from each node to its neighbours. **BFS** explores level by level with a queue (finds the shortest path in steps). **DFS** goes as deep as possible first with recursion or a stack. Always keep a **visited** set so you never loop forever.
 
-**Analogy:** BFS is ripples spreading out from a stone dropped in a pond. DFS is exploring a maze by always taking the first unexplored corridor and backing up at dead ends.
-</div>
+    **Analogy:** BFS is ripples spreading out from a stone dropped in a pond. DFS is exploring a maze by always taking the first unexplored corridor and backing up at dead ends.
 
 
 - **Directed**: edges have a direction (A → B). E.g. "task A must run before B".

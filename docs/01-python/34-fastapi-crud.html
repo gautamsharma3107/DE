@@ -42,8 +42,9 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:212"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../01-python/index.html">🐍 Python &amp; DSA</a><i>/</i><span>APIs &amp; FastAPI</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 48 of 50</span><span class="pill">⏱ 75 min</span><span class="pill">🎬 1 animation</span><span class="pill">🧭 4 diagrams</span><span class="pill">✍ 3 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="01-python/34-fastapi-crud.html"><h1 id="fastapi-3-full-crud-api-with-a-database">FastAPI 3: Full CRUD API with a Database</h1>
 <p><strong>CRUD</strong> = <strong>C</strong>reate, <strong>R</strong>ead, <strong>U</strong>pdate, <strong>D</strong>elete, the four basic operations on data.</p>
-<div class="keyidea">
-<p><strong>In plain English:</strong> <strong>CRUD</strong> = Create, Read, Update, Delete: the four things almost every data API does. Each maps to an HTTP method: <strong>POST</strong> creates (201), <strong>GET</strong> reads (200, or 404 if missing), <strong>PUT/PATCH</strong> updates (200), <strong>DELETE</strong> removes (204). You first build it with a plain dict as the "database", then swap in a real database (SQLModel/SQLAlchemy) without changing the endpoints.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p><strong>CRUD</strong> = Create, Read, Update, Delete: the four things almost every data API does. Each maps to an HTTP method: <strong>POST</strong> creates (201), <strong>GET</strong> reads (200, or 404 if missing), <strong>PUT/PATCH</strong> updates (200), <strong>DELETE</strong> removes (204). You first build it with a plain dict as the "database", then swap in a real database (SQLModel/SQLAlchemy) without changing the endpoints.</p>
 <p><strong>Analogy:</strong> a library's card catalogue. Add a card (create), look one up (read), correct a card (update), throw one away (delete). The front desk (API) is the same whether the cards are in a shoebox (dict) or a filing cabinet (database).</p>
 </div>
 <table>

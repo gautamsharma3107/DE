@@ -8,11 +8,10 @@ time: 70 min
 
 A **regular expression** is a tiny pattern language for describing text: "four digits, a dash, two digits", "an email address", "a word that starts with `ERR`". Python's `re` module searches, extracts, validates and replaces text using these patterns.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **regular expression** (regex) is a pattern that describes what text should look like, such as `\d{4}-\d{2}` = "4 digits, a dash, 2 digits". Python's `re` module uses the pattern to **find** matches (`re.search`, `re.findall`), **check** a whole value (`re.fullmatch`), **pull out parts** with groups `( )`, and **replace** (`re.sub`).
+!!! tip "In plain words"
+    A **regular expression** (regex) is a pattern that describes what text should look like, such as `\d{4}-\d{2}` = "4 digits, a dash, 2 digits". Python's `re` module uses the pattern to **find** matches (`re.search`, `re.findall`), **check** a whole value (`re.fullmatch`), **pull out parts** with groups `( )`, and **replace** (`re.sub`).
 
-**Analogy:** a stencil. You slide it along the text; wherever the letters fit through the holes exactly, that's a match.
-</div>
+    **Analogy:** a stencil. You slide it along the text; wherever the letters fit through the holes exactly, that's a match.
 
 
 In data engineering you reach for regex when cleaning messy columns (phone numbers, IDs inside free text), parsing log lines, validating input and splitting oddly formatted files. The same syntax works in PySpark (`regexp_extract`, `rlike`), SQL (`REGEXP_LIKE`), pandas (`str.extract`) and KQL, so learning it once pays off everywhere.

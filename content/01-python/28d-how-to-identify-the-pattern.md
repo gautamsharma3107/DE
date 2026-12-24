@@ -8,11 +8,10 @@ time: 50 min
 
 Knowing 15 patterns is only useful if you can tell **which one** a new problem needs. The good news: problems leave clues. The input type, a few keywords and the size limits almost always point to one or two patterns. This lesson turns those clues into a **decision tree** you can run in your head in under a minute.
 
-<div class="keyidea" markdown="1">
-**In plain English:** problems leave clues. Ask three questions in order: **What's the input?** (array, string, tree, graph, intervals) **What's being asked?** (count, longest, shortest, all combinations, top k) **How big is n?** (n ≤ 20 means trying everything is fine; n up to 10⁵ means you need about O(n log n) or better). The answers almost always narrow it to one or two patterns.
+!!! tip "In plain words"
+    Problems leave clues. Ask three questions in order: **What's the input?** (array, string, tree, graph, intervals) **What's being asked?** (count, longest, shortest, all combinations, top k) **How big is n?** (n ≤ 20 means trying everything is fine; n up to 10⁵ means you need about O(n log n) or better). The answers almost always narrow it to one or two patterns.
 
-**Analogy:** a detective doesn't interview the whole city. Footprints, the time of the crime and the weapon narrow it down to two suspects.
-</div>
+    **Analogy:** a detective doesn't interview the whole city. Footprints, the time of the crime and the weapon narrow it down to two suspects.
 
 
 <div class="dg">

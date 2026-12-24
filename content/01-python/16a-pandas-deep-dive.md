@@ -8,11 +8,10 @@ time: 75 min
 
 The last lesson gave you pandas in 10 minutes. This one makes you properly dangerous: indexes, selection, cleaning, joins, group-bys, reshaping and time series — the operations behind almost every "transform this file" task, every take-home test, and most PySpark concepts you'll meet later (the DataFrame API is pandas' idea at cluster scale).
 
-<div class="keyidea" markdown="1">
-**In plain English:** pandas gives you a **DataFrame**: a table in memory with named columns, like a spreadsheet you control with code. A single column is a **Series**. Most work is: select rows (`df[df.amount > 0]`), add columns (`df["tax"] = df.amount * 0.18`), clean (`fillna`, `drop_duplicates`), join (`merge`) and summarise (`groupby`). pandas works on **whole columns at once**, which is why it's fast and why you rarely need a `for` loop.
+!!! tip "In plain words"
+    Pandas gives you a **DataFrame**: a table in memory with named columns, like a spreadsheet you control with code. A single column is a **Series**. Most work is: select rows (`df[df.amount > 0]`), add columns (`df["tax"] = df.amount * 0.18`), clean (`fillna`, `drop_duplicates`), join (`merge`) and summarise (`groupby`). pandas works on **whole columns at once**, which is why it's fast and why you rarely need a `for` loop.
 
-**Analogy:** Excel, but every click is a line of code you can re-run tomorrow on a new file.
-</div>
+    **Analogy:** Excel, but every click is a line of code you can re-run tomorrow on a new file.
 
 
 ```python

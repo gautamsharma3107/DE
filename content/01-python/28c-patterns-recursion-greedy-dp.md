@@ -8,11 +8,10 @@ time: 60 min
 
 [Part 1](28b-patterns-arrays-and-strings.html) covered patterns that walk along a line. This lesson covers the patterns that **branch**: a problem splits into choices or smaller copies of itself. They all start from the same root: **recursion**.
 
-<div class="keyidea" markdown="1">
-**In plain English:** these patterns **branch**. Recursion solves a problem through smaller copies of itself. Divide and conquer splits in half and combines. Backtracking tries every choice and undoes it. BFS/DFS explore trees, grids and graphs. Greedy commits to the best-looking choice. DP remembers answers to sub-problems so nothing is solved twice. They're all variations of one picture: a **tree of choices**, explored in different ways.
+!!! tip "In plain words"
+    These patterns **branch**. Recursion solves a problem through smaller copies of itself. Divide and conquer splits in half and combines. Backtracking tries every choice and undoes it. BFS/DFS explore trees, grids and graphs. Greedy commits to the best-looking choice. DP remembers answers to sub-problems so nothing is solved twice. They're all variations of one picture: a **tree of choices**, explored in different ways.
 
-**Analogy:** planning a road trip. Backtracking tries every route. Greedy always takes the nearest next town. DP remembers the best way to reach each town so it never re-plans that part.
-</div>
+    **Analogy:** planning a road trip. Backtracking tries every route. Greedy always takes the nearest next town. DP remembers the best way to reach each town so it never re-plans that part.
 
 
 <div class="dg">

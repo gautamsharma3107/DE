@@ -8,11 +8,10 @@ time: 35 min
 
 A **greedy algorithm** makes the best-looking choice at each step and never goes back. It's simple and fast, but only correct for problems where local best choices lead to the global best.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **greedy** algorithm makes the choice that looks best **right now** and never reconsiders it. It's simple and fast (often just "sort, then one loop"), but it only gives the right answer for some problems. The skill is knowing *which* local choice is safe: for example, "pick the meeting that **ends** earliest" works; "pick the shortest meeting" doesn't.
+!!! tip "In plain words"
+    A **greedy** algorithm makes the choice that looks best **right now** and never reconsiders it. It's simple and fast (often just "sort, then one loop"), but it only gives the right answer for some problems. The skill is knowing *which* local choice is safe: for example, "pick the meeting that **ends** earliest" works; "pick the shortest meeting" doesn't.
 
-**Analogy:** packing a lunchbox by always grabbing the tastiest item that still fits. Sometimes that's perfect; sometimes one big item blocks two better small ones.
-</div>
+    **Analogy:** packing a lunchbox by always grabbing the tastiest item that still fits. Sometimes that's perfect; sometimes one big item blocks two better small ones.
 
 
 ## Example: making change

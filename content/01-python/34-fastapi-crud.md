@@ -8,11 +8,10 @@ time: 75 min
 
 **CRUD** = **C**reate, **R**ead, **U**pdate, **D**elete, the four basic operations on data.
 
-<div class="keyidea" markdown="1">
-**In plain English:** **CRUD** = Create, Read, Update, Delete: the four things almost every data API does. Each maps to an HTTP method: **POST** creates (201), **GET** reads (200, or 404 if missing), **PUT/PATCH** updates (200), **DELETE** removes (204). You first build it with a plain dict as the "database", then swap in a real database (SQLModel/SQLAlchemy) without changing the endpoints.
+!!! tip "In plain words"
+    **CRUD** = Create, Read, Update, Delete: the four things almost every data API does. Each maps to an HTTP method: **POST** creates (201), **GET** reads (200, or 404 if missing), **PUT/PATCH** updates (200), **DELETE** removes (204). You first build it with a plain dict as the "database", then swap in a real database (SQLModel/SQLAlchemy) without changing the endpoints.
 
-**Analogy:** a library's card catalogue. Add a card (create), look one up (read), correct a card (update), throw one away (delete). The front desk (API) is the same whether the cards are in a shoebox (dict) or a filing cabinet (database).
-</div>
+    **Analogy:** a library's card catalogue. Add a card (create), look one up (read), correct a card (update), throw one away (delete). The front desk (API) is the same whether the cards are in a shoebox (dict) or a filing cabinet (database).
 
 
 | CRUD | HTTP method | SQL |

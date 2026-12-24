@@ -42,8 +42,9 @@
 <main class="content" id="main">
 <div class="page-grid"><div class="page-main"><header class="lesson-head" style="--hue:212"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><i>/</i><a href="../01-python/index.html">🐍 Python &amp; DSA</a><i>/</i><span>Python Intermediate</span></nav><div class="lesson-pills"><span class="pill accent">Lesson 13 of 50</span><span class="pill">⏱ 45 min</span><span class="pill">🎬 2 animations</span><span class="pill">▶ 3 step-throughs</span><span class="pill">🧭 15 diagrams</span><span class="pill">✍ 4 practice Qs</span><span class="pill done-pill">✓ Finished</span></div></header><article class="lesson" data-lesson="01-python/09-iterators-and-generators.html"><h1 id="iterators-generators">Iterators &amp; Generators</h1>
 <p>Data engineers often process files <strong>bigger than memory</strong>. Generators let you handle data one piece at a time, so a 50 GB file uses almost no RAM.</p>
-<div class="keyidea">
-<p><strong>In plain English:</strong> an <strong>iterator</strong> hands you items one at a time, only when you ask (<code>next()</code>), and remembers where it stopped. A <strong>generator</strong> is the easiest way to make one: write a normal function but use <code>yield</code> instead of <code>return</code>. Each <code>yield</code> hands out one value and <strong>pauses</strong> the function; the next request resumes it right after the <code>yield</code>. Because only one item exists at a time, you can stream a 50 GB file with almost no memory.</p>
+<div class="admonition tip">
+<p class="admonition-title">In plain words</p>
+<p>An <strong>iterator</strong> hands you items one at a time, only when you ask (<code>next()</code>), and remembers where it stopped. A <strong>generator</strong> is the easiest way to make one: write a normal function but use <code>yield</code> instead of <code>return</code>. Each <code>yield</code> hands out one value and <strong>pauses</strong> the function; the next request resumes it right after the <code>yield</code>. Because only one item exists at a time, you can stream a 50 GB file with almost no memory.</p>
 <p><strong>Analogy:</strong> a list is a whole cake on the table. A generator is a baker who makes one slice each time you ask, and waits in between.</p>
 </div>
 <h2 id="iterables-and-iterators">Iterables and iterators</h2>

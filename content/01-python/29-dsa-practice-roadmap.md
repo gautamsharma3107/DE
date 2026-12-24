@@ -8,11 +8,10 @@ time: ongoing
 
 Data engineering coding rounds are usually **LeetCode Easy–Medium** plus Python string/dict manipulation. You don't need to grind 500 problems. Solve the list below well, twice.
 
-<div class="keyidea" markdown="1">
-**In plain English:** you don't need hundreds of problems. You need about 60 well-chosen ones, each solved **twice**: once to learn it, and again a week later from a blank page. Spend at most 25 minutes stuck before reading the solution, then close it and write the code yourself. Track every problem with its **pattern**, so you practise recognising patterns, not memorising answers.
+!!! tip "In plain words"
+    You don't need hundreds of problems. You need about 60 well-chosen ones, each solved **twice**: once to learn it, and again a week later from a blank page. Spend at most 25 minutes stuck before reading the solution, then close it and write the code yourself. Track every problem with its **pattern**, so you practise recognising patterns, not memorising answers.
 
-**Analogy:** learning to drive. Ten lessons where you actually drive beat a hundred hours of watching videos. Repeating the tricky junction is what makes it automatic.
-</div>
+    **Analogy:** learning to drive. Ten lessons where you actually drive beat a hundred hours of watching videos. Repeating the tricky junction is what makes it automatic.
 
 
 ## How to practise

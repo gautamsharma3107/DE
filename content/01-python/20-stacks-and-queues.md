@@ -6,11 +6,10 @@ time: 45 min
 
 # Stacks & Queues
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **stack** is Last In, First Out: you add and remove at the same end (a Python list with `append` and `pop`). A **queue** is First In, First Out: add at the back, remove from the front (`collections.deque` with `append` and `popleft`). Use a stack when the most recent thing matters (undo, matching brackets, "go back"). Use a queue when order of arrival matters (jobs waiting to run, BFS).
+!!! tip "In plain words"
+    A **stack** is Last In, First Out: you add and remove at the same end (a Python list with `append` and `pop`). A **queue** is First In, First Out: add at the back, remove from the front (`collections.deque` with `append` and `popleft`). Use a stack when the most recent thing matters (undo, matching brackets, "go back"). Use a queue when order of arrival matters (jobs waiting to run, BFS).
 
-**Analogy:** a stack of plates (you take the top one) vs a line at a ticket counter (first come, first served).
-</div>
+    **Analogy:** a stack of plates (you take the top one) vs a line at a ticket counter (first come, first served).
 
 
 ## Stack: Last In, First Out (LIFO)

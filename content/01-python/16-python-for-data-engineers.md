@@ -8,11 +8,10 @@ time: 60 min
 
 This lesson gathers the everyday tools that show up in real DE work: dates, regex, calling APIs, databases, pandas and testing.
 
-<div class="keyidea" markdown="1">
-**In plain English:** this lesson is a tour of the six tools you'll touch every week as a data engineer: **dates** (parse and compare timestamps), **regex** (find patterns in messy text), **requests** (call web APIs), **databases** (run SQL from Python), **pandas** (tables in memory) and **pytest** (check your code works). Each has its own deep-dive lesson right after this one; here you see how they fit together.
+!!! tip "In plain words"
+    This lesson is a tour of the six tools you'll touch every week as a data engineer: **dates** (parse and compare timestamps), **regex** (find patterns in messy text), **requests** (call web APIs), **databases** (run SQL from Python), **pandas** (tables in memory) and **pytest** (check your code works). Each has its own deep-dive lesson right after this one; here you see how they fit together.
 
-**Analogy:** a toolbox tour on your first day at a workshop: what each tool is for and when to grab it. You'll learn each one properly at its own bench.
-</div>
+    **Analogy:** a toolbox tour on your first day at a workshop: what each tool is for and when to grab it. You'll learn each one properly at its own bench.
 
 
 ## Dates and times

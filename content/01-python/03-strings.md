@@ -8,11 +8,10 @@ time: 45 min
 
 A **string** (`str`) is text. In data engineering you clean strings all day: trimming spaces, fixing case, splitting CSV lines, building file paths and SQL.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **string** is text: a row of characters, each with a position number (**index**) starting at 0. You can read one character (`s[0]`), cut out a piece (`s[2:5]`), and call **methods** that return a *new*, cleaned-up string (`.strip()`, `.lower()`, `.replace()`). Strings can never be changed in place, so always store the result: `s = s.strip()`.
+!!! tip "In plain words"
+    A **string** is text: a row of characters, each with a position number (**index**) starting at 0. You can read one character (`s[0]`), cut out a piece (`s[2:5]`), and call **methods** that return a *new*, cleaned-up string (`.strip()`, `.lower()`, `.replace()`). Strings can never be changed in place, so always store the result: `s = s.strip()`.
 
-**Analogy:** a string is a row of numbered Scrabble tiles glued to a board. You can read any tile or photocopy a section, but to "change" it you lay out a fresh row.
-</div>
+    **Analogy:** a string is a row of numbered Scrabble tiles glued to a board. You can read any tile or photocopy a section, but to "change" it you lay out a fresh row.
 
 
 ## Creating strings

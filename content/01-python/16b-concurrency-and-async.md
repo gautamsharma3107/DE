@@ -8,11 +8,10 @@ time: 70 min
 
 You need 200 pages from a paginated API. Each call takes ~1 second. One after another: **200 seconds, of which your CPU works for about 2**. The other 198 are spent *waiting* for the network. Concurrency is how you stop paying for the waiting — and "pull from an API faster" is one of the most common real data-engineering wins.
 
-<div class="keyidea" markdown="1">
-**In plain English:** most ingestion code spends its time **waiting** (for an API, a database, a disk). **Concurrency** means doing something useful during that waiting. With **asyncio**, a function marked `async def` can `await` a slow operation; while it waits, Python's **event loop** runs another task. One thread, many waits overlapping. For heavy **calculation** (not waiting), use separate **processes** instead.
+!!! tip "In plain words"
+    Most ingestion code spends its time **waiting** (for an API, a database, a disk). **Concurrency** means doing something useful during that waiting. With **asyncio**, a function marked `async def` can `await` a slow operation; while it waits, Python's **event loop** runs another task. One thread, many waits overlapping. For heavy **calculation** (not waiting), use separate **processes** instead.
 
-**Analogy:** one chef with three pots. Instead of staring at pot 1 until it boils, the chef puts it on, starts pot 2, chops for pot 3, and comes back when each one needs attention. One chef, three dishes in the time of about one.
-</div>
+    **Analogy:** one chef with three pots. Instead of staring at pot 1 until it boils, the chef puts it on, starts pot 2, chops for pot 3, and comes back when each one needs attention. One chef, three dishes in the time of about one.
 
 
 ## First, name the bottleneck

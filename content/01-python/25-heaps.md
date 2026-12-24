@@ -8,11 +8,10 @@ time: 40 min
 
 A **heap** always gives you the smallest (min-heap) or largest (max-heap) item quickly.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **heap** is a structure that always lets you grab the **smallest** item quickly (O(1) to peek, O(log n) to add or remove). Python's `heapq` keeps a normal list arranged so `heap[0]` is always the minimum. It's the go-to tool for "top K", "the next job by priority", and "merge many sorted files".
+!!! tip "In plain words"
+    A **heap** is a structure that always lets you grab the **smallest** item quickly (O(1) to peek, O(log n) to add or remove). Python's `heapq` keeps a normal list arranged so `heap[0]` is always the minimum. It's the go-to tool for "top K", "the next job by priority", and "merge many sorted files".
 
-**Analogy:** a hospital triage queue: whoever is most urgent is seen next, no matter when they arrived. Adding a new patient just finds their place in the order without re-sorting everyone.
-</div>
+    **Analogy:** a hospital triage queue: whoever is most urgent is seen next, no matter when they arrived. Adding a new patient just finds their place in the order without re-sorting everyone.
 
 
 | Operation | Cost |

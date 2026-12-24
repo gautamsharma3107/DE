@@ -8,11 +8,10 @@ time: 60 min
 
 A **function** is a named, reusable block of code. Instead of copying the same 10 lines everywhere, you write them once and call them by name. Every data pipeline is built from small functions like `extract()`, `transform()`, `load()`.
 
-<div class="keyidea" markdown="1">
-**In plain English:** a **function** is a named recipe. You write the steps once with `def`, then **call** it by name whenever you need it, passing in ingredients (**arguments**). It hands back a result with `return`. Variables created inside a function exist only while it runs.
+!!! tip "In plain words"
+    A **function** is a named recipe. You write the steps once with `def`, then **call** it by name whenever you need it, passing in ingredients (**arguments**). It hands back a result with `return`. Variables created inside a function exist only while it runs.
 
-**Analogy:** a coffee machine. You put in beans and water (arguments), press the button (call), and get coffee (return value). You don't need to know how it works inside each time, and what happens inside the machine stays inside the machine.
-</div>
+    **Analogy:** a coffee machine. You put in beans and water (arguments), press the button (call), and get coffee (return value). You don't need to know how it works inside each time, and what happens inside the machine stays inside the machine.
 
 
 ## Defining and calling

@@ -8,11 +8,10 @@ time: 60 min
 
 This lesson goes deeper into three function topics that the functions lesson only touched:
 
-<div class="keyidea" markdown="1">
-**In plain English:** three ideas in one lesson. (1) `*args` and `**kwargs` let a function accept any number of arguments. (2) **Scope** is the rule for *where Python looks up a name*: first inside the current function (Local), then any function around it (Enclosing), then the file (Global), then Python's built-ins. That's the **LEGB** rule. (3) A **closure** is an inner function that remembers variables from the function that made it, even after that function has finished.
+!!! tip "In plain words"
+    Three ideas in one lesson. (1) `*args` and `**kwargs` let a function accept any number of arguments. (2) **Scope** is the rule for *where Python looks up a name*: first inside the current function (Local), then any function around it (Enclosing), then the file (Global), then Python's built-ins. That's the **LEGB** rule. (3) A **closure** is an inner function that remembers variables from the function that made it, even after that function has finished.
 
-**Analogy for scope:** looking for your keys. First your pocket (local), then your bag (enclosing), then the house (global), then the lost-and-found at the station (built-ins). You stop at the first place you find them.
-</div>
+    **Analogy for scope:** looking for your keys. First your pocket (local), then your bag (enclosing), then the house (global), then the lost-and-found at the station (built-ins). You stop at the first place you find them.
 
 
 1. **Flexible parameters**: `*args`, `**kwargs`, keyword-only and positional-only parameters, and unpacking when you call.
