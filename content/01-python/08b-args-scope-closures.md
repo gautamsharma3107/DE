@@ -18,6 +18,13 @@ This lesson goes deeper into three function topics that the functions lesson onl
 2. **Scope**: when you use a name, *where* does Python look for it? (The LEGB rule, `global` and `nonlocal`.)
 3. **Closures**: functions that remember variables from the place they were created. Closures are the secret behind decorators, callbacks and the lambda-in-a-loop surprise.
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 12: one logger, many options"
+    You need a `log()` helper that sometimes gets one message and sometimes five, sometimes a `level="WARN"` and sometimes a `store="BLR-07"`. Writing a parameter for every possible option is impossible. Priya shows you `*args` and `**kwargs`.
+
+    Then she shows you something stranger: a function that **remembers** a value after it has finished, which is how you'll build a GST calculator per state. Today: flexible arguments, the LEGB scope rule, and closures.
+<!-- /story -->
+
 ## Part 1: flexible parameters
 
 ### *args: any number of positional arguments
@@ -582,6 +589,105 @@ print(*sorted(name for name, score in records if score == second), sep="\n")
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Total of any number of bills <span class="tag easy">Easy</span>
+
+Write `total(*bills)` so that `total(180, 240)` → `420` and `total()` → `0`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Inside the function, `bills` is a tuple of everything passed in.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def total(*bills: float) -> float:
+    return sum(bills)
+
+assert total(180, 240) == 420
+assert total() == 0
+assert total(*[100, 50, 25]) == 175     # * also UNPACKS a list into arguments
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: A tagged log line <span class="tag medium">Medium</span>
+
+Write `log(msg, *, level="INFO", **tags)` that returns a string like `"[WARN] late file store=BLR-07 day=24"`, with tags in the order given. `level` must be passed by name only.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+A bare `*` in the parameter list makes everything after it keyword-only. `tags` is a dict, so `" ".join(f"{k}={v}" for k, v in tags.items())` builds the tail.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def log(msg: str, *, level: str = "INFO", **tags) -> str:
+    tail = " ".join(f"{k}={v}" for k, v in tags.items())
+    return f"[{level}] {msg}" + (f" {tail}" if tail else "")
+
+assert log("late file", level="WARN", store="BLR-07", day=24) == "[WARN] late file store=BLR-07 day=24"
+assert log("started") == "[INFO] started"
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: A calculator that remembers its tax rate <span class="tag hard">Hard</span>
+
+Write `make_taxer(rate)` that returns a **function** which adds that rate to any amount. Then write `make_counter()` that returns a function; each call returns how many times it has been called (1, 2, 3, …).
+
+```text
+gst5 = make_taxer(0.05); gst5(200) → 210.0
+tick = make_counter(); tick(); tick() → 2
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+The inner function can read `rate` from the enclosing function even after `make_taxer` has returned: that's a closure. To **change** an enclosing variable (the counter), declare it `nonlocal` in the inner function.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def make_taxer(rate: float):
+    def apply(amount: float) -> float:
+        return round(amount * (1 + rate), 2)
+    return apply
+
+def make_counter():
+    count = 0
+    def tick() -> int:
+        nonlocal count
+        count += 1
+        return count
+    return tick
+
+gst5, gst18 = make_taxer(0.05), make_taxer(0.18)
+assert gst5(200) == 210.0 and gst18(200) == 236.0
+tick = make_counter()
+tick()
+assert tick() == 2
+other = make_counter()
+assert other() == 1      # each counter has its own memory
+```
+
+Without `nonlocal`, `count += 1` would raise `UnboundLocalError`, because assigning makes `count` local to `tick`.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

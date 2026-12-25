@@ -14,6 +14,13 @@ Data engineers often process files **bigger than memory**. Generators let you ha
     **Analogy:** a list is a whole cake on the table. A generator is a baker who makes one slice each time you ask, and waits in between.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 13: the 6 GB file"
+    Head office sends a year of till data as one 6 GB CSV. Your script does `rows = f.readlines()` and the laptop freezes: it tried to load all 6 GB into memory at once.
+
+    Priya changes one word, `return` to `yield`, and memory use drops to almost nothing. A **generator** hands out one row at a time, only when asked. Today you learn iterators, generators, and how to chain them into a streaming pipeline.
+<!-- /story -->
+
 ## Iterables and iterators
 
 - An **iterable** is anything you can loop over: list, string, dict, file, `range`.
@@ -362,6 +369,121 @@ print(list(flatten([1, [2, [3, 4]], 5])))
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Order numbers on demand <span class="tag easy">Easy</span>
+
+Write a generator `order_ids(prefix, start)` that yields `"BLR-1001"`, `"BLR-1002"`, … forever. Take the first 3 with `next()`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+A `while True:` loop with `yield` inside is fine in a generator, because it pauses at each `yield` and only continues when asked.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def order_ids(prefix: str, start: int):
+    n = start
+    while True:
+        yield f"{prefix}-{n}"
+        n += 1
+
+gen = order_ids("BLR", 1001)
+first3 = [next(gen), next(gen), next(gen)]
+assert first3 == ["BLR-1001", "BLR-1002", "BLR-1003"]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Read in batches of N <span class="tag medium">Medium</span>
+
+Loading rows into a database one at a time is slow; in batches of 500 it's fast. Write a generator `batches(rows, size)` that yields lists of up to `size` rows. `list(batches(range(7), 3))` → `[[0, 1, 2], [3, 4, 5], [6]]`. It must work on any iterable, not just lists.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Fill a `batch` list; when it reaches `size`, `yield` it and start a new one. After the loop, yield the leftover if it isn't empty.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def batches(rows, size: int):
+    batch = []
+    for row in rows:
+        batch.append(row)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+assert list(batches(range(7), 3)) == [[0, 1, 2], [3, 4, 5], [6]]
+assert list(batches([], 3)) == []
+```
+
+Python 3.12 added `itertools.batched(rows, 3)`, which does the same (it yields tuples).
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: A streaming clean-up pipeline <span class="tag hard">Hard</span>
+
+Chain three generators so no full list is ever built:
+
+1. `parse(lines)` splits `"BLR-07,Latte,200"` into `(store, item, int(amount))`, skipping blank lines.
+2. `only_city(rows, city)` keeps rows whose store starts with the city code.
+3. `running_total(rows)` yields `(store, item, amount, total_so_far)`.
+
+```python
+lines = ["BLR-07,Latte,200", "", "PUN-01,Tea,60", "BLR-02,Mocha,220"]
+```
+
+For `"BLR"` the result must be `[("BLR-07", "Latte", 200, 200), ("BLR-02", "Mocha", 220, 420)]`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Each stage takes an iterable and loops over it with `for`, yielding as it goes. Connect them like pipes: `running_total(only_city(parse(lines), "BLR"))`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def parse(lines):
+    for line in lines:
+        if line.strip():
+            store, item, amount = line.split(",")
+            yield store, item, int(amount)
+
+def only_city(rows, city: str):
+    for row in rows:
+        if row[0].startswith(city):
+            yield row
+
+def running_total(rows):
+    total = 0
+    for store, item, amount in rows:
+        total += amount
+        yield store, item, amount, total
+
+lines = ["BLR-07,Latte,200", "", "PUN-01,Tea,60", "BLR-02,Mocha,220"]
+result = list(running_total(only_city(parse(lines), "BLR")))
+assert result == [("BLR-07", "Latte", 200, 200), ("BLR-02", "Mocha", 220, 420)]
+```
+
+Swap `lines` for an open file object and this pipeline handles a 6 GB file using a few kilobytes of memory, because only one row is in flight at a time.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 
