@@ -143,8 +143,8 @@ Find pairs of records from different sources that share a phone or an email, the
 SELECT a.id AS rec_a, b.id AS rec_b,
        CASE WHEN a.phone = b.phone THEN 'phone' ELSE 'email' END AS matched_on
 FROM recs a
-JOIN recs b ON a.id < b.id
-           AND a.source <> b.source
+JOIN recs b ON a.id &lt; b.id
+           AND a.source &lt;> b.source
            AND (a.phone = b.phone OR a.email = b.email)
 ORDER BY rec_a, rec_b;</div>
 

@@ -135,7 +135,7 @@ SELECT t.tx_id, t.card, t.minute, t.amount,
        COUNT(p.tx_id) AS tx_in_prev_10_min
 FROM tx t
 LEFT JOIN tx p ON p.card = t.card
-              AND p.minute <  t.minute
+              AND p.minute &lt;  t.minute
               AND p.minute >= t.minute - 10
 GROUP BY t.tx_id, t.card, t.minute, t.amount
 ORDER BY t.tx_id;</div>

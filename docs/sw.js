@@ -2,7 +2,7 @@
 // assets/sw-template.js: do not edit docs/sw.js by hand.
 // On the first online visit it downloads every page and asset, so the site keeps working
 // with no internet (iPad/iPhone "Add to Home Screen", Android/desktop "Install app").
-const VERSION = "156cef66bc60";
+const VERSION = "b7d2e30a6175";
 const CACHE = "de-study-hub-" + VERSION;
 const FILES = [
 "./",
@@ -295,6 +295,8 @@ const FILES = [
 "11a-de-system-design/17-design-fraud-detection.html",
 "11a-de-system-design/18-design-customer-360.html",
 "11a-de-system-design/19-design-enterprise-platform.html",
+"11a-de-system-design/20-interview-questions.html",
+"11a-de-system-design/21-timed-design-drills.html",
 "11a-de-system-design/index.html",
 "12-capstone-interview-prep/01-overview.html",
 "12-capstone-interview-prep/02-system-design-framework.html",

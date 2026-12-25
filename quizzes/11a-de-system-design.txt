@@ -1,0 +1,790 @@
+# 01-overview
+Q: What does a data engineering system design interview mainly test?
+- How many big data tools you can name and how recently you've used each one
++ Whether you can move data correctly and on time, and explain your trade-offs
+- Whether you can design an app's load balancers, caches and request routing
+- How well you remember cloud prices and the limits of each service tier
+= It's about how data moves, changes and is trusted, plus your judgement.
+
+Q: Which opening earns the most marks?
+- "I'd use Kafka, Spark and Snowflake, since that stack handles any data size."
+- "Let me draw the final architecture first, and then I'll explain each box."
++ "Before I design, can I confirm sources, volume, freshness and consumers?"
+- "I'd reuse the design from my last company, because it worked well there."
+= Clarify requirements first; every tool should follow from them.
+
+Q: In data system design, what does "it works" mean?
+- The pipeline finished faster than it did last month
+- Every popular tool is part of the final design
+- The dashboard looks clean and loads quickly
++ The numbers are right, fresh and explainable
+= A fast pipeline that double-counts revenue is worse than none.
+
+Q: Which is the correct order of the answer beats?
++ Clarify, size, draw the flow, batch or streaming, correctness, operations, cost
+- Draw the flow, choose tools, size, clarify, correctness, cost, operations
+- Size, choose tools, clarify, draw the flow, cost, correctness, operations
+- Correctness, clarify, draw the flow, size, operations, streaming, cost
+= Requirements and numbers come first; operations and cost close the answer.
+
+Q: Why do strong candidates name fewer tools than weak ones?
+- Interviewers mark down designs that mention Microsoft products
+- Fewer tools always produce a cheaper platform in the end
++ Each tool they name is justified by a requirement
+- Naming specific tools is not allowed in design rounds
+= Justified choices beat a list of buzzwords.
+
+# 02-requirements-and-estimation
+Q: Which requirement most directly decides batch versus streaming?
+- Volume, because big data always needs a streaming engine
++ Freshness: how old the data may be when it's used
+- The number of source systems that need connecting
+- The number of people who will open the dashboard
+= How old the data may be decides how often it must move.
+
+Q: 10 M events/day at about 1 KB each is roughly how much raw data per day?
+- About 1 GB
+- About 100 GB
++ About 10 GB
+- About 1 TB
+= 10,000,000 × 1,000 bytes ≈ 10 GB.
+
+Q: Roughly how many events per second is 20 M events per day on average?
++ About 200
+- About 2,000
+- About 20
+- About 20,000
+= Divide by ~100,000 seconds in a day.
+
+Q: Why should you size a pipeline for the peak, not the average?
+- Averages are hard to work out quickly on a whiteboard
+- Interviewers only ever ask about the busiest traffic
++ It must still finish on the busiest day, often 3–10× the average
+- Sizing for the peak is always cheaper in the cloud
+= A design comfortable on an average day can fail on a sale day.
+
+Q: What's the purpose of the "So I'm designing for…" sentence?
+- It fills time while you decide which tools to use
++ The interviewer can correct wrong assumptions early
+- It's a phrase interviewers expect at the very end
+- It replaces the need to ask clarifying questions
+= Confirming assumptions avoids designing the wrong system.
+
+Q: Delta/Parquet storage is typically how much smaller than raw CSV or JSON?
+- About the same size, since data can't really be compressed
+- About 50–100× smaller for any kind of data
+- About twice as large, because of the metadata files
++ About 5–10× smaller
+= Columnar compression usually gives 5–10×.
+
+# 03-batch-vs-streaming
+Q: Finance reads a revenue report each morning. Which mode fits best?
++ A nightly batch
+- Streaming with one-second latency
+- Micro-batch every thirty seconds
+- A lambda design with two separate paths
+= Next-morning freshness means batch is enough and cheapest.
+
+Q: When does streaming clearly earn its extra cost?
+- When the data volume goes above about 1 GB per day
+- When the dashboard has more than a hundred users
+- When the source system is a relational SQL database
++ When software must react on its own within seconds
+= Fraud blocking or safety alerts can't wait for a batch.
+
+Q: What does `trigger(availableNow=True)` do in Structured Streaming?
+- Runs the stream continuously with the lowest possible latency
++ Processes everything new since the checkpoint, then stops
+- Reprocesses the whole source table from the start each run
+- Turns off the checkpoint so that each run starts faster
+= It lets streaming code run as a scheduled batch.
+
+Q: A stakeholder asks for "real-time". What should you ask?
+- Which streaming product their team would prefer to use
+- How many partitions the event topic should have at launch
++ What would go wrong if the data were five minutes old
+- Whether their budget allows a much larger capacity
+= Turn the word into a number with a consequence.
+
+Q: Which Fabric items form the typical streaming path?
+- Copy job, Dataflow Gen2 and a Warehouse
++ Eventstream, Eventhouse and Activator
+- Deployment pipelines, Git and notebooks
+- Mirroring, shortcuts and a semantic model
+= Eventstream ingests, Eventhouse queries, Activator alerts.
+
+Q: What is a common problem of running a batch job every minute?
+- The checkpoint grows too large for Spark to read back
+- Event-time processing stops working for late events
++ Thousands of tiny files and jobs, with capacity spent on start-up
+- The job needs a separate streaming licence to run
+= Micro-batch or a relaxed schedule avoids this.
+
+# 04-lambda-vs-kappa
+Q: What are the layers of the lambda architecture?
++ Speed, batch and serving layers
+- Bronze, silver and gold layers
+- Ingest, cache and API layers
+- Producer, broker and consumer layers
+= A fast approximate path, an exact batch path, merged at serving.
+
+Q: How does a kappa architecture fix a bug in past results?
+- It reruns a separate nightly batch job over the history
+- It lets engineers correct the old result tables by hand
++ It replays the event log through a new version of the job
+- It deletes the log and starts collecting events again
+= One code path; reprocessing is a replay.
+
+Q: What is the main risk of lambda?
+- Events on the speed path are always lost after a restart
++ Two codebases drift and compute different numbers
+- It can't keep raw data for later reprocessing at all
+- It needs no batch processing, so history is never exact
+= Share one definition between paths to avoid drift.
+
+Q: What does kappa depend on?
+- A nightly batch job that corrects the stream's mistakes
+- Small data volumes that fit in one machine's memory
+- A separate data warehouse that stores all history
++ A long-retention log and a job fast enough to replay it
+= Without retention there is nothing to replay.
+
+Q: How does a lakehouse blur lambda and kappa?
++ Bronze Delta is both log and batch input, so one transform serves both
+- Delta tables can't be read as streams, so only batch is used
+- Lakehouses remove the need for any kind of reprocessing
+- The serving layer is replaced by a Kafka topic per table
+= Same function, called from a stream and from a date-range batch.
+
+# 05-medallion-architecture
+Q: What is bronze's promise?
+- Clean, typed data with exactly one row per entity
+- Data already shaped for one specific report
++ Everything received, unchanged, so it can be replayed
+- Only the rows that passed every quality check
+= Bronze stays raw so downstream bugs can be fixed by rebuilding.
+
+Q: Where should a rule like "revenue excludes test orders" live?
+- Bronze, so the rule applies as early as possible
+- Silver, so every consumer inherits the same filter
+- The source system, so the lake never sees test orders
++ Gold, where business meaning is applied
+= Silver keeps clean facts; gold applies business meaning.
+
+Q: What should happen to rows that fail validation in silver?
+- They are dropped quietly so reports stay clean
++ They go to a quarantine table with a reason
+- They are written to gold with a warning flag
+- They stop the whole platform until someone fixes them
+= Never lose data silently; alert on the count.
+
+Q: Why choose one lakehouse per layer in separate workspaces?
+- It's the only layout that Fabric lakehouses support
+- It uses noticeably less storage than schemas would
++ Permissions per layer are clear, e.g. no bronze for analysts
+- It removes the need for Direct Lake semantic models
+= The trade-off is more items to manage.
+
+Q: What do materialized lake views add to a medallion design?
+- They replace OneLake storage with a fast in-memory cache
++ Declarative layers refreshed in dependency order, with quality rules
+- Real-time streaming with sub-second end-to-end latency
+- Automatic machine learning models trained on gold tables
+= Fabric tracks dependencies and enforces constraints.
+
+Q: Must every design have exactly three layers?
+- Yes, Fabric requires bronze, silver and gold lakehouses
+- Yes, otherwise Direct Lake can't read the gold tables
+- No, but there must always be at least five layers
++ No; adapt to the source, since the contracts matter more
+= Clean sources may skip a layer; messy ones may add one.
+
+# 06-ingestion-and-cdc
+Q: What can a watermark incremental load NOT detect?
+- Rows inserted since the last run
+- Rows updated with a new timestamp
++ Rows deleted in the source
+- Rows with a datetime watermark
+= Deleted rows never appear in "updated_at > last value".
+
+Q: When should the watermark move forward?
++ Only after the write has succeeded
+- Before reading, so nothing is read twice
+- At the very start of every pipeline run
+- Once a week, whatever the runs did
+= If a run fails, the next run retries the same window.
+
+Q: What does log-based CDC read?
+- The whole table, compared row by row with yesterday's copy
+- The application's log files on the web servers
++ The database transaction log of every change
+- The most recent full backup of the database
+= It captures every change with little load on the source.
+
+Q: Several CDC changes for one key are in the same batch. What do you do before MERGE?
+- Apply them in whatever order they were read
+- Keep only the oldest change for each key
+- Reject the whole batch and alert the source team
++ Keep the latest change per key by sequence
+= MERGE needs one source row per key, in the right order.
+
+Q: What does Fabric mirroring give you?
++ A near real-time Delta replica of a database, with no pipeline code
+- A copy of your OneLake data inside the source database
+- A nightly full export of every source table as CSV files
+- A streaming dashboard of errors from the source database
+= It uses change capture under the hood.
+
+Q: Why save raw API responses before parsing them?
+- Most APIs require clients to keep every response
+- Parsed JSON can't be stored in Delta tables
++ A parser bug would otherwise lose the data
+- Saving first makes the API respond faster
+= Bronze keeps the raw response for replay.
+
+# 07-idempotency
+Q: Which write is NOT idempotent?
+- MERGE on a business key
+- Overwriting one date partition
++ Plain append of the batch
+- Full overwrite of a small table
+= Each rerun of an append adds the rows again.
+
+Q: Which UPDATE is idempotent?
+- SET balance = balance + 100
++ SET balance = 600 WHERE id = 7
+- SET visits = visits + 1
+- SET points = points * 2
+= Absolute updates are idempotent; relative ones are not.
+
+Q: Why pass the run date as a parameter instead of using current_date()?
+- Parameters make Spark jobs start noticeably faster
++ A rerun or backfill must target the original date
+- current_date() isn't available in Fabric Spark SQL
+- It removes the need for a streaming checkpoint
+= Determinism makes reruns safe.
+
+Q: "Exactly-once" in streaming usually means…
+- The broker delivers each event exactly one time
+- Each event is handled by exactly one machine
+- Only one consumer group may read each topic
++ At-least-once delivery plus an idempotent sink
+= Duplicates are absorbed by MERGE or insert-if-absent.
+
+Q: Why can a MERGE fail with "multiple source rows matched"?
+- The target table has no primary key constraint
++ The source has more than one row for one key
+- The target table is partitioned by date
+- Delta doesn't support MERGE on string keys
+= Dedupe the source first, latest wins.
+
+# 08-backfills-and-late-data
+Q: Which date should a late-arriving sale be reported under?
++ Its event date
+- Its arrival date
+- The refresh date
+- The backfill date
+= Partition and aggregate by event time.
+
+Q: What's the standard batch fix for late data?
+- Ignore late rows so yesterday's numbers stay stable
+- Rebuild the whole history from bronze every night
++ Recompute a lookback window of recent days each run
+- Ask the source system to stop sending late data
+= Late data within the window is absorbed automatically.
+
+Q: How should a backfill run?
+- As one giant job covering all the affected years at once
++ In chunks, with the daily job's own notebook, oldest first
+- With a separate script written only for this backfill
+- During business hours, on the capacity used for reports
+= Same logic, chunked, idempotent so chunks can retry.
+
+Q: What helps you validate and undo a backfill on Delta?
+- VACUUM and OPTIMIZE on the gold table
+- Repartitioning the table by customer_id
++ Time travel to compare, RESTORE to undo
+- Turning off schema enforcement for a day
+= Compare totals before and after; restore if wrong.
+
+Q: How do you choose the length of a lookback window?
+- Always use exactly seven days, the industry standard
++ Measure how late data really arrives and cover nearly all
+- Use the same number of days as the SLA has hours
+- Choose the longest window the capacity can afford
+= If 99.9% arrives within 2 days, 3 days is sensible.
+
+# 09-slas-and-freshness
+Q: "We aim for 7 am on 99% of days" is a…
+- SLA
++ SLO
+- SLI
+- RPO
+= An internal target, stricter than the promise.
+
+Q: Why should the SLO be earlier than the SLA?
+- By convention SLOs are always exactly one hour earlier
+- An earlier target makes the pipeline itself run faster
++ It leaves time to retry or fix before the promise breaks
+- Business users generally prefer to get data early
+= The buffer is your safety margin.
+
+Q: A job succeeded but loaded zero rows. Which check catches it?
+- A timeliness check
++ A volume check
+- A job-failure alert
+- A schema check
+= Compare row counts with what's usual.
+
+Q: How do you pick a start time for a pipeline?
+- Start at midnight, since that's when the day's data is complete
+- Start as late as possible so you capture the newest data
+- Start whenever the capacity looks idle in the metrics app
++ Work backwards from the SLA using p95 runtime and a buffer
+= Schedule backwards from the promise.
+
+Q: What defines freshness of a gold table?
++ How old its newest data is
+- How long the last run took
+- How many users opened it today
+- How many columns it contains
+= Measure data time, not job time.
+
+# 10-scaling-and-partitioning
+Q: Which is a good partition column for a large fact table?
+- order_id
+- customer_id
++ order_date
+- email
+= Low-to-medium cardinality, used in most filters.
+
+Q: Healthy Delta file sizes are roughly…
+- 1–10 KB
++ 128 MB – 1 GB
+- 10–50 GB
+- One file per table
+= Too small slows listing; too big limits parallelism.
+
+Q: A huge fact joins a 2,000-row dimension and one task is very slow. Best fix?
+- Partition the fact table by the join key
+- Add more executors and leave the join as is
++ Broadcast the small dimension
+- Convert the dimension table to CSV
+= No shuffle, no skew.
+
+Q: How do you speed up filters on a high-cardinality column like user_id?
+- Partition the table by user_id
++ Cluster on user_id for data skipping
+- Store user_id as a long string
+- Drop the table's column statistics
+= Clustering co-locates similar values in files.
+
+Q: In what order should you try scaling levers?
+- Buy a bigger capacity first, then tune everything else
++ Read less, do less, parallelise, then scale up
+- Parallelise first, then read less, and never scale up
+- Scale up first, then partition every table by its id
+= Interviewers want levers 1–3 before buying more.
+
+# 11-cost-aware-design
+Q: What is usually the biggest cost line of a data platform?
+- Storage
++ Compute
+- In-region traffic
+- Engineer licences
+= Most savings come from doing less compute.
+
+Q: Fabric smooths background jobs over…
+- 10 minutes
+- 1 hour
++ 24 hours
+- 7 days
+= So you size for the daily average, not the peak.
+
+Q: Which change typically cuts cost most for a daily report fed by a 24/7 stream?
++ Replace the stream with a nightly or hourly batch
+- Add more partitions to the eventstream input
+- Move OneLake storage to a cheaper region
+- Refresh the import model much more often
+= Always-on compute for a daily need is waste.
+
+Q: Why use OneLake shortcuts instead of copying data between workspaces?
+- Shortcuts compress data better than Delta copies
++ One copy means no duplicate storage or drift
+- Copying data between workspaces isn't allowed
+- Shortcut queries run on other capacities for free
+= Reference, don't copy.
+
+Q: How should a cost estimate end in an interview?
+- With an exact monthly price remembered from the pricing page
+- With the largest F-SKU, so that throttling can never happen
++ With a plan to validate it in a POC with the metrics app
+- With a promise that the cost won't grow as data grows
+= Prices change; measurement doesn't.
+
+# 12-failure-and-recovery
+Q: Which error should a pipeline retry?
+- HTTP 401 Unauthorized
+- "Column not found"
++ HTTP 503 Service Unavailable
+- HTTP 404 Not Found
+= Retry transient errors only.
+
+Q: Retries are only safe when…
+- The capacity has spare room
++ Writes are idempotent
+- The pipeline runs at night
+- The source is a database
+= Otherwise every retry duplicates data.
+
+Q: What's a circuit breaker in a data pipeline?
+- A capacity setting that caps the number of Spark executors
+- A feature that encrypts Delta files when they're at rest
++ A check that stops publishing when too many rows look bad
+- A retry policy with exponential backoff and random jitter
+= Old correct data beats new wrong data.
+
+Q: RPO is…
++ How much data you can afford to lose
+- How long you can afford to be down
+- How fast queries must return results
+- How often backups must be tested
+= RTO is how long you can be down.
+
+Q: What's a sensible schema-change policy for bronze?
+- Reject any batch that contains an unexpected new column
++ Accept new columns automatically, as strings or mergeSchema
+- Rename incoming columns so they match the silver names
+- Drop any column that wasn't present in yesterday's load
+= Bronze absorbs change; silver evolves deliberately.
+
+Q: Which is the most common "disaster" Delta helps with directly?
+- A whole Azure region going offline for a day
+- The source database being dropped by mistake
++ A bad write breaking a table, undone with RESTORE
+- The organisation's Entra ID tenant being lost
+= Time travel and RESTORE undo mistakes in seconds.
+
+# 13-serving-and-governance
+Q: How should a mobile app read a customer's loyalty points?
+- Query the lakehouse SQL endpoint on every request
+- Read the numbers from a Power BI report's API
++ From an operational store fed by reverse ETL
+- From the bronze Delta files in OneLake directly
+= Analytic engines aren't built for thousands of tiny lookups.
+
+Q: Which serving mode lets Power BI read gold Delta tables without import refreshes?
+- DirectQuery to Excel
++ Direct Lake
+- Live connection to bronze
+- Dataflow Gen1
+= Direct Lake reads Delta in OneLake directly.
+
+Q: Why grant access to Entra groups rather than individuals?
++ Access stays correct as people join, move and leave
+- Fabric doesn't allow permissions for single users
+- Group permissions make queries run noticeably faster
+- Individual users can't be covered by row-level security
+= People join, move and leave; groups keep access correct.
+
+Q: Where must RLS be enforced so SQL users can't bypass it?
+- Only in the Power BI report's filter pane
+- Only in the dashboard's slicers and visuals
++ In the warehouse or OneLake security as well
+- In the bronze layer, before data is cleaned
+= Users with SQL access would otherwise see everything.
+
+Q: What is reverse ETL?
+- Loading data from gold back into bronze for safekeeping
++ Pushing platform results into operational tools like a CRM
+- Running the ETL steps in reverse order during a backfill
+- Deleting data from the lake once it has been reported
+= Treat it like ingestion: idempotent, retried, monitored.
+
+# 14-design-daily-sales-analytics
+Q: What is the grain of fact_sales in this design?
+- One row per store per day
+- One row per customer
++ One row per receipt line
+- One row per product per month
+= State the grain out loud; aggregates come from it.
+
+Q: Why use CDC for the POS database?
+- CDC is always cheaper than any other load method
++ Voided sales are deletes, which watermarks miss
+- The POS tables have no updated_at column at all
+- Mirroring is unable to read SQL Server databases
+= Deletes must flow through, or revenue is too high.
+
+Q: Why is the product dimension SCD2?
+- To make the product table smaller over time
+- Because Direct Lake models require SCD2 tables
++ So margin uses the cost valid on the sale date
+- To store a running sales total for each product
+= Past margins shouldn't change when costs change.
+
+Q: What happens if the nightly pipeline runs twice?
++ Nothing bad, because MERGE and partition overwrites repeat cleanly
+- Revenue doubles until someone deletes the duplicate rows by hand
+- The second run fails because the rows already exist in silver
+- Gold is emptied first and then rebuilt from the bronze layer
+= Idempotent writes make reruns safe.
+
+Q: Which check catches a 2% revenue gap with finance early?
+- A daily row count on the dim_store table
+- An alert when the pipeline run fails
+- A test that the report still renders
++ A daily reconciliation with finance's totals
+= Compare totals every day, not every quarter.
+
+# 15-design-iot-cold-chain
+Q: Why are alerts based on 5-minute windows rather than single readings?
+- Single readings can't be stored in an Eventhouse table
++ One warm reading isn't a breach; sustained warmth is
+- Windows reduce the storage bill by about ninety percent
+- Activator is only able to read windowed aggregates
+= Avoid alert spam; react to real incidents.
+
+Q: Readings from a truck in a tunnel arrive 19 minutes late. What lets them count?
+- Grouping readings into windows by their arrival time
++ Event-time windows with a 30-minute lateness allowance
+- Deleting the readings and asking the truck to resend
+- Adding more partitions to the eventstream's input
+= Late data within the allowance updates its window.
+
+Q: Why also land all readings in a lakehouse?
+- Eventhouses can't store numeric sensor values
+- The lakehouse makes the live alerts fire faster
++ For cheap history and exact compliance reports
+- Activator can only read data from lakehouses
+= Hot path for alerts, cold path for audits.
+
+Q: What does the "silent sensor" check detect?
++ Trucks that stopped sending data entirely
+- Sensors that send far too many readings
+- Readings with temperatures below freezing
+- Drivers who ignore temperature alerts
+= Missing data needs its own alert.
+
+Q: Why keep thresholds in a versioned reference table?
+- KQL doesn't allow numbers to be written inside queries
+- Reference tables make every KQL query run faster
++ Both paths share them, and audits see which one applied
+- Thresholds never change, so versioning is only tidiness
+= Shared, SCD2-versioned reference data keeps paths consistent.
+
+# 16-design-cdc-replication
+Q: What does mirroring give in this design?
+- The full history of every change to every table
++ A current replica, so analysts stop querying production
+- A nightly snapshot of just the fifteen audited tables
+- A streaming dashboard of new loan approvals
+= History is built separately where audits need it.
+
+Q: Which timestamp should valid_from use in the history table?
+- The time the lakehouse loaded the row
+- The time an analyst first queried it
++ The source commit time of the change
+- The date of the nightly reconciliation
+= "As of" answers must reflect the business timeline.
+
+Q: How is a source delete represented in SCD2 history?
+- The loan's rows are removed from the history table
++ The version is closed and a tombstone row is added
+- The current row's values are all set to null
+- History doesn't change; only current views do
+= History is preserved; current views filter deletes.
+
+Q: Replication was down for six hours. What makes recovery safe?
+- Re-snapshotting all 300 tables as soon as it's back
++ Applying changes in order, skipping ones already applied
+- Dropping the history tables and rebuilding them fully
+- Skipping the six hours so the copy catches up faster
+= Ordered, idempotent apply gives the same result.
+
+Q: Why build history only for 15 of 300 tables?
++ History costs effort, so build it where audits need it
+- Fabric limits SCD2 history to fifteen tables per item
+- The other 285 tables never receive any changes
+- SCD2 logic only works on tables under a million rows
+= Put effort where the value is.
+
+# 17-design-fraud-detection
+Q: Why not query the lakehouse during payment authorisation?
+- Lakehouses aren't allowed to store any card data
++ Analytic engines aren't built for fast tiny lookups
+- Spark can't read Delta tables while they're written
+- Authorisations are only processed once a day
+= Precompute features into an online key-value store.
+
+Q: Which feature should be computed by streaming?
+- The card's 90-day average spend
+- The merchant's yearly chargeback rate
++ Card transactions in the last 10 minutes
+- The country the customer signed up in
+= Velocity features change every second.
+
+Q: What is training/serving skew?
++ Features computed differently in training and production
+- A slow Spark task caused by one very hot key
+- A model that scores some merchants unfairly high
+- Late events that land in the wrong time window
+= One feature definition for both paths.
+
+Q: How do you avoid leakage when building training rows?
+- Join today's feature values onto every past transaction
+- Shuffle all rows randomly before splitting train and test
++ Use feature values as of each transaction's time
+- Drop all features that are computed in batch jobs
+= Point-in-time correctness.
+
+Q: What should happen if the online feature store is down?
+- Approve every payment until the store is back online
+- Decline every payment until the store is back online
++ Fall back to an agreed rules-based score, and alert
+- Query the bronze tables in OneLake for the features
+= Fallbacks are agreed in advance and monitored.
+
+# 18-design-customer-360
+Q: What must happen before matching records?
+- Generating new customer keys
++ Standardising names, phones and emails
+- Building the gold star schema
+- Sending the records to the CRM
+= "+91 98200 11111" and "9820011111" must look the same.
+
+Q: Why use blocking keys?
+- To hide personal data from analysts who don't need it
+- To stop duplicate records from entering the bronze layer
++ To compare only records sharing a key, not every pair
+- To make the Power BI reports on customers load faster
+= Comparing 25 M² pairs never finishes.
+
+Q: C-19 links to U-88 by phone and U-88 links to M-5 by email. Result?
+- Three separate customers, since no id is shared by all
+- C-19 and U-88 are one customer; M-5 stays separate
++ One customer, because links are transitive
+- All three records are sent to quarantine
+= Clusters are connected components of the link graph.
+
+Q: Which source should win for marketing consent?
+- The CRM, because call-centre agents update it daily
++ The marketing platform, the legal consent record
+- Whichever source's record has the most filled fields
+- The billing system, because it's the system of record
+= Survivorship rules are per attribute.
+
+Q: A phone number links 40,000 records. Most likely cause?
++ A placeholder or shared number, like a store's phone
+- A large family that shares one phone between them
+- A bug in how Direct Lake reads the identity table
+- The SCD2 logic creating too many customer versions
+= Blocklist non-identifying values and alert on cluster size.
+
+# 19-design-enterprise-platform
+Q: How does the platform keep one version of customers and products?
+- Each domain builds its own copy and they reconcile monthly
++ Core builds conformed dimensions once; others use shortcuts
+- All departments keep their data in one shared workspace
+- Each Power BI report defines customers for itself
+= Reference, don't copy.
+
+Q: Why separate ETL and BI capacities?
+- Fabric requires a separate capacity for each workload
+- Reports can't run on a capacity that also runs Spark
++ Heavy jobs then can't throttle executives' reports
+- It avoids the need for Git integration on workspaces
+= Isolation and visible cost per purpose.
+
+Q: How do changes reach production?
+- Engineers edit the prod workspaces directly
++ Branch, dev, PR checks, test, then deploy to prod
+- Notebooks are copied by hand between workspaces
+- .pbix files are exported and imported each week
+= Prod is locked; only the deployment identity changes it.
+
+Q: What's a "lighthouse domain" in a migration?
+- The domain with the most data, migrated last
+- A domain that stays on the old platform for good
++ A first domain built end to end to prove the standards
+- A backup copy of all domains used for disaster recovery
+= Phase the migration to reduce risk.
+
+Q: Which identities should run scheduled jobs?
+- The engineer who wrote the job
+- The tenant admin's own account
++ Service principals or workspace identities
+- Any member of the workspace
+= Jobs shouldn't break when a person leaves.
+
+# 20-interview-questions
+Q: What's the four-part answer shape for concept questions?
+- Tool, price, region, licence
++ Define, mechanism, trade-off, example
+- Diagram, code, test, deploy
+- Problem, cause, blame, fix
+= Strong answers touch all four.
+
+Q: A job succeeded but the dashboard is wrong. Which monitoring helps most?
+- More retries on every pipeline activity
+- A faster capacity so jobs finish earlier
++ Data checks: freshness, volume, uniqueness
+- A larger Spark pool for the gold notebooks
+= Job success only proves the code ran.
+
+Q: Which is a valid way to reduce platform cost?
+- Refresh import models every five minutes
+- Copy gold tables into every workspace
++ Use incremental loads instead of full reloads
+- Stream every source table around the clock
+= Work should follow change, not table size.
+
+Q: How should you answer "What would you change about a past pipeline?"
+- Say it was perfect, so interviewers trust your skills
++ Context, design, a hard problem, result, an honest fix
+- List every tool you used and how long you used it
+- Explain what the previous team got wrong about it
+= Honest reflection scores well.
+
+Q: For a GDPR delete on Delta, why is VACUUM needed?
+- It makes the DELETE statement itself run faster
+- It encrypts the rows that remain in the table
++ Old versions keep the data until files are removed
+- It refreshes the semantic model with new data
+= Time travel would otherwise keep the data.
+
+# 21-timed-design-drills
+Q: How long should clarifying and confirming take in a 40-minute round?
++ About 5 minutes
+- About 20 minutes
+- No time at all
+- The last 5 minutes
+= Enough to ask VFSCC and confirm.
+
+Q: Where do candidates most often lose rubric points?
+- Drawing the main flow
++ Correctness and operations
+- Naming the source systems
+- The closing summary
+= Grain, idempotency, SLAs and failure handling.
+
+Q: Why practise drills out loud?
+- Interviewers grade your accent and speed
+- Talking is faster than writing on paper
++ Interviews test thinking while talking
+- It removes the need for a timer
+= Practise the real conditions.
+
+Q: How should you handle a vague prompt like "design a platform for a scooter company"?
+- Design every possible feature at once
+- Ask the interviewer to choose the tools
++ Narrow it with questions and phase it
+- Refuse until more detail is provided
+= Pick the first decisions data must support.
+
+Q: When should you open the model outline?
+- Before attempting the drill at all
++ After attempting and scoring yourself
+- Never, so the drill stays fresh
+- Halfway through, to check progress
+= Practise recall, not recognition.

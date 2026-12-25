@@ -113,9 +113,9 @@ Imagine an `ops` log of when gold finished each day. What % of days met a 07:00 
          ('2024-03-07','06:30'), ('2024-03-08','06:20')
 )
 SELECT COUNT(*)                                             AS days,
-       SUM(CASE WHEN finished_at <= '07:00' THEN 1 ELSE 0 END) AS met_slo,
+       SUM(CASE WHEN finished_at &lt;= '07:00' THEN 1 ELSE 0 END) AS met_slo,
        SUM(CASE WHEN finished_at >  '08:00' THEN 1 ELSE 0 END) AS broke_sla,
-       ROUND(100.0 * SUM(CASE WHEN finished_at <= '07:00' THEN 1 ELSE 0 END) / COUNT(*), 1) AS slo_pct
+       ROUND(100.0 * SUM(CASE WHEN finished_at &lt;= '07:00' THEN 1 ELSE 0 END) / COUNT(*), 1) AS slo_pct
 FROM runs;</div>
 
 75% against a 99% SLO: time to find out why 3 March and 6 March were slow.
@@ -164,7 +164,7 @@ Using the practice DB, write a query showing orders per month and flagging month
 )
 SELECT month, n,
        ROUND((SELECT AVG(n) FROM m), 1) AS avg_n,
-       CASE WHEN n < 0.5 * (SELECT AVG(n) FROM m) THEN 'ALERT' ELSE 'ok' END AS flag
+       CASE WHEN n &lt; 0.5 * (SELECT AVG(n) FROM m) THEN 'ALERT' ELSE 'ok' END AS flag
 FROM m
 ORDER BY month;</div>
 </details>

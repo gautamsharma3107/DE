@@ -135,7 +135,7 @@ SELECT o.order_date,
 FROM orders o
 JOIN order_items oi ON oi.order_id = o.order_id
 JOIN products p     ON p.product_id = oi.product_id
-WHERE o.status <> 'cancelled'
+WHERE o.status &lt;> 'cancelled'
 GROUP BY o.order_date, p.category
 ORDER BY o.order_date, revenue DESC;</div>
 
@@ -186,7 +186,7 @@ FROM orders o
 JOIN customers c    ON c.customer_id = o.customer_id
 JOIN order_items oi ON oi.order_id = o.order_id
 JOIN products p     ON p.product_id = oi.product_id
-WHERE o.status <> 'cancelled'
+WHERE o.status &lt;> 'cancelled'
 GROUP BY month, c.segment
 ORDER BY month, revenue DESC;</div>
 

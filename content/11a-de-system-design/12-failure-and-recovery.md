@@ -139,7 +139,7 @@ Split a staged batch into good and bad rows with the reason, the same logic the 
 )
 SELECT order_id, quantity, order_ts,
        CASE WHEN order_id IS NULL  THEN 'missing order_id'
-            WHEN quantity <= 0     THEN 'non-positive quantity'
+            WHEN quantity &lt;= 0     THEN 'non-positive quantity'
             WHEN order_ts IS NULL  THEN 'missing timestamp'
             ELSE 'ok' END AS verdict
 FROM staged;</div>
@@ -149,7 +149,7 @@ Then the circuit-breaker number: what percentage is bad?
 <div class="sqlplay">WITH staged(order_id, quantity) AS (
   VALUES (201, 2), (202, 0), (NULL, 1), (204, 3), (205, 1)
 )
-SELECT ROUND(100.0 * SUM(CASE WHEN order_id IS NULL OR quantity <= 0 THEN 1 ELSE 0 END)
+SELECT ROUND(100.0 * SUM(CASE WHEN order_id IS NULL OR quantity &lt;= 0 THEN 1 ELSE 0 END)
              / COUNT(*), 1) AS pct_bad
 FROM staged;</div>
 

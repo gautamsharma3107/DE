@@ -141,7 +141,7 @@ FROM orders o
 JOIN customers c    ON c.customer_id = o.customer_id
 JOIN order_items oi ON oi.order_id   = o.order_id
 JOIN products p     ON p.product_id  = oi.product_id
-WHERE o.status <> 'cancelled'
+WHERE o.status &lt;> 'cancelled'
 GROUP BY o.order_date, c.city
 ORDER BY o.order_date, revenue DESC;</div>
 
@@ -151,16 +151,16 @@ And the **reconciliation check** you'd schedule after each load: gold total must
   SELECT ROUND(SUM(oi.quantity * p.unit_price), 2) AS t
   FROM orders o JOIN order_items oi ON oi.order_id = o.order_id
                 JOIN products p ON p.product_id = oi.product_id
-  WHERE o.status <> 'cancelled'
+  WHERE o.status &lt;> 'cancelled'
 ), gold_total AS (
   SELECT ROUND(SUM(revenue), 2) AS t FROM (
     SELECT o.order_date, SUM(oi.quantity * p.unit_price) AS revenue
     FROM orders o JOIN order_items oi ON oi.order_id = o.order_id
                   JOIN products p ON p.product_id = oi.product_id
-    WHERE o.status <> 'cancelled' GROUP BY o.order_date)
+    WHERE o.status &lt;> 'cancelled' GROUP BY o.order_date)
 )
 SELECT s.t AS source_revenue, g.t AS gold_revenue,
-       CASE WHEN ABS(s.t - g.t) <= 0.001 * s.t THEN 'PASS' ELSE 'FAIL' END AS check_result
+       CASE WHEN ABS(s.t - g.t) &lt;= 0.001 * s.t THEN 'PASS' ELSE 'FAIL' END AS check_result
 FROM source_total s, gold_total g;</div>
 
 ## Follow-up questions interviewers ask

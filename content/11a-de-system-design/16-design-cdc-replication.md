@@ -195,7 +195,7 @@ Using the changes CTE from above, return the status of every loan as of `2026-12
 )
 SELECT loan_id, status
 FROM versions
-WHERE valid_from <= '2026-12-31' AND valid_to > '2026-12-31';</div>
+WHERE valid_from &lt;= '2026-12-31' AND valid_to > '2026-12-31';</div>
 
 Loan 7781 was overdue and 8120 active on that date.
 </details>
