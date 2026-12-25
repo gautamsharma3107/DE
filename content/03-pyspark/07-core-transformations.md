@@ -13,6 +13,17 @@ These five methods are 80% of everyday PySpark. Master them and most pipelines b
     **withColumn** (add or change a column), **orderBy** (sort) and **drop/rename** (tidy up).
     Each returns a *new* DataFrame, so you chain them like steps in a recipe.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Week 2: Arjun's first request"
+    Arjun Mehta, head of Sales, pings you: *"Can I get every delivered order since February, newest
+    first, with a 'big order' flag if it had more than 3 items?"* In SQL you'd write it in a minute.
+    This lesson shows the same five building blocks in PySpark: **select, filter, withColumn,
+    orderBy, limit**, chained into one readable pipeline.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: a chain of transformations" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Start</span><span class="ar"></span><span class="bx c-ghost">2. filter</span><span class="ar"></span><span class="bx c-ghost">3. withColumn</span><span class="ar"></span><span class="bx c-ghost">4. select</span><span class="ar"></span><span class="bx c-ghost">5. orderBy</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>name</th><th>city</th><th>salary</th></tr><tr><td>Asha</td><td>Pune</td><td>70</td></tr><tr><td>Ben</td><td>Delhi</td><td>40</td></tr><tr><td>Chen</td><td>Pune</td><td>55</td></tr></table></div></div>
@@ -377,6 +388,222 @@ report.show()
 ```
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side
+
+Arjun's request, both ways. Read them line by line: every SQL clause has a PySpark method.
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+items = order_items.groupBy("order_id").agg(F.sum("quantity").alias("items"))
+(orders.join(items, "order_id")
+   .filter((F.col("status") == "delivered") &
+           (F.col("order_date") >= "2024-02-01"))
+   .withColumn("big_order", F.col("items") > 3)
+   .select("order_id", "order_date", "items", "big_order")
+   .orderBy(F.desc("order_date"))
+   .show())
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+SELECT o.order_id, o.order_date, i.items,
+       i.items > 3 AS big_order
+FROM orders o
+JOIN (SELECT order_id, SUM(quantity) AS items
+      FROM order_items GROUP BY order_id) i
+  ON i.order_id = o.order_id
+WHERE o.status = 'delivered'
+  AND o.order_date >= '2024-02-01'
+ORDER BY o.order_date DESC
+```
+
+</div>
+</div>
+
+| SQL | PySpark |
+|---|---|
+| `SELECT a, b AS c` | `.select("a", F.col("b").alias("c"))` |
+| `WHERE` | `.filter()` / `.where()` |
+| new computed column | `.withColumn("name", expr)` |
+| `ORDER BY x DESC` | `.orderBy(F.desc("x"))` |
+| `LIMIT 5` | `.limit(5)` |
+| `SELECT DISTINCT` | `.distinct()` |
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Arjun's request <span class="tag easy">Easy</span>
+Delivered orders from February 2024 onwards, newest first.
+
+<div class="sqlplay">SELECT * FROM orders;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT order_id, customer_id, order_date
+FROM orders
+WHERE status = 'delivered' AND order_date >= '2024-02-01'
+ORDER BY order_date DESC;</div>
+
+5 rows: 112, 111, 109, 107, 105.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Price bands <span class="tag medium">Medium</span>
+List products with a computed `price_band`: `premium` above 10,000, `mid` from 2,000 to 10,000, else `budget`. Sort by price, highest first.
+
+<div class="sqlplay">SELECT product_name, unit_price FROM products;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT product_name, unit_price,
+       CASE WHEN unit_price > 10000 THEN 'premium'
+            WHEN unit_price >= 2000 THEN 'mid'
+            ELSE 'budget' END AS price_band
+FROM products
+ORDER BY unit_price DESC;</div>
+
+PySpark: `.withColumn("price_band", F.when(F.col("unit_price") > 10000, "premium").when(F.col("unit_price") >= 2000, "mid").otherwise("budget"))`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Top 3 customers by number of orders <span class="tag hard">Hard</span>
+Return the names of the 3 customers with the most orders (any status). Break ties by name.
+
+<div class="sqlplay">SELECT customer_id, COUNT(*) FROM orders GROUP BY customer_id;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT c.name, COUNT(*) AS n_orders
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+GROUP BY c.name
+ORDER BY n_orders DESC, c.name
+LIMIT 3;</div>
+
+Anil Traders (3), then Bright Solutions, Green Leaf and Sunita Kumar tie on 2; name order picks Bright Solutions and Green Leaf.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Select and rename <span class="tag easy">Easy</span>
+From `customers`, return `name` as `customer_name` and `city`, only for the Consumer segment.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+res = (customers.filter(F.col("segment") == "Consumer")
+                .select(F.col("name").alias("customer_name"), "city"))
+res.show()
+assert res.count() == 4
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Arjun's request in PySpark <span class="tag medium">Medium</span>
+Delivered orders since 2024-02-01, newest first, plus a column `days_since_signup` (order date minus the customer's signup date).
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+res = (orders.filter((F.col("status") == "delivered") & (F.col("order_date") >= "2024-02-01"))
+             .join(customers.select("customer_id", "signup_date"), "customer_id")
+             .withColumn("days_since_signup", F.datediff("order_date", "signup_date"))
+             .select("order_id", "order_date", "days_since_signup")
+             .orderBy(F.desc("order_date")))
+res.show()
+assert [r.order_id for r in res.collect()] == [112, 111, 109, 107, 105]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Avoid the withColumn loop <span class="tag hard">Hard</span>
+A colleague adds 30 columns with a `for` loop of `withColumn` and the notebook takes ages just to *plan*. Rewrite this pattern with a single `select`: add `qty_x2`, `qty_x3`, `qty_x4` to `order_items`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+# Slow pattern: each withColumn creates a new plan node (fine for 3, painful for 300)
+# for k in range(2, 5): df = df.withColumn(f"qty_x{k}", F.col("quantity") * k)
+
+res = order_items.select("*", *[(F.col("quantity") * k).alias(f"qty_x{k}") for k in range(2, 5)])
+res.show(3)
+assert res.columns[-3:] == ["qty_x2", "qty_x3", "qty_x4"]
+```
+
+Or `df.withColumns({"qty_x2": ..., "qty_x3": ...})` (Spark 3.3+), which also adds them in one step.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

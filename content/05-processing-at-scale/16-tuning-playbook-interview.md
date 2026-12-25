@@ -13,6 +13,18 @@ This lesson pulls the whole section together: a playbook you can follow on any s
     matching fix, measure again**. Almost every case is one of six causes: too much read, too many
     shuffles, bad join strategy, skew, spill, or small files.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Sale day: the post-mortem"
+    The Big Billion Sale is over. The nightly pipeline ran in 22 minutes on the biggest day (it took 90
+    on a normal day a month ago) and cost less than before. In the post-mortem Asha asks you to write
+    down *what you did, in what order*: measure first, fix the biggest stage, check the plan, repeat.
+    That list is the playbook below, and it's also the best answer to "tell me how you tuned a Spark
+    job" in any interview.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: the playbook in five moves" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Reproduce</span><span class="ar"></span><span class="bx c-ghost">2. Locate</span><span class="ar"></span><span class="bx c-ghost">3. Diagnose</span><span class="ar"></span><span class="bx c-ghost">4. Fix one thing</span><span class="ar"></span><span class="bx c-ghost">5. Verify</span></div><div class="dg-row"><span class="bx c-ghost left"><code>same input, same pool, note baseline</code></span></div></div>
@@ -390,6 +402,141 @@ Compare a good run and a bad run (Fabric run series and Spark UI for both): inpu
 | Telling a tuning story without numbers | Unconvincing in interviews | Before/after time, data size and cost |
 | Fixing symptoms (more memory) not causes (skew) | Costs go up, problem returns | Name the cause, then fix it |
 
+
+
+<!-- az-practice -->
+
+## Practice in SQL (runs in your browser): triage like a pro
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Where did the time go? <span class="tag medium">Medium</span>
+Given per-stage metrics from a slow job, find the stage that is the biggest share of total time, and label each stage with its likely problem: `skew` (max task > 5× median), `spill` (spill > 0), `big shuffle` (shuffle > 100 GB) or `ok`.
+
+<div class="sqlplay">WITH st(stage, secs, median_task_s, max_task_s, spill_gb, shuffle_gb) AS (VALUES (0, 120, 4, 6, 0, 40), (1, 2400, 10, 1900, 0, 30), (2, 600, 20, 30, 85, 300), (3, 60, 2, 3, 0, 0))
+SELECT * FROM st;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH st(stage, secs, median_task_s, max_task_s, spill_gb, shuffle_gb) AS (VALUES (0, 120, 4, 6, 0, 40), (1, 2400, 10, 1900, 0, 30), (2, 600, 20, 30, 85, 300), (3, 60, 2, 3, 0, 0))
+SELECT stage, secs,
+       ROUND(100.0 * secs / SUM(secs) OVER (), 1) AS pct_of_job,
+       CASE WHEN max_task_s > 5 * median_task_s THEN 'skew'
+            WHEN spill_gb > 0 THEN 'spill'
+            WHEN shuffle_gb > 100 THEN 'big shuffle'
+            ELSE 'ok' END AS problem
+FROM st
+ORDER BY secs DESC;</div>
+
+Stage 1 is 75% of the job and is **skewed** (one task 190× the median): fix that first (AQE skew join, broadcast, salting). Stage 2 spills and shuffles 300 GB: second. Tuning stage 3 would be wasted effort.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Before and after, as a table <span class="tag easy">Easy</span>
+Write the post-mortem summary: for each fix, the minutes before and after, and the cumulative saving.
+
+<div class="sqlplay">WITH f(step, fix, minutes_after) AS (VALUES (0, 'baseline', 90), (1, 'broadcast products', 61), (2, 'AQE skew join for customer 1', 34), (3, 'pre-aggregate before join', 26), (4, 'compact small files', 22))
+SELECT * FROM f;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH f(step, fix, minutes_after) AS (VALUES (0, 'baseline', 90), (1, 'broadcast products', 61), (2, 'AQE skew join for customer 1', 34), (3, 'pre-aggregate before join', 26), (4, 'compact small files', 22))
+SELECT step, fix,
+       LAG(minutes_after) OVER (ORDER BY step) AS minutes_before,
+       minutes_after,
+       90 - minutes_after AS saved_so_far,
+       ROUND(100.0 * (90 - minutes_after) / 90, 0) AS pct_saved
+FROM f;</div>
+
+One change at a time, measured after each: that's what makes the result credible (and a great interview story: "90 → 22 minutes in four measured steps").
+</details>
+</div>
+
+## Graded practice: the full loop
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Tune a slow query end to end <span class="tag hard">Hard</span>
+This query is written badly on purpose. Find three problems from the code and plan, fix them, and show the plan improved.
+
+```python
+from pyspark.sql.types import DoubleType
+gst = F.udf(lambda p: p * 1.18, DoubleType())
+spark.conf.set("spark.sql.autoBroadcastJoinThreshold", -1)
+slow = (order_items.join(orders, "order_id").join(products, "product_id")
+        .withColumn("price_gst", gst("unit_price"))
+        .groupBy("category").agg(F.sum(F.col("quantity") * F.col("price_gst")).alias("rev"))
+        .filter("category != 'Furniture'"))
+slow.explain()
+spark.conf.unset("spark.sql.autoBroadcastJoinThreshold")
+```
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+Problems: (1) a Python **UDF** for simple maths (runs row by row in Python, blocks native execution); (2) `products` is joined with a **sort-merge join** although it's tiny; (3) the `orders` join is **not needed** at all (no column from `orders` is used); and the category filter could be applied to `products` before the join (Catalyst pushes this one for you).
+
+```python
+fast = (order_items.join(F.broadcast(products.filter("category != 'Furniture'")), "product_id")
+        .groupBy("category")
+        .agg(F.sum(F.col("quantity") * F.col("unit_price") * 1.18).alias("rev")))
+fast.explain()          # one BroadcastHashJoin, no Python, one Exchange
+plan = fast._jdf.queryExecution().executedPlan().toString()
+assert "BatchEvalPython" not in plan and "SortMergeJoin" not in plan
+```
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap of the whole section
 

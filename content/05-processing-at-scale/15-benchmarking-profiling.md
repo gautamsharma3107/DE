@@ -13,6 +13,17 @@ time: 50 min
     typical lap time, not one lucky lap. Profiling is the **lap breakdown** that shows which corner
     cost the time.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 3: 'it's faster, trust me'"
+    A teammate announces their change made the job 40% faster. They ran it once before (cold, on a
+    fresh session) and once after (warm, with the data cached from the first run). Asha asks for a fair
+    test: same data, same pool, three runs each, median time, and CU cost. The "40%" becomes 7%. This
+    lesson is how to prove a speed-up, so your sale-day fixes are believed.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: a fair benchmark" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Fix the setup</span><span class="ar"></span><span class="bx c-ghost">2. Warm up</span><span class="ar"></span><span class="bx c-ghost">3. Repeat</span><span class="ar"></span><span class="bx c-ghost">4. Compare medians</span><span class="ar"></span><span class="bx c-ghost">5. Profile the winner</span></div><div class="dg-row"><span class="bx c-ghost left"><code>same pool, same data snapshot, same settings</code></span></div></div>
@@ -281,6 +292,168 @@ A: 160 vCores × 15 = 2,400 vCore-min. B: 64 × 30 = 1,920 vCore-min. **B is che
 Benchmark it fairly: fixed input (a pinned table version), same pool and runtime, one change at a time, several runs with the median reported, and a consistent warm or cold methodology. Execute the full plan (the real write or a noop sink, not `count()`). Compare not just wall-clock time but the stage metrics that the change was meant to improve (shuffle bytes, spill, skew, files read) and the CU/vCore-time cost. For scheduled jobs, use Fabric's run series to compare many runs before and after. Record results in a table so they're reproducible.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side: timing without printing
+
+`show()` only computes the first 20 rows, so timing it lies. Time the full plan with a `noop` write instead.
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+import time
+t = time.perf_counter()
+(orders.join(customers, "customer_id").groupBy("city").count()
+       .write.format("noop").mode("overwrite").save())
+print(round(time.perf_counter() - t, 3), "s")
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+-- runs the full query, and Fabric's %%sql cell shows the duration
+SELECT COUNT(*) FROM (
+  SELECT city, COUNT(*) AS n
+  FROM orders JOIN customers USING (customer_id)
+  GROUP BY city
+);
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Was it really faster? <span class="tag medium">Medium</span>
+Given 5 timed runs of the old and new version, compute the median and the speed-up. Drop the first (cold) run of each.
+
+<div class="sqlplay">WITH runs(version, run, secs) AS (VALUES ('old',1,95),('old',2,61),('old',3,63),('old',4,60),('old',5,64),('new',1,70),('new',2,57),('new',3,58),('new',4,59),('new',5,56))
+SELECT * FROM runs;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH runs(version, run, secs) AS (VALUES ('old',1,95),('old',2,61),('old',3,63),('old',4,60),('old',5,64),('new',1,70),('new',2,57),('new',3,58),('new',4,59),('new',5,56)),
+warm AS (SELECT * FROM runs WHERE run > 1),
+ranked AS (SELECT version, secs, ROW_NUMBER() OVER (PARTITION BY version ORDER BY secs) AS rn, COUNT(*) OVER (PARTITION BY version) AS n FROM warm),
+med AS (SELECT version, AVG(secs) AS median_s FROM ranked WHERE rn IN ((n + 1) / 2, (n + 2) / 2) GROUP BY version)
+SELECT (SELECT median_s FROM med WHERE version = 'old') AS old_median,
+       (SELECT median_s FROM med WHERE version = 'new') AS new_median,
+       ROUND(100.0 * (1 - (SELECT median_s FROM med WHERE version = 'new') / (SELECT median_s FROM med WHERE version = 'old')), 1) AS pct_faster;</div>
+
+Warm medians: 62 s vs 57.5 s, about 7% faster. Comparing the cold old run (95 s) with a warm new run (56 s) would have "shown" 41%.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. A tiny benchmark harness <span class="tag medium">Medium</span>
+Write `bench(fn, runs=3)` that runs `fn` (which builds a DataFrame) with a `noop` write, discards one warm-up run and returns the median seconds.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import time, statistics
+def bench(fn, runs=3):
+    def once():
+        t = time.perf_counter()
+        fn().write.format("noop").mode("overwrite").save()
+        return time.perf_counter() - t
+    once()                                     # warm-up (JIT, file cache)
+    return round(statistics.median(once() for _ in range(runs)), 3)
+
+big = spark.range(500_000).select((F.col("id") % 6 + 1).cast("int").alias("product_id"))
+print(bench(lambda: big.join(products, "product_id").groupBy("category").count()))
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Compare two versions fairly <span class="tag hard">Hard</span>
+Use `bench` to compare a join with and without `F.broadcast(products)` (auto-broadcast turned off), on the same generated data, and print the speed-up.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import time, statistics
+def bench(fn, runs=3):
+    def once():
+        t = time.perf_counter(); fn().write.format("noop").mode("overwrite").save(); return time.perf_counter() - t
+    once(); return statistics.median(once() for _ in range(runs))
+
+big = spark.range(500_000).select((F.col("id") % 6 + 1).cast("int").alias("product_id"))
+spark.conf.set("spark.sql.autoBroadcastJoinThreshold", -1)
+smj = bench(lambda: big.join(products, "product_id").groupBy("category").count())
+bhj = bench(lambda: big.join(F.broadcast(products), "product_id").groupBy("category").count())
+spark.conf.unset("spark.sql.autoBroadcastJoinThreshold")
+print(f"sort-merge {smj:.2f}s, broadcast {bhj:.2f}s, speed-up {smj / bhj:.1f}x")
+```
+
+Same data, same session, same number of runs, median of warm runs: the only thing that differs is the change you're testing. Report CU cost too in Fabric (vCores × time), since a faster job on a bigger pool may cost more.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

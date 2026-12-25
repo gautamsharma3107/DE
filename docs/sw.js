@@ -2,7 +2,7 @@
 // assets/sw-template.js: do not edit docs/sw.js by hand.
 // On the first online visit it downloads every page and asset, so the site keeps working
 // with no internet (iPad/iPhone "Add to Home Screen", Android/desktop "Install app").
-const VERSION = "90b790f169fb";
+const VERSION = "a5e6790e4c9c";
 const CACHE = "de-study-hub-" + VERSION;
 const FILES = [
 "./",
@@ -91,6 +91,7 @@ const FILES = [
 "03-pyspark/14-udfs-pandas-udfs.html",
 "03-pyspark/15-partitioning-performance.html",
 "03-pyspark/16-delta-lake-fabric.html",
+"03-pyspark/16a-testing-pyspark-code.html",
 "03-pyspark/17-pyspark-interview-practice.html",
 "03-pyspark/18-project-medallion-pipeline.html",
 "03-pyspark/index.html",
@@ -125,6 +126,7 @@ const FILES = [
 "05-processing-at-scale/10-data-skew.html",
 "05-processing-at-scale/11-small-files-compaction.html",
 "05-processing-at-scale/12-delta-optimization-vorder.html",
+"05-processing-at-scale/12a-incremental-processing.html",
 "05-processing-at-scale/13-fabric-spark-tuning.html",
 "05-processing-at-scale/14-spark-ui-query-plans.html",
 "05-processing-at-scale/15-benchmarking-profiling.html",

@@ -15,6 +15,17 @@ All examples use the `orders` and `customers` sample from the previous lesson.
     nulls, conditions, math), pick the tool, and apply it to a column. Built-ins run inside Spark's fast
     engine; your own Python functions don't, so always check the toolbox first.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Week 2: Marketing wants labels"
+    Marketing wants every customer labelled for a campaign: first name only for consumers ("Hi
+    Sunita!"), the company name for businesses, the month they signed up, and how many days they've
+    been with ShopKart. No new tables, just new **columns**. That's what the `F.` functions are for:
+    strings, dates, `when/otherwise` and null handling, all running inside Spark's engine.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: cleaning one column with built-ins" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Raw value</span><span class="ar"></span><span class="bx c-ghost">2. Trim + case</span><span class="ar"></span><span class="bx c-ghost">3. Fill nulls</span><span class="ar"></span><span class="bx c-ghost">4. Condition</span><span class="ar"></span><span class="bx c-ghost">5. Clean column</span></div><div class="dg-row"><span class="bx c-ghost left"><code>"  pune  " | null | "DELHI"</code></span></div></div>
@@ -356,6 +367,209 @@ From `customers`, add `tenure_months` (whole months from `signup_date` to `2026-
 ```
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+(customers.select(
+    "name",
+    F.when(F.col("segment") == "Consumer",
+           F.split("name", " ")[0])
+     .otherwise(F.col("name")).alias("greet_as"),
+    F.date_format("signup_date", "yyyy-MM").alias("signup_month"),
+    F.coalesce("city", F.lit("Unknown")).alias("city"),
+    F.upper(F.substring("segment", 1, 3)).alias("seg_code"))
+ .show())
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+SELECT name,
+       CASE WHEN segment = 'Consumer'
+            THEN split(name, ' ')[0]
+            ELSE name END            AS greet_as,
+       date_format(signup_date, 'yyyy-MM') AS signup_month,
+       coalesce(city, 'Unknown')    AS city,
+       upper(substring(segment, 1, 3)) AS seg_code
+FROM customers
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Signup month and fallback city <span class="tag easy">Easy</span>
+For each customer return the name, the signup month as `YYYY-MM`, and the city with `'Unknown'` when it's missing.
+
+<div class="sqlplay">SELECT name, signup_date, city FROM customers;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT name,
+       strftime('%Y-%m', signup_date) AS signup_month,
+       COALESCE(city, 'Unknown') AS city
+FROM customers;</div>
+
+Spark SQL: `date_format(signup_date, 'yyyy-MM')` instead of `strftime`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Greeting names <span class="tag medium">Medium</span>
+Consumers get their **first name**, everyone else the full name. Output `name, greet_as`.
+
+<div class="sqlplay">SELECT name, segment, instr(name, ' ') FROM customers;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT name,
+       CASE WHEN segment = 'Consumer' AND instr(name, ' ') > 0
+            THEN substr(name, 1, instr(name, ' ') - 1)
+            ELSE name END AS greet_as
+FROM customers;</div>
+
+Spark SQL has `split(name, ' ')[0]` (or `substring_index(name, ' ', 1)`), which is much easier to read.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Days to first order <span class="tag hard">Hard</span>
+For each customer who ordered, how many days passed between signup and their **first** order?
+
+<div class="sqlplay">SELECT julianday('2024-01-10') - julianday('2024-01-01') AS days;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT c.name,
+       CAST(julianday(MIN(o.order_date)) - julianday(c.signup_date) AS INTEGER) AS days_to_first_order
+FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.name, c.signup_date
+ORDER BY days_to_first_order;</div>
+
+Spark SQL: `datediff(MIN(o.order_date), c.signup_date)`.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Order month and weekday <span class="tag easy">Easy</span>
+Add `order_month` (`yyyy-MM`) and `weekday` (e.g. `Wed`) to `orders`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+res = orders.select("order_id",
+                    F.date_format("order_date", "yyyy-MM").alias("order_month"),
+                    F.date_format("order_date", "E").alias("weekday"))
+res.show()
+assert res.filter("order_id = 101").first()["weekday"] == "Wed"
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. The campaign table <span class="tag medium">Medium</span>
+Build Marketing's table: `name`, `greet_as` (first name for Consumers), `city` (fallback `"Unknown"`), `days_with_us` as of `2024-06-30`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+camp = customers.select(
+    "name",
+    F.when(F.col("segment") == "Consumer", F.split("name", " ")[0]).otherwise(F.col("name")).alias("greet_as"),
+    F.coalesce("city", F.lit("Unknown")).alias("city"),
+    F.datediff(F.lit("2024-06-30").cast("date"), "signup_date").alias("days_with_us"))
+camp.show(truncate=False)
+assert camp.filter("name = 'Zara Khan'").first()["city"] == "Unknown"
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Mask emails for sharing <span class="tag hard">Hard</span>
+The vendor must not see real emails. Using the inline data below, keep the first letter and the domain: `priya@corp.in` → `p****@corp.in`. Null stays null.
+
+```python
+emails = spark.createDataFrame([("priya@corp.in",), ("rahul@corp.in",), (None,)], "email STRING")
+masked = emails.withColumn("masked", F.regexp_replace("email", r"(?<=^.)[^@]*", "****"))
+masked.show()
+assert masked.first()["masked"] == "p****@corp.in"
+```
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+The regex `(?<=^.)[^@]*` means "everything that is not `@`, right after the first character". `regexp_replace` returns null for a null input, so no extra `when` is needed. For a stable pseudonymous key use `F.sha2("email", 256)` instead.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

@@ -3073,6 +3073,163 @@
     }
   };
 
+  // ================================================================ PYSPARK A–Z (Section 3 + 5 extras)
+  var G_SPARKDAG = {
+    directed: true,
+    nodes: { "read orders": [62, 50], "filter": [168, 50], "read custs": [62, 170], "join": [262, 110], "groupBy": [350, 110], "write": [440, 110] },
+    edges: [["read orders", "filter"], ["filter", "join"], ["read custs", "join"], ["join", "groupBy"], ["groupBy", "write"]]
+  };
+
+  V["spark-dag"] = {
+    title: "One action → a DAG of stages: orders ⋈ customers → revenue per city", kind: "graph", graph: G_SPARKDAG,
+    modes: [["smj", "customers is big: sort-merge join"], ["bhj", "customers is small: broadcast join"]],
+    legend: [["queued", "in the plan, not run yet"], ["active", "running in this stage"], ["done", "stage finished"], ["cmp", "shuffle boundary (Exchange)"]],
+    gen: function (_, mode) {
+      var f = [], cls = {}, ecls = {}, lab = {};
+      var all = Object.keys(G_SPARKDAG.nodes);
+      function fr(msg) { f.push({ cls: Object.assign({}, cls), ecls: Object.assign({}, ecls), labels: Object.assign({}, lab), msg: msg }); }
+      all.forEach(function (n) { cls[n] = "queued"; });
+      fr("You wrote read → filter → join → groupBy → write. Until the write (an ACTION) Spark has run nothing: it only drew this graph, the logical plan.");
+      fr("The write triggers a JOB. Spark cuts the graph into STAGES wherever rows must move between machines (a shuffle). Inside a stage every step runs back-to-back on the same partition, with no network.");
+      if (mode === "smj") {
+        cls["read orders"] = "active"; cls["filter"] = "active"; lab["read orders"] = "S0"; lab["filter"] = "S0";
+        fr("Stage 0: each task reads one file split of orders and filters it right away (narrow steps are pipelined). 200 files → 200 tasks in parallel.");
+        cls["read custs"] = "active"; lab["read custs"] = "S1";
+        fr("Stage 1 runs in parallel: read customers. Both sides are too big to broadcast, so both must be shuffled by customer_id.");
+        cls["read orders"] = "done"; cls["filter"] = "done"; cls["read custs"] = "done";
+        ecls["filter-join"] = "used"; ecls["read custs-join"] = "used"; cls["join"] = "cmp";
+        fr("Shuffle (Exchange hashpartitioning(customer_id)): every row is sent to partition hash(customer_id) % 200. Equal keys from BOTH sides now meet in the same partition. Stages 0 and 1 end here.");
+        cls["join"] = "active"; lab["join"] = "S2";
+        fr("Stage 2: each task sorts its slice of both sides and merges them (sort-merge join).");
+        cls["groupBy"] = "cmp"; ecls["join-groupBy"] = "used";
+        fr("groupBy(city) needs all rows of one city together, but the data is grouped by customer_id. Another shuffle (by city) → Stage 2 ends.");
+        cls["join"] = "done"; cls["groupBy"] = "active"; cls["write"] = "active"; lab["groupBy"] = "S3"; lab["write"] = "S3";
+        fr("Stage 3: final sums per city, and the write happens in the same stage (no shuffle needed to write).");
+        all.forEach(function (n) { cls[n] = "done"; }); ecls["groupBy-write"] = "used";
+        fr("Done: 1 job, 4 stages, 2 shuffles. In the Spark UI you would see exactly these 4 boxes. Every shuffle you remove makes the job cheaper; switch the mode to see how.");
+      } else {
+        cls["read custs"] = "active"; lab["read custs"] = "S0";
+        fr("Spark sees customers is under 10 MB (autoBroadcastJoinThreshold). Stage 0 reads it and collects it to the driver.");
+        cls["read custs"] = "done"; ecls["read custs-join"] = "used";
+        fr("The driver BROADCASTS one copy of customers to every executor. That is a small copy, not a shuffle of the big table.");
+        ["read orders", "filter", "join"].forEach(function (n) { cls[n] = "active"; lab[n] = "S1"; });
+        ecls["filter-join"] = "used";
+        fr("Stage 1: each task reads its piece of orders, filters it AND joins it against the local copy of customers, all in one go. The 500 GB side never moves.");
+        cls["groupBy"] = "cmp"; ecls["join-groupBy"] = "used";
+        fr("groupBy(city) still needs a shuffle by city. Stage 1 ends here (partial sums per city are computed first, so very little data moves).");
+        ["read orders", "filter", "join"].forEach(function (n) { cls[n] = "done"; });
+        cls["groupBy"] = "active"; cls["write"] = "active"; lab["groupBy"] = "S2"; lab["write"] = "S2";
+        fr("Stage 2: final sums per city and the write.");
+        all.forEach(function (n) { cls[n] = "done"; }); ecls["groupBy-write"] = "used";
+        fr("Done: 3 stages and only 1 shuffle (on tiny partial sums). Same answer, far less network traffic. This is why broadcasting small dimension tables is rule number one.");
+      }
+      return f;
+    }
+  };
+
+  V["lazy-plan"] = {
+    title: "Lazy evaluation: transformations build a plan, actions run it", kind: "table",
+    modes: [["one", "One action at the end"], ["two", "Two actions, no cache"], ["cache", "Two actions with cache()"]],
+    legend: [["active", "this line"], ["done", "work actually done"], ["swap", "work done twice"]],
+    gen: function (_, mode) {
+      var lines = [
+        ["1", "df = spark.read.table(\"orders\")", "transformation", "Read orders"],
+        ["2", "df = df.filter(col(\"status\") == \"delivered\")", "transformation", "+ Filter status"],
+        ["3", "df = df.withColumn(\"gst\", col(\"amount\") * 0.18)", "transformation", "+ Project gst"],
+        ["4", "df.count()", "ACTION", "run plan → count"]
+      ];
+      if (mode !== "one") lines = lines.slice(0, 3).concat(mode === "cache" ? [["4", "df.cache()", "marks for caching", "(lazy too)"], ["5", "df.count()", "ACTION", "run plan, keep result in memory"], ["6", "df.agg(sum(\"gst\")).show()", "ACTION", "read from cache"]] : [["4", "df.count()", "ACTION", "run plan → count"], ["5", "df.agg(sum(\"gst\")).show()", "ACTION", "run WHOLE plan again"]]);
+      var head = ["#", "code", "kind", "plan / effect"], f = [], read = 0, rows = [];
+      function fr(msg, hl) { f.push({ head: head, rows: rows.map(function (r) { return r.slice(); }), hl: hl, aux: [{ label: "rows read from disk so far", items: [read.toLocaleString()] }], msg: msg }); }
+      fr("Nothing has run yet. Watch the 'rows read' counter as each line executes.", {});
+      lines.forEach(function (l, i) {
+        rows.push(l.slice());
+        var hl = {}; hl[i + ",0"] = "active";
+        if (l[2] === "ACTION") {
+          var cached = mode === "cache" && i === 5;
+          if (!cached) read += 1000000;
+          hl[i + ",2"] = cached ? "done" : (read > 1000000 ? "swap" : "done");
+          fr(cached ? "This action reads the cached rows from executor memory. The file is NOT read again: the counter stays at 1,000,000."
+            : read > 1000000 ? "Second action, no cache: Spark re-runs read → filter → withColumn from the start. 1,000,000 more rows read. Every action replays the whole lineage."
+            : "An ACTION. Now Spark optimises the whole plan (it pushes the filter into the file scan), runs it, and returns a number. 1,000,000 rows read.", hl);
+        } else {
+          fr(i === 0 ? "spark.read just records WHERE the data is (and reads the schema). Zero rows read."
+            : l[1].indexOf("cache") >= 0 ? "cache() is lazy as well: it only marks df. The first action that runs will fill the cache."
+            : "Another transformation: Spark adds a step to the plan and returns instantly. Still zero rows read.", hl);
+        }
+      });
+      fr(mode === "one" ? "One action → one job → the file is read once. Build the whole pipeline first, act at the end."
+        : mode === "two" ? "Two actions → the file was read TWICE. If df feeds several actions, cache it (or write it to a table) — switch the mode to compare."
+        : "cache() + first action filled memory, the second action reused it. Remember to df.unpersist() when you're done.", {});
+      return f;
+    }
+  };
+
+  V["repartition-coalesce"] = {
+    title: "repartition vs coalesce: where do the rows go?", kind: "table",
+    modes: [["rep2", "repartition(2)"], ["coal2", "coalesce(2)"], ["rep6", "repartition(6)"], ["coal6", "coalesce(6)"]],
+    legend: [["cmp", "row moved over the network"], ["done", "row stayed on its executor"], ["swap", "partition still too big / empty"]],
+    gen: function (_, mode) {
+      var src = [["a1", "a2", "a3"], ["b1", "b2", "b3", "b4", "b5", "b6", "b7"], ["c1"], ["d1", "d2", "d3"]];
+      var head = ["partition", "rows", "count"], f = [];
+      function rowsOf(parts) { return parts.map(function (p, i) { return ["P" + i, p.join(" ") || "(empty)", p.length]; }); }
+      function aux(m) { return [{ label: "rows moved over the network", items: [String(m)] }]; }
+      f.push({ head: head, rows: rowsOf(src), hl: { "1,1": "swap", "2,1": "swap" }, aux: aux(0), msg: "Start: 4 partitions, uneven. P1 has 7 rows, P2 only 1. One task per partition, so P1's task will be the slow one." });
+      var target = { rep2: 2, coal2: 2, rep6: 6, coal6: 6 }[mode], out = [], moved = 0, i;
+      for (i = 0; i < target; i++) out.push([]);
+      if (mode.indexOf("rep") === 0) {
+        var all = [].concat.apply([], src), k = 0;
+        f.push({ head: head, rows: rowsOf(src), hl: {}, aux: aux(0), msg: "repartition(" + target + ") is a FULL SHUFFLE: every row is sent round-robin to one of " + target + " new partitions, whatever executor it was on." });
+        all.forEach(function (r) { out[k % target].push(r); k++; moved++;
+          if (k % 4 === 0 || k === all.length) {
+            var hl = {}; out.forEach(function (_, p) { hl[p + ",0"] = "cmp"; });
+            f.push({ head: head, rows: rowsOf(out), hl: hl, aux: aux(moved), msg: "Shuffling… " + moved + " of " + all.length + " rows sent." }); }
+        });
+        f.push({ head: head, rows: rowsOf(out), hl: (function () { var o = {}; out.forEach(function (_, p) { o[p + ",1"] = "done"; }); return o; })(), aux: aux(moved),
+          msg: "Result: " + target + " EVEN partitions (" + out.map(function (p) { return p.length; }).join(", ") + " rows). Costly (all " + moved + " rows crossed the network) but balanced. Use it to fix skewed/too few partitions, or to raise parallelism." });
+      } else if (target >= src.length) {
+        f.push({ head: head, rows: rowsOf(src), hl: { "1,1": "swap" }, aux: aux(0), msg: "coalesce(" + target + ") can only MERGE partitions, never split them. Asking for more partitions than you have does nothing: still 4 partitions, still uneven. Use repartition(6) to increase." });
+      } else {
+        var groups = [[0, 1], [2, 3]];
+        f.push({ head: head, rows: rowsOf(src), hl: {}, aux: aux(0), msg: "coalesce(2) does NOT shuffle. It glues neighbouring partitions together (ideally ones already on the same executor)." });
+        groups.forEach(function (g, gi) {
+          g.forEach(function (p) { out[gi] = out[gi].concat(src[p]); });
+          var hl = {}; hl[gi + ",1"] = "done";
+          f.push({ head: head, rows: rowsOf(out), hl: hl, aux: aux(0), msg: "New P" + gi + " = old " + g.map(function (p) { return "P" + p; }).join(" + ") + ". The rows stay where they are; the task simply reads both." });
+        });
+        f.push({ head: head, rows: rowsOf(out), hl: { "0,1": "swap" }, aux: aux(0), msg: "Result: 2 partitions (" + out[0].length + " and " + out[1].length + " rows), zero network traffic, but NOT balanced. Great for 'write fewer files at the end'; bad for fixing skew." });
+      }
+      return f;
+    }
+  };
+
+  V["salting"] = {
+    title: "Salting a hot key: orders JOIN customers, customer 1 is huge", kind: "table",
+    modes: [["before", "Without salting"], ["after", "Salt the big side into 4 buckets"]],
+    legend: [["swap", "straggler task"], ["active", "normal task"], ["done", "task finished"], ["cmp", "replicated small-side row"]],
+    gen: function (_, mode) {
+      var head = ["task (join partition)", "orders rows", "customers rows", "work"], f = [];
+      function bar(n) { var s = ""; for (var i = 0; i < n; i++) s += "▮"; return s; }
+      if (mode === "before") {
+        var t = [["key = 1", 16, 1], ["key = 2", 2, 1], ["key = 3", 2, 1], ["key = 4", 2, 1]];
+        var rows = t.map(function (x) { return [x[0], x[1], x[2], bar(x[1])]; });
+        f.push({ head: head, rows: rows, hl: {}, msg: "Hash partitioning sends ALL rows with the same key to the same task. Customer 1 (a big corporate buyer) owns 16 of the 22 order rows." });
+        f.push({ head: head, rows: rows, hl: { "0,0": "swap", "0,2": "swap", "1,2": "done", "2,2": "done", "3,2": "done" }, msg: "Tasks for keys 2, 3, 4 finish in 2 seconds. The key-1 task needs 16 seconds. The stage takes 16 s and 3 cores sit idle: classic skew (in the Spark UI: max task time ≫ median)." });
+        f.push({ head: head, rows: rows, hl: { "0,2": "swap" }, msg: "More executors don't help: one key can never be split across tasks. You must change the KEY itself. Switch the mode to see salting." });
+      } else {
+        var rows2 = [];
+        for (var s = 0; s < 4; s++) rows2.push(["key = 1, salt " + s, 4, "1 (copy " + (s + 1) + ")", bar(4)]);
+        rows2.push(["key = 2, salt 0..3", 2, "1 per salt", bar(2)]); rows2.push(["key = 3, salt 0..3", 2, "1 per salt", bar(2)]); rows2.push(["key = 4, salt 0..3", 2, "1 per salt", bar(2)]);
+        f.push({ head: head, rows: rows2.slice(0, 4), hl: { "0,0": "active", "1,0": "active", "2,0": "active", "3,0": "active" }, msg: "Big side: add salt = rand() * 4 → each order row gets a random number 0–3. The join key becomes (customer_id, salt), so customer 1's 16 rows spread over 4 tasks of 4 rows." });
+        f.push({ head: head, rows: rows2.slice(0, 4), hl: { "0,1": "cmp", "1,1": "cmp", "2,1": "cmp", "3,1": "cmp" }, msg: "Small side: EXPLODE each customer row into 4 copies, one per salt value (crossJoin with spark.range(4)). Every salted order row still finds its customer." });
+        f.push({ head: head, rows: rows2, hl: {}, msg: "Now no task has more than 4 units of work. Small keys are split too (harmless)." });
+        var hl = {}; rows2.forEach(function (_, i) { hl[i + ",2"] = "done"; });
+        f.push({ head: head, rows: rows2, hl: hl, msg: "Stage time drops from 16 s to about 4 s. Cost: the small side is 4× bigger. Before salting, try AQE skew join (on by default in Fabric) or broadcasting the small side; salt only when those don't apply (e.g. a skewed groupBy)." });
+      }
+      return f;
+    }
+  };
+
   // ================================================================ SPARK PERFORMANCE (Section 5)
   function bars(n, max) { var s = "", k = Math.min(n, max || 30); for (var i = 0; i < k; i++) s += "▮"; return s + (n > (max || 30) ? "…" : ""); }
 

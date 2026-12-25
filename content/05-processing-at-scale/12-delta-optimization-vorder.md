@@ -26,6 +26,18 @@ Four tools, four different jobs:
     Clustering (Z-order, liquid clustering) puts similar rows together; V-Order arranges each file so
     Power BI and SQL read it fast.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 3: the CEO's report takes 40 seconds"
+    The Gold `fact_sales` table feeds a **Direct Lake** Power BI report. Filtering to "last 7 days"
+    takes 40 seconds because every query reads all 2,000 files: dates are scattered across all of
+    them. Two changes fix it: cluster the data by `order_date` so files have tight min/max ranges
+    (**data skipping**), and write with **V-Order** so Power BI's engine reads them faster. The same
+    report now answers in 2 seconds.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: how data skipping works" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. File stats</span><span class="ar"></span><span class="bx c-ghost">2. Query</span><span class="ar"></span><span class="bx c-ghost">3. Skip</span><span class="ar"></span><span class="bx c-ghost">4. Unclustered = no skipping</span><span class="ar"></span><span class="bx c-ghost">5. Cluster</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>file</th><th>min date</th><th>max date</th></tr><tr><td>f1</td><td>Jan 1</td><td>Jan 31</td></tr><tr><td>f2</td><td>Feb 1</td><td>Feb 28</td></tr><tr><td>f3</td><td>Mar 1</td><td>Mar 31</td></tr></table></div></div>
@@ -247,6 +259,189 @@ Good for workspaces whose tables are mainly read by Power BI Direct Lake or the 
 All three help data skipping by putting similar rows together. Partitioning creates one folder per value of low-cardinality columns; queries filtering on them prune whole folders, but high-cardinality columns explode into tiny files and changing the scheme means rewriting the table. Z-order rewrites files inside a table/partition along a multi-column space-filling curve so min/max stats become selective; it's not incremental and doesn't remember the columns. Liquid clustering stores clustering columns in table metadata, clusters at file level (Z-order for one column, Hilbert for several), handles high cardinality, can be changed with `ALTER TABLE … CLUSTER BY`, and in Fabric Runtime 2.0 is incremental; it can't be combined with partitioning or Z-order. In Fabric, V-Order is a separate, complementary optimisation of the layout inside each Parquet file for faster Direct Lake/SQL reads.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Data skipping, animated
+
+<div class="viz" data-viz="data-skipping"></div>
+
+## Spark SQL side by side
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+# Fabric only
+spark.conf.set("spark.sql.parquet.vorder.default", "true")
+fact.createOrReplaceTempView("fact_src")
+spark.sql("""CREATE OR REPLACE TABLE fact_sales
+             CLUSTER BY (order_date)       -- liquid clustering
+             AS SELECT * FROM fact_src""")
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+-- Fabric only
+CREATE TABLE fact_sales
+CLUSTER BY (order_date)
+AS SELECT * FROM silver_sales;
+
+OPTIMIZE fact_sales;                       -- clusters incrementally
+OPTIMIZE old_table ZORDER BY (order_date); -- the older approach
+OPTIMIZE fact_sales VORDER;                -- Fabric: apply V-Order
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Which files can be skipped? <span class="tag medium">Medium</span>
+Delta stores min/max of each column per file. Given these file stats, which files must be read for `WHERE order_date BETWEEN '2024-03-01' AND '2024-03-31'`?
+
+<div class="sqlplay">WITH files(file, min_d, max_d) AS (VALUES ('f1', '2024-01-01', '2024-04-30'), ('f2', '2024-01-03', '2024-01-31'), ('f3', '2024-02-01', '2024-03-05'), ('f4', '2024-04-01', '2024-04-30'))
+SELECT * FROM files;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH files(file, min_d, max_d) AS (VALUES ('f1', '2024-01-01', '2024-04-30'), ('f2', '2024-01-03', '2024-01-31'), ('f3', '2024-02-01', '2024-03-05'), ('f4', '2024-04-01', '2024-04-30'))
+SELECT file,
+       CASE WHEN max_d < '2024-03-01' OR min_d > '2024-03-31' THEN 'skip' ELSE 'read' END AS action
+FROM files;</div>
+
+f1 (covers everything) and f3 must be read; f2 and f4 are skipped. A file whose range covers all dates can never be skipped: clustering exists to make ranges **narrow**.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Measure clustering quality <span class="tag hard">Hard</span>
+Pretend `orders` is written into 3 files by `order_id % 3` (random w.r.t. dates) versus by date range (`NTILE(3)` over date). Compare the min/max date per file. Which layout lets more files be skipped?
+
+<div class="sqlplay">SELECT order_id % 3 AS file, MIN(order_date), MAX(order_date) FROM orders GROUP BY 1;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT 'by id' AS layout, order_id % 3 AS file, MIN(order_date) AS min_d, MAX(order_date) AS max_d
+FROM orders GROUP BY order_id % 3
+UNION ALL
+SELECT 'by date', bucket, MIN(order_date), MAX(order_date)
+FROM (SELECT order_date, NTILE(3) OVER (ORDER BY order_date) AS bucket FROM orders)
+GROUP BY bucket
+ORDER BY 1, 2;</div>
+
+"By id" gives every file roughly January to April, so nothing can be skipped. "By date" gives three narrow, non-overlapping ranges: a one-month filter reads about one file. That's exactly what liquid clustering / Z-order produce.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. File-level min/max <span class="tag easy">Easy</span>
+Write `orders` as 3 Parquet files (round-robin), then compute min/max `order_date` per file with `input_file_name()`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import tempfile, os
+p = os.path.join(tempfile.mkdtemp(), "o")
+orders.repartition(3).write.parquet(p)
+(spark.read.parquet(p).groupBy(F.input_file_name().alias("file"))
+      .agg(F.min("order_date"), F.max("order_date")).show(truncate=False))
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Cluster it yourself <span class="tag medium">Medium</span>
+Rewrite the same data sorted by date into 3 files and show the ranges no longer overlap. Then read with a March filter and compare the number of files actually scanned (`numFiles` / "files read" in the SQL tab of the Spark UI).
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import tempfile, os
+p = os.path.join(tempfile.mkdtemp(), "o_sorted")
+orders.repartitionByRange(3, "order_date").sortWithinPartitions("order_date").write.parquet(p)
+stats = (spark.read.parquet(p).groupBy(F.input_file_name().alias("file"))
+         .agg(F.min("order_date").alias("mn"), F.max("order_date").alias("mx")).orderBy("mn").collect())
+for a, b in zip(stats, stats[1:]):
+    assert a.mx < b.mn            # non-overlapping ranges
+march = spark.read.parquet(p).filter("order_date BETWEEN '2024-03-01' AND '2024-03-31'")
+print(march.count())
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Choose the layout <span class="tag hard">Hard</span>
+For each Gold table pick partitioning, liquid clustering or nothing: (a) 3 TB `fact_sales`, most queries filter on date and sometimes on store; (b) 40 MB `dim_product`; (c) 500 GB `fact_events`, filtered by `user_id` (millions of values) and date.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+(a) **Liquid clustering** on `(order_date, store_id)`, or partition by month if your engine version lacks clustering. (b) **Nothing**: one or a few files; it's broadcast anyway. (c) **Liquid clustering** on `(event_date, user_id)`: never partition by a high-cardinality column like `user_id` (millions of folders). Write all three with V-Order if Power BI reads them.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

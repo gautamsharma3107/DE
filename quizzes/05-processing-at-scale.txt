@@ -34,6 +34,13 @@ Q: What should you do before trying to fix a slow job?
 - Rewrite the slow parts in Scala for speed
 = "See before you fix" is the core habit of this section.
 
+Q: Why time a Spark query with `.write.format("noop")` instead of `.show()`?
+- `noop` writes the result to a temporary table for later
++ `show()` may compute only the first rows; `noop` runs the full plan and discards the output
+- `show()` cannot run on more than one executor
+- `noop` turns off AQE so timings are stable
+= The noop format executes every stage without paying for writing or printing.
+
 # 02-spark-execution-deep-dive
 Q: What's the chain from code to work in Spark?
 - Task → job → action → stage (one stage per column used)
@@ -77,6 +84,13 @@ Q: What's the risk of autoscale or dynamic allocation removing executors?
 - Files get deleted
 = Both save money, but cached data may need recomputing.
 
+Q: A stage has 10 tasks and the pool has 8 cores. What happens?
+- All 10 tasks run at once and share the cores
++ Two waves: 8 tasks, then 2, with 6 cores idle in the second wave
+- Spark merges the tasks into 8
+- The extra 2 tasks are skipped
+= Waves = ceil(tasks / cores); aim for a task count that is a multiple of the core count.
+
 # 03-shuffles
 Q: Why is a shuffle needed?
 - To sort the columns of each row in alphabetical order before writing
@@ -112,6 +126,13 @@ Q: What does `spark.sql.shuffle.partitions` control?
 - The number of executors
 - How many columns are shuffled
 = Set it so partitions start at a sensible size, then let AQE coalesce.
+
+Q: You compute `sum(quantity)` and `count(*)` per `order_id` with two separate groupBys joined back together. What's better?
+- Cache the input before both groupBys
+- Increase `spark.sql.shuffle.partitions`
++ One `groupBy("order_id").agg(sum(...), count(...))`: a single shuffle and no join
+- Broadcast both aggregated results
+= Every aggregate for the same key belongs in one agg() call.
 
 # 04-partitioning-strategies
 Q: What are the three kinds of partitioning in Spark?
@@ -156,6 +177,13 @@ Q: When should a Delta table be partitioned on disk?
 - On a unique ID column, so every row gets its own folder
 = Over-partitioning creates many tiny files.
 
+Q: Why call `repartition("event_month")` right before `write.partitionBy("event_month")`?
+- It is required, or partitionBy fails
++ Each month's rows go to one task, so each folder gets one file instead of one per task
+- It sorts the rows by month inside each file
+- It enables V-Order on the written files
+= Without it, every task that holds rows of a month writes its own small file into that folder.
+
 # 05-join-strategies
 Q: Which join strategy fits a big fact table joined to a small dimension?
 + Broadcast hash join
@@ -199,6 +227,13 @@ Q: Why keep broadcasts to hundreds of MB at most?
 - Bigger broadcasts are turned into sort-merge joins automatically
 = Huge broadcasts cause driver OOM and memory pressure.
 
+Q: Why can a small in-memory DataFrame still be joined with a sort-merge join instead of a broadcast?
+- Broadcast joins only work in Spark SQL
++ Spark has no size statistics for it and assumes it is huge
+- In-memory DataFrames are always too large to broadcast
+- AQE disables broadcast joins for in-memory data
+= Spark decides from estimates; tables from files or Delta carry sizes. Use `broadcast()` or let AQE re-plan.
+
 # 06-adaptive-query-execution
 Q: When does AQE re-plan a query?
 - Before the query starts, using table statistics only
@@ -234,6 +269,13 @@ Q: Which problem can AQE NOT fix?
 + Reading far too much data because of a missing filter
 - A skewed join partition
 = AQE re-plans shuffles; it can't make you read less.
+
+Q: After a shuffle, partitions are 5, 1, 0, 2, 40 and 3 MB with a 16 MB target. What does AQE coalescing do with the 40 MB one?
+- Splits it into three 16 MB partitions
++ Leaves it as its own partition: coalescing only merges, it never splits
+- Merges it with its neighbours anyway
+- Moves it to the driver
+= Splitting big partitions is the skew-join optimisation, and it only applies to joins.
 
 # 07-catalyst-tungsten-codegen
 Q: What are Catalyst's four phases, in order?
@@ -271,6 +313,13 @@ Q: What is Fabric's Native Execution Engine?
 - A scheduler that queues Spark jobs when capacity is busy
 = Look for `Transformer` nodes in plans; unsupported operators fall back to normal Spark.
 
+Q: Which filter can be pushed into a Parquet scan so files are skipped?
++ `order_date >= '2024-03-01' AND order_date < '2024-04-01'`
+- `month(order_date) = 3`
+- `my_udf(order_date) = 3`
+- `date_format(order_date, 'MM') = '03'`
+= Only a condition on the raw column can use file min/max statistics; functions and UDFs need every row.
+
 # 08-memory-management-spill
 Q: What is spill?
 - Losing rows when an executor runs out of memory
@@ -306,6 +355,13 @@ Q: Where do executor or driver memory settings go in Fabric?
 - The Lakehouse settings page, under table maintenance options
 + `%%configure` at the start of the session or the Environment's Spark settings
 = Memory is fixed when executors start; runtime `spark.conf.set` is too late.
+
+Q: One task spills 50 GB while all the others spill nothing. What is the likely cause?
+- The executors are too small for every task
+- Too many shuffle partitions
++ Skew: one hot key sends most rows to a single task
+- The driver doesn't have enough memory
+= Uniform spill means tasks are too big; spill in one task means skew.
 
 # 09-caching-persistence
 Q: Without caching, what happens each time you run an action on the same DataFrame?
@@ -343,6 +399,13 @@ Q: What should you call when you're done with a cached DataFrame?
 - `drop()`
 = It frees memory for other work.
 
+Q: An iterative loop builds a plan so long that planning takes minutes. What helps most?
+- `cache()` the DataFrame at the end
++ `localCheckpoint()` every few iterations to materialise the data and cut the lineage
+- Increase `spark.sql.shuffle.partitions`
+- Collect to the driver and recreate the DataFrame
+= cache keeps the lineage; a checkpoint replaces it with the stored result.
+
 # 10-data-skew
 Q: What is data skew?
 - Wrong data types in a column, like numbers stored as text
@@ -378,6 +441,13 @@ Q: Does AQE's skew handling help a skewed `groupBy`?
 - Only when the aggregation is written as a Python UDF
 + No; it's for joins. Use partial or two-phase aggregation instead
 = Aggregate on (key, salt) first, then aggregate again on key.
+
+Q: In a salted join, what do you do to the small side?
+- Nothing, only the big side gets a salt
+- Add a random salt to each small-side row as well
++ Replicate every row once per salt value (cross join with `range(N)`)
+- Broadcast it and drop the salt
+= Each big-side row has a random salt 0..N-1, so the small side needs one copy per salt to always find its match.
 
 # 11-small-files-compaction
 Q: Why do small files hurt performance?
@@ -415,6 +485,13 @@ Q: When should you run table maintenance?
 - Every minute, on a tight schedule
 = Running it during loads causes conflicts and wasted work.
 
+Q: `DESCRIBE DETAIL` shows 100,000 files and 20 GB. What does that tell you?
+- The table is healthy: many files means more parallelism
++ Files average about 0.2 MB: run OPTIMIZE (and fix the writer) to get ~128 MB to 1 GB files
+- The table needs VACUUM to remove the extra files
+- The table should be partitioned by a high-cardinality column
+= Opening a file has a fixed cost; tiny files make every read slow.
+
 # 12-delta-optimization-vorder
 Q: What makes data skipping work?
 - B-tree indexes on every column, built when the table is written
@@ -450,6 +527,56 @@ Q: By default, Delta collects stats on how many columns?
 - Only the first one
 - None
 = Put commonly filtered columns early in the schema.
+
+Q: Which file can be skipped for `WHERE order_date BETWEEN '2024-03-01' AND '2024-03-31'`?
+- A file with min 2024-01-01 and max 2024-04-30
+- A file with min 2024-02-01 and max 2024-03-05
++ A file with min 2024-01-03 and max 2024-01-31
+- None: Delta always reads every file
+= A file is skipped only when its whole min/max range is outside the filter, which is why clustering narrows ranges.
+
+# 12a-incremental-processing
+Q: What is a high-water mark (watermark) in an incremental load?
+- The largest file in the table
++ The last value (for example max `updated_at`) that the previous successful run processed
+- The maximum memory an executor may use
+- The number of rows loaded per day
+= Each run reads rows newer than the watermark and then moves it forward.
+
+Q: When should the new watermark be saved?
+- Before reading the source, so a crash can't lose it
++ Only after the write to the target has succeeded
+- At the same time as the source read starts
+- Once a week, after a full refresh
+= If the run crashes before the save, the next run simply redoes the same window.
+
+Q: Why re-read a few days with a lookback window?
+- To make the job run longer and use the cluster
+- Because Delta needs it for time travel
++ To catch late-arriving rows stamped before the previous watermark
+- To avoid deduplicating the batch
+= Late rows would otherwise be skipped forever; dedupe and MERGE make the re-read safe.
+
+Q: What does `.option("replaceWhere", "sale_date = '2024-03-05'")` do on an overwrite?
+- Overwrites the whole table and filters reads afterwards
++ Atomically replaces only the rows matching the condition
+- Appends the rows and deletes duplicates later
+- Creates a new partition column called sale_date
+= Ideal for recomputing one day or month; re-running gives the same result.
+
+Q: A MERGE fails with "multiple source rows matched". What is the fix?
+- Run OPTIMIZE on the target first
+- Switch the MERGE to an append
++ Deduplicate the batch so there is one row per key (latest first)
+- Increase the shuffle partitions
+= Several versions of one key in the source make the update ambiguous.
+
+Q: In Delta's Change Data Feed, which `_change_type` holds the new values of an updated row?
+- `insert`
+- `update_preimage`
++ `update_postimage`
+- `merge`
+= preimage is the row before the update, postimage the row after it.
 
 # 13-fabric-spark-tuning
 Q: How many Spark vCores does 1 Fabric capacity unit (CU) give?
@@ -487,6 +614,13 @@ Q: Why does a faster job on the same pool cost less?
 - Fabric charges per line of code, and faster jobs usually have fewer
 = Performance tuning is cost tuning.
 
+Q: In Fabric, how many Capacity Units does a 16-vCore Spark session use while it runs?
+- 32 CUs
++ 8 CUs, because 1 CU = 2 Spark vCores
+- 16 CUs
+- 2 CUs
+= Idle time before the session timeout counts too, so stop sessions at the end of scheduled notebooks.
+
 # 14-spark-ui-query-plans
 Q: How should you read a physical plan?
 - Top-down
@@ -522,6 +656,13 @@ Q: Which `explain` mode gives a readable plan with details per node?
 - `explain("fast")`
 - `explain("short")`
 = It lists each operator with its inputs and settings.
+
+Q: In the SQL tab, a SortMergeJoin turns 12 M input rows into 900 M output rows. What is the likely problem?
+- Too few shuffle partitions
+- AQE is turned off
++ A many-to-many join, such as duplicate keys in a dimension or a missing join key
+- The broadcast threshold is too small
+= No setting makes 900 M rows cheap; fix the key or the data.
 
 # 15-benchmarking-profiling
 Q: What makes a benchmark fair?
@@ -559,6 +700,13 @@ Q: Which Spark 4 tool shows where time goes inside Python UDFs?
 - The Monitor hub
 = Plain timers work for driver-side Python code.
 
+Q: Your change looks 40% faster, comparing a cold first run of the old code with a warm run of the new code. What's the fair comparison?
+- Keep the result, the new run was faster
+- Compare the fastest run of each version
++ Discard warm-up runs and compare medians of several warm runs on the same data and pool
+- Compare total time including session start-up
+= Caches and JIT make first runs slower; medians of repeated warm runs remove that noise.
+
 # 16-tuning-playbook-interview
 Q: What's the first step of the tuning playbook?
 - Add nodes: double the pool size before anything else
@@ -594,3 +742,10 @@ Q: Which summary best describes "balance the work"?
 - Cache every input, then broadcast
 - Collect to the driver, then loop
 = Balanced tasks finish at the same time.
+
+Q: A slow job has a stage that is 75% of the run time, with max task time 190× the median. What do you fix first?
+- The stage with the most spill, whatever its share of time
+- The smallest stage, because it is quickest to change
++ The skew in that 75% stage (AQE skew join, broadcast or salting)
+- Add executors to the pool
+= Fix the biggest stage first, and choose the fix from the symptom: max ≫ median means skew.

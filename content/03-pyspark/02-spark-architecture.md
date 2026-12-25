@@ -14,6 +14,19 @@ Before writing PySpark, it pays to know what happens when you press **Run**. Mos
     the ingredients (a **partition**). If two cooks need to swap ingredients (a **shuffle**), everyone
     has to wait for the swap, which is why shuffles are slow.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Day 2: the laptop gives up"
+    Your first job: total last year's **app click events** (about 2 billion rows) per city. Your pandas
+    script on your laptop runs for 40 minutes, then dies with `MemoryError`. Asha laughs, grabs a
+    marker and draws one box labelled **driver** and eight boxes labelled **executor** on the
+    whiteboard. "Spark doesn't make one computer faster," she says. "It makes many computers work on
+    pieces of the problem at the same time. The trick is to stop the pieces from talking to each
+    other more than they must." This lesson is that whiteboard drawing.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: what happens when you press Run" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Driver builds plan</span><span class="ar"></span><span class="bx c-ghost">2. Split into stages</span><span class="ar"></span><span class="bx c-ghost">3. Tasks to executors</span><span class="ar"></span><span class="bx c-ghost">4. Shuffle exchange</span><span class="ar"></span><span class="bx c-ghost">5. Result to driver</span></div><div class="dg-row"><span class="bx c-ghost left"><code>df.groupBy('city').count()</code></span></div></div>
@@ -329,6 +342,199 @@ An interviewer asks: "How does Spark process data in parallel?" Write a 4–5 se
 "Spark splits data into partitions and processes each partition as a task on an executor core, so many partitions are processed at the same time. The driver turns my DataFrame code into a logical plan, the Catalyst optimizer improves it, and it becomes a physical plan split into stages at shuffle boundaries. Narrow transformations like filter run within a partition; wide ones like groupBy and join shuffle data across the network, which is the expensive part. Transformations are lazy and nothing runs until an action like write or count. In Microsoft Fabric the cluster is managed for me: my notebook gets a session from a starter pool using my capacity's Spark VCores."
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Watch a job become stages
+
+The animation runs one real-looking job: read orders and customers, filter, join, group by city, write. Switch modes to see how a **broadcast** removes a whole stage.
+
+<div class="viz" data-viz="spark-dag"></div>
+
+!!! note "How to count stages without running anything"
+    Start at 1. Add 1 for **every shuffle** (each `groupBy`, `distinct`, `orderBy`, non-broadcast `join`, `repartition`). A side that gets **broadcast** adds no shuffle. That's the number of boxes you'll see in the Spark UI.
+
+## Spark SQL side by side
+
+The same job in both languages. Run `.explain()` on either and you get the **same physical plan**: Spark SQL and the DataFrame API share one engine.
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+rev = (orders.filter("status = 'delivered'")
+       .join(customers, "customer_id")
+       .groupBy("city").count())
+rev.explain()
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+EXPLAIN
+SELECT c.city, COUNT(*) AS count
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+WHERE o.status = 'delivered'
+GROUP BY c.city
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Simulate hash partitioning <span class="tag easy">Easy</span>
+A shuffle sends each row to partition `hash(key) % N`. Pretend the hash of `customer_id` is the id itself. With **N = 3** partitions, which partition does each order go to, and how many orders land in each?
+
+<div class="sqlplay">SELECT order_id, customer_id FROM orders;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT customer_id % 3 AS partition_id, COUNT(*) AS n_orders,
+       GROUP_CONCAT(order_id) AS orders_in_it
+FROM orders
+GROUP BY customer_id % 3
+ORDER BY partition_id;</div>
+
+Every order of the same customer lands in the same partition: that's what makes `groupBy("customer_id")` correct after a shuffle. Spark SQL spells `GROUP_CONCAT` as `concat_ws(',', collect_list(order_id))`, and its real hash is `pmod(hash(customer_id), 3)`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Is the work balanced? <span class="tag medium">Medium</span>
+Using the same 3 partitions, find the busiest partition and say how many times bigger it is than the smallest. (In Spark, the stage waits for the slowest task.)
+
+<div class="sqlplay">SELECT customer_id % 3 AS p, COUNT(*) FROM orders GROUP BY 1;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH parts AS (
+  SELECT customer_id % 3 AS p, COUNT(*) AS n FROM orders GROUP BY 1
+)
+SELECT MAX(n) AS biggest, MIN(n) AS smallest,
+       ROUND(1.0 * MAX(n) / MIN(n), 2) AS ratio
+FROM parts;</div>
+
+A ratio far above 1 means one task does most of the work while the others wait. That's **skew**, and you'll fight it in Section 5.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. How many partitions? <span class="tag easy">Easy</span>
+How many partitions does `orders` have, and how many rows are in each? Use `spark_partition_id()`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+print(orders.rdd.getNumPartitions())
+(orders.withColumn("pid", F.spark_partition_id())
+       .groupBy("pid").count().orderBy("pid").show())
+```
+
+A small DataFrame built with `createDataFrame` gets one partition per core of your session (Fabric's default node has several). Each partition becomes one **task**.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Find the shuffle in the plan <span class="tag medium">Medium</span>
+Print the physical plan of "delivered orders per city" and point at the line that is the shuffle. Then force a broadcast of `customers` and check which `Exchange` disappeared.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+spark.conf.set("spark.sql.autoBroadcastJoinThreshold", -1)   # turn auto-broadcast off
+q = (orders.filter("status = 'delivered'")
+           .join(customers, "customer_id").groupBy("city").count())
+q.explain()       # Exchange hashpartitioning(customer_id ...) on BOTH sides + SortMergeJoin
+
+q2 = (orders.filter("status = 'delivered'")
+            .join(F.broadcast(customers), "customer_id").groupBy("city").count())
+q2.explain()      # BroadcastExchange + BroadcastHashJoin, the join shuffles are gone
+spark.conf.unset("spark.sql.autoBroadcastJoinThreshold")
+```
+
+Each `Exchange hashpartitioning(...)` is a shuffle. Only the one for `groupBy(city)` remains after broadcasting.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Count jobs, stages, tasks <span class="tag hard">Hard</span>
+For the code below, predict: how many **jobs** run, and the minimum number of **stages** in the second one? Then check your prediction in the Spark UI of your Fabric notebook.
+
+```python
+daily = orders.groupBy("order_date").count()
+daily.count()
+daily.orderBy("order_date").show()
+```
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+Two actions → at least **two jobs** (`orderBy` can add a small extra sampling job). The second needs a shuffle for `groupBy` and another for `orderBy`, so at least **3 stages**: scan + partial count → final count → sort. Nothing was cached, so the second job re-reads `orders` from the start. With AQE some stages may show as "skipped" because their shuffle files from the first job are reused.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

@@ -13,6 +13,17 @@ Section 3 gave you the cast: a **driver** that plans and **executors** that do t
     phases (stages) wherever data must be exchanged, and hands out one small work order (task) per chunk
     of data to the workers. Knowing this lets you predict how long a job will take.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 3: 200 tasks, 8 cores"
+    The Spark UI for the nightly job says: *Stage 3: 200 tasks*. Your pool has 2 executors with 4 cores
+    each. So 8 tasks run, then the next 8, then the next... 25 "waves". Half the tasks process 3 MB
+    each and finish in a blink; the scheduling overhead is bigger than the work. Asha: "Learn to do the
+    arithmetic. Tasks, cores, waves. Then you can *predict* run time before you press Run."
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: from one line of code to tasks" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Action</span><span class="ar"></span><span class="bx c-ghost">2. Plan</span><span class="ar"></span><span class="bx c-ghost">3. Stages</span><span class="ar"></span><span class="bx c-ghost">4. Tasks</span><span class="ar"></span><span class="bx c-ghost">5. Waves</span></div><div class="dg-row"><span class="bx c-ghost left"><code>df.groupBy('country').agg(sum('amt')).write.saveAsTable('t')</code></span></div></div>
@@ -250,6 +261,191 @@ Gzip isn't splittable, so each file becomes exactly one partition → 8 tasks �
 The action creates a job on the driver. Catalyst turns the DataFrame's logical plan into an optimised physical plan. The DAG scheduler splits it into stages at shuffle boundaries and submits stages whose parents are done. The task scheduler creates one task per partition and sends tasks to free executor cores, preferring data locality. Each task reads its input (files or shuffle blocks), runs the fused stage code, and writes output (shuffle files, table files, or results to the driver). Failed tasks are retried up to 4 times; lost shuffle output causes the parent stage to be recomputed from lineage. AQE may re-optimise the remaining plan after each shuffle stage.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Tasks on cores, animated
+
+<div class="viz" data-viz="task-slots"></div>
+
+## Spark SQL side by side
+
+You can inspect and change the parallelism settings from SQL too.
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+print(spark.sparkContext.defaultParallelism)
+print(spark.conf.get("spark.sql.shuffle.partitions"))
+spark.conf.set("spark.sql.shuffle.partitions", "64")
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+SET spark.sql.shuffle.partitions;
+SET spark.sql.shuffle.partitions = 64;
+SET spark.sql.adaptive.enabled;
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Waves arithmetic <span class="tag easy">Easy</span>
+Compute the number of **waves** (`ceil(tasks / cores)`) for: 200 tasks on 8 cores, 64 tasks on 8 cores, 10 tasks on 8 cores.
+
+<div class="sqlplay">SELECT 200 / 8.0;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH cfg(tasks, cores) AS (VALUES (200, 8), (64, 8), (10, 8))
+SELECT tasks, cores,
+       (tasks + cores - 1) / cores AS waves,
+       ROUND(100.0 * tasks / (((tasks + cores - 1) / cores) * cores), 0) AS pct_slots_used
+FROM cfg;</div>
+
+10 tasks on 8 cores = 2 waves, and in the second wave 6 of 8 cores sit idle (only 63% of slots used). Aim for a task count that's a **multiple of the core count**, 2–4× the cores.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Predict the stage time <span class="tag medium">Medium</span>
+Each task takes about `MB / 50` seconds (50 MB/s per core). For a 6,400 MB stage on 8 cores, compare 200 partitions vs 32 partitions vs 4 partitions, assuming 0.5 s overhead per task.
+
+<div class="sqlplay">SELECT 6400 / 200 AS mb_per_task;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH cfg(parts) AS (VALUES (200), (32), (4))
+SELECT parts,
+       6400.0 / parts AS mb_per_task,
+       (parts + 7) / 8 AS waves,
+       ROUND(((parts + 7) / 8) * (6400.0 / parts / 50 + 0.5), 1) AS est_seconds
+FROM cfg;</div>
+
+200 → 28.5 s (25 waves of tiny tasks: overhead dominates), 32 → 18 s (the sweet spot), 4 → 32.5 s (4 tasks on 8 cores: half the cluster idles). Too few partitions wastes cores; too many tiny ones waste time on overhead. Real overhead varies, but the shape of this curve is what you'll see in the UI.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Watch the partition count change <span class="tag easy">Easy</span>
+Print the number of partitions of `orders`, of `orders.groupBy("status").count()` with AQE off, and with AQE on.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+print("input:", orders.rdd.getNumPartitions())
+spark.conf.set("spark.sql.adaptive.enabled", "false")
+print("after groupBy, AQE off:", orders.groupBy("status").count().rdd.getNumPartitions())
+spark.conf.set("spark.sql.adaptive.enabled", "true")
+g = orders.groupBy("status").count(); g.collect()
+print("after groupBy, AQE on:", g.rdd.getNumPartitions())
+```
+
+With AQE off you get exactly `spark.sql.shuffle.partitions` (200 by default) partitions, nearly all empty. With AQE on, Spark coalesces them after seeing the real data size.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Rows per task <span class="tag medium">Medium</span>
+Use `spark_partition_id()` to show how many `order_items` rows each task would process after `repartition(4, "order_id")`. Is it balanced?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+res = (order_items.repartition(4, "order_id")
+       .groupBy(F.spark_partition_id().alias("task")).count().orderBy("task"))
+res.show()
+counts = [r["count"] for r in res.collect()]
+print("max/min =", max(counts) / min(counts))
+```
+
+With 12 distinct order ids hashed into 4 buckets, the split is rarely perfect. On real data with millions of keys, hash partitioning evens out; with few keys (or one hot key) it doesn't.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Plan the cluster <span class="tag hard">Hard</span>
+A stage reads 120 GB. You want tasks of ~128 MB and the stage to finish in ~4 waves. How many partitions and how many cores do you need? Write it as a small Python calculation.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import math
+data_mb = 120 * 1024
+partitions = math.ceil(data_mb / 128)          # 960 tasks
+cores = math.ceil(partitions / 4)              # 240 cores for 4 waves
+print(partitions, cores)
+```
+
+960 partitions and about 240 cores (e.g. 30 executors × 8 cores). If you only have 64 cores, expect ~15 waves, so roughly 4× longer. This is the arithmetic you use to pick a Fabric pool size.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

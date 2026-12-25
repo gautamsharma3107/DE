@@ -13,6 +13,17 @@ Window functions compute a value **for every row** using a group of related rows
     Picture each customer's orders lined up by date: you can number them, look at the previous one,
     or keep a running total, while every original row stays in the result.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Week 3: 'latest' and 'running'"
+    Two requests land on the same day. Customer Support wants **each customer's latest order** (one
+    row per customer). Finance wants a **running revenue total** by date. A `groupBy` collapses rows,
+    which loses the order details Support needs. Window functions keep every row *and* look at its
+    neighbours. They are the most-asked PySpark topic in interviews, too.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: how a window function runs" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Rows</span><span class="ar"></span><span class="bx c-ghost">2. partitionBy</span><span class="ar"></span><span class="bx c-ghost">3. orderBy</span><span class="ar"></span><span class="bx c-ghost">4. Compute per row</span><span class="ar"></span><span class="bx c-ghost">5. Rows kept</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>cust</th><th>day</th><th>amt</th></tr><tr><td>A</td><td>1</td><td>10</td></tr><tr><td>B</td><td>1</td><td>5</td></tr><tr><td>A</td><td>2</td><td>20</td></tr></table></div></div>
@@ -408,6 +419,221 @@ w = Window.partitionBy("player_id").orderBy("event_date")
 ```
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+w = Window.partitionBy("customer_id").orderBy(F.desc("order_date"))
+latest = (orders.withColumn("rn", F.row_number().over(w))
+                .filter("rn = 1").drop("rn"))
+latest.show()
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+SELECT * FROM (
+  SELECT o.*,
+         row_number() OVER (PARTITION BY customer_id
+                            ORDER BY order_date DESC) AS rn
+  FROM orders o
+) WHERE rn = 1
+```
+
+</div>
+</div>
+
+Every window with a `PARTITION BY` causes a shuffle by that key, then a sort inside each partition. A window **without** `partitionBy` sends all rows to one task: never do that on a big table.
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Latest order per customer <span class="tag easy">Easy</span>
+One row per customer: their most recent order id and date.
+
+<div class="sqlplay">SELECT customer_id, order_id, order_date FROM orders ORDER BY customer_id;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT customer_id, order_id, order_date
+FROM (
+  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) AS rn
+  FROM orders o
+) t
+WHERE rn = 1
+ORDER BY customer_id;</div>
+
+7 rows, one per customer who ordered.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Running revenue <span class="tag medium">Medium</span>
+Daily revenue of delivered orders and a running total by date.
+
+<div class="sqlplay">SELECT order_date FROM orders WHERE status = 'delivered';</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH daily AS (
+  SELECT o.order_date, SUM(oi.quantity * p.unit_price) AS revenue
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  JOIN products p ON p.product_id = oi.product_id
+  WHERE o.status = 'delivered'
+  GROUP BY o.order_date
+)
+SELECT order_date, revenue,
+       SUM(revenue) OVER (ORDER BY order_date
+                          ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total
+FROM daily
+ORDER BY order_date;</div>
+
+Identical in Spark SQL. In PySpark: `Window.orderBy("order_date").rowsBetween(Window.unboundedPreceding, Window.currentRow)`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Days between a customer's orders <span class="tag hard">Hard</span>
+For each order, show how many days passed since the same customer's previous order (NULL for their first).
+
+<div class="sqlplay">SELECT customer_id, order_date FROM orders ORDER BY customer_id, order_date;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT customer_id, order_id, order_date,
+       julianday(order_date) - julianday(LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date)) AS days_since_prev
+FROM orders
+ORDER BY customer_id, order_date;</div>
+
+Spark SQL: `datediff(order_date, lag(order_date) OVER (...))`. Anil Traders reorders after 14 and then 71 days.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Rank products by price within category <span class="tag easy">Easy</span>
+Add `price_rank` (1 = most expensive) within each category, using `dense_rank`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+w = Window.partitionBy("category").orderBy(F.desc("unit_price"))
+res = products.withColumn("price_rank", F.dense_rank().over(w))
+res.orderBy("category", "price_rank").show()
+assert res.filter("product_name = 'Laptop'").first()["price_rank"] == 1
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Share of customer revenue <span class="tag medium">Medium</span>
+For every order, its revenue and its **percentage** of that customer's total revenue.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+order_rev = (order_items.join(products, "product_id")
+             .groupBy("order_id").agg(F.sum(F.col("quantity") * F.col("unit_price")).alias("revenue"))
+             .join(orders.select("order_id", "customer_id"), "order_id"))
+w = Window.partitionBy("customer_id")
+res = order_rev.withColumn("pct_of_customer",
+                           F.round(100 * F.col("revenue") / F.sum("revenue").over(w), 1))
+res.orderBy("customer_id", "order_id").show()
+```
+
+A window **without** `orderBy` covers the whole partition, perfect for "percent of total".
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Dedupe the CDC feed <span class="tag hard">Hard</span>
+The app's change feed sends several versions of a customer row. Keep only the latest version per `customer_id` (highest `updated_at`; if two share a timestamp, the higher `seq` wins).
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+feed = spark.createDataFrame([
+    (2, "Delhi", "2024-05-01 10:00:00", 1),
+    (2, "Noida", "2024-05-03 09:00:00", 2),
+    (2, "Gurgaon", "2024-05-03 09:00:00", 3),
+    (4, "Hyderabad", "2024-05-02 12:00:00", 1),
+], "customer_id INT, city STRING, updated_at STRING, seq INT")
+
+w = Window.partitionBy("customer_id").orderBy(F.desc("updated_at"), F.desc("seq"))
+latest = feed.withColumn("rn", F.row_number().over(w)).filter("rn = 1").drop("rn")
+latest.show()
+assert {r.customer_id: r.city for r in latest.collect()} == {2: "Gurgaon", 4: "Hyderabad"}
+```
+
+Use `row_number` (not `rank`) so exactly one row survives even on ties, and always add a tie-breaker column.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

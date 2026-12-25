@@ -13,6 +13,17 @@ Every previous lesson ended with "check it in the Spark UI". This lesson teaches
     that stage was slow, and why (too much data, spill, skew, waiting on a shuffle). Read it top-down:
     Jobs → Stages → Tasks → SQL plan.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 3: 'why is it slow?' in 10 minutes"
+    Asha's rule for the sale week: nobody changes a setting until they've opened the **Spark UI** and
+    can say *which stage* is slow and *why*. The first time, you're lost in tabs. By Thursday you have
+    a routine: Jobs → longest stage → task time distribution → SQL tab plan with real row counts.
+    This lesson is that routine.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: the 5-click diagnosis" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Jobs tab</span><span class="ar"></span><span class="bx c-ghost">2. Stages</span><span class="ar"></span><span class="bx c-ghost">3. Task summary</span><span class="ar"></span><span class="bx c-ghost">4. SQL tab</span><span class="ar"></span><span class="bx c-ghost">5. Fix + recheck</span></div><div class="dg-row"><span class="bx c-ghost left"><code>job 7: 18 min (others < 1 min)</code></span></div></div>
@@ -242,6 +253,197 @@ HashAggregate(keys=[country], functions=[count(1)])
 Open the run from the Fabric monitoring hub into the Spark UI. In the Jobs tab find the job that takes most time; in its stages find the dominant stage and check input, shuffle and spill; in the stage's summary metrics compare max vs 75th percentile (skew), look for spill (memory pressure), tiny tasks (too many partitions), GC time and failed executors. Then use the SQL tab's final plan with per-node metrics to tie the stage to an operator: files read vs pruned, join strategy, rows in/out, shuffle sizes. Confirm with `explain("formatted")`. Make one targeted change (broadcast, salting, partition count, filter pushdown, layout), re-run, and compare the same metrics and duration.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## A job, stage by stage
+
+This is the shape you'll see in the Spark UI's DAG view: boxes are stages, the arrows between them are shuffles.
+
+<div class="viz" data-viz="spark-dag"></div>
+
+## Spark SQL side by side: explain modes
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+q = (orders.join(customers, "customer_id")
+           .groupBy("city").count())
+q.explain(mode="formatted")
+q.explain(mode="cost")
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+EXPLAIN FORMATTED
+SELECT city, COUNT(*) FROM orders
+JOIN customers USING (customer_id)
+GROUP BY city;
+
+EXPLAIN COST
+SELECT city, COUNT(*) FROM orders
+JOIN customers USING (customer_id)
+GROUP BY city;
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Read the task-time table <span class="tag medium">Medium</span>
+The Spark UI's stage page shows task durations as min / 25th / median / 75th / max. From these task times (seconds), compute those five numbers and decide: skew or not?
+
+<div class="sqlplay">WITH t(task, secs) AS (VALUES (1,12),(2,14),(3,11),(4,13),(5,15),(6,12),(7,240),(8,13))
+SELECT * FROM t;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH t(task, secs) AS (VALUES (1,12),(2,14),(3,11),(4,13),(5,15),(6,12),(7,240),(8,13)),
+r AS (SELECT secs, ROW_NUMBER() OVER (ORDER BY secs) AS rn, COUNT(*) OVER () AS n FROM t)
+SELECT MIN(secs) AS min_s,
+       MAX(CASE WHEN rn = CAST(n * 0.25 AS INT) THEN secs END) AS p25,
+       MAX(CASE WHEN rn = n / 2 THEN secs END) AS median,
+       MAX(CASE WHEN rn = CAST(n * 0.75 AS INT) THEN secs END) AS p75,
+       MAX(secs) AS max_s
+FROM r;</div>
+
+Median 13 s, max 240 s: one task is ~18× the median. Classic **skew**: look at that task's shuffle read size and the join/groupBy key of the stage.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Find the exploding join <span class="tag hard">Hard</span>
+The SQL tab shows "number of output rows" per operator. Given these operator stats, find the operator where rows grew the most (output / input).
+
+<div class="sqlplay">WITH ops(op, rows_in, rows_out) AS (VALUES ('Scan orders', 40000000, 40000000), ('Filter', 40000000, 12000000), ('SortMergeJoin', 12000000, 900000000), ('HashAggregate', 900000000, 3000))
+SELECT * FROM ops;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH ops(op, rows_in, rows_out) AS (VALUES ('Scan orders', 40000000, 40000000), ('Filter', 40000000, 12000000), ('SortMergeJoin', 12000000, 900000000), ('HashAggregate', 900000000, 3000))
+SELECT op, rows_in, rows_out, ROUND(1.0 * rows_out / rows_in, 2) AS growth
+FROM ops ORDER BY growth DESC;</div>
+
+The join turns 12 M rows into 900 M (75×): a many-to-many join, usually a missing join key or a dimension with duplicate keys. Fix the data or the key; no setting will make 900 M rows cheap.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Formatted plan <span class="tag easy">Easy</span>
+Print the formatted plan of "orders per city" and list the operator names it contains.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+q = orders.join(customers, "customer_id").groupBy("city").count()
+q.explain(mode="formatted")
+plan = q._jdf.queryExecution().executedPlan().toString()
+print(sorted({w for w in ["Scan", "Filter", "Project", "Exchange", "HashAggregate", "BroadcastHashJoin", "SortMergeJoin"] if w in plan}))
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Name your jobs <span class="tag medium">Medium</span>
+In a busy UI, every job is called "count at NativeMethodAccessorImpl". Give your jobs readable names and groups so you can find them.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+sc = spark.sparkContext
+sc.setJobGroup("silver_orders", "Load silver orders")
+sc.setJobDescription("count delivered orders")
+n = orders.filter("status = 'delivered'").count()
+sc.setJobDescription(None)
+print(n)
+```
+
+The description shows in the **Jobs** tab, and the group lets you cancel all its jobs at once (`sc.cancelJobGroup("silver_orders")`).
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Plan with real numbers <span class="tag hard">Hard</span>
+After running a query with AQE on, print the **final** plan and check it says `isFinalPlan=true`. Why does the plan before the action differ?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+q = order_items.join(products, "product_id").groupBy("category").count()
+q.collect()
+final = q._jdf.queryExecution().executedPlan().toString()
+assert "isFinalPlan=true" in final
+print(final)
+```
+
+Before the action, AQE shows `isFinalPlan=false`: the plan Spark *intends* to run. During the run it re-plans at each shuffle using real sizes (coalescing, switching joins, splitting skew). The SQL tab of the Spark UI always shows the final plan with real row counts per operator.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

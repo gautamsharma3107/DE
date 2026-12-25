@@ -13,6 +13,17 @@ A Delta table made of 50,000 files of 200 KB holds the same data as one made of 
     is the same, but finding and opening each page takes time. Compaction staples the pages back into
     proper chapters (~128 MB–1 GB files).
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 3: 288 files a day"
+    The new real-time feed lands app events every 5 minutes: 288 small files a day, 100,000 by the end
+    of the year. Power BI's Direct Lake report on that table gets slower every week, and a simple
+    `COUNT(*)` spends most of its time opening files. Small files are the slow poison of a lakehouse.
+    The fix is boring and essential: **write bigger files, compact regularly, vacuum old ones.**
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: how small files happen and get fixed" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Frequent appends</span><span class="ar"></span><span class="bx c-ghost">2. Table grows</span><span class="ar"></span><span class="bx c-ghost">3. Slow reads</span><span class="ar"></span><span class="bx c-ghost">4. OPTIMIZE</span><span class="ar"></span><span class="bx c-ghost">5. Prevent</span></div><div class="dg-row"><span class="bx c-ghost left"><code>every 5 min: write 200 KB × 16 tasks</code></span></div></div>
@@ -219,6 +230,198 @@ Check file counts with `DESCRIBE DETAIL sales` (`numFiles`, `sizeInBytes`). Old 
 Tables made of many tiny files are slow because each file has a fixed open/list/footer cost, the Delta log grows, statistics and compression get worse, and planning puts pressure on the driver. Causes: frequent small appends, too many write tasks, over-partitioning, and DML that rewrites fragments. Fix with three layers: prevent with optimize write (pre-write bin packing) and sensible partitioning; tidy with auto compaction after writes; and schedule `OPTIMIZE` (with fast optimize/adaptive target size in Fabric, optionally Z-order or V-Order) after loads, followed by `VACUUM` to delete removed files after the retention period.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Compaction, animated
+
+<div class="viz" data-viz="compaction"></div>
+
+## Spark SQL side by side
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+# Fabric only: Delta tables
+from delta.tables import DeltaTable
+t = DeltaTable.forName(spark, "app_events")
+t.optimize().executeCompaction()
+t.vacuum(168)   # hours
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+-- Fabric only
+OPTIMIZE app_events;
+OPTIMIZE app_events WHERE event_date >= '2024-03-01';
+VACUUM app_events RETAIN 168 HOURS;
+DESCRIBE DETAIL app_events;   -- numFiles, sizeInBytes
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Average file size <span class="tag easy">Easy</span>
+`DESCRIBE DETAIL` gives `numFiles` and `sizeInBytes`. Given the inline numbers for three tables, compute the average file size in MB and flag tables under 32 MB per file.
+
+<div class="sqlplay">WITH detail(tbl, num_files, size_bytes) AS (VALUES ('app_events', 100000, 21474836480), ('orders', 40, 10737418240), ('products', 1, 52428)) SELECT * FROM detail;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH detail(tbl, num_files, size_bytes) AS (VALUES ('app_events', 100000, 21474836480), ('orders', 40, 10737418240), ('products', 1, 52428))
+SELECT tbl, num_files,
+       ROUND(size_bytes / 1048576.0 / num_files, 2) AS avg_file_mb,
+       CASE WHEN size_bytes / 1048576.0 / num_files < 32 AND num_files > 1 THEN 'compact me' ELSE 'ok' END AS verdict
+FROM detail;</div>
+
+`app_events` averages 0.2 MB per file: compact it. `products` is one tiny file, which is fine (a small table is allowed to be small). Target ~128 MB–1 GB per file for big tables.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Plan the bins <span class="tag medium">Medium</span>
+OPTIMIZE groups small files into ~1 GB bins. For 100,000 files of 0.2 MB, how many output files? And for 40 files of 256 MB?
+
+<div class="sqlplay">SELECT 100000 * 0.2 / 1024 AS gb;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH t(tbl, files, mb_each) AS (VALUES ('app_events', 100000, 0.2), ('orders', 40, 256))
+SELECT tbl, files AS files_before,
+       CAST((files * mb_each + 1023) / 1024 AS INT) AS files_after_approx
+FROM t;</div>
+
+About 20 files instead of 100,000 for `app_events`. For `orders` the files are already a healthy 256 MB; OPTIMIZE could merge them toward 1 GB, but the gain is small, so it isn't worth running nightly.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Create the problem <span class="tag easy">Easy</span>
+Write 100,000 rows as Parquet with `repartition(200)` and count the files. Then write the same with `coalesce(2)`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import tempfile, os
+d = tempfile.mkdtemp()
+df = spark.range(100_000).selectExpr("id", "id % 10 AS k")
+df.repartition(200).write.parquet(f"{d}/many")
+df.coalesce(2).write.parquet(f"{d}/few")
+count = lambda p: len([f for f in os.listdir(p) if f.endswith(".parquet")])
+print(count(f"{d}/many"), count(f"{d}/few"))      # 200 vs 2
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Compact without Delta <span class="tag medium">Medium</span>
+Write a function that reads a Parquet folder and rewrites it with ~N files, where N comes from the total size and a target MB per file.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import tempfile, os, math
+def compact(src: str, dst: str, target_mb: int = 128) -> int:
+    size = sum(os.path.getsize(os.path.join(src, f)) for f in os.listdir(src) if f.endswith(".parquet"))
+    n = max(1, math.ceil(size / (target_mb * 1024 * 1024)))
+    spark.read.parquet(src).repartition(n).write.mode("overwrite").parquet(dst)
+    return n
+
+d = tempfile.mkdtemp()
+spark.range(100_000).repartition(200).write.parquet(f"{d}/many")
+print(compact(f"{d}/many", f"{d}/compacted"))      # 1 file for this small data
+```
+
+That's what `OPTIMIZE` does for you on Delta, but **transactionally**: readers never see a half-compacted table, and the old files stay until `VACUUM` for time travel.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Design the maintenance plan <span class="tag hard">Hard</span>
+Write the Fabric notebook cell that runs nightly: OPTIMIZE every table whose average file size is under 32 MB, then VACUUM with 7 days retention.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+# Fabric only
+for t in [r.tableName for r in spark.sql("SHOW TABLES").collect()]:
+    d = spark.sql(f"DESCRIBE DETAIL {t}").first()
+    avg_mb = d.sizeInBytes / max(d.numFiles, 1) / 1024 / 1024
+    if d.numFiles > 1 and avg_mb < 32:
+        print(f"OPTIMIZE {t}: {d.numFiles} files, avg {avg_mb:.1f} MB")
+        spark.sql(f"OPTIMIZE {t}")
+    spark.sql(f"VACUUM {t} RETAIN 168 HOURS")
+```
+
+Fabric's lakehouse also offers table maintenance from the UI (right-click a table → *Maintenance*) and **optimize write** / **auto compaction** settings that prevent most small files in the first place.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 
