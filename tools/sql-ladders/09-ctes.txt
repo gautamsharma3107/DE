@@ -1,0 +1,109 @@
+@story Your first mini pipeline
+**Asha** wants a monthly sales summary that Finance can trust:
+
+> "Build it in steps: first clean the orders, then add revenue, then summarise by month. Name each step so anyone can read it. That's how we write SQL in our Fabric Warehouse."
+
+That's exactly what CTEs (`WITH` blocks) are for: little named steps, like stages of a pipeline.
+
+@q easy Delivered orders step
+@from Asha (Data lead)
+Write a CTE `delivered` with all delivered orders, then select everything from it.
+@starter
+WITH delivered AS (
+  SELECT ...
+)
+SELECT * FROM delivered;
+@solution
+WITH delivered AS (
+  SELECT * FROM orders WHERE status = 'delivered'
+)
+SELECT * FROM delivered;
+
+@q easy Big spenders step
+@from Arjun (Sales)
+CTE `spend` with `customer_id` and total units bought (`SUM(quantity)`) as `units`; then return customers with more than 5 units.
+@solution
+WITH spend AS (
+  SELECT o.customer_id, SUM(oi.quantity) AS units
+  FROM orders o JOIN order_items oi ON oi.order_id = o.order_id
+  GROUP BY o.customer_id
+)
+SELECT * FROM spend WHERE units > 5;
+
+@q medium Monthly revenue pipeline
+@from Finance
+@ordered
+Two CTEs: `lines` (order_id, order_date, line revenue for non-cancelled orders), then `monthly` (month as `strftime('%Y-%m', order_date)`, revenue). Return `month`, `revenue` sorted by month.
+@solution
+WITH lines AS (
+  SELECT o.order_id, o.order_date, oi.quantity * p.unit_price AS revenue
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  JOIN products p ON p.product_id = oi.product_id
+  WHERE o.status <> 'cancelled'
+),
+monthly AS (
+  SELECT strftime('%Y-%m', order_date) AS month, SUM(revenue) AS revenue
+  FROM lines GROUP BY month
+)
+SELECT month, revenue FROM monthly ORDER BY month;
+
+@q medium Above-average departments
+@from Neha (HR)
+CTE `dept_avg` (dept_id, avg salary). Return departments whose average is above the company-wide average salary.
+@solution
+WITH dept_avg AS (
+  SELECT dept_id, AVG(salary) AS avg_salary
+  FROM employees WHERE dept_id IS NOT NULL GROUP BY dept_id
+)
+SELECT dept_id, avg_salary FROM dept_avg
+WHERE avg_salary > (SELECT AVG(salary) FROM employees);
+
+@q medium Count 1 to 10
+@from Priya (Engineering)
+@ordered
+Use a recursive CTE to produce the numbers 1 to 10 in a column `n`.
+@starter
+WITH RECURSIVE nums(n) AS (
+  SELECT 1
+  UNION ALL
+  SELECT ...
+)
+SELECT n FROM nums;
+@solution
+WITH RECURSIVE nums(n) AS (
+  SELECT 1
+  UNION ALL
+  SELECT n + 1 FROM nums WHERE n < 10
+)
+SELECT n FROM nums;
+
+@q hard A calendar for January
+@from Finance
+@ordered
+Build every date of January 2024 (`'2024-01-01'` to `'2024-01-31'`) with a recursive CTE, then count orders per day as `orders` (0 on days with none). Return `day`, `orders` ordered by day.
+@solution
+WITH RECURSIVE days(day) AS (
+  SELECT '2024-01-01'
+  UNION ALL
+  SELECT date(day, '+1 day') FROM days WHERE day < '2024-01-31'
+)
+SELECT d.day, COUNT(o.order_id) AS orders
+FROM days d
+LEFT JOIN orders o ON o.order_date = d.day
+GROUP BY d.day
+ORDER BY d.day;
+@why
+This is a "date spine": data engineers build one so that empty days show up as 0 instead of disappearing from a chart.
+
+@q hard Reporting chain
+@from Neha (HR)
+Start at Kavya (emp_id 7) and walk up the `manager_id` chain to the top. Return `emp_id`, `first_name` and `level` (Kavya = 0, her manager = 1, …).
+@solution
+WITH RECURSIVE chain AS (
+  SELECT emp_id, first_name, manager_id, 0 AS level FROM employees WHERE emp_id = 7
+  UNION ALL
+  SELECT e.emp_id, e.first_name, e.manager_id, c.level + 1
+  FROM employees e JOIN chain c ON e.emp_id = c.manager_id
+)
+SELECT emp_id, first_name, level FROM chain;

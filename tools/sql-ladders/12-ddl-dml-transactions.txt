@@ -1,0 +1,84 @@
+@story Building ShopKart's first warehouse table
+Up to now you've only read data. **Priya** (Head of Engineering) gives you write access:
+
+> "We're launching a coupons feature. Create the table, load a few coupons, fix a typo, delete an expired one, and don't break anything. Every change goes in a transaction."
+
+These tickets change data, so each ticket's editor runs on a fresh copy of the practice database every time you press Run. Each one ends with a `SELECT` so the checker can see what you built.
+
+@q easy Create the coupons table
+@from Priya (Engineering)
+Create `coupons(code TEXT PRIMARY KEY, pct_off INTEGER NOT NULL, expires DATE)`, insert `('NEWYEAR', 10, '2025-01-31')`, then `SELECT * FROM coupons`.
+@starter
+CREATE TABLE coupons (
+  ...
+);
+INSERT INTO coupons VALUES ('NEWYEAR', 10, '2025-01-31');
+SELECT * FROM coupons;
+@solution
+CREATE TABLE coupons (code TEXT PRIMARY KEY, pct_off INTEGER NOT NULL, expires DATE);
+INSERT INTO coupons VALUES ('NEWYEAR', 10, '2025-01-31');
+SELECT * FROM coupons;
+
+@q easy Give Gautam a department
+@from Neha (HR)
+The new hire (emp_id 10) joins the Data department (dept_id 2). Update the row, then `SELECT emp_id, first_name, dept_id FROM employees WHERE emp_id = 10`.
+@solution
+UPDATE employees SET dept_id = 2 WHERE emp_id = 10;
+SELECT emp_id, first_name, dept_id FROM employees WHERE emp_id = 10;
+
+@q easy Remove the webcam
+@from Arjun (Sales)
+The Webcam never sold. Delete it, then `SELECT product_name FROM products`.
+@solution
+DELETE FROM products WHERE product_name = 'Webcam';
+SELECT product_name FROM products;
+
+@q medium 10% raise for Sales
+@from Neha (HR)
+Give everyone in department 3 a 10% raise, then return `first_name`, `salary` for department 3.
+@solution
+UPDATE employees SET salary = salary * 1.10 WHERE dept_id = 3;
+SELECT first_name, salary FROM employees WHERE dept_id = 3;
+
+@q medium Load from a query
+@from Asha (Data lead)
+Create `vip_customers(customer_id INTEGER, name TEXT)` and fill it with an `INSERT … SELECT` of customers in segment `Corporate`. Then select everything from it.
+@solution
+CREATE TABLE vip_customers (customer_id INTEGER, name TEXT);
+INSERT INTO vip_customers (customer_id, name)
+SELECT customer_id, name FROM customers WHERE segment = 'Corporate';
+SELECT * FROM vip_customers;
+
+@q medium Upsert a product
+@from Arjun (Sales)
+Monitor's price changed to 11000 and a new product `(7, 'Headset', 'Accessories', 2500)` arrived. Do both in one `INSERT … ON CONFLICT(product_id) DO UPDATE`, then `SELECT * FROM products`.
+@solution
+INSERT INTO products VALUES (2, 'Monitor', 'Electronics', 11000), (7, 'Headset', 'Accessories', 2500)
+ON CONFLICT(product_id) DO UPDATE SET unit_price = excluded.unit_price;
+SELECT * FROM products;
+@why
+In the Fabric Warehouse you'd write the same upsert as `MERGE INTO products AS t USING staging AS s ON t.product_id = s.product_id WHEN MATCHED THEN UPDATE … WHEN NOT MATCHED THEN INSERT …`.
+
+@q hard Roll it back
+@from Priya (Engineering)
+Start a transaction, delete **all** orders, realise your mistake and `ROLLBACK`. Then `SELECT COUNT(*) AS orders FROM orders` should still be 12.
+@starter
+BEGIN;
+DELETE FROM orders;
+-- oops!
+SELECT COUNT(*) AS orders FROM orders;
+@solution
+BEGIN;
+DELETE FROM orders;
+ROLLBACK;
+SELECT COUNT(*) AS orders FROM orders;
+
+@q hard A reporting view
+@from Finance
+Create a view `v_order_revenue` with `order_id` and `revenue` per order, then select the orders whose revenue is over 50000.
+@solution
+CREATE VIEW v_order_revenue AS
+SELECT oi.order_id, SUM(oi.quantity * p.unit_price) AS revenue
+FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+GROUP BY oi.order_id;
+SELECT * FROM v_order_revenue WHERE revenue > 50000;

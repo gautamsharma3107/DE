@@ -1,6 +1,8 @@
 // In-browser SQL playground. Runs real SQLite (sql.js, WebAssembly) on the practice database,
 // so lessons work offline and without installing anything.
 // Usage in a lesson:  <div class="sqlplay">SELECT * FROM employees;</div>
+// Practice-ladder boxes also carry data-check (base64 of the model answer), data-id and
+// optionally data-ordered="1": Run then compares the learner's result with the answer's.
 (function () {
   "use strict";
   var boxes = document.querySelectorAll(".sqlplay");
@@ -31,6 +33,92 @@
     db = new SQL.Database();
     db.exec(window.PRACTICE_DB_SQL);
   }
+
+  // ---------- answer checker (practice ladders) ----------
+  var SOLVED_KEY = "sqlsolved";
+  function solvedMap() { try { return JSON.parse(localStorage.getItem(SOLVED_KEY)) || {}; } catch (e) { return {}; } }
+  function markSolved(id) { var m = solvedMap(); m[id] = 1; try { localStorage.setItem(SOLVED_KEY, JSON.stringify(m)); } catch (e) {} }
+  function b64(s) { try { return decodeURIComponent(escape(atob(s))); } catch (e) { return ""; } }
+  function norm(v) {
+    if (v === null || v === undefined) return "∅";
+    if (typeof v === "number") return String(Math.round(v * 100) / 100);
+    var n = Number(v);
+    if (String(v).trim() !== "" && !isNaN(n) && /^-?[\d.]+(e-?\d+)?$/i.test(String(v).trim())) return String(Math.round(n * 100) / 100);
+    return String(v);
+  }
+  function freshRun(sql) {
+    var d = new SQL.Database();
+    try { d.exec(window.PRACTICE_DB_SQL); var r = d.exec(sql); return r.length ? r[r.length - 1] : { columns: [], values: [] }; }
+    finally { d.close(); }
+  }
+  function compare(mine, want, ordered) {
+    if (mine.columns.length !== want.columns.length)
+      return "Expected " + want.columns.length + " column" + (want.columns.length === 1 ? "" : "s") + ", your result has " + mine.columns.length + ".";
+    if (mine.values.length !== want.values.length)
+      return "Expected " + want.values.length + " row" + (want.values.length === 1 ? "" : "s") + ", your result has " + mine.values.length + ".";
+    var a = mine.values.map(function (r) { return r.map(norm).join("\u0001"); });
+    var b = want.values.map(function (r) { return r.map(norm).join("\u0001"); });
+    if (!ordered) { a = a.slice().sort(); b = b.slice().sort(); }
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) {
+      if (ordered && a.slice().sort().join("|") === b.slice().sort().join("|")) return "Right rows, wrong order. Check your ORDER BY.";
+      var cellsort = function (rows) { return rows.map(function (r) { return r.map(norm).sort().join("\u0001"); }).sort().join("|"); };
+      if (cellsort(mine.values) === cellsort(want.values)) return "Right values, but the columns are in a different order. Match the order asked for.";
+      return "Same shape (" + want.values.length + " rows × " + want.columns.length + " cols) but some values differ.";
+    }
+    return "";
+  }
+  function freshExec(sql) {
+    var d = new SQL.Database();
+    try { d.exec(window.PRACTICE_DB_SQL); return d.exec(sql); } finally { d.close(); }
+  }
+  function check(box, out, results) {
+    var sol = b64(box.getAttribute("data-check")), id = box.getAttribute("data-id");
+    var verdict = h("div", "sp-verdict");
+    var mine = results.length ? results[results.length - 1] : { columns: [], values: [] }, want;
+    try { want = freshRun(sol); } catch (e) { return; }
+    var why = compare(mine, want, box.getAttribute("data-ordered") === "1");
+    if (!why) {
+      verdict.className += " ok"; verdict.textContent = "✅ Correct! Your result matches the expected answer.";
+      if (id) { markSolved(id); box.classList.add("solved"); updateLadders(); }
+    } else {
+      verdict.className += " no"; verdict.appendChild(h("span", "", "🤔 Not yet. " + why + " "));
+      var show = h("button", "sp-show", "Show expected output");
+      show.onclick = function () { var x = h("div", "sp-expected"); x.appendChild(h("div", "sp-info", "Expected output:")); var w = document.createElement("div"); renderResults(w, [want], 0); x.appendChild(w); show.replaceWith(x); };
+      verdict.appendChild(show);
+    }
+    out.insertBefore(verdict, out.firstChild);
+  }
+  function updateLadders() {
+    var m = solvedMap();
+    document.querySelectorAll(".ladder").forEach(function (lad) {
+      var boxes = lad.querySelectorAll(".sqlplay[data-id]"), n = 0;
+      boxes.forEach(function (b) { if (m[b.getAttribute("data-id")]) { n++; b.classList.add("solved"); } });
+      var bar = lad.querySelector(".ladder-bar");
+      if (!bar) {
+        bar = h("div", "ladder-bar");
+        bar.innerHTML = "<span class='ladder-label'></span><span class='ladder-track'><i></i></span>";
+        lad.insertBefore(bar, lad.firstChild);
+      }
+      bar.querySelector(".ladder-label").textContent = (n === boxes.length ? "🏆 " : "🪜 ") + n + " / " + boxes.length + " tickets solved";
+      bar.querySelector("i").style.width = (boxes.length ? 100 * n / boxes.length : 0) + "%";
+    });
+  }
+  (function css() {
+    var st = document.createElement("style");
+    st.textContent =
+      ".sp-verdict{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:600}" +
+      ".sp-verdict.ok{background:var(--success-soft);color:var(--success);border:1px solid color-mix(in srgb,var(--success) 35%,transparent)}" +
+      ".sp-verdict.no{background:var(--warn);color:var(--warn-ink);border:1px solid color-mix(in srgb,var(--warn-border) 45%,transparent)}" +
+      ".sp-verdict .sp-show{margin-left:6px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:3px 10px;cursor:pointer;font:600 12.5px var(--font)}" +
+      ".sp-expected{margin-top:8px;font-weight:400}" +
+      ".sqlplay[data-check]::after{content:'Auto-checked';position:absolute;top:10px;right:14px;font:700 11px var(--font);letter-spacing:.04em;color:var(--muted)}" +
+      ".sqlplay[data-check]{position:relative}.sqlplay.solved[data-check]::after{content:'✓ Solved';color:var(--success)}" +
+      ".ladder-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin:8px 0 16px;border:1px solid var(--border);border-radius:14px;background:var(--panel-2);position:sticky;top:calc(var(--topbar-h,56px) + 8px);z-index:5}" +
+      ".ladder-label{font-weight:700;font-size:14px}.ladder-track{flex:1;min-width:120px;height:8px;border-radius:99px;background:var(--border);overflow:hidden}" +
+      ".ladder-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#16a34a,#0d9488);transition:width .4s}";
+    document.head.appendChild(st);
+  })();
+  updateLadders();
 
   function h(tag, cls, text) {
     var e = document.createElement(tag);
@@ -70,8 +158,9 @@
     var run = h("button", "sp-run", "▶ Run"), reset = h("button", "", "↺ Original query"), resetDbBtn = h("button", "", "Reset database");
     run.title = "Ctrl+Enter";
     resetDbBtn.title = "Undo any INSERT/UPDATE/DELETE you ran";
-    bar.appendChild(run); bar.appendChild(reset); bar.appendChild(resetDbBtn);
-    bar.appendChild(h("span", "sp-hint", "Edit the query and press Run (Ctrl+Enter)"));
+    bar.appendChild(run); bar.appendChild(reset);
+    if (!box.hasAttribute("data-check")) bar.appendChild(resetDbBtn);
+    bar.appendChild(h("span", "sp-hint", box.hasAttribute("data-check") ? "Run checks your answer (fresh data every run)" : "Edit the query and press Run (Ctrl+Enter)"));
     var out = h("div", "sp-out");
     box.appendChild(ta); box.appendChild(bar); box.appendChild(out);
 
@@ -79,8 +168,11 @@
       out.innerHTML = "<div class='sp-info'>Loading SQL engine…</div>";
       ready().then(function () {
         var t0 = performance.now();
-        try { renderResults(out, db.exec(ta.value), Math.round(performance.now() - t0)); }
-        catch (e) { out.innerHTML = ""; out.appendChild(h("div", "sp-error", "Error: " + e.message)); }
+        // Auto-checked tickets run on a fresh copy of the practice data, so DDL/DML tickets can be re-run.
+        var checked = box.hasAttribute("data-check"), res;
+        try { res = checked ? freshExec(ta.value) : db.exec(ta.value); renderResults(out, res, Math.round(performance.now() - t0)); }
+        catch (e) { out.innerHTML = ""; out.appendChild(h("div", "sp-error", "Error: " + e.message)); return; }
+        if (checked) check(box, out, res);
       }).catch(function () { out.innerHTML = ""; out.appendChild(h("div", "sp-error", "Couldn't load the SQL engine.")); });
     }
     run.onclick = exec;

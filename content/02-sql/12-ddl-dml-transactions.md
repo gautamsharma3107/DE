@@ -14,6 +14,15 @@ So far we've only **read** data. Data engineers also **build tables** and **load
 **By the end you can:** create tables with constraints, insert/update/delete safely, write an upsert with MERGE, and use transactions to protect your data.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 Building ShopKart's first warehouse table"
+    Up to now you've only read data. **Priya** (Head of Engineering) gives you write access:
+
+    > "We're launching a coupons feature. Create the table, load a few coupons, fix a typo, delete an expired one, and don't break anything. Every change goes in a transaction."
+
+    These tickets change data, so each ticket's editor runs on a fresh copy of the practice database every time you press Run. Each one ends with a `SELECT` so the checker can see what you built.
+<!-- story:end -->
+
 <div class="dg">
 <div class="dg-row">
 <span class="bx c-blue"><b>DDL</b><small>shapes the container<br>CREATE · ALTER · DROP</small></span>
@@ -396,6 +405,184 @@ WHERE id NOT IN (SELECT keep_id FROM (SELECT MIN(id) AS keep_id FROM Person GROU
 ```
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Create the coupons table <span class="tag easy">Easy</span>
+
+**Priya (Engineering):** Create `coupons(code TEXT PRIMARY KEY, pct_off INTEGER NOT NULL, expires DATE)`, insert `('NEWYEAR', 10, '2025-01-31')`, then `SELECT * FROM coupons`.
+
+<div class="sqlplay" data-check="Q1JFQVRFIFRBQkxFIGNvdXBvbnMgKGNvZGUgVEVYVCBQUklNQVJZIEtFWSwgcGN0X29mZiBJTlRFR0VSIE5PVCBOVUxMLCBleHBpcmVzIERBVEUpOwpJTlNFUlQgSU5UTyBjb3Vwb25zIFZBTFVFUyAoJ05FV1lFQVInLCAxMCwgJzIwMjUtMDEtMzEnKTsKU0VMRUNUICogRlJPTSBjb3Vwb25zOw==" data-id="12-ddl-dml-transactions/1">CREATE TABLE coupons (
+  ...
+);
+INSERT INTO coupons VALUES ('NEWYEAR', 10, '2025-01-31');
+SELECT * FROM coupons;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+CREATE TABLE coupons (code TEXT PRIMARY KEY, pct_off INTEGER NOT NULL, expires DATE);
+INSERT INTO coupons VALUES ('NEWYEAR', 10, '2025-01-31');
+SELECT * FROM coupons;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Give Gautam a department <span class="tag easy">Easy</span>
+
+**Neha (HR):** The new hire (emp_id 10) joins the Data department (dept_id 2). Update the row, then `SELECT emp_id, first_name, dept_id FROM employees WHERE emp_id = 10`.
+
+<div class="sqlplay" data-check="VVBEQVRFIGVtcGxveWVlcyBTRVQgZGVwdF9pZCA9IDIgV0hFUkUgZW1wX2lkID0gMTA7ClNFTEVDVCBlbXBfaWQsIGZpcnN0X25hbWUsIGRlcHRfaWQgRlJPTSBlbXBsb3llZXMgV0hFUkUgZW1wX2lkID0gMTA7" data-id="12-ddl-dml-transactions/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+UPDATE employees SET dept_id = 2 WHERE emp_id = 10;
+SELECT emp_id, first_name, dept_id FROM employees WHERE emp_id = 10;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Remove the webcam <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** The Webcam never sold. Delete it, then `SELECT product_name FROM products`.
+
+<div class="sqlplay" data-check="REVMRVRFIEZST00gcHJvZHVjdHMgV0hFUkUgcHJvZHVjdF9uYW1lID0gJ1dlYmNhbSc7ClNFTEVDVCBwcm9kdWN0X25hbWUgRlJPTSBwcm9kdWN0czs=" data-id="12-ddl-dml-transactions/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+DELETE FROM products WHERE product_name = 'Webcam';
+SELECT product_name FROM products;
+```
+
+Returns 5 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. 10% raise for Sales <span class="tag medium">Medium</span>
+
+**Neha (HR):** Give everyone in department 3 a 10% raise, then return `first_name`, `salary` for department 3.
+
+<div class="sqlplay" data-check="VVBEQVRFIGVtcGxveWVlcyBTRVQgc2FsYXJ5ID0gc2FsYXJ5ICogMS4xMCBXSEVSRSBkZXB0X2lkID0gMzsKU0VMRUNUIGZpcnN0X25hbWUsIHNhbGFyeSBGUk9NIGVtcGxveWVlcyBXSEVSRSBkZXB0X2lkID0gMzs=" data-id="12-ddl-dml-transactions/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+UPDATE employees SET salary = salary * 1.10 WHERE dept_id = 3;
+SELECT first_name, salary FROM employees WHERE dept_id = 3;
+```
+
+Returns 3 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Load from a query <span class="tag medium">Medium</span>
+
+**Asha (Data lead):** Create `vip_customers(customer_id INTEGER, name TEXT)` and fill it with an `INSERT … SELECT` of customers in segment `Corporate`. Then select everything from it.
+
+<div class="sqlplay" data-check="Q1JFQVRFIFRBQkxFIHZpcF9jdXN0b21lcnMgKGN1c3RvbWVyX2lkIElOVEVHRVIsIG5hbWUgVEVYVCk7CklOU0VSVCBJTlRPIHZpcF9jdXN0b21lcnMgKGN1c3RvbWVyX2lkLCBuYW1lKQpTRUxFQ1QgY3VzdG9tZXJfaWQsIG5hbWUgRlJPTSBjdXN0b21lcnMgV0hFUkUgc2VnbWVudCA9ICdDb3Jwb3JhdGUnOwpTRUxFQ1QgKiBGUk9NIHZpcF9jdXN0b21lcnM7" data-id="12-ddl-dml-transactions/5">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+CREATE TABLE vip_customers (customer_id INTEGER, name TEXT);
+INSERT INTO vip_customers (customer_id, name)
+SELECT customer_id, name FROM customers WHERE segment = 'Corporate';
+SELECT * FROM vip_customers;
+```
+
+Returns 2 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Upsert a product <span class="tag medium">Medium</span>
+
+**Arjun (Sales):** Monitor's price changed to 11000 and a new product `(7, 'Headset', 'Accessories', 2500)` arrived. Do both in one `INSERT … ON CONFLICT(product_id) DO UPDATE`, then `SELECT * FROM products`.
+
+<div class="sqlplay" data-check="SU5TRVJUIElOVE8gcHJvZHVjdHMgVkFMVUVTICgyLCAnTW9uaXRvcicsICdFbGVjdHJvbmljcycsIDExMDAwKSwgKDcsICdIZWFkc2V0JywgJ0FjY2Vzc29yaWVzJywgMjUwMCkKT04gQ09ORkxJQ1QocHJvZHVjdF9pZCkgRE8gVVBEQVRFIFNFVCB1bml0X3ByaWNlID0gZXhjbHVkZWQudW5pdF9wcmljZTsKU0VMRUNUICogRlJPTSBwcm9kdWN0czs=" data-id="12-ddl-dml-transactions/6">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+INSERT INTO products VALUES (2, 'Monitor', 'Electronics', 11000), (7, 'Headset', 'Accessories', 2500)
+ON CONFLICT(product_id) DO UPDATE SET unit_price = excluded.unit_price;
+SELECT * FROM products;
+```
+
+Returns 7 rows. In the Fabric Warehouse you'd write the same upsert as `MERGE INTO products AS t USING staging AS s ON t.product_id = s.product_id WHEN MATCHED THEN UPDATE … WHEN NOT MATCHED THEN INSERT …`.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. Roll it back <span class="tag hard">Hard</span>
+
+**Priya (Engineering):** Start a transaction, delete **all** orders, realise your mistake and `ROLLBACK`. Then `SELECT COUNT(*) AS orders FROM orders` should still be 12.
+
+<div class="sqlplay" data-check="QkVHSU47CkRFTEVURSBGUk9NIG9yZGVyczsKUk9MTEJBQ0s7ClNFTEVDVCBDT1VOVCgqKSBBUyBvcmRlcnMgRlJPTSBvcmRlcnM7" data-id="12-ddl-dml-transactions/7">BEGIN;
+DELETE FROM orders;
+-- oops!
+SELECT COUNT(*) AS orders FROM orders;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+BEGIN;
+DELETE FROM orders;
+ROLLBACK;
+SELECT COUNT(*) AS orders FROM orders;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 8. A reporting view <span class="tag hard">Hard</span>
+
+**Finance:** Create a view `v_order_revenue` with `order_id` and `revenue` per order, then select the orders whose revenue is over 50000.
+
+<div class="sqlplay" data-check="Q1JFQVRFIFZJRVcgdl9vcmRlcl9yZXZlbnVlIEFTClNFTEVDVCBvaS5vcmRlcl9pZCwgU1VNKG9pLnF1YW50aXR5ICogcC51bml0X3ByaWNlKSBBUyByZXZlbnVlCkZST00gb3JkZXJfaXRlbXMgb2kgSk9JTiBwcm9kdWN0cyBwIE9OIHAucHJvZHVjdF9pZCA9IG9pLnByb2R1Y3RfaWQKR1JPVVAgQlkgb2kub3JkZXJfaWQ7ClNFTEVDVCAqIEZST00gdl9vcmRlcl9yZXZlbnVlIFdIRVJFIHJldmVudWUgPiA1MDAwMDs=" data-id="12-ddl-dml-transactions/8">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+CREATE VIEW v_order_revenue AS
+SELECT oi.order_id, SUM(oi.quantity * p.unit_price) AS revenue
+FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+GROUP BY oi.order_id;
+SELECT * FROM v_order_revenue WHERE revenue > 50000;
+```
+
+Returns 4 rows.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 

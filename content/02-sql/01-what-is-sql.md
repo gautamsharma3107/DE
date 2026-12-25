@@ -14,6 +14,15 @@ time: 30 min
 **By the end you can:** explain tables, rows, columns and keys, name the kinds of SQL statements, and run your first query in the built-in editor.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 Day 1 at ShopKart"
+    You've just joined **ShopKart**, a small Indian online store that sells laptops, monitors, chairs and accessories to shops and families. Your manager **Asha Iyer** (Data team lead) hands you a laptop and says:
+
+    > "Everything we know about our business sits in six tables: departments, employees, customers, products, orders and order_items. Before you build any pipeline, get to know them. Just look around today."
+
+    By the end of this lesson you'll be able to open every table and answer Asha's first questions. Fun fact: employee #10 in the database, **Gautam Sharma**, is the new hire with no department yet. That's you.
+<!-- story:end -->
+
 ## Databases and tables
 
 A **database** holds **tables**. A table is like a spreadsheet:
@@ -207,6 +216,106 @@ Misspelt table or column names stop the query at the *parse* step. Read the erro
 **✅ Right:** The column is called `first_name`.
 
 <div class="sqlplay">SELECT first_name FROM employees;</div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Meet the team <span class="tag easy">Easy</span>
+
+**Asha (Data lead):** Show every row and every column of the `employees` table.
+
+<div class="sqlplay" data-check="U0VMRUNUICogRlJPTSBlbXBsb3llZXM7" data-id="01-what-is-sql/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT * FROM employees;
+```
+
+Returns 10 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. What do we sell? <span class="tag easy">Easy</span>
+
+**Asha (Data lead):** Show all columns of the `products` table.
+
+<div class="sqlplay" data-check="U0VMRUNUICogRlJPTSBwcm9kdWN0czs=" data-id="01-what-is-sql/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT * FROM products;
+```
+
+Returns 6 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Find yourself <span class="tag easy">Easy</span>
+
+**Asha (Data lead):** Show the row for employee id 10 (that's you!).
+
+<div class="sqlplay" data-check="U0VMRUNUICogRlJPTSBlbXBsb3llZXMgV0hFUkUgZW1wX2lkID0gMTA7" data-id="01-what-is-sql/3">SELECT * FROM employees WHERE emp_id = ;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT * FROM employees WHERE emp_id = 10;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. How big is each table? <span class="tag medium">Medium</span>
+
+**Asha (Data lead):** How many rows are in `orders`? Return one number.
+
+<div class="sqlplay" data-check="U0VMRUNUIENPVU5UKCopIEZST00gb3JkZXJzOw==" data-id="01-what-is-sql/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT COUNT(*) FROM orders;
+```
+
+Returns 1 row. `COUNT(*)` counts rows. You'll meet it properly in the GROUP BY lesson.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. List the tables <span class="tag medium">Medium</span>
+
+**Priya (Head of Engineering):** SQLite keeps a catalogue of its own tables in `sqlite_master`. List the `name` of every table (rows where `type = 'table'`).
+
+<div class="sqlplay" data-check="U0VMRUNUIG5hbWUgRlJPTSBzcWxpdGVfbWFzdGVyIFdIRVJFIHR5cGUgPSAndGFibGUnOw==" data-id="01-what-is-sql/5">SELECT name FROM sqlite_master WHERE type = ;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT name FROM sqlite_master WHERE type = 'table';
+```
+
+Returns 6 rows. Every database has a catalogue like this. In SQL Server and the Fabric Warehouse it's `INFORMATION_SCHEMA.TABLES` or `sys.tables`.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 

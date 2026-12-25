@@ -14,6 +14,15 @@ time: 75 min
 **By the end you can:** pick a grain, design fact and dimension tables, use surrogate keys and a date dimension, and handle changing dimensions with SCD types 1 and 2.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 ShopKart's first star schema"
+    Power BI is slow and confusing on the raw tables. **Asha** draws a star on the whiteboard:
+
+    > "One fact table in the middle with the numbers: quantity and revenue per order line. Dimensions around it: customer, product, date. Build it from the source tables, then answer the founders' questions from the star only."
+
+    These tickets build the star with CTEs (exactly what you'd write as views or dbt models in Fabric), then query it.
+<!-- story:end -->
+
 ## Facts and dimensions
 
 Think of any business question: "**Revenue** by **product category** by **month** in **Mumbai**."
@@ -396,6 +405,184 @@ SELECT segment, product_name, revenue FROM ranked WHERE rnk = 1;
 (a) Type 1 (overwrite). (b) Type 2 (new row, keep history). (c) Type 0 (never changes).
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. The product dimension <span class="tag easy">Easy</span>
+
+**Asha (Data lead):** Build `dim_product`: `product_key` (= product_id), `product_name`, `category`. Select it.
+
+<div class="sqlplay" data-check="U0VMRUNUIHByb2R1Y3RfaWQgQVMgcHJvZHVjdF9rZXksIHByb2R1Y3RfbmFtZSwgY2F0ZWdvcnkgRlJPTSBwcm9kdWN0czs=" data-id="15-star-schema-facts-dimensions/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT product_id AS product_key, product_name, category FROM products;
+```
+
+Returns 6 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. The fact table <span class="tag easy">Easy</span>
+
+**Asha (Data lead):** Build `fact_sales` at the grain "one row per order line": `order_id`, `customer_id`, `product_id`, `order_date`, `quantity`, `revenue` (quantity × unit_price). Only non-cancelled orders.
+
+<div class="sqlplay" data-check="U0VMRUNUIG8ub3JkZXJfaWQsIG8uY3VzdG9tZXJfaWQsIG9pLnByb2R1Y3RfaWQsIG8ub3JkZXJfZGF0ZSwgb2kucXVhbnRpdHksCiAgICAgICBvaS5xdWFudGl0eSAqIHAudW5pdF9wcmljZSBBUyByZXZlbnVlCkZST00gb3JkZXJzIG8KSk9JTiBvcmRlcl9pdGVtcyBvaSBPTiBvaS5vcmRlcl9pZCA9IG8ub3JkZXJfaWQKSk9JTiBwcm9kdWN0cyBwICAgICBPTiBwLnByb2R1Y3RfaWQgPSBvaS5wcm9kdWN0X2lkCldIRVJFIG8uc3RhdHVzIDw+ICdjYW5jZWxsZWQnOw==" data-id="15-star-schema-facts-dimensions/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT o.order_id, o.customer_id, oi.product_id, o.order_date, oi.quantity,
+       oi.quantity * p.unit_price AS revenue
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p     ON p.product_id = oi.product_id
+WHERE o.status <> 'cancelled';
+```
+
+Returns 17 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. A date dimension <span class="tag medium">Medium</span>
+
+**Finance:** Build `dim_date` for the order dates: `date_key` as an integer like `20240103`, `date`, `year`, `month`, `month_name` (Jan, Feb…). One row per distinct order date.
+
+<div class="sqlplay" data-check="U0VMRUNUIERJU1RJTkNUIENBU1Qoc3RyZnRpbWUoJyVZJW0lZCcsIG9yZGVyX2RhdGUpIEFTIElOVEVHRVIpIEFTIGRhdGVfa2V5LAogICAgICAgb3JkZXJfZGF0ZSBBUyBkYXRlLAogICAgICAgQ0FTVChzdHJmdGltZSgnJVknLCBvcmRlcl9kYXRlKSBBUyBJTlRFR0VSKSBBUyB5ZWFyLAogICAgICAgQ0FTVChzdHJmdGltZSgnJW0nLCBvcmRlcl9kYXRlKSBBUyBJTlRFR0VSKSBBUyBtb250aCwKICAgICAgIENBU0Ugc3RyZnRpbWUoJyVtJywgb3JkZXJfZGF0ZSkgV0hFTiAnMDEnIFRIRU4gJ0phbicgV0hFTiAnMDInIFRIRU4gJ0ZlYicKICAgICAgICAgICAgV0hFTiAnMDMnIFRIRU4gJ01hcicgV0hFTiAnMDQnIFRIRU4gJ0FwcicgRU5EIEFTIG1vbnRoX25hbWUKRlJPTSBvcmRlcnM7" data-id="15-star-schema-facts-dimensions/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT DISTINCT CAST(strftime('%Y%m%d', order_date) AS INTEGER) AS date_key,
+       order_date AS date,
+       CAST(strftime('%Y', order_date) AS INTEGER) AS year,
+       CAST(strftime('%m', order_date) AS INTEGER) AS month,
+       CASE strftime('%m', order_date) WHEN '01' THEN 'Jan' WHEN '02' THEN 'Feb'
+            WHEN '03' THEN 'Mar' WHEN '04' THEN 'Apr' END AS month_name
+FROM orders;
+```
+
+Returns 12 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Revenue by category (star query) <span class="tag medium">Medium</span>
+
+**Arjun (Sales):** Using the fact and product dimension as CTEs, return `category` and total `revenue`.
+
+<div class="sqlplay" data-check="V0lUSCBmYWN0X3NhbGVzIEFTICgKICBTRUxFQ1Qgb2kucHJvZHVjdF9pZCwgb2kucXVhbnRpdHkgKiBwLnVuaXRfcHJpY2UgQVMgcmV2ZW51ZQogIEZST00gb3JkZXJzIG8KICBKT0lOIG9yZGVyX2l0ZW1zIG9pIE9OIG9pLm9yZGVyX2lkID0gby5vcmRlcl9pZAogIEpPSU4gcHJvZHVjdHMgcCBPTiBwLnByb2R1Y3RfaWQgPSBvaS5wcm9kdWN0X2lkCiAgV0hFUkUgby5zdGF0dXMgPD4gJ2NhbmNlbGxlZCcKKSwKZGltX3Byb2R1Y3QgQVMgKFNFTEVDVCBwcm9kdWN0X2lkLCBjYXRlZ29yeSBGUk9NIHByb2R1Y3RzKQpTRUxFQ1QgZC5jYXRlZ29yeSwgU1VNKGYucmV2ZW51ZSkgQVMgcmV2ZW51ZQpGUk9NIGZhY3Rfc2FsZXMgZiBKT0lOIGRpbV9wcm9kdWN0IGQgT04gZC5wcm9kdWN0X2lkID0gZi5wcm9kdWN0X2lkCkdST1VQIEJZIGQuY2F0ZWdvcnk7" data-id="15-star-schema-facts-dimensions/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH fact_sales AS (
+  SELECT oi.product_id, oi.quantity * p.unit_price AS revenue
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  JOIN products p ON p.product_id = oi.product_id
+  WHERE o.status <> 'cancelled'
+),
+dim_product AS (SELECT product_id, category FROM products)
+SELECT d.category, SUM(f.revenue) AS revenue
+FROM fact_sales f JOIN dim_product d ON d.product_id = f.product_id
+GROUP BY d.category;
+```
+
+Returns 3 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Revenue by segment and month <span class="tag medium">Medium</span>
+
+**Finance:** Revenue per customer `segment` per month (`strftime('%Y-%m', order_date)` as `month`), non-cancelled orders.
+
+<div class="sqlplay" data-check="U0VMRUNUIGMuc2VnbWVudCwgc3RyZnRpbWUoJyVZLSVtJywgby5vcmRlcl9kYXRlKSBBUyBtb250aCwKICAgICAgIFNVTShvaS5xdWFudGl0eSAqIHAudW5pdF9wcmljZSkgQVMgcmV2ZW51ZQpGUk9NIG9yZGVycyBvCkpPSU4gY3VzdG9tZXJzIGMgICAgT04gYy5jdXN0b21lcl9pZCA9IG8uY3VzdG9tZXJfaWQKSk9JTiBvcmRlcl9pdGVtcyBvaSBPTiBvaS5vcmRlcl9pZCA9IG8ub3JkZXJfaWQKSk9JTiBwcm9kdWN0cyBwICAgICBPTiBwLnByb2R1Y3RfaWQgPSBvaS5wcm9kdWN0X2lkCldIRVJFIG8uc3RhdHVzIDw+ICdjYW5jZWxsZWQnCkdST1VQIEJZIGMuc2VnbWVudCwgbW9udGg7" data-id="15-star-schema-facts-dimensions/5">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT c.segment, strftime('%Y-%m', o.order_date) AS month,
+       SUM(oi.quantity * p.unit_price) AS revenue
+FROM orders o
+JOIN customers c    ON c.customer_id = o.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p     ON p.product_id = oi.product_id
+WHERE o.status <> 'cancelled'
+GROUP BY c.segment, month;
+```
+
+Returns 9 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Surrogate keys <span class="tag hard">Hard</span>
+
+**Asha (Data lead):** Build `dim_customer` with a surrogate key `customer_sk` = `ROW_NUMBER()` ordered by `customer_id`, plus `customer_id` (the business key), `name`, `segment`.
+
+<div class="sqlplay" data-check="U0VMRUNUIFJPV19OVU1CRVIoKSBPVkVSIChPUkRFUiBCWSBjdXN0b21lcl9pZCkgQVMgY3VzdG9tZXJfc2ssCiAgICAgICBjdXN0b21lcl9pZCwgbmFtZSwgc2VnbWVudApGUk9NIGN1c3RvbWVyczs=" data-id="15-star-schema-facts-dimensions/6">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT ROW_NUMBER() OVER (ORDER BY customer_id) AS customer_sk,
+       customer_id, name, segment
+FROM customers;
+```
+
+Returns 8 rows. In the Fabric Warehouse you'd use an `IDENTITY` column (BIGINT) instead; in a Lakehouse, `ROW_NUMBER` or a hash of the business key.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. SCD Type 2 lookup <span class="tag hard">Hard</span>
+
+**Finance:** The CTE is an SCD2 customer dimension: Anil Traders moved from Mumbai to Pune on 2024-03-01. Join each of customer 1's orders to the version of the customer that was valid on the order date. Return `order_id`, `order_date`, `city`.
+
+<div class="sqlplay" data-check="V0lUSCBkaW1fY3VzdG9tZXIoY3VzdG9tZXJfaWQsIGNpdHksIHZhbGlkX2Zyb20sIHZhbGlkX3RvKSBBUyAoCiAgVkFMVUVTICgxLCAnTXVtYmFpJywgJzIwMjMtMDEtMDUnLCAnMjAyNC0wMy0wMScpLAogICAgICAgICAoMSwgJ1B1bmUnLCAgICcyMDI0LTAzLTAxJywgJzk5OTktMTItMzEnKQopClNFTEVDVCBvLm9yZGVyX2lkLCBvLm9yZGVyX2RhdGUsIGQuY2l0eQpGUk9NIG9yZGVycyBvCkpPSU4gZGltX2N1c3RvbWVyIGQKICBPTiBkLmN1c3RvbWVyX2lkID0gby5jdXN0b21lcl9pZAogQU5EIG8ub3JkZXJfZGF0ZSA+PSBkLnZhbGlkX2Zyb20gQU5EIG8ub3JkZXJfZGF0ZSA8IGQudmFsaWRfdG87" data-id="15-star-schema-facts-dimensions/7">WITH dim_customer(customer_id, city, valid_from, valid_to) AS (
+  VALUES (1, 'Mumbai', '2023-01-05', '2024-03-01'),
+         (1, 'Pune',   '2024-03-01', '9999-12-31')
+)
+SELECT ...</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH dim_customer(customer_id, city, valid_from, valid_to) AS (
+  VALUES (1, 'Mumbai', '2023-01-05', '2024-03-01'),
+         (1, 'Pune',   '2024-03-01', '9999-12-31')
+)
+SELECT o.order_id, o.order_date, d.city
+FROM orders o
+JOIN dim_customer d
+  ON d.customer_id = o.customer_id
+ AND o.order_date >= d.valid_from AND o.order_date < d.valid_to;
+```
+
+Returns 3 rows. Orders 101 and 103 land in Mumbai, order 110 in Pune: history is preserved, which is the whole point of SCD2.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 
