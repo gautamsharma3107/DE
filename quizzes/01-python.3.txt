@@ -41,6 +41,13 @@ Q: Sorting a list with `sorted()` costs about:
 - O(n²)
 = Python's Timsort is O(n log n) in general.
 
+Q: A duplicate check compares every pair of orders. Data grows from 1,000 to 2,000 orders. Roughly how much slower does it get?
+- About the same
+- About 2× slower
++ About 4× slower
+- About 8× slower
+= Checking every pair is O(n²): doubling n multiplies the work by 2² = 4. A `seen` set makes it O(n), so only about 2× slower.
+
 # 18-arrays-and-hashing
 Q: In Two Sum, what does the hash map remember?
 - Every pair of numbers seen so far and their sums
@@ -76,6 +83,13 @@ Q: What's a good question to ask when your solution has a nested loop?
 - "Can I use recursion instead?"
 - "Should I print more?"
 = Replacing a search with an O(1) lookup is the most common optimisation.
+
+Q: Meera asks many "total sales from hour i to hour j" questions on the same day. What makes each answer O(1)?
+- Sorting the hourly list first
++ Building a prefix-sum list once, then `prefix[j + 1] - prefix[i]`
+- A sliding window of size j - i
+- A set of the hourly values
+= Prefix sums pay O(n) once; after that, any range total is a single subtraction.
 
 # 19-linked-lists
 Q: What is the cost of reading the 1000th item in a singly linked list?
@@ -113,6 +127,13 @@ Q: To reverse a linked list in place, what do you track?
 - The length
 = For each node: save next, point `curr.next` at `prev`, then step `prev` and `curr` forward.
 
+Q: Why put a dummy node in front of the head when deleting from a linked list?
+- It makes the list doubly linked
++ Every real node then has a previous node, so deleting the first one isn't a special case
+- Python requires a sentinel node
+- It speeds up the search to O(1)
+= With `dummy.next = head`, the same `prev.next = prev.next.next` line works everywhere, and you return `dummy.next`.
+
 # 20-stacks-and-queues
 Q: A stack works as:
 + LIFO: last in, first out
@@ -149,6 +170,13 @@ Q: BFS on a graph uses which structure?
 - A set only
 = BFS visits nodes in the order they were found, level by level: first in, first out.
 
+Q: Why use `collections.deque` instead of a list for the drive-through queue?
+- A deque keeps its items sorted
++ `popleft()` is O(1) on a deque, while `list.pop(0)` shifts every remaining item
+- Lists can't hold strings like car plates
+- A deque removes duplicate cars
+= Removing from the front of a list is O(n). A deque is built for adding and removing at both ends.
+
 # 21-recursion-and-backtracking
 Q: What two parts does every recursive function need?
 - A loop that counts down and a global variable for the result
@@ -184,6 +212,13 @@ Q: In a subsets problem, why append `path[:]` (a copy) to results instead of `pa
 - A list can't be appended to another list unless it's copied
 - Slicing sorts the path, so results come out in order
 = Every result would point to the same list otherwise.
+
+Q: In a backtracking search, what does the `chosen.pop()` after the recursive call do?
+- Ends the whole search early
++ Undoes the last choice so the next option can be tried from the same state
+- Removes duplicates from the results
+- Stops the recursion from going too deep
+= Choose, explore, un-choose: popping restores the state before trying the next item.
 
 # 22-sorting
 Q: Which sorts are O(n log n) in the typical case?
@@ -228,6 +263,13 @@ Q: When does counting sort beat comparison sorts?
 - When the list is already sorted
 = It counts occurrences instead of comparing, giving O(n + k).
 
+Q: Why can counting sort order a million 1-5 star ratings in O(n)?
+- It uses a faster comparison than `<`
++ It never compares items; it counts how many of each value exist, which works because the values are a small known range
+- It sorts in parallel on every CPU core
+- It only sorts the first thousand items
+= Comparison sorts can't beat n log n. Counting sort sidesteps comparisons when the value range is small.
+
 # 23-searching-binary-search
 Q: What does binary search need from the data?
 + It must be sorted (or the condition must flip once from false to true)
@@ -263,6 +305,13 @@ Q: Which Python module gives you ready-made binary search on sorted lists?
 - `itertools`
 - `functools`
 = `bisect_left` and `bisect_right` find insertion points in O(log n).
+
+Q: "Find the smallest van capacity that delivers everything in 3 trips." Why can you binary search on the capacity?
+- Because the boxes are sorted
++ Because if a capacity works, every bigger capacity works too: the yes/no answer flips only once
+- Because there are fewer than 1,000 possible capacities
+- Because each trip carries the same weight
+= Binary search on the answer needs a monotonic check: "too small … too small, works, works …". Then you search for the first "works".
 
 # 24-trees
 Q: In a binary search tree, where are smaller values stored?
@@ -307,6 +356,56 @@ Q: What is a trie used for?
 - Balancing a binary search tree
 = Each edge is a character, so words sharing a prefix share a path.
 
+Q: Which traversal rolls up sales from cafés to cities to regions, computing children before their parent?
+- Pre-order
+- Level-order (BFS)
++ Post-order
+- In-order
+= A parent's total needs its children's totals first: left/right (all children), then the node. That's post-order.
+
+# 24a-tries
+Q: You inserted only `"cappuccino"` into a trie. What do `search("cap")` and `startsWith("cap")` return?
+- True and True
++ False and True
+- False and False
+- True and False
+= The path c → a → p exists, so it's a valid prefix, but no word ends there, so `search` must say False.
+
+Q: What does a trie lookup for a prefix of length L cost, with n words stored?
+- O(n)
+- O(n · L)
++ O(L)
+- O(log n)
+= You walk one node per letter of the prefix, however many words are stored.
+
+Q: When is a plain `set` a better choice than a trie?
++ When you only ever ask "is this exact word stored?"
+- When you need autocomplete
+- When you need all words starting with a prefix
+- When words share long prefixes
+= A set answers exact matches in O(1) with less memory. Tries win when questions are about prefixes.
+
+Q: In the nested-dict trie, what does `node = node.setdefault(ch, {})` do?
+- Replaces the child for `ch` with an empty dict
++ Steps to the child for `ch`, creating an empty one first if it doesn't exist
+- Deletes the letter `ch` from the trie
+- Checks whether the word ends at `ch`
+= `setdefault` returns the existing value, or inserts and returns the default, so one line both creates and descends.
+
+Q: Autocomplete for `"car"` must return `car`, `caramel latte` and `cardamom tea`. What's the common bug?
+- Walking to the prefix node with a loop
++ Stopping the search at the first end-of-word marker instead of continuing below it
+- Sorting the children alphabetically
+- Using a stack instead of recursion
+= A word can be a prefix of longer words. Record the word at the marker and keep exploring its children.
+
+Q: Which real-world lookup is a longest-prefix match on a binary trie?
+- Finding a customer by email
++ Routing an IP address to the most specific network it belongs to
+- Sorting orders by time
+- Counting items in a basket
+= Routers match the IP's bits against network prefixes and pick the longest match, exactly like the IP mission.
+
 # 25-heaps
 Q: Python's `heapq` is which kind of heap?
 + A min-heap
@@ -342,6 +441,13 @@ Q: How do you use `heapq` as a max-heap for numbers?
 - Pass `reverse=True`
 - Sort the list first
 = Negating flips the order.
+
+Q: How do you keep the top 3 stores out of 10,000 without sorting them all?
+- A max-heap of all 10,000, then pop three times
++ A min-heap of size 3: push each store and pop the smallest when it grows past 3
+- Sort the first 3 and insert the rest with `bisect`
+- A stack that only keeps rising values
+= The min-heap's top is the weakest of your current top 3, so it's the one to drop. Cost O(n log k) instead of O(n log n).
 
 # 26-graphs
 Q: What's the usual way to store a graph in Python?
@@ -386,6 +492,56 @@ Q: Which algorithm finds shortest paths when edges have different (non-negative)
 - Topological sort
 = Dijkstra uses a min-heap to always expand the closest unvisited node.
 
+Q: In Kahn's algorithm for ordering pipeline jobs, how do you know there's a cycle?
+- A job has no dependencies
+- The queue is empty at the start
++ Fewer jobs got scheduled than exist, because some never reached zero unmet dependencies
+- Two jobs depend on the same job
+= Jobs in a cycle wait for each other forever, so they never enter the queue. That's why Airflow refuses DAGs with cycles.
+
+# 26a-union-find
+Q: Record A shares a phone with B, and B shares an email with C. A and C share nothing. Are A and C the same customer?
++ Yes, they're in one connected group through B
+- No, they share no field directly
+- Only if their names match
+- It depends on the order the links arrive
+= Union-Find groups everything connected by any chain of links, which is how identity resolution works.
+
+Q: How do you check whether two items are in the same group?
+- `parent[a] == parent[b]`
++ `find(a) == find(b)`
+- `a in parent[b]`
+- `size[a] == size[b]`
+= Two items can have different parents but the same leader. Always compare the leaders.
+
+Q: `union(a, b)` returns False. What does that tell you?
+- The union failed because of an error
++ a and b were already connected, so this link would create a cycle
+- One of them isn't in the structure
+- Both groups were the same size
+= Kruskal's algorithm uses exactly this to skip links that would close a loop.
+
+Q: What do path compression and union by size achieve together?
+- They let you remove links cheaply
+- They store the path between two items
++ They keep trees so shallow that each operation is effectively constant time
+- They sort the groups by size
+= With both, m operations cost O(m · α(n)), and α(n) is at most 4 for any realistic n.
+
+Q: You need the actual route between two warehouses, not just whether they're connected. Which tool fits?
+- Union-Find
++ BFS or DFS
+- A heap
+- A trie
+= Union-Find only knows whether two items are connected, not how. BFS gives the path (and the fewest hops).
+
+Q: In Mission 2, why record the first record that owned each phone or email instead of comparing every pair of records?
+- Pairs can't be compared in Python
++ It turns an O(n²) comparison into a single O(n) pass
+- It removes records without a phone
+- It sorts the records by email
+= When a value is seen again, union with its first owner. One pass handles millions of records.
+
 # 27-greedy
 Q: What does a greedy algorithm do?
 - Tries every combination and keeps the best one it finds
@@ -421,6 +577,13 @@ Q: The typical shape of a greedy solution is:
 - Two nested loops
 - BFS
 = Most greedy solutions are O(n log n) because of the sort.
+
+Q: To fit the most supplier meetings in one room, which greedy rule is proven optimal?
+- Pick the shortest meeting first
+- Pick the meeting that starts earliest
++ Pick the meeting that ends earliest, then the next one that starts after it
+- Pick the meeting that overlaps the fewest others
+= Finishing earliest leaves the most time for everything after it. The other rules have counter-examples.
 
 # 28-dynamic-programming
 Q: When does dynamic programming help?
@@ -458,6 +621,13 @@ Q: Longest Common Subsequence of two strings uses which kind of table?
 - No table
 = `dp[i][j]` = LCS of the first i chars of A and the first j chars of B.
 
+Q: In the 0/1 knapsack with a 1-D table, why loop the budget from high to low for each item?
+- It's faster than looping upwards
++ So each item can be used at most once; looping upwards would let one item be added again
+- Because prices are sorted from high to low
+- To find the cheapest combo instead of the best
+= Going downwards, `best[b - w]` still holds values from before this item was considered.
+
 # 28a-problem-solving-strategies
 Q: What does U-M-P-I-R-E stand for?
 - Upload, Merge, Push, Install, Run, Exit
@@ -493,6 +663,13 @@ Q: How should every answer end?
 - With a list of libraries
 - By rewriting it in another language
 = Stating Big-O is expected in every coding interview.
+
+Q: You wrote a fast O(n) solution and a slow brute force. What's the best use of the brute force?
+- Delete it; it's too slow to matter
+- Submit it instead, since it's simpler
++ Keep it as a checker and compare both on many small random inputs
+- Use it only for inputs bigger than 1,000
+= Comparing a fast solution with a simple, obviously correct one on random data catches edge-case bugs quickly.
 
 # 28b-patterns-arrays-and-strings
 Q: "Find the longest contiguous subarray with sum ≤ k (all positive numbers)." Which pattern?
@@ -537,6 +714,13 @@ Q: What should you name before writing code?
 - The file and function names for the solution
 = Naming the pattern turns an unknown problem into a familiar template.
 
+Q: "Longest run of consecutive orders with no repeated item." Which pattern fits?
+- Two pointers from both ends
+- Prefix sums
++ Variable-size sliding window with a last-seen map
+- Binary search on the answer
+= "Longest stretch" plus "no repeats" is the classic variable window: grow the right edge, jump the left edge past a repeat.
+
 # 28c-patterns-recursion-greedy-dp
 Q: What does divide and conquer do?
 - Tries every option, then undoes the choice and tries the next
@@ -572,6 +756,13 @@ Q: When should you use greedy instead of DP?
 - Whenever the input is a tree or a graph
 + Only when the local choice is provably safe; otherwise use DP
 = A counter-example quickly tells you greedy is wrong.
+
+Q: Two neighbouring pop-up stalls can't both open. Which pattern finds the best total profit?
+- Greedy: always open the most profitable remaining spot
++ Dynamic programming: best so far = max(skip this spot, take it + best two spots back)
+- Binary search on the profit
+- BFS over the street
+= Choices block each other, so greedy can fail (e.g. [50, 60, 50]). DP considers both options at every spot.
 
 # 28d-how-to-identify-the-pattern
 Q: What's the first clue to read in a problem?
@@ -609,6 +800,13 @@ Q: The input array is sorted. Which patterns does that unlock?
 - Tries
 = Sorted order lets you discard parts of the search space.
 
+Q: "For each day, how many days until sales beat it?" Which clue word and pattern go together?
+- "for each day" → nested loops
++ "next greater" → monotonic stack
+- "days" → prefix sums
+- "beat" → heap
+= Keep a stack of days still waiting for a higher value; each day is pushed and popped once, so it's O(n).
+
 # 29-dsa-practice-roadmap
 Q: How many times should you solve each core problem?
 + Twice: learn it, then redo it from a blank page about a week later
@@ -645,6 +843,13 @@ Q: Why mix in data-engineering-flavoured Python questions?
 - They replace SQL practice, which DE interviews no longer use
 = DE coding rounds are usually less about tricky algorithms and more about clean data handling.
 
+Q: How do you group item codes that are anagrams of each other in one pass?
+- Compare every pair of codes letter by letter
++ Use the sorted letters of each code as a dict key
+- Sort the list of codes alphabetically
+- Put all codes in a set
+= Anagrams share the same sorted letters, so `"".join(sorted(code))` maps each group to one key.
+
 # 30-algorithm-visualizer
 Q: Which sort repeatedly swaps neighbouring items until the list is sorted?
 + Bubble sort
@@ -680,6 +885,13 @@ Q: In a sliding window animation, what moves?
 - Nothing moves; the window is fixed at the start
 + The right edge grows the window and the left edge shrinks it when a rule breaks
 = Each item enters and leaves the window at most once, so it's O(n).
+
+Q: What's the best way to use the algorithm visualizer before an interview?
+- Watch every animation at top speed
++ Pause before each step and predict out loud what will happen next
+- Only watch the sorting algorithms
+- Read the code and skip the animations
+= Predicting the next step forces you to explain the algorithm, which is exactly what an interviewer asks you to do.
 
 # 31-how-apis-work
 Q: Which parts make up an HTTP request?
@@ -724,6 +936,13 @@ Q: Why do APIs use pagination?
 - To hide some of the data from users who aren't paying
 = Your pipeline loops through pages using `page`, `offset` or a `next` cursor.
 
+Q: Which HTTP responses should a pipeline retry automatically?
+- Every non-200 response
+- 400 and 404
++ 5xx server errors and 429 Too Many Requests, with a wait between tries
+- Only 401 Unauthorized
+= 5xx and 429 are usually temporary. Other 4xx mean the request itself is wrong, so retrying won't help.
+
 # 32-fastapi-basics
 Q: How do you define a GET endpoint at `/items` in FastAPI?
 - `@app.route("/items")`
@@ -759,6 +978,13 @@ Q: How do you return a 404 from inside an endpoint?
 + `raise HTTPException(status_code=404, detail="Not found")`
 - `sys.exit(404)` to stop the request with that code
 = Raising `HTTPException` stops the handler and sends that status.
+
+Q: A route has `limit: int = Query(10, ge=1, le=50)`. What does `GET /items?limit=0` return?
+- 200 with an empty list
+- 200 with 10 items
++ 422, because FastAPI validates the query parameter before your function runs
+- 500, because the code divides by zero
+= The type hint and the `ge`/`le` rules are checked by FastAPI itself and rejected with a clear 422 response.
 
 # 33-fastapi-models
 Q: What does a Pydantic `BaseModel` give a FastAPI endpoint?
@@ -796,6 +1022,13 @@ Q: Which decorator adds a custom check to one field?
 - `@staticmethod`
 = `@model_validator` checks several fields together.
 
+Q: How do you make sure `member_phone` is never returned by `POST /orders`, even if your function returns the full dict?
+- Delete the key before returning it, every time
++ Declare `response_model=OrderOut`, where `OrderOut` has no phone field
+- Mark the field as `Optional`
+- Use `status_code=201`
+= FastAPI filters the response through the response model, dropping any field it doesn't declare.
+
 # 34-fastapi-crud
 Q: How do the four CRUD actions map to HTTP methods?
 - GET, GET, GET, GET
@@ -831,6 +1064,13 @@ Q: What does SQLModel let one class do?
 - Deploy the API and the database to the cloud together
 + Define a database table and validate API data at the same time
 = It combines SQLAlchemy and Pydantic in one model.
+
+Q: Which status code fits a successful `DELETE /menu/Tea` that returns no body?
+- 200 OK
+- 201 Created
++ 204 No Content
+- 404 Not Found
+= 204 means "done, nothing to send back". Deleting something that's already gone should return 404.
 
 # 35-fastapi-middleware-auth
 Q: What is `Depends()` used for?
@@ -868,6 +1108,13 @@ Q: Where should a JWT signing secret live?
 - In the URL as a query parameter on each request
 = Anyone with the secret can forge tokens.
 
+Q: A staff member with a valid API key tries to change a price, which only admins may do. What should the API return?
+- 401 Unauthorized
++ 403 Forbidden
+- 404 Not Found
+- 422 Unprocessable Entity
+= 401 means "I don't know who you are"; 403 means "I know who you are, and you're not allowed".
+
 # 36-fastapi-testing-project
 Q: How do you test FastAPI endpoints without starting a real server?
 - You can't
@@ -903,3 +1150,10 @@ Q: Where should settings like the database URL come from in production?
 - The README
 - Query parameters
 = The same code then runs in dev, test and prod with different settings.
+
+Q: How do you test an endpoint without touching the real database it depends on?
+- Run the tests against production at night
++ Replace the dependency with a fake using `app.dependency_overrides`
+- Comment out the database code while testing
+- Mock the HTTP client instead
+= `app.dependency_overrides[get_store] = lambda: FakeStore()` swaps the dependency for the test only; clear it afterwards.

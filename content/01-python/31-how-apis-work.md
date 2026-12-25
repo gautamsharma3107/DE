@@ -29,15 +29,15 @@ An **API** (Application Programming Interface) lets one program talk to another.
 
 <div class="walk" data-title="One API call, start to finish" markdown="1">
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row nowrap"><span class="bx c-blue">🐍 your pipeline<small>client</small></span><span class="ar hot">GET /orders?date=2024-01-15</span><span class="bx c-ghost">🌐 API server</span><span class="bx c-ghost">🗄️ database</span></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-blue">🐍 your pipeline<small>client</small></span><span class="ar hot">GET /orders?date=2024-01-15</span><span class="bx c-ghost">🌐 API server</span><span class="bx c-ghost">🗄️ database</span></div></div>
 <p class="say" markdown="1">Your code (the **client**) sends an HTTP **request** over the internet: a method (GET), a path (/orders), some options (?date=…) and headers (like your API token).</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row nowrap"><span class="bx c-blue">🐍 your pipeline</span><span class="ar"></span><span class="bx c-purple">🌐 API server<small>checks token ✔<br>validates params ✔</small></span><span class="ar hot">SELECT …</span><span class="bx c-yellow">🗄️ database</span></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-blue">🐍 your pipeline</span><span class="ar"></span><span class="bx c-purple">🌐 API server<small>checks token ✔<br>validates params ✔</small></span><span class="ar hot">SELECT …</span><span class="bx c-yellow">🗄️ database</span></div></div>
 <p class="say" markdown="1">The **server** checks who you are and whether the request makes sense, then fetches the data from wherever it really lives. You never see or touch that database directly.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row nowrap"><span class="bx c-green">🐍 your pipeline<small>resp.json() → list of dicts</small></span><span class="ar ar-left hot">200 OK + JSON body</span><span class="bx c-purple">🌐 API server</span><span class="bx c-yellow">🗄️ database</span></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">🐍 your pipeline<small>resp.json() → list of dicts</small></span><span class="ar ar-left hot">200 OK + JSON body</span><span class="bx c-purple">🌐 API server</span><span class="bx c-yellow">🗄️ database</span></div></div>
 <p class="say" markdown="1">The server sends back a **response**: a status code (200 = success), headers, and a body, usually JSON. Your code turns the JSON into Python objects and carries on.</p>
 </div>
 </div>
@@ -283,9 +283,9 @@ for req in [("GET", "/orders/1", "secret"), ("GET", "/orders/9", "secret"), ("GE
 
 Open these in your browser; a browser address bar does a `GET`:
 
-- <https://jsonplaceholder.typicode.com/users>
-- <https://jsonplaceholder.typicode.com/users/1>
-- <https://jsonplaceholder.typicode.com/posts?userId=1>
+- [`/users`](https://jsonplaceholder.typicode.com/users) on jsonplaceholder.typicode.com
+- [`/users/1`](https://jsonplaceholder.typicode.com/users/1)
+- [`/posts?userId=1`](https://jsonplaceholder.typicode.com/posts?userId=1)
 
 To try other methods use **Postman**, **Thunder Client** (VS Code extension), or `curl`:
 

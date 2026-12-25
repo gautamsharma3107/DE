@@ -2,7 +2,7 @@
 // assets/sw-template.js: do not edit docs/sw.js by hand.
 // On the first online visit it downloads every page and asset, so the site keeps working
 // with no internet (iPad/iPhone "Add to Home Screen", Android/desktop "Install app").
-const VERSION = "90b790f169fb";
+const VERSION = "ed1362a934c8";
 const CACHE = "de-study-hub-" + VERSION;
 const FILES = [
 "./",
@@ -32,6 +32,8 @@ const FILES = [
 "01-python/16c-regex-deep-dive.html",
 "01-python/16d-dates-and-times.html",
 "01-python/16e-testing-unittest-pytest.html",
+"01-python/16f-logging-config-and-cli.html",
+"01-python/16g-project-daily-sales-pipeline.html",
 "01-python/17-big-o.html",
 "01-python/18-arrays-and-hashing.html",
 "01-python/19-linked-lists.html",
@@ -40,8 +42,10 @@ const FILES = [
 "01-python/22-sorting.html",
 "01-python/23-searching-binary-search.html",
 "01-python/24-trees.html",
+"01-python/24a-tries.html",
 "01-python/25-heaps.html",
 "01-python/26-graphs.html",
+"01-python/26a-union-find.html",
 "01-python/27-greedy.html",
 "01-python/28-dynamic-programming.html",
 "01-python/28a-problem-solving-strategies.html",
