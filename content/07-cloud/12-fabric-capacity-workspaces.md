@@ -201,6 +201,68 @@ A team plans: nightly Spark loads (~1 hour), a Warehouse used by 20 analysts in 
 | Pausing a capacity that still has users | Pausing makes all items on it unavailable; schedule only for dev/test. |
 | Thinking bursting is free extra power | Burst is borrowed from the future; it's paid back by smoothing and can lead to throttling. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Average vs peak utilisation <span class="tag medium">Medium</span>
+
+An hour on an F8 capacity has 8 CU × 3,600 s = **28,800 CU seconds**. Return the average and the maximum hourly utilisation in percent (1 decimal) for the day in `capacity_usage`.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIFJPVU5EKEFWRygxMDAuMCAqIGN1IC8gMjg4MDApLCAxKSBBUyBhdmdfcGN0LAogICAgICAgUk9VTkQoTUFYKDEwMC4wICogY3UgLyAyODgwMCksIDEpIEFTIHBlYWtfcGN0CkZST00gKFNFTEVDVCBob3VyX3N0YXJ0LCBTVU0oY3Vfc2Vjb25kcykgQVMgY3UgRlJPTSBjYXBhY2l0eV91c2FnZSBHUk9VUCBCWSBob3VyX3N0YXJ0KTs=" data-id="lab-12-fabric-capacity-workspaces/1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+First total per `hour_start` in a subquery, then `AVG` and `MAX` of `100.0 * total / 28800`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT ROUND(AVG(100.0 * cu / 28800), 1) AS avg_pct,
+       ROUND(MAX(100.0 * cu / 28800), 1) AS peak_pct
+FROM (SELECT hour_start, SUM(cu_seconds) AS cu FROM capacity_usage GROUP BY hour_start);
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>avg_pct</th><th>peak_pct</th></tr><tr><td>33.7</td><td>110.8</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+The average is low but the peak goes over 100%. Fabric smooths bursts over time, so a short peak is allowed, but if peaks keep going over you get throttled. You size (or reschedule) for the peak, not the average.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Which hours went over? <span class="tag hard">Hard</span>
+
+Return each `hour_start` where usage was over 100% of the F8 hour, with the percent (1 decimal), in time order.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGhvdXJfc3RhcnQsIFJPVU5EKDEwMC4wICogU1VNKGN1X3NlY29uZHMpIC8gMjg4MDAsIDEpIEFTIHBjdApGUk9NIGNhcGFjaXR5X3VzYWdlCkdST1VQIEJZIGhvdXJfc3RhcnQKSEFWSU5HIFNVTShjdV9zZWNvbmRzKSA+IDI4ODAwCk9SREVSIEJZIGhvdXJfc3RhcnQ7" data-id="lab-12-fabric-capacity-workspaces/2" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT hour_start, ROUND(100.0 * SUM(cu_seconds) / 28800, 1) AS pct
+FROM capacity_usage
+GROUP BY hour_start
+HAVING SUM(cu_seconds) > 28800
+ORDER BY hour_start;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>hour_start</th><th>pct</th></tr><tr><td>2026-01-12 10:00</td><td>109.8</td></tr><tr><td>2026-01-12 11:00</td><td>110.8</td></tr></table></div><div class="dg-cap">2 rows</div></div>
+
+10:00 and 11:00 only. Moving the heaviest item out of those two hours is the cheapest fix; buying the next SKU up doubles the bill.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

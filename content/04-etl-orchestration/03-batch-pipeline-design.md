@@ -362,6 +362,97 @@ Then run it for each day from 2024-01-01 onwards: a ForEach over a list of dates
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Spot the duplicates <span class="tag easy">Easy</span>
+
+Re-sent files are the classic reason pipelines must be idempotent. Which `order_id`s appear more than once in `raw_orders`, and how many times?
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIG9yZGVyX2lkLCBDT1VOVCgqKSBBUyBjb3BpZXMKRlJPTSByYXdfb3JkZXJzCkdST1VQIEJZIG9yZGVyX2lkCkhBVklORyBDT1VOVCgqKSA+IDE7" data-id="lab-03-batch-pipeline-design/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT order_id, COUNT(*) AS copies
+FROM raw_orders
+GROUP BY order_id
+HAVING COUNT(*) > 1;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>order_id</th><th>copies</th></tr><tr><td>5003</td><td>2</td></tr><tr><td>5007</td><td>2</td></tr><tr><td>5011</td><td>2</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+5003 is an exact duplicate, while 5007 and 5011 came back in a later file with a **new status**. A plain append would double-count all three.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Keep only the latest version of each order <span class="tag medium">Medium</span>
+
+Deduplicate: for every `order_id` keep only the row from the newest `_ingested_at`. Return `order_id`, `status` and `_ingested_at`.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIG9yZGVyX2lkLCBzdGF0dXMsIF9pbmdlc3RlZF9hdApGUk9NICgKICBTRUxFQ1QgKiwgUk9XX05VTUJFUigpIE9WRVIgKFBBUlRJVElPTiBCWSBvcmRlcl9pZCBPUkRFUiBCWSBfaW5nZXN0ZWRfYXQgREVTQykgQVMgcm4KICBGUk9NIHJhd19vcmRlcnMKKQpXSEVSRSBybiA9IDE7" data-id="lab-03-batch-pipeline-design/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY _ingested_at DESC)` and keep `rn = 1`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT order_id, status, _ingested_at
+FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY _ingested_at DESC) AS rn
+  FROM raw_orders
+)
+WHERE rn = 1;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>order_id</th><th>status</th><th>_ingested_at</th></tr><tr><td>5001</td><td>delivered</td><td>2026-01-01 23:00:05</td></tr><tr><td>5002</td><td>Delivered</td><td>2026-01-01 23:00:05</td></tr><tr><td>5003</td><td>DELIVERED</td><td>2026-01-01 23:00:05</td></tr><tr><td>5004</td><td>delivered</td><td>2026-01-02 23:00:04</td></tr><tr><td>5005</td><td>cancelled</td><td>2026-01-02 23:00:04</td></tr><tr><td>5006</td><td>delivered</td><td>2026-01-02 23:00:04</td></tr><tr><td>5007</td><td>delivered</td><td>2026-01-04 23:00:03</td></tr><tr><td>5008</td><td>delivered</td><td>2026-01-03 23:00:07</td></tr><tr><td>5009</td><td>delivered</td><td>2026-01-03 23:00:07</td></tr><tr><td>5010</td><td>delivered</td><td>2026-01-04 23:00:03</td></tr><tr><td>5011</td><td>delivered</td><td>2026-01-07 23:00:05</td></tr><tr><td>5012</td><td>delivered</td><td>2026-01-04 23:00:03</td></tr></table></div><div class="dg-cap">20 rows (first 12 shown)</div></div>
+
+20 orders survive out of 23 rows, and 5007 is now `delivered`, not `shipped`. This is the same logic a MERGE uses to make a re-run safe.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Watermark on the right column <span class="tag hard">Hard</span>
+
+The watermark in `load_watermarks` says `raw_orders` was loaded up to `2026-01-04 23:00:03`. Return the rows the next incremental run must pick up, by comparing the watermark with **`_ingested_at`** (when the row arrived), not `order_ts`.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIG9yZGVyX2lkLCBvcmRlcl90cywgX2luZ2VzdGVkX2F0CkZST00gcmF3X29yZGVycwpXSEVSRSBfaW5nZXN0ZWRfYXQgPiAoU0VMRUNUIGxhc3RfbG9hZGVkX2F0IEZST00gbG9hZF93YXRlcm1hcmtzIFdIRVJFIHRhYmxlX25hbWUgPSAncmF3X29yZGVycycpOw==" data-id="lab-03-batch-pipeline-design/3">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Use a scalar subquery: `WHERE _ingested_at > (SELECT last_loaded_at FROM load_watermarks WHERE table_name = 'raw_orders')`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT order_id, order_ts, _ingested_at
+FROM raw_orders
+WHERE _ingested_at > (SELECT last_loaded_at FROM load_watermarks WHERE table_name = 'raw_orders');
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>order_id</th><th>order_ts</th><th>_ingested_at</th></tr><tr><td>5013</td><td>2026-01-05 09:00:00</td><td>2026-01-05 23:00:06</td></tr><tr><td>5014</td><td>2026-01-05 20:15:00</td><td>2026-01-05 23:00:06</td></tr><tr><td>5015</td><td>2026-01-03 17:40:00</td><td>2026-01-05 23:00:06</td></tr><tr><td>5016</td><td>2026-01-06 10:30:00</td><td>2026-01-07 23:00:05</td></tr><tr><td>5017</td><td>2027-01-06 11:45:00</td><td>2026-01-07 23:00:05</td></tr><tr><td>5018</td><td>2026-01-06 19:50:00</td><td>2026-01-07 23:00:05</td></tr><tr><td>5011</td><td>2026-01-04 13:20:00</td><td>2026-01-07 23:00:05</td></tr><tr><td>5019</td><td>2026-01-07 08:20:00</td><td>2026-01-07 23:00:05</td></tr><tr><td>5020</td><td>2026-01-07 14:10:00</td><td>2026-01-07 23:00:05</td></tr></table></div><div class="dg-cap">9 rows</div></div>
+
+9 rows. Try the same filter on `order_ts` and you get 7: order **5015** happened on 3 Jan but only arrived on 5 Jan, and the re-sent 5011 is from 4 Jan. A watermark on business time silently drops late data.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the night the orders pipeline broke](17b-story-lab-night-shift.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

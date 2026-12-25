@@ -240,6 +240,73 @@ z = (31 − 49) ÷ 1.3 ≈ **−13.8** → far beyond the usual ±3 threshold �
 | Too-low thresholds | Alert fatigue makes people ignore real problems; tune on history. |
 | Including past incidents in the baseline | Exclude known bad days or use robust methods (IQR, median). |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Rolling-baseline anomaly <span class="tag hard">Hard</span>
+
+For `silver_orders`, compute the average `row_count` of the **previous 5 loads** and flag loads that are more than 40% away from it. Return `load_date`, `row_count` and `baseline` (rounded).
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGxvYWRfZGF0ZSwgcm93X2NvdW50LCBST1VORChiYXNlbGluZSkgQVMgYmFzZWxpbmUgRlJPTSAoCiAgU0VMRUNUIGxvYWRfZGF0ZSwgcm93X2NvdW50LAogICAgICAgICBBVkcocm93X2NvdW50KSBPVkVSIChPUkRFUiBCWSBsb2FkX2RhdGUgUk9XUyBCRVRXRUVOIDUgUFJFQ0VESU5HIEFORCAxIFBSRUNFRElORykgQVMgYmFzZWxpbmUsCiAgICAgICAgIENPVU5UKCopICAgICAgIE9WRVIgKE9SREVSIEJZIGxvYWRfZGF0ZSBST1dTIEJFVFdFRU4gNSBQUkVDRURJTkcgQU5EIDEgUFJFQ0VESU5HKSBBUyBoaXN0b3J5CiAgRlJPTSB0YWJsZV9sb2FkX3N0YXRzCiAgV0hFUkUgdGFibGVfbmFtZSA9ICdzaWx2ZXJfb3JkZXJzJwopCldIRVJFIGhpc3RvcnkgPSA1IEFORCBBQlMocm93X2NvdW50IC0gYmFzZWxpbmUpID4gMC40ICogYmFzZWxpbmUKT1JERVIgQlkgbG9hZF9kYXRlOw==" data-id="lab-06-anomaly-detection/1" data-ordered="1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`AVG(row_count) OVER (ORDER BY load_date ROWS BETWEEN 5 PRECEDING AND 1 PRECEDING)`; only judge rows that have a full 5-day history.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT load_date, row_count, ROUND(baseline) AS baseline FROM (
+  SELECT load_date, row_count,
+         AVG(row_count) OVER (ORDER BY load_date ROWS BETWEEN 5 PRECEDING AND 1 PRECEDING) AS baseline,
+         COUNT(*)       OVER (ORDER BY load_date ROWS BETWEEN 5 PRECEDING AND 1 PRECEDING) AS history
+  FROM table_load_stats
+  WHERE table_name = 'silver_orders'
+)
+WHERE history = 5 AND ABS(row_count - baseline) > 0.4 * baseline
+ORDER BY load_date;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>load_date</th><th>row_count</th><th>baseline</th></tr><tr><td>2026-01-11</td><td>312</td><td>1408</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+Only 11 Jan is flagged. A fixed threshold ("alert under 1,000 rows") breaks as the business grows; a rolling baseline adjusts by itself.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Null-rate spike <span class="tag medium">Medium</span>
+
+Return the `silver_orders` loads whose `null_customer_pct` is more than **5 times** the average of all loads.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGxvYWRfZGF0ZSwgbnVsbF9jdXN0b21lcl9wY3QKRlJPTSB0YWJsZV9sb2FkX3N0YXRzCldIRVJFIHRhYmxlX25hbWUgPSAnc2lsdmVyX29yZGVycycKICBBTkQgbnVsbF9jdXN0b21lcl9wY3QgPiA1ICogKFNFTEVDVCBBVkcobnVsbF9jdXN0b21lcl9wY3QpIEZST00gdGFibGVfbG9hZF9zdGF0cyBXSEVSRSB0YWJsZV9uYW1lID0gJ3NpbHZlcl9vcmRlcnMnKTs=" data-id="lab-06-anomaly-detection/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT load_date, null_customer_pct
+FROM table_load_stats
+WHERE table_name = 'silver_orders'
+  AND null_customer_pct > 5 * (SELECT AVG(null_customer_pct) FROM table_load_stats WHERE table_name = 'silver_orders');
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>load_date</th><th>null_customer_pct</th></tr><tr><td>2026-01-13</td><td>18.4</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+13 Jan jumped to 18.4% null customers, with a normal row count. Volume checks wouldn't catch this; column-level checks do.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

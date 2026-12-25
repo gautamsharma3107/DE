@@ -236,6 +236,71 @@ Name two problems.
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+A dbt model is just a `SELECT` saved in a file, and `{{ ref('stg_orders') }}` points at another model. In the boxes below a **CTE** plays the part of a `ref()`: `WITH stg_orders AS (…)` is the upstream model, and the final `SELECT` is the downstream one.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Write a staging model <span class="tag easy">Easy</span>
+
+Write the body of `stg_customers`: current customers only, with `customer_id`, `name`, `city` and `tier` renamed to `loyalty_tier`.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGN1c3RvbWVyX2lkLCBuYW1lLCBjaXR5LCB0aWVyIEFTIGxveWFsdHlfdGllcgpGUk9NIGRpbV9jdXN0b21lcgpXSEVSRSBpc19jdXJyZW50ID0gMTs=" data-id="lab-03-models-ref-dag/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT customer_id, name, city, tier AS loyalty_tier
+FROM dim_customer
+WHERE is_current = 1;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>customer_id</th><th>name</th><th>city</th><th>loyalty_tier</th></tr><tr><td>C01</td><td>Aarav Shah</td><td>Pune</td><td>Gold</td></tr><tr><td>C02</td><td>Diya Patel</td><td>Mumbai</td><td>Silver</td></tr><tr><td>C04</td><td>Rohan Kulkarni</td><td>Pune</td><td>Bronze</td></tr><tr><td>C06</td><td>Ananya Iyer</td><td>Bengaluru</td><td>Gold</td></tr><tr><td>C07</td><td>Ishaan Mehta</td><td>Mumbai</td><td>Bronze</td></tr><tr><td>C08</td><td>Sara Khan</td><td>Mumbai</td><td>Silver</td></tr><tr><td>C03</td><td>Meera Joshi</td><td>Mumbai</td><td>Silver</td></tr><tr><td>C05</td><td>Kabir Rao</td><td>Bengaluru</td><td>Gold</td></tr><tr><td>C09</td><td>Vivaan Nair</td><td>Pune</td><td>Bronze</td></tr><tr><td>C10</td><td>Tara Singh</td><td>Bengaluru</td><td>Bronze</td></tr></table></div><div class="dg-cap">10 rows</div></div>
+
+Staging models do the boring 1:1 clean-up (rename, filter, cast) once, so every downstream model reads the same tidy columns.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Build on it with a "ref" <span class="tag medium">Medium</span>
+
+Using your staging model as a CTE (the `ref`), write `customers_per_city`: `city` and `customers` (count), for current customers.
+
+<div class="sqlplay" data-db="lab" data-check="V0lUSCBzdGdfY3VzdG9tZXJzIEFTICgKICBTRUxFQ1QgY3VzdG9tZXJfaWQsIG5hbWUsIGNpdHksIHRpZXIgQVMgbG95YWx0eV90aWVyCiAgRlJPTSBkaW1fY3VzdG9tZXIKICBXSEVSRSBpc19jdXJyZW50ID0gMQopClNFTEVDVCBjaXR5LCBDT1VOVCgqKSBBUyBjdXN0b21lcnMKRlJPTSBzdGdfY3VzdG9tZXJzCkdST1VQIEJZIGNpdHk7" data-id="lab-03-models-ref-dag/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`WITH stg_customers AS ( …your query… ) SELECT city, COUNT(*) AS customers FROM stg_customers GROUP BY city;`
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH stg_customers AS (
+  SELECT customer_id, name, city, tier AS loyalty_tier
+  FROM dim_customer
+  WHERE is_current = 1
+)
+SELECT city, COUNT(*) AS customers
+FROM stg_customers
+GROUP BY city;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>city</th><th>customers</th></tr><tr><td>Bengaluru</td><td>3</td></tr><tr><td>Mumbai</td><td>4</td></tr><tr><td>Pune</td><td>3</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+In dbt the CTE would be a separate file, and the final query would say `FROM {{ ref('stg_customers') }}`. dbt reads those `ref()`s to draw the DAG and run `stg_customers` first.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: rescuing the SQL spaghetti with dbt](11b-story-lab-dbt-rescue.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

@@ -242,6 +242,69 @@ Many teams **combine** them: Git integration on Dev, CI tests on every PR, then 
 | Testing only in Dev | Test against Test-environment data and capacity before Prod. |
 | No rollback plan | Keep releases tagged in Git so you can redeploy the last good version. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Change failure rate per environment <span class="tag medium">Medium</span>
+
+From `deployments`, return each `env` with the number of deployments and how many did **not** succeed (`failed` or `rolled_back`), in the order dev, test, prod.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGVudiwgQ09VTlQoKikgQVMgZGVwbG95bWVudHMsCiAgICAgICBTVU0oc3RhdHVzIDw+ICdzdWNjZWVkZWQnKSBBUyBub3Rfb2sKRlJPTSBkZXBsb3ltZW50cwpHUk9VUCBCWSBlbnYKT1JERVIgQlkgQ0FTRSBlbnYgV0hFTiAnZGV2JyBUSEVOIDEgV0hFTiAndGVzdCcgVEhFTiAyIEVMU0UgMyBFTkQ7" data-id="lab-11-azure-devops-fabric-deployment/1" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT env, COUNT(*) AS deployments,
+       SUM(status <> 'succeeded') AS not_ok
+FROM deployments
+GROUP BY env
+ORDER BY CASE env WHEN 'dev' THEN 1 WHEN 'test' THEN 2 ELSE 3 END;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>env</th><th>deployments</th><th>not_ok</th></tr><tr><td>dev</td><td>4</td><td>0</td></tr><tr><td>test</td><td>5</td><td>1</td></tr><tr><td>prod</td><td>5</td><td>1</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+Test caught one bad release (1.5.0) before prod: that's the point of a stage. Prod still had one rollback (1.6.0), fixed by 1.6.1 the next day. "Change failure rate" is one of the four DORA metrics.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Did every prod release pass test first? <span class="tag hard">Hard</span>
+
+Return the `version`s that were deployed to **prod** without a **succeeded** deployment of the same version to **test**.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHZlcnNpb24sIGRlcGxveWVkX2F0CkZST00gZGVwbG95bWVudHMKV0hFUkUgZW52ID0gJ3Byb2QnCiAgQU5EIHZlcnNpb24gTk9UIElOIChTRUxFQ1QgdmVyc2lvbiBGUk9NIGRlcGxveW1lbnRzIFdIRVJFIGVudiA9ICd0ZXN0JyBBTkQgc3RhdHVzID0gJ3N1Y2NlZWRlZCcpOw==" data-id="lab-11-azure-devops-fabric-deployment/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`WHERE env = 'prod' AND version NOT IN (SELECT version FROM deployments WHERE env = 'test' AND status = 'succeeded')`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT version, deployed_at
+FROM deployments
+WHERE env = 'prod'
+  AND version NOT IN (SELECT version FROM deployments WHERE env = 'test' AND status = 'succeeded');
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>version</th><th>deployed_at</th></tr><tr><td>1.6.1</td><td>2026-01-13 09:00:00</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+1.6.1 went straight to prod as a hotfix after the 1.6.0 rollback. Sometimes that's the right call, but it should be a visible, deliberate exception. A deployment pipeline with a required approval on prod makes this query return nothing.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

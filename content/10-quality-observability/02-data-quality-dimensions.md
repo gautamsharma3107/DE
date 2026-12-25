@@ -282,6 +282,40 @@ The 50 duplicate IDs are the most serious (they double-count customers), so uniq
 | Measuring accuracy without a trusted reference | Accuracy needs a source of truth (e.g. finance system totals). |
 | One overall 'quality score' | Report per dimension and per table so owners know what to fix. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Score three dimensions at once <span class="tag medium">Medium</span>
+
+For `raw_orders`, return **completeness** (% rows with a `customer_id`), **uniqueness** (% of rows that are distinct `order_id`s) and **validity** (% rows whose cleaned status is one of delivered/cancelled/shipped/pending), each 1 decimal.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIFJPVU5EKDEwMC4wICogQ09VTlQoY3VzdG9tZXJfaWQpIC8gQ09VTlQoKiksIDEpIEFTIGNvbXBsZXRlbmVzc19wY3QsCiAgICAgICBST1VORCgxMDAuMCAqIENPVU5UKERJU1RJTkNUIG9yZGVyX2lkKSAvIENPVU5UKCopLCAxKSBBUyB1bmlxdWVuZXNzX3BjdCwKICAgICAgIFJPVU5EKDEwMC4wICogU1VNKExPV0VSKFRSSU0oc3RhdHVzKSkgSU4gKCdkZWxpdmVyZWQnLCAnY2FuY2VsbGVkJywgJ3NoaXBwZWQnLCAncGVuZGluZycpKSAvIENPVU5UKCopLCAxKSBBUyB2YWxpZGl0eV9wY3QKRlJPTSByYXdfb3JkZXJzOw==" data-id="lab-02-data-quality-dimensions/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT ROUND(100.0 * COUNT(customer_id) / COUNT(*), 1) AS completeness_pct,
+       ROUND(100.0 * COUNT(DISTINCT order_id) / COUNT(*), 1) AS uniqueness_pct,
+       ROUND(100.0 * SUM(LOWER(TRIM(status)) IN ('delivered', 'cancelled', 'shipped', 'pending')) / COUNT(*), 1) AS validity_pct
+FROM raw_orders;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>completeness_pct</th><th>uniqueness_pct</th><th>validity_pct</th></tr><tr><td>95.7</td><td>87</td><td>100</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+`COUNT(column)` skips NULLs, which makes completeness a one-liner. Validity is 100% only **after** cleaning; on the raw text it would be much lower.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

@@ -1,0 +1,142 @@
+@lesson 06-warehouses-lakehouses/02-warehouse-lake-lakehouse
+@q easy Raw files vs a modelled table
+A lake keeps files as they came; a warehouse keeps clean, typed tables. Count the rows that landed from each raw file in `raw_orders` (`_source_file`), so you can see the "lake" side of KiranaKart.
+@solution
+SELECT _source_file, COUNT(*) AS rows_in_file
+FROM raw_orders
+GROUP BY _source_file;
+@why
+Seven files, 23 rows, including duplicates and text amounts. The lakehouse idea is to keep these files **and** build clean Delta tables (like `fact_sales`) on top, all in one place (OneLake).
+
+@q medium The same question on the modelled side
+Now answer "how much did we sell per month?" from the modelled star schema: return `month_name` and `revenue` (rounded) from `fact_sales` joined to `dim_date`, in calendar order.
+@ordered
+@solution
+SELECT d.month_name, ROUND(SUM(f.net_amount)) AS revenue
+FROM fact_sales f
+JOIN dim_date d ON d.date_key = f.date_key
+GROUP BY d.month_num, d.month_name
+ORDER BY d.month_num;
+@why
+On the raw side this question would need cleaning first (text amounts, duplicates). On the modelled side it's one join. That gap is why every lakehouse still has a "warehouse-shaped" gold layer.
+
+@lesson 06-warehouses-lakehouses/07-fabric-warehouse
+@intro
+A Fabric Warehouse speaks T-SQL; the practice boxes run SQLite, so a few function names differ (noted in the hints). The ideas (CTAS, views, joins on a star) are identical.
+
+@q easy CREATE TABLE AS SELECT (CTAS)
+Create a gold table `gold_store_month` with one row per store and month (`store_name`, `month_num`, `revenue`), then select everything from it ordered by store and month.
+@ordered
+@hint
+In Fabric Warehouse this is `CREATE TABLE dbo.gold_store_month AS SELECT …` (CTAS). In SQLite it's `CREATE TABLE gold_store_month AS SELECT …`. Add `DROP TABLE IF EXISTS gold_store_month;` first so you can re-run.
+@solution
+DROP TABLE IF EXISTS gold_store_month;
+CREATE TABLE gold_store_month AS
+SELECT s.store_name, d.month_num, ROUND(SUM(f.net_amount)) AS revenue
+FROM fact_sales f
+JOIN dim_store s ON s.store_key = f.store_key
+JOIN dim_date d  ON d.date_key  = f.date_key
+GROUP BY s.store_name, d.month_num;
+SELECT * FROM gold_store_month ORDER BY store_name, month_num;
+@why
+CTAS is the Warehouse's fastest way to build a table: it creates and fills it in one parallel step. Baner (S4) only opened on 1 Feb, so it has no January row.
+
+@q medium A view for analysts
+Create a view `v_sales_by_tier` that shows each customer `tier` with `orders` (distinct order ids) and `avg_order_value` (rounded), then query it.
+@hint
+`CREATE VIEW v_sales_by_tier AS SELECT …`. Drop it first with `DROP VIEW IF EXISTS`.
+@solution
+DROP VIEW IF EXISTS v_sales_by_tier;
+CREATE VIEW v_sales_by_tier AS
+SELECT c.tier, COUNT(DISTINCT f.order_id) AS orders,
+       ROUND(SUM(f.net_amount) / COUNT(DISTINCT f.order_id)) AS avg_order_value
+FROM fact_sales f
+JOIN dim_customer c ON c.customer_key = f.customer_key
+GROUP BY c.tier;
+SELECT * FROM v_sales_by_tier;
+@why
+A view stores the query, not the data, so it's always current and costs nothing to keep. Use a view when the query is cheap, and a table (CTAS) when many reports hit an expensive query.
+
+@lesson 06-warehouses-lakehouses/09-medallion-architecture
+@q easy Bronze: what arrived?
+Bronze is "exactly what the source sent". Count the bronze rows and the distinct `order_id`s in `raw_orders` in one query.
+@solution
+SELECT COUNT(*) AS bronze_rows, COUNT(DISTINCT order_id) AS distinct_orders
+FROM raw_orders;
+@why
+23 rows but 20 orders: bronze keeps the duplicates on purpose, so silver can be rebuilt from it at any time.
+
+@q hard Silver: clean, typed, one row per order
+Write the silver query: one row per `order_id` (latest `_ingested_at` wins), `status` lower-cased and trimmed, and `amount_num` as a number (strip `₹` and commas). Drop rows with no `customer_id` or an amount of `N/A`. Return `order_id`, `customer_id`, `status`, `amount_num`.
+@hint
+Deduplicate with `ROW_NUMBER()` in a CTE first, then clean: `CAST(REPLACE(REPLACE(amount, '₹', ''), ',', '') AS REAL)`.
+@solution
+WITH latest AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY _ingested_at DESC) AS rn
+  FROM raw_orders
+)
+SELECT order_id, customer_id, LOWER(TRIM(status)) AS status,
+       CAST(REPLACE(REPLACE(amount, '₹', ''), ',', '') AS REAL) AS amount_num
+FROM latest
+WHERE rn = 1 AND customer_id IS NOT NULL AND amount <> 'N/A';
+@why
+18 clean rows from 23 raw ones. Silver is where rules live; bronze stays untouched so a rule change means re-running silver, not re-ingesting from the source. (A real silver step would also send the dropped rows to a quarantine table rather than lose them.)
+
+@q medium Gold: a table shaped for one question
+Gold answers business questions. Return revenue per `category` per month (`category`, `month_name`, `revenue` rounded) for the **Household** and **Beverages** categories only.
+@solution
+SELECT p.category, d.month_name, ROUND(SUM(f.net_amount)) AS revenue
+FROM fact_sales f
+JOIN dim_product p ON p.product_key = f.product_key
+JOIN dim_date d    ON d.date_key = f.date_key
+WHERE p.category IN ('Household', 'Beverages')
+GROUP BY p.category, d.month_num, d.month_name;
+
+@lesson 06-warehouses-lakehouses/10-gold-star-schema-direct-lake
+@q easy Orphan check before Direct Lake
+A Power BI model silently drops (or blanks) fact rows whose key has no match in the dimension. Prove there are no orphans: count `fact_sales` rows whose `product_key` is **not** in `dim_product`, and return `orphan_rows`.
+@hint
+`LEFT JOIN dim_product p ON … WHERE p.product_key IS NULL`, then `COUNT(*)`.
+@solution
+SELECT COUNT(*) AS orphan_rows
+FROM fact_sales f
+LEFT JOIN dim_product p ON p.product_key = f.product_key
+WHERE p.product_key IS NULL;
+@why
+0 is the answer you want. Run this for every foreign key before you build the semantic model: a non-zero count shows up in reports as a mysterious "(Blank)" row.
+
+@q medium What a report visual really asks
+A Power BI matrix with **city** on rows and **promo code** on columns sends a query shaped like this. Return `city`, `promo_code` and `revenue` (rounded) from the star.
+@solution
+SELECT s.city, p.promo_code, ROUND(SUM(f.net_amount)) AS revenue
+FROM fact_sales f
+JOIN dim_store s ON s.store_key = f.store_key
+JOIN dim_promo p ON p.promo_key = f.promo_key
+GROUP BY s.city, p.promo_code;
+@why
+Every visual is "filter the dimensions, join to the fact, sum a measure". A clean star (one fact, small dimensions, single-column integer keys) keeps those queries fast in Direct Lake mode.
+
+@lesson 06-warehouses-lakehouses/17-cost-optimisation
+@q easy What uses the capacity?
+@ordered
+`capacity_usage` holds one day of Fabric capacity units (CU seconds) per item. Return each `item_type` with its total CU seconds and its share of the day in percent (1 decimal), biggest first.
+@solution
+SELECT item_type, SUM(cu_seconds) AS cu_seconds,
+       ROUND(100.0 * SUM(cu_seconds) / (SELECT SUM(cu_seconds) FROM capacity_usage), 1) AS pct
+FROM capacity_usage
+GROUP BY item_type
+ORDER BY cu_seconds DESC;
+@why
+The Warehouse and the silver notebook use three quarters of the day. Start optimising there, not on the pipeline (6%).
+
+@q medium Find the peak hours
+@ordered
+Capacity is sized for the **peak**, not the average. Return the 3 busiest `hour_start`s with their total CU seconds.
+@solution
+SELECT hour_start, SUM(cu_seconds) AS cu_seconds
+FROM capacity_usage
+GROUP BY hour_start
+ORDER BY cu_seconds DESC
+LIMIT 3;
+@why
+10:00 and 11:00 are about 3× any other hour. Moving a heavy job out of that window (or smoothing it) can let you stay on a smaller SKU; this is the cheapest optimisation there is.

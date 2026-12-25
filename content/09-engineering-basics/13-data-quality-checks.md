@@ -257,6 +257,63 @@ if failed:
 | Every check blocks the pipeline | Use severities: block for critical, warn for minor. |
 | Silent quarantine | Count and alert on quarantined rows. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Null and orphan check <span class="tag easy">Easy</span>
+
+Write one query that returns three counts on `raw_orders`: `total_rows`, `null_customer` (rows with no `customer_id`) and `unknown_store` (rows whose `store_id` is not in `dim_store`).
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIENPVU5UKCopIEFTIHRvdGFsX3Jvd3MsCiAgICAgICBTVU0oY3VzdG9tZXJfaWQgSVMgTlVMTCkgQVMgbnVsbF9jdXN0b21lciwKICAgICAgIFNVTShzdG9yZV9pZCBOT1QgSU4gKFNFTEVDVCBzdG9yZV9pZCBGUk9NIGRpbV9zdG9yZSkpIEFTIHVua25vd25fc3RvcmUKRlJPTSByYXdfb3JkZXJzOw==" data-id="lab-13-data-quality-checks/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT COUNT(*) AS total_rows,
+       SUM(customer_id IS NULL) AS null_customer,
+       SUM(store_id NOT IN (SELECT store_id FROM dim_store)) AS unknown_store
+FROM raw_orders;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>total_rows</th><th>null_customer</th><th>unknown_store</th></tr><tr><td>23</td><td>1</td><td>1</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+One null customer and one order from store `S9`, which doesn't exist. Checks like these run after every load; a check that fails should stop the publish step, not just log a warning.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Future and negative values <span class="tag medium">Medium</span>
+
+Return `order_id`, `amount`, `order_ts` and a `problem` label for rows with an order time in the future of the load (`order_ts > _ingested_at`, label `'future date'`) or an amount starting with a minus sign (`'negative amount'`).
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIG9yZGVyX2lkLCBhbW91bnQsIG9yZGVyX3RzLAogICAgICAgQ0FTRSBXSEVOIG9yZGVyX3RzID4gX2luZ2VzdGVkX2F0IFRIRU4gJ2Z1dHVyZSBkYXRlJyBFTFNFICduZWdhdGl2ZSBhbW91bnQnIEVORCBBUyBwcm9ibGVtCkZST00gcmF3X29yZGVycwpXSEVSRSBvcmRlcl90cyA+IF9pbmdlc3RlZF9hdCBPUiBhbW91bnQgTElLRSAnLSUnOw==" data-id="lab-13-data-quality-checks/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT order_id, amount, order_ts,
+       CASE WHEN order_ts > _ingested_at THEN 'future date' ELSE 'negative amount' END AS problem
+FROM raw_orders
+WHERE order_ts > _ingested_at OR amount LIKE '-%';
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>order_id</th><th>amount</th><th>order_ts</th><th>problem</th></tr><tr><td>5008</td><td>-60</td><td>2026-01-03 11:00:00</td><td>negative amount</td></tr><tr><td>5017</td><td>95</td><td>2027-01-06 11:45:00</td><td>future date</td></tr></table></div><div class="dg-cap">2 rows</div></div>
+
+Order 5017 is dated 2027 (a typo in the source system) and 5008 is a refund stored as a negative order. Neither breaks the pipeline; both silently break revenue. That is what data quality checks are for.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

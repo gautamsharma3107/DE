@@ -1,0 +1,85 @@
+@lesson 09-engineering-basics/10-cicd-github-actions
+@q easy How often is CI green?
+@ordered
+For each `workflow` in `ci_runs`, return the number of runs and the success rate in percent (1 decimal).
+@solution
+SELECT workflow, COUNT(*) AS runs,
+       ROUND(100.0 * SUM(status = 'success') / COUNT(*), 1) AS success_pct
+FROM ci_runs
+GROUP BY workflow
+ORDER BY workflow;
+@why
+`status = 'success'` is 1 or 0 in SQLite, so `SUM` counts the green runs. In T-SQL write `SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END)`.
+
+@q medium Slowest pipelines
+@ordered
+Long CI runs slow everyone down. Return the average `duration_s` (rounded) per `workflow`, plus the slowest single run, slowest average first.
+@solution
+SELECT workflow, ROUND(AVG(duration_s)) AS avg_s, MAX(duration_s) AS max_s
+FROM ci_runs
+GROUP BY workflow
+ORDER BY avg_s DESC;
+@why
+Deploys take about 7 minutes; PR checks under 3. If PR checks creep past ~10 minutes, people stop waiting for them, so track this number like any other SLA.
+
+@lesson 09-engineering-basics/11-azure-devops-fabric-deployment
+@q medium Change failure rate per environment
+@ordered
+From `deployments`, return each `env` with the number of deployments and how many did **not** succeed (`failed` or `rolled_back`), in the order dev, test, prod.
+@solution
+SELECT env, COUNT(*) AS deployments,
+       SUM(status <> 'succeeded') AS not_ok
+FROM deployments
+GROUP BY env
+ORDER BY CASE env WHEN 'dev' THEN 1 WHEN 'test' THEN 2 ELSE 3 END;
+@why
+Test caught one bad release (1.5.0) before prod: that's the point of a stage. Prod still had one rollback (1.6.0), fixed by 1.6.1 the next day. "Change failure rate" is one of the four DORA metrics.
+
+@q hard Did every prod release pass test first?
+Return the `version`s that were deployed to **prod** without a **succeeded** deployment of the same version to **test**.
+@hint
+`WHERE env = 'prod' AND version NOT IN (SELECT version FROM deployments WHERE env = 'test' AND status = 'succeeded')`.
+@solution
+SELECT version, deployed_at
+FROM deployments
+WHERE env = 'prod'
+  AND version NOT IN (SELECT version FROM deployments WHERE env = 'test' AND status = 'succeeded');
+@why
+1.6.1 went straight to prod as a hotfix after the 1.6.0 rollback. Sometimes that's the right call, but it should be a visible, deliberate exception. A deployment pipeline with a required approval on prod makes this query return nothing.
+
+@lesson 09-engineering-basics/13-data-quality-checks
+@q easy Null and orphan check
+Write one query that returns three counts on `raw_orders`: `total_rows`, `null_customer` (rows with no `customer_id`) and `unknown_store` (rows whose `store_id` is not in `dim_store`).
+@solution
+SELECT COUNT(*) AS total_rows,
+       SUM(customer_id IS NULL) AS null_customer,
+       SUM(store_id NOT IN (SELECT store_id FROM dim_store)) AS unknown_store
+FROM raw_orders;
+@why
+One null customer and one order from store `S9`, which doesn't exist. Checks like these run after every load; a check that fails should stop the publish step, not just log a warning.
+
+@q medium Future and negative values
+Return `order_id`, `amount`, `order_ts` and a `problem` label for rows with an order time in the future of the load (`order_ts > _ingested_at`, label `'future date'`) or an amount starting with a minus sign (`'negative amount'`).
+@solution
+SELECT order_id, amount, order_ts,
+       CASE WHEN order_ts > _ingested_at THEN 'future date' ELSE 'negative amount' END AS problem
+FROM raw_orders
+WHERE order_ts > _ingested_at OR amount LIKE '-%';
+@why
+Order 5017 is dated 2027 (a typo in the source system) and 5008 is a refund stored as a negative order. Neither breaks the pipeline; both silently break revenue. That is what data quality checks are for.
+
+@lesson 09-engineering-basics/12-testing-data-pipelines
+@q medium A unit test for a cleaning rule, in SQL
+Test your amount-cleaning expression on a few hand-made inputs. Build a tiny test table with a `VALUES` CTE (`'₹1,280'`, `'1,050.00'`, `'96'`) and return `raw`, `cleaned` and `ok` (1 if cleaned equals the expected number).
+@hint
+`WITH cases(raw, expected) AS (VALUES ('₹1,280', 1280), ('1,050.00', 1050), ('96', 96)) SELECT …`
+@solution
+WITH cases(raw, expected) AS (
+  VALUES ('₹1,280', 1280), ('1,050.00', 1050), ('96', 96)
+)
+SELECT raw,
+       CAST(REPLACE(REPLACE(raw, '₹', ''), ',', '') AS REAL) AS cleaned,
+       CAST(REPLACE(REPLACE(raw, '₹', ''), ',', '') AS REAL) = expected AS ok
+FROM cases;
+@why
+That's a unit test: known inputs, expected outputs, no real data needed. dbt 1.8+ has `unit_tests:` for exactly this, and in a notebook you'd do the same with pytest and a small DataFrame.

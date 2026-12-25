@@ -404,6 +404,48 @@ Three rows test three rules: de-duplication, null handling and filtering.
 | Creating a SparkSession per test | Use a session-scoped pytest fixture. |
 | Chasing 100% coverage | Cover business rules and edge cases; coverage is a hint, not a goal. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. A unit test for a cleaning rule, in SQL <span class="tag medium">Medium</span>
+
+Test your amount-cleaning expression on a few hand-made inputs. Build a tiny test table with a `VALUES` CTE (`'₹1,280'`, `'1,050.00'`, `'96'`) and return `raw`, `cleaned` and `ok` (1 if cleaned equals the expected number).
+
+<div class="sqlplay" data-db="lab" data-check="V0lUSCBjYXNlcyhyYXcsIGV4cGVjdGVkKSBBUyAoCiAgVkFMVUVTICgn4oK5MSwyODAnLCAxMjgwKSwgKCcxLDA1MC4wMCcsIDEwNTApLCAoJzk2JywgOTYpCikKU0VMRUNUIHJhdywKICAgICAgIENBU1QoUkVQTEFDRShSRVBMQUNFKHJhdywgJ+KCuScsICcnKSwgJywnLCAnJykgQVMgUkVBTCkgQVMgY2xlYW5lZCwKICAgICAgIENBU1QoUkVQTEFDRShSRVBMQUNFKHJhdywgJ+KCuScsICcnKSwgJywnLCAnJykgQVMgUkVBTCkgPSBleHBlY3RlZCBBUyBvawpGUk9NIGNhc2VzOw==" data-id="lab-12-testing-data-pipelines/1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`WITH cases(raw, expected) AS (VALUES ('₹1,280', 1280), ('1,050.00', 1050), ('96', 96)) SELECT …`
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH cases(raw, expected) AS (
+  VALUES ('₹1,280', 1280), ('1,050.00', 1050), ('96', 96)
+)
+SELECT raw,
+       CAST(REPLACE(REPLACE(raw, '₹', ''), ',', '') AS REAL) AS cleaned,
+       CAST(REPLACE(REPLACE(raw, '₹', ''), ',', '') AS REAL) = expected AS ok
+FROM cases;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>raw</th><th>cleaned</th><th>ok</th></tr><tr><td>₹1,280</td><td>1280</td><td>1</td></tr><tr><td>1,050.00</td><td>1050</td><td>1</td></tr><tr><td>96</td><td>96</td><td>1</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+That's a unit test: known inputs, expected outputs, no real data needed. dbt 1.8+ has `unit_tests:` for exactly this, and in a notebook you'd do the same with pytest and a small DataFrame.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

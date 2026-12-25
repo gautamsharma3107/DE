@@ -222,6 +222,63 @@ Answer in 4–5 sentences as you would in an interview.
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Raw files vs a modelled table <span class="tag easy">Easy</span>
+
+A lake keeps files as they came; a warehouse keeps clean, typed tables. Count the rows that landed from each raw file in `raw_orders` (`_source_file`), so you can see the "lake" side of KiranaKart.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIF9zb3VyY2VfZmlsZSwgQ09VTlQoKikgQVMgcm93c19pbl9maWxlCkZST00gcmF3X29yZGVycwpHUk9VUCBCWSBfc291cmNlX2ZpbGU7" data-id="lab-02-warehouse-lake-lakehouse/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT _source_file, COUNT(*) AS rows_in_file
+FROM raw_orders
+GROUP BY _source_file;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>_source_file</th><th>rows_in_file</th></tr><tr><td>orders_20260101.json</td><td>4</td></tr><tr><td>orders_20260102.json</td><td>3</td></tr><tr><td>orders_20260103.json</td><td>3</td></tr><tr><td>orders_20260104.json</td><td>4</td></tr><tr><td>orders_20260105.json</td><td>3</td></tr><tr><td>orders_20260106.json</td><td>4</td></tr><tr><td>orders_20260107.json</td><td>2</td></tr></table></div><div class="dg-cap">7 rows</div></div>
+
+Seven files, 23 rows, including duplicates and text amounts. The lakehouse idea is to keep these files **and** build clean Delta tables (like `fact_sales`) on top, all in one place (OneLake).
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. The same question on the modelled side <span class="tag medium">Medium</span>
+
+Now answer "how much did we sell per month?" from the modelled star schema: return `month_name` and `revenue` (rounded) from `fact_sales` joined to `dim_date`, in calendar order.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGQubW9udGhfbmFtZSwgUk9VTkQoU1VNKGYubmV0X2Ftb3VudCkpIEFTIHJldmVudWUKRlJPTSBmYWN0X3NhbGVzIGYKSk9JTiBkaW1fZGF0ZSBkIE9OIGQuZGF0ZV9rZXkgPSBmLmRhdGVfa2V5CkdST1VQIEJZIGQubW9udGhfbnVtLCBkLm1vbnRoX25hbWUKT1JERVIgQlkgZC5tb250aF9udW07" data-id="lab-02-warehouse-lake-lakehouse/2" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT d.month_name, ROUND(SUM(f.net_amount)) AS revenue
+FROM fact_sales f
+JOIN dim_date d ON d.date_key = f.date_key
+GROUP BY d.month_num, d.month_name
+ORDER BY d.month_num;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>month_name</th><th>revenue</th></tr><tr><td>January</td><td>34992</td></tr><tr><td>February</td><td>30176</td></tr><tr><td>March</td><td>33156</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+On the raw side this question would need cleaning first (text amounts, duplicates). On the modelled side it's one join. That gap is why every lakehouse still has a "warehouse-shaped" gold layer.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the CFO's Monday dashboard](17b-story-lab-cfo-dashboard.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

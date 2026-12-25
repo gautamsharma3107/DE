@@ -233,6 +233,68 @@ Key **27** (Pune): it's valid from 2026-03-15 to 2026-06-09 inclusive. Condition
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Type 1 view: only today's truth <span class="tag easy">Easy</span>
+
+Return `customer_id`, `name`, `city` and `tier` for **current** rows only. This is what a Type 1 dimension would contain.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGN1c3RvbWVyX2lkLCBuYW1lLCBjaXR5LCB0aWVyCkZST00gZGltX2N1c3RvbWVyCldIRVJFIGlzX2N1cnJlbnQgPSAxOw==" data-id="lab-07-scd-types/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT customer_id, name, city, tier
+FROM dim_customer
+WHERE is_current = 1;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>customer_id</th><th>name</th><th>city</th><th>tier</th></tr><tr><td>C01</td><td>Aarav Shah</td><td>Pune</td><td>Gold</td></tr><tr><td>C02</td><td>Diya Patel</td><td>Mumbai</td><td>Silver</td></tr><tr><td>C04</td><td>Rohan Kulkarni</td><td>Pune</td><td>Bronze</td></tr><tr><td>C06</td><td>Ananya Iyer</td><td>Bengaluru</td><td>Gold</td></tr><tr><td>C07</td><td>Ishaan Mehta</td><td>Mumbai</td><td>Bronze</td></tr><tr><td>C08</td><td>Sara Khan</td><td>Mumbai</td><td>Silver</td></tr><tr><td>C03</td><td>Meera Joshi</td><td>Mumbai</td><td>Silver</td></tr><tr><td>C05</td><td>Kabir Rao</td><td>Bengaluru</td><td>Gold</td></tr><tr><td>C09</td><td>Vivaan Nair</td><td>Pune</td><td>Bronze</td></tr><tr><td>C10</td><td>Tara Singh</td><td>Bengaluru</td><td>Bronze</td></tr></table></div><div class="dg-cap">10 rows</div></div>
+
+10 customers. A Type 1 dimension overwrites, so it can only ever show this.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Type 2: revenue by the city at the time <span class="tag medium">Medium</span>
+
+Meera (C03) moved from Pune to Mumbai on 10 Feb. Return her revenue by the city **on the customer row that was valid when she bought** (`city`, `revenue` rounded).
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGMuY2l0eSwgUk9VTkQoU1VNKGYubmV0X2Ftb3VudCkpIEFTIHJldmVudWUKRlJPTSBmYWN0X3NhbGVzIGYKSk9JTiBkaW1fY3VzdG9tZXIgYyBPTiBjLmN1c3RvbWVyX2tleSA9IGYuY3VzdG9tZXJfa2V5CldIRVJFIGMuY3VzdG9tZXJfaWQgPSAnQzAzJwpHUk9VUCBCWSBjLmNpdHk7" data-id="lab-07-scd-types/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Join `fact_sales` to `dim_customer` on `customer_key`: the fact already stores the key that was valid at the time.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT c.city, ROUND(SUM(f.net_amount)) AS revenue
+FROM fact_sales f
+JOIN dim_customer c ON c.customer_key = f.customer_key
+WHERE c.customer_id = 'C03'
+GROUP BY c.city;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>city</th><th>revenue</th></tr><tr><td>Mumbai</td><td>4749</td></tr><tr><td>Pune</td><td>6234</td></tr></table></div><div class="dg-cap">2 rows</div></div>
+
+Her Pune revenue stays in Pune. A Type 1 dimension would move all of it to Mumbai and rewrite history in every past report.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: Meera moved to Mumbai](12b-story-lab-meera-moves.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

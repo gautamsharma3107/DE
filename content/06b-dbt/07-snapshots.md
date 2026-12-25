@@ -242,6 +242,46 @@ snapshots:
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. What a snapshot would build <span class="tag medium">Medium</span>
+
+A dbt snapshot turns changes into rows with `dbt_valid_from` and `dbt_valid_to`. Using `cdc_customers` for customer **C07**, return `city`, `valid_from` (= `changed_at`) and `valid_to` (the next change's `changed_at`, NULL for the latest), in order.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGNpdHksIGNoYW5nZWRfYXQgQVMgdmFsaWRfZnJvbSwKICAgICAgIExFQUQoY2hhbmdlZF9hdCkgT1ZFUiAoUEFSVElUSU9OIEJZIGN1c3RvbWVyX2lkIE9SREVSIEJZIGxzbikgQVMgdmFsaWRfdG8KRlJPTSBjZGNfY3VzdG9tZXJzCldIRVJFIGN1c3RvbWVyX2lkID0gJ0MwNycKT1JERVIgQlkgbHNuOw==" data-id="lab-07-snapshots/1" data-ordered="1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`LEAD(changed_at) OVER (PARTITION BY customer_id ORDER BY lsn)` gives the next change's time.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT city, changed_at AS valid_from,
+       LEAD(changed_at) OVER (PARTITION BY customer_id ORDER BY lsn) AS valid_to
+FROM cdc_customers
+WHERE customer_id = 'C07'
+ORDER BY lsn;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>city</th><th>valid_from</th><th>valid_to</th></tr><tr><td>Mumbai</td><td>2026-02-11 18:00:00</td><td>2026-02-11 18:05:00</td></tr><tr><td>Thane</td><td>2026-02-11 18:05:00</td><td>2026-02-11 18:30:00</td></tr><tr><td>Mumbai</td><td>2026-02-11 18:30:00</td><td>NULL</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+Ishaan's city flipped Mumbai → Thane → Mumbai within 30 minutes. A snapshot that runs once a day would only ever see "Mumbai" and miss the Thane row: snapshots capture what they **see when they run**, not every change. For every change you need CDC.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: rescuing the SQL spaghetti with dbt](11b-story-lab-dbt-rescue.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

@@ -332,6 +332,100 @@ WHERE  rn = 1 AND n < 0.5 * avg7;
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. How long did each activity take? <span class="tag easy">Easy</span>
+
+Return `run_id`, `activity` and `duration_min` (minutes, rounded to 1 decimal) for every successful run.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHJ1bl9pZCwgYWN0aXZpdHksCiAgICAgICBST1VORCgoanVsaWFuZGF5KGVuZGVkX2F0KSAtIGp1bGlhbmRheShzdGFydGVkX2F0KSkgKiAyNCAqIDYwLCAxKSBBUyBkdXJhdGlvbl9taW4KRlJPTSBwaXBlbGluZV9ydW5zCldIRVJFIHN0YXR1cyA9ICdTdWNjZWVkZWQnOw==" data-id="lab-12-monitoring-logging/1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`(julianday(ended_at) - julianday(started_at)) * 24 * 60` gives minutes in SQLite. In a Fabric Warehouse you'd use `DATEDIFF(minute, started_at, ended_at)`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT run_id, activity,
+       ROUND((julianday(ended_at) - julianday(started_at)) * 24 * 60, 1) AS duration_min
+FROM pipeline_runs
+WHERE status = 'Succeeded';
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>run_id</th><th>activity</th><th>duration_min</th></tr><tr><td>1</td><td>Copy raw orders</td><td>2.4</td></tr><tr><td>2</td><td>Notebook silver_orders</td><td>7.6</td></tr><tr><td>3</td><td>Notebook gold_sales</td><td>5.9</td></tr><tr><td>4</td><td>Copy raw orders</td><td>3.1</td></tr><tr><td>5</td><td>Notebook silver_orders</td><td>6.6</td></tr><tr><td>6</td><td>Notebook gold_sales</td><td>5.9</td></tr><tr><td>7</td><td>Copy raw orders</td><td>3.3</td></tr><tr><td>8</td><td>Notebook silver_orders</td><td>6.6</td></tr><tr><td>9</td><td>Notebook gold_sales</td><td>5.3</td></tr><tr><td>10</td><td>Copy raw orders</td><td>2.4</td></tr><tr><td>12</td><td>Notebook silver_orders</td><td>7.3</td></tr><tr><td>13</td><td>Notebook gold_sales</td><td>5.8</td></tr></table></div><div class="dg-cap">18 rows (first 12 shown)</div></div>
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Find the slow outlier <span class="tag medium">Medium</span>
+
+For each activity, show the average duration in minutes and the slowest single run (both rounded to 1 decimal), slowest average first.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGFjdGl2aXR5LAogICAgICAgUk9VTkQoQVZHKChqdWxpYW5kYXkoZW5kZWRfYXQpIC0ganVsaWFuZGF5KHN0YXJ0ZWRfYXQpKSAqIDE0NDApLCAxKSBBUyBhdmdfbWluLAogICAgICAgUk9VTkQoTUFYKChqdWxpYW5kYXkoZW5kZWRfYXQpIC0ganVsaWFuZGF5KHN0YXJ0ZWRfYXQpKSAqIDE0NDApLCAxKSBBUyBtYXhfbWluCkZST00gcGlwZWxpbmVfcnVucwpXSEVSRSBzdGF0dXMgPSAnU3VjY2VlZGVkJwpHUk9VUCBCWSBhY3Rpdml0eQpPUkRFUiBCWSBhdmdfbWluIERFU0M7" data-id="lab-12-monitoring-logging/2" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT activity,
+       ROUND(AVG((julianday(ended_at) - julianday(started_at)) * 1440), 1) AS avg_min,
+       ROUND(MAX((julianday(ended_at) - julianday(started_at)) * 1440), 1) AS max_min
+FROM pipeline_runs
+WHERE status = 'Succeeded'
+GROUP BY activity
+ORDER BY avg_min DESC;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>activity</th><th>avg_min</th><th>max_min</th></tr><tr><td>Notebook gold_sales</td><td>8.3</td><td>21.6</td></tr><tr><td>Notebook silver_orders</td><td>7.1</td><td>7.9</td></tr><tr><td>Copy raw orders</td><td>2.7</td><td>3.3</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+`gold_sales` normally takes about 6 minutes but one run took 21.6. A run log turns "the report was late" into "gold_sales on 7 Jan ran 3× longer than usual", which is what you alert on.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. One row per day, rows at every layer <span class="tag hard">Hard</span>
+
+Build the daily "row count funnel": one row per day (`run_day`) with the rows written by the successful **copy**, **silver** and **gold** activities as three columns (`copied`, `silver`, `gold`), oldest day first.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIERBVEUoc3RhcnRlZF9hdCkgQVMgcnVuX2RheSwKICAgICAgIFNVTShDQVNFIFdIRU4gYWN0aXZpdHkgPSAnQ29weSByYXcgb3JkZXJzJyAgICAgICAgQU5EIHN0YXR1cyA9ICdTdWNjZWVkZWQnIFRIRU4gcm93c193cml0dGVuIEVORCkgQVMgY29waWVkLAogICAgICAgU1VNKENBU0UgV0hFTiBhY3Rpdml0eSA9ICdOb3RlYm9vayBzaWx2ZXJfb3JkZXJzJyBBTkQgc3RhdHVzID0gJ1N1Y2NlZWRlZCcgVEhFTiByb3dzX3dyaXR0ZW4gRU5EKSBBUyBzaWx2ZXIsCiAgICAgICBTVU0oQ0FTRSBXSEVOIGFjdGl2aXR5ID0gJ05vdGVib29rIGdvbGRfc2FsZXMnICAgIEFORCBzdGF0dXMgPSAnU3VjY2VlZGVkJyBUSEVOIHJvd3Nfd3JpdHRlbiBFTkQpIEFTIGdvbGQKRlJPTSBwaXBlbGluZV9ydW5zCkdST1VQIEJZIERBVEUoc3RhcnRlZF9hdCkKT1JERVIgQlkgcnVuX2RheTs=" data-id="lab-12-monitoring-logging/3" data-ordered="1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Group by `DATE(started_at)` and pivot with `SUM(CASE WHEN activity = '…' AND status = 'Succeeded' THEN rows_written END)`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT DATE(started_at) AS run_day,
+       SUM(CASE WHEN activity = 'Copy raw orders'        AND status = 'Succeeded' THEN rows_written END) AS copied,
+       SUM(CASE WHEN activity = 'Notebook silver_orders' AND status = 'Succeeded' THEN rows_written END) AS silver,
+       SUM(CASE WHEN activity = 'Notebook gold_sales'    AND status = 'Succeeded' THEN rows_written END) AS gold
+FROM pipeline_runs
+GROUP BY DATE(started_at)
+ORDER BY run_day;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>run_day</th><th>copied</th><th>silver</th><th>gold</th></tr><tr><td>2026-01-01</td><td>6</td><td>6</td><td>5</td></tr><tr><td>2026-01-02</td><td>4</td><td>5</td><td>6</td></tr><tr><td>2026-01-03</td><td>6</td><td>5</td><td>4</td></tr><tr><td>2026-01-04</td><td>5</td><td>3</td><td>3</td></tr><tr><td>2026-01-05</td><td>3</td><td>3</td><td>4</td></tr><tr><td>2026-01-06</td><td>NULL</td><td>NULL</td><td>NULL</td></tr><tr><td>2026-01-07</td><td>5</td><td>4</td><td>4</td></tr></table></div><div class="dg-cap">7 rows</div></div>
+
+6 Jan is all NULL: nothing was loaded that day, and a dashboard reading gold would quietly show a dip instead of an error. Small drops between layers (6 copied, 5 in gold) are expected here because silver removes duplicates and bad rows; a sudden big drop is what you alert on.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the night the orders pipeline broke](17b-story-lab-night-shift.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

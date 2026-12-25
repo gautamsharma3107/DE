@@ -1,0 +1,72 @@
+@lesson 07-cloud/07-access-control-rbac
+@q easy Who is an Admin in production?
+List every `principal` and `principal_type` with the **Admin** role on `ws-kk-prod`.
+@solution
+SELECT principal, principal_type
+FROM role_assignments
+WHERE workspace = 'ws-kk-prod' AND role = 'Admin';
+@why
+Three Admins, two of them named people. Least privilege says production Admins should be a small group (and the CI/CD service principal), not individuals: a person leaving the company shouldn't need a workspace clean-up.
+
+@q medium Flag risky assignments
+Return `principal`, `role` and a `reason` for assignments on `ws-kk-prod` that break these rules: individual **users** with Admin or Member (`'user with high role'`), and any **Guest user** (`'guest in prod'`).
+@hint
+Use `CASE WHEN … THEN 'user with high role' WHEN … THEN 'guest in prod' END AS reason` and keep rows where `reason IS NOT NULL` (wrap it in a subquery).
+@solution
+SELECT principal, role, reason FROM (
+  SELECT principal, role,
+         CASE WHEN principal_type = 'User' AND role IN ('Admin', 'Member') THEN 'user with high role'
+              WHEN principal_type = 'Guest user' THEN 'guest in prod'
+         END AS reason
+  FROM role_assignments
+  WHERE workspace = 'ws-kk-prod'
+)
+WHERE reason IS NOT NULL;
+@why
+Turning an access review into a query means you can run it every week and alert on new rows, instead of reviewing screenshots once a year.
+
+@lesson 07-cloud/11-cost-monitoring
+@q easy Daily spend
+@ordered
+Return `usage_date` and total `cost_inr` (rounded) per day from `cloud_costs`, in date order.
+@solution
+SELECT usage_date, ROUND(SUM(cost_inr)) AS cost_inr
+FROM cloud_costs
+GROUP BY usage_date
+ORDER BY usage_date;
+@why
+Spend jumps by about ₹1,000 a day from 5 Jan and halves on 10–11 Jan (a paused capacity at the weekend). Plotting this one query is the start of every cost investigation.
+
+@q medium Untagged spend
+Costs without an `env_tag` can't be charged back to anyone. Return each `service` and `resource_group` with untagged spend and the total (rounded).
+@solution
+SELECT service, resource_group, ROUND(SUM(cost_inr)) AS untagged_inr
+FROM cloud_costs
+WHERE env_tag IS NULL
+GROUP BY service, resource_group;
+@why
+A virtual machine nobody tagged. An Azure Policy that **requires** an `env` tag at creation stops this at the source.
+
+@lesson 07-cloud/12-fabric-capacity-workspaces
+@q medium Average vs peak utilisation
+An hour on an F8 capacity has 8 CU × 3,600 s = **28,800 CU seconds**. Return the average and the maximum hourly utilisation in percent (1 decimal) for the day in `capacity_usage`.
+@hint
+First total per `hour_start` in a subquery, then `AVG` and `MAX` of `100.0 * total / 28800`.
+@solution
+SELECT ROUND(AVG(100.0 * cu / 28800), 1) AS avg_pct,
+       ROUND(MAX(100.0 * cu / 28800), 1) AS peak_pct
+FROM (SELECT hour_start, SUM(cu_seconds) AS cu FROM capacity_usage GROUP BY hour_start);
+@why
+The average is low but the peak goes over 100%. Fabric smooths bursts over time, so a short peak is allowed, but if peaks keep going over you get throttled. You size (or reschedule) for the peak, not the average.
+
+@q hard Which hours went over?
+@ordered
+Return each `hour_start` where usage was over 100% of the F8 hour, with the percent (1 decimal), in time order.
+@solution
+SELECT hour_start, ROUND(100.0 * SUM(cu_seconds) / 28800, 1) AS pct
+FROM capacity_usage
+GROUP BY hour_start
+HAVING SUM(cu_seconds) > 28800
+ORDER BY hour_start;
+@why
+10:00 and 11:00 only. Moving the heaviest item out of those two hours is the cheapest fix; buying the next SKU up doubles the bill.

@@ -204,6 +204,72 @@ Least privilege achieved: the group, not the person, holds access, and only to G
 | Adding many people as Fabric workspace Admin | Most users need Viewer or item-level share; Admin is for a couple of owners. |
 | Default ACLs not set | Without default ACLs, new files written later don't inherit the folder's permissions. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Who is an Admin in production? <span class="tag easy">Easy</span>
+
+List every `principal` and `principal_type` with the **Admin** role on `ws-kk-prod`.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHByaW5jaXBhbCwgcHJpbmNpcGFsX3R5cGUKRlJPTSByb2xlX2Fzc2lnbm1lbnRzCldIRVJFIHdvcmtzcGFjZSA9ICd3cy1ray1wcm9kJyBBTkQgcm9sZSA9ICdBZG1pbic7" data-id="lab-07-access-control-rbac/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT principal, principal_type
+FROM role_assignments
+WHERE workspace = 'ws-kk-prod' AND role = 'Admin';
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>principal</th><th>principal_type</th></tr><tr><td>spn-kk-cicd</td><td>Service principal</td></tr><tr><td>gautam@kirana.example</td><td>User</td></tr><tr><td>priya@kirana.example</td><td>User</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+Three Admins, two of them named people. Least privilege says production Admins should be a small group (and the CI/CD service principal), not individuals: a person leaving the company shouldn't need a workspace clean-up.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Flag risky assignments <span class="tag medium">Medium</span>
+
+Return `principal`, `role` and a `reason` for assignments on `ws-kk-prod` that break these rules: individual **users** with Admin or Member (`'user with high role'`), and any **Guest user** (`'guest in prod'`).
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHByaW5jaXBhbCwgcm9sZSwgcmVhc29uIEZST00gKAogIFNFTEVDVCBwcmluY2lwYWwsIHJvbGUsCiAgICAgICAgIENBU0UgV0hFTiBwcmluY2lwYWxfdHlwZSA9ICdVc2VyJyBBTkQgcm9sZSBJTiAoJ0FkbWluJywgJ01lbWJlcicpIFRIRU4gJ3VzZXIgd2l0aCBoaWdoIHJvbGUnCiAgICAgICAgICAgICAgV0hFTiBwcmluY2lwYWxfdHlwZSA9ICdHdWVzdCB1c2VyJyBUSEVOICdndWVzdCBpbiBwcm9kJwogICAgICAgICBFTkQgQVMgcmVhc29uCiAgRlJPTSByb2xlX2Fzc2lnbm1lbnRzCiAgV0hFUkUgd29ya3NwYWNlID0gJ3dzLWtrLXByb2QnCikKV0hFUkUgcmVhc29uIElTIE5PVCBOVUxMOw==" data-id="lab-07-access-control-rbac/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Use `CASE WHEN … THEN 'user with high role' WHEN … THEN 'guest in prod' END AS reason` and keep rows where `reason IS NOT NULL` (wrap it in a subquery).
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT principal, role, reason FROM (
+  SELECT principal, role,
+         CASE WHEN principal_type = 'User' AND role IN ('Admin', 'Member') THEN 'user with high role'
+              WHEN principal_type = 'Guest user' THEN 'guest in prod'
+         END AS reason
+  FROM role_assignments
+  WHERE workspace = 'ws-kk-prod'
+)
+WHERE reason IS NOT NULL;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>principal</th><th>role</th><th>reason</th></tr><tr><td>gautam@kirana.example</td><td>Admin</td><td>user with high role</td></tr><tr><td>intern1@kirana.example</td><td>Member</td><td>user with high role</td></tr><tr><td>priya@kirana.example</td><td>Admin</td><td>user with high role</td></tr><tr><td>vendor@agency.example</td><td>Contributor</td><td>guest in prod</td></tr></table></div><div class="dg-cap">4 rows</div></div>
+
+Turning an access review into a query means you can run it every week and alert on new rows, instead of reviewing screenshots once a year.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

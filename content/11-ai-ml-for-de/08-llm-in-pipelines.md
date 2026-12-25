@@ -249,6 +249,65 @@ out.write.mode("overwrite").saveAsTable("gold.ticket_categories")
 | Sending PII to the model | Mask PII first and follow your data-governance rules. |
 | No cost estimate | Tokens × price before running at scale. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Cost per pipeline <span class="tag medium">Medium</span>
+
+Join `llm_calls` to `model_prices` and return each `pipeline` with `calls` and `cost_inr` (rounded to 2 decimals), most expensive first. Cost = input_tokens/1000 × input price + output_tokens/1000 × output price.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGMucGlwZWxpbmUsIENPVU5UKCopIEFTIGNhbGxzLAogICAgICAgUk9VTkQoU1VNKGMuaW5wdXRfdG9rZW5zIC8gMTAwMC4wICogcC5pbnJfcGVyXzFrX2lucHV0ICsgYy5vdXRwdXRfdG9rZW5zIC8gMTAwMC4wICogcC5pbnJfcGVyXzFrX291dHB1dCksIDIpIEFTIGNvc3RfaW5yCkZST00gbGxtX2NhbGxzIGMKSk9JTiBtb2RlbF9wcmljZXMgcCBPTiBwLm1vZGVsID0gYy5tb2RlbApHUk9VUCBCWSBjLnBpcGVsaW5lCk9SREVSIEJZIGNvc3RfaW5yIERFU0M7" data-id="lab-08-llm-in-pipelines/1" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT c.pipeline, COUNT(*) AS calls,
+       ROUND(SUM(c.input_tokens / 1000.0 * p.inr_per_1k_input + c.output_tokens / 1000.0 * p.inr_per_1k_output), 2) AS cost_inr
+FROM llm_calls c
+JOIN model_prices p ON p.model = c.model
+GROUP BY c.pipeline
+ORDER BY cost_inr DESC;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>pipeline</th><th>calls</th><th>cost_inr</th></tr><tr><td>extract_invoice</td><td>10</td><td>26.39</td></tr><tr><td>summarise_tickets</td><td>10</td><td>5.43</td></tr><tr><td>classify_reviews</td><td>10</td><td>0.59</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+`extract_invoice` on the large model costs far more than the others. Ask whether a smaller model passes your evaluation for that task before you scale it up.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Failures by reason <span class="tag easy">Easy</span>
+
+Return `status` and `calls` for every non-`ok` call.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHN0YXR1cywgQ09VTlQoKikgQVMgY2FsbHMKRlJPTSBsbG1fY2FsbHMKV0hFUkUgc3RhdHVzIDw+ICdvaycKR1JPVVAgQlkgc3RhdHVzOw==" data-id="lab-08-llm-in-pipelines/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT status, COUNT(*) AS calls
+FROM llm_calls
+WHERE status <> 'ok'
+GROUP BY status;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>status</th><th>calls</th></tr><tr><td>invalid_json</td><td>1</td></tr><tr><td>rate_limited</td><td>2</td></tr></table></div><div class="dg-cap">2 rows</div></div>
+
+`rate_limited` needs retries with backoff; `invalid_json` needs a schema-constrained output and a validation step. Different failures, different fixes, so log the status of every call.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

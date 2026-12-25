@@ -206,6 +206,63 @@ Note: pausing a capacity makes its workspaces' items unavailable, so never do th
 | Ignoring egress and transaction costs | Moving data across regions and millions of small reads cost money too. |
 | Only watching cost, not health | Use Azure Monitor alerts and the Fabric Capacity Metrics app alongside cost views. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Daily spend <span class="tag easy">Easy</span>
+
+Return `usage_date` and total `cost_inr` (rounded) per day from `cloud_costs`, in date order.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHVzYWdlX2RhdGUsIFJPVU5EKFNVTShjb3N0X2lucikpIEFTIGNvc3RfaW5yCkZST00gY2xvdWRfY29zdHMKR1JPVVAgQlkgdXNhZ2VfZGF0ZQpPUkRFUiBCWSB1c2FnZV9kYXRlOw==" data-id="lab-11-cost-monitoring/1" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT usage_date, ROUND(SUM(cost_inr)) AS cost_inr
+FROM cloud_costs
+GROUP BY usage_date
+ORDER BY usage_date;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>usage_date</th><th>cost_inr</th></tr><tr><td>2026-01-01</td><td>4795</td></tr><tr><td>2026-01-02</td><td>4794</td></tr><tr><td>2026-01-03</td><td>4805</td></tr><tr><td>2026-01-04</td><td>4809</td></tr><tr><td>2026-01-05</td><td>5775</td></tr><tr><td>2026-01-06</td><td>5790</td></tr><tr><td>2026-01-07</td><td>5790</td></tr><tr><td>2026-01-08</td><td>5804</td></tr><tr><td>2026-01-09</td><td>5805</td></tr><tr><td>2026-01-10</td><td>2975</td></tr><tr><td>2026-01-11</td><td>2974</td></tr><tr><td>2026-01-12</td><td>5813</td></tr></table></div><div class="dg-cap">14 rows (first 12 shown)</div></div>
+
+Spend jumps by about ₹1,000 a day from 5 Jan and halves on 10–11 Jan (a paused capacity at the weekend). Plotting this one query is the start of every cost investigation.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Untagged spend <span class="tag medium">Medium</span>
+
+Costs without an `env_tag` can't be charged back to anyone. Return each `service` and `resource_group` with untagged spend and the total (rounded).
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHNlcnZpY2UsIHJlc291cmNlX2dyb3VwLCBST1VORChTVU0oY29zdF9pbnIpKSBBUyB1bnRhZ2dlZF9pbnIKRlJPTSBjbG91ZF9jb3N0cwpXSEVSRSBlbnZfdGFnIElTIE5VTEwKR1JPVVAgQlkgc2VydmljZSwgcmVzb3VyY2VfZ3JvdXA7" data-id="lab-11-cost-monitoring/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT service, resource_group, ROUND(SUM(cost_inr)) AS untagged_inr
+FROM cloud_costs
+WHERE env_tag IS NULL
+GROUP BY service, resource_group;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>service</th><th>resource_group</th><th>untagged_inr</th></tr><tr><td>Virtual machine</td><td>rg-sandbox</td><td>9600</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+A virtual machine nobody tagged. An Azure Policy that **requires** an `env` tag at creation stops this at the source.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

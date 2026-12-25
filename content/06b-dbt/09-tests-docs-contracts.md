@@ -286,6 +286,70 @@ With `run` then `test`, every model is rebuilt first, so a bad staging model has
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+A dbt test is a query that returns the **bad** rows: zero rows means the test passes. Write each test as that query.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. unique on the current customer <span class="tag easy">Easy</span>
+
+Write the test "only one current row per `customer_id`" for `dim_customer`: return `customer_id` and the number of current rows for any customer with more than one.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGN1c3RvbWVyX2lkLCBDT1VOVCgqKSBBUyBjdXJyZW50X3Jvd3MKRlJPTSBkaW1fY3VzdG9tZXIKV0hFUkUgaXNfY3VycmVudCA9IDEKR1JPVVAgQlkgY3VzdG9tZXJfaWQKSEFWSU5HIENPVU5UKCopID4gMQpVTklPTiBBTEwKU0VMRUNUICdURVNUIFBBU1NFRCcsIDAKV0hFUkUgTk9UIEVYSVNUUyAoCiAgU0VMRUNUIDEgRlJPTSBkaW1fY3VzdG9tZXIgV0hFUkUgaXNfY3VycmVudCA9IDEKICBHUk9VUCBCWSBjdXN0b21lcl9pZCBIQVZJTkcgQ09VTlQoKikgPiAxCik7" data-id="lab-09-tests-docs-contracts/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT customer_id, COUNT(*) AS current_rows
+FROM dim_customer
+WHERE is_current = 1
+GROUP BY customer_id
+HAVING COUNT(*) > 1
+UNION ALL
+SELECT 'TEST PASSED', 0
+WHERE NOT EXISTS (
+  SELECT 1 FROM dim_customer WHERE is_current = 1
+  GROUP BY customer_id HAVING COUNT(*) > 1
+);
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>customer_id</th><th>current_rows</th></tr><tr><td>TEST PASSED</td><td>0</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+The `UNION ALL … 'TEST PASSED'` line is only here so the practice box shows something; a real dbt test returns just the failing rows (none here). In YAML it's `unique` with a `where: "is_current = 1"` config.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. accepted_values on raw status <span class="tag medium">Medium</span>
+
+Write the `accepted_values` test for `raw_orders.status`, allowing only `delivered`, `cancelled`, `shipped` and `pending`. Return the failing `status` values and how many rows have each.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHN0YXR1cywgQ09VTlQoKikgQVMgYmFkX3Jvd3MKRlJPTSByYXdfb3JkZXJzCldIRVJFIHN0YXR1cyBOT1QgSU4gKCdkZWxpdmVyZWQnLCAnY2FuY2VsbGVkJywgJ3NoaXBwZWQnLCAncGVuZGluZycpCkdST1VQIEJZIHN0YXR1czs=" data-id="lab-09-tests-docs-contracts/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT status, COUNT(*) AS bad_rows
+FROM raw_orders
+WHERE status NOT IN ('delivered', 'cancelled', 'shipped', 'pending')
+GROUP BY status;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>status</th><th>bad_rows</th></tr><tr><td>Cancelled </td><td>1</td></tr><tr><td>DELIVERED</td><td>2</td></tr><tr><td>Delivered</td><td>1</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+`Delivered`, `DELIVERED` and `Cancelled ` fail. That's why the test belongs on the **staging** model (after `LOWER(TRIM())`), not on raw data: tests on sources tell you about the source; tests on models protect your users.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: rescuing the SQL spaghetti with dbt](11b-story-lab-dbt-rescue.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

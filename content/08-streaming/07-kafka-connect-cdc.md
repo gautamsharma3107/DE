@@ -162,6 +162,68 @@ In Fabric, **Mirroring** or Eventstream's CDC sources can replace steps 1–3 fo
 | Appending CDC events to Silver | Apply them with MERGE on the primary key, in order. |
 | No dead-letter queue on sinks | Configure `errors.tolerance` + DLQ so one bad record doesn't stop the connector. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Read the change feed <span class="tag easy">Easy</span>
+
+`cdc_customers` is a change feed like Debezium or Fabric mirroring produces: `op` is I (insert), U (update) or D (delete), and `lsn` is the order. Count the changes per `op`, in the order I, U, D.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIG9wLCBDT1VOVCgqKSBBUyBjaGFuZ2VzCkZST00gY2RjX2N1c3RvbWVycwpHUk9VUCBCWSBvcApPUkRFUiBCWSBDQVNFIG9wIFdIRU4gJ0knIFRIRU4gMSBXSEVOICdVJyBUSEVOIDIgRUxTRSAzIEVORDs=" data-id="lab-07-kafka-connect-cdc/1" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT op, COUNT(*) AS changes
+FROM cdc_customers
+GROUP BY op
+ORDER BY CASE op WHEN 'I' THEN 1 WHEN 'U' THEN 2 ELSE 3 END;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>op</th><th>changes</th></tr><tr><td>I</td><td>3</td></tr><tr><td>U</td><td>5</td></tr><tr><td>D</td><td>2</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Latest state per customer <span class="tag hard">Hard</span>
+
+Apply the feed: for each `customer_id`, keep only the change with the highest `lsn`, and drop customers whose latest change is a delete. Return `customer_id`, `city` and `tier`.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGN1c3RvbWVyX2lkLCBjaXR5LCB0aWVyCkZST00gKAogIFNFTEVDVCAqLCBST1dfTlVNQkVSKCkgT1ZFUiAoUEFSVElUSU9OIEJZIGN1c3RvbWVyX2lkIE9SREVSIEJZIGxzbiBERVNDKSBBUyBybgogIEZST00gY2RjX2N1c3RvbWVycwopCldIRVJFIHJuID0gMSBBTkQgb3AgPD4gJ0QnOw==" data-id="lab-07-kafka-connect-cdc/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY lsn DESC)`, keep `rn = 1 AND op <> 'D'`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT customer_id, city, tier
+FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY lsn DESC) AS rn
+  FROM cdc_customers
+)
+WHERE rn = 1 AND op <> 'D';
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>customer_id</th><th>city</th><th>tier</th></tr><tr><td>C03</td><td>Mumbai</td><td>Silver</td></tr><tr><td>C05</td><td>Bengaluru</td><td>Gold</td></tr><tr><td>C07</td><td>Mumbai</td><td>Silver</td></tr><tr><td>C09</td><td>Pune</td><td>Bronze</td></tr><tr><td>C10</td><td>Bengaluru</td><td>Bronze</td></tr></table></div><div class="dg-cap">5 rows</div></div>
+
+C07 ends up in Mumbai, not Thane, because order matters: applying changes out of `lsn` order is the most common CDC bug. C11 and C04 vanish because their last change is a delete.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

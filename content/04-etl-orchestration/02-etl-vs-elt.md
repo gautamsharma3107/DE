@@ -234,6 +234,95 @@ An interviewer asks: "ETL is dead, right? Everyone does ELT now." Give a balance
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Look before you transform <span class="tag easy">Easy</span>
+
+`raw_orders` is KiranaKart's bronze table: the JSON files land as-is (ELT: load first, transform later). List every **distinct** value of `status` exactly as it arrived, so you can see how messy it is.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIERJU1RJTkNUIHN0YXR1cyBGUk9NIHJhd19vcmRlcnM7" data-id="lab-02-etl-vs-elt/1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`SELECT DISTINCT status FROM raw_orders;`
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT DISTINCT status FROM raw_orders;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>status</th></tr><tr><td>delivered</td></tr><tr><td>Delivered</td></tr><tr><td>DELIVERED</td></tr><tr><td>cancelled</td></tr><tr><td>shipped</td></tr><tr><td>pending</td></tr><tr><td>Cancelled </td></tr></table></div><div class="dg-cap">7 rows</div></div>
+
+Seven spellings for four real statuses (`'Delivered'`, `'DELIVERED'`, `'Cancelled '` with a trailing space…). In ELT you keep this raw copy untouched in bronze and fix it in the silver step, so you can always re-run the fix.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. The "T" in ELT, written in SQL <span class="tag medium">Medium</span>
+
+Write the silver clean-up for status: return `order_id` and a cleaned `status_clean` (lower case, no spaces) for every raw row.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIG9yZGVyX2lkLCBMT1dFUihUUklNKHN0YXR1cykpIEFTIHN0YXR1c19jbGVhbgpGUk9NIHJhd19vcmRlcnM7" data-id="lab-02-etl-vs-elt/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Wrap `TRIM()` inside `LOWER()`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT order_id, LOWER(TRIM(status)) AS status_clean
+FROM raw_orders;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>order_id</th><th>status_clean</th></tr><tr><td>5001</td><td>delivered</td></tr><tr><td>5002</td><td>delivered</td></tr><tr><td>5003</td><td>delivered</td></tr><tr><td>5003</td><td>delivered</td></tr><tr><td>5004</td><td>delivered</td></tr><tr><td>5005</td><td>cancelled</td></tr><tr><td>5006</td><td>delivered</td></tr><tr><td>5007</td><td>shipped</td></tr><tr><td>5008</td><td>delivered</td></tr><tr><td>5009</td><td>delivered</td></tr><tr><td>5007</td><td>delivered</td></tr><tr><td>5010</td><td>delivered</td></tr></table></div><div class="dg-cap">23 rows (first 12 shown)</div></div>
+
+This is the transform running **inside** the platform, after loading, which is the whole idea of ELT. In Fabric you'd write the same expression in a Warehouse view, a notebook or a Dataflow Gen2 step.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Which amounts can't be loaded as numbers? <span class="tag hard">Hard</span>
+
+An ETL tool would reject bad rows **before** loading. Find the raw rows whose `amount` contains anything other than digits and a dot, showing `order_id` and `amount`.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIG9yZGVyX2lkLCBhbW91bnQKRlJPTSByYXdfb3JkZXJzCldIRVJFIGFtb3VudCBHTE9CICcqW14wLTkuXSonOw==" data-id="lab-02-etl-vs-elt/3">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+SQLite's `GLOB '*[^0-9.]*'` matches any text that has at least one character that is not a digit or a dot.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT order_id, amount
+FROM raw_orders
+WHERE amount GLOB '*[^0-9.]*';
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>order_id</th><th>amount</th></tr><tr><td>5002</td><td>₹1,280</td></tr><tr><td>5005</td><td>N/A</td></tr><tr><td>5007</td><td>1,050.00</td></tr><tr><td>5008</td><td>-60</td></tr><tr><td>5007</td><td>1,050.00</td></tr><tr><td>5019</td><td>1,190</td></tr></table></div><div class="dg-cap">6 rows</div></div>
+
+`₹1,280`, `1,050.00` and `1,190` just need the symbol and commas stripped; `N/A` is truly missing and `-60` is a refund. Because ELT kept the raw text, you can decide each rule later instead of losing the row at the door.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the night the orders pipeline broke](17b-story-lab-night-shift.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

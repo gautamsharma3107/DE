@@ -249,6 +249,67 @@ FROM gold.fact_sales;
 | Same threshold for every table | Set thresholds from each table's schedule and users' needs. |
 | Alerting every 5 minutes for the same breach | Deduplicate alerts; notify once, then on recovery. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. How old is each table's latest load? <span class="tag easy">Easy</span>
+
+Return `table_name` and `last_loaded_at` (the latest `loaded_at`) from `table_load_stats`.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHRhYmxlX25hbWUsIE1BWChsb2FkZWRfYXQpIEFTIGxhc3RfbG9hZGVkX2F0CkZST00gdGFibGVfbG9hZF9zdGF0cwpHUk9VUCBCWSB0YWJsZV9uYW1lOw==" data-id="lab-04-freshness-sla/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT table_name, MAX(loaded_at) AS last_loaded_at
+FROM table_load_stats
+GROUP BY table_name;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>table_name</th><th>last_loaded_at</th></tr><tr><td>silver_customers</td><td>2026-01-12 02:05:00</td></tr><tr><td>silver_orders</td><td>2026-01-14 23:27:00</td></tr></table></div><div class="dg-cap">2 rows</div></div>
+
+`silver_customers` stopped loading on 12 Jan: its last two rows are re-used old loads. Freshness is "how old is the newest data", not "did the job run".
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Late loads against a midnight SLA <span class="tag medium">Medium</span>
+
+The SLA says each day's `silver_orders` must be loaded by **midnight** of its `load_date`. Return the `load_date` and `loaded_at` of every late load.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGxvYWRfZGF0ZSwgbG9hZGVkX2F0CkZST00gdGFibGVfbG9hZF9zdGF0cwpXSEVSRSB0YWJsZV9uYW1lID0gJ3NpbHZlcl9vcmRlcnMnIEFORCBsb2FkZWRfYXQgPj0gZGF0ZShsb2FkX2RhdGUsICcrMSBkYXknKQpPUkRFUiBCWSBsb2FkX2RhdGU7" data-id="lab-04-freshness-sla/2" data-ordered="1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Late means `loaded_at >= date(load_date, '+1 day')`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT load_date, loaded_at
+FROM table_load_stats
+WHERE table_name = 'silver_orders' AND loaded_at >= date(load_date, '+1 day')
+ORDER BY load_date;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>load_date</th><th>loaded_at</th></tr><tr><td>2026-01-09</td><td>2026-01-10 09:40:00</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+9 Jan landed at 09:40 the next morning. One late load a fortnight might be fine; the SLA (and the alert) should say how late is too late.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
