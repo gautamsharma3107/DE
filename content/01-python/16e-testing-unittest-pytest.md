@@ -18,6 +18,13 @@ For data engineers, tests catch the bugs that are otherwise found by a business 
 
 This lesson covers both test frameworks you will meet: **unittest** (built into Python) and **pytest** (the one most teams use), including fixtures, parametrised tests, mocking and testing pandas transformations.
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 26: \"are you sure it still works?\""
+    You changed `clean_item` to handle brackets, and quietly broke the handling of hyphens. Nobody noticed for a week. Priya: "Every function the pipeline depends on gets a **test**: a few lines that call it with known input and check the output. Then the computer checks your work every time you change something."
+
+    Today: `assert`, `unittest`, `pytest`, fixtures, `parametrize`, and testing the edge cases (empty input, bad input, boundaries).
+<!-- /story -->
+
 ## The idea: Arrange, Act, Assert
 
 Every test has the same three steps:
@@ -717,6 +724,135 @@ def dedupe_latest(rows):
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last. (The solutions call the test functions directly so they run here; in a project you would just run `pytest`.)
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Three tests for `add_gst` <span class="tag easy">Easy</span>
+
+Write `test_add_gst_default`, `test_add_gst_custom_rate` and `test_add_gst_zero` for `add_gst(amount, rate=0.05)`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+A pytest test is just a function whose name starts with `test_` and that uses plain `assert`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def add_gst(amount, rate=0.05):
+    return round(amount * (1 + rate), 2)
+
+def test_add_gst_default():
+    assert add_gst(200) == 210.0
+
+def test_add_gst_custom_rate():
+    assert add_gst(200, 0.18) == 236.0
+
+def test_add_gst_zero():
+    assert add_gst(0) == 0
+
+for t in (test_add_gst_default, test_add_gst_custom_rate, test_add_gst_zero):
+    t()
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: One test, many cases <span class="tag medium">Medium</span>
+
+Use `@pytest.mark.parametrize` to test `normalise(name)` (from the Strings lesson) on four inputs at once, and a second test that checks `to_price("N/A")` **raises** `ValueError`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`@pytest.mark.parametrize("raw, expected", [(...), (...)])` runs the test once per pair. `with pytest.raises(ValueError):` passes only if the block raises that error.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import pytest
+
+def normalise(name):
+    text = name.lower().replace("-", " ")
+    s, e = text.find("("), text.find(")")
+    if s != -1 and e != -1:
+        text = text[:s] + text[e + 1:]
+    return " ".join(text.split()).title()
+
+def to_price(text):
+    return float(text)
+
+CASES = [("latte", "Latte"), ("  iced   LATTE (large) ", "Iced Latte"), ("Iced-Latte", "Iced Latte"), ("", "")]
+
+@pytest.mark.parametrize("raw, expected", CASES)
+def test_normalise(raw, expected):
+    assert normalise(raw) == expected
+
+def test_bad_price_raises():
+    with pytest.raises(ValueError):
+        to_price("N/A")
+
+for raw, expected in CASES:        # what pytest does for you
+    test_normalise(raw, expected)
+test_bad_price_raises()
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Test the loader with a fixture and a temp folder <span class="tag hard">Hard</span>
+
+Write a fixture `sales_dir(tmp_path)` that creates two small CSV files, and a test that runs `load_folder(path)` (sums the `amount` column of every `*.csv`) against it. Run the test file with `pytest.main` to prove it passes.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`tmp_path` is a built-in pytest fixture: a fresh empty folder per test. Your own fixture can ask for it as an argument and return the folder after filling it.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import pathlib, tempfile, textwrap, pytest
+
+test_code = textwrap.dedent('''
+    import csv, pytest
+
+    def load_folder(folder):
+        total = 0
+        for p in folder.glob("*.csv"):
+            with open(p, newline="") as f:
+                total += sum(int(r["amount"]) for r in csv.DictReader(f))
+        return total
+
+    @pytest.fixture
+    def sales_dir(tmp_path):
+        (tmp_path / "a.csv").write_text("amount\\n200\\n90\\n")
+        (tmp_path / "b.csv").write_text("amount\\n60\\n")
+        return tmp_path
+
+    def test_load_folder(sales_dir):
+        assert load_folder(sales_dir) == 350
+
+    def test_empty_folder(tmp_path):
+        assert load_folder(tmp_path) == 0
+''')
+folder = pathlib.Path(tempfile.mkdtemp())
+(folder / "test_loader.py").write_text(test_code)
+exit_code = pytest.main(["-q", "-p", "no:cacheprovider", str(folder)])
+assert exit_code == 0
+```
+
+Testing against a temp folder means the test never touches real data, and it runs the same on your laptop and in CI.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 
