@@ -2,7 +2,7 @@
 // assets/sw-template.js: do not edit docs/sw.js by hand.
 // On the first online visit it downloads every page and asset, so the site keeps working
 // with no internet (iPad/iPhone "Add to Home Screen", Android/desktop "Install app").
-const VERSION = "90b790f169fb";
+const VERSION = "156cef66bc60";
 const CACHE = "de-study-hub-" + VERSION;
 const FILES = [
 "./",
@@ -276,6 +276,26 @@ const FILES = [
 "11-ai-ml-for-de/15-project-support-ai.html",
 "11-ai-ml-for-de/16-interview-practice.html",
 "11-ai-ml-for-de/index.html",
+"11a-de-system-design/01-overview.html",
+"11a-de-system-design/02-requirements-and-estimation.html",
+"11a-de-system-design/03-batch-vs-streaming.html",
+"11a-de-system-design/04-lambda-vs-kappa.html",
+"11a-de-system-design/05-medallion-architecture.html",
+"11a-de-system-design/06-ingestion-and-cdc.html",
+"11a-de-system-design/07-idempotency.html",
+"11a-de-system-design/08-backfills-and-late-data.html",
+"11a-de-system-design/09-slas-and-freshness.html",
+"11a-de-system-design/10-scaling-and-partitioning.html",
+"11a-de-system-design/11-cost-aware-design.html",
+"11a-de-system-design/12-failure-and-recovery.html",
+"11a-de-system-design/13-serving-and-governance.html",
+"11a-de-system-design/14-design-daily-sales-analytics.html",
+"11a-de-system-design/15-design-iot-cold-chain.html",
+"11a-de-system-design/16-design-cdc-replication.html",
+"11a-de-system-design/17-design-fraud-detection.html",
+"11a-de-system-design/18-design-customer-360.html",
+"11a-de-system-design/19-design-enterprise-platform.html",
+"11a-de-system-design/index.html",
 "12-capstone-interview-prep/01-overview.html",
 "12-capstone-interview-prep/02-system-design-framework.html",
 "12-capstone-interview-prep/03-system-design-worked-examples.html",
