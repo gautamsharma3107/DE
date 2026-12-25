@@ -14,6 +14,13 @@ Control flow decides **which** code runs and **how many times**.
     **Analogy:** a sorting worker at a warehouse belt. For each parcel (`for`), check the label (`if`): fragile parcels go left, others go right. Skip damaged ones (`continue`). Stop the belt if a fire alarm rings (`break`).
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 8: teaching the script to decide"
+    The loader now reads every order, but it treats them all the same. Real life isn't like that: refunds have negative amounts, test orders from the training café should be skipped, and any single bill over ₹5,000 needs a second look.
+
+    Priya: "A pipeline is mostly **decisions** and **repetition**." Today you learn `if/elif/else` for decisions, `for` and `while` for repetition, and `break`/`continue` for leaving early.
+<!-- /story -->
+
 ## if / elif / else
 
 ```python
@@ -495,6 +502,109 @@ print(len(all_records))   # 23
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Label each bill <span class="tag easy">Easy</span>
+
+Write `label(amount)` that returns `"refund"` for a negative amount, `"small"` for 0–199, `"regular"` for 200–4999 and `"review"` for 5000 and above.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Check from one end to the other with `if / elif / else`; once one branch matches, the rest are skipped, so each test only needs one comparison.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def label(amount: float) -> str:
+    if amount < 0:
+        return "refund"
+    elif amount < 200:
+        return "small"
+    elif amount < 5000:
+        return "regular"
+    else:
+        return "review"
+
+assert [label(a) for a in [-50, 0, 199, 200, 4999, 5000]] == ["refund", "small", "small", "regular", "regular", "review"]
+```
+
+Testing the **boundaries** (199/200, 4999/5000) is where off-by-one bugs hide.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Skip test orders, stop at the end marker <span class="tag medium">Medium</span>
+
+```python
+rows = [("BLR-07", 180), ("TEST-00", 999), ("PUN-01", 240), ("END", 0), ("DEL-12", 410)]
+```
+
+Add up the amounts, skipping any store starting with `"TEST"`, and **stop** when you reach `"END"` (rows after it are garbage). Store the result in `total`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`continue` jumps to the next row; `break` leaves the loop entirely. `store.startswith("TEST")` checks the prefix.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+rows = [("BLR-07", 180), ("TEST-00", 999), ("PUN-01", 240), ("END", 0), ("DEL-12", 410)]
+total = 0
+for store, amount in rows:
+    if store == "END":
+        break
+    if store.startswith("TEST"):
+        continue
+    total += amount
+assert total == 420
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Retry the flaky API <span class="tag hard">Hard</span>
+
+The loyalty API fails sometimes. Simulate it with a list of responses: `responses = ["timeout", "timeout", "ok", "ok"]`. Write `fetch_with_retry(responses, max_tries)` that takes responses one by one with a `while` loop, stops at the first `"ok"`, and returns the number of tries used, or `-1` if it never succeeded within `max_tries`.
+
+`fetch_with_retry(responses, 5)` → `3`; `fetch_with_retry(responses, 2)` → `-1`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Keep a counter `tries = 0`. Loop `while tries < max_tries and tries < len(responses)`. Increase `tries`, check the response, return on success. After the loop, return `-1`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def fetch_with_retry(responses: list[str], max_tries: int) -> int:
+    tries = 0
+    while tries < max_tries and tries < len(responses):
+        result = responses[tries]
+        tries += 1
+        if result == "ok":
+            return tries
+    return -1
+
+responses = ["timeout", "timeout", "ok", "ok"]
+assert fetch_with_retry(responses, 5) == 3
+assert fetch_with_retry(responses, 2) == -1
+assert fetch_with_retry(["timeout"], 10) == -1
+```
+
+Every real pipeline has this loop. In later lessons you'll add a **wait** between tries (backoff) and turn it into a decorator.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

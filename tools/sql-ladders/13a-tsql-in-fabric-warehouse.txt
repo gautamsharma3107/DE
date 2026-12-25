@@ -1,0 +1,75 @@
+@story Moving to the Fabric Warehouse
+ShopKart is moving its reports into a **Microsoft Fabric Warehouse**. **Priya** forwards you queries written by the old consultant:
+
+> "These are all T-SQL. Before we switch, prove each one gives the right answer: translate it back to SQLite, run it on the practice data, and we'll compare the numbers."
+
+Each ticket shows a T-SQL query. Rewrite it in SQLite so the editor can run it. That's the fastest way to learn both spellings.
+
+@q easy TOP becomes LIMIT
+@from Priya (Engineering)
+@ordered
+Translate: `SELECT TOP 2 product_name, unit_price FROM dbo.products ORDER BY unit_price DESC;`
+@solution
+SELECT product_name, unit_price FROM products ORDER BY unit_price DESC LIMIT 2;
+
+@q easy ISNULL and CONCAT
+@from Priya (Engineering)
+Translate: `SELECT CONCAT(name, ' - ', ISNULL(city, 'Unknown')) AS label FROM dbo.customers;`
+@solution
+SELECT name || ' - ' || IFNULL(city, 'Unknown') AS label FROM customers;
+
+@q easy YEAR()
+@from Priya (Engineering)
+Translate: `SELECT YEAR(hire_date) AS hire_year, COUNT(*) AS hires FROM dbo.employees GROUP BY YEAR(hire_date);`
+@solution
+SELECT CAST(strftime('%Y', hire_date) AS INTEGER) AS hire_year, COUNT(*) AS hires
+FROM employees
+GROUP BY hire_year;
+@why
+`strftime` returns text; `CAST(… AS INTEGER)` makes it a number like `YEAR()` does.
+
+@q medium DATEADD and DATEDIFF
+@from Finance
+Translate: `SELECT order_id, DATEADD(day, 7, order_date) AS due_date, DATEDIFF(day, order_date, '2024-04-30') AS age_days FROM dbo.orders;`
+@solution
+SELECT order_id,
+       date(order_date, '+7 day') AS due_date,
+       CAST(julianday('2024-04-30') - julianday(order_date) AS INTEGER) AS age_days
+FROM orders;
+
+@q medium OFFSET … FETCH
+@from Priya (Engineering)
+@ordered
+Translate: `SELECT customer_id, name FROM dbo.customers ORDER BY customer_id OFFSET 2 ROWS FETCH NEXT 3 ROWS ONLY;`
+@solution
+SELECT customer_id, name FROM customers ORDER BY customer_id LIMIT 3 OFFSET 2;
+
+@q medium CHARINDEX and SUBSTRING
+@from Neha (HR)
+Translate: `SELECT first_name, SUBSTRING(email, 1, CHARINDEX('@', email) - 1) AS username FROM dbo.employees WHERE email IS NOT NULL;`
+@solution
+SELECT first_name, SUBSTR(email, 1, INSTR(email, '@') - 1) AS username
+FROM employees
+WHERE email IS NOT NULL;
+
+@q hard QUALIFY
+@from Asha (Data lead)
+SQLite has no `QUALIFY`. Translate: `SELECT customer_id, order_id, order_date FROM dbo.orders QUALIFY ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) = 1;`
+@solution
+WITH r AS (
+  SELECT customer_id, order_id, order_date,
+         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) AS rn
+  FROM orders
+)
+SELECT customer_id, order_id, order_date FROM r WHERE rn = 1;
+
+@q hard DATETRUNC month report
+@from Finance
+@ordered
+Translate: `SELECT DATETRUNC(month, o.order_date) AS month_start, SUM(oi.quantity) AS units FROM dbo.orders o JOIN dbo.order_items oi ON oi.order_id = o.order_id GROUP BY DATETRUNC(month, o.order_date) ORDER BY month_start;`
+@solution
+SELECT date(o.order_date, 'start of month') AS month_start, SUM(oi.quantity) AS units
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+GROUP BY month_start
+ORDER BY month_start;

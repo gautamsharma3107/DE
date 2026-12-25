@@ -14,6 +14,15 @@ Aggregate functions squash many rows into one summary value. This is how every r
 **By the end you can:** answer "how many / how much per X" questions, and know exactly when to use WHERE and when to use HAVING.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 The first KPI dashboard"
+    The founders want numbers, not lists. **Arjun** sends a wishlist:
+
+    > "How many customers per city? Average salary per department? Which products sell the most units? And which customers order more than once?"
+
+    Every one of these is "squash many rows into one summary row per group": `GROUP BY` with aggregate functions, and `HAVING` to filter the groups.
+<!-- story:end -->
+
 ## Aggregate functions
 
 | Function | Returns |
@@ -369,6 +378,176 @@ GROUP BY month, country;
 ```
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Head count <span class="tag easy">Easy</span>
+
+**Neha (HR):** How many employees are there? Return one number.
+
+<div class="sqlplay" data-check="U0VMRUNUIENPVU5UKCopIEZST00gZW1wbG95ZWVzOw==" data-id="06-aggregates-group-by/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT COUNT(*) FROM employees;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Customers per segment <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** Return each `segment` and its number of customers as `customers`.
+
+<div class="sqlplay" data-check="U0VMRUNUIHNlZ21lbnQsIENPVU5UKCopIEFTIGN1c3RvbWVycyBGUk9NIGN1c3RvbWVycyBHUk9VUCBCWSBzZWdtZW50Ow==" data-id="06-aggregates-group-by/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT segment, COUNT(*) AS customers FROM customers GROUP BY segment;
+```
+
+Returns 3 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Units per product <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** Total `quantity` sold per `product_id`, as `units`.
+
+<div class="sqlplay" data-check="U0VMRUNUIHByb2R1Y3RfaWQsIFNVTShxdWFudGl0eSkgQVMgdW5pdHMgRlJPTSBvcmRlcl9pdGVtcyBHUk9VUCBCWSBwcm9kdWN0X2lkOw==" data-id="06-aggregates-group-by/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT product_id, SUM(quantity) AS units FROM order_items GROUP BY product_id;
+```
+
+Returns 5 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Average pay per department <span class="tag medium">Medium</span>
+
+**Neha (HR):** Average `salary` per `dept_id` (rounded to 0 decimals) as `avg_salary`. Leave out the employee with no department.
+
+<div class="sqlplay" data-check="U0VMRUNUIGRlcHRfaWQsIFJPVU5EKEFWRyhzYWxhcnkpLCAwKSBBUyBhdmdfc2FsYXJ5CkZST00gZW1wbG95ZWVzCldIRVJFIGRlcHRfaWQgSVMgTk9UIE5VTEwKR1JPVVAgQlkgZGVwdF9pZDs=" data-id="06-aggregates-group-by/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT dept_id, ROUND(AVG(salary), 0) AS avg_salary
+FROM employees
+WHERE dept_id IS NOT NULL
+GROUP BY dept_id;
+```
+
+Returns 4 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Repeat customers <span class="tag medium">Medium</span>
+
+**Arjun (Sales):** Customers (`customer_id`) with more than one order, and how many orders as `orders`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGN1c3RvbWVyX2lkLCBDT1VOVCgqKSBBUyBvcmRlcnMKRlJPTSBvcmRlcnMKR1JPVVAgQlkgY3VzdG9tZXJfaWQKSEFWSU5HIENPVU5UKCopID4gMTs=" data-id="06-aggregates-group-by/5">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT customer_id, COUNT(*) AS orders
+FROM orders
+GROUP BY customer_id
+HAVING COUNT(*) > 1;
+```
+
+Returns 4 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Orders per status per month <span class="tag medium">Medium</span>
+
+**Finance:** Count orders per month (`strftime('%Y-%m', order_date)` as `month`) and `status`, as `orders`.
+
+<div class="sqlplay" data-check="U0VMRUNUIHN0cmZ0aW1lKCclWS0lbScsIG9yZGVyX2RhdGUpIEFTIG1vbnRoLCBzdGF0dXMsIENPVU5UKCopIEFTIG9yZGVycwpGUk9NIG9yZGVycwpHUk9VUCBCWSBtb250aCwgc3RhdHVzOw==" data-id="06-aggregates-group-by/6">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT strftime('%Y-%m', order_date) AS month, status, COUNT(*) AS orders
+FROM orders
+GROUP BY month, status;
+```
+
+Returns 8 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. Delivered vs cancelled per customer <span class="tag hard">Hard</span>
+
+**Finance:** One row per `customer_id` with `delivered` and `cancelled` order counts side by side (conditional aggregation).
+
+<div class="sqlplay" data-check="U0VMRUNUIGN1c3RvbWVyX2lkLAogICAgICAgU1VNKENBU0UgV0hFTiBzdGF0dXMgPSAnZGVsaXZlcmVkJyBUSEVOIDEgRUxTRSAwIEVORCkgQVMgZGVsaXZlcmVkLAogICAgICAgU1VNKENBU0UgV0hFTiBzdGF0dXMgPSAnY2FuY2VsbGVkJyBUSEVOIDEgRUxTRSAwIEVORCkgQVMgY2FuY2VsbGVkCkZST00gb3JkZXJzCkdST1VQIEJZIGN1c3RvbWVyX2lkOw==" data-id="06-aggregates-group-by/7">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT customer_id,
+       SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) AS delivered,
+       SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled
+FROM orders
+GROUP BY customer_id;
+```
+
+Returns 7 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 8. Revenue per order <span class="tag hard">Hard</span>
+
+**Finance:** Revenue per `order_id` (`SUM(quantity * unit_price)`) as `revenue`, highest first (ties by `order_id`). Join `order_items` to `products`.
+
+<div class="sqlplay" data-check="U0VMRUNUIG9pLm9yZGVyX2lkLCBTVU0ob2kucXVhbnRpdHkgKiBwLnVuaXRfcHJpY2UpIEFTIHJldmVudWUKRlJPTSBvcmRlcl9pdGVtcyBvaQpKT0lOIHByb2R1Y3RzIHAgT04gcC5wcm9kdWN0X2lkID0gb2kucHJvZHVjdF9pZApHUk9VUCBCWSBvaS5vcmRlcl9pZApPUkRFUiBCWSByZXZlbnVlIERFU0MsIG9pLm9yZGVyX2lkOw==" data-id="06-aggregates-group-by/8" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT oi.order_id, SUM(oi.quantity * p.unit_price) AS revenue
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id
+GROUP BY oi.order_id
+ORDER BY revenue DESC, oi.order_id;
+```
+
+Returns 12 rows (order matters).
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 

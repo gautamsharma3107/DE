@@ -29,7 +29,7 @@ CONTENT = ROOT / "content"
 ASSETS = ROOT / "assets"
 OUT = ROOT / "docs"
 
-# The 13 sections of the curriculum, in learning order.
+# The sections of the curriculum, in learning order.
 SECTIONS = [
     ("01-python", "Python & DSA", "🐍",
      "Python from zero, data structures & algorithms, problem-solving patterns, FastAPI and REST APIs, with LeetCode/HackerRank practice."),
@@ -57,6 +57,8 @@ SECTIONS = [
      "Freshness checks, schema-change alerts, lineage and anomaly detection in Fabric."),
     ("11-ai-ml-for-de", "AI/ML for Data Engineers", "🤖",
      "Feature pipelines, embeddings and vector databases, LLMs inside ETL, RAG, MLOps, data quality for ML and the AI features of Microsoft Fabric."),
+    ("11a-de-system-design", "Data Engineering System Design", "🧭",
+     "Design data pipelines and platforms like a senior engineer: batch vs streaming, lambda and kappa, medallion, CDC, idempotency, backfills, SLAs, scaling and cost, then six interview designs end to end in Fabric."),
     ("12-capstone-interview-prep", "Capstone & Interview Prep", "🎯",
      "System-design interviews (design a pipeline for X), behavioural prep, and an end-to-end capstone: API → OneLake medallion → star schema → Power BI with CI/CD and monitoring."),
 ]
@@ -129,7 +131,7 @@ def load_lessons() -> list[dict]:
 
 
 # One colour (HSL hue) per section, used for its icon chip and progress bars.
-SECTION_HUES = [212, 262, 38, 160, 330, 195, 280, 18, 200, 175, 140, 300, 350, 230]
+SECTION_HUES = [212, 262, 38, 160, 330, 195, 280, 18, 200, 175, 140, 300, 350, 230, 95]
 
 
 def minutes(text: str) -> int:

@@ -12,6 +12,13 @@ time: 60 min
     **Analogy:** every vehicle has a `start()` button. A car, a bike and a truck each start differently, but the driver presses the same button. The driver's code works for any vehicle.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 16: three sources, one pipeline"
+    Data now arrives from three places: till **CSV** files, the loyalty app's **JSON** API and the supplier's **Excel** sheet. Your loader has a big `if source == "csv": … elif source == "json": …` block that grows every week.
+
+    Priya sketches a parent class `Source` with a `read()` method, and three children that each implement `read()` their own way. The pipeline just calls `source.read()` and doesn't care which kind it is. That's **inheritance** and **polymorphism**, and it's how tools like Airflow operators and Spark data sources are designed.
+<!-- /story -->
+
 ## Inheritance: reuse a parent class
 
 A **child class** gets everything from its **parent class** and can add or change behaviour.
@@ -427,6 +434,130 @@ print(sum(s.area() for s in shapes))   # 7.14...
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Two kinds of drink <span class="tag easy">Easy</span>
+
+Write a `Drink(name, price)` class with `describe()` returning `"Latte ₹200"`. Write `ColdDrink(Drink)` that overrides `describe()` to add `" (iced)"` by calling the parent's version.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`super().describe()` runs the parent's method; then add your text to its result.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+class Drink:
+    def __init__(self, name: str, price: int):
+        self.name, self.price = name, price
+    def describe(self) -> str:
+        return f"{self.name} ₹{self.price}"
+
+class ColdDrink(Drink):
+    def describe(self) -> str:
+        return super().describe() + " (iced)"
+
+assert Drink("Latte", 200).describe() == "Latte ₹200"
+assert ColdDrink("Cold Brew", 220).describe() == "Cold Brew ₹220 (iced)"
+assert isinstance(ColdDrink("x", 1), Drink)
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: One loop, many sources <span class="tag medium">Medium</span>
+
+Write `CsvSource(text)` and `JsonSource(text)`, both with `read()` returning a list of dicts `{"store", "amount"}`. Then `load_all(sources)` returns the grand total by calling `read()` on each, with no `if` about the source type.
+
+```python
+csv_text = "store,amount\nBLR-07,200\nPUN-01,60"
+json_text = '[{"store": "DEL-12", "amount": 410}]'
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Use `csv.DictReader(io.StringIO(text))` and `json.loads(text)`. CSV values arrive as strings, so convert `amount` with `int()`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import csv, io, json
+
+class CsvSource:
+    def __init__(self, text): self.text = text
+    def read(self):
+        return [{"store": r["store"], "amount": int(r["amount"])}
+                for r in csv.DictReader(io.StringIO(self.text))]
+
+class JsonSource:
+    def __init__(self, text): self.text = text
+    def read(self):
+        return json.loads(self.text)
+
+def load_all(sources) -> int:
+    return sum(row["amount"] for s in sources for row in s.read())
+
+csv_text = "store,amount\nBLR-07,200\nPUN-01,60"
+json_text = '[{"store": "DEL-12", "amount": 410}]'
+assert load_all([CsvSource(csv_text), JsonSource(json_text)]) == 670
+```
+
+This is **duck typing**: `load_all` only needs things that have a `read()`; they don't even need a shared parent.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Force every source to implement `read()` <span class="tag hard">Hard</span>
+
+A new teammate wrote `ExcelSource` and forgot `read()`; the bug only showed up at 2 AM. Make `Source` an **abstract base class** so that creating a source without `read()` fails **immediately**. Add a shared, non-abstract method `total()` on the parent that every child inherits.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`from abc import ABC, abstractmethod`. A class with an unimplemented `@abstractmethod` raises `TypeError` when you try to create an object from it.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from abc import ABC, abstractmethod
+
+class Source(ABC):
+    @abstractmethod
+    def read(self) -> list[dict]:
+        ...
+
+    def total(self) -> int:              # shared by every child
+        return sum(r["amount"] for r in self.read())
+
+class ListSource(Source):
+    def __init__(self, rows): self.rows = rows
+    def read(self): return self.rows
+
+class ExcelSource(Source):               # forgot read()
+    pass
+
+assert ListSource([{"amount": 5}, {"amount": 7}]).total() == 12
+try:
+    ExcelSource()
+    assert False, "should not be creatable"
+except TypeError as e:
+    print("Caught early:", e)
+```
+
+The error now happens when the object is **created**, in a test or on the first run, instead of deep inside a night job.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

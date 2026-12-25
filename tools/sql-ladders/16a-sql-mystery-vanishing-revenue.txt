@@ -1,0 +1,104 @@
+@story Case #001: ₹4 lakh is missing
+It's April 2024. The founders storm into the data team's corner holding a printout of the Power BI dashboard.
+
+> "Our Q1 revenue says **₹1,79,000**. We *know* we sold more than that: Green Leaf alone ordered a pile of laptops in February! Either someone is stealing, or your numbers are wrong. Find out by tonight."
+
+Asha looks at you. "You know the data best now. Go."
+
+@ladder The clues
+Solve them in order: each answer points to the next question. Every clue is auto-checked, and your progress is saved.
+
+@q easy Clue 1: Reproduce the dashboard
+@from The founders
+Calculate Q1 2024 revenue (order dates `'2024-01-01'` up to but not including `'2024-04-01'`) counting **only delivered** orders. Return one number as `revenue`. Does it match the dashboard's ₹1,79,000?
+@hint
+Join `orders` → `order_items` → `products`, filter on status and date, then `SUM(quantity * unit_price)`.
+@solution
+SELECT SUM(oi.quantity * p.unit_price) AS revenue
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p     ON p.product_id = oi.product_id
+WHERE o.status = 'delivered'
+  AND o.order_date >= '2024-01-01' AND o.order_date < '2024-04-01';
+@why
+179000. You've reproduced the number, so now you know the dashboard counts delivered orders only.
+
+@q easy Clue 2: Split by status
+@from Asha (Data lead)
+Same Q1 orders, but **all** statuses: return `status` and its `revenue`. Where is the rest of the money?
+@hint
+Take clue 1, delete the status filter and add `GROUP BY o.status`.
+@solution
+SELECT o.status, SUM(oi.quantity * p.unit_price) AS revenue
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p     ON p.product_id = oi.product_id
+WHERE o.order_date >= '2024-01-01' AND o.order_date < '2024-04-01'
+GROUP BY o.status;
+@why
+`shipped` holds ₹3,90,000: more than twice the delivered revenue. That's our slice.
+
+@q medium Clue 3: Zoom into the suspicious slice
+@from Asha (Data lead)
+@ordered
+List each Q1 order that is `shipped` or `pending`: `order_id`, `order_date`, `status` and its `revenue`, biggest first.
+@solution
+SELECT o.order_id, o.order_date, o.status, SUM(oi.quantity * p.unit_price) AS revenue
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p     ON p.product_id = oi.product_id
+WHERE o.status IN ('shipped', 'pending')
+  AND o.order_date >= '2024-01-01' AND o.order_date < '2024-04-01'
+GROUP BY o.order_id, o.order_date, o.status
+ORDER BY revenue DESC;
+@why
+One order, **106**, is worth ₹3,35,000 on its own.
+
+@q medium Clue 4: Who and what?
+@from The founders
+For order 106, return the customer `name`, `city`, each `product_name` and `quantity`.
+@solution
+SELECT c.name, c.city, p.product_name, oi.quantity
+FROM orders o
+JOIN customers c    ON c.customer_id = o.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p     ON p.product_id = oi.product_id
+WHERE o.order_id = 106;
+@why
+Green Leaf Pvt Ltd in Pune: 5 laptops and 5 monitors. Exactly what the founders remembered.
+
+@q medium Clue 5: How long has it been "shipped"?
+@from Priya (Engineering)
+The latest order in the database is from `'2024-04-15'`; treat that as "today". For every order still `shipped`, return `order_id` and `days_in_shipped` (whole days since its order date).
+@hint
+`julianday('2024-04-15') - julianday(order_date)`, wrapped in `CAST(… AS INTEGER)`.
+@solution
+SELECT order_id,
+       CAST(julianday('2024-04-15') - julianday(order_date) AS INTEGER) AS days_in_shipped
+FROM orders
+WHERE status = 'shipped';
+@why
+Order 106 has been "in transit" for 55 days. Laptops to Pune don't take two months.
+
+@q hard Clue 6: What did the customer do next?
+@from Asha (Data lead)
+@ordered
+Show **all** orders by the customer of order 106 (find the customer with a subquery, don't type the id), with `order_id`, `order_date`, `status`, oldest first.
+@solution
+SELECT order_id, order_date, status
+FROM orders
+WHERE customer_id = (SELECT customer_id FROM orders WHERE order_id = 106)
+ORDER BY order_date;
+@why
+Green Leaf ordered again on 2 April, and *that* order was delivered. Nobody re-orders while ₹3.35 lakh of goods is lost. The delivery happened; the status update didn't.
+
+@q hard Clue 7: Make sure it never happens again
+@from Priya (Engineering)
+Write the check that would have caught this: orders still `shipped` more than **30 days** after their order date, as of `'2024-04-15'`. Return `order_id`, `customer_id`, `order_date`. Zero rows = healthy.
+@solution
+SELECT order_id, customer_id, order_date
+FROM orders
+WHERE status = 'shipped'
+  AND julianday('2024-04-15') - julianday(order_date) > 30;
+@why
+In production this runs every night with today's date, and any row raises an alert to the operations team.

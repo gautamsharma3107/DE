@@ -20,6 +20,13 @@ Modern Python code, and almost every data-engineering library you will use (Fast
 
 Together they make code that explains itself, catches typos before the pipeline runs, and gives your editor perfect autocomplete.
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 17: less boilerplate, fewer typos"
+    Your `Order` class has 14 lines of `__init__`, `__repr__` and `__eq__` that just copy fields around. Priya replaces it with 5 lines and a `@dataclass`. Then she adds an `Enum` for payment types, so `"UPI"`, `"upi"` and `"Upi "` can't all sneak in as different values.
+
+    Today: **type hints** (labels that editors and tools check), **dataclasses** (classes that write their own boilerplate) and **enums** (a fixed set of allowed values).
+<!-- /story -->
+
 ## Part 1: type hints
 
 ### The basics
@@ -680,6 +687,134 @@ from_json(to_json(orders)) == orders    # True
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: `Order` as a dataclass <span class="tag easy">Easy</span>
+
+Rewrite `Order` as a `@dataclass` with fields `store: str`, `item: str`, `qty: int = 1`, `price: float = 0.0` and a `total()` method. Two orders with the same fields must compare equal.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Fields with defaults must come after fields without them. `@dataclass` writes `__init__`, `__repr__` and `__eq__` for you.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Order:
+    store: str
+    item: str
+    qty: int = 1
+    price: float = 0.0
+
+    def total(self) -> float:
+        return self.qty * self.price
+
+o = Order("BLR-07", "Latte", 2, 200)
+assert o.total() == 400
+assert o == Order("BLR-07", "Latte", 2, 200)
+assert "qty=2" in repr(o)
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Payment type as an Enum <span class="tag medium">Medium</span>
+
+Create `Payment(Enum)` with `CASH`, `CARD` and `UPI` (values `"cash"`, `"card"`, `"upi"`). Write `parse_payment(text)` that accepts messy text like `" UPI "` and returns the enum member, raising `ValueError` for unknown text like `"cheque"`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`Payment("upi")` looks a member up **by value** and raises `ValueError` by itself if there's no match. Clean the text first.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from enum import Enum
+
+class Payment(Enum):
+    CASH = "cash"
+    CARD = "card"
+    UPI = "upi"
+
+def parse_payment(text: str) -> Payment:
+    return Payment(text.strip().lower())
+
+assert parse_payment(" UPI ") is Payment.UPI
+try:
+    parse_payment("cheque")
+    assert False
+except ValueError:
+    pass
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: A frozen, validated record <span class="tag hard">Hard</span>
+
+Make `Sale` a **frozen** dataclass with `store: str`, `amount: float`, `payment: Payment` and `tags: list[str]` (default: a new empty list each time). Validate in `__post_init__`: `amount` must be ≥ 0, and `store` must look like `"ABC-12"`. Show that changing a field after creation raises an error.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`@dataclass(frozen=True)` blocks assignment after `__init__`. Use `field(default_factory=list)`; a plain `= []` default is rejected because every object would share one list. A simple store check: `len(s) == 6 and s[3] == "-" and s[:3].isalpha() and s[4:].isdigit()`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from dataclasses import dataclass, field, FrozenInstanceError
+from enum import Enum
+
+class Payment(Enum):
+    CASH = "cash"
+    UPI = "upi"
+
+@dataclass(frozen=True)
+class Sale:
+    store: str
+    amount: float
+    payment: Payment
+    tags: list[str] = field(default_factory=list)
+
+    def __post_init__(self):
+        s = self.store
+        if not (len(s) == 6 and s[3] == "-" and s[:3].isalpha() and s[4:].isdigit()):
+            raise ValueError(f"bad store code {s!r}")
+        if self.amount < 0:
+            raise ValueError("amount must be >= 0")
+
+sale = Sale("BLR-07", 200.0, Payment.UPI)
+try:
+    sale.amount = 5
+    assert False
+except FrozenInstanceError:
+    pass
+for args in [("BLR07", 1.0, Payment.UPI), ("BLR-07", -1.0, Payment.CASH)]:
+    try:
+        Sale(*args)
+        assert False
+    except ValueError:
+        pass
+assert Sale("PUN-01", 1, Payment.CASH).tags is not sale.tags
+```
+
+Frozen records are safe to share between threads and to use as dict keys. Libraries like **pydantic** (used by FastAPI later in this section) take this validation idea much further.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

@@ -41,6 +41,13 @@ Q: Why is Python so popular for data engineering?
 - Databases only accept Python
 = Python is the "glue" of data pipelines: easy to read, with libraries like pandas, requests and PySpark for every step.
 
+Q: Meera spends 2 hours a day, 5 days a week, 52 weeks a year on a manual report. What does `print(2 * 5 * 52 / 8)` show?
+- `65`
++ `65.0`
+- `520`
+- `520.0`
+= `2 * 5 * 52` is 520 hours, and `/` always returns a float in Python 3, so 520 / 8 prints `65.0` (65 working days).
+
 # 02-variables-and-data-types
 Q: What is a variable in Python?
 - A box that can only hold numbers
@@ -91,6 +98,13 @@ Q: What does `a, b = b, a` do?
 - Makes a tuple called `a`
 = The right side is packed into a tuple first, then unpacked into `a` and `b`, so they swap in one line.
 
+Q: A till sends `qty = "2"` and `price = "180.00"`. Which line gives the order total 360.0?
+- `total = qty * price`
+- `total = int(qty + price)`
++ `total = int(qty) * float(price)`
+- `total = float(qty) + float(price)`
+= Values from files and APIs arrive as text. Convert each one to the right type first; `"2" * "180.00"` is a `TypeError`.
+
 # 02a-input-and-output
 Q: What type does `input()` always return?
 - `int`
@@ -133,6 +147,13 @@ Q: What does `print(x, end="")` change?
 + It prints `x` without moving to a new line afterwards
 - It clears the screen after printing `x`
 = `end` is what comes after the values. The default is `"\n"` (a newline).
+
+Q: Which f-string turns `1234567.5` into `₹1,234,567.50`?
+- `f"₹{x:.2,f}"`
++ `f"₹{x:,.2f}"`
+- `f"₹{x:,2f}"`
+- `f"₹{x:.2f,}"`
+= The comma (thousands separator) comes first, then `.2f` for two decimals: `:,.2f`.
 
 # 03-strings
 Q: If `s = "Python"`, what is `s[0:3]`?
@@ -177,6 +198,13 @@ Q: What does `"a,b,,c".split(",")` return?
 - `["a,b,,c"]`
 = Two commas in a row give an empty string between them. Watch for this in messy CSV data.
 
+Q: What does `" ".join("  iced   LATTE ".split()).title()` return?
+- `"  Iced   Latte "`
+- `"Iced   Latte"`
++ `"Iced Latte"`
+- `"iced latte"`
+= `split()` with no argument splits on any run of whitespace and drops the ends, `join` puts single spaces back, and `title()` capitalises each word.
+
 # 04-lists-and-tuples
 Q: What is the difference between `sorted(x)` and `x.sort()`?
 - They are identical
@@ -219,6 +247,13 @@ Q: Why is `grid = [[0] * 3] * 3` a trap?
 - It creates one flat list of 9 zeros instead of a grid
 - It creates three tuples, so the rows can't be changed
 = Multiplying the outer list copies references. Use `[[0] * 3 for _ in range(3)]` to get separate rows.
+
+Q: `grid = [[0] * 4] * 3`, then `grid[0][1] = 500`. What happens?
+- Only the first row changes
++ All three rows show 500, because they are the same list object
+- Python raises a `TypeError`
+- Only the second column of the last row changes
+= `* 3` copies the reference to one inner list three times. Build rows with `[[0] * 4 for _ in range(3)]` instead.
 
 # 05-sets-and-dictionaries
 Q: Why are lookups in a set or dict so fast?
@@ -270,6 +305,13 @@ Q: Which set operation finds customers who are in both `jan` and `feb`?
 - `jan ^ feb`
 = `&` is intersection (in both). `|` is union, `-` is "in jan but not feb", `^` is "in exactly one".
 
+Q: Which line adds `amount` to a running total per store, even the first time a store appears?
+- `totals[store] += amount`
++ `totals[store] = totals.get(store, 0) + amount`
+- `totals.add(store, amount)`
+- `totals[store] = totals[store] + amount`
+= `get(store, 0)` returns 0 for a store not seen yet, so there's no `KeyError`. This is the dictionary version of SQL's `GROUP BY ... SUM`.
+
 # 05a-builtins-and-collections
 Q: What does `enumerate(["a", "b"])` give you when looped?
 - Just the items: `"a"`, then `"b"`
@@ -312,6 +354,13 @@ Q: What does `any([0, "", None, 5])` return?
 - `5`
 - An error
 = `any` is `True` if at least one item is truthy. `0`, `""` and `None` are falsy, but `5` is truthy.
+
+Q: You only want the last 3 temperature readings per machine, dropping older ones automatically. Which tool fits best?
+- `list` with `pop(0)`
+- `Counter`
++ `deque(maxlen=3)`
+- `namedtuple`
+= A `deque` with `maxlen` discards the oldest item when a new one is appended: a ready-made sliding window.
 
 # 06-control-flow
 Q: In an `if / elif / else` chain, how many branches run?
@@ -356,6 +405,13 @@ Q: In a "retry with backoff" loop, what does backoff mean?
 + Waiting longer after each failed attempt (for example 1 s, 2 s, 4 s)
 = Growing waits give a struggling server time to recover and avoid hammering it.
 
+Q: In a loop over till rows, which keyword skips just the current row and carries on with the next one?
+- `break`
++ `continue`
+- `pass`
+- `return`
+= `continue` jumps to the next loop round; `break` leaves the loop completely; `pass` does nothing at all.
+
 # 07-comprehensions
 Q: What does `[x * 2 for x in range(4)]` produce?
 - `[2, 4, 6, 8]`
@@ -391,6 +447,13 @@ Q: What does `{w.lower() for w in ["A", "a", "B"]}` give?
 - `{"A", "a", "B"}`
 - `{"a": 2, "b": 1}`
 = It is a set comprehension, so duplicates disappear after lowercasing.
+
+Q: What does `[(o["id"], i) for o in orders for i in o["items"]]` produce for an order with an empty `items` list?
++ No tuples at all for that order
+- One tuple `(id, None)`
+- One tuple `(id, [])`
+- A `KeyError`
+= The inner `for` loops over nothing, so that order contributes no rows. That's how "exploding" a list works, in Python and in PySpark's `explode`.
 
 # 08-functions
 Q: What does a function return if it has no `return` statement?
@@ -435,6 +498,13 @@ Q: What does "functions are values" mean?
 - A function's value is the result of its last line
 = `sorted(rows, key=get_amount)` passes the function `get_amount` itself, without calling it.
 
+Q: Why replace four copy-pasted cleaning blocks with one `clean_order()` function?
+- Functions make Python run the code faster
++ A bug fix or a GST change then happens in one place, and the function can be tested on its own
+- Python doesn't allow the same code to appear twice
+- It's the only way to return more than one value
+= Duplicated code drifts apart when someone fixes three of the four copies. One named function means one place to change and test.
+
 # 08a-lambda-map-filter-reduce
 Q: What is a `lambda`?
 - A loop that runs once for each item in a list
@@ -478,6 +548,13 @@ Q: Python's sort is "stable". What does that mean?
 - It sorts numbers correctly but not strings
 = Stability lets you sort in passes, for example by name and then by department.
 
+Q: How do you sort stores by city A-Z and, within a city, by sales biggest first?
+- `sorted(rows, key=lambda r: (r.city, r.sales), reverse=True)`
++ `sorted(rows, key=lambda r: (r.city, -r.sales))`
+- `sorted(rows, key=lambda r: r.city).sort(key=lambda r: r.sales)`
+- `sorted(rows, key=(city, -sales))`
+= Tuples compare item by item. Negating the number flips just that part to descending; `reverse=True` would flip the city order too.
+
 # 08b-args-scope-closures
 Q: What does LEGB stand for?
 - List, Enum, Generator, Built-in: the types Python checks first
@@ -513,6 +590,13 @@ Q: What keyword lets an inner function assign to a variable of its enclosing fun
 - `outer`
 - `static`
 = `nonlocal` points at the enclosing function's variable; `global` points at the module level.
+
+Q: Inside a nested `tick()` function, `count += 1` raises `UnboundLocalError`. What fixes it?
+- Declare `global count` in the outer function
++ Declare `nonlocal count` inside `tick()`
+- Rename the variable to `_count`
+- Return `count` before changing it
+= Assigning to a name makes it local to the inner function. `nonlocal` says "this is the enclosing function's variable", which is how a closure keeps state.
 
 # 09-iterators-and-generators
 Q: What makes a function a generator?
@@ -557,6 +641,13 @@ Q: What does `yield from other_gen()` do?
 - Converts it to a list
 = It is a short way to write `for x in other_gen(): yield x`.
 
+Q: Why does a generator pipeline (`parse → filter → total`) handle a 6 GB file with little memory?
+- It compresses the file before reading it
+- It reads the file in parallel threads
++ Only one row is in flight at a time; nothing builds a full list
+- Python automatically streams any `for` loop
+= Each `yield` hands one row to the next stage and pauses. As long as no stage calls `list()`, memory use stays tiny.
+
 # 10-decorators
 Q: What does `@timer` above `def load():` mean?
 - `load` is called once at import
@@ -593,6 +684,13 @@ Q: With two stacked decorators `@a` then `@b` above `def f`, which wraps first?
 - Neither; stacking isn't allowed
 = `f = a(b(f))`: the bottom decorator wraps first, the top one wraps the result.
 
+Q: A decorator that takes its own argument, like `@retry(times=3)`, is built from how many nested functions?
+- One
+- Two
++ Three: `retry(times)` returns `decorator(func)`, which returns `wrapper(*args, **kwargs)`
+- Four
+= The outer call receives the settings, the middle one receives the function, and the innermost one runs on every call.
+
 # 11-oop-classes-and-objects
 Q: What does `__init__` do?
 - Deletes an object
@@ -628,6 +726,13 @@ Q: When would you use `@classmethod`?
 - To make a method private so outside code can't call it
 - To make a method run faster by skipping `self`
 = A classmethod receives the class (`cls`) and can create new objects. A staticmethod receives neither.
+
+Q: What does `@property` above `def revenue(self)` let you write?
++ `store.revenue` without brackets, while it is still computed each time
+- `store.revenue = 500` to set the value directly
+- `Store.revenue` without creating an object
+- `revenue(store)` as a normal function
+= A property looks like an attribute to the caller but runs a method behind it, so the value is always up to date.
 
 # 12-oop-inheritance-polymorphism
 Q: What does `super().__init__(...)` do in a child class?
@@ -672,6 +777,13 @@ Q: Which of these is NOT one of the four pillars of OOP?
 + Compilation
 = The four pillars are encapsulation, abstraction, inheritance and polymorphism.
 
+Q: `Source` is an abstract base class with an `@abstractmethod read()`. What happens when you create `ExcelSource()` that forgot to define `read`?
+- It works, and fails later when `read()` is called
++ Python raises `TypeError` immediately, when the object is created
+- `read()` silently returns `None`
+- Python copies the parent's `read()`
+= Abstract methods make the mistake show up at creation time, in tests, instead of at 2 AM in production.
+
 # 12a-type-hints-dataclasses-enums
 Q: How do you hint "a string or nothing" in modern Python?
 - `str or None`
@@ -714,3 +826,10 @@ Q: When would you pick Pydantic over a dataclass?
 - When raw speed matters more than anything else
 - Never; Pydantic and dataclasses do exactly the same thing
 = Pydantic checks and converts types when data arrives. Dataclasses trust you.
+
+Q: Why does `tags: list[str] = []` fail in a dataclass, and what's the fix?
+- Lists can't be type-hinted; use `tags: list = []`
++ Every object would share one list; use `field(default_factory=list)`
+- Dataclasses can't have default values; pass tags every time
+- It works fine; dataclasses copy the list automatically
+= A mutable default would be shared between all instances, so dataclasses reject it. `default_factory` builds a fresh list per object.

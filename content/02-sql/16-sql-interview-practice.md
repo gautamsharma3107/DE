@@ -14,6 +14,15 @@ time: ongoing
 **By the end you can:** recognise the pattern in a question, solve it step by step out loud, and check your edge cases.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 Interview day"
+    Six months later, a recruiter from a big data company calls you. **Asha** offers to run a mock interview:
+
+    > "I'll ask you the questions that come up in almost every data engineering SQL round. Say the grain out loud, write the query, then tell me the edge cases. If the checker goes green, you'd have passed."
+
+    Every ticket below is a classic interview pattern, written against ShopKart's data so you can run it right here.
+<!-- story:end -->
+
 1. Do the **practice questions inside each lesson** first (they use the live editor).
 2. Then work through [LeetCode's "SQL 50" study plan](https://leetcode.com/studyplan/top-sql-50/) and the [HackerRank SQL track](https://www.hackerrank.com/domains/sql). Lists below are grouped by topic so you can match them to lessons.
 3. For each problem: write the query, then ask "what if there are NULLs? ties? duplicates? no rows?"
@@ -289,6 +298,260 @@ Run it, check the row count, and eyeball a couple of rows by hand. If an intervi
 - [ ] Indexes, sargable predicates, reading a plan.
 - [ ] Normalisation (1NF–3NF) vs star schema; fact vs dimension; grain; SCD Type 1 vs 2.
 - [ ] MERGE / upsert for incremental loads.
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Duplicate check <span class="tag easy">Easy</span>
+
+**Asha (mock interviewer):** Find any `email` used by more than one employee. Return `email` and `cnt`. (On clean data: no rows. Try it, then change the data in your head: what would break?)
+
+<div class="sqlplay">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT email, COUNT(*) AS cnt
+FROM employees
+WHERE email IS NOT NULL
+GROUP BY email
+HAVING COUNT(*) > 1;
+```
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Customers with no orders <span class="tag easy">Easy</span>
+
+**Asha (mock interviewer):** Return `name` of customers with no orders, using `NOT EXISTS`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGMubmFtZSBGUk9NIGN1c3RvbWVycyBjCldIRVJFIE5PVCBFWElTVFMgKFNFTEVDVCAxIEZST00gb3JkZXJzIG8gV0hFUkUgby5jdXN0b21lcl9pZCA9IGMuY3VzdG9tZXJfaWQpOw==" data-id="16-sql-interview-practice/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT c.name FROM customers c
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id);
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Nth highest salary <span class="tag medium">Medium</span>
+
+**Asha (mock interviewer):** Return the 3rd highest distinct salary as `third_highest` using `DENSE_RANK`.
+
+<div class="sqlplay" data-check="V0lUSCByIEFTICgKICBTRUxFQ1Qgc2FsYXJ5LCBERU5TRV9SQU5LKCkgT1ZFUiAoT1JERVIgQlkgc2FsYXJ5IERFU0MpIEFTIHJrIEZST00gZW1wbG95ZWVzCikKU0VMRUNUIERJU1RJTkNUIHNhbGFyeSBBUyB0aGlyZF9oaWdoZXN0IEZST00gciBXSEVSRSByayA9IDM7" data-id="16-sql-interview-practice/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH r AS (
+  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rk FROM employees
+)
+SELECT DISTINCT salary AS third_highest FROM r WHERE rk = 3;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Top 2 products per category <span class="tag medium">Medium</span>
+
+**Asha (mock interviewer):** For each `category`, the 2 products with the most units sold (`product_name`, `units`). Ties broken by product name. Unsold products don't count.
+
+<div class="sqlplay" data-check="V0lUSCB1IEFTICgKICBTRUxFQ1QgcC5jYXRlZ29yeSwgcC5wcm9kdWN0X25hbWUsIFNVTShvaS5xdWFudGl0eSkgQVMgdW5pdHMKICBGUk9NIG9yZGVyX2l0ZW1zIG9pIEpPSU4gcHJvZHVjdHMgcCBPTiBwLnByb2R1Y3RfaWQgPSBvaS5wcm9kdWN0X2lkCiAgR1JPVVAgQlkgcC5jYXRlZ29yeSwgcC5wcm9kdWN0X25hbWUKKSwKciBBUyAoCiAgU0VMRUNUICosIFJPV19OVU1CRVIoKSBPVkVSIChQQVJUSVRJT04gQlkgY2F0ZWdvcnkgT1JERVIgQlkgdW5pdHMgREVTQywgcHJvZHVjdF9uYW1lKSBBUyBybiBGUk9NIHUKKQpTRUxFQ1QgY2F0ZWdvcnksIHByb2R1Y3RfbmFtZSwgdW5pdHMgRlJPTSByIFdIRVJFIHJuIDw9IDI7" data-id="16-sql-interview-practice/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH u AS (
+  SELECT p.category, p.product_name, SUM(oi.quantity) AS units
+  FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+  GROUP BY p.category, p.product_name
+),
+r AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY units DESC, product_name) AS rn FROM u
+)
+SELECT category, product_name, units FROM r WHERE rn <= 2;
+```
+
+Returns 5 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Month-over-month growth <span class="tag medium">Medium</span>
+
+**Asha (mock interviewer):** Non-cancelled revenue per month and the change from the previous month as `mom_change` (NULL for the first month). Columns: `month`, `revenue`, `mom_change`, ordered by month.
+
+<div class="sqlplay" data-check="V0lUSCBtIEFTICgKICBTRUxFQ1Qgc3RyZnRpbWUoJyVZLSVtJywgby5vcmRlcl9kYXRlKSBBUyBtb250aCwgU1VNKG9pLnF1YW50aXR5ICogcC51bml0X3ByaWNlKSBBUyByZXZlbnVlCiAgRlJPTSBvcmRlcnMgbwogIEpPSU4gb3JkZXJfaXRlbXMgb2kgT04gb2kub3JkZXJfaWQgPSBvLm9yZGVyX2lkCiAgSk9JTiBwcm9kdWN0cyBwIE9OIHAucHJvZHVjdF9pZCA9IG9pLnByb2R1Y3RfaWQKICBXSEVSRSBvLnN0YXR1cyA8PiAnY2FuY2VsbGVkJwogIEdST1VQIEJZIG1vbnRoCikKU0VMRUNUIG1vbnRoLCByZXZlbnVlLCByZXZlbnVlIC0gTEFHKHJldmVudWUpIE9WRVIgKE9SREVSIEJZIG1vbnRoKSBBUyBtb21fY2hhbmdlCkZST00gbSBPUkRFUiBCWSBtb250aDs=" data-id="16-sql-interview-practice/5" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH m AS (
+  SELECT strftime('%Y-%m', o.order_date) AS month, SUM(oi.quantity * p.unit_price) AS revenue
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  JOIN products p ON p.product_id = oi.product_id
+  WHERE o.status <> 'cancelled'
+  GROUP BY month
+)
+SELECT month, revenue, revenue - LAG(revenue) OVER (ORDER BY month) AS mom_change
+FROM m ORDER BY month;
+```
+
+Returns 4 rows (order matters).
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Employees who earn more than their manager <span class="tag medium">Medium</span>
+
+**Asha (mock interviewer):** Classic! Today nobody at ShopKart out-earns their boss, but HR's proposed raises (the CTE below) would change that. Using `proposed`, return the employee's `first_name` as `employee`, their `salary`, and the manager's salary as `manager_salary` where the employee earns more.
+
+<div class="sqlplay" data-check="V0lUSCBwcm9wb3NlZCBBUyAoCiAgU0VMRUNUIGVtcF9pZCwgZmlyc3RfbmFtZSwgbWFuYWdlcl9pZCwKICAgICAgICAgQ0FTRSBXSEVOIGVtcF9pZCA9IDQgVEhFTiAxNzUwMDAgRUxTRSBzYWxhcnkgRU5EIEFTIHNhbGFyeQogIEZST00gZW1wbG95ZWVzCikKU0VMRUNUIGUuZmlyc3RfbmFtZSBBUyBlbXBsb3llZSwgZS5zYWxhcnksIG0uc2FsYXJ5IEFTIG1hbmFnZXJfc2FsYXJ5CkZST00gcHJvcG9zZWQgZSBKT0lOIHByb3Bvc2VkIG0gT04gbS5lbXBfaWQgPSBlLm1hbmFnZXJfaWQKV0hFUkUgZS5zYWxhcnkgPiBtLnNhbGFyeTs=" data-id="16-sql-interview-practice/6">WITH proposed AS (
+  SELECT emp_id, first_name, manager_id,
+         CASE WHEN emp_id = 4 THEN 175000 ELSE salary END AS salary
+  FROM employees
+)
+SELECT ...</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH proposed AS (
+  SELECT emp_id, first_name, manager_id,
+         CASE WHEN emp_id = 4 THEN 175000 ELSE salary END AS salary
+  FROM employees
+)
+SELECT e.first_name AS employee, e.salary, m.salary AS manager_salary
+FROM proposed e JOIN proposed m ON m.emp_id = e.manager_id
+WHERE e.salary > m.salary;
+```
+
+Returns 1 row. A self join on the same (here: derived) table, with two aliases for the two roles.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. First order per customer <span class="tag hard">Hard</span>
+
+**Asha (mock interviewer):** Each customer's first order: `customer_id`, `order_id`, `order_date`. Use a window function, not `MIN` + join.
+
+<div class="sqlplay" data-check="V0lUSCByIEFTICgKICBTRUxFQ1QgY3VzdG9tZXJfaWQsIG9yZGVyX2lkLCBvcmRlcl9kYXRlLAogICAgICAgICBST1dfTlVNQkVSKCkgT1ZFUiAoUEFSVElUSU9OIEJZIGN1c3RvbWVyX2lkIE9SREVSIEJZIG9yZGVyX2RhdGUsIG9yZGVyX2lkKSBBUyBybgogIEZST00gb3JkZXJzCikKU0VMRUNUIGN1c3RvbWVyX2lkLCBvcmRlcl9pZCwgb3JkZXJfZGF0ZSBGUk9NIHIgV0hFUkUgcm4gPSAxOw==" data-id="16-sql-interview-practice/7">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH r AS (
+  SELECT customer_id, order_id, order_date,
+         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS rn
+  FROM orders
+)
+SELECT customer_id, order_id, order_date FROM r WHERE rn = 1;
+```
+
+Returns 7 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 8. Cohort: orders by signup month <span class="tag hard">Hard</span>
+
+**Asha (mock interviewer):** For customers grouped by signup month (`strftime('%Y-%m', signup_date)` as `cohort`), count customers as `customers` and how many of them have placed at least one order as `buyers`.
+
+<div class="sqlplay" data-check="U0VMRUNUIHN0cmZ0aW1lKCclWS0lbScsIGMuc2lnbnVwX2RhdGUpIEFTIGNvaG9ydCwKICAgICAgIENPVU5UKCopIEFTIGN1c3RvbWVycywKICAgICAgIFNVTShDQVNFIFdIRU4gRVhJU1RTIChTRUxFQ1QgMSBGUk9NIG9yZGVycyBvIFdIRVJFIG8uY3VzdG9tZXJfaWQgPSBjLmN1c3RvbWVyX2lkKSBUSEVOIDEgRUxTRSAwIEVORCkgQVMgYnV5ZXJzCkZST00gY3VzdG9tZXJzIGMKR1JPVVAgQlkgY29ob3J0Ow==" data-id="16-sql-interview-practice/8">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT strftime('%Y-%m', c.signup_date) AS cohort,
+       COUNT(*) AS customers,
+       SUM(CASE WHEN EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id) THEN 1 ELSE 0 END) AS buyers
+FROM customers c
+GROUP BY cohort;
+```
+
+Returns 8 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 9. Login streaks (gaps and islands) <span class="tag hard">Hard</span>
+
+**Asha (mock interviewer):** The CTE holds the days one customer opened the ShopKart app. Find each streak of consecutive days: `start_day`, `end_day`, `days`. Hint: the day number minus `ROW_NUMBER()` stays the same inside a streak.
+
+<div class="sqlplay" data-check="V0lUSCBsb2dpbnMoZGF5KSBBUyAoCiAgVkFMVUVTICgnMjAyNC0wMy0wMScpLCAoJzIwMjQtMDMtMDInKSwgKCcyMDI0LTAzLTAzJyksICgnMjAyNC0wMy0wNScpLAogICAgICAgICAoJzIwMjQtMDMtMDYnKSwgKCcyMDI0LTAzLTA5JykKKSwKZyBBUyAoCiAgU0VMRUNUIGRheSwganVsaWFuZGF5KGRheSkgLSBST1dfTlVNQkVSKCkgT1ZFUiAoT1JERVIgQlkgZGF5KSBBUyBncnAgRlJPTSBsb2dpbnMKKQpTRUxFQ1QgTUlOKGRheSkgQVMgc3RhcnRfZGF5LCBNQVgoZGF5KSBBUyBlbmRfZGF5LCBDT1VOVCgqKSBBUyBkYXlzCkZST00gZyBHUk9VUCBCWSBncnA7" data-id="16-sql-interview-practice/9">WITH logins(day) AS (
+  VALUES ('2024-03-01'), ('2024-03-02'), ('2024-03-03'), ('2024-03-05'),
+         ('2024-03-06'), ('2024-03-09')
+)
+SELECT ...</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH logins(day) AS (
+  VALUES ('2024-03-01'), ('2024-03-02'), ('2024-03-03'), ('2024-03-05'),
+         ('2024-03-06'), ('2024-03-09')
+),
+g AS (
+  SELECT day, julianday(day) - ROW_NUMBER() OVER (ORDER BY day) AS grp FROM logins
+)
+SELECT MIN(day) AS start_day, MAX(day) AS end_day, COUNT(*) AS days
+FROM g GROUP BY grp;
+```
+
+Returns 3 rows. Three streaks: 1–3 March (3 days), 5–6 March (2), 9 March (1). The same trick finds outages, sessions and subscription periods.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 10. Pivot: units per category per month <span class="tag hard">Hard</span>
+
+**Asha (mock interviewer):** One row per month (`month`), with columns `electronics`, `accessories`, `furniture` holding units sold (0 if none). Ordered by month.
+
+<div class="sqlplay" data-check="U0VMRUNUIHN0cmZ0aW1lKCclWS0lbScsIG8ub3JkZXJfZGF0ZSkgQVMgbW9udGgsCiAgICAgICBTVU0oQ0FTRSBXSEVOIHAuY2F0ZWdvcnkgPSAnRWxlY3Ryb25pY3MnIFRIRU4gb2kucXVhbnRpdHkgRUxTRSAwIEVORCkgQVMgZWxlY3Ryb25pY3MsCiAgICAgICBTVU0oQ0FTRSBXSEVOIHAuY2F0ZWdvcnkgPSAnQWNjZXNzb3JpZXMnIFRIRU4gb2kucXVhbnRpdHkgRUxTRSAwIEVORCkgQVMgYWNjZXNzb3JpZXMsCiAgICAgICBTVU0oQ0FTRSBXSEVOIHAuY2F0ZWdvcnkgPSAnRnVybml0dXJlJyAgIFRIRU4gb2kucXVhbnRpdHkgRUxTRSAwIEVORCkgQVMgZnVybml0dXJlCkZST00gb3JkZXJzIG8KSk9JTiBvcmRlcl9pdGVtcyBvaSBPTiBvaS5vcmRlcl9pZCA9IG8ub3JkZXJfaWQKSk9JTiBwcm9kdWN0cyBwIE9OIHAucHJvZHVjdF9pZCA9IG9pLnByb2R1Y3RfaWQKR1JPVVAgQlkgbW9udGgKT1JERVIgQlkgbW9udGg7" data-id="16-sql-interview-practice/10" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT strftime('%Y-%m', o.order_date) AS month,
+       SUM(CASE WHEN p.category = 'Electronics' THEN oi.quantity ELSE 0 END) AS electronics,
+       SUM(CASE WHEN p.category = 'Accessories' THEN oi.quantity ELSE 0 END) AS accessories,
+       SUM(CASE WHEN p.category = 'Furniture'   THEN oi.quantity ELSE 0 END) AS furniture
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p ON p.product_id = oi.product_id
+GROUP BY month
+ORDER BY month;
+```
+
+Returns 4 rows (order matters). The Fabric Warehouse also has a `PIVOT` operator, but `SUM(CASE …)` works everywhere and is what interviewers expect.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 

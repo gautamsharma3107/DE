@@ -14,6 +14,13 @@ Reading and writing files is the bread and butter of data engineering.
     **Analogy:** a library book. `with` is the library's rule that the book goes back on the shelf when you leave the room, even if you leave in a hurry.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 19: files in, files out"
+    Every night each café drops a file into a shared folder: `sales_BLR-07_2026-12-24.csv`. Your job reads all of them, and writes one clean combined file and a small JSON summary for Meera.
+
+    Today you learn to open files safely with `with`, read and write text, CSV and JSON, and use `pathlib` to find files by pattern.
+<!-- /story -->
+
 ## Opening files with `with`
 
 ```python
@@ -395,6 +402,111 @@ for f in src.glob("*.csv"):
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last. (The solutions use a temporary folder so you can run them anywhere.)
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Write and read back a CSV <span class="tag easy">Easy</span>
+
+Write the rows `[("BLR-07", 200), ("PUN-01", 60)]` to `sales.csv` with a header `store,amount`, then read it back with `csv.DictReader` and compute the total.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Open with `newline=""` when writing CSVs (otherwise Windows adds blank lines). `csv.writer(f).writerow(...)` writes one row. DictReader values are strings.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import csv, pathlib, tempfile
+
+folder = pathlib.Path(tempfile.mkdtemp())
+path = folder / "sales.csv"
+with open(path, "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["store", "amount"])
+    w.writerows([("BLR-07", 200), ("PUN-01", 60)])
+
+with open(path, newline="", encoding="utf-8") as f:
+    total = sum(int(r["amount"]) for r in csv.DictReader(f))
+assert total == 260
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Combine every store's file <span class="tag medium">Medium</span>
+
+Create three files `sales_BLR-07.csv`, `sales_PUN-01.csv` and `notes.txt` in a temp folder. Using `Path.glob("sales_*.csv")`, read only the sales files and build `per_store`, mapping the store code (taken from the **file name**) to its total.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`path.stem` is the file name without `.csv`, e.g. `"sales_BLR-07"`; `.split("_", 1)[1]` gives the store. `sorted(folder.glob(...))` gives a stable order.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import csv, pathlib, tempfile
+
+folder = pathlib.Path(tempfile.mkdtemp())
+(folder / "sales_BLR-07.csv").write_text("amount\n200\n90\n", encoding="utf-8")
+(folder / "sales_PUN-01.csv").write_text("amount\n60\n", encoding="utf-8")
+(folder / "notes.txt").write_text("ignore me", encoding="utf-8")
+
+per_store = {}
+for path in sorted(folder.glob("sales_*.csv")):
+    store = path.stem.split("_", 1)[1]
+    with open(path, newline="", encoding="utf-8") as f:
+        per_store[store] = sum(int(r["amount"]) for r in csv.DictReader(f))
+
+assert per_store == {"BLR-07": 290, "PUN-01": 60}
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Safe write: never leave a half-written file <span class="tag hard">Hard</span>
+
+If the job crashes halfway through writing `summary.json`, Meera's dashboard reads a broken file. Write `atomic_write_json(path, data)` that writes to `summary.json.tmp` first and then **renames** it over the real file (a rename is all-or-nothing). Show that a failed write leaves the old file untouched.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`json.dump(data, f)` writes; `Path.replace(target)` renames atomically, overwriting the target. To simulate a crash, pass data that `json` can't serialise (like a `set`): the exception happens before the rename.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import json, pathlib, tempfile
+
+def atomic_write_json(path: pathlib.Path, data) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    tmp.replace(path)          # the switch happens in one step
+
+folder = pathlib.Path(tempfile.mkdtemp())
+target = folder / "summary.json"
+atomic_write_json(target, {"total": 260})
+
+try:
+    atomic_write_json(target, {"stores": {"BLR-07"}})   # a set can't be JSON
+except TypeError:
+    pass
+assert json.loads(target.read_text(encoding="utf-8")) == {"total": 260}   # old file intact
+```
+
+Data platforms use the same trick at a bigger scale: Delta Lake and Fabric lakehouse tables only "publish" new files once a commit record is written in one step.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

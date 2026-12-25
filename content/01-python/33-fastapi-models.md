@@ -33,6 +33,13 @@ Pydantic is also great outside APIs: validating config files and incoming record
 <div class="dg-row nowrap"><span class="bx c-red left">bad JSON <code>{"name": "Pen"}</code></span><span class="ar">rejected</span><span class="bx c-red">422 Unprocessable Entity<small>"price: Field required"</small></span></div>
 </div>
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 47: the app sent garbage"
+    The app team starts sending new orders to your API with `POST /orders`. Within an hour you've received `"qty": "two"`, a negative price and an order with no store. Each one crashed deep inside your code with a confusing 500 error.
+
+    Priya: "Describe what a valid order looks like **once**, as a model, and let it reject bad data at the door with a clear message." That's **Pydantic**. Today: models, field rules, validators, nested models and response models.
+<!-- /story -->
+
 ## Your first model
 
 ```python
@@ -387,6 +394,146 @@ class ReportRequest(BaseModel):
 `Literal[...]` restricts values without writing an Enum.
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last. (Needs `pip install fastapi httpx`.)
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: The `OrderIn` model <span class="tag easy">Easy</span>
+
+Write a Pydantic model `OrderIn` with `store: str`, `item: str`, `qty: int` (at least 1) and `price: float` (more than 0). Show that `{"qty": "2"}` is converted to `2`, and `{"qty": 0}` is rejected.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`qty: int = Field(ge=1)`, `price: float = Field(gt=0)`. Creating a model with bad data raises `ValidationError`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from pydantic import BaseModel, Field, ValidationError
+
+class OrderIn(BaseModel):
+    store: str
+    item: str
+    qty: int = Field(ge=1)
+    price: float = Field(gt=0)
+
+o = OrderIn(store="BLR-07", item="Latte", qty="2", price=200)
+assert o.qty == 2
+try:
+    OrderIn(store="BLR-07", item="Latte", qty=0, price=200)
+    assert False
+except ValidationError as e:
+    print(e.errors()[0]["msg"])
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: `POST /orders` with a clean store code <span class="tag medium">Medium</span>
+
+Add a validator that trims and upper-cases `store` and requires the `ABC-12` shape. Then write `POST /orders` that returns **201** and the order with a computed `total`. Bad input must give **422**.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`@field_validator("store")` + `@classmethod`; raise `ValueError` inside to reject. Set the status with `@app.post("/orders", status_code=201)`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import re
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field, field_validator
+
+class OrderIn(BaseModel):
+    store: str
+    item: str
+    qty: int = Field(ge=1)
+    price: float = Field(gt=0)
+
+    @field_validator("store")
+    @classmethod
+    def clean_store(cls, v: str) -> str:
+        v = v.strip().upper()
+        if not re.fullmatch(r"[A-Z]{3}-\d{2}", v):
+            raise ValueError("store must look like BLR-07")
+        return v
+
+app = FastAPI()
+
+@app.post("/orders", status_code=201)
+def create_order(order: OrderIn):
+    return {**order.model_dump(), "total": order.qty * order.price}
+
+c = TestClient(app)
+r = c.post("/orders", json={"store": " blr-07", "item": "Latte", "qty": 2, "price": 200})
+assert r.status_code == 201 and r.json()["store"] == "BLR-07" and r.json()["total"] == 400
+assert c.post("/orders", json={"store": "Bangalore", "item": "Latte", "qty": 2, "price": 200}).status_code == 422
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Nested basket, hidden fields <span class="tag hard">Hard</span>
+
+An order now has a `basket` (list of `Line(item, qty, price)`, at least 1 line) and a `member_phone`. The response must include the order `id` and `total` but **never** the phone number. Use a separate response model so the phone can't leak even if you return the full object.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`basket: list[Line] = Field(min_length=1)`. Declare `response_model=OrderOut` on the route; FastAPI drops any field `OrderOut` doesn't have.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+class Line(BaseModel):
+    item: str
+    qty: int = Field(ge=1)
+    price: float = Field(gt=0)
+
+class OrderIn(BaseModel):
+    store: str
+    basket: list[Line] = Field(min_length=1)
+    member_phone: str
+
+class OrderOut(BaseModel):
+    id: int
+    store: str
+    basket: list[Line]
+    total: float
+
+app = FastAPI()
+DB: list[dict] = []
+
+@app.post("/orders", status_code=201, response_model=OrderOut)
+def create(order: OrderIn):
+    row = {**order.model_dump(), "id": len(DB) + 1,
+           "total": sum(l.qty * l.price for l in order.basket)}
+    DB.append(row)
+    return row                      # contains member_phone, but the response model filters it
+
+c = TestClient(app)
+body = {"store": "BLR-07", "member_phone": "9820011111",
+        "basket": [{"item": "Latte", "qty": 2, "price": 200}, {"item": "Cookie", "qty": 1, "price": 80}]}
+r = c.post("/orders", json=body)
+assert r.status_code == 201 and r.json()["total"] == 480 and "member_phone" not in r.json()
+assert c.post("/orders", json={**body, "basket": []}).status_code == 422
+```
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

@@ -18,6 +18,13 @@ The last lesson gave you pandas in 10 minutes. This one makes you properly dange
 import pandas as pd
 ```
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 22: Meera's spreadsheet, in code"
+    Meera's morning report is a spreadsheet with filters, a pivot table and a VLOOKUP to the store list. Priya shows you that each of those is one line of **pandas**: `df[...]` is a filter, `groupby` is a pivot, and `merge` is a VLOOKUP.
+
+    Today you rebuild Meera's whole report in pandas, and learn the traps (chained assignment, `NaN`, dtypes) that catch people out.
+<!-- /story -->
+
 ## The two objects: Series and DataFrame
 
 <div class="dg">
@@ -372,6 +379,100 @@ df["share"] = df["amount"] / df["city_total"]
 `transform` keeps the row count, needs no merge, and can't fan out. It's the direct equivalent of `SUM(amount) OVER (PARTITION BY city)`.
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last. (Needs `pip install pandas`.)
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Filter and sort <span class="tag easy">Easy</span>
+
+From the DataFrame below, keep orders of ₹150 or more, sorted by amount (biggest first), and store the item names in a list `big`.
+
+```python
+import pandas as pd
+df = pd.DataFrame({"store": ["BLR", "PUN", "BLR", "DEL"], "item": ["Latte", "Tea", "Mocha", "Espresso"], "amount": [200, 60, 220, 120]})
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`df[df["amount"] >= 150]` filters; `.sort_values("amount", ascending=False)` sorts; `.tolist()` turns a column into a list.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import pandas as pd
+df = pd.DataFrame({"store": ["BLR", "PUN", "BLR", "DEL"], "item": ["Latte", "Tea", "Mocha", "Espresso"], "amount": [200, 60, 220, 120]})
+big = df[df["amount"] >= 150].sort_values("amount", ascending=False)["item"].tolist()
+assert big == ["Mocha", "Latte"]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: The pivot: sales and orders per store <span class="tag medium">Medium</span>
+
+Using the same `df`, build a DataFrame `summary` with one row per store and columns `orders` (count) and `revenue` (sum), sorted by revenue descending.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Named aggregation: `df.groupby("store").agg(orders=("amount", "count"), revenue=("amount", "sum"))`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import pandas as pd
+df = pd.DataFrame({"store": ["BLR", "PUN", "BLR", "DEL"], "item": ["Latte", "Tea", "Mocha", "Espresso"], "amount": [200, 60, 220, 120]})
+summary = (df.groupby("store")
+             .agg(orders=("amount", "count"), revenue=("amount", "sum"))
+             .sort_values("revenue", ascending=False))
+print(summary)
+assert summary.loc["BLR"].tolist() == [2, 420]
+assert summary.index.tolist() == ["BLR", "DEL", "PUN"]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: VLOOKUP, missing values and a share column <span class="tag hard">Hard</span>
+
+Join `df` to the store list below to get each store's city name. `DEL` is missing from the list: label its city `"Unknown"`. Then add `share`, each store's revenue as a % of the total, rounded to 1 decimal.
+
+```python
+stores = pd.DataFrame({"store": ["BLR", "PUN"], "city": ["Bengaluru", "Pune"]})
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`merge(..., how="left")` keeps every sales row even without a match, giving `NaN` for the city; `.fillna("Unknown")` fixes it. For share: `revenue / revenue.sum() * 100`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import pandas as pd
+df = pd.DataFrame({"store": ["BLR", "PUN", "BLR", "DEL"], "item": ["Latte", "Tea", "Mocha", "Espresso"], "amount": [200, 60, 220, 120]})
+stores = pd.DataFrame({"store": ["BLR", "PUN"], "city": ["Bengaluru", "Pune"]})
+
+rev = df.groupby("store", as_index=False)["amount"].sum().rename(columns={"amount": "revenue"})
+out = rev.merge(stores, on="store", how="left")
+out["city"] = out["city"].fillna("Unknown")
+out["share"] = (out["revenue"] / out["revenue"].sum() * 100).round(1)
+print(out)
+assert out.set_index("store")["city"].to_dict() == {"BLR": "Bengaluru", "DEL": "Unknown", "PUN": "Pune"}
+assert out["share"].tolist() == [70.0, 20.0, 10.0]
+```
+
+An inner join (the default) would have silently **dropped** Delhi's ₹120. Always ask "what happens to rows with no match?" before choosing the join type.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

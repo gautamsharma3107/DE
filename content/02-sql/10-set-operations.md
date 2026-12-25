@@ -14,6 +14,15 @@ Joins put tables **side by side** (more columns). Set operations stack results *
 **By the end you can:** combine results from several sources, remove or keep duplicates on purpose, and use EXCEPT to reconcile two tables.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 Merging two mailing lists"
+    ShopKart is sending a New Year greeting. **Arjun** wants it to reach customers *and* staff, and the founders want some comparisons:
+
+    > "One list of every city we have people in. Which cities have both customers and staff? Which only have customers?"
+
+    Stacking and comparing whole result sets is what `UNION`, `INTERSECT` and `EXCEPT` do. In pipelines you'll use `UNION ALL` constantly to combine files and sources.
+<!-- story:end -->
+
 <div class="dg">
 <div class="dg-row top">
 <div class="dg-col"><span class="dg-label">JOIN: side by side (more columns)</span><div class="dg-row nowrap"><table class="dt"><tr><th>A.id</th><th>A.name</th></tr><tr class="hl-b"><td>1</td><td>x</td></tr></table><table class="dt"><tr><th>B.city</th></tr><tr class="hl-y"><td>Pune</td></tr></table></div></div>
@@ -253,6 +262,162 @@ UNION ALL
 UNION ALL is needed in case the user name and movie title are the same string.
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Every city <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** One list of all distinct cities from customers (`city`) and departments (`location`). Ignore NULLs.
+
+<div class="sqlplay" data-check="U0VMRUNUIGNpdHkgRlJPTSBjdXN0b21lcnMgV0hFUkUgY2l0eSBJUyBOT1QgTlVMTApVTklPTgpTRUxFQ1QgbG9jYXRpb24gRlJPTSBkZXBhcnRtZW50cyBXSEVSRSBsb2NhdGlvbiBJUyBOT1QgTlVMTDs=" data-id="10-set-operations/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT city FROM customers WHERE city IS NOT NULL
+UNION
+SELECT location FROM departments WHERE location IS NOT NULL;
+```
+
+Returns 6 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Greeting list <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** One column `person` with every customer `name` and every employee `first_name`, keeping duplicates (UNION ALL).
+
+<div class="sqlplay" data-check="U0VMRUNUIG5hbWUgQVMgcGVyc29uIEZST00gY3VzdG9tZXJzClVOSU9OIEFMTApTRUxFQ1QgZmlyc3RfbmFtZSBGUk9NIGVtcGxveWVlczs=" data-id="10-set-operations/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT name AS person FROM customers
+UNION ALL
+SELECT first_name FROM employees;
+```
+
+Returns 18 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Cities with both <span class="tag medium">Medium</span>
+
+**Arjun (Sales):** Cities that have both customers and a department office. Leave out NULLs.
+
+<div class="sqlplay" data-check="U0VMRUNUIGNpdHkgRlJPTSBjdXN0b21lcnMgV0hFUkUgY2l0eSBJUyBOT1QgTlVMTApJTlRFUlNFQ1QKU0VMRUNUIGxvY2F0aW9uIEZST00gZGVwYXJ0bWVudHM7" data-id="10-set-operations/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT city FROM customers WHERE city IS NOT NULL
+INTERSECT
+SELECT location FROM departments;
+```
+
+Returns 4 rows. Try it without the `WHERE`: a NULL row appears, because set operations treat two NULLs as equal (joins don't).
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Customer-only cities <span class="tag medium">Medium</span>
+
+**Arjun (Sales):** Cities with customers but no department office (ignore NULL).
+
+<div class="sqlplay" data-check="U0VMRUNUIGNpdHkgRlJPTSBjdXN0b21lcnMgV0hFUkUgY2l0eSBJUyBOT1QgTlVMTApFWENFUFQKU0VMRUNUIGxvY2F0aW9uIEZST00gZGVwYXJ0bWVudHM7" data-id="10-set-operations/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT city FROM customers WHERE city IS NOT NULL
+EXCEPT
+SELECT location FROM departments;
+```
+
+Returns 2 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Tag the source <span class="tag medium">Medium</span>
+
+**Asha (Data lead):** Stack customers and employees into columns `name` and `kind` (`'customer'` or `'employee'`; use `first_name` for employees).
+
+<div class="sqlplay" data-check="U0VMRUNUIG5hbWUsICdjdXN0b21lcicgQVMga2luZCBGUk9NIGN1c3RvbWVycwpVTklPTiBBTEwKU0VMRUNUIGZpcnN0X25hbWUsICdlbXBsb3llZScgRlJPTSBlbXBsb3llZXM7" data-id="10-set-operations/5">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT name, 'customer' AS kind FROM customers
+UNION ALL
+SELECT first_name, 'employee' FROM employees;
+```
+
+Returns 18 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Customers who never had a delivery <span class="tag hard">Hard</span>
+
+**Finance:** Customer ids from `customers` minus those with any delivered order. Use `EXCEPT`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGN1c3RvbWVyX2lkIEZST00gY3VzdG9tZXJzCkVYQ0VQVApTRUxFQ1QgY3VzdG9tZXJfaWQgRlJPTSBvcmRlcnMgV0hFUkUgc3RhdHVzID0gJ2RlbGl2ZXJlZCc7" data-id="10-set-operations/6">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT customer_id FROM customers
+EXCEPT
+SELECT customer_id FROM orders WHERE status = 'delivered';
+```
+
+Returns 2 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. Reconcile two sources <span class="tag hard">Hard</span>
+
+**Asha (Data lead):** Pretend `orders` is the source and the view below is the copy in the warehouse, which lost an order. Find rows in the source that are missing from the copy.
+
+<div class="sqlplay" data-check="V0lUSCB3YXJlaG91c2VfY29weSBBUyAoCiAgU0VMRUNUICogRlJPTSBvcmRlcnMgV0hFUkUgb3JkZXJfaWQgPD4gMTA4CikKU0VMRUNUICogRlJPTSBvcmRlcnMKRVhDRVBUClNFTEVDVCAqIEZST00gd2FyZWhvdXNlX2NvcHk7" data-id="10-set-operations/7">WITH warehouse_copy AS (
+  SELECT * FROM orders WHERE order_id <> 108
+)
+SELECT ...</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH warehouse_copy AS (
+  SELECT * FROM orders WHERE order_id <> 108
+)
+SELECT * FROM orders
+EXCEPT
+SELECT * FROM warehouse_copy;
+```
+
+Returns 1 row. This "source EXCEPT target" check is a real data-quality test after every load.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 

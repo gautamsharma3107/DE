@@ -14,6 +14,15 @@ time: 45 min
 **By the end you can:** combine conditions with AND/OR/NOT, use IN, BETWEEN and LIKE, and handle `NULL` correctly (the #1 source of silent bugs).
 </div>
 
+<!-- story:start -->
+!!! example "🎫 The data-quality hunt"
+    Asha forwards you an email from Finance:
+
+    > "Our dashboard shows strange numbers. Some employees have no email, someone has no department, and we think cancelled orders are being counted as sales. Can the new data engineer find the bad rows?"
+
+    Finding exactly the rows you care about is the job of `WHERE`. Watch out for `NULL`: it's where most of ShopKart's bad data hides.
+<!-- story:end -->
+
 ```sql
 SELECT columns
 FROM table
@@ -404,6 +413,164 @@ WHERE area >= 3000000 OR population >= 25000000;
 ```
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Delhi customers <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** List all customers in `Delhi`.
+
+<div class="sqlplay" data-check="U0VMRUNUICogRlJPTSBjdXN0b21lcnMgV0hFUkUgY2l0eSA9ICdEZWxoaSc7" data-id="03-where/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT * FROM customers WHERE city = 'Delhi';
+```
+
+Returns 2 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Big earners <span class="tag easy">Easy</span>
+
+**Neha (HR):** Employees earning more than 150000. Show `first_name` and `salary`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGZpcnN0X25hbWUsIHNhbGFyeSBGUk9NIGVtcGxveWVlcyBXSEVSRSBzYWxhcnkgPiAxNTAwMDA7" data-id="03-where/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT first_name, salary FROM employees WHERE salary > 150000;
+```
+
+Returns 2 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Cancelled orders <span class="tag easy">Easy</span>
+
+**Finance:** Show every order whose `status` is `cancelled`.
+
+<div class="sqlplay" data-check="U0VMRUNUICogRlJPTSBvcmRlcnMgV0hFUkUgc3RhdHVzID0gJ2NhbmNlbGxlZCc7" data-id="03-where/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT * FROM orders WHERE status = 'cancelled';
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Missing emails <span class="tag medium">Medium</span>
+
+**Neha (HR):** Who has no email on file? Return `emp_id` and `first_name`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGVtcF9pZCwgZmlyc3RfbmFtZSBGUk9NIGVtcGxveWVlcyBXSEVSRSBlbWFpbCBJUyBOVUxMOw==" data-id="03-where/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT emp_id, first_name FROM employees WHERE email IS NULL;
+```
+
+Returns 1 row. `email = NULL` returns nothing. Only `IS NULL` finds missing values.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Gadgets under 15k <span class="tag medium">Medium</span>
+
+**Arjun (Sales):** Products in category `Electronics` or `Accessories` that cost less than 15000.
+
+<div class="sqlplay" data-check="U0VMRUNUICogRlJPTSBwcm9kdWN0cwpXSEVSRSBjYXRlZ29yeSBJTiAoJ0VsZWN0cm9uaWNzJywgJ0FjY2Vzc29yaWVzJykKICBBTkQgdW5pdF9wcmljZSA8IDE1MDAwOw==" data-id="03-where/5">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT * FROM products
+WHERE category IN ('Electronics', 'Accessories')
+  AND unit_price < 15000;
+```
+
+Returns 4 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. February orders <span class="tag medium">Medium</span>
+
+**Finance:** Orders placed in February 2024 (use a half-open range on `order_date`).
+
+<div class="sqlplay" data-check="U0VMRUNUICogRlJPTSBvcmRlcnMKV0hFUkUgb3JkZXJfZGF0ZSA+PSAnMjAyNC0wMi0wMScgQU5EIG9yZGVyX2RhdGUgPCAnMjAyNC0wMy0wMSc7" data-id="03-where/6">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT * FROM orders
+WHERE order_date >= '2024-02-01' AND order_date < '2024-03-01';
+```
+
+Returns 3 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. Not in department 2 <span class="tag hard">Hard</span>
+
+**Asha (Data lead):** Employees who are **not** in department 2. Careful: the new hire with no department must be included.
+
+<div class="sqlplay" data-check="U0VMRUNUIGVtcF9pZCwgZmlyc3RfbmFtZSwgZGVwdF9pZCBGUk9NIGVtcGxveWVlcwpXSEVSRSBkZXB0X2lkIDw+IDIgT1IgZGVwdF9pZCBJUyBOVUxMOw==" data-id="03-where/7">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT emp_id, first_name, dept_id FROM employees
+WHERE dept_id <> 2 OR dept_id IS NULL;
+```
+
+Returns 7 rows. `NULL <> 2` is UNKNOWN, so without the `OR dept_id IS NULL` the new hire silently disappears.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 8. Names with an 'a' second <span class="tag hard">Hard</span>
+
+**Neha (HR):** Employees whose `first_name` has the letter `a` as its **second** character (Rahul, Kavya…). Return `first_name`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGZpcnN0X25hbWUgRlJPTSBlbXBsb3llZXMgV0hFUkUgZmlyc3RfbmFtZSBMSUtFICdfYSUnOw==" data-id="03-where/8">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT first_name FROM employees WHERE first_name LIKE '_a%';
+```
+
+Returns 3 rows. `_` matches exactly one character, `%` matches any number.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 

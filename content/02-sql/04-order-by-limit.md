@@ -14,6 +14,15 @@ Without `ORDER BY`, the database returns rows in **no guaranteed order**. If ord
 **By the end you can:** sort by several columns, control where NULLs go, page through results, and avoid the tie trap.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 Leaderboards for the Monday meeting"
+    Every Monday ShopKart's founders look at "top" lists. **Arjun** from Sales messages you:
+
+    > "Can you give me our priciest products, newest customers and the biggest line items? Sorted, please, and only the top few. The founders don't scroll."
+
+    Sorting and cutting a list short is `ORDER BY` plus `LIMIT` (in the Fabric Warehouse: `TOP`).
+<!-- story:end -->
+
 ## ORDER BY
 
 <div class="sqlplay">SELECT first_name, salary
@@ -241,6 +250,165 @@ SELECT CITY, LENGTH(CITY) FROM STATION ORDER BY LENGTH(CITY) DESC, CITY LIMIT 1;
 ```
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Price list, cheapest first <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** Show `product_name` and `unit_price`, cheapest first.
+
+<div class="sqlplay" data-check="U0VMRUNUIHByb2R1Y3RfbmFtZSwgdW5pdF9wcmljZSBGUk9NIHByb2R1Y3RzIE9SREVSIEJZIHVuaXRfcHJpY2U7" data-id="04-order-by-limit/1" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT product_name, unit_price FROM products ORDER BY unit_price;
+```
+
+Returns 6 rows (order matters).
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Three priciest products <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** The 3 most expensive products, most expensive first.
+
+<div class="sqlplay" data-check="U0VMRUNUIHByb2R1Y3RfbmFtZSwgdW5pdF9wcmljZSBGUk9NIHByb2R1Y3RzIE9SREVSIEJZIHVuaXRfcHJpY2UgREVTQyBMSU1JVCAzOw==" data-id="04-order-by-limit/2" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT product_name, unit_price FROM products ORDER BY unit_price DESC LIMIT 3;
+```
+
+Returns 3 rows (order matters).
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Newest customer <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** Who signed up most recently? Return just that one customer's `name` and `signup_date`.
+
+<div class="sqlplay" data-check="U0VMRUNUIG5hbWUsIHNpZ251cF9kYXRlIEZST00gY3VzdG9tZXJzIE9SREVSIEJZIHNpZ251cF9kYXRlIERFU0MgTElNSVQgMTs=" data-id="04-order-by-limit/3" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT name, signup_date FROM customers ORDER BY signup_date DESC LIMIT 1;
+```
+
+Returns 1 row (order matters).
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. By department, then salary <span class="tag medium">Medium</span>
+
+**Neha (HR):** List `dept_id`, `first_name`, `salary` sorted by `dept_id` ascending and, inside each department, by salary highest first, then `first_name` A–Z for equal salaries. Leave out the employee with no department.
+
+<div class="sqlplay" data-check="U0VMRUNUIGRlcHRfaWQsIGZpcnN0X25hbWUsIHNhbGFyeSBGUk9NIGVtcGxveWVlcwpXSEVSRSBkZXB0X2lkIElTIE5PVCBOVUxMCk9SREVSIEJZIGRlcHRfaWQsIHNhbGFyeSBERVNDLCBmaXJzdF9uYW1lOw==" data-id="04-order-by-limit/4" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT dept_id, first_name, salary FROM employees
+WHERE dept_id IS NOT NULL
+ORDER BY dept_id, salary DESC, first_name;
+```
+
+Returns 9 rows (order matters).
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Biggest line items <span class="tag medium">Medium</span>
+
+**Finance:** The 5 order lines (`order_items`) with the highest `quantity`. Break ties by `order_id` then `product_id`, both ascending.
+
+<div class="sqlplay" data-check="U0VMRUNUICogRlJPTSBvcmRlcl9pdGVtcwpPUkRFUiBCWSBxdWFudGl0eSBERVNDLCBvcmRlcl9pZCwgcHJvZHVjdF9pZApMSU1JVCA1Ow==" data-id="04-order-by-limit/5" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT * FROM order_items
+ORDER BY quantity DESC, order_id, product_id
+LIMIT 5;
+```
+
+Returns 5 rows (order matters). Without a tie-breaker, "top 5" can change between runs. Always make the sort unique.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Page two <span class="tag medium">Medium</span>
+
+**Priya (Engineering):** The website shows customers 3 per page, ordered by `customer_id`. Return page 2 (customers 4, 5, 6).
+
+<div class="sqlplay" data-check="U0VMRUNUICogRlJPTSBjdXN0b21lcnMgT1JERVIgQlkgY3VzdG9tZXJfaWQgTElNSVQgMyBPRkZTRVQgMzs=" data-id="04-order-by-limit/6" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT * FROM customers ORDER BY customer_id LIMIT 3 OFFSET 3;
+```
+
+Returns 3 rows (order matters).
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. Second most expensive <span class="tag hard">Hard</span>
+
+**Arjun (Sales):** Return the `product_name` of the second most expensive product.
+
+<div class="sqlplay" data-check="U0VMRUNUIHByb2R1Y3RfbmFtZSBGUk9NIHByb2R1Y3RzIE9SREVSIEJZIHVuaXRfcHJpY2UgREVTQyBMSU1JVCAxIE9GRlNFVCAxOw==" data-id="04-order-by-limit/7">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT product_name FROM products ORDER BY unit_price DESC LIMIT 1 OFFSET 1;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 8. Cities A to Z, unknown last <span class="tag hard">Hard</span>
+
+**Arjun (Sales):** List customer `name` and `city` sorted by city A–Z, with the customer who has no city at the **end**, then by name.
+
+<div class="sqlplay" data-check="U0VMRUNUIG5hbWUsIGNpdHkgRlJPTSBjdXN0b21lcnMKT1JERVIgQlkgY2l0eSBJUyBOVUxMLCBjaXR5LCBuYW1lOw==" data-id="04-order-by-limit/8" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT name, city FROM customers
+ORDER BY city IS NULL, city, name;
+```
+
+Returns 8 rows (order matters). `city IS NULL` is 0 for real cities and 1 for NULL, so NULLs sort last. Many databases also accept `NULLS LAST`.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 

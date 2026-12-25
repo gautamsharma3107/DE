@@ -14,6 +14,13 @@ time: 50 min
     **Analogy:** a receptionist with a list: "requests for `/orders/...` go to Desk 3". The receptionist also checks the paperwork (types) before anyone reaches the desk, and sends back a polite error if a form is filled in wrong.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 46: your first endpoint"
+    The app team's first request is simple: `GET /menu` should return the menu as JSON, and `GET /menu/latte` just one item. Priya recommends **FastAPI**: you write normal Python functions, add a decorator like `@app.get("/menu")`, and FastAPI handles HTTP, JSON and even the documentation page.
+
+    Today: routes, path and query parameters, status codes and errors. Every mission below is tested with FastAPI's `TestClient`, so you can check your API without starting a server.
+<!-- /story -->
+
 ## Install and run
 
 ```bash
@@ -349,6 +356,118 @@ def list_orders(
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last. (Needs `pip install fastapi httpx`.)
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: `GET /menu` <span class="tag easy">Easy</span>
+
+Build an app where `GET /menu` returns `{"Espresso": 120, "Latte": 200, "Tea": 60}`. Test it with `TestClient`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Return a dict from the function; FastAPI turns it into JSON. `TestClient(app).get("/menu")` gives a response with `.status_code` and `.json()`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+MENU = {"Espresso": 120, "Latte": 200, "Tea": 60}
+app = FastAPI()
+
+@app.get("/menu")
+def get_menu():
+    return MENU
+
+r = TestClient(app).get("/menu")
+assert r.status_code == 200 and r.json() == MENU
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: One item, or a proper 404 <span class="tag medium">Medium</span>
+
+Add `GET /menu/{item}` that is case-insensitive (`/menu/latte` works) and returns `{"item": "Latte", "price": 200}`. Unknown items must return **404** with a clear message, not a 500.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`{item}` in the path becomes a function argument. Look it up with `.title()`; if missing, `raise HTTPException(status_code=404, detail="...")`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+MENU = {"Espresso": 120, "Latte": 200, "Tea": 60}
+app = FastAPI()
+
+@app.get("/menu/{item}")
+def get_item(item: str):
+    name = item.title()
+    if name not in MENU:
+        raise HTTPException(status_code=404, detail=f"{name} is not on the menu")
+    return {"item": name, "price": MENU[name]}
+
+c = TestClient(app)
+assert c.get("/menu/latte").json() == {"item": "Latte", "price": 200}
+r = c.get("/menu/pizza")
+assert r.status_code == 404 and "Pizza" in r.json()["detail"]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Filter, sort and page with query parameters <span class="tag hard">Hard</span>
+
+Add `GET /items?max_price=150&sort=price&limit=2` that filters by an optional `max_price`, sorts by `name` (default) or `price`, and returns at most `limit` items (default 10, must be between 1 and 50, otherwise FastAPI should return **422** by itself).
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Function arguments that aren't in the path are query parameters. Use `max_price: int | None = None` and `limit: int = Query(10, ge=1, le=50)`. Restrict `sort` with `Literal["name", "price"]`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from typing import Literal
+from fastapi import FastAPI, Query
+from fastapi.testclient import TestClient
+
+MENU = {"Espresso": 120, "Latte": 200, "Tea": 60, "Mocha": 220, "Cookie": 80}
+app = FastAPI()
+
+@app.get("/items")
+def list_items(max_price: int | None = None,
+               sort: Literal["name", "price"] = "name",
+               limit: int = Query(10, ge=1, le=50)):
+    rows = [{"item": k, "price": v} for k, v in MENU.items()
+            if max_price is None or v <= max_price]
+    rows.sort(key=lambda r: r["item"] if sort == "name" else r["price"])
+    return rows[:limit]
+
+c = TestClient(app)
+assert [r["item"] for r in c.get("/items?max_price=150&sort=price&limit=2").json()] == ["Tea", "Cookie"]
+assert len(c.get("/items").json()) == 5
+assert c.get("/items?limit=0").status_code == 422
+assert c.get("/items?sort=colour").status_code == 422
+```
+
+You never wrote a single validation `if`: the type hints did it, and they also appear in the auto-generated docs at `/docs`.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

@@ -12,6 +12,13 @@ time: 40 min
     **Analogy:** modules are chapters, a package is a book, pip is the bookshop, and a venv is a separate bookshelf for each project so the books don't get mixed up.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 20: one file is now 900 lines"
+    `loader.py` has grown to 900 lines: cleaning, validation, file reading and reporting all mixed together. And it works on your laptop but not on Priya's, because she has a different version of `pandas`.
+
+    Today you split code into **modules** and a **package** (`beanbyte/clean.py`, `beanbyte/io.py`), learn how `import` finds them, and use a **virtual environment** plus `requirements.txt` so everyone runs the same versions.
+<!-- /story -->
+
 ## Modules: code in another file
 
 Any `.py` file is a **module**. You can import its functions into other files.
@@ -330,6 +337,106 @@ print(f"{sum(marks) / n:.2f}")
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Use the standard library <span class="tag easy">Easy</span>
+
+Without writing any maths yourself, compute the **median** bill and the **square root** of 1764 using modules from the standard library. Import them three different ways: `import x`, `from x import y`, and `import x as z`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`statistics.median` and `math.sqrt`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import math
+from statistics import median
+import statistics as st
+
+bills = [180, 240, 90, 410, 60]
+assert median(bills) == 180
+assert st.mean(bills) == 196
+assert math.sqrt(1764) == 42
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Make a tiny package <span class="tag medium">Medium</span>
+
+Create a package `beanbyte` with `clean.py` (containing `clean_item`) and an `__init__.py` that re-exports it, so callers can write `from beanbyte import clean_item`. Do it from code in a temp folder, then import it.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+A package is a folder with an `__init__.py`. Inside `__init__.py`, `from .clean import clean_item` (the dot means "this package"). Python searches the folders in `sys.path`, so add the temp folder to it.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import pathlib, sys, tempfile, importlib
+
+root = pathlib.Path(tempfile.mkdtemp())
+pkg = root / "beanbyte"
+pkg.mkdir()
+(pkg / "clean.py").write_text("def clean_item(s):\n    return s.strip().title()\n")
+(pkg / "__init__.py").write_text("from .clean import clean_item\n__all__ = ['clean_item']\n")
+
+sys.path.insert(0, str(root))
+importlib.invalidate_caches()
+from beanbyte import clean_item
+assert clean_item(" latte ") == "Latte"
+sys.path.remove(str(root))
+```
+
+On a real project you don't touch `sys.path`: you install your package in the venv with `pip install -e .`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: The `__main__` guard <span class="tag hard">Hard</span>
+
+A teammate imported your `report.py` to reuse one function, and the whole nightly report ran and emailed everyone. Write a module (as text, into a temp file) whose `main()` only runs when the file is executed directly, not when imported. Prove both behaviours.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`if __name__ == "__main__": main()`. When imported, `__name__` is the module's name; when run with `python report.py`, it's `"__main__"`. You can run a file as a script from Python with `runpy.run_path(path, run_name="__main__")`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import pathlib, runpy, sys, tempfile, importlib
+
+root = pathlib.Path(tempfile.mkdtemp())
+(root / "report.py").write_text(
+    "RAN = []\n"
+    "def total(xs):\n    return sum(xs)\n"
+    "def main():\n    RAN.append('emailed everyone')\n"
+    "if __name__ == '__main__':\n    main()\n"
+)
+sys.path.insert(0, str(root))
+importlib.invalidate_caches()
+import report
+assert report.total([1, 2]) == 3 and report.RAN == []          # import: main() did NOT run
+
+ns = runpy.run_path(str(root / "report.py"), run_name="__main__")
+assert ns["RAN"] == ["emailed everyone"]                         # script: it did
+sys.path.remove(str(root))
+```
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

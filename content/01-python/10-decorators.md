@@ -14,6 +14,13 @@ A **decorator** wraps a function to add extra behaviour (timing, logging, retrie
     **Analogy:** gift wrapping. The present (your function) is unchanged, but whoever picks it up meets the wrapping first. Stack two decorators and you have two layers of paper.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 14: timing every step"
+    Arjun, the head of data, asks: "Which step of the nightly job is slow?" You could add `start = time.time()` … `print(time.time() - start)` to all 12 functions. Or, Priya says, you could write it **once** as a decorator and put `@timed` above each function.
+
+    A **decorator** wraps a function to add behaviour (timing, logging, retries, caching) without touching its code. Today you write your own.
+<!-- /story -->
+
 ## Step 1: functions can take and return functions
 
 ```python
@@ -361,6 +368,134 @@ area(-2, 3)   # ValueError
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: `@shout` <span class="tag easy">Easy</span>
+
+Write a decorator `shout` that upper-cases whatever string the wrapped function returns. `@shout def greet(): return "store open"` → `greet()` returns `"STORE OPEN"`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+A decorator takes `func`, defines `wrapper(*args, **kwargs)` that calls `func(*args, **kwargs)` and changes the result, and returns `wrapper`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import functools
+
+def shout(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs).upper()
+    return wrapper
+
+@shout
+def greet(store="BLR-07"):
+    return f"{store} open"
+
+assert greet() == "BLR-07 OPEN"
+assert greet.__name__ == "greet"      # thanks to functools.wraps
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: `@count_calls` <span class="tag medium">Medium</span>
+
+Write `count_calls` that records how many times the function ran in an attribute `wrapper.calls`. After calling `load_store()` 3 times, `load_store.calls == 3`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Functions are objects, so you can set `wrapper.calls = 0` and do `wrapper.calls += 1` inside it.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import functools
+
+def count_calls(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        wrapper.calls += 1
+        return func(*args, **kwargs)
+    wrapper.calls = 0
+    return wrapper
+
+@count_calls
+def load_store(code="BLR-07"):
+    return f"loaded {code}"
+
+for _ in range(3):
+    load_store()
+assert load_store.calls == 3
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: `@retry(times=3)` <span class="tag hard">Hard</span>
+
+The loyalty API raises `ConnectionError` now and then. Write a decorator **factory** `retry(times)` that re-runs the function up to `times` attempts when it raises `ConnectionError`, and re-raises the error if the last attempt also fails. Test it with a fake API that fails twice, then works.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+A decorator that takes arguments is three levels deep: `retry(times)` returns `decorator(func)`, which returns `wrapper(*args, **kwargs)`. Inside, loop `for attempt in range(1, times + 1)` with a `try/except`, and `raise` when `attempt == times`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import functools
+
+def retry(times: int):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, times + 1):
+                try:
+                    return func(*args, **kwargs)
+                except ConnectionError:
+                    if attempt == times:
+                        raise
+        return wrapper
+    return decorator
+
+responses = iter([ConnectionError, ConnectionError, "200 OK"])
+
+@retry(times=3)
+def call_api():
+    r = next(responses)
+    if r is ConnectionError:
+        raise ConnectionError("timeout")
+    return r
+
+assert call_api() == "200 OK"
+
+@retry(times=2)
+def always_down():
+    raise ConnectionError("down")
+
+try:
+    always_down()
+    assert False, "should have raised"
+except ConnectionError:
+    pass
+```
+
+In production you'd add `time.sleep(2 ** attempt)` before retrying (exponential backoff), or use the `tenacity` library, which is exactly this decorator with more options.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

@@ -1,0 +1,109 @@
+@story The 2 AM pipeline
+Your Power BI dashboard is a hit, and now it must refresh by itself every night. **Asha** gives you the real job:
+
+> "Write the nightly load. Sources send duplicates, updates arrive late, and the pipeline will be retried when it fails, so re-running it must never double anything. And nothing reaches the founders' report unless it passes our checks."
+
+This is the SQL that data engineers actually get paid for. Each pattern below is one step of that nightly load.
+
+@q easy Latest version per order
+@from Asha (Data lead)
+The CDC feed below has several versions per order. Keep only the newest per `order_id`. Return `order_id`, `status`.
+@starter
+WITH cdc(order_id, status, updated_at) AS (
+  VALUES (104, 'pending', '2024-02-02'), (104, 'cancelled', '2024-02-03'),
+         (110, 'pending', '2024-03-28'), (110, 'shipped', '2024-03-29'), (110, 'delivered', '2024-04-05'),
+         (112, 'delivered', '2024-04-15')
+)
+SELECT ...
+@solution
+WITH cdc(order_id, status, updated_at) AS (
+  VALUES (104, 'pending', '2024-02-02'), (104, 'cancelled', '2024-02-03'),
+         (110, 'pending', '2024-03-28'), (110, 'shipped', '2024-03-29'), (110, 'delivered', '2024-04-05'),
+         (112, 'delivered', '2024-04-15')
+),
+r AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) AS rn FROM cdc
+)
+SELECT order_id, status FROM r WHERE rn = 1;
+
+@q easy Null-key check
+@from Asha (Data lead)
+Quality gate: return the `emp_id` of employees with a missing `dept_id` or missing `email` (the rows that would fail a not-null check).
+@solution
+SELECT emp_id FROM employees WHERE dept_id IS NULL OR email IS NULL;
+
+@q easy Uniqueness check
+@from Asha (Data lead)
+Quality gate: are any `(order_id, product_id)` pairs in `order_items` duplicated? Return the pair and `cnt`. Then (in your head) add a duplicate row with `UNION ALL` to see it fail.
+@nocheck
+@solution
+SELECT order_id, product_id, COUNT(*) AS cnt
+FROM order_items
+GROUP BY order_id, product_id
+HAVING COUNT(*) > 1;
+
+@q medium Incremental pick-up
+@from Asha (Data lead)
+Last night's run loaded everything up to `'2024-03-05'`. Using the watermark CTE, return only orders newer than it.
+@starter
+WITH wm(last_value) AS (VALUES ('2024-03-05'))
+SELECT ...
+@solution
+WITH wm(last_value) AS (VALUES ('2024-03-05'))
+SELECT * FROM orders WHERE order_date > (SELECT last_value FROM wm);
+
+@q medium Orphan check
+@from Asha (Data lead)
+The staging feed below has an order for a customer that doesn't exist. Return the `order_id` of every staged order whose `customer_id` isn't in `customers`.
+@starter
+WITH stg(order_id, customer_id) AS (VALUES (113, 2), (114, 42), (115, 8))
+SELECT ...
+@solution
+WITH stg(order_id, customer_id) AS (VALUES (113, 2), (114, 42), (115, 8))
+SELECT s.order_id
+FROM stg s LEFT JOIN customers c ON c.customer_id = s.customer_id
+WHERE c.customer_id IS NULL;
+
+@q medium Freshness check
+@from Priya (Engineering)
+Pretend today is `'2024-04-20'`. Return one row with `latest_order` and `days_old` (days since the newest order, as a whole number).
+@solution
+SELECT MAX(order_date) AS latest_order,
+       CAST(julianday('2024-04-20') - julianday(MAX(order_date)) AS INTEGER) AS days_old
+FROM orders;
+@why
+A pipeline would fail if `days_old` is above an agreed limit (say 2 days): the source probably stopped sending data.
+
+@q hard Idempotent upsert
+@from Asha (Data lead)
+Upsert the staged products into `products` (update the price if the id exists, insert otherwise). Run the upsert **twice** in your script to prove it's idempotent, then `SELECT * FROM products`.
+@starter
+CREATE TABLE stg_products AS
+SELECT 3 AS product_id, 'Keyboard' AS product_name, 'Accessories' AS category, 1800 AS unit_price
+UNION ALL SELECT 8, 'USB Hub', 'Accessories', 900;
+-- upsert here (twice)
+SELECT * FROM products;
+@solution
+CREATE TABLE stg_products AS
+SELECT 3 AS product_id, 'Keyboard' AS product_name, 'Accessories' AS category, 1800 AS unit_price
+UNION ALL SELECT 8, 'USB Hub', 'Accessories', 900;
+INSERT INTO products SELECT * FROM stg_products WHERE true
+ON CONFLICT (product_id) DO UPDATE SET unit_price = excluded.unit_price;
+INSERT INTO products SELECT * FROM stg_products WHERE true
+ON CONFLICT (product_id) DO UPDATE SET unit_price = excluded.unit_price;
+SELECT * FROM products;
+@why
+Seven products, Keyboard at 1800, one USB Hub. A plain `INSERT` would fail (or, without a primary key, silently duplicate).
+
+@q hard Volume anomaly
+@from Priya (Engineering)
+Count orders per month as `orders` and flag months whose count is below 75% of the average monthly count as `is_low` (1/0).
+@solution
+WITH m AS (
+  SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) AS orders FROM orders GROUP BY month
+)
+SELECT month, orders,
+       CASE WHEN orders < 0.75 * AVG(orders) OVER () THEN 1 ELSE 0 END AS is_low
+FROM m;
+@why
+April only has 2 orders because the data ends mid-month. A real check compares like with like (same weekday, complete periods).

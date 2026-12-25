@@ -14,6 +14,15 @@ Every query starts with two questions: **what** columns do I want (`SELECT`) and
 **By the end you can:** pick columns, rename them with `AS`, calculate new columns, and remove duplicates with `DISTINCT`.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 The phone list"
+    **Neha Kapoor** from HR pings you on your first morning:
+
+    > "Hi! I'm making a contact sheet for the new office. Can you pull names and emails for me? And Arjun in Sales wants a price list. Nothing fancy, just the right columns."
+
+    Picking the right columns, renaming them and computing new ones is exactly what `SELECT` does. Every ticket below is a real ShopKart request.
+<!-- story:end -->
+
 ```sql
 SELECT column1, column2
 FROM table_name;
@@ -287,6 +296,160 @@ SELECT CITY, STATE FROM STATION;
 ```
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Contact sheet <span class="tag easy">Easy</span>
+
+**Neha (HR):** Return each employee's `first_name`, `last_name` and `email`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGZpcnN0X25hbWUsIGxhc3RfbmFtZSwgZW1haWwgRlJPTSBlbXBsb3llZXM7" data-id="02-select-from/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT first_name, last_name, email FROM employees;
+```
+
+Returns 10 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Price list <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** Show `product_name` and `unit_price`, but call the columns `item` and `price`.
+
+<div class="sqlplay" data-check="U0VMRUNUIHByb2R1Y3RfbmFtZSBBUyBpdGVtLCB1bml0X3ByaWNlIEFTIHByaWNlIEZST00gcHJvZHVjdHM7" data-id="02-select-from/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT product_name AS item, unit_price AS price FROM products;
+```
+
+Returns 6 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Which cities? <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** Which cities do our customers come from? Each city once.
+
+<div class="sqlplay" data-check="U0VMRUNUIERJU1RJTkNUIGNpdHkgRlJPTSBjdXN0b21lcnM7" data-id="02-select-from/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT DISTINCT city FROM customers;
+```
+
+Returns 7 rows. `DISTINCT` keeps one copy of each value, and the missing city (`NULL`) counts as one value too.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Monthly pay <span class="tag medium">Medium</span>
+
+**Neha (HR):** Show `first_name`, `salary` and the monthly salary as `monthly`. Divide by `12.0`, not `12`: in SQLite, whole number ÷ whole number drops the decimals.
+
+<div class="sqlplay" data-check="U0VMRUNUIGZpcnN0X25hbWUsIHNhbGFyeSwgc2FsYXJ5IC8gMTIuMCBBUyBtb250aGx5IEZST00gZW1wbG95ZWVzOw==" data-id="02-select-from/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT first_name, salary, salary / 12.0 AS monthly FROM employees;
+```
+
+Returns 10 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Price with GST <span class="tag medium">Medium</span>
+
+**Arjun (Sales):** Show `product_name`, `unit_price` and the price including 18% GST as `price_with_gst`.
+
+<div class="sqlplay" data-check="U0VMRUNUIHByb2R1Y3RfbmFtZSwgdW5pdF9wcmljZSwgdW5pdF9wcmljZSAqIDEuMTggQVMgcHJpY2Vfd2l0aF9nc3QgRlJPTSBwcm9kdWN0czs=" data-id="02-select-from/5">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT product_name, unit_price, unit_price * 1.18 AS price_with_gst FROM products;
+```
+
+Returns 6 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Full names <span class="tag medium">Medium</span>
+
+**Neha (HR):** Return one column `full_name` like `Priya Nair` (first name, a space, last name). In SQLite you glue text with `||`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGZpcnN0X25hbWUgfHwgJyAnIHx8IGxhc3RfbmFtZSBBUyBmdWxsX25hbWUgRlJPTSBlbXBsb3llZXM7" data-id="02-select-from/6">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT first_name || ' ' || last_name AS full_name FROM employees;
+```
+
+Returns 10 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. Segment by city pairs <span class="tag hard">Hard</span>
+
+**Arjun (Sales):** List each distinct combination of `segment` and `city` from customers.
+
+<div class="sqlplay" data-check="U0VMRUNUIERJU1RJTkNUIHNlZ21lbnQsIGNpdHkgRlJPTSBjdXN0b21lcnM7" data-id="02-select-from/7">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT DISTINCT segment, city FROM customers;
+```
+
+Returns 8 rows. `DISTINCT` works on the whole row: two rows are duplicates only if *every* selected column matches.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 8. Line value sheet <span class="tag hard">Hard</span>
+
+**Asha (Data lead):** From `order_items`, show `order_id`, `product_id`, `quantity` and a constant column `source` with the text `'shopkart_app'`. Data engineers add columns like this to tag where data came from.
+
+<div class="sqlplay" data-check="U0VMRUNUIG9yZGVyX2lkLCBwcm9kdWN0X2lkLCBxdWFudGl0eSwgJ3Nob3BrYXJ0X2FwcCcgQVMgc291cmNlIEZST00gb3JkZXJfaXRlbXM7" data-id="02-select-from/8">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT order_id, product_id, quantity, 'shopkart_app' AS source FROM order_items;
+```
+
+Returns 18 rows.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 

@@ -36,6 +36,13 @@ root = TreeNode(8,
     TreeNode(10, None, TreeNode(14)))
 ```
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 34: the company is a tree"
+    Arjun wants sales rolled up the org chart: café → city → region → India. Each level has one parent and several children. That shape is a **tree**, and so are folder systems, JSON documents, the menu (Drinks → Coffee → Latte) and the B-tree index inside every database.
+
+    Today: tree vocabulary, the four ways to walk a tree (pre-, in-, post-order and level-order), binary search trees, and recursion that "rolls up" totals from the leaves to the root.
+<!-- /story -->
+
 ## Traversals: visiting every node
 
 ### Depth-first (DFS), using recursion
@@ -379,6 +386,135 @@ def kth_smallest(root, k):
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last. The org chart is a nested dict, a leaf café holds its sales:
+
+```python
+org = {"India": {"South": {"Bengaluru": {"BLR-07": 450, "BLR-02": 300}, "Hyderabad": {"HYD-02": 200}},
+                 "West": {"Pune": {"PUN-01": 600}, "Mumbai": {"MUM-03": 500, "MUM-09": 150}}}}
+```
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Roll up total sales <span class="tag easy">Easy</span>
+
+Write `total(node)` that returns the sum of all café sales under a node. `total(org) == 2200`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+A number is a leaf: return it. A dict: return the sum of `total(child)` for each child. This is a post-order walk: children first, then the parent.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+org = {"India": {"South": {"Bengaluru": {"BLR-07": 450, "BLR-02": 300}, "Hyderabad": {"HYD-02": 200}},
+                 "West": {"Pune": {"PUN-01": 600}, "Mumbai": {"MUM-03": 500, "MUM-09": 150}}}}
+
+def total(node) -> int:
+    if isinstance(node, (int, float)):
+        return node
+    return sum(total(child) for child in node.values())
+
+assert total(org) == 2200
+assert total(org["India"]["West"]) == 1250
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Print the org chart by level <span class="tag medium">Medium</span>
+
+Return a list of levels, each a list of names, top to bottom: `[["India"], ["South", "West"], ["Bengaluru", "Hyderabad", "Pune", "Mumbai"], [...cafés...]]`. Use a queue (breadth-first / level-order).
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Start the queue with `[("India", org["India"])]`. Process one whole level at a time: `for _ in range(len(queue))`, collect names, and push each dict child.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from collections import deque
+
+org = {"India": {"South": {"Bengaluru": {"BLR-07": 450, "BLR-02": 300}, "Hyderabad": {"HYD-02": 200}},
+                 "West": {"Pune": {"PUN-01": 600}, "Mumbai": {"MUM-03": 500, "MUM-09": 150}}}}
+
+def levels(tree: dict) -> list[list[str]]:
+    out, queue = [], deque(tree.items())
+    while queue:
+        level = []
+        for _ in range(len(queue)):
+            name, node = queue.popleft()
+            level.append(name)
+            if isinstance(node, dict):
+                queue.extend(node.items())
+        out.append(level)
+    return out
+
+lv = levels(org)
+assert lv[:3] == [["India"], ["South", "West"], ["Bengaluru", "Hyderabad", "Pune", "Mumbai"]]
+assert len(lv[3]) == 6
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: A BST of order amounts, and range queries <span class="tag hard">Hard</span>
+
+Insert the bills `[300, 120, 450, 80, 200, 600, 350]` into a binary search tree. Then write `in_range(node, lo, hi)` that returns, in sorted order, every bill between `lo` and `hi`, **skipping whole subtrees** that can't contain an answer.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+In-order traversal (left, node, right) of a BST gives sorted values. Only go left if `node.val > lo`, and only go right if `node.val < hi`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+class Node:
+    def __init__(self, val):
+        self.val, self.left, self.right = val, None, None
+
+def insert(root, val):
+    if root is None:
+        return Node(val)
+    if val < root.val:
+        root.left = insert(root.left, val)
+    else:
+        root.right = insert(root.right, val)
+    return root
+
+visited = []
+def in_range(node, lo, hi, out=None):
+    out = [] if out is None else out
+    if node is None:
+        return out
+    visited.append(node.val)
+    if node.val > lo:
+        in_range(node.left, lo, hi, out)
+    if lo <= node.val <= hi:
+        out.append(node.val)
+    if node.val < hi:
+        in_range(node.right, lo, hi, out)
+    return out
+
+root = None
+for b in [300, 120, 450, 80, 200, 600, 350]:
+    root = insert(root, b)
+assert in_range(root, 150, 400) == [200, 300, 350]
+assert 80 not in visited and 600 not in visited    # pruned subtrees were never visited
+```
+
+Skipping subtrees is exactly how a database index answers `WHERE amount BETWEEN 150 AND 400` without reading the whole table.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

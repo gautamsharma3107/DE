@@ -25,6 +25,13 @@ Knowing 15 patterns is only useful if you can tell **which one** a new problem n
 <div class="dg-cap">The input narrows the family, the question's wording picks the pattern, and the constraints confirm it (or rule it out because it's too slow).</div>
 </div>
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 42: the 30-second decision"
+    In an interview you have about 30 seconds to pick an approach before the silence gets awkward. Priya's trick: read the question for **clue words** (sorted, longest stretch, every combination, fewest steps, best total, top K) and walk a short decision tree.
+
+    Today you practise exactly that: reading a problem and naming its pattern before writing any code.
+<!-- /story -->
+
 ## Step 1: what does the input look like?
 
 <div class="dg">
@@ -277,6 +284,91 @@ for kind, ask, n in problems:
 **4. Not checking "sorted?"** Sorted input (or sorting being allowed) unlocks two pointers and binary search.
 
 **5. Practising only by topic.** If you always know the chapter, you never practise *recognising* the pattern. Mix random problems once you've learned each pattern.
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Each describes a real Bean & Byte problem. **Name the pattern and the clue words** first, then code it. Open the hint if you're stuck, and the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: "Has this coupon code been used before?" <span class="tag easy">Easy</span>
+
+Codes arrive one by one: `["X1", "B7", "X1", "Q2"]`. For each, print `"new"` or `"reused"`. Name the pattern.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Clue: "seen before?" → **hash set lookup**.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+seen, out = set(), []
+for code in ["X1", "B7", "X1", "Q2"]:
+    out.append("reused" if code in seen else "new")
+    seen.add(code)
+assert out == ["new", "new", "reused", "new"]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: "The 3 most common complaints this month" <span class="tag medium">Medium</span>
+
+`tags = ["cold", "slow", "cold", "rude", "slow", "cold", "price", "slow", "slow"]`. Return the 3 most common tags with counts. Name **two** patterns working together.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Clues: "most common" → **counting with a hash map**; "top 3" → **top-K with a heap** (or `most_common`, which uses one).
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import heapq
+from collections import Counter
+
+tags = ["cold", "slow", "cold", "rude", "slow", "cold", "price", "slow", "slow"]
+counts = Counter(tags)
+top3 = heapq.nlargest(3, counts.items(), key=lambda kv: kv[1])
+assert top3[0] == ("slow", 4) and top3[1] == ("cold", 3)
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: "For each day, how many days until sales beat it?" <span class="tag hard">Hard</span>
+
+`sales = [70, 72, 68, 71, 75, 73]`. For each day, return how many days until a **higher** sales day, or 0 if none. Expected `[1, 3, 1, 1, 0, 0]`. Name the pattern and solve it in O(n).
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Clue: "next greater" → **monotonic stack**. Keep a stack of day indices still waiting for a higher day. When today beats the day on top, pop it and fill in its answer.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def days_until_higher(sales):
+    answer = [0] * len(sales)
+    waiting = []                                   # indices, sales decreasing
+    for today, value in enumerate(sales):
+        while waiting and sales[waiting[-1]] < value:
+            day = waiting.pop()
+            answer[day] = today - day
+        waiting.append(today)
+    return answer
+
+assert days_until_higher([70, 72, 68, 71, 75, 73]) == [1, 3, 1, 1, 0, 0]
+```
+
+The brute force checks every later day for every day (O(n²)). The stack version touches each day at most twice: one push, one pop.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 
