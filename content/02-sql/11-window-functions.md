@@ -14,6 +14,16 @@ Window functions are the most important "advanced" SQL topic for data engineers 
 **By the end you can:** rank and number rows, get top-N per group, de-duplicate, compute running totals and moving averages, and compare a row with the previous one.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 Rankings, streaks and running totals"
+    The founders loved your dashboard, and now they want more:
+
+    > Arjun: "Rank our products by units sold. Show each customer's orders numbered 1, 2, 3. Give me a running revenue total through the quarter."
+    > Asha: "And find duplicate rows the way we do in the Fabric pipelines: ROW_NUMBER and keep 1."
+
+    Window functions add a calculation **next to** every row without squashing rows together. They're the most asked-about SQL topic in data engineering interviews.
+<!-- story:end -->
+
 **The key idea:** `GROUP BY` collapses rows into one per group. A **window function** computes across a group of rows **but keeps every row**.
 
 <div class="dg">
@@ -120,7 +130,7 @@ WHERE rnk = 1;</div>
 
 Change `rnk = 1` to `rnk <= 2` for the top 2 per department.
 
-(Snowflake, Databricks and BigQuery also support `QUALIFY rnk = 1`, which filters on window results without a CTE.)
+(Snowflake, Databricks, BigQuery and the Fabric Warehouse also support `QUALIFY rnk = 1`, which filters on window results without a CTE. SQLite, used by this editor, does not.)
 
 ### De-duplication: keep the latest row per key
 
@@ -241,7 +251,7 @@ Window functions run after WHERE (and after GROUP BY/HAVING), so the column does
 <div class="sqlplay">SELECT first_name, ROW_NUMBER() OVER (ORDER BY salary DESC) AS rn
 FROM employees WHERE rn &lt;= 3;</div>
 
-**✅ Right:** Compute it in a CTE, filter outside. (Snowflake, Databricks and BigQuery also offer `QUALIFY`; Fabric Warehouse does not.)
+**✅ Right:** Compute it in a CTE, filter outside. (Snowflake, Databricks, BigQuery and the Fabric Warehouse also offer `QUALIFY`; SQLite and Spark SQL do not.)
 
 <div class="sqlplay">WITH r AS (
   SELECT first_name, ROW_NUMBER() OVER (ORDER BY salary DESC) AS rn FROM employees
@@ -446,6 +456,224 @@ LEFT JOIN Activity a
 ```
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Number each customer's orders <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** For every order return `customer_id`, `order_id`, `order_date` and `order_no` (1 = that customer's first order by date).
+
+<div class="sqlplay" data-check="U0VMRUNUIGN1c3RvbWVyX2lkLCBvcmRlcl9pZCwgb3JkZXJfZGF0ZSwKICAgICAgIFJPV19OVU1CRVIoKSBPVkVSIChQQVJUSVRJT04gQlkgY3VzdG9tZXJfaWQgT1JERVIgQlkgb3JkZXJfZGF0ZSkgQVMgb3JkZXJfbm8KRlJPTSBvcmRlcnM7" data-id="11-window-functions/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT customer_id, order_id, order_date,
+       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date) AS order_no
+FROM orders;
+```
+
+Returns 12 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Salary rank <span class="tag easy">Easy</span>
+
+**Neha (HR):** Every employee's `first_name`, `salary` and `salary_rank` using `RANK()` (highest = 1).
+
+<div class="sqlplay" data-check="U0VMRUNUIGZpcnN0X25hbWUsIHNhbGFyeSwgUkFOSygpIE9WRVIgKE9SREVSIEJZIHNhbGFyeSBERVNDKSBBUyBzYWxhcnlfcmFuawpGUk9NIGVtcGxveWVlczs=" data-id="11-window-functions/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT first_name, salary, RANK() OVER (ORDER BY salary DESC) AS salary_rank
+FROM employees;
+```
+
+Returns 10 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Department average next to each person <span class="tag easy">Easy</span>
+
+**Neha (HR):** Return `first_name`, `dept_id`, `salary` and the department's average salary as `dept_avg`, on every row. Skip the employee with no department.
+
+<div class="sqlplay" data-check="U0VMRUNUIGZpcnN0X25hbWUsIGRlcHRfaWQsIHNhbGFyeSwKICAgICAgIEFWRyhzYWxhcnkpIE9WRVIgKFBBUlRJVElPTiBCWSBkZXB0X2lkKSBBUyBkZXB0X2F2ZwpGUk9NIGVtcGxveWVlcwpXSEVSRSBkZXB0X2lkIElTIE5PVCBOVUxMOw==" data-id="11-window-functions/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT first_name, dept_id, salary,
+       AVG(salary) OVER (PARTITION BY dept_id) AS dept_avg
+FROM employees
+WHERE dept_id IS NOT NULL;
+```
+
+Returns 9 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Top earner per department <span class="tag medium">Medium</span>
+
+**Neha (HR):** The highest paid employee in each department (`dept_id`, `first_name`, `salary`). Use `ROW_NUMBER` in a CTE and keep row 1.
+
+<div class="sqlplay" data-check="V0lUSCByYW5rZWQgQVMgKAogIFNFTEVDVCBkZXB0X2lkLCBmaXJzdF9uYW1lLCBzYWxhcnksCiAgICAgICAgIFJPV19OVU1CRVIoKSBPVkVSIChQQVJUSVRJT04gQlkgZGVwdF9pZCBPUkRFUiBCWSBzYWxhcnkgREVTQykgQVMgcm4KICBGUk9NIGVtcGxveWVlcyBXSEVSRSBkZXB0X2lkIElTIE5PVCBOVUxMCikKU0VMRUNUIGRlcHRfaWQsIGZpcnN0X25hbWUsIHNhbGFyeSBGUk9NIHJhbmtlZCBXSEVSRSBybiA9IDE7" data-id="11-window-functions/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH ranked AS (
+  SELECT dept_id, first_name, salary,
+         ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn
+  FROM employees WHERE dept_id IS NOT NULL
+)
+SELECT dept_id, first_name, salary FROM ranked WHERE rn = 1;
+```
+
+Returns 4 rows. You can't filter on a window function in `WHERE` (it runs after WHERE), so wrap it in a CTE. SQLite has no `QUALIFY`; the Fabric Warehouse now does (`QUALIFY rn = 1`), but the CTE version works everywhere.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Running revenue <span class="tag medium">Medium</span>
+
+**Finance:** Per order (non-cancelled), return `order_date`, `order_id`, `revenue` and `running_total` (cumulative revenue by date, then order_id).
+
+<div class="sqlplay" data-check="V0lUSCByIEFTICgKICBTRUxFQ1Qgby5vcmRlcl9pZCwgby5vcmRlcl9kYXRlLCBTVU0ob2kucXVhbnRpdHkgKiBwLnVuaXRfcHJpY2UpIEFTIHJldmVudWUKICBGUk9NIG9yZGVycyBvCiAgSk9JTiBvcmRlcl9pdGVtcyBvaSBPTiBvaS5vcmRlcl9pZCA9IG8ub3JkZXJfaWQKICBKT0lOIHByb2R1Y3RzIHAgT04gcC5wcm9kdWN0X2lkID0gb2kucHJvZHVjdF9pZAogIFdIRVJFIG8uc3RhdHVzIDw+ICdjYW5jZWxsZWQnCiAgR1JPVVAgQlkgby5vcmRlcl9pZCwgby5vcmRlcl9kYXRlCikKU0VMRUNUIG9yZGVyX2RhdGUsIG9yZGVyX2lkLCByZXZlbnVlLAogICAgICAgU1VNKHJldmVudWUpIE9WRVIgKE9SREVSIEJZIG9yZGVyX2RhdGUsIG9yZGVyX2lkKSBBUyBydW5uaW5nX3RvdGFsCkZST00gcgpPUkRFUiBCWSBvcmRlcl9kYXRlLCBvcmRlcl9pZDs=" data-id="11-window-functions/5" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH r AS (
+  SELECT o.order_id, o.order_date, SUM(oi.quantity * p.unit_price) AS revenue
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  JOIN products p ON p.product_id = oi.product_id
+  WHERE o.status <> 'cancelled'
+  GROUP BY o.order_id, o.order_date
+)
+SELECT order_date, order_id, revenue,
+       SUM(revenue) OVER (ORDER BY order_date, order_id) AS running_total
+FROM r
+ORDER BY order_date, order_id;
+```
+
+Returns 11 rows (order matters).
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Days since previous order <span class="tag medium">Medium</span>
+
+**Arjun (Sales):** For each order: `customer_id`, `order_id`, `order_date` and `days_since_prev` (days since that customer's previous order; NULL for the first). Use `LAG` and `julianday`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGN1c3RvbWVyX2lkLCBvcmRlcl9pZCwgb3JkZXJfZGF0ZSwKICAgICAgIGp1bGlhbmRheShvcmRlcl9kYXRlKSAtIGp1bGlhbmRheShMQUcob3JkZXJfZGF0ZSkgT1ZFUiAoUEFSVElUSU9OIEJZIGN1c3RvbWVyX2lkIE9SREVSIEJZIG9yZGVyX2RhdGUpKSBBUyBkYXlzX3NpbmNlX3ByZXYKRlJPTSBvcmRlcnM7" data-id="11-window-functions/6">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT customer_id, order_id, order_date,
+       julianday(order_date) - julianday(LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date)) AS days_since_prev
+FROM orders;
+```
+
+Returns 12 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. Dense rank of products by units <span class="tag hard">Hard</span>
+
+**Arjun (Sales):** Each sold product's `product_name`, total `units` and `units_rank` with `DENSE_RANK` (most units = 1).
+
+<div class="sqlplay" data-check="V0lUSCB1IEFTICgKICBTRUxFQ1QgcC5wcm9kdWN0X25hbWUsIFNVTShvaS5xdWFudGl0eSkgQVMgdW5pdHMKICBGUk9NIG9yZGVyX2l0ZW1zIG9pIEpPSU4gcHJvZHVjdHMgcCBPTiBwLnByb2R1Y3RfaWQgPSBvaS5wcm9kdWN0X2lkCiAgR1JPVVAgQlkgcC5wcm9kdWN0X25hbWUKKQpTRUxFQ1QgcHJvZHVjdF9uYW1lLCB1bml0cywgREVOU0VfUkFOSygpIE9WRVIgKE9SREVSIEJZIHVuaXRzIERFU0MpIEFTIHVuaXRzX3JhbmsgRlJPTSB1Ow==" data-id="11-window-functions/7">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH u AS (
+  SELECT p.product_name, SUM(oi.quantity) AS units
+  FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+  GROUP BY p.product_name
+)
+SELECT product_name, units, DENSE_RANK() OVER (ORDER BY units DESC) AS units_rank FROM u;
+```
+
+Returns 5 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 8. Share of department pay <span class="tag hard">Hard</span>
+
+**Neha (HR):** `first_name`, `dept_id` and `pct_of_dept`: the employee's salary as a percentage of their department's total, rounded to 1 decimal. Skip no-department.
+
+<div class="sqlplay" data-check="U0VMRUNUIGZpcnN0X25hbWUsIGRlcHRfaWQsCiAgICAgICBST1VORCgxMDAuMCAqIHNhbGFyeSAvIFNVTShzYWxhcnkpIE9WRVIgKFBBUlRJVElPTiBCWSBkZXB0X2lkKSwgMSkgQVMgcGN0X29mX2RlcHQKRlJPTSBlbXBsb3llZXMKV0hFUkUgZGVwdF9pZCBJUyBOT1QgTlVMTDs=" data-id="11-window-functions/8">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT first_name, dept_id,
+       ROUND(100.0 * salary / SUM(salary) OVER (PARTITION BY dept_id), 1) AS pct_of_dept
+FROM employees
+WHERE dept_id IS NOT NULL;
+```
+
+Returns 9 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 9. Deduplicate a messy load <span class="tag hard">Hard</span>
+
+**Asha (Data lead):** The CTE below simulates a load that arrived twice with an update. Keep only the **latest** row per `order_id` (highest `loaded_at`). Return `order_id`, `status`, `loaded_at`.
+
+<div class="sqlplay" data-check="V0lUSCByYXcgQVMgKAogIFNFTEVDVCBvcmRlcl9pZCwgc3RhdHVzLCAnMjAyNC0wNC0wMScgQVMgbG9hZGVkX2F0IEZST00gb3JkZXJzCiAgVU5JT04gQUxMCiAgU0VMRUNUIG9yZGVyX2lkLCAnZGVsaXZlcmVkJywgJzIwMjQtMDQtMjAnIEZST00gb3JkZXJzIFdIRVJFIHN0YXR1cyBJTiAoJ3NoaXBwZWQnLCAncGVuZGluZycpCiksCnJhbmtlZCBBUyAoCiAgU0VMRUNUICosIFJPV19OVU1CRVIoKSBPVkVSIChQQVJUSVRJT04gQlkgb3JkZXJfaWQgT1JERVIgQlkgbG9hZGVkX2F0IERFU0MpIEFTIHJuCiAgRlJPTSByYXcKKQpTRUxFQ1Qgb3JkZXJfaWQsIHN0YXR1cywgbG9hZGVkX2F0IEZST00gcmFua2VkIFdIRVJFIHJuID0gMTs=" data-id="11-window-functions/9">WITH raw AS (
+  SELECT order_id, status, '2024-04-01' AS loaded_at FROM orders
+  UNION ALL
+  SELECT order_id, 'delivered', '2024-04-20' FROM orders WHERE status IN ('shipped', 'pending')
+)
+SELECT ...</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH raw AS (
+  SELECT order_id, status, '2024-04-01' AS loaded_at FROM orders
+  UNION ALL
+  SELECT order_id, 'delivered', '2024-04-20' FROM orders WHERE status IN ('shipped', 'pending')
+),
+ranked AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY loaded_at DESC) AS rn
+  FROM raw
+)
+SELECT order_id, status, loaded_at FROM ranked WHERE rn = 1;
+```
+
+Returns 12 rows. This "latest row per key" pattern is how Silver tables are cleaned in a medallion lakehouse.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 

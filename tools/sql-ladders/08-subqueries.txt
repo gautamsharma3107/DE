@@ -1,0 +1,73 @@
+@story Above average?
+**Neha** from HR is preparing pay reviews and **Arjun** is planning a loyalty scheme:
+
+> Neha: "Who earns more than the company average? And more than their own department's average?"
+> Arjun: "Which customers have spent anything at all on Electronics?"
+
+Each question needs a number or a list that you must work out first. A subquery is a query inside a query that works it out for you.
+
+@q easy Above the company average
+@from Neha (HR)
+Employees whose `salary` is above the average salary of all employees. Return `first_name` and `salary`.
+@solution
+SELECT first_name, salary FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);
+
+@q easy The top salary
+@from Neha (HR)
+Who earns the highest salary? Return `first_name`.
+@solution
+SELECT first_name FROM employees
+WHERE salary = (SELECT MAX(salary) FROM employees);
+
+@q easy Customers who ordered
+@from Arjun (Sales)
+Names of customers that appear in `orders`, using `IN` with a subquery.
+@solution
+SELECT name FROM customers
+WHERE customer_id IN (SELECT customer_id FROM orders);
+
+@q medium Electronics buyers
+@from Arjun (Sales)
+Names of customers who bought at least one product in category `Electronics`. Use `EXISTS`.
+@solution
+SELECT c.name FROM customers c
+WHERE EXISTS (
+  SELECT 1 FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  JOIN products p ON p.product_id = oi.product_id
+  WHERE o.customer_id = c.customer_id AND p.category = 'Electronics');
+
+@q medium Above their department's average
+@from Neha (HR)
+Employees who earn more than the average of **their own department** (correlated subquery). Return `first_name`, `dept_id`, `salary`.
+@solution
+SELECT e.first_name, e.dept_id, e.salary
+FROM employees e
+WHERE e.salary > (SELECT AVG(x.salary) FROM employees x WHERE x.dept_id = e.dept_id);
+
+@q medium Average order size
+@from Finance
+Using a derived table (subquery in `FROM`), compute the average number of units per order as `avg_units`, rounded to 2 decimals.
+@solution
+SELECT ROUND(AVG(units), 2) AS avg_units
+FROM (SELECT order_id, SUM(quantity) AS units FROM order_items GROUP BY order_id) t;
+
+@q hard Never bought accessories
+@from Arjun (Sales)
+Customers who have placed at least one order but never bought anything in category `Accessories`. Return `name`.
+@solution
+SELECT c.name FROM customers c
+WHERE c.customer_id IN (SELECT customer_id FROM orders)
+  AND NOT EXISTS (
+    SELECT 1 FROM orders o
+    JOIN order_items oi ON oi.order_id = o.order_id
+    JOIN products p ON p.product_id = oi.product_id
+    WHERE o.customer_id = c.customer_id AND p.category = 'Accessories');
+
+@q hard Second highest salary
+@from Neha (HR)
+Return the second highest **distinct** salary as `second_highest` using a subquery (classic interview question).
+@solution
+SELECT MAX(salary) AS second_highest FROM employees
+WHERE salary < (SELECT MAX(salary) FROM employees);

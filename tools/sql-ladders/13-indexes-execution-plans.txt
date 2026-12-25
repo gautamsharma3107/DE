@@ -1,0 +1,56 @@
+@story Why is the dashboard slow?
+ShopKart is growing, and **Priya** walks over with a coffee:
+
+> "The orders page takes ages. Before you add hardware, find out what the database is actually doing. Read the plan, add the right index, and prove it helped."
+
+These tickets use SQLite's `EXPLAIN QUERY PLAN`, which shows whether the engine **SCAN**s a whole table or **SEARCH**es with an index. The checker compares the plan text, so follow each ticket exactly.
+
+@q easy Read your first plan
+@from Priya (Engineering)
+Show the plan for `SELECT * FROM orders WHERE customer_id = 1`. You should see `SCAN orders`: a full table scan.
+@starter
+EXPLAIN QUERY PLAN
+@solution
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 1;
+
+@q easy Primary key lookup
+@from Priya (Engineering)
+Show the plan for `SELECT * FROM orders WHERE order_id = 105`. Notice `SEARCH … USING INTEGER PRIMARY KEY`.
+@solution
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE order_id = 105;
+
+@q medium Add an index
+@from Priya (Engineering)
+Create index `ix_orders_customer` on `orders(customer_id)`, then show the plan for the first ticket's query again. It should now say `SEARCH orders USING INDEX`.
+@solution
+CREATE INDEX ix_orders_customer ON orders(customer_id);
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 1;
+
+@q medium A covering index
+@from Priya (Engineering)
+Create index `ix_orders_cust_date` on `orders(customer_id, order_date)` and show the plan for `SELECT order_date FROM orders WHERE customer_id = 1`. Look for `COVERING INDEX`: the table itself is never touched.
+@solution
+CREATE INDEX ix_orders_cust_date ON orders(customer_id, order_date);
+EXPLAIN QUERY PLAN
+SELECT order_date FROM orders WHERE customer_id = 1;
+
+@q hard The function trap
+@from Priya (Engineering)
+With an index on `orders(order_date)` named `ix_orders_date`, show the plan for `WHERE strftime('%Y', order_date) = '2024'`. The function on the column hides it from the index, so it's a SCAN again.
+@solution
+CREATE INDEX ix_orders_date ON orders(order_date);
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE strftime('%Y', order_date) = '2024';
+@why
+Rewrite it as a range (`order_date >= '2024-01-01' AND order_date < '2025-01-01'`) and the plan turns into a SEARCH. In Fabric the same idea is called "sargable" filters and it also helps file and row-group skipping.
+
+@q hard Make it sargable
+@from Priya (Engineering)
+Same index as the last ticket, but rewrite the filter as a date range so the plan uses `SEARCH orders USING INDEX ix_orders_date`.
+@solution
+CREATE INDEX ix_orders_date ON orders(order_date);
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01';

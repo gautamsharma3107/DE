@@ -1,0 +1,44 @@
+@story Day 1 at ShopKart
+You've just joined **ShopKart**, a small Indian online store that sells laptops, monitors, chairs and accessories to shops and families. Your manager **Asha Iyer** (Data team lead) hands you a laptop and says:
+
+> "Everything we know about our business sits in six tables: departments, employees, customers, products, orders and order_items. Before you build any pipeline, get to know them. Just look around today."
+
+By the end of this lesson you'll be able to open every table and answer Asha's first questions. Fun fact: employee #10 in the database, **Gautam Sharma**, is the new hire with no department yet. That's you.
+
+@q easy Meet the team
+@from Asha (Data lead)
+Show every row and every column of the `employees` table.
+@solution
+SELECT * FROM employees;
+
+@q easy What do we sell?
+@from Asha (Data lead)
+Show all columns of the `products` table.
+@solution
+SELECT * FROM products;
+
+@q easy Find yourself
+@from Asha (Data lead)
+Show the row for employee id 10 (that's you!).
+@starter
+SELECT * FROM employees WHERE emp_id = ;
+@solution
+SELECT * FROM employees WHERE emp_id = 10;
+
+@q medium How big is each table?
+@from Asha (Data lead)
+How many rows are in `orders`? Return one number.
+@solution
+SELECT COUNT(*) FROM orders;
+@why
+`COUNT(*)` counts rows. You'll meet it properly in the GROUP BY lesson.
+
+@q medium List the tables
+@from Priya (Head of Engineering)
+SQLite keeps a catalogue of its own tables in `sqlite_master`. List the `name` of every table (rows where `type = 'table'`).
+@starter
+SELECT name FROM sqlite_master WHERE type = ;
+@solution
+SELECT name FROM sqlite_master WHERE type = 'table';
+@why
+Every database has a catalogue like this. In SQL Server and the Fabric Warehouse it's `INFORMATION_SCHEMA.TABLES` or `sys.tables`.

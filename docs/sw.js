@@ -2,7 +2,7 @@
 // assets/sw-template.js: do not edit docs/sw.js by hand.
 // On the first online visit it downloads every page and asset, so the site keeps working
 // with no internet (iPad/iPhone "Add to Home Screen", Android/desktop "Install app").
-const VERSION = "90b790f169fb";
+const VERSION = "24648f4ad38a";
 const CACHE = "de-study-hub-" + VERSION;
 const FILES = [
 "./",
@@ -68,11 +68,14 @@ const FILES = [
 "02-sql/09-ctes.html",
 "02-sql/10-set-operations.html",
 "02-sql/11-window-functions.html",
+"02-sql/11a-sql-patterns-for-data-engineers.html",
 "02-sql/12-ddl-dml-transactions.html",
 "02-sql/13-indexes-execution-plans.html",
+"02-sql/13a-tsql-in-fabric-warehouse.html",
 "02-sql/14-normalisation.html",
 "02-sql/15-star-schema-facts-dimensions.html",
 "02-sql/16-sql-interview-practice.html",
+"02-sql/16a-sql-mystery-vanishing-revenue.html",
 "02-sql/17-sql-playground.html",
 "02-sql/index.html",
 "03-pyspark/01-overview.html",

@@ -14,6 +14,16 @@ A **subquery** is a query inside another query, written in brackets. It lets you
 **By the end you can:** use subqueries that return one value, a list, or a whole table, and know when EXISTS beats IN.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 Above average?"
+    **Neha** from HR is preparing pay reviews and **Arjun** is planning a loyalty scheme:
+
+    > Neha: "Who earns more than the company average? And more than their own department's average?"
+    > Arjun: "Which customers have spent anything at all on Electronics?"
+
+    Each question needs a number or a list that you must work out first. A subquery is a query inside a query that works it out for you.
+<!-- story:end -->
+
 ## 1. Scalar subquery: returns one value
 
 "Who earns more than the average?"
@@ -306,6 +316,178 @@ ORDER BY employee_id;
 ```
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Above the company average <span class="tag easy">Easy</span>
+
+**Neha (HR):** Employees whose `salary` is above the average salary of all employees. Return `first_name` and `salary`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGZpcnN0X25hbWUsIHNhbGFyeSBGUk9NIGVtcGxveWVlcwpXSEVSRSBzYWxhcnkgPiAoU0VMRUNUIEFWRyhzYWxhcnkpIEZST00gZW1wbG95ZWVzKTs=" data-id="08-subqueries/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT first_name, salary FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);
+```
+
+Returns 3 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. The top salary <span class="tag easy">Easy</span>
+
+**Neha (HR):** Who earns the highest salary? Return `first_name`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGZpcnN0X25hbWUgRlJPTSBlbXBsb3llZXMKV0hFUkUgc2FsYXJ5ID0gKFNFTEVDVCBNQVgoc2FsYXJ5KSBGUk9NIGVtcGxveWVlcyk7" data-id="08-subqueries/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT first_name FROM employees
+WHERE salary = (SELECT MAX(salary) FROM employees);
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Customers who ordered <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** Names of customers that appear in `orders`, using `IN` with a subquery.
+
+<div class="sqlplay" data-check="U0VMRUNUIG5hbWUgRlJPTSBjdXN0b21lcnMKV0hFUkUgY3VzdG9tZXJfaWQgSU4gKFNFTEVDVCBjdXN0b21lcl9pZCBGUk9NIG9yZGVycyk7" data-id="08-subqueries/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT name FROM customers
+WHERE customer_id IN (SELECT customer_id FROM orders);
+```
+
+Returns 7 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Electronics buyers <span class="tag medium">Medium</span>
+
+**Arjun (Sales):** Names of customers who bought at least one product in category `Electronics`. Use `EXISTS`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGMubmFtZSBGUk9NIGN1c3RvbWVycyBjCldIRVJFIEVYSVNUUyAoCiAgU0VMRUNUIDEgRlJPTSBvcmRlcnMgbwogIEpPSU4gb3JkZXJfaXRlbXMgb2kgT04gb2kub3JkZXJfaWQgPSBvLm9yZGVyX2lkCiAgSk9JTiBwcm9kdWN0cyBwIE9OIHAucHJvZHVjdF9pZCA9IG9pLnByb2R1Y3RfaWQKICBXSEVSRSBvLmN1c3RvbWVyX2lkID0gYy5jdXN0b21lcl9pZCBBTkQgcC5jYXRlZ29yeSA9ICdFbGVjdHJvbmljcycpOw==" data-id="08-subqueries/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT c.name FROM customers c
+WHERE EXISTS (
+  SELECT 1 FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  JOIN products p ON p.product_id = oi.product_id
+  WHERE o.customer_id = c.customer_id AND p.category = 'Electronics');
+```
+
+Returns 4 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Above their department's average <span class="tag medium">Medium</span>
+
+**Neha (HR):** Employees who earn more than the average of **their own department** (correlated subquery). Return `first_name`, `dept_id`, `salary`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGUuZmlyc3RfbmFtZSwgZS5kZXB0X2lkLCBlLnNhbGFyeQpGUk9NIGVtcGxveWVlcyBlCldIRVJFIGUuc2FsYXJ5ID4gKFNFTEVDVCBBVkcoeC5zYWxhcnkpIEZST00gZW1wbG95ZWVzIHggV0hFUkUgeC5kZXB0X2lkID0gZS5kZXB0X2lkKTs=" data-id="08-subqueries/5">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT e.first_name, e.dept_id, e.salary
+FROM employees e
+WHERE e.salary > (SELECT AVG(x.salary) FROM employees x WHERE x.dept_id = e.dept_id);
+```
+
+Returns 3 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Average order size <span class="tag medium">Medium</span>
+
+**Finance:** Using a derived table (subquery in `FROM`), compute the average number of units per order as `avg_units`, rounded to 2 decimals.
+
+<div class="sqlplay" data-check="U0VMRUNUIFJPVU5EKEFWRyh1bml0cyksIDIpIEFTIGF2Z191bml0cwpGUk9NIChTRUxFQ1Qgb3JkZXJfaWQsIFNVTShxdWFudGl0eSkgQVMgdW5pdHMgRlJPTSBvcmRlcl9pdGVtcyBHUk9VUCBCWSBvcmRlcl9pZCkgdDs=" data-id="08-subqueries/6">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT ROUND(AVG(units), 2) AS avg_units
+FROM (SELECT order_id, SUM(quantity) AS units FROM order_items GROUP BY order_id) t;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. Never bought accessories <span class="tag hard">Hard</span>
+
+**Arjun (Sales):** Customers who have placed at least one order but never bought anything in category `Accessories`. Return `name`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGMubmFtZSBGUk9NIGN1c3RvbWVycyBjCldIRVJFIGMuY3VzdG9tZXJfaWQgSU4gKFNFTEVDVCBjdXN0b21lcl9pZCBGUk9NIG9yZGVycykKICBBTkQgTk9UIEVYSVNUUyAoCiAgICBTRUxFQ1QgMSBGUk9NIG9yZGVycyBvCiAgICBKT0lOIG9yZGVyX2l0ZW1zIG9pIE9OIG9pLm9yZGVyX2lkID0gby5vcmRlcl9pZAogICAgSk9JTiBwcm9kdWN0cyBwIE9OIHAucHJvZHVjdF9pZCA9IG9pLnByb2R1Y3RfaWQKICAgIFdIRVJFIG8uY3VzdG9tZXJfaWQgPSBjLmN1c3RvbWVyX2lkIEFORCBwLmNhdGVnb3J5ID0gJ0FjY2Vzc29yaWVzJyk7" data-id="08-subqueries/7">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT c.name FROM customers c
+WHERE c.customer_id IN (SELECT customer_id FROM orders)
+  AND NOT EXISTS (
+    SELECT 1 FROM orders o
+    JOIN order_items oi ON oi.order_id = o.order_id
+    JOIN products p ON p.product_id = oi.product_id
+    WHERE o.customer_id = c.customer_id AND p.category = 'Accessories');
+```
+
+Returns 2 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 8. Second highest salary <span class="tag hard">Hard</span>
+
+**Neha (HR):** Return the second highest **distinct** salary as `second_highest` using a subquery (classic interview question).
+
+<div class="sqlplay" data-check="U0VMRUNUIE1BWChzYWxhcnkpIEFTIHNlY29uZF9oaWdoZXN0IEZST00gZW1wbG95ZWVzCldIRVJFIHNhbGFyeSA8IChTRUxFQ1QgTUFYKHNhbGFyeSkgRlJPTSBlbXBsb3llZXMpOw==" data-id="08-subqueries/8">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT MAX(salary) AS second_highest FROM employees
+WHERE salary < (SELECT MAX(salary) FROM employees);
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 

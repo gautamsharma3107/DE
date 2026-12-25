@@ -1,0 +1,74 @@
+@story Merging two mailing lists
+ShopKart is sending a New Year greeting. **Arjun** wants it to reach customers *and* staff, and the founders want some comparisons:
+
+> "One list of every city we have people in. Which cities have both customers and staff? Which only have customers?"
+
+Stacking and comparing whole result sets is what `UNION`, `INTERSECT` and `EXCEPT` do. In pipelines you'll use `UNION ALL` constantly to combine files and sources.
+
+@q easy Every city
+@from Arjun (Sales)
+One list of all distinct cities from customers (`city`) and departments (`location`). Ignore NULLs.
+@solution
+SELECT city FROM customers WHERE city IS NOT NULL
+UNION
+SELECT location FROM departments WHERE location IS NOT NULL;
+
+@q easy Greeting list
+@from Arjun (Sales)
+One column `person` with every customer `name` and every employee `first_name`, keeping duplicates (UNION ALL).
+@solution
+SELECT name AS person FROM customers
+UNION ALL
+SELECT first_name FROM employees;
+
+@q medium Cities with both
+@from Arjun (Sales)
+Cities that have both customers and a department office. Leave out NULLs.
+@solution
+SELECT city FROM customers WHERE city IS NOT NULL
+INTERSECT
+SELECT location FROM departments;
+@why
+Try it without the `WHERE`: a NULL row appears, because set operations treat two NULLs as equal (joins don't).
+
+@q medium Customer-only cities
+@from Arjun (Sales)
+Cities with customers but no department office (ignore NULL).
+@solution
+SELECT city FROM customers WHERE city IS NOT NULL
+EXCEPT
+SELECT location FROM departments;
+
+@q medium Tag the source
+@from Asha (Data lead)
+Stack customers and employees into columns `name` and `kind` (`'customer'` or `'employee'`; use `first_name` for employees).
+@solution
+SELECT name, 'customer' AS kind FROM customers
+UNION ALL
+SELECT first_name, 'employee' FROM employees;
+
+@q hard Customers who never had a delivery
+@from Finance
+Customer ids from `customers` minus those with any delivered order. Use `EXCEPT`.
+@solution
+SELECT customer_id FROM customers
+EXCEPT
+SELECT customer_id FROM orders WHERE status = 'delivered';
+
+@q hard Reconcile two sources
+@from Asha (Data lead)
+Pretend `orders` is the source and the view below is the copy in the warehouse, which lost an order. Find rows in the source that are missing from the copy.
+@starter
+WITH warehouse_copy AS (
+  SELECT * FROM orders WHERE order_id <> 108
+)
+SELECT ...
+@solution
+WITH warehouse_copy AS (
+  SELECT * FROM orders WHERE order_id <> 108
+)
+SELECT * FROM orders
+EXCEPT
+SELECT * FROM warehouse_copy;
+@why
+This "source EXCEPT target" check is a real data-quality test after every load.

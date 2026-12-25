@@ -1,0 +1,96 @@
+@story ShopKart's first star schema
+Power BI is slow and confusing on the raw tables. **Asha** draws a star on the whiteboard:
+
+> "One fact table in the middle with the numbers: quantity and revenue per order line. Dimensions around it: customer, product, date. Build it from the source tables, then answer the founders' questions from the star only."
+
+These tickets build the star with CTEs (exactly what you'd write as views or dbt models in Fabric), then query it.
+
+@q easy The product dimension
+@from Asha (Data lead)
+Build `dim_product`: `product_key` (= product_id), `product_name`, `category`. Select it.
+@solution
+SELECT product_id AS product_key, product_name, category FROM products;
+
+@q easy The fact table
+@from Asha (Data lead)
+Build `fact_sales` at the grain "one row per order line": `order_id`, `customer_id`, `product_id`, `order_date`, `quantity`, `revenue` (quantity × unit_price). Only non-cancelled orders.
+@solution
+SELECT o.order_id, o.customer_id, oi.product_id, o.order_date, oi.quantity,
+       oi.quantity * p.unit_price AS revenue
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p     ON p.product_id = oi.product_id
+WHERE o.status <> 'cancelled';
+
+@q medium A date dimension
+@from Finance
+Build `dim_date` for the order dates: `date_key` as an integer like `20240103`, `date`, `year`, `month`, `month_name` (Jan, Feb…). One row per distinct order date.
+@solution
+SELECT DISTINCT CAST(strftime('%Y%m%d', order_date) AS INTEGER) AS date_key,
+       order_date AS date,
+       CAST(strftime('%Y', order_date) AS INTEGER) AS year,
+       CAST(strftime('%m', order_date) AS INTEGER) AS month,
+       CASE strftime('%m', order_date) WHEN '01' THEN 'Jan' WHEN '02' THEN 'Feb'
+            WHEN '03' THEN 'Mar' WHEN '04' THEN 'Apr' END AS month_name
+FROM orders;
+
+@q medium Revenue by category (star query)
+@from Arjun (Sales)
+Using the fact and product dimension as CTEs, return `category` and total `revenue`.
+@solution
+WITH fact_sales AS (
+  SELECT oi.product_id, oi.quantity * p.unit_price AS revenue
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  JOIN products p ON p.product_id = oi.product_id
+  WHERE o.status <> 'cancelled'
+),
+dim_product AS (SELECT product_id, category FROM products)
+SELECT d.category, SUM(f.revenue) AS revenue
+FROM fact_sales f JOIN dim_product d ON d.product_id = f.product_id
+GROUP BY d.category;
+
+@q medium Revenue by segment and month
+@from Finance
+Revenue per customer `segment` per month (`strftime('%Y-%m', order_date)` as `month`), non-cancelled orders.
+@solution
+SELECT c.segment, strftime('%Y-%m', o.order_date) AS month,
+       SUM(oi.quantity * p.unit_price) AS revenue
+FROM orders o
+JOIN customers c    ON c.customer_id = o.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p     ON p.product_id = oi.product_id
+WHERE o.status <> 'cancelled'
+GROUP BY c.segment, month;
+
+@q hard Surrogate keys
+@from Asha (Data lead)
+Build `dim_customer` with a surrogate key `customer_sk` = `ROW_NUMBER()` ordered by `customer_id`, plus `customer_id` (the business key), `name`, `segment`.
+@solution
+SELECT ROW_NUMBER() OVER (ORDER BY customer_id) AS customer_sk,
+       customer_id, name, segment
+FROM customers;
+@why
+In the Fabric Warehouse you'd use an `IDENTITY` column (BIGINT) instead; in a Lakehouse, `ROW_NUMBER` or a hash of the business key.
+
+@q hard SCD Type 2 lookup
+@from Finance
+The CTE is an SCD2 customer dimension: Anil Traders moved from Mumbai to Pune on 2024-03-01. Join each of customer 1's orders to the version of the customer that was valid on the order date. Return `order_id`, `order_date`, `city`.
+@starter
+WITH dim_customer(customer_id, city, valid_from, valid_to) AS (
+  VALUES (1, 'Mumbai', '2023-01-05', '2024-03-01'),
+         (1, 'Pune',   '2024-03-01', '9999-12-31')
+)
+SELECT ...
+@solution
+WITH dim_customer(customer_id, city, valid_from, valid_to) AS (
+  VALUES (1, 'Mumbai', '2023-01-05', '2024-03-01'),
+         (1, 'Pune',   '2024-03-01', '9999-12-31')
+)
+SELECT o.order_id, o.order_date, d.city
+FROM orders o
+JOIN dim_customer d
+  ON d.customer_id = o.customer_id
+ AND o.order_date >= d.valid_from AND o.order_date < d.valid_to;
+@why
+Orders 101 and 103 land in Mumbai, order 110 in Pune: history is preserved, which is the whole point of SCD2.

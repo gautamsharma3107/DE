@@ -14,6 +14,15 @@ Functions transform values in each row. Names vary a little between databases; t
 **By the end you can:** clean text, do date maths, convert types with CAST, label rows with CASE, and handle NULLs safely.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 Cleaning up the customer report"
+    Finance wants a tidy customer report, and the raw data isn't tidy. **Asha** explains the brief:
+
+    > "Names should be in capitals, missing cities should say 'Unknown', prices need bands, and dates need splitting into year and month. Do it in SQL so the dashboard doesn't have to."
+
+    Functions, `CASE` and `COALESCE` turn messy columns into clean ones, one row at a time.
+<!-- story:end -->
+
 ## Text functions
 
 | Task | SQLite / PostgreSQL | T-SQL (Fabric) |
@@ -365,6 +374,170 @@ ORDER BY user_id;
 ```
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Shout the names <span class="tag easy">Easy</span>
+
+**Finance:** Return each customer `name` in upper case as `name_upper`.
+
+<div class="sqlplay" data-check="U0VMRUNUIFVQUEVSKG5hbWUpIEFTIG5hbWVfdXBwZXIgRlJPTSBjdXN0b21lcnM7" data-id="05-functions-case-null/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT UPPER(name) AS name_upper FROM customers;
+```
+
+Returns 8 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Unknown city <span class="tag easy">Easy</span>
+
+**Finance:** Return `name` and `city`, but show `'Unknown'` where city is missing.
+
+<div class="sqlplay" data-check="U0VMRUNUIG5hbWUsIENPQUxFU0NFKGNpdHksICdVbmtub3duJykgQVMgY2l0eSBGUk9NIGN1c3RvbWVyczs=" data-id="05-functions-case-null/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT name, COALESCE(city, 'Unknown') AS city FROM customers;
+```
+
+Returns 8 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Signup year <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** Return `name` and the signup year as `signup_year` (SQLite: `strftime('%Y', signup_date)`).
+
+<div class="sqlplay" data-check="U0VMRUNUIG5hbWUsIHN0cmZ0aW1lKCclWScsIHNpZ251cF9kYXRlKSBBUyBzaWdudXBfeWVhciBGUk9NIGN1c3RvbWVyczs=" data-id="05-functions-case-null/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT name, strftime('%Y', signup_date) AS signup_year FROM customers;
+```
+
+Returns 8 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Price bands <span class="tag medium">Medium</span>
+
+**Arjun (Sales):** Label each product: `'Premium'` if price ≥ 10000, `'Mid'` if ≥ 2000, otherwise `'Budget'`. Return `product_name` and `band`.
+
+<div class="sqlplay" data-check="U0VMRUNUIHByb2R1Y3RfbmFtZSwKICAgICAgIENBU0UgV0hFTiB1bml0X3ByaWNlID49IDEwMDAwIFRIRU4gJ1ByZW1pdW0nCiAgICAgICAgICAgIFdIRU4gdW5pdF9wcmljZSA+PSAyMDAwICBUSEVOICdNaWQnCiAgICAgICAgICAgIEVMU0UgJ0J1ZGdldCcgRU5EIEFTIGJhbmQKRlJPTSBwcm9kdWN0czs=" data-id="05-functions-case-null/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT product_name,
+       CASE WHEN unit_price >= 10000 THEN 'Premium'
+            WHEN unit_price >= 2000  THEN 'Mid'
+            ELSE 'Budget' END AS band
+FROM products;
+```
+
+Returns 6 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Email domain <span class="tag medium">Medium</span>
+
+**Priya (Engineering):** Return `first_name` and the part of the email after `@` as `domain`. Skip employees with no email.
+
+<div class="sqlplay" data-check="U0VMRUNUIGZpcnN0X25hbWUsIFNVQlNUUihlbWFpbCwgSU5TVFIoZW1haWwsICdAJykgKyAxKSBBUyBkb21haW4KRlJPTSBlbXBsb3llZXMKV0hFUkUgZW1haWwgSVMgTk9UIE5VTEw7" data-id="05-functions-case-null/5">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT first_name, SUBSTR(email, INSTR(email, '@') + 1) AS domain
+FROM employees
+WHERE email IS NOT NULL;
+```
+
+Returns 9 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Initials <span class="tag medium">Medium</span>
+
+**Neha (HR):** Return initials like `PN` for Priya Nair, as `initials`.
+
+<div class="sqlplay" data-check="U0VMRUNUIFNVQlNUUihmaXJzdF9uYW1lLCAxLCAxKSB8fCBTVUJTVFIobGFzdF9uYW1lLCAxLCAxKSBBUyBpbml0aWFscyBGUk9NIGVtcGxveWVlczs=" data-id="05-functions-case-null/6">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT SUBSTR(first_name, 1, 1) || SUBSTR(last_name, 1, 1) AS initials FROM employees;
+```
+
+Returns 10 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. Order status flags <span class="tag hard">Hard</span>
+
+**Finance:** For each order return `order_id` and `is_revenue`: 1 when the status is `delivered` or `shipped`, else 0.
+
+<div class="sqlplay" data-check="U0VMRUNUIG9yZGVyX2lkLAogICAgICAgQ0FTRSBXSEVOIHN0YXR1cyBJTiAoJ2RlbGl2ZXJlZCcsICdzaGlwcGVkJykgVEhFTiAxIEVMU0UgMCBFTkQgQVMgaXNfcmV2ZW51ZQpGUk9NIG9yZGVyczs=" data-id="05-functions-case-null/7">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT order_id,
+       CASE WHEN status IN ('delivered', 'shipped') THEN 1 ELSE 0 END AS is_revenue
+FROM orders;
+```
+
+Returns 12 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 8. Years at ShopKart <span class="tag hard">Hard</span>
+
+**Neha (HR):** Return `first_name` and full years worked up to `'2025-01-01'` as `years` (whole number, rounded down).
+
+<div class="sqlplay" data-check="U0VMRUNUIGZpcnN0X25hbWUsCiAgICAgICBDQVNUKChqdWxpYW5kYXkoJzIwMjUtMDEtMDEnKSAtIGp1bGlhbmRheShoaXJlX2RhdGUpKSAvIDM2NS4yNSBBUyBJTlRFR0VSKSBBUyB5ZWFycwpGUk9NIGVtcGxveWVlczs=" data-id="05-functions-case-null/8">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT first_name,
+       CAST((julianday('2025-01-01') - julianday(hire_date)) / 365.25 AS INTEGER) AS years
+FROM employees;
+```
+
+Returns 10 rows. In the Fabric Warehouse you'd write `DATEDIFF(year, hire_date, '2025-01-01')`, but note that counts year boundaries, not full years.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 
