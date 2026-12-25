@@ -32,6 +32,13 @@ A **graph** is a set of **nodes** (vertices) connected by **edges**.
 !!! note "Graphs are everywhere in data engineering"
     Every Airflow DAG, Fabric pipeline, dbt project and data lineage diagram is a **DAG**. The scheduler uses topological sort to decide which task runs first.
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 36: warehouses, roads and job dependencies"
+    Two problems arrive together. Logistics asks: "What's the fewest hops from the Pune warehouse to every café?" And Priya's nightly jobs have rules like "`load_sales` must run after `clean_sales`, which needs `download_sales`."
+
+    Both are **graphs**: things (nodes) joined by connections (edges). BFS finds fewest hops; **topological sort** finds a valid run order, which is exactly what Airflow, Dagster and dbt do with your pipelines' DAGs.
+<!-- /story -->
+
 ## Representing a graph: adjacency list
 
 ```python
@@ -441,6 +448,132 @@ def valid_path(n, edges, source, destination):
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Build the delivery map <span class="tag easy">Easy</span>
+
+Roads (two-way): `[("WH-PUN", "PUN-01"), ("WH-PUN", "PUN-04"), ("PUN-01", "MUM-03"), ("MUM-03", "MUM-09")]`. Build an adjacency list `graph` (dict of node → sorted list of neighbours) and find which nodes have only one road (dead ends).
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`defaultdict(list)`; for each road `(a, b)` add `b` to `a`'s list **and** `a` to `b`'s list.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from collections import defaultdict
+
+roads = [("WH-PUN", "PUN-01"), ("WH-PUN", "PUN-04"), ("PUN-01", "MUM-03"), ("MUM-03", "MUM-09")]
+g = defaultdict(list)
+for a, b in roads:
+    g[a].append(b)
+    g[b].append(a)
+graph = {k: sorted(v) for k, v in g.items()}
+dead_ends = sorted(n for n, nbrs in graph.items() if len(nbrs) == 1)
+assert graph["WH-PUN"] == ["PUN-01", "PUN-04"]
+assert dead_ends == ["MUM-09", "PUN-04"]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Fewest hops from the warehouse <span class="tag medium">Medium</span>
+
+Using the same roads, compute `hops`, the fewest roads from `"WH-PUN"` to every reachable node.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+BFS with a queue. The first time you reach a node is via the shortest path (in hops), so record its distance then and never again.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from collections import defaultdict, deque
+
+roads = [("WH-PUN", "PUN-01"), ("WH-PUN", "PUN-04"), ("PUN-01", "MUM-03"), ("MUM-03", "MUM-09")]
+graph = defaultdict(list)
+for a, b in roads:
+    graph[a].append(b); graph[b].append(a)
+
+def bfs(start):
+    hops, queue = {start: 0}, deque([start])
+    while queue:
+        node = queue.popleft()
+        for nxt in graph[node]:
+            if nxt not in hops:
+                hops[nxt] = hops[node] + 1
+                queue.append(nxt)
+    return hops
+
+assert bfs("WH-PUN") == {"WH-PUN": 0, "PUN-01": 1, "PUN-04": 1, "MUM-03": 2, "MUM-09": 3}
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Run the nightly jobs in a valid order <span class="tag hard">Hard</span>
+
+`deps` maps each job to the jobs it needs first. Return a valid run order using **Kahn's algorithm**, and raise `ValueError` if there's a cycle (the scheduler would hang forever).
+
+```python
+deps = {"download_sales": [], "download_menu": [], "clean_sales": ["download_sales"],
+        "load_sales": ["clean_sales", "download_menu"], "report": ["load_sales"]}
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Count each job's unmet dependencies (its in-degree). Start a queue with jobs at 0. When you "run" a job, lower the count of every job that needed it, and queue any that hit 0. If fewer jobs ran than exist, there's a cycle.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from collections import deque
+
+def run_order(deps: dict[str, list[str]]) -> list[str]:
+    waiting = {job: len(needs) for job, needs in deps.items()}
+    unlocks = {job: [] for job in deps}
+    for job, needs in deps.items():
+        for n in needs:
+            unlocks[n].append(job)
+    queue = deque(sorted(j for j, c in waiting.items() if c == 0))
+    order = []
+    while queue:
+        job = queue.popleft()
+        order.append(job)
+        for nxt in unlocks[job]:
+            waiting[nxt] -= 1
+            if waiting[nxt] == 0:
+                queue.append(nxt)
+    if len(order) != len(deps):
+        raise ValueError("cycle in job dependencies")
+    return order
+
+deps = {"download_sales": [], "download_menu": [], "clean_sales": ["download_sales"],
+        "load_sales": ["clean_sales", "download_menu"], "report": ["load_sales"]}
+order = run_order(deps)
+assert order.index("clean_sales") < order.index("load_sales") < order.index("report")
+try:
+    run_order({"a": ["b"], "b": ["a"]})
+    assert False
+except ValueError:
+    pass
+```
+
+This is, almost line for line, how Airflow decides which tasks are ready to run, and why it refuses to load a DAG with a cycle.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

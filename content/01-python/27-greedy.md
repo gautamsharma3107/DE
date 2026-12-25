@@ -14,6 +14,13 @@ A **greedy algorithm** makes the best-looking choice at each step and never goes
     **Analogy:** packing a lunchbox by always grabbing the tastiest item that still fits. Sometimes that's perfect; sometimes one big item blocks two better small ones.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 37: \"just take the best option right now\""
+    Ravi from ops has three scheduling puzzles: fit as many supplier meetings as possible into one room, give change with the fewest coins, and decide how many delivery slots are needed.
+
+    For each one, a simple rule ("always pick the meeting that ends earliest") gives the best possible answer. That's a **greedy** algorithm: make the locally best choice, never look back. The hard part, and the interview question, is knowing **when** greedy is safe.
+<!-- /story -->
+
 ## Example: making change
 
 With Indian coins/notes `[2000, 500, 200, 100, 50, 20, 10, 5, 2, 1]`, always take the biggest note that fits:
@@ -291,6 +298,99 @@ def maximum_toys(prices: list[int], k: int) -> int:
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Fewest notes for change <span class="tag easy">Easy</span>
+
+Give ₹880 in change using notes `[500, 200, 100, 50, 20, 10]` with the fewest notes, greedily. Return a dict of note → count.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Largest note first: take as many as fit (`//`), keep the remainder (`%`).
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def change(amount, notes=(500, 200, 100, 50, 20, 10)):
+    out = {}
+    for n in notes:
+        if amount >= n:
+            out[n], amount = divmod(amount, n)
+    return out
+
+assert change(880) == {500: 1, 200: 1, 100: 1, 50: 1, 20: 1, 10: 1}
+```
+
+Greedy is optimal here because each Indian note is "nicely" related to the smaller ones. With odd coins like `[1, 3, 4]` and amount 6, greedy gives 4+1+1 (3 coins) but 3+3 (2 coins) is better. That case needs DP (next lesson).
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Most supplier meetings in one room <span class="tag medium">Medium</span>
+
+Meetings `(start, end)`: `[(9, 11), (10, 12), (11, 13), (12, 14), (13, 15), (9, 10)]`. Pick the most meetings that don't overlap (one can start exactly when another ends).
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Sort by **end** time. Take a meeting whenever it starts at or after the last chosen meeting's end. Finishing early leaves the most room for the rest.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def max_meetings(meetings):
+    chosen, last_end = [], float("-inf")
+    for start, end in sorted(meetings, key=lambda m: m[1]):
+        if start >= last_end:
+            chosen.append((start, end))
+            last_end = end
+    return chosen
+
+picked = max_meetings([(9, 11), (10, 12), (11, 13), (12, 14), (13, 15), (9, 10)])
+assert picked == [(9, 10), (10, 12), (12, 14)]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: How many delivery bays? <span class="tag hard">Hard</span>
+
+Supplier trucks occupy a bay over `(arrive, leave)`: `[(8, 10), (9, 12), (9, 10), (11, 13), (12, 14)]`. Find the **minimum number of bays** so no truck waits. (A truck leaving at 10 frees the bay for one arriving at 10.)
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Sort by arrival and keep a min-heap of leave times for busy bays. For each truck, if the earliest-leaving bay is free (`heap[0] <= arrive`), reuse it (`heapreplace`); otherwise open a new bay (`heappush`). The heap's size at the end is the answer.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import heapq
+
+def bays_needed(trucks):
+    busy = []
+    for arrive, leave in sorted(trucks):
+        if busy and busy[0] <= arrive:
+            heapq.heapreplace(busy, leave)
+        else:
+            heapq.heappush(busy, leave)
+    return len(busy)
+
+assert bays_needed([(8, 10), (9, 12), (9, 10), (11, 13), (12, 14)]) == 3
+assert bays_needed([(8, 9), (9, 10)]) == 1
+```
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 
