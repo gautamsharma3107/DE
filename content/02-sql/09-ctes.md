@@ -14,6 +14,15 @@ A **CTE** (Common Table Expression) gives a subquery a **name** at the top of yo
 **By the end you can:** break a complex query into named steps, and use WITH RECURSIVE for hierarchies and number/date sequences.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 Your first mini pipeline"
+    **Asha** wants a monthly sales summary that Finance can trust:
+
+    > "Build it in steps: first clean the orders, then add revenue, then summarise by month. Name each step so anyone can read it. That's how we write SQL in our Fabric Warehouse."
+
+    That's exactly what CTEs (`WITH` blocks) are for: little named steps, like stages of a pipeline.
+<!-- story:end -->
+
 ```sql
 WITH step_name AS (
     SELECT ...
@@ -185,7 +194,7 @@ ORDER BY path;</div>
 <div class="dg-cap">The recursive join <code>e.manager_id = org.emp_id</code> means "find people whose boss was found in the previous round".</div>
 </div>
 
-In T-SQL (Fabric/SQL Server) write `WITH org AS (...)` without the word `RECURSIVE`; the rest is the same.
+In T-SQL (SQL Server, Azure SQL) write `WITH org AS (...)` without the word `RECURSIVE`; the rest is the same. **Watch out:** the Fabric Warehouse and the Lakehouse SQL analytics endpoint do **not** support recursive queries today. There you build hierarchies with a loop in a stored procedure, in a Spark notebook, or flatten them once into a bridge table. Date spines are usually a pre-built `dim_date` table instead.
 
 !!! warning "Always have a stop condition"
     A recursive CTE with no stop (or a cycle in the data) runs until the database's recursion limit (SQL Server default: 100 levels, change with `OPTION (MAXRECURSION n)`).
@@ -312,6 +321,194 @@ SELECT steps, first_name FROM up WHERE steps > 0 ORDER BY steps;
 ```
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Delivered orders step <span class="tag easy">Easy</span>
+
+**Asha (Data lead):** Write a CTE `delivered` with all delivered orders, then select everything from it.
+
+<div class="sqlplay" data-check="V0lUSCBkZWxpdmVyZWQgQVMgKAogIFNFTEVDVCAqIEZST00gb3JkZXJzIFdIRVJFIHN0YXR1cyA9ICdkZWxpdmVyZWQnCikKU0VMRUNUICogRlJPTSBkZWxpdmVyZWQ7" data-id="09-ctes/1">WITH delivered AS (
+  SELECT ...
+)
+SELECT * FROM delivered;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH delivered AS (
+  SELECT * FROM orders WHERE status = 'delivered'
+)
+SELECT * FROM delivered;
+```
+
+Returns 8 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Big spenders step <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** CTE `spend` with `customer_id` and total units bought (`SUM(quantity)`) as `units`; then return customers with more than 5 units.
+
+<div class="sqlplay" data-check="V0lUSCBzcGVuZCBBUyAoCiAgU0VMRUNUIG8uY3VzdG9tZXJfaWQsIFNVTShvaS5xdWFudGl0eSkgQVMgdW5pdHMKICBGUk9NIG9yZGVycyBvIEpPSU4gb3JkZXJfaXRlbXMgb2kgT04gb2kub3JkZXJfaWQgPSBvLm9yZGVyX2lkCiAgR1JPVVAgQlkgby5jdXN0b21lcl9pZAopClNFTEVDVCAqIEZST00gc3BlbmQgV0hFUkUgdW5pdHMgPiA1Ow==" data-id="09-ctes/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH spend AS (
+  SELECT o.customer_id, SUM(oi.quantity) AS units
+  FROM orders o JOIN order_items oi ON oi.order_id = o.order_id
+  GROUP BY o.customer_id
+)
+SELECT * FROM spend WHERE units > 5;
+```
+
+Returns 2 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Monthly revenue pipeline <span class="tag medium">Medium</span>
+
+**Finance:** Two CTEs: `lines` (order_id, order_date, line revenue for non-cancelled orders), then `monthly` (month as `strftime('%Y-%m', order_date)`, revenue). Return `month`, `revenue` sorted by month.
+
+<div class="sqlplay" data-check="V0lUSCBsaW5lcyBBUyAoCiAgU0VMRUNUIG8ub3JkZXJfaWQsIG8ub3JkZXJfZGF0ZSwgb2kucXVhbnRpdHkgKiBwLnVuaXRfcHJpY2UgQVMgcmV2ZW51ZQogIEZST00gb3JkZXJzIG8KICBKT0lOIG9yZGVyX2l0ZW1zIG9pIE9OIG9pLm9yZGVyX2lkID0gby5vcmRlcl9pZAogIEpPSU4gcHJvZHVjdHMgcCBPTiBwLnByb2R1Y3RfaWQgPSBvaS5wcm9kdWN0X2lkCiAgV0hFUkUgby5zdGF0dXMgPD4gJ2NhbmNlbGxlZCcKKSwKbW9udGhseSBBUyAoCiAgU0VMRUNUIHN0cmZ0aW1lKCclWS0lbScsIG9yZGVyX2RhdGUpIEFTIG1vbnRoLCBTVU0ocmV2ZW51ZSkgQVMgcmV2ZW51ZQogIEZST00gbGluZXMgR1JPVVAgQlkgbW9udGgKKQpTRUxFQ1QgbW9udGgsIHJldmVudWUgRlJPTSBtb250aGx5IE9SREVSIEJZIG1vbnRoOw==" data-id="09-ctes/3" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH lines AS (
+  SELECT o.order_id, o.order_date, oi.quantity * p.unit_price AS revenue
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  JOIN products p ON p.product_id = oi.product_id
+  WHERE o.status <> 'cancelled'
+),
+monthly AS (
+  SELECT strftime('%Y-%m', order_date) AS month, SUM(revenue) AS revenue
+  FROM lines GROUP BY month
+)
+SELECT month, revenue FROM monthly ORDER BY month;
+```
+
+Returns 4 rows (order matters).
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Above-average departments <span class="tag medium">Medium</span>
+
+**Neha (HR):** CTE `dept_avg` (dept_id, avg salary). Return departments whose average is above the company-wide average salary.
+
+<div class="sqlplay" data-check="V0lUSCBkZXB0X2F2ZyBBUyAoCiAgU0VMRUNUIGRlcHRfaWQsIEFWRyhzYWxhcnkpIEFTIGF2Z19zYWxhcnkKICBGUk9NIGVtcGxveWVlcyBXSEVSRSBkZXB0X2lkIElTIE5PVCBOVUxMIEdST1VQIEJZIGRlcHRfaWQKKQpTRUxFQ1QgZGVwdF9pZCwgYXZnX3NhbGFyeSBGUk9NIGRlcHRfYXZnCldIRVJFIGF2Z19zYWxhcnkgPiAoU0VMRUNUIEFWRyhzYWxhcnkpIEZST00gZW1wbG95ZWVzKTs=" data-id="09-ctes/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH dept_avg AS (
+  SELECT dept_id, AVG(salary) AS avg_salary
+  FROM employees WHERE dept_id IS NOT NULL GROUP BY dept_id
+)
+SELECT dept_id, avg_salary FROM dept_avg
+WHERE avg_salary > (SELECT AVG(salary) FROM employees);
+```
+
+Returns 2 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Count 1 to 10 <span class="tag medium">Medium</span>
+
+**Priya (Engineering):** Use a recursive CTE to produce the numbers 1 to 10 in a column `n`.
+
+<div class="sqlplay" data-check="V0lUSCBSRUNVUlNJVkUgbnVtcyhuKSBBUyAoCiAgU0VMRUNUIDEKICBVTklPTiBBTEwKICBTRUxFQ1QgbiArIDEgRlJPTSBudW1zIFdIRVJFIG4gPCAxMAopClNFTEVDVCBuIEZST00gbnVtczs=" data-id="09-ctes/5" data-ordered="1">WITH RECURSIVE nums(n) AS (
+  SELECT 1
+  UNION ALL
+  SELECT ...
+)
+SELECT n FROM nums;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH RECURSIVE nums(n) AS (
+  SELECT 1
+  UNION ALL
+  SELECT n + 1 FROM nums WHERE n < 10
+)
+SELECT n FROM nums;
+```
+
+Returns 10 rows (order matters).
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. A calendar for January <span class="tag hard">Hard</span>
+
+**Finance:** Build every date of January 2024 (`'2024-01-01'` to `'2024-01-31'`) with a recursive CTE, then count orders per day as `orders` (0 on days with none). Return `day`, `orders` ordered by day.
+
+<div class="sqlplay" data-check="V0lUSCBSRUNVUlNJVkUgZGF5cyhkYXkpIEFTICgKICBTRUxFQ1QgJzIwMjQtMDEtMDEnCiAgVU5JT04gQUxMCiAgU0VMRUNUIGRhdGUoZGF5LCAnKzEgZGF5JykgRlJPTSBkYXlzIFdIRVJFIGRheSA8ICcyMDI0LTAxLTMxJwopClNFTEVDVCBkLmRheSwgQ09VTlQoby5vcmRlcl9pZCkgQVMgb3JkZXJzCkZST00gZGF5cyBkCkxFRlQgSk9JTiBvcmRlcnMgbyBPTiBvLm9yZGVyX2RhdGUgPSBkLmRheQpHUk9VUCBCWSBkLmRheQpPUkRFUiBCWSBkLmRheTs=" data-id="09-ctes/6" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH RECURSIVE days(day) AS (
+  SELECT '2024-01-01'
+  UNION ALL
+  SELECT date(day, '+1 day') FROM days WHERE day < '2024-01-31'
+)
+SELECT d.day, COUNT(o.order_id) AS orders
+FROM days d
+LEFT JOIN orders o ON o.order_date = d.day
+GROUP BY d.day
+ORDER BY d.day;
+```
+
+Returns 31 rows (order matters). This is a "date spine": data engineers build one so that empty days show up as 0 instead of disappearing from a chart.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. Reporting chain <span class="tag hard">Hard</span>
+
+**Neha (HR):** Start at Kavya (emp_id 7) and walk up the `manager_id` chain to the top. Return `emp_id`, `first_name` and `level` (Kavya = 0, her manager = 1, …).
+
+<div class="sqlplay" data-check="V0lUSCBSRUNVUlNJVkUgY2hhaW4gQVMgKAogIFNFTEVDVCBlbXBfaWQsIGZpcnN0X25hbWUsIG1hbmFnZXJfaWQsIDAgQVMgbGV2ZWwgRlJPTSBlbXBsb3llZXMgV0hFUkUgZW1wX2lkID0gNwogIFVOSU9OIEFMTAogIFNFTEVDVCBlLmVtcF9pZCwgZS5maXJzdF9uYW1lLCBlLm1hbmFnZXJfaWQsIGMubGV2ZWwgKyAxCiAgRlJPTSBlbXBsb3llZXMgZSBKT0lOIGNoYWluIGMgT04gZS5lbXBfaWQgPSBjLm1hbmFnZXJfaWQKKQpTRUxFQ1QgZW1wX2lkLCBmaXJzdF9uYW1lLCBsZXZlbCBGUk9NIGNoYWluOw==" data-id="09-ctes/7">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH RECURSIVE chain AS (
+  SELECT emp_id, first_name, manager_id, 0 AS level FROM employees WHERE emp_id = 7
+  UNION ALL
+  SELECT e.emp_id, e.first_name, e.manager_id, c.level + 1
+  FROM employees e JOIN chain c ON e.emp_id = c.manager_id
+)
+SELECT emp_id, first_name, level FROM chain;
+```
+
+Returns 3 rows.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 

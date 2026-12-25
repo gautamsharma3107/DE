@@ -1,0 +1,64 @@
+@story The data-quality hunt
+Asha forwards you an email from Finance:
+
+> "Our dashboard shows strange numbers. Some employees have no email, someone has no department, and we think cancelled orders are being counted as sales. Can the new data engineer find the bad rows?"
+
+Finding exactly the rows you care about is the job of `WHERE`. Watch out for `NULL`: it's where most of ShopKart's bad data hides.
+
+@q easy Delhi customers
+@from Arjun (Sales)
+List all customers in `Delhi`.
+@solution
+SELECT * FROM customers WHERE city = 'Delhi';
+
+@q easy Big earners
+@from Neha (HR)
+Employees earning more than 150000. Show `first_name` and `salary`.
+@solution
+SELECT first_name, salary FROM employees WHERE salary > 150000;
+
+@q easy Cancelled orders
+@from Finance
+Show every order whose `status` is `cancelled`.
+@solution
+SELECT * FROM orders WHERE status = 'cancelled';
+
+@q medium Missing emails
+@from Neha (HR)
+Who has no email on file? Return `emp_id` and `first_name`.
+@solution
+SELECT emp_id, first_name FROM employees WHERE email IS NULL;
+@why
+`email = NULL` returns nothing. Only `IS NULL` finds missing values.
+
+@q medium Gadgets under 15k
+@from Arjun (Sales)
+Products in category `Electronics` or `Accessories` that cost less than 15000.
+@solution
+SELECT * FROM products
+WHERE category IN ('Electronics', 'Accessories')
+  AND unit_price < 15000;
+
+@q medium February orders
+@from Finance
+Orders placed in February 2024 (use a half-open range on `order_date`).
+@solution
+SELECT * FROM orders
+WHERE order_date >= '2024-02-01' AND order_date < '2024-03-01';
+
+@q hard Not in department 2
+@from Asha (Data lead)
+Employees who are **not** in department 2. Careful: the new hire with no department must be included.
+@solution
+SELECT emp_id, first_name, dept_id FROM employees
+WHERE dept_id <> 2 OR dept_id IS NULL;
+@why
+`NULL <> 2` is UNKNOWN, so without the `OR dept_id IS NULL` the new hire silently disappears.
+
+@q hard Names with an 'a' second
+@from Neha (HR)
+Employees whose `first_name` has the letter `a` as its **second** character (Rahul, Kavya…). Return `first_name`.
+@solution
+SELECT first_name FROM employees WHERE first_name LIKE '_a%';
+@why
+`_` matches exactly one character, `%` matches any number.

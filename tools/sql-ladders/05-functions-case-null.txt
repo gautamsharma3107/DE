@@ -1,0 +1,66 @@
+@story Cleaning up the customer report
+Finance wants a tidy customer report, and the raw data isn't tidy. **Asha** explains the brief:
+
+> "Names should be in capitals, missing cities should say 'Unknown', prices need bands, and dates need splitting into year and month. Do it in SQL so the dashboard doesn't have to."
+
+Functions, `CASE` and `COALESCE` turn messy columns into clean ones, one row at a time.
+
+@q easy Shout the names
+@from Finance
+Return each customer `name` in upper case as `name_upper`.
+@solution
+SELECT UPPER(name) AS name_upper FROM customers;
+
+@q easy Unknown city
+@from Finance
+Return `name` and `city`, but show `'Unknown'` where city is missing.
+@solution
+SELECT name, COALESCE(city, 'Unknown') AS city FROM customers;
+
+@q easy Signup year
+@from Arjun (Sales)
+Return `name` and the signup year as `signup_year` (SQLite: `strftime('%Y', signup_date)`).
+@solution
+SELECT name, strftime('%Y', signup_date) AS signup_year FROM customers;
+
+@q medium Price bands
+@from Arjun (Sales)
+Label each product: `'Premium'` if price ≥ 10000, `'Mid'` if ≥ 2000, otherwise `'Budget'`. Return `product_name` and `band`.
+@solution
+SELECT product_name,
+       CASE WHEN unit_price >= 10000 THEN 'Premium'
+            WHEN unit_price >= 2000  THEN 'Mid'
+            ELSE 'Budget' END AS band
+FROM products;
+
+@q medium Email domain
+@from Priya (Engineering)
+Return `first_name` and the part of the email after `@` as `domain`. Skip employees with no email.
+@solution
+SELECT first_name, SUBSTR(email, INSTR(email, '@') + 1) AS domain
+FROM employees
+WHERE email IS NOT NULL;
+
+@q medium Initials
+@from Neha (HR)
+Return initials like `PN` for Priya Nair, as `initials`.
+@solution
+SELECT SUBSTR(first_name, 1, 1) || SUBSTR(last_name, 1, 1) AS initials FROM employees;
+
+@q hard Order status flags
+@from Finance
+For each order return `order_id` and `is_revenue`: 1 when the status is `delivered` or `shipped`, else 0.
+@solution
+SELECT order_id,
+       CASE WHEN status IN ('delivered', 'shipped') THEN 1 ELSE 0 END AS is_revenue
+FROM orders;
+
+@q hard Years at ShopKart
+@from Neha (HR)
+Return `first_name` and full years worked up to `'2025-01-01'` as `years` (whole number, rounded down).
+@solution
+SELECT first_name,
+       CAST((julianday('2025-01-01') - julianday(hire_date)) / 365.25 AS INTEGER) AS years
+FROM employees;
+@why
+In the Fabric Warehouse you'd write `DATEDIFF(year, hire_date, '2025-01-01')`, but note that counts year boundaries, not full years.

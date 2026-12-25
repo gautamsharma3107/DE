@@ -1,0 +1,95 @@
+@story Who bought what?
+The orders table only stores ids: customer 1 bought product 4. Nobody in Sales can read that. **Arjun** is frustrated:
+
+> "I need names! Customer names next to orders, product names next to line items. And tell me which customers never ordered and which products never sold. Those are my call list and my clearance list."
+
+Joining tables back together is the most-used skill in data engineering. Every pipeline that builds a report or a star schema is a chain of joins.
+
+@q easy Orders with names
+@from Arjun (Sales)
+Return `order_id`, `order_date` and the customer's `name` for every order.
+@solution
+SELECT o.order_id, o.order_date, c.name
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id;
+
+@q easy Employees and departments
+@from Neha (HR)
+Each employee's `first_name` with their `dept_name`. Only employees who have a department.
+@solution
+SELECT e.first_name, d.dept_name
+FROM employees e
+JOIN departments d ON d.dept_id = e.dept_id;
+
+@q easy Line items with product names
+@from Finance
+Return `order_id`, `product_name` and `quantity` for every order line.
+@solution
+SELECT oi.order_id, p.product_name, oi.quantity
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id;
+
+@q medium The call list
+@from Arjun (Sales)
+Customers who have **never** placed an order. Return `customer_id` and `name`.
+@solution
+SELECT c.customer_id, c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE o.order_id IS NULL;
+@why
+LEFT JOIN keeps every customer; those with no match get NULLs, and the WHERE keeps only them (an "anti-join").
+
+@q medium The clearance list
+@from Arjun (Sales)
+Products that have never been sold. Return `product_name`.
+@solution
+SELECT p.product_name
+FROM products p
+LEFT JOIN order_items oi ON oi.product_id = p.product_id
+WHERE oi.order_id IS NULL;
+
+@q medium Who's your manager?
+@from Neha (HR)
+Each employee's `first_name` as `employee` and their manager's `first_name` as `manager`. Include Priya, who has no manager (show NULL).
+@solution
+SELECT e.first_name AS employee, m.first_name AS manager
+FROM employees e
+LEFT JOIN employees m ON m.emp_id = e.manager_id;
+@why
+A self join: the same table plays two roles, so you need two aliases.
+
+@q hard Head count by department, empty ones too
+@from Neha (HR)
+Every `dept_name` with its number of employees as `staff`, including departments with 0 staff.
+@solution
+SELECT d.dept_name, COUNT(e.emp_id) AS staff
+FROM departments d
+LEFT JOIN employees e ON e.dept_id = d.dept_id
+GROUP BY d.dept_name;
+@why
+`COUNT(e.emp_id)` counts only real matches, so Marketing gets 0. `COUNT(*)` would wrongly give it 1.
+
+@q hard Revenue per city
+@from Finance
+Revenue (`SUM(quantity * unit_price)`) per customer `city` as `revenue`, counting only `delivered` orders. Four tables!
+@solution
+SELECT c.city, SUM(oi.quantity * p.unit_price) AS revenue
+FROM orders o
+JOIN customers c    ON c.customer_id = o.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p     ON p.product_id = oi.product_id
+WHERE o.status = 'delivered'
+GROUP BY c.city;
+
+@q hard Delivered orders per customer, zero included
+@from Arjun (Sales)
+Every customer `name` with their number of **delivered** orders as `delivered`, including customers with 0. Hint: put the status filter in the `ON`, not the `WHERE`.
+@solution
+SELECT c.name, COUNT(o.order_id) AS delivered
+FROM customers c
+LEFT JOIN orders o
+  ON o.customer_id = c.customer_id AND o.status = 'delivered'
+GROUP BY c.customer_id, c.name;
+@why
+A filter on the right table inside `WHERE` throws away the NULL rows and turns your LEFT JOIN into an INNER JOIN.

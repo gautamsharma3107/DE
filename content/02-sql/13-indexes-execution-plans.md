@@ -14,6 +14,15 @@ You write **what** you want; the database's **query optimizer** decides **how** 
 **By the end you can:** explain scans vs seeks, design a composite index, read a basic plan, and work through a tuning checklist. You'll also know why big warehouses like Fabric tune differently.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 Why is the dashboard slow?"
+    ShopKart is growing, and **Priya** walks over with a coffee:
+
+    > "The orders page takes ages. Before you add hardware, find out what the database is actually doing. Read the plan, add the right index, and prove it helped."
+
+    These tickets use SQLite's `EXPLAIN QUERY PLAN`, which shows whether the engine **SCAN**s a whole table or **SEARCH**es with an index. The checker compares the plan text, so follow each ticket exactly.
+<!-- story:end -->
+
 ## How a query is executed
 
 <div class="dg">
@@ -326,6 +335,134 @@ Run `EXPLAIN QUERY PLAN` for `SELECT * FROM order_items WHERE product_id = 3`. T
 Before: `SCAN order_items` (every row). The table's primary key is `(order_id, product_id)`, and `product_id` is not the leftmost column, so the PK index can't be used for this filter. After `CREATE INDEX idx_oi_product ON order_items(product_id);` the plan shows `SEARCH order_items USING INDEX idx_oi_product (product_id=?)`.
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Read your first plan <span class="tag easy">Easy</span>
+
+**Priya (Engineering):** Show the plan for `SELECT * FROM orders WHERE customer_id = 1`. You should see `SCAN orders`: a full table scan.
+
+<div class="sqlplay" data-check="RVhQTEFJTiBRVUVSWSBQTEFOClNFTEVDVCAqIEZST00gb3JkZXJzIFdIRVJFIGN1c3RvbWVyX2lkID0gMTs=" data-id="13-indexes-execution-plans/1">EXPLAIN QUERY PLAN</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 1;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Primary key lookup <span class="tag easy">Easy</span>
+
+**Priya (Engineering):** Show the plan for `SELECT * FROM orders WHERE order_id = 105`. Notice `SEARCH … USING INTEGER PRIMARY KEY`.
+
+<div class="sqlplay" data-check="RVhQTEFJTiBRVUVSWSBQTEFOClNFTEVDVCAqIEZST00gb3JkZXJzIFdIRVJFIG9yZGVyX2lkID0gMTA1Ow==" data-id="13-indexes-execution-plans/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE order_id = 105;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Add an index <span class="tag medium">Medium</span>
+
+**Priya (Engineering):** Create index `ix_orders_customer` on `orders(customer_id)`, then show the plan for the first ticket's query again. It should now say `SEARCH orders USING INDEX`.
+
+<div class="sqlplay" data-check="Q1JFQVRFIElOREVYIGl4X29yZGVyc19jdXN0b21lciBPTiBvcmRlcnMoY3VzdG9tZXJfaWQpOwpFWFBMQUlOIFFVRVJZIFBMQU4KU0VMRUNUICogRlJPTSBvcmRlcnMgV0hFUkUgY3VzdG9tZXJfaWQgPSAxOw==" data-id="13-indexes-execution-plans/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+CREATE INDEX ix_orders_customer ON orders(customer_id);
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 1;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. A covering index <span class="tag medium">Medium</span>
+
+**Priya (Engineering):** Create index `ix_orders_cust_date` on `orders(customer_id, order_date)` and show the plan for `SELECT order_date FROM orders WHERE customer_id = 1`. Look for `COVERING INDEX`: the table itself is never touched.
+
+<div class="sqlplay" data-check="Q1JFQVRFIElOREVYIGl4X29yZGVyc19jdXN0X2RhdGUgT04gb3JkZXJzKGN1c3RvbWVyX2lkLCBvcmRlcl9kYXRlKTsKRVhQTEFJTiBRVUVSWSBQTEFOClNFTEVDVCBvcmRlcl9kYXRlIEZST00gb3JkZXJzIFdIRVJFIGN1c3RvbWVyX2lkID0gMTs=" data-id="13-indexes-execution-plans/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+CREATE INDEX ix_orders_cust_date ON orders(customer_id, order_date);
+EXPLAIN QUERY PLAN
+SELECT order_date FROM orders WHERE customer_id = 1;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. The function trap <span class="tag hard">Hard</span>
+
+**Priya (Engineering):** With an index on `orders(order_date)` named `ix_orders_date`, show the plan for `WHERE strftime('%Y', order_date) = '2024'`. The function on the column hides it from the index, so it's a SCAN again.
+
+<div class="sqlplay" data-check="Q1JFQVRFIElOREVYIGl4X29yZGVyc19kYXRlIE9OIG9yZGVycyhvcmRlcl9kYXRlKTsKRVhQTEFJTiBRVUVSWSBQTEFOClNFTEVDVCAqIEZST00gb3JkZXJzIFdIRVJFIHN0cmZ0aW1lKCclWScsIG9yZGVyX2RhdGUpID0gJzIwMjQnOw==" data-id="13-indexes-execution-plans/5">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+CREATE INDEX ix_orders_date ON orders(order_date);
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE strftime('%Y', order_date) = '2024';
+```
+
+Returns 1 row. Rewrite it as a range (`order_date >= '2024-01-01' AND order_date < '2025-01-01'`) and the plan turns into a SEARCH. In Fabric the same idea is called "sargable" filters and it also helps file and row-group skipping.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Make it sargable <span class="tag hard">Hard</span>
+
+**Priya (Engineering):** Same index as the last ticket, but rewrite the filter as a date range so the plan uses `SEARCH orders USING INDEX ix_orders_date`.
+
+<div class="sqlplay" data-check="Q1JFQVRFIElOREVYIGl4X29yZGVyc19kYXRlIE9OIG9yZGVycyhvcmRlcl9kYXRlKTsKRVhQTEFJTiBRVUVSWSBQTEFOClNFTEVDVCAqIEZST00gb3JkZXJzIFdIRVJFIG9yZGVyX2RhdGUgPj0gJzIwMjQtMDEtMDEnIEFORCBvcmRlcl9kYXRlIDwgJzIwMjUtMDEtMDEnOw==" data-id="13-indexes-execution-plans/6">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+CREATE INDEX ix_orders_date ON orders(order_date);
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01';
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 
