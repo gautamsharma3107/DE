@@ -314,6 +314,15 @@ With the query fixed, the busiest hour uses under 80% of an F4 and the day avera
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Looking only at the monthly total | A step change on day 5 hides inside the sum | Plot daily cost by service and look for jumps |
+| Resources without an `env` tag | Nobody owns the spend, so nobody turns it off | Require tags with Azure Policy at creation |
+| Sizing the capacity on the average | Throttling at the 10–11 AM peak | Size (or reschedule jobs) for the peak hours |
+| Individual users as workspace Admins | Access outlives the person; audits fail | Assign roles to groups; keep Admin small |
+
 ## Your score card
 
 <div class="dg">

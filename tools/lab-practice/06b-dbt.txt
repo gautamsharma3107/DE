@@ -1,0 +1,95 @@
+@lesson 06b-dbt/03-models-ref-dag
+@intro
+A dbt model is just a `SELECT` saved in a file, and `{{ ref('stg_orders') }}` points at another model. In the boxes below a **CTE** plays the part of a `ref()`: `WITH stg_orders AS (…)` is the upstream model, and the final `SELECT` is the downstream one.
+
+@q easy Write a staging model
+Write the body of `stg_customers`: current customers only, with `customer_id`, `name`, `city` and `tier` renamed to `loyalty_tier`.
+@solution
+SELECT customer_id, name, city, tier AS loyalty_tier
+FROM dim_customer
+WHERE is_current = 1;
+@why
+Staging models do the boring 1:1 clean-up (rename, filter, cast) once, so every downstream model reads the same tidy columns.
+
+@q medium Build on it with a "ref"
+Using your staging model as a CTE (the `ref`), write `customers_per_city`: `city` and `customers` (count), for current customers.
+@hint
+`WITH stg_customers AS ( …your query… ) SELECT city, COUNT(*) AS customers FROM stg_customers GROUP BY city;`
+@solution
+WITH stg_customers AS (
+  SELECT customer_id, name, city, tier AS loyalty_tier
+  FROM dim_customer
+  WHERE is_current = 1
+)
+SELECT city, COUNT(*) AS customers
+FROM stg_customers
+GROUP BY city;
+@why
+In dbt the CTE would be a separate file, and the final query would say `FROM {{ ref('stg_customers') }}`. dbt reads those `ref()`s to draw the DAG and run `stg_customers` first.
+
+@lesson 06b-dbt/06-incremental-models
+@q medium What would the incremental run pick up?
+An incremental model only processes rows newer than what it already holds. Pretend the target table's `MAX(_ingested_at)` is the value in `load_watermarks` for `raw_orders`. Return the `order_id` and `_ingested_at` of rows the next run would process.
+@hint
+In dbt this is `{% if is_incremental() %} WHERE _ingested_at > (SELECT MAX(_ingested_at) FROM {{ this }}) {% endif %}`. Here, use the watermark table instead of `{{ this }}`.
+@solution
+SELECT order_id, _ingested_at
+FROM raw_orders
+WHERE _ingested_at > (SELECT last_loaded_at FROM load_watermarks WHERE table_name = 'raw_orders');
+
+@q hard Add a lookback window
+Late rows can slip past a strict `>` filter. Re-select with a **2-day lookback**: rows with `_ingested_at` later than the watermark **minus 2 days**. Return `order_id` and `_ingested_at`.
+@hint
+`datetime(x, '-2 days')` in SQLite; in Fabric Warehouse `DATEADD(day, -2, x)`.
+@solution
+SELECT order_id, _ingested_at
+FROM raw_orders
+WHERE _ingested_at > (SELECT datetime(last_loaded_at, '-2 days') FROM load_watermarks WHERE table_name = 'raw_orders');
+@why
+More rows, some of them already loaded. That is fine **only** because the model uses `unique_key='order_id'` with the merge strategy, so re-processed rows overwrite instead of duplicating. Lookback without a unique key = duplicates.
+
+@lesson 06b-dbt/07-snapshots
+@q medium What a snapshot would build
+A dbt snapshot turns changes into rows with `dbt_valid_from` and `dbt_valid_to`. Using `cdc_customers` for customer **C07**, return `city`, `valid_from` (= `changed_at`) and `valid_to` (the next change's `changed_at`, NULL for the latest), in order.
+@ordered
+@hint
+`LEAD(changed_at) OVER (PARTITION BY customer_id ORDER BY lsn)` gives the next change's time.
+@solution
+SELECT city, changed_at AS valid_from,
+       LEAD(changed_at) OVER (PARTITION BY customer_id ORDER BY lsn) AS valid_to
+FROM cdc_customers
+WHERE customer_id = 'C07'
+ORDER BY lsn;
+@why
+Ishaan's city flipped Mumbai → Thane → Mumbai within 30 minutes. A snapshot that runs once a day would only ever see "Mumbai" and miss the Thane row: snapshots capture what they **see when they run**, not every change. For every change you need CDC.
+
+@lesson 06b-dbt/09-tests-docs-contracts
+@intro
+A dbt test is a query that returns the **bad** rows: zero rows means the test passes. Write each test as that query.
+
+@q easy unique on the current customer
+Write the test "only one current row per `customer_id`" for `dim_customer`: return `customer_id` and the number of current rows for any customer with more than one.
+@solution
+SELECT customer_id, COUNT(*) AS current_rows
+FROM dim_customer
+WHERE is_current = 1
+GROUP BY customer_id
+HAVING COUNT(*) > 1
+UNION ALL
+SELECT 'TEST PASSED', 0
+WHERE NOT EXISTS (
+  SELECT 1 FROM dim_customer WHERE is_current = 1
+  GROUP BY customer_id HAVING COUNT(*) > 1
+);
+@why
+The `UNION ALL … 'TEST PASSED'` line is only here so the practice box shows something; a real dbt test returns just the failing rows (none here). In YAML it's `unique` with a `where: "is_current = 1"` config.
+
+@q medium accepted_values on raw status
+Write the `accepted_values` test for `raw_orders.status`, allowing only `delivered`, `cancelled`, `shipped` and `pending`. Return the failing `status` values and how many rows have each.
+@solution
+SELECT status, COUNT(*) AS bad_rows
+FROM raw_orders
+WHERE status NOT IN ('delivered', 'cancelled', 'shipped', 'pending')
+GROUP BY status;
+@why
+`Delivered`, `DELIVERED` and `Cancelled ` fail. That's why the test belongs on the **staging** model (after `LOWER(TRIM())`), not on raw data: tests on sources tell you about the source; tests on models protect your users.

@@ -333,6 +333,15 @@ Zero leaks, and a **time-based** split: train on the past, test on the later per
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Joining the latest features to old labels | Leakage: great offline scores, poor real results | Point-in-time join (features as of the label date) |
+| Random train/test split on time data | Test rows leak into training | Split by time |
+| Reporting only average latency | Slow tail calls hide behind a nice average | Report p95/p99 |
+| Using the large model everywhere | The bill grows 10× for little gain | Evaluate a small model first; route only hard cases up |
+
 ## Your score card
 
 <div class="dg">

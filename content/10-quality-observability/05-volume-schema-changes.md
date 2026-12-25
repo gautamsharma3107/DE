@@ -305,6 +305,81 @@ if removed:
 | Letting Delta `mergeSchema` silently accept everything | Detect and review schema changes; only auto-accept additive ones. |
 | Checking only row counts, not keys | Also check distinct keys and null rates after joins. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Volume drop <span class="tag medium">Medium</span>
+
+Flag `silver_orders` loads whose `row_count` is less than **half** of the previous day's. Return `load_date`, `row_count` and `prev_count`.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGxvYWRfZGF0ZSwgcm93X2NvdW50LCBwcmV2X2NvdW50IEZST00gKAogIFNFTEVDVCBsb2FkX2RhdGUsIHJvd19jb3VudCwgTEFHKHJvd19jb3VudCkgT1ZFUiAoT1JERVIgQlkgbG9hZF9kYXRlKSBBUyBwcmV2X2NvdW50CiAgRlJPTSB0YWJsZV9sb2FkX3N0YXRzCiAgV0hFUkUgdGFibGVfbmFtZSA9ICdzaWx2ZXJfb3JkZXJzJwopCldIRVJFIHJvd19jb3VudCA8IDAuNSAqIHByZXZfY291bnQKT1JERVIgQlkgbG9hZF9kYXRlOw==" data-id="lab-05-volume-schema-changes/1" data-ordered="1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`LAG(row_count) OVER (ORDER BY load_date)` in a subquery.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT load_date, row_count, prev_count FROM (
+  SELECT load_date, row_count, LAG(row_count) OVER (ORDER BY load_date) AS prev_count
+  FROM table_load_stats
+  WHERE table_name = 'silver_orders'
+)
+WHERE row_count < 0.5 * prev_count
+ORDER BY load_date;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>load_date</th><th>row_count</th><th>prev_count</th></tr><tr><td>2026-01-11</td><td>312</td><td>1652</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+11 Jan had 312 rows instead of ~1,500. The job "succeeded", so only a volume check catches it.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. What changed in the schema? <span class="tag hard">Hard</span>
+
+Compare the `silver_orders` schema on `2026-01-09` and `2026-01-10`. Return `column_name`, `old_type`, `new_type` for columns that were **added, removed or changed type**.
+
+<div class="sqlplay" data-db="lab" data-check="V0lUSCBhIEFTIChTRUxFQ1QgY29sdW1uX25hbWUsIGRhdGFfdHlwZSBGUk9NIHNjaGVtYV9zbmFwc2hvdHMgV0hFUkUgdGFibGVfbmFtZSA9ICdzaWx2ZXJfb3JkZXJzJyBBTkQgY2FwdHVyZWRfb24gPSAnMjAyNi0wMS0wOScpLAogICAgIGIgQVMgKFNFTEVDVCBjb2x1bW5fbmFtZSwgZGF0YV90eXBlIEZST00gc2NoZW1hX3NuYXBzaG90cyBXSEVSRSB0YWJsZV9uYW1lID0gJ3NpbHZlcl9vcmRlcnMnIEFORCBjYXB0dXJlZF9vbiA9ICcyMDI2LTAxLTEwJykKU0VMRUNUIGEuY29sdW1uX25hbWUsIGEuZGF0YV90eXBlIEFTIG9sZF90eXBlLCBiLmRhdGFfdHlwZSBBUyBuZXdfdHlwZQpGUk9NIGEgTEVGVCBKT0lOIGIgT04gYi5jb2x1bW5fbmFtZSA9IGEuY29sdW1uX25hbWUKV0hFUkUgYi5kYXRhX3R5cGUgSVMgTlVMTCBPUiBiLmRhdGFfdHlwZSA8PiBhLmRhdGFfdHlwZQpVTklPTgpTRUxFQ1QgYi5jb2x1bW5fbmFtZSwgTlVMTCwgYi5kYXRhX3R5cGUKRlJPTSBiIExFRlQgSk9JTiBhIE9OIGEuY29sdW1uX25hbWUgPSBiLmNvbHVtbl9uYW1lCldIRVJFIGEuY29sdW1uX25hbWUgSVMgTlVMTDs=" data-id="lab-05-volume-schema-changes/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Two CTEs (one per day), then a `LEFT JOIN` both ways combined with `UNION`, keeping rows where the types differ or one side is NULL.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH a AS (SELECT column_name, data_type FROM schema_snapshots WHERE table_name = 'silver_orders' AND captured_on = '2026-01-09'),
+     b AS (SELECT column_name, data_type FROM schema_snapshots WHERE table_name = 'silver_orders' AND captured_on = '2026-01-10')
+SELECT a.column_name, a.data_type AS old_type, b.data_type AS new_type
+FROM a LEFT JOIN b ON b.column_name = a.column_name
+WHERE b.data_type IS NULL OR b.data_type <> a.data_type
+UNION
+SELECT b.column_name, NULL, b.data_type
+FROM b LEFT JOIN a ON a.column_name = b.column_name
+WHERE a.column_name IS NULL;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>column_name</th><th>old_type</th><th>new_type</th></tr><tr><td>amount</td><td>DECIMAL(10,2)</td><td>VARCHAR</td></tr><tr><td>delivery_slot</td><td>NULL</td><td>VARCHAR</td></tr><tr><td>store_id</td><td>VARCHAR</td><td>NULL</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+`amount` went from DECIMAL to VARCHAR (every SUM now breaks or casts), `store_id` disappeared and `delivery_slot` appeared. Run this after every load and alert on any row.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

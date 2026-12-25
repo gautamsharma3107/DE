@@ -197,6 +197,42 @@ Months later: `spark.read.option("versionAsOf", version).table("features.churn_t
 | Not logging data versions | Log Delta versions (or hashes) with every training run. |
 | VACUUM deleting old versions you rely on | Set retention to cover your reproducibility window, or snapshot training sets. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Split by time, not at random <span class="tag medium">Medium</span>
+
+Use labels from `2026-02-05` as **train** and `2026-03-05` as **test**. Return `split`, `rows` and `churn_rate` (% churned, 1 decimal).
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIENBU0UgV0hFTiBsYWJlbF9kYXRlID0gJzIwMjYtMDItMDUnIFRIRU4gJ3RyYWluJyBFTFNFICd0ZXN0JyBFTkQgQVMgc3BsaXQsCiAgICAgICBDT1VOVCgqKSBBUyByb3dzLAogICAgICAgUk9VTkQoMTAwLjAgKiBTVU0oY2h1cm5lZCkgLyBDT1VOVCgqKSwgMSkgQVMgY2h1cm5fcmF0ZQpGUk9NIGNodXJuX2xhYmVscwpHUk9VUCBCWSBzcGxpdApPUkRFUiBCWSBzcGxpdCBERVNDOw==" data-id="lab-05-splits-and-data-versioning/1" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT CASE WHEN label_date = '2026-02-05' THEN 'train' ELSE 'test' END AS split,
+       COUNT(*) AS rows,
+       ROUND(100.0 * SUM(churned) / COUNT(*), 1) AS churn_rate
+FROM churn_labels
+GROUP BY split
+ORDER BY split DESC;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>split</th><th>rows</th><th>churn_rate</th></tr><tr><td>train</td><td>8</td><td>25</td></tr><tr><td>test</td><td>8</td><td>25</td></tr></table></div><div class="dg-cap">2 rows</div></div>
+
+A random split would mix March rows into training, which is like studying with next month's exam paper. Splitting by time is how the model will really be used.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

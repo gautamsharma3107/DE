@@ -1,0 +1,60 @@
+@lesson 08-streaming/02-batch-vs-streaming
+@q easy How late does data arrive?
+Every streaming event has an `event_time` (when it happened) and an `ingest_time` (when we got it). Return `event_id` and `delay_s`, the delay in seconds, for every event in `click_events`.
+@hint
+`CAST((julianday(ingest_time) - julianday(event_time)) * 86400 AS INTEGER)` gives seconds in SQLite.
+@solution
+SELECT event_id,
+       CAST(ROUND((julianday(ingest_time) - julianday(event_time)) * 86400) AS INTEGER) AS delay_s
+FROM click_events;
+@why
+Most events arrive in a few seconds, but some are minutes late. Batch can wait for everything; streaming has to decide how long to wait. That trade-off is the whole of the next few lessons.
+
+@lesson 08-streaming/07-kafka-connect-cdc
+@q easy Read the change feed
+@ordered
+`cdc_customers` is a change feed like Debezium or Fabric mirroring produces: `op` is I (insert), U (update) or D (delete), and `lsn` is the order. Count the changes per `op`, in the order I, U, D.
+@solution
+SELECT op, COUNT(*) AS changes
+FROM cdc_customers
+GROUP BY op
+ORDER BY CASE op WHEN 'I' THEN 1 WHEN 'U' THEN 2 ELSE 3 END;
+
+@q hard Latest state per customer
+Apply the feed: for each `customer_id`, keep only the change with the highest `lsn`, and drop customers whose latest change is a delete. Return `customer_id`, `city` and `tier`.
+@hint
+`ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY lsn DESC)`, keep `rn = 1 AND op <> 'D'`.
+@solution
+SELECT customer_id, city, tier
+FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY lsn DESC) AS rn
+  FROM cdc_customers
+)
+WHERE rn = 1 AND op <> 'D';
+@why
+C07 ends up in Mumbai, not Thane, because order matters: applying changes out of `lsn` order is the most common CDC bug. C11 and C04 vanish because their last change is a delete.
+
+@lesson 08-streaming/09-time-windows-watermarks
+@q medium Tumbling 5-minute windows
+@ordered
+Count events per 5-minute **tumbling** window by event time. Return `window_start` (like `2026-03-14 10:05:00`) and `events`, in time order.
+@hint
+Seconds since midnight → divide by 300 → multiply back: `datetime((CAST(strftime('%s', event_time) AS INTEGER) / 300) * 300, 'unixepoch')`.
+@solution
+SELECT datetime((CAST(strftime('%s', event_time) AS INTEGER) / 300) * 300, 'unixepoch') AS window_start,
+       COUNT(*) AS events
+FROM click_events
+GROUP BY window_start
+ORDER BY window_start;
+@why
+In KQL this is `summarize count() by bin(event_time, 5m)`; in Spark it's `groupBy(window("event_time", "5 minutes"))`. Same idea everywhere.
+
+@q hard Who missed a 2-minute watermark?
+With a watermark of 2 minutes, an event is dropped if it arrives more than 120 seconds after it happened. Return `event_id`, `event_type` and `delay_s` for events that would be dropped.
+@solution
+SELECT event_id, event_type,
+       CAST(ROUND((julianday(ingest_time) - julianday(event_time)) * 86400) AS INTEGER) AS delay_s
+FROM click_events
+WHERE (julianday(ingest_time) - julianday(event_time)) * 86400 > 120;
+@why
+Both are **purchases**. A tight watermark keeps results fast and memory small, but drops real money. Pick the watermark from the measured delays (lesson question above), and send late events to a side table instead of losing them.

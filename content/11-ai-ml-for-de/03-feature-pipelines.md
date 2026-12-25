@@ -216,6 +216,68 @@ features = daily.withColumn("orders_30d", F.sum("n").over(w))
 | Computing features with today's snapshot for old labels | Store feature history by date. |
 | No documentation of feature definitions | Write each feature's definition, window and source. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Look at a feature table <span class="tag easy">Easy</span>
+
+`customer_features` holds features per customer **as of** a date. Return all rows for `C02`, oldest first.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUICogRlJPTSBjdXN0b21lcl9mZWF0dXJlcyBXSEVSRSBjdXN0b21lcl9pZCA9ICdDMDInIE9SREVSIEJZIGFzX29mX2RhdGU7" data-id="lab-03-feature-pipelines/1" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT * FROM customer_features WHERE customer_id = 'C02' ORDER BY as_of_date;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>customer_id</th><th>as_of_date</th><th>orders_30d</th><th>spend_30d</th><th>days_since_last</th></tr><tr><td>C02</td><td>2026-01-15</td><td>5</td><td>3240</td><td>4</td></tr><tr><td>C02</td><td>2026-01-31</td><td>9</td><td>5359</td><td>5</td></tr><tr><td>C02</td><td>2026-02-15</td><td>8</td><td>5520</td><td>0</td></tr><tr><td>C02</td><td>2026-02-28</td><td>9</td><td>8710</td><td>0</td></tr></table></div><div class="dg-cap">4 rows</div></div>
+
+Same customer, four rows: features change over time, so every feature row needs an `as_of_date`. Without it you can't build honest training data.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Point-in-time join <span class="tag hard">Hard</span>
+
+For every churn label, attach the **latest feature row on or before** the `label_date`. Return `customer_id`, `label_date`, `as_of_date`, `orders_30d`, `churned` for customer `C02`.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGwuY3VzdG9tZXJfaWQsIGwubGFiZWxfZGF0ZSwgZi5hc19vZl9kYXRlLCBmLm9yZGVyc18zMGQsIGwuY2h1cm5lZApGUk9NIGNodXJuX2xhYmVscyBsCkpPSU4gY3VzdG9tZXJfZmVhdHVyZXMgZgogIE9OIGYuY3VzdG9tZXJfaWQgPSBsLmN1c3RvbWVyX2lkCiBBTkQgZi5hc19vZl9kYXRlID0gKFNFTEVDVCBNQVgoZjIuYXNfb2ZfZGF0ZSkgRlJPTSBjdXN0b21lcl9mZWF0dXJlcyBmMgogICAgICAgICAgICAgICAgICAgICBXSEVSRSBmMi5jdXN0b21lcl9pZCA9IGwuY3VzdG9tZXJfaWQgQU5EIGYyLmFzX29mX2RhdGUgPD0gbC5sYWJlbF9kYXRlKQpXSEVSRSBsLmN1c3RvbWVyX2lkID0gJ0MwMic7" data-id="lab-03-feature-pipelines/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Join on `customer_id` and `as_of_date <= label_date`, then keep the max `as_of_date` per label (a correlated subquery is simplest).
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT l.customer_id, l.label_date, f.as_of_date, f.orders_30d, l.churned
+FROM churn_labels l
+JOIN customer_features f
+  ON f.customer_id = l.customer_id
+ AND f.as_of_date = (SELECT MAX(f2.as_of_date) FROM customer_features f2
+                     WHERE f2.customer_id = l.customer_id AND f2.as_of_date <= l.label_date)
+WHERE l.customer_id = 'C02';
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>customer_id</th><th>label_date</th><th>as_of_date</th><th>orders_30d</th><th>churned</th></tr><tr><td>C02</td><td>2026-02-05</td><td>2026-01-31</td><td>9</td><td>0</td></tr><tr><td>C02</td><td>2026-03-05</td><td>2026-02-28</td><td>9</td><td>1</td></tr></table></div><div class="dg-cap">2 rows</div></div>
+
+Joining on the **latest** features instead would let the model "see the future" (leakage) and look great in training but fail in production.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

@@ -176,6 +176,67 @@ Golden set: 50 questions, each with the article that answers it.
 | Filtering permissions after generation | Filter by permissions at retrieval time, before the LLM sees anything. |
 | Stuffing 30 chunks into the prompt | Fewer, better-ranked chunks (rerank) give better answers and cost less. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Hit rate at 3 <span class="tag medium">Medium</span>
+
+What share of queries in `retrieval_results` had **at least one** relevant chunk in the top 3? Return `hit_rate_pct` (1 decimal).
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIFJPVU5EKDEwMC4wICogQVZHKGhpdCksIDEpIEFTIGhpdF9yYXRlX3BjdApGUk9NIChTRUxFQ1QgcXVlcnlfaWQsIE1BWChpc19yZWxldmFudCkgQVMgaGl0IEZST00gcmV0cmlldmFsX3Jlc3VsdHMgV0hFUkUgcmFuayA8PSAzIEdST1VQIEJZIHF1ZXJ5X2lkKTs=" data-id="lab-10-rag-retrieval-evaluation/1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+First `MAX(is_relevant)` per `query_id`, then average that.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT ROUND(100.0 * AVG(hit), 1) AS hit_rate_pct
+FROM (SELECT query_id, MAX(is_relevant) AS hit FROM retrieval_results WHERE rank <= 3 GROUP BY query_id);
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>hit_rate_pct</th></tr><tr><td>75</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+75%: query 4 ("midnight delivery") found nothing useful. Look at that chunk text and you'll see the answer lives in the "Store hours" document, which the retriever ranked below 3.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Mean reciprocal rank (MRR) <span class="tag hard">Hard</span>
+
+MRR rewards putting the right chunk **first**. For each query, take 1 / (rank of the first relevant chunk), or 0 if none; then average. Return `mrr` rounded to 3 decimals.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIFJPVU5EKEFWRyhyciksIDMpIEFTIG1yciBGUk9NICgKICBTRUxFQ1QgcXVlcnlfaWQsIENPQUxFU0NFKDEuMCAvIE1JTihDQVNFIFdIRU4gaXNfcmVsZXZhbnQgPSAxIFRIRU4gcmFuayBFTkQpLCAwKSBBUyBycgogIEZST00gcmV0cmlldmFsX3Jlc3VsdHMKICBHUk9VUCBCWSBxdWVyeV9pZAopOw==" data-id="lab-10-rag-retrieval-evaluation/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT ROUND(AVG(rr), 3) AS mrr FROM (
+  SELECT query_id, COALESCE(1.0 / MIN(CASE WHEN is_relevant = 1 THEN rank END), 0) AS rr
+  FROM retrieval_results
+  GROUP BY query_id
+);
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>mrr</th></tr><tr><td>0.46</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+(1/2 + 1/3 + 1 + 0) / 4 ≈ 0.458. Hit rate says "found it somewhere"; MRR says "found it near the top", which matters because the LLM reads the top chunks most closely.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

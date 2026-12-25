@@ -210,6 +210,72 @@ Good alert:
 | Dashboards nobody opens | Put the top 5 health signals on one page and review weekly. |
 | Alerting on symptoms and causes separately | Group related alerts to avoid storms. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. The data for a check-status tile <span class="tag medium">Medium</span>
+
+A monitoring dashboard needs one row per `run_date` with how many checks ran and how many failed. Return `run_date`, `checks`, `failed`, oldest first.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHJ1bl9kYXRlLCBDT1VOVCgqKSBBUyBjaGVja3MsIFNVTShwYXNzZWQgPSAwKSBBUyBmYWlsZWQKRlJPTSBkcV9yZXN1bHRzCkdST1VQIEJZIHJ1bl9kYXRlCk9SREVSIEJZIHJ1bl9kYXRlOw==" data-id="lab-13-monitoring-dashboards-alerting/1" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT run_date, COUNT(*) AS checks, SUM(passed = 0) AS failed
+FROM dq_results
+GROUP BY run_date
+ORDER BY run_date;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>run_date</th><th>checks</th><th>failed</th></tr><tr><td>2026-01-08</td><td>4</td><td>0</td></tr><tr><td>2026-01-09</td><td>4</td><td>0</td></tr><tr><td>2026-01-10</td><td>4</td><td>1</td></tr><tr><td>2026-01-11</td><td>4</td><td>0</td></tr><tr><td>2026-01-12</td><td>4</td><td>1</td></tr><tr><td>2026-01-13</td><td>4</td><td>2</td></tr><tr><td>2026-01-14</td><td>4</td><td>1</td></tr></table></div><div class="dg-cap">7 rows</div></div>
+
+Plot `failed` as bars and the dashboard shows failures starting on 10 Jan and peaking on 13 Jan. Alert on `failed > 0`, and send it to the team that owns the table.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. How long has each check been failing? <span class="tag hard">Hard</span>
+
+For checks that failed on the **latest** `run_date`, return `check_name` and `first_failed`, the date it started failing in its current streak.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGYuY2hlY2tfbmFtZSwgTUlOKGYucnVuX2RhdGUpIEFTIGZpcnN0X2ZhaWxlZApGUk9NIGRxX3Jlc3VsdHMgZgpXSEVSRSBmLnBhc3NlZCA9IDAKICBBTkQgZi5jaGVja19uYW1lIElOIChTRUxFQ1QgY2hlY2tfbmFtZSBGUk9NIGRxX3Jlc3VsdHMKICAgICAgICAgICAgICAgICAgICAgICBXSEVSRSBwYXNzZWQgPSAwIEFORCBydW5fZGF0ZSA9IChTRUxFQ1QgTUFYKHJ1bl9kYXRlKSBGUk9NIGRxX3Jlc3VsdHMpKQogIEFORCBmLnJ1bl9kYXRlID4gQ09BTEVTQ0UoKFNFTEVDVCBNQVgocC5ydW5fZGF0ZSkgRlJPTSBkcV9yZXN1bHRzIHAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICBXSEVSRSBwLmNoZWNrX25hbWUgPSBmLmNoZWNrX25hbWUgQU5EIHAucGFzc2VkID0gMSksICcnKQpHUk9VUCBCWSBmLmNoZWNrX25hbWU7" data-id="lab-13-monitoring-dashboards-alerting/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+For each failing check, find the latest date it **passed**; the first failure is the earliest failure after that.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT f.check_name, MIN(f.run_date) AS first_failed
+FROM dq_results f
+WHERE f.passed = 0
+  AND f.check_name IN (SELECT check_name FROM dq_results
+                       WHERE passed = 0 AND run_date = (SELECT MAX(run_date) FROM dq_results))
+  AND f.run_date > COALESCE((SELECT MAX(p.run_date) FROM dq_results p
+                             WHERE p.check_name = f.check_name AND p.passed = 1), '')
+GROUP BY f.check_name;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>check_name</th><th>first_failed</th></tr><tr><td>orders_store_in_dim</td><td>2026-01-12</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+"Failing for 3 days" is a very different message from "failed today". Put the streak length in the alert so people know whether it's new.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

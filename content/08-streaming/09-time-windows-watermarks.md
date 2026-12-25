@@ -157,6 +157,69 @@ Count orders per 5-minute window; events can arrive up to 10 minutes late.
 | Watermark too short | Valid late events get dropped; measure real lateness first. |
 | Expecting append mode to output immediately | Append waits until the watermark passes the window end; use update mode for early results. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Tumbling 5-minute windows <span class="tag medium">Medium</span>
+
+Count events per 5-minute **tumbling** window by event time. Return `window_start` (like `2026-03-14 10:05:00`) and `events`, in time order.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGRhdGV0aW1lKChDQVNUKHN0cmZ0aW1lKCclcycsIGV2ZW50X3RpbWUpIEFTIElOVEVHRVIpIC8gMzAwKSAqIDMwMCwgJ3VuaXhlcG9jaCcpIEFTIHdpbmRvd19zdGFydCwKICAgICAgIENPVU5UKCopIEFTIGV2ZW50cwpGUk9NIGNsaWNrX2V2ZW50cwpHUk9VUCBCWSB3aW5kb3dfc3RhcnQKT1JERVIgQlkgd2luZG93X3N0YXJ0Ow==" data-id="lab-09-time-windows-watermarks/1" data-ordered="1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Seconds since midnight → divide by 300 → multiply back: `datetime((CAST(strftime('%s', event_time) AS INTEGER) / 300) * 300, 'unixepoch')`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT datetime((CAST(strftime('%s', event_time) AS INTEGER) / 300) * 300, 'unixepoch') AS window_start,
+       COUNT(*) AS events
+FROM click_events
+GROUP BY window_start
+ORDER BY window_start;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>window_start</th><th>events</th></tr><tr><td>2026-03-14 10:00:00</td><td>8</td></tr><tr><td>2026-03-14 10:05:00</td><td>7</td></tr><tr><td>2026-03-14 10:10:00</td><td>7</td></tr><tr><td>2026-03-14 10:15:00</td><td>1</td></tr><tr><td>2026-03-14 10:40:00</td><td>2</td></tr></table></div><div class="dg-cap">5 rows</div></div>
+
+In KQL this is `summarize count() by bin(event_time, 5m)`; in Spark it's `groupBy(window("event_time", "5 minutes"))`. Same idea everywhere.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Who missed a 2-minute watermark? <span class="tag hard">Hard</span>
+
+With a watermark of 2 minutes, an event is dropped if it arrives more than 120 seconds after it happened. Return `event_id`, `event_type` and `delay_s` for events that would be dropped.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGV2ZW50X2lkLCBldmVudF90eXBlLAogICAgICAgQ0FTVChST1VORCgoanVsaWFuZGF5KGluZ2VzdF90aW1lKSAtIGp1bGlhbmRheShldmVudF90aW1lKSkgKiA4NjQwMCkgQVMgSU5URUdFUikgQVMgZGVsYXlfcwpGUk9NIGNsaWNrX2V2ZW50cwpXSEVSRSAoanVsaWFuZGF5KGluZ2VzdF90aW1lKSAtIGp1bGlhbmRheShldmVudF90aW1lKSkgKiA4NjQwMCA+IDEyMDs=" data-id="lab-09-time-windows-watermarks/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT event_id, event_type,
+       CAST(ROUND((julianday(ingest_time) - julianday(event_time)) * 86400) AS INTEGER) AS delay_s
+FROM click_events
+WHERE (julianday(ingest_time) - julianday(event_time)) * 86400 > 120;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>event_id</th><th>event_type</th><th>delay_s</th></tr><tr><td>e009</td><td>purchase</td><td>420</td></tr><tr><td>e024</td><td>purchase</td><td>1500</td></tr></table></div><div class="dg-cap">2 rows</div></div>
+
+Both are **purchases**. A tight watermark keeps results fast and memory small, but drops real money. Pick the watermark from the measured delays (lesson question above), and send late events to a side table instead of losing them.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

@@ -190,6 +190,44 @@ A food-delivery app wants "orders per restaurant" on an ops screen.
 | Using a queue when many consumers need the same events | Queues hand each message to one consumer; use pub/sub or a log (Kafka) for fan-out. |
 | Running Lambda architecture by default | Two code paths double maintenance; one streaming path (Kappa) or micro-batch is often enough. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. How late does data arrive? <span class="tag easy">Easy</span>
+
+Every streaming event has an `event_time` (when it happened) and an `ingest_time` (when we got it). Return `event_id` and `delay_s`, the delay in seconds, for every event in `click_events`.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGV2ZW50X2lkLAogICAgICAgQ0FTVChST1VORCgoanVsaWFuZGF5KGluZ2VzdF90aW1lKSAtIGp1bGlhbmRheShldmVudF90aW1lKSkgKiA4NjQwMCkgQVMgSU5URUdFUikgQVMgZGVsYXlfcwpGUk9NIGNsaWNrX2V2ZW50czs=" data-id="lab-02-batch-vs-streaming/1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`CAST((julianday(ingest_time) - julianday(event_time)) * 86400 AS INTEGER)` gives seconds in SQLite.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT event_id,
+       CAST(ROUND((julianday(ingest_time) - julianday(event_time)) * 86400) AS INTEGER) AS delay_s
+FROM click_events;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>event_id</th><th>delay_s</th></tr><tr><td>e001</td><td>6</td></tr><tr><td>e002</td><td>2</td></tr><tr><td>e003</td><td>3</td></tr><tr><td>e004</td><td>5</td></tr><tr><td>e005</td><td>4</td></tr><tr><td>e006</td><td>4</td></tr><tr><td>e007</td><td>4</td></tr><tr><td>e008</td><td>1</td></tr><tr><td>e009</td><td>420</td></tr><tr><td>e010</td><td>6</td></tr><tr><td>e011</td><td>3</td></tr><tr><td>e012</td><td>6</td></tr></table></div><div class="dg-cap">25 rows (first 12 shown)</div></div>
+
+Most events arrive in a few seconds, but some are minutes late. Batch can wait for everything; streaming has to decide how long to wait. That trade-off is the whole of the next few lessons.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

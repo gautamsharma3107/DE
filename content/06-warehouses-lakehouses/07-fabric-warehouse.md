@@ -360,6 +360,81 @@ Then fix the procedure and re-run it for the day.
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+A Fabric Warehouse speaks T-SQL; the practice boxes run SQLite, so a few function names differ (noted in the hints). The ideas (CTAS, views, joins on a star) are identical.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. CREATE TABLE AS SELECT (CTAS) <span class="tag easy">Easy</span>
+
+Create a gold table `gold_store_month` with one row per store and month (`store_name`, `month_num`, `revenue`), then select everything from it ordered by store and month.
+
+<div class="sqlplay" data-db="lab" data-check="RFJPUCBUQUJMRSBJRiBFWElTVFMgZ29sZF9zdG9yZV9tb250aDsKQ1JFQVRFIFRBQkxFIGdvbGRfc3RvcmVfbW9udGggQVMKU0VMRUNUIHMuc3RvcmVfbmFtZSwgZC5tb250aF9udW0sIFJPVU5EKFNVTShmLm5ldF9hbW91bnQpKSBBUyByZXZlbnVlCkZST00gZmFjdF9zYWxlcyBmCkpPSU4gZGltX3N0b3JlIHMgT04gcy5zdG9yZV9rZXkgPSBmLnN0b3JlX2tleQpKT0lOIGRpbV9kYXRlIGQgIE9OIGQuZGF0ZV9rZXkgID0gZi5kYXRlX2tleQpHUk9VUCBCWSBzLnN0b3JlX25hbWUsIGQubW9udGhfbnVtOwpTRUxFQ1QgKiBGUk9NIGdvbGRfc3RvcmVfbW9udGggT1JERVIgQlkgc3RvcmVfbmFtZSwgbW9udGhfbnVtOw==" data-id="lab-07-fabric-warehouse/1" data-ordered="1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+In Fabric Warehouse this is `CREATE TABLE dbo.gold_store_month AS SELECT …` (CTAS). In SQLite it's `CREATE TABLE gold_store_month AS SELECT …`. Add `DROP TABLE IF EXISTS gold_store_month;` first so you can re-run.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+DROP TABLE IF EXISTS gold_store_month;
+CREATE TABLE gold_store_month AS
+SELECT s.store_name, d.month_num, ROUND(SUM(f.net_amount)) AS revenue
+FROM fact_sales f
+JOIN dim_store s ON s.store_key = f.store_key
+JOIN dim_date d  ON d.date_key  = f.date_key
+GROUP BY s.store_name, d.month_num;
+SELECT * FROM gold_store_month ORDER BY store_name, month_num;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>store_name</th><th>month_num</th><th>revenue</th></tr><tr><td>Andheri</td><td>1</td><td>17033</td></tr><tr><td>Andheri</td><td>2</td><td>13642</td></tr><tr><td>Andheri</td><td>3</td><td>9251</td></tr><tr><td>Baner</td><td>2</td><td>5463</td></tr><tr><td>Baner</td><td>3</td><td>5282</td></tr><tr><td>Indiranagar</td><td>1</td><td>8035</td></tr><tr><td>Indiranagar</td><td>2</td><td>6298</td></tr><tr><td>Indiranagar</td><td>3</td><td>11116</td></tr><tr><td>Koregaon Park</td><td>1</td><td>9925</td></tr><tr><td>Koregaon Park</td><td>2</td><td>4774</td></tr><tr><td>Koregaon Park</td><td>3</td><td>7506</td></tr></table></div><div class="dg-cap">11 rows</div></div>
+
+CTAS is the Warehouse's fastest way to build a table: it creates and fills it in one parallel step. Baner (S4) only opened on 1 Feb, so it has no January row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. A view for analysts <span class="tag medium">Medium</span>
+
+Create a view `v_sales_by_tier` that shows each customer `tier` with `orders` (distinct order ids) and `avg_order_value` (rounded), then query it.
+
+<div class="sqlplay" data-db="lab" data-check="RFJPUCBWSUVXIElGIEVYSVNUUyB2X3NhbGVzX2J5X3RpZXI7CkNSRUFURSBWSUVXIHZfc2FsZXNfYnlfdGllciBBUwpTRUxFQ1QgYy50aWVyLCBDT1VOVChESVNUSU5DVCBmLm9yZGVyX2lkKSBBUyBvcmRlcnMsCiAgICAgICBST1VORChTVU0oZi5uZXRfYW1vdW50KSAvIENPVU5UKERJU1RJTkNUIGYub3JkZXJfaWQpKSBBUyBhdmdfb3JkZXJfdmFsdWUKRlJPTSBmYWN0X3NhbGVzIGYKSk9JTiBkaW1fY3VzdG9tZXIgYyBPTiBjLmN1c3RvbWVyX2tleSA9IGYuY3VzdG9tZXJfa2V5CkdST1VQIEJZIGMudGllcjsKU0VMRUNUICogRlJPTSB2X3NhbGVzX2J5X3RpZXI7" data-id="lab-07-fabric-warehouse/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`CREATE VIEW v_sales_by_tier AS SELECT …`. Drop it first with `DROP VIEW IF EXISTS`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+DROP VIEW IF EXISTS v_sales_by_tier;
+CREATE VIEW v_sales_by_tier AS
+SELECT c.tier, COUNT(DISTINCT f.order_id) AS orders,
+       ROUND(SUM(f.net_amount) / COUNT(DISTINCT f.order_id)) AS avg_order_value
+FROM fact_sales f
+JOIN dim_customer c ON c.customer_key = f.customer_key
+GROUP BY c.tier;
+SELECT * FROM v_sales_by_tier;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>tier</th><th>orders</th><th>avg_order_value</th></tr><tr><td>Bronze</td><td>39</td><td>668</td></tr><tr><td>Gold</td><td>36</td><td>754</td></tr><tr><td>Silver</td><td>56</td><td>806</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+A view stores the query, not the data, so it's always current and costs nothing to keep. Use a view when the query is cheap, and a table (CTAS) when many reports hit an expensive query.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the CFO's Monday dashboard](17b-story-lab-cfo-dashboard.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

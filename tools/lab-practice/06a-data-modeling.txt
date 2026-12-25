@@ -1,0 +1,68 @@
+@lesson 06a-data-modeling/04-kimball-four-steps-bus-matrix
+@q easy Step 2: prove the grain
+The declared grain of `fact_sales` is "one row per product per order". Prove it in one row: return `total_rows` (all rows) and `distinct_pairs` (distinct `order_id` + `product_key` combinations). If the two numbers match, the grain holds.
+@hint
+SQLite can't do `COUNT(DISTINCT a, b)`, so count the rows of a `SELECT DISTINCT order_id, product_key` subquery.
+@solution
+SELECT (SELECT COUNT(*) FROM fact_sales) AS total_rows,
+       (SELECT COUNT(*) FROM (SELECT DISTINCT order_id, product_key FROM fact_sales)) AS distinct_pairs;
+@why
+279 and 279: the grain holds. If they ever differ, every SUM on this fact double-counts, which is why "declare the grain" is step 2 and you test it on every load.
+
+@q medium Step 4: the facts are additive
+`net_amount` and `quantity` are **additive** facts: you can sum them across any dimension. Return `category`, `units` and `revenue` (rounded) per product category, and check that the revenue column adds up to the grand total.
+@solution
+SELECT p.category, SUM(f.quantity) AS units, ROUND(SUM(f.net_amount)) AS revenue
+FROM fact_sales f
+JOIN dim_product p ON p.product_key = f.product_key
+GROUP BY p.category;
+@why
+The seven revenues add up to the whole table's total. Compare that with stock on hand (next lesson), which you can't add up across dates.
+
+@lesson 06a-data-modeling/05-fact-table-types
+@q medium Semi-additive: don't add stock across dates
+@ordered
+`fact_inventory_snapshot` is a **periodic snapshot** (stock at each month end). Return total `on_hand_qty` per `date_key`, oldest first.
+@solution
+SELECT date_key, SUM(on_hand_qty) AS on_hand
+FROM fact_inventory_snapshot
+GROUP BY date_key
+ORDER BY date_key;
+@why
+784, 1,293, 1,066. Summing across **stores and products** on one date is fine. Summing across **dates** (3,143) means nothing: you didn't have 3,143 items at any moment. Use the latest date, or an average, across time.
+
+@q hard Latest stock per product
+Return `product_name` and `on_hand` for the **latest** snapshot date only, summed over all stores.
+@hint
+Filter with `WHERE date_key = (SELECT MAX(date_key) FROM fact_inventory_snapshot)`.
+@solution
+SELECT p.product_name, SUM(i.on_hand_qty) AS on_hand
+FROM fact_inventory_snapshot i
+JOIN dim_product p ON p.product_key = i.product_key
+WHERE i.date_key = (SELECT MAX(date_key) FROM fact_inventory_snapshot)
+GROUP BY p.product_name;
+@why
+This is what a DAX `LASTNONBLANK` or `CLOSINGBALANCEMONTH` measure does for you in Power BI.
+
+@lesson 06a-data-modeling/07-scd-types
+@q easy Type 1 view: only today's truth
+Return `customer_id`, `name`, `city` and `tier` for **current** rows only. This is what a Type 1 dimension would contain.
+@solution
+SELECT customer_id, name, city, tier
+FROM dim_customer
+WHERE is_current = 1;
+@why
+10 customers. A Type 1 dimension overwrites, so it can only ever show this.
+
+@q medium Type 2: revenue by the city at the time
+Meera (C03) moved from Pune to Mumbai on 10 Feb. Return her revenue by the city **on the customer row that was valid when she bought** (`city`, `revenue` rounded).
+@hint
+Join `fact_sales` to `dim_customer` on `customer_key`: the fact already stores the key that was valid at the time.
+@solution
+SELECT c.city, ROUND(SUM(f.net_amount)) AS revenue
+FROM fact_sales f
+JOIN dim_customer c ON c.customer_key = f.customer_key
+WHERE c.customer_id = 'C03'
+GROUP BY c.city;
+@why
+Her Pune revenue stays in Pune. A Type 1 dimension would move all of it to Mumbai and rewrite history in every past report.

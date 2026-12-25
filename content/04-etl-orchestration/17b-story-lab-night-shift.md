@@ -387,6 +387,15 @@ ORDER BY order_id;</div>
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Appending every night's file as-is | Re-sent orders (5007, 5011) are counted twice | Deduplicate on `order_id`, newest `_ingested_at` wins, then MERGE |
+| Watermark on `order_ts` | Late orders like 5015 are skipped forever | Watermark on `_ingested_at` (arrival time) |
+| `CAST(amount AS REAL)` on raw text | `₹1,280` becomes 0 and `N/A` silently becomes 0 | Strip symbols and commas first; send unparseable rows to quarantine |
+| Retrying a missing-file error | Three identical failures, then a late, empty report | Retry transient errors only; alert a human on permanent ones |
+
 ## Your score card
 
 <div class="dg">

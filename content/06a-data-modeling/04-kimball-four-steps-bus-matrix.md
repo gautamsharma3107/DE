@@ -222,6 +222,66 @@ At the order-line grain, where do you put (a) the order's shipping fee, (b) the 
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Step 2: prove the grain <span class="tag easy">Easy</span>
+
+The declared grain of `fact_sales` is "one row per product per order". Prove it in one row: return `total_rows` (all rows) and `distinct_pairs` (distinct `order_id` + `product_key` combinations). If the two numbers match, the grain holds.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIChTRUxFQ1QgQ09VTlQoKikgRlJPTSBmYWN0X3NhbGVzKSBBUyB0b3RhbF9yb3dzLAogICAgICAgKFNFTEVDVCBDT1VOVCgqKSBGUk9NIChTRUxFQ1QgRElTVElOQ1Qgb3JkZXJfaWQsIHByb2R1Y3Rfa2V5IEZST00gZmFjdF9zYWxlcykpIEFTIGRpc3RpbmN0X3BhaXJzOw==" data-id="lab-04-kimball-four-steps-bus-matrix/1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+SQLite can't do `COUNT(DISTINCT a, b)`, so count the rows of a `SELECT DISTINCT order_id, product_key` subquery.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT (SELECT COUNT(*) FROM fact_sales) AS total_rows,
+       (SELECT COUNT(*) FROM (SELECT DISTINCT order_id, product_key FROM fact_sales)) AS distinct_pairs;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>total_rows</th><th>distinct_pairs</th></tr><tr><td>279</td><td>279</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+279 and 279: the grain holds. If they ever differ, every SUM on this fact double-counts, which is why "declare the grain" is step 2 and you test it on every load.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Step 4: the facts are additive <span class="tag medium">Medium</span>
+
+`net_amount` and `quantity` are **additive** facts: you can sum them across any dimension. Return `category`, `units` and `revenue` (rounded) per product category, and check that the revenue column adds up to the grand total.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHAuY2F0ZWdvcnksIFNVTShmLnF1YW50aXR5KSBBUyB1bml0cywgUk9VTkQoU1VNKGYubmV0X2Ftb3VudCkpIEFTIHJldmVudWUKRlJPTSBmYWN0X3NhbGVzIGYKSk9JTiBkaW1fcHJvZHVjdCBwIE9OIHAucHJvZHVjdF9rZXkgPSBmLnByb2R1Y3Rfa2V5CkdST1VQIEJZIHAuY2F0ZWdvcnk7" data-id="lab-04-kimball-four-steps-bus-matrix/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT p.category, SUM(f.quantity) AS units, ROUND(SUM(f.net_amount)) AS revenue
+FROM fact_sales f
+JOIN dim_product p ON p.product_key = f.product_key
+GROUP BY p.category;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>category</th><th>units</th><th>revenue</th></tr><tr><td>Bakery</td><td>66</td><td>3581</td></tr><tr><td>Beverages</td><td>95</td><td>19635</td></tr><tr><td>Dairy</td><td>152</td><td>11933</td></tr><tr><td>Fruit &amp; Veg</td><td>104</td><td>5016</td></tr><tr><td>Household</td><td>63</td><td>25788</td></tr><tr><td>Snacks</td><td>111</td><td>16290</td></tr><tr><td>Staples</td><td>50</td><td>16082</td></tr></table></div><div class="dg-cap">7 rows</div></div>
+
+The seven revenues add up to the whole table's total. Compare that with stock on hand (next lesson), which you can't add up across dates.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: Meera moved to Mumbai](12b-story-lab-meera-moves.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

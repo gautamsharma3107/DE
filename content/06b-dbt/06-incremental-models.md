@@ -247,6 +247,69 @@ No `unique_key`, so the strategy behaves like append, and the filter uses `order
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. What would the incremental run pick up? <span class="tag medium">Medium</span>
+
+An incremental model only processes rows newer than what it already holds. Pretend the target table's `MAX(_ingested_at)` is the value in `load_watermarks` for `raw_orders`. Return the `order_id` and `_ingested_at` of rows the next run would process.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIG9yZGVyX2lkLCBfaW5nZXN0ZWRfYXQKRlJPTSByYXdfb3JkZXJzCldIRVJFIF9pbmdlc3RlZF9hdCA+IChTRUxFQ1QgbGFzdF9sb2FkZWRfYXQgRlJPTSBsb2FkX3dhdGVybWFya3MgV0hFUkUgdGFibGVfbmFtZSA9ICdyYXdfb3JkZXJzJyk7" data-id="lab-06-incremental-models/1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+In dbt this is `{% if is_incremental() %} WHERE _ingested_at > (SELECT MAX(_ingested_at) FROM {{ this }}) {% endif %}`. Here, use the watermark table instead of `{{ this }}`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT order_id, _ingested_at
+FROM raw_orders
+WHERE _ingested_at > (SELECT last_loaded_at FROM load_watermarks WHERE table_name = 'raw_orders');
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>order_id</th><th>_ingested_at</th></tr><tr><td>5013</td><td>2026-01-05 23:00:06</td></tr><tr><td>5014</td><td>2026-01-05 23:00:06</td></tr><tr><td>5015</td><td>2026-01-05 23:00:06</td></tr><tr><td>5016</td><td>2026-01-07 23:00:05</td></tr><tr><td>5017</td><td>2026-01-07 23:00:05</td></tr><tr><td>5018</td><td>2026-01-07 23:00:05</td></tr><tr><td>5011</td><td>2026-01-07 23:00:05</td></tr><tr><td>5019</td><td>2026-01-07 23:00:05</td></tr><tr><td>5020</td><td>2026-01-07 23:00:05</td></tr></table></div><div class="dg-cap">9 rows</div></div>
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Add a lookback window <span class="tag hard">Hard</span>
+
+Late rows can slip past a strict `>` filter. Re-select with a **2-day lookback**: rows with `_ingested_at` later than the watermark **minus 2 days**. Return `order_id` and `_ingested_at`.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIG9yZGVyX2lkLCBfaW5nZXN0ZWRfYXQKRlJPTSByYXdfb3JkZXJzCldIRVJFIF9pbmdlc3RlZF9hdCA+IChTRUxFQ1QgZGF0ZXRpbWUobGFzdF9sb2FkZWRfYXQsICctMiBkYXlzJykgRlJPTSBsb2FkX3dhdGVybWFya3MgV0hFUkUgdGFibGVfbmFtZSA9ICdyYXdfb3JkZXJzJyk7" data-id="lab-06-incremental-models/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`datetime(x, '-2 days')` in SQLite; in Fabric Warehouse `DATEADD(day, -2, x)`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT order_id, _ingested_at
+FROM raw_orders
+WHERE _ingested_at > (SELECT datetime(last_loaded_at, '-2 days') FROM load_watermarks WHERE table_name = 'raw_orders');
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>order_id</th><th>_ingested_at</th></tr><tr><td>5004</td><td>2026-01-02 23:00:04</td></tr><tr><td>5005</td><td>2026-01-02 23:00:04</td></tr><tr><td>5006</td><td>2026-01-02 23:00:04</td></tr><tr><td>5007</td><td>2026-01-03 23:00:07</td></tr><tr><td>5008</td><td>2026-01-03 23:00:07</td></tr><tr><td>5009</td><td>2026-01-03 23:00:07</td></tr><tr><td>5007</td><td>2026-01-04 23:00:03</td></tr><tr><td>5010</td><td>2026-01-04 23:00:03</td></tr><tr><td>5011</td><td>2026-01-04 23:00:03</td></tr><tr><td>5012</td><td>2026-01-04 23:00:03</td></tr><tr><td>5013</td><td>2026-01-05 23:00:06</td></tr><tr><td>5014</td><td>2026-01-05 23:00:06</td></tr></table></div><div class="dg-cap">19 rows (first 12 shown)</div></div>
+
+More rows, some of them already loaded. That is fine **only** because the model uses `unique_key='order_id'` with the merge strategy, so re-processed rows overwrite instead of duplicating. Lookback without a unique key = duplicates.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: rescuing the SQL spaghetti with dbt](11b-story-lab-dbt-rescue.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

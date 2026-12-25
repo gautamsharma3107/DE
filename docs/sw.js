@@ -2,7 +2,7 @@
 // assets/sw-template.js: do not edit docs/sw.js by hand.
 // On the first online visit it downloads every page and asset, so the site keeps working
 // with no internet (iPad/iPhone "Add to Home Screen", Android/desktop "Install app").
-const VERSION = "c0be735bf919";
+const VERSION = "394db4e583fb";
 const CACHE = "de-study-hub-" + VERSION;
 const FILES = [
 "./",
@@ -108,6 +108,7 @@ const FILES = [
 "04-etl-orchestration/04-orchestration-concepts.html",
 "04-etl-orchestration/05-fabric-data-factory-tour.html",
 "04-etl-orchestration/06-copy-activity-copy-job.html",
+"04-etl-orchestration/06a-rest-api-ingestion.html",
 "04-etl-orchestration/07-dataflows-gen2.html",
 "04-etl-orchestration/08-notebook-sql-activities.html",
 "04-etl-orchestration/09-parameters-expressions-control-flow.html",
@@ -142,6 +143,7 @@ const FILES = [
 "05-processing-at-scale/index.html",
 "06-warehouses-lakehouses/01-overview.html",
 "06-warehouses-lakehouses/02-warehouse-lake-lakehouse.html",
+"06-warehouses-lakehouses/02a-file-formats.html",
 "06-warehouses-lakehouses/03-delta-lake-deep-dive.html",
 "06-warehouses-lakehouses/04-onelake-architecture.html",
 "06-warehouses-lakehouses/05-shortcuts-mirroring.html",

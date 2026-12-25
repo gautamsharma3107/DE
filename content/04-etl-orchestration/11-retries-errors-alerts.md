@@ -290,6 +290,71 @@ Data problems are failures too: notebooks raise exceptions on quality checks, an
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Every failure, newest first <span class="tag easy">Easy</span>
+
+List `run_id`, `activity`, `attempt` and `error_message` for every failed activity in `pipeline_runs`, newest first.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHJ1bl9pZCwgYWN0aXZpdHksIGF0dGVtcHQsIGVycm9yX21lc3NhZ2UKRlJPTSBwaXBlbGluZV9ydW5zCldIRVJFIHN0YXR1cyA9ICdGYWlsZWQnCk9SREVSIEJZIHN0YXJ0ZWRfYXQgREVTQzs=" data-id="lab-11-retries-errors-alerts/1" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT run_id, activity, attempt, error_message
+FROM pipeline_runs
+WHERE status = 'Failed'
+ORDER BY started_at DESC;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>run_id</th><th>activity</th><th>attempt</th><th>error_message</th></tr><tr><td>19</td><td>Copy raw orders</td><td>3</td><td>ErrorCode=UserErrorSourceBlobNotExists: orders_20260106.json</td></tr><tr><td>18</td><td>Copy raw orders</td><td>2</td><td>ErrorCode=UserErrorSourceBlobNotExists: orders_20260106.json</td></tr><tr><td>17</td><td>Copy raw orders</td><td>1</td><td>ErrorCode=UserErrorSourceBlobNotExists: orders_20260106.json</td></tr><tr><td>11</td><td>Notebook silver_orders</td><td>1</td><td>Py4JJavaError: Cannot cast &#x27;N/A&#x27; to DECIMAL</td></tr></table></div><div class="dg-cap">4 rows</div></div>
+
+Four failed attempts, but only two real incidents: a bad cast on 4 Jan (fixed by a retry after a code fix) and a missing file on 6 Jan.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Transient or permanent? <span class="tag medium">Medium</span>
+
+For each activity and day, count the attempts and show the final status. Return `run_day`, `activity`, `attempts` and `final_status` only for activity-days that needed more than one attempt.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIERBVEUoc3RhcnRlZF9hdCkgQVMgcnVuX2RheSwgYWN0aXZpdHksIE1BWChhdHRlbXB0KSBBUyBhdHRlbXB0cywKICAgICAgIChTRUxFQ1QgcDIuc3RhdHVzIEZST00gcGlwZWxpbmVfcnVucyBwMgogICAgICAgIFdIRVJFIHAyLmFjdGl2aXR5ID0gcC5hY3Rpdml0eSBBTkQgREFURShwMi5zdGFydGVkX2F0KSA9IERBVEUocC5zdGFydGVkX2F0KQogICAgICAgIE9SREVSIEJZIHAyLmF0dGVtcHQgREVTQyBMSU1JVCAxKSBBUyBmaW5hbF9zdGF0dXMKRlJPTSBwaXBlbGluZV9ydW5zIHAKR1JPVVAgQlkgREFURShzdGFydGVkX2F0KSwgYWN0aXZpdHkKSEFWSU5HIE1BWChhdHRlbXB0KSA+IDE7" data-id="lab-11-retries-errors-alerts/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`DATE(started_at)` gives the day. `MAX(attempt)` is the number of attempts; the row with the highest attempt has the final status, so a correlated subquery or a window works.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT DATE(started_at) AS run_day, activity, MAX(attempt) AS attempts,
+       (SELECT p2.status FROM pipeline_runs p2
+        WHERE p2.activity = p.activity AND DATE(p2.started_at) = DATE(p.started_at)
+        ORDER BY p2.attempt DESC LIMIT 1) AS final_status
+FROM pipeline_runs p
+GROUP BY DATE(started_at), activity
+HAVING MAX(attempt) > 1;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>run_day</th><th>activity</th><th>attempts</th><th>final_status</th></tr><tr><td>2026-01-04</td><td>Notebook silver_orders</td><td>2</td><td>Succeeded</td></tr><tr><td>2026-01-06</td><td>Copy raw orders</td><td>3</td><td>Failed</td></tr></table></div><div class="dg-cap">2 rows</div></div>
+
+The 6 Jan copy failed **3 times in a row with the same error**: retries cannot fix a file that doesn't exist, so that is a permanent error that should alert a human immediately instead of burning retries.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the night the orders pipeline broke](17b-story-lab-night-shift.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

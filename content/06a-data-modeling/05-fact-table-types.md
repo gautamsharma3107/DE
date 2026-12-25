@@ -234,6 +234,69 @@ Grain: one row per claim. Columns: `claim_id` (degenerate), `customer_key`, `pol
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Semi-additive: don't add stock across dates <span class="tag medium">Medium</span>
+
+`fact_inventory_snapshot` is a **periodic snapshot** (stock at each month end). Return total `on_hand_qty` per `date_key`, oldest first.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGRhdGVfa2V5LCBTVU0ob25faGFuZF9xdHkpIEFTIG9uX2hhbmQKRlJPTSBmYWN0X2ludmVudG9yeV9zbmFwc2hvdApHUk9VUCBCWSBkYXRlX2tleQpPUkRFUiBCWSBkYXRlX2tleTs=" data-id="lab-05-fact-table-types/1" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT date_key, SUM(on_hand_qty) AS on_hand
+FROM fact_inventory_snapshot
+GROUP BY date_key
+ORDER BY date_key;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>date_key</th><th>on_hand</th></tr><tr><td>20260131</td><td>784</td></tr><tr><td>20260228</td><td>1293</td></tr><tr><td>20260331</td><td>1066</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+784, 1,293, 1,066. Summing across **stores and products** on one date is fine. Summing across **dates** (3,143) means nothing: you didn't have 3,143 items at any moment. Use the latest date, or an average, across time.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Latest stock per product <span class="tag hard">Hard</span>
+
+Return `product_name` and `on_hand` for the **latest** snapshot date only, summed over all stores.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHAucHJvZHVjdF9uYW1lLCBTVU0oaS5vbl9oYW5kX3F0eSkgQVMgb25faGFuZApGUk9NIGZhY3RfaW52ZW50b3J5X3NuYXBzaG90IGkKSk9JTiBkaW1fcHJvZHVjdCBwIE9OIHAucHJvZHVjdF9rZXkgPSBpLnByb2R1Y3Rfa2V5CldIRVJFIGkuZGF0ZV9rZXkgPSAoU0VMRUNUIE1BWChkYXRlX2tleSkgRlJPTSBmYWN0X2ludmVudG9yeV9zbmFwc2hvdCkKR1JPVVAgQlkgcC5wcm9kdWN0X25hbWU7" data-id="lab-05-fact-table-types/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Filter with `WHERE date_key = (SELECT MAX(date_key) FROM fact_inventory_snapshot)`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT p.product_name, SUM(i.on_hand_qty) AS on_hand
+FROM fact_inventory_snapshot i
+JOIN dim_product p ON p.product_key = i.product_key
+WHERE i.date_key = (SELECT MAX(date_key) FROM fact_inventory_snapshot)
+GROUP BY p.product_name;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>product_name</th><th>on_hand</th></tr><tr><td>Bananas 1kg</td><td>93</td></tr><tr><td>Basmati Rice 5kg</td><td>87</td></tr><tr><td>Brown Bread</td><td>64</td></tr><tr><td>Dark Chocolate</td><td>173</td></tr><tr><td>Detergent 2kg</td><td>39</td></tr><tr><td>Eggs (12)</td><td>49</td></tr><tr><td>Masala Chai 250g</td><td>162</td></tr><tr><td>Milk 1L</td><td>193</td></tr><tr><td>Tomatoes 1kg</td><td>144</td></tr><tr><td>Toor Dal 1kg</td><td>62</td></tr></table></div><div class="dg-cap">10 rows</div></div>
+
+This is what a DAX `LASTNONBLANK` or `CLOSINGBALANCEMONTH` measure does for you in Power BI.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: Meera moved to Mumbai](12b-story-lab-meera-moves.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

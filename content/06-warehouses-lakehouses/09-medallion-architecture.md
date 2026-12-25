@@ -215,6 +215,93 @@ You discover Silver parsed dates as MM/dd instead of dd/MM for three months. Des
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Bronze: what arrived? <span class="tag easy">Easy</span>
+
+Bronze is "exactly what the source sent". Count the bronze rows and the distinct `order_id`s in `raw_orders` in one query.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIENPVU5UKCopIEFTIGJyb256ZV9yb3dzLCBDT1VOVChESVNUSU5DVCBvcmRlcl9pZCkgQVMgZGlzdGluY3Rfb3JkZXJzCkZST00gcmF3X29yZGVyczs=" data-id="lab-09-medallion-architecture/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT COUNT(*) AS bronze_rows, COUNT(DISTINCT order_id) AS distinct_orders
+FROM raw_orders;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>bronze_rows</th><th>distinct_orders</th></tr><tr><td>23</td><td>20</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+23 rows but 20 orders: bronze keeps the duplicates on purpose, so silver can be rebuilt from it at any time.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Silver: clean, typed, one row per order <span class="tag hard">Hard</span>
+
+Write the silver query: one row per `order_id` (latest `_ingested_at` wins), `status` lower-cased and trimmed, and `amount_num` as a number (strip `₹` and commas). Drop rows with no `customer_id` or an amount of `N/A`. Return `order_id`, `customer_id`, `status`, `amount_num`.
+
+<div class="sqlplay" data-db="lab" data-check="V0lUSCBsYXRlc3QgQVMgKAogIFNFTEVDVCAqLCBST1dfTlVNQkVSKCkgT1ZFUiAoUEFSVElUSU9OIEJZIG9yZGVyX2lkIE9SREVSIEJZIF9pbmdlc3RlZF9hdCBERVNDKSBBUyBybgogIEZST00gcmF3X29yZGVycwopClNFTEVDVCBvcmRlcl9pZCwgY3VzdG9tZXJfaWQsIExPV0VSKFRSSU0oc3RhdHVzKSkgQVMgc3RhdHVzLAogICAgICAgQ0FTVChSRVBMQUNFKFJFUExBQ0UoYW1vdW50LCAn4oK5JywgJycpLCAnLCcsICcnKSBBUyBSRUFMKSBBUyBhbW91bnRfbnVtCkZST00gbGF0ZXN0CldIRVJFIHJuID0gMSBBTkQgY3VzdG9tZXJfaWQgSVMgTk9UIE5VTEwgQU5EIGFtb3VudCA8PiAnTi9BJzs=" data-id="lab-09-medallion-architecture/2">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Deduplicate with `ROW_NUMBER()` in a CTE first, then clean: `CAST(REPLACE(REPLACE(amount, '₹', ''), ',', '') AS REAL)`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH latest AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY _ingested_at DESC) AS rn
+  FROM raw_orders
+)
+SELECT order_id, customer_id, LOWER(TRIM(status)) AS status,
+       CAST(REPLACE(REPLACE(amount, '₹', ''), ',', '') AS REAL) AS amount_num
+FROM latest
+WHERE rn = 1 AND customer_id IS NOT NULL AND amount <> 'N/A';
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>order_id</th><th>customer_id</th><th>status</th><th>amount_num</th></tr><tr><td>5001</td><td>C01</td><td>delivered</td><td>512</td></tr><tr><td>5002</td><td>C02</td><td>delivered</td><td>1280</td></tr><tr><td>5003</td><td>C04</td><td>delivered</td><td>96</td></tr><tr><td>5006</td><td>C07</td><td>delivered</td><td>275</td></tr><tr><td>5007</td><td>C08</td><td>delivered</td><td>1050</td></tr><tr><td>5008</td><td>C01</td><td>delivered</td><td>-60</td></tr><tr><td>5009</td><td>C03</td><td>delivered</td><td>220</td></tr><tr><td>5010</td><td>C05</td><td>delivered</td><td>640</td></tr><tr><td>5011</td><td>C02</td><td>delivered</td><td>330</td></tr><tr><td>5012</td><td>C99</td><td>delivered</td><td>150</td></tr><tr><td>5013</td><td>C06</td><td>delivered</td><td>880</td></tr><tr><td>5014</td><td>C04</td><td>delivered</td><td>128</td></tr></table></div><div class="dg-cap">18 rows (first 12 shown)</div></div>
+
+18 clean rows from 23 raw ones. Silver is where rules live; bronze stays untouched so a rule change means re-running silver, not re-ingesting from the source. (A real silver step would also send the dropped rows to a quarantine table rather than lose them.)
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Gold: a table shaped for one question <span class="tag medium">Medium</span>
+
+Gold answers business questions. Return revenue per `category` per month (`category`, `month_name`, `revenue` rounded) for the **Household** and **Beverages** categories only.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHAuY2F0ZWdvcnksIGQubW9udGhfbmFtZSwgUk9VTkQoU1VNKGYubmV0X2Ftb3VudCkpIEFTIHJldmVudWUKRlJPTSBmYWN0X3NhbGVzIGYKSk9JTiBkaW1fcHJvZHVjdCBwIE9OIHAucHJvZHVjdF9rZXkgPSBmLnByb2R1Y3Rfa2V5CkpPSU4gZGltX2RhdGUgZCAgICBPTiBkLmRhdGVfa2V5ID0gZi5kYXRlX2tleQpXSEVSRSBwLmNhdGVnb3J5IElOICgnSG91c2Vob2xkJywgJ0JldmVyYWdlcycpCkdST1VQIEJZIHAuY2F0ZWdvcnksIGQubW9udGhfbnVtLCBkLm1vbnRoX25hbWU7" data-id="lab-09-medallion-architecture/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT p.category, d.month_name, ROUND(SUM(f.net_amount)) AS revenue
+FROM fact_sales f
+JOIN dim_product p ON p.product_key = f.product_key
+JOIN dim_date d    ON d.date_key = f.date_key
+WHERE p.category IN ('Household', 'Beverages')
+GROUP BY p.category, d.month_num, d.month_name;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>category</th><th>month_name</th><th>revenue</th></tr><tr><td>Beverages</td><td>January</td><td>7413</td></tr><tr><td>Beverages</td><td>February</td><td>5796</td></tr><tr><td>Beverages</td><td>March</td><td>6426</td></tr><tr><td>Household</td><td>January</td><td>10332</td></tr><tr><td>Household</td><td>February</td><td>10332</td></tr><tr><td>Household</td><td>March</td><td>5124</td></tr></table></div><div class="dg-cap">6 rows</div></div>
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the CFO's Monday dashboard](17b-story-lab-cfo-dashboard.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

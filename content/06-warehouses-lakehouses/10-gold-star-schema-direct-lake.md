@@ -272,6 +272,69 @@ Add a reconciliation test: count(Silver lines) = count(Gold facts) per date.
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Orphan check before Direct Lake <span class="tag easy">Easy</span>
+
+A Power BI model silently drops (or blanks) fact rows whose key has no match in the dimension. Prove there are no orphans: count `fact_sales` rows whose `product_key` is **not** in `dim_product`, and return `orphan_rows`.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIENPVU5UKCopIEFTIG9ycGhhbl9yb3dzCkZST00gZmFjdF9zYWxlcyBmCkxFRlQgSk9JTiBkaW1fcHJvZHVjdCBwIE9OIHAucHJvZHVjdF9rZXkgPSBmLnByb2R1Y3Rfa2V5CldIRVJFIHAucHJvZHVjdF9rZXkgSVMgTlVMTDs=" data-id="lab-10-gold-star-schema-direct-lake/1">SELECT </div>
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`LEFT JOIN dim_product p ON … WHERE p.product_key IS NULL`, then `COUNT(*)`.
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT COUNT(*) AS orphan_rows
+FROM fact_sales f
+LEFT JOIN dim_product p ON p.product_key = f.product_key
+WHERE p.product_key IS NULL;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>orphan_rows</th></tr><tr><td>0</td></tr></table></div><div class="dg-cap">1 row</div></div>
+
+0 is the answer you want. Run this for every foreign key before you build the semantic model: a non-zero count shows up in reports as a mysterious "(Blank)" row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. What a report visual really asks <span class="tag medium">Medium</span>
+
+A Power BI matrix with **city** on rows and **promo code** on columns sends a query shaped like this. Return `city`, `promo_code` and `revenue` (rounded) from the star.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHMuY2l0eSwgcC5wcm9tb19jb2RlLCBST1VORChTVU0oZi5uZXRfYW1vdW50KSkgQVMgcmV2ZW51ZQpGUk9NIGZhY3Rfc2FsZXMgZgpKT0lOIGRpbV9zdG9yZSBzIE9OIHMuc3RvcmVfa2V5ID0gZi5zdG9yZV9rZXkKSk9JTiBkaW1fcHJvbW8gcCBPTiBwLnByb21vX2tleSA9IGYucHJvbW9fa2V5CkdST1VQIEJZIHMuY2l0eSwgcC5wcm9tb19jb2RlOw==" data-id="lab-10-gold-star-schema-direct-lake/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT s.city, p.promo_code, ROUND(SUM(f.net_amount)) AS revenue
+FROM fact_sales f
+JOIN dim_store s ON s.store_key = f.store_key
+JOIN dim_promo p ON p.promo_key = f.promo_key
+GROUP BY s.city, p.promo_code;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>city</th><th>promo_code</th><th>revenue</th></tr><tr><td>Bengaluru</td><td>HOLI20</td><td>582</td></tr><tr><td>Bengaluru</td><td>NONE</td><td>20159</td></tr><tr><td>Bengaluru</td><td>WELCOME10</td><td>4707</td></tr><tr><td>Mumbai</td><td>HOLI20</td><td>2042</td></tr><tr><td>Mumbai</td><td>NONE</td><td>34680</td></tr><tr><td>Mumbai</td><td>WELCOME10</td><td>3204</td></tr><tr><td>Pune</td><td>NONE</td><td>29493</td></tr><tr><td>Pune</td><td>WELCOME10</td><td>3456</td></tr></table></div><div class="dg-cap">8 rows</div></div>
+
+Every visual is "filter the dimensions, join to the fact, sum a measure". A clean star (one fact, small dimensions, single-column integer keys) keeps those queries fast in Direct Lake mode.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the CFO's Monday dashboard](17b-story-lab-cfo-dashboard.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

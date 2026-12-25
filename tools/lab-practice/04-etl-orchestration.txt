@@ -1,0 +1,134 @@
+@lesson 04-etl-orchestration/02-etl-vs-elt
+@q easy Look before you transform
+`raw_orders` is KiranaKart's bronze table: the JSON files land as-is (ELT: load first, transform later). List every **distinct** value of `status` exactly as it arrived, so you can see how messy it is.
+@hint
+`SELECT DISTINCT status FROM raw_orders;`
+@solution
+SELECT DISTINCT status FROM raw_orders;
+@why
+Seven spellings for four real statuses (`'Delivered'`, `'DELIVERED'`, `'Cancelled '` with a trailing space…). In ELT you keep this raw copy untouched in bronze and fix it in the silver step, so you can always re-run the fix.
+
+@q medium The "T" in ELT, written in SQL
+Write the silver clean-up for status: return `order_id` and a cleaned `status_clean` (lower case, no spaces) for every raw row.
+@hint
+Wrap `TRIM()` inside `LOWER()`.
+@solution
+SELECT order_id, LOWER(TRIM(status)) AS status_clean
+FROM raw_orders;
+@why
+This is the transform running **inside** the platform, after loading, which is the whole idea of ELT. In Fabric you'd write the same expression in a Warehouse view, a notebook or a Dataflow Gen2 step.
+
+@q hard Which amounts can't be loaded as numbers?
+An ETL tool would reject bad rows **before** loading. Find the raw rows whose `amount` contains anything other than digits and a dot, showing `order_id` and `amount`.
+@hint
+SQLite's `GLOB '*[^0-9.]*'` matches any text that has at least one character that is not a digit or a dot.
+@solution
+SELECT order_id, amount
+FROM raw_orders
+WHERE amount GLOB '*[^0-9.]*';
+@why
+`₹1,280`, `1,050.00` and `1,190` just need the symbol and commas stripped; `N/A` is truly missing and `-60` is a refund. Because ELT kept the raw text, you can decide each rule later instead of losing the row at the door.
+
+@lesson 04-etl-orchestration/03-batch-pipeline-design
+@q easy Spot the duplicates
+Re-sent files are the classic reason pipelines must be idempotent. Which `order_id`s appear more than once in `raw_orders`, and how many times?
+@solution
+SELECT order_id, COUNT(*) AS copies
+FROM raw_orders
+GROUP BY order_id
+HAVING COUNT(*) > 1;
+@why
+5003 is an exact duplicate, while 5007 and 5011 came back in a later file with a **new status**. A plain append would double-count all three.
+
+@q medium Keep only the latest version of each order
+Deduplicate: for every `order_id` keep only the row from the newest `_ingested_at`. Return `order_id`, `status` and `_ingested_at`.
+@hint
+`ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY _ingested_at DESC)` and keep `rn = 1`.
+@solution
+SELECT order_id, status, _ingested_at
+FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY _ingested_at DESC) AS rn
+  FROM raw_orders
+)
+WHERE rn = 1;
+@why
+20 orders survive out of 23 rows, and 5007 is now `delivered`, not `shipped`. This is the same logic a MERGE uses to make a re-run safe.
+
+@q hard Watermark on the right column
+The watermark in `load_watermarks` says `raw_orders` was loaded up to `2026-01-04 23:00:03`. Return the rows the next incremental run must pick up, by comparing the watermark with **`_ingested_at`** (when the row arrived), not `order_ts`.
+@hint
+Use a scalar subquery: `WHERE _ingested_at > (SELECT last_loaded_at FROM load_watermarks WHERE table_name = 'raw_orders')`.
+@solution
+SELECT order_id, order_ts, _ingested_at
+FROM raw_orders
+WHERE _ingested_at > (SELECT last_loaded_at FROM load_watermarks WHERE table_name = 'raw_orders');
+@why
+9 rows. Try the same filter on `order_ts` and you get 7: order **5015** happened on 3 Jan but only arrived on 5 Jan, and the re-sent 5011 is from 4 Jan. A watermark on business time silently drops late data.
+
+@lesson 04-etl-orchestration/11-retries-errors-alerts
+@q easy Every failure, newest first
+@ordered
+List `run_id`, `activity`, `attempt` and `error_message` for every failed activity in `pipeline_runs`, newest first.
+@solution
+SELECT run_id, activity, attempt, error_message
+FROM pipeline_runs
+WHERE status = 'Failed'
+ORDER BY started_at DESC;
+@why
+Four failed attempts, but only two real incidents: a bad cast on 4 Jan (fixed by a retry after a code fix) and a missing file on 6 Jan.
+
+@q medium Transient or permanent?
+For each activity and day, count the attempts and show the final status. Return `run_day`, `activity`, `attempts` and `final_status` only for activity-days that needed more than one attempt.
+@hint
+`DATE(started_at)` gives the day. `MAX(attempt)` is the number of attempts; the row with the highest attempt has the final status, so a correlated subquery or a window works.
+@solution
+SELECT DATE(started_at) AS run_day, activity, MAX(attempt) AS attempts,
+       (SELECT p2.status FROM pipeline_runs p2
+        WHERE p2.activity = p.activity AND DATE(p2.started_at) = DATE(p.started_at)
+        ORDER BY p2.attempt DESC LIMIT 1) AS final_status
+FROM pipeline_runs p
+GROUP BY DATE(started_at), activity
+HAVING MAX(attempt) > 1;
+@why
+The 6 Jan copy failed **3 times in a row with the same error**: retries cannot fix a file that doesn't exist, so that is a permanent error that should alert a human immediately instead of burning retries.
+
+@lesson 04-etl-orchestration/12-monitoring-logging
+@q easy How long did each activity take?
+Return `run_id`, `activity` and `duration_min` (minutes, rounded to 1 decimal) for every successful run.
+@hint
+`(julianday(ended_at) - julianday(started_at)) * 24 * 60` gives minutes in SQLite. In a Fabric Warehouse you'd use `DATEDIFF(minute, started_at, ended_at)`.
+@solution
+SELECT run_id, activity,
+       ROUND((julianday(ended_at) - julianday(started_at)) * 24 * 60, 1) AS duration_min
+FROM pipeline_runs
+WHERE status = 'Succeeded';
+
+@q medium Find the slow outlier
+@ordered
+For each activity, show the average duration in minutes and the slowest single run (both rounded to 1 decimal), slowest average first.
+@solution
+SELECT activity,
+       ROUND(AVG((julianday(ended_at) - julianday(started_at)) * 1440), 1) AS avg_min,
+       ROUND(MAX((julianday(ended_at) - julianday(started_at)) * 1440), 1) AS max_min
+FROM pipeline_runs
+WHERE status = 'Succeeded'
+GROUP BY activity
+ORDER BY avg_min DESC;
+@why
+`gold_sales` normally takes about 6 minutes but one run took 21.6. A run log turns "the report was late" into "gold_sales on 7 Jan ran 3× longer than usual", which is what you alert on.
+
+@q hard One row per day, rows at every layer
+@ordered
+Build the daily "row count funnel": one row per day (`run_day`) with the rows written by the successful **copy**, **silver** and **gold** activities as three columns (`copied`, `silver`, `gold`), oldest day first.
+@hint
+Group by `DATE(started_at)` and pivot with `SUM(CASE WHEN activity = '…' AND status = 'Succeeded' THEN rows_written END)`.
+@solution
+SELECT DATE(started_at) AS run_day,
+       SUM(CASE WHEN activity = 'Copy raw orders'        AND status = 'Succeeded' THEN rows_written END) AS copied,
+       SUM(CASE WHEN activity = 'Notebook silver_orders' AND status = 'Succeeded' THEN rows_written END) AS silver,
+       SUM(CASE WHEN activity = 'Notebook gold_sales'    AND status = 'Succeeded' THEN rows_written END) AS gold
+FROM pipeline_runs
+GROUP BY DATE(started_at)
+ORDER BY run_day;
+@why
+6 Jan is all NULL: nothing was loaded that day, and a dashboard reading gold would quietly show a dip instead of an error. Small drops between layers (6 copied, 5 in gold) are expected here because silver removes duplicates and bad rows; a sudden big drop is what you alert on.

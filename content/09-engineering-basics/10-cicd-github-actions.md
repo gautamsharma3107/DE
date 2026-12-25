@@ -265,6 +265,64 @@ Every PR now shows a green tick or a red cross. Turn on branch protection to req
 | CI that takes 30 minutes | Cache dependencies, run fast unit tests on every PR and slow tests nightly. |
 | Deploying to prod on every push | Use environments with required reviewers for prod. |
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. How often is CI green? <span class="tag easy">Easy</span>
+
+For each `workflow` in `ci_runs`, return the number of runs and the success rate in percent (1 decimal).
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHdvcmtmbG93LCBDT1VOVCgqKSBBUyBydW5zLAogICAgICAgUk9VTkQoMTAwLjAgKiBTVU0oc3RhdHVzID0gJ3N1Y2Nlc3MnKSAvIENPVU5UKCopLCAxKSBBUyBzdWNjZXNzX3BjdApGUk9NIGNpX3J1bnMKR1JPVVAgQlkgd29ya2Zsb3cKT1JERVIgQlkgd29ya2Zsb3c7" data-id="lab-10-cicd-github-actions/1" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT workflow, COUNT(*) AS runs,
+       ROUND(100.0 * SUM(status = 'success') / COUNT(*), 1) AS success_pct
+FROM ci_runs
+GROUP BY workflow
+ORDER BY workflow;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>workflow</th><th>runs</th><th>success_pct</th></tr><tr><td>ci</td><td>15</td><td>80</td></tr><tr><td>deploy</td><td>5</td><td>60</td></tr></table></div><div class="dg-cap">2 rows</div></div>
+
+`status = 'success'` is 1 or 0 in SQLite, so `SUM` counts the green runs. In T-SQL write `SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END)`.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Slowest pipelines <span class="tag medium">Medium</span>
+
+Long CI runs slow everyone down. Return the average `duration_s` (rounded) per `workflow`, plus the slowest single run, slowest average first.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIHdvcmtmbG93LCBST1VORChBVkcoZHVyYXRpb25fcykpIEFTIGF2Z19zLCBNQVgoZHVyYXRpb25fcykgQVMgbWF4X3MKRlJPTSBjaV9ydW5zCkdST1VQIEJZIHdvcmtmbG93Ck9SREVSIEJZIGF2Z19zIERFU0M7" data-id="lab-10-cicd-github-actions/2" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT workflow, ROUND(AVG(duration_s)) AS avg_s, MAX(duration_s) AS max_s
+FROM ci_runs
+GROUP BY workflow
+ORDER BY avg_s DESC;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>workflow</th><th>avg_s</th><th>max_s</th></tr><tr><td>deploy</td><td>423</td><td>494</td></tr><tr><td>ci</td><td>160</td><td>223</td></tr></table></div><div class="dg-cap">2 rows</div></div>
+
+Deploys take about 7 minutes; PR checks under 3. If PR checks creep past ~10 minutes, people stop waiting for them, so track this number like any other SLA.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

@@ -1,0 +1,124 @@
+@lesson 10-quality-observability/02-data-quality-dimensions
+@q medium Score three dimensions at once
+For `raw_orders`, return **completeness** (% rows with a `customer_id`), **uniqueness** (% of rows that are distinct `order_id`s) and **validity** (% rows whose cleaned status is one of delivered/cancelled/shipped/pending), each 1 decimal.
+@solution
+SELECT ROUND(100.0 * COUNT(customer_id) / COUNT(*), 1) AS completeness_pct,
+       ROUND(100.0 * COUNT(DISTINCT order_id) / COUNT(*), 1) AS uniqueness_pct,
+       ROUND(100.0 * SUM(LOWER(TRIM(status)) IN ('delivered', 'cancelled', 'shipped', 'pending')) / COUNT(*), 1) AS validity_pct
+FROM raw_orders;
+@why
+`COUNT(column)` skips NULLs, which makes completeness a one-liner. Validity is 100% only **after** cleaning; on the raw text it would be much lower.
+
+@lesson 10-quality-observability/04-freshness-sla
+@q easy How old is each table's latest load?
+Return `table_name` and `last_loaded_at` (the latest `loaded_at`) from `table_load_stats`.
+@solution
+SELECT table_name, MAX(loaded_at) AS last_loaded_at
+FROM table_load_stats
+GROUP BY table_name;
+@why
+`silver_customers` stopped loading on 12 Jan: its last two rows are re-used old loads. Freshness is "how old is the newest data", not "did the job run".
+
+@q medium Late loads against a midnight SLA
+@ordered
+The SLA says each day's `silver_orders` must be loaded by **midnight** of its `load_date`. Return the `load_date` and `loaded_at` of every late load.
+@hint
+Late means `loaded_at >= date(load_date, '+1 day')`.
+@solution
+SELECT load_date, loaded_at
+FROM table_load_stats
+WHERE table_name = 'silver_orders' AND loaded_at >= date(load_date, '+1 day')
+ORDER BY load_date;
+@why
+9 Jan landed at 09:40 the next morning. One late load a fortnight might be fine; the SLA (and the alert) should say how late is too late.
+
+@lesson 10-quality-observability/05-volume-schema-changes
+@q medium Volume drop
+@ordered
+Flag `silver_orders` loads whose `row_count` is less than **half** of the previous day's. Return `load_date`, `row_count` and `prev_count`.
+@hint
+`LAG(row_count) OVER (ORDER BY load_date)` in a subquery.
+@solution
+SELECT load_date, row_count, prev_count FROM (
+  SELECT load_date, row_count, LAG(row_count) OVER (ORDER BY load_date) AS prev_count
+  FROM table_load_stats
+  WHERE table_name = 'silver_orders'
+)
+WHERE row_count < 0.5 * prev_count
+ORDER BY load_date;
+@why
+11 Jan had 312 rows instead of ~1,500. The job "succeeded", so only a volume check catches it.
+
+@q hard What changed in the schema?
+Compare the `silver_orders` schema on `2026-01-09` and `2026-01-10`. Return `column_name`, `old_type`, `new_type` for columns that were **added, removed or changed type**.
+@hint
+Two CTEs (one per day), then a `LEFT JOIN` both ways combined with `UNION`, keeping rows where the types differ or one side is NULL.
+@solution
+WITH a AS (SELECT column_name, data_type FROM schema_snapshots WHERE table_name = 'silver_orders' AND captured_on = '2026-01-09'),
+     b AS (SELECT column_name, data_type FROM schema_snapshots WHERE table_name = 'silver_orders' AND captured_on = '2026-01-10')
+SELECT a.column_name, a.data_type AS old_type, b.data_type AS new_type
+FROM a LEFT JOIN b ON b.column_name = a.column_name
+WHERE b.data_type IS NULL OR b.data_type <> a.data_type
+UNION
+SELECT b.column_name, NULL, b.data_type
+FROM b LEFT JOIN a ON a.column_name = b.column_name
+WHERE a.column_name IS NULL;
+@why
+`amount` went from DECIMAL to VARCHAR (every SUM now breaks or casts), `store_id` disappeared and `delivery_slot` appeared. Run this after every load and alert on any row.
+
+@lesson 10-quality-observability/06-anomaly-detection
+@q hard Rolling-baseline anomaly
+@ordered
+For `silver_orders`, compute the average `row_count` of the **previous 5 loads** and flag loads that are more than 40% away from it. Return `load_date`, `row_count` and `baseline` (rounded).
+@hint
+`AVG(row_count) OVER (ORDER BY load_date ROWS BETWEEN 5 PRECEDING AND 1 PRECEDING)`; only judge rows that have a full 5-day history.
+@solution
+SELECT load_date, row_count, ROUND(baseline) AS baseline FROM (
+  SELECT load_date, row_count,
+         AVG(row_count) OVER (ORDER BY load_date ROWS BETWEEN 5 PRECEDING AND 1 PRECEDING) AS baseline,
+         COUNT(*)       OVER (ORDER BY load_date ROWS BETWEEN 5 PRECEDING AND 1 PRECEDING) AS history
+  FROM table_load_stats
+  WHERE table_name = 'silver_orders'
+)
+WHERE history = 5 AND ABS(row_count - baseline) > 0.4 * baseline
+ORDER BY load_date;
+@why
+Only 11 Jan is flagged. A fixed threshold ("alert under 1,000 rows") breaks as the business grows; a rolling baseline adjusts by itself.
+
+@q medium Null-rate spike
+Return the `silver_orders` loads whose `null_customer_pct` is more than **5 times** the average of all loads.
+@solution
+SELECT load_date, null_customer_pct
+FROM table_load_stats
+WHERE table_name = 'silver_orders'
+  AND null_customer_pct > 5 * (SELECT AVG(null_customer_pct) FROM table_load_stats WHERE table_name = 'silver_orders');
+@why
+13 Jan jumped to 18.4% null customers, with a normal row count. Volume checks wouldn't catch this; column-level checks do.
+
+@lesson 10-quality-observability/13-monitoring-dashboards-alerting
+@q medium The data for a check-status tile
+@ordered
+A monitoring dashboard needs one row per `run_date` with how many checks ran and how many failed. Return `run_date`, `checks`, `failed`, oldest first.
+@solution
+SELECT run_date, COUNT(*) AS checks, SUM(passed = 0) AS failed
+FROM dq_results
+GROUP BY run_date
+ORDER BY run_date;
+@why
+Plot `failed` as bars and the dashboard shows failures starting on 10 Jan and peaking on 13 Jan. Alert on `failed > 0`, and send it to the team that owns the table.
+
+@q hard How long has each check been failing?
+For checks that failed on the **latest** `run_date`, return `check_name` and `first_failed`, the date it started failing in its current streak.
+@hint
+For each failing check, find the latest date it **passed**; the first failure is the earliest failure after that.
+@solution
+SELECT f.check_name, MIN(f.run_date) AS first_failed
+FROM dq_results f
+WHERE f.passed = 0
+  AND f.check_name IN (SELECT check_name FROM dq_results
+                       WHERE passed = 0 AND run_date = (SELECT MAX(run_date) FROM dq_results))
+  AND f.run_date > COALESCE((SELECT MAX(p.run_date) FROM dq_results p
+                             WHERE p.check_name = f.check_name AND p.passed = 1), '')
+GROUP BY f.check_name;
+@why
+"Failing for 3 days" is a very different message from "failed today". Put the streak length in the alert so people know whether it's new.

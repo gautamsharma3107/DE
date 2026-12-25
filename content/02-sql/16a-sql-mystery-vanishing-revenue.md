@@ -260,6 +260,16 @@ So the money didn't vanish; a **status update failed silently**, and the report'
 4. Agree a clear revenue definition with Finance (booked vs delivered revenue) and document it.
 </details>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Accusing the data (or a person) before checking the report's filter | A `WHERE status = 'delivered'` hid the order the whole time | Read the report's query first: what does it include and exclude? |
+| Looking only at totals | A big change hides inside one sum | Break the total down by status, customer and month |
+| INNER JOIN while investigating | Rows with no match silently drop out of the evidence | LEFT JOIN, then look for the NULLs |
+| Never checking for stuck statuses | Orders sit in `shipped` for weeks and nobody notices | Add a staleness check (e.g. `shipped` for more than 30 days) |
+| "Revenue" with no agreed definition | Finance and the dashboard disagree, and both are "right" | Write down booked vs delivered revenue with Finance |
+
 ## Recap
 
 - Investigate in order: **reproduce → split → zoom in → explain → prevent**.

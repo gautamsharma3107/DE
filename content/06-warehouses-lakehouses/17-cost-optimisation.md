@@ -249,6 +249,65 @@ Every overwrite writes a full new copy and keeps the old files for time travel, 
 </details>
 </div>
 
+<!-- labpractice:start -->
+## Practise it in SQL
+
+Try today's idea on **KiranaKart**, the made-up 15-minute grocery company whose data lives in the lab database (stores in Pune, Mumbai and Bengaluru, January to March 2026). Write your query in the box and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer. Stuck? Open the hint first, then the solution.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. What uses the capacity? <span class="tag easy">Easy</span>
+
+`capacity_usage` holds one day of Fabric capacity units (CU seconds) per item. Return each `item_type` with its total CU seconds and its share of the day in percent (1 decimal), biggest first.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGl0ZW1fdHlwZSwgU1VNKGN1X3NlY29uZHMpIEFTIGN1X3NlY29uZHMsCiAgICAgICBST1VORCgxMDAuMCAqIFNVTShjdV9zZWNvbmRzKSAvIChTRUxFQ1QgU1VNKGN1X3NlY29uZHMpIEZST00gY2FwYWNpdHlfdXNhZ2UpLCAxKSBBUyBwY3QKRlJPTSBjYXBhY2l0eV91c2FnZQpHUk9VUCBCWSBpdGVtX3R5cGUKT1JERVIgQlkgY3Vfc2Vjb25kcyBERVNDOw==" data-id="lab-17-cost-optimisation/1" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT item_type, SUM(cu_seconds) AS cu_seconds,
+       ROUND(100.0 * SUM(cu_seconds) / (SELECT SUM(cu_seconds) FROM capacity_usage), 1) AS pct
+FROM capacity_usage
+GROUP BY item_type
+ORDER BY cu_seconds DESC;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>item_type</th><th>cu_seconds</th><th>pct</th></tr><tr><td>Warehouse</td><td>95204</td><td>40.9</td></tr><tr><td>Notebook</td><td>81218</td><td>34.9</td></tr><tr><td>Semantic model</td><td>41694</td><td>17.9</td></tr><tr><td>Pipeline</td><td>14658</td><td>6.3</td></tr></table></div><div class="dg-cap">4 rows</div></div>
+
+The Warehouse and the silver notebook use three quarters of the day. Start optimising there, not on the pipeline (6%).
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Find the peak hours <span class="tag medium">Medium</span>
+
+Capacity is sized for the **peak**, not the average. Return the 3 busiest `hour_start`s with their total CU seconds.
+
+<div class="sqlplay" data-db="lab" data-check="U0VMRUNUIGhvdXJfc3RhcnQsIFNVTShjdV9zZWNvbmRzKSBBUyBjdV9zZWNvbmRzCkZST00gY2FwYWNpdHlfdXNhZ2UKR1JPVVAgQlkgaG91cl9zdGFydApPUkRFUiBCWSBjdV9zZWNvbmRzIERFU0MKTElNSVQgMzs=" data-id="lab-17-cost-optimisation/2" data-ordered="1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT hour_start, SUM(cu_seconds) AS cu_seconds
+FROM capacity_usage
+GROUP BY hour_start
+ORDER BY cu_seconds DESC
+LIMIT 3;
+```
+
+<div class="dg"><div class="dg-title">Expected result</div><div class="dg-row nowrap"><table class="dt"><tr><th>hour_start</th><th>cu_seconds</th></tr><tr><td>2026-01-12 11:00</td><td>31903</td></tr><tr><td>2026-01-12 10:00</td><td>31611</td></tr><tr><td>2026-01-12 23:00</td><td>11399</td></tr></table></div><div class="dg-cap">3 rows</div></div>
+
+10:00 and 11:00 are about 3× any other hour. Moving a heavy job out of that window (or smoothing it) can let you stay on a smaller SKU; this is the cheapest optimisation there is.
+
+</details>
+</div>
+
+</div>
+
+<!-- labpractice:end -->
+
 <!-- story-lab-link -->
 !!! example "Practise it live"
     Try this section's ideas on real (made-up) data in **[Story lab: the CFO's Monday dashboard](17b-story-lab-cfo-dashboard.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

@@ -1,0 +1,83 @@
+@lesson 11-ai-ml-for-de/03-feature-pipelines
+@q easy Look at a feature table
+@ordered
+`customer_features` holds features per customer **as of** a date. Return all rows for `C02`, oldest first.
+@solution
+SELECT * FROM customer_features WHERE customer_id = 'C02' ORDER BY as_of_date;
+@why
+Same customer, four rows: features change over time, so every feature row needs an `as_of_date`. Without it you can't build honest training data.
+
+@q hard Point-in-time join
+For every churn label, attach the **latest feature row on or before** the `label_date`. Return `customer_id`, `label_date`, `as_of_date`, `orders_30d`, `churned` for customer `C02`.
+@hint
+Join on `customer_id` and `as_of_date <= label_date`, then keep the max `as_of_date` per label (a correlated subquery is simplest).
+@solution
+SELECT l.customer_id, l.label_date, f.as_of_date, f.orders_30d, l.churned
+FROM churn_labels l
+JOIN customer_features f
+  ON f.customer_id = l.customer_id
+ AND f.as_of_date = (SELECT MAX(f2.as_of_date) FROM customer_features f2
+                     WHERE f2.customer_id = l.customer_id AND f2.as_of_date <= l.label_date)
+WHERE l.customer_id = 'C02';
+@why
+Joining on the **latest** features instead would let the model "see the future" (leakage) and look great in training but fail in production.
+
+@lesson 11-ai-ml-for-de/05-splits-and-data-versioning
+@q medium Split by time, not at random
+@ordered
+Use labels from `2026-02-05` as **train** and `2026-03-05` as **test**. Return `split`, `rows` and `churn_rate` (% churned, 1 decimal).
+@solution
+SELECT CASE WHEN label_date = '2026-02-05' THEN 'train' ELSE 'test' END AS split,
+       COUNT(*) AS rows,
+       ROUND(100.0 * SUM(churned) / COUNT(*), 1) AS churn_rate
+FROM churn_labels
+GROUP BY split
+ORDER BY split DESC;
+@why
+A random split would mix March rows into training, which is like studying with next month's exam paper. Splitting by time is how the model will really be used.
+
+@lesson 11-ai-ml-for-de/08-llm-in-pipelines
+@q medium Cost per pipeline
+@ordered
+Join `llm_calls` to `model_prices` and return each `pipeline` with `calls` and `cost_inr` (rounded to 2 decimals), most expensive first. Cost = input_tokens/1000 × input price + output_tokens/1000 × output price.
+@solution
+SELECT c.pipeline, COUNT(*) AS calls,
+       ROUND(SUM(c.input_tokens / 1000.0 * p.inr_per_1k_input + c.output_tokens / 1000.0 * p.inr_per_1k_output), 2) AS cost_inr
+FROM llm_calls c
+JOIN model_prices p ON p.model = c.model
+GROUP BY c.pipeline
+ORDER BY cost_inr DESC;
+@why
+`extract_invoice` on the large model costs far more than the others. Ask whether a smaller model passes your evaluation for that task before you scale it up.
+
+@q easy Failures by reason
+Return `status` and `calls` for every non-`ok` call.
+@solution
+SELECT status, COUNT(*) AS calls
+FROM llm_calls
+WHERE status <> 'ok'
+GROUP BY status;
+@why
+`rate_limited` needs retries with backoff; `invalid_json` needs a schema-constrained output and a validation step. Different failures, different fixes, so log the status of every call.
+
+@lesson 11-ai-ml-for-de/10-rag-retrieval-evaluation
+@q medium Hit rate at 3
+What share of queries in `retrieval_results` had **at least one** relevant chunk in the top 3? Return `hit_rate_pct` (1 decimal).
+@hint
+First `MAX(is_relevant)` per `query_id`, then average that.
+@solution
+SELECT ROUND(100.0 * AVG(hit), 1) AS hit_rate_pct
+FROM (SELECT query_id, MAX(is_relevant) AS hit FROM retrieval_results WHERE rank <= 3 GROUP BY query_id);
+@why
+75%: query 4 ("midnight delivery") found nothing useful. Look at that chunk text and you'll see the answer lives in the "Store hours" document, which the retriever ranked below 3.
+
+@q hard Mean reciprocal rank (MRR)
+MRR rewards putting the right chunk **first**. For each query, take 1 / (rank of the first relevant chunk), or 0 if none; then average. Return `mrr` rounded to 3 decimals.
+@solution
+SELECT ROUND(AVG(rr), 3) AS mrr FROM (
+  SELECT query_id, COALESCE(1.0 / MIN(CASE WHEN is_relevant = 1 THEN rank END), 0) AS rr
+  FROM retrieval_results
+  GROUP BY query_id
+);
+@why
+(1/2 + 1/3 + 1 + 0) / 4 ≈ 0.458. Hit rate says "found it somewhere"; MRR says "found it near the top", which matters because the LLM reads the top chunks most closely.
