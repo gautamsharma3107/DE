@@ -14,6 +14,15 @@ A **join** combines rows from two tables using a matching condition, usually a f
 **By the end you can:** choose between INNER, LEFT, FULL and CROSS joins, find rows with no match, and avoid the two classic join bugs (fan-out and the WHERE-kills-LEFT-JOIN bug).
 </div>
 
+<!-- story:start -->
+!!! example "🎫 Who bought what?"
+    The orders table only stores ids: customer 1 bought product 4. Nobody in Sales can read that. **Arjun** is frustrated:
+
+    > "I need names! Customer names next to orders, product names next to line items. And tell me which customers never ordered and which products never sold. Those are my call list and my clearance list."
+
+    Joining tables back together is the most-used skill in data engineering. Every pipeline that builds a report or a star schema is a chain of joins.
+<!-- story:end -->
+
 ```sql
 SELECT ...
 FROM table_a a
@@ -495,6 +504,205 @@ ORDER BY s.student_id, sub.subject_name;
 ```
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Orders with names <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** Return `order_id`, `order_date` and the customer's `name` for every order.
+
+<div class="sqlplay" data-check="U0VMRUNUIG8ub3JkZXJfaWQsIG8ub3JkZXJfZGF0ZSwgYy5uYW1lCkZST00gb3JkZXJzIG8KSk9JTiBjdXN0b21lcnMgYyBPTiBjLmN1c3RvbWVyX2lkID0gby5jdXN0b21lcl9pZDs=" data-id="07-joins/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT o.order_id, o.order_date, c.name
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id;
+```
+
+Returns 12 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Employees and departments <span class="tag easy">Easy</span>
+
+**Neha (HR):** Each employee's `first_name` with their `dept_name`. Only employees who have a department.
+
+<div class="sqlplay" data-check="U0VMRUNUIGUuZmlyc3RfbmFtZSwgZC5kZXB0X25hbWUKRlJPTSBlbXBsb3llZXMgZQpKT0lOIGRlcGFydG1lbnRzIGQgT04gZC5kZXB0X2lkID0gZS5kZXB0X2lkOw==" data-id="07-joins/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT e.first_name, d.dept_name
+FROM employees e
+JOIN departments d ON d.dept_id = e.dept_id;
+```
+
+Returns 9 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Line items with product names <span class="tag easy">Easy</span>
+
+**Finance:** Return `order_id`, `product_name` and `quantity` for every order line.
+
+<div class="sqlplay" data-check="U0VMRUNUIG9pLm9yZGVyX2lkLCBwLnByb2R1Y3RfbmFtZSwgb2kucXVhbnRpdHkKRlJPTSBvcmRlcl9pdGVtcyBvaQpKT0lOIHByb2R1Y3RzIHAgT04gcC5wcm9kdWN0X2lkID0gb2kucHJvZHVjdF9pZDs=" data-id="07-joins/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT oi.order_id, p.product_name, oi.quantity
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id;
+```
+
+Returns 18 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. The call list <span class="tag medium">Medium</span>
+
+**Arjun (Sales):** Customers who have **never** placed an order. Return `customer_id` and `name`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGMuY3VzdG9tZXJfaWQsIGMubmFtZQpGUk9NIGN1c3RvbWVycyBjCkxFRlQgSk9JTiBvcmRlcnMgbyBPTiBvLmN1c3RvbWVyX2lkID0gYy5jdXN0b21lcl9pZApXSEVSRSBvLm9yZGVyX2lkIElTIE5VTEw7" data-id="07-joins/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT c.customer_id, c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE o.order_id IS NULL;
+```
+
+Returns 1 row. LEFT JOIN keeps every customer; those with no match get NULLs, and the WHERE keeps only them (an "anti-join").
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. The clearance list <span class="tag medium">Medium</span>
+
+**Arjun (Sales):** Products that have never been sold. Return `product_name`.
+
+<div class="sqlplay" data-check="U0VMRUNUIHAucHJvZHVjdF9uYW1lCkZST00gcHJvZHVjdHMgcApMRUZUIEpPSU4gb3JkZXJfaXRlbXMgb2kgT04gb2kucHJvZHVjdF9pZCA9IHAucHJvZHVjdF9pZApXSEVSRSBvaS5vcmRlcl9pZCBJUyBOVUxMOw==" data-id="07-joins/5">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT p.product_name
+FROM products p
+LEFT JOIN order_items oi ON oi.product_id = p.product_id
+WHERE oi.order_id IS NULL;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Who's your manager? <span class="tag medium">Medium</span>
+
+**Neha (HR):** Each employee's `first_name` as `employee` and their manager's `first_name` as `manager`. Include Priya, who has no manager (show NULL).
+
+<div class="sqlplay" data-check="U0VMRUNUIGUuZmlyc3RfbmFtZSBBUyBlbXBsb3llZSwgbS5maXJzdF9uYW1lIEFTIG1hbmFnZXIKRlJPTSBlbXBsb3llZXMgZQpMRUZUIEpPSU4gZW1wbG95ZWVzIG0gT04gbS5lbXBfaWQgPSBlLm1hbmFnZXJfaWQ7" data-id="07-joins/6">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT e.first_name AS employee, m.first_name AS manager
+FROM employees e
+LEFT JOIN employees m ON m.emp_id = e.manager_id;
+```
+
+Returns 10 rows. A self join: the same table plays two roles, so you need two aliases.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 7. Head count by department, empty ones too <span class="tag hard">Hard</span>
+
+**Neha (HR):** Every `dept_name` with its number of employees as `staff`, including departments with 0 staff.
+
+<div class="sqlplay" data-check="U0VMRUNUIGQuZGVwdF9uYW1lLCBDT1VOVChlLmVtcF9pZCkgQVMgc3RhZmYKRlJPTSBkZXBhcnRtZW50cyBkCkxFRlQgSk9JTiBlbXBsb3llZXMgZSBPTiBlLmRlcHRfaWQgPSBkLmRlcHRfaWQKR1JPVVAgQlkgZC5kZXB0X25hbWU7" data-id="07-joins/7">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT d.dept_name, COUNT(e.emp_id) AS staff
+FROM departments d
+LEFT JOIN employees e ON e.dept_id = d.dept_id
+GROUP BY d.dept_name;
+```
+
+Returns 5 rows. `COUNT(e.emp_id)` counts only real matches, so Marketing gets 0. `COUNT(*)` would wrongly give it 1.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 8. Revenue per city <span class="tag hard">Hard</span>
+
+**Finance:** Revenue (`SUM(quantity * unit_price)`) per customer `city` as `revenue`, counting only `delivered` orders. Four tables!
+
+<div class="sqlplay" data-check="U0VMRUNUIGMuY2l0eSwgU1VNKG9pLnF1YW50aXR5ICogcC51bml0X3ByaWNlKSBBUyByZXZlbnVlCkZST00gb3JkZXJzIG8KSk9JTiBjdXN0b21lcnMgYyAgICBPTiBjLmN1c3RvbWVyX2lkID0gby5jdXN0b21lcl9pZApKT0lOIG9yZGVyX2l0ZW1zIG9pIE9OIG9pLm9yZGVyX2lkID0gby5vcmRlcl9pZApKT0lOIHByb2R1Y3RzIHAgICAgIE9OIHAucHJvZHVjdF9pZCA9IG9pLnByb2R1Y3RfaWQKV0hFUkUgby5zdGF0dXMgPSAnZGVsaXZlcmVkJwpHUk9VUCBCWSBjLmNpdHk7" data-id="07-joins/8">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT c.city, SUM(oi.quantity * p.unit_price) AS revenue
+FROM orders o
+JOIN customers c    ON c.customer_id = o.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p     ON p.product_id = oi.product_id
+WHERE o.status = 'delivered'
+GROUP BY c.city;
+```
+
+Returns 5 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 9. Delivered orders per customer, zero included <span class="tag hard">Hard</span>
+
+**Arjun (Sales):** Every customer `name` with their number of **delivered** orders as `delivered`, including customers with 0. Hint: put the status filter in the `ON`, not the `WHERE`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGMubmFtZSwgQ09VTlQoby5vcmRlcl9pZCkgQVMgZGVsaXZlcmVkCkZST00gY3VzdG9tZXJzIGMKTEVGVCBKT0lOIG9yZGVycyBvCiAgT04gby5jdXN0b21lcl9pZCA9IGMuY3VzdG9tZXJfaWQgQU5EIG8uc3RhdHVzID0gJ2RlbGl2ZXJlZCcKR1JPVVAgQlkgYy5jdXN0b21lcl9pZCwgYy5uYW1lOw==" data-id="07-joins/9">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT c.name, COUNT(o.order_id) AS delivered
+FROM customers c
+LEFT JOIN orders o
+  ON o.customer_id = c.customer_id AND o.status = 'delivered'
+GROUP BY c.customer_id, c.name;
+```
+
+Returns 8 rows. A filter on the right table inside `WHERE` throws away the NULL rows and turns your LEFT JOIN into an INNER JOIN.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 

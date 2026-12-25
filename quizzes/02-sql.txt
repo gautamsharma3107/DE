@@ -665,3 +665,139 @@ Q: Where do you start reading a SQL error message?
 + The message text and the word or line it points at, often near the real mistake
 - The last query you ran, since errors refer to the previous one
 = Errors like "no such column" usually mean a typo or a missing alias.
+
+# 11a-sql-patterns-for-data-engineers
+Q: A CDC feed sends three versions of order 110. Which query keeps only the newest one?
+- `SELECT DISTINCT * FROM feed`, because duplicates are removed
++ `ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC)` and keep row 1
+- `GROUP BY order_id` and select `MAX(status)` for each order
+- `UNION` the feed with itself, which drops repeated rows
+= The versions differ, so DISTINCT keeps them all. ROW_NUMBER per key, newest first, picks exactly one.
+
+Q: What does it mean that a load is *idempotent*?
+- It always loads data in the same order as the source sent it
+- It only reads rows that changed since the previous run
++ Running it twice leaves the target exactly as running it once
+- It refuses to run when the source has duplicate rows
+= Idempotent loads (MERGE, delete-then-insert a partition) can be retried safely after a failure.
+
+Q: When should an incremental pipeline move its watermark forward?
+- Before reading the source, so a second run can't read the same rows
++ Only after the load has succeeded, ideally in the same transaction
+- Once a day at midnight, whatever happened in the load
+- Whenever the source table's row count changes
+= Moving it first means a failed run silently skips those rows forever.
+
+Q: A data-quality check is written as a query. What result means the check **passed**?
+- Exactly one row with the value 1
+- The same row count as yesterday's run
++ Zero rows, because the query returns the bad rows
+- Any result, as long as the query didn't error
+= Checks return violations: duplicates, orphans, nulls. Empty = healthy.
+
+Q: Which T-SQL statement inserts new rows and updates existing ones in one step?
+- `UPSERT INTO … VALUES …`
+- `INSERT … ON DUPLICATE KEY UPDATE`
++ `MERGE INTO target USING source ON … WHEN MATCHED … WHEN NOT MATCHED …`
+- `UPDATE … ELSE INSERT …`
+= MERGE is generally available in the Fabric Warehouse. SQLite and PostgreSQL use `INSERT … ON CONFLICT`.
+
+Q: Why join a report to a date dimension (a "date spine") instead of grouping by `order_date` alone?
+- Grouping by a date column is not allowed in most warehouses
+- The date dimension makes the query run faster on large tables
++ Days with no orders would otherwise disappear instead of showing 0
+- It converts the dates to the correct time zone automatically
+= `GROUP BY order_date` only produces days that had rows; a LEFT JOIN from a calendar keeps every day.
+
+Q: What is the portable way to pivot units into one column per category?
++ `SUM(CASE WHEN category = 'Electronics' THEN quantity ELSE 0 END) AS electronics`, one per category
+- `GROUP BY category` and then `ORDER BY category` to lay the values out sideways
+- `SELECT DISTINCT category` and join the result back to the table once
+- `UNION ALL` one query per category and then group by the month
+= Conditional aggregation works in every dialect. UNION ALL is how you *unpivot*.
+
+# 13a-tsql-in-fabric-warehouse
+Q: How do you write SQLite's `ORDER BY unit_price DESC LIMIT 3` in T-SQL?
+- `ORDER BY unit_price DESC FETCH 3`
++ `SELECT TOP 3 … ORDER BY unit_price DESC`
+- `SELECT … ORDER BY unit_price DESC ROWS 3`
+- `SELECT FIRST 3 … ORDER BY unit_price DESC`
+= `TOP n` goes right after SELECT. For paging use `OFFSET … ROWS FETCH NEXT … ROWS ONLY`.
+
+Q: What can the SQL analytics endpoint of a Fabric Lakehouse **not** do?
+- Run SELECT queries with joins and window functions
+- Host views and stored procedures over the Delta tables
++ INSERT, UPDATE or DELETE rows in the Lakehouse tables
+- Be queried from SSMS or VS Code with T-SQL
+= The endpoint is read-only for tables. Write with Spark, or use a Warehouse.
+
+Q: In a Fabric Warehouse you declare `PRIMARY KEY … NOT ENFORCED` on dim_customer. What does that mean?
+- The key is checked only when the table is first created
++ Duplicates can still be inserted; your pipeline must check uniqueness
+- Inserts with a duplicate key are silently skipped
+- The key is enforced for INSERT but not for MERGE
+= Fabric keys help the optimizer and Power BI but don't block bad data.
+
+Q: Which T-SQL expression returns the number of days between two dates?
+- `julianday(b) - julianday(a)`
+- `DATEADD(day, a, b)`
++ `DATEDIFF(day, a, b)`
+- `DATEPART(day, b - a)`
+= `DATEADD` adds an interval, `DATEDIFF` measures one. `julianday` is SQLite.
+
+Q: Which of these does the Fabric Warehouse support?
+- Recursive CTEs for walking an org chart
+- Triggers that run after every INSERT
+- Indexes that you create to speed up filters
++ `QUALIFY` to filter on a window function
+= Fabric supports QUALIFY, MERGE, CTAS and time travel; it has no recursive CTEs, triggers or user indexes.
+
+Q: How do you query a Warehouse table as it was on 1 April 2024?
++ `SELECT … FROM gold.fact_sales OPTION (FOR TIMESTAMP AS OF '2024-04-01T00:00:00')`
+- `SELECT … FROM gold.fact_sales VERSION AS OF '2024-04-01'`
+- `SELECT … FROM gold.fact_sales WHERE _timestamp = '2024-04-01'`
+- `RESTORE TABLE gold.fact_sales TO '2024-04-01'` and then select from it
+= Time travel uses the OPTION clause with a UTC timestamp, within the retention period (30 days by default).
+
+Q: Why might `'Ravi' + ' ' + last_name` return NULL in T-SQL?
+- `+` only works on numbers in T-SQL
++ If `last_name` is NULL, the whole concatenation becomes NULL
+- T-SQL needs double quotes around text literals
+- The result is longer than the column's maximum length
+= `CONCAT('Ravi', ' ', last_name)` treats NULL as an empty string instead.
+
+# 16a-sql-mystery-vanishing-revenue
+Q: A dashboard total looks wrong. What should your very first query do?
+- Rebuild the whole report from scratch with a better design
++ Reproduce the exact number the dashboard shows
+- Delete the rows that look suspicious
+- Compare it with last year's total for the same period
+= If you can't reproduce the number, you don't yet know how it is defined.
+
+Q: Why is `GROUP BY status` a good second step when revenue seems to be missing?
+- It removes duplicate orders before the revenue is summed
+- It sorts the orders so the biggest ones appear first
++ Splitting the total by a dimension shows which slice holds the gap
+- It is required before you can join to the products table
+= Split by status, month or city; the missing money usually sits in one slice.
+
+Q: In the case, what turned order 106 from "suspicious" into "a data bug"?
+- Its revenue was the largest of all orders in Q1
+- Its customer is a Corporate customer in Pune
++ The same customer received a later order, and 106 was "shipped" for 55 days
+- It contained two different products in one order
+= Context from other rows (later orders, time in status) explained it: the delivery happened, the status update didn't.
+
+Q: What should an investigation like this end with?
+- A message to the founders that the number is now fixed
+- Manually updating the status of order 106 in production
++ A check query in the pipeline that flags orders stuck in "shipped" too long
+- A new dashboard that shows only shipped orders
+= Prevent the next surprise: turn the finding into an automated data-quality check.
+
+Q: Which filter finds orders still shipped more than 30 days after ordering, as of 2024-04-15 (SQLite)?
+- `WHERE status = 'shipped' AND order_date > '2024-04-15'`
++ `WHERE status = 'shipped' AND julianday('2024-04-15') - julianday(order_date) > 30`
+- `WHERE status = 'shipped' AND order_date - 30 > '2024-04-15'`
+- `WHERE status <> 'delivered' AND julianday(order_date) > 30`
+= Subtracting julian days gives the age in days; compare it with the threshold.

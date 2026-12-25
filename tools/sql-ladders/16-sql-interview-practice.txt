@@ -1,0 +1,145 @@
+@story Interview day
+Six months later, a recruiter from a big data company calls you. **Asha** offers to run a mock interview:
+
+> "I'll ask you the questions that come up in almost every data engineering SQL round. Say the grain out loud, write the query, then tell me the edge cases. If the checker goes green, you'd have passed."
+
+Every ticket below is a classic interview pattern, written against ShopKart's data so you can run it right here.
+
+@q easy Duplicate check
+@from Asha (mock interviewer)
+Find any `email` used by more than one employee. Return `email` and `cnt`. (On clean data: no rows. Try it, then change the data in your head: what would break?)
+@nocheck
+@solution
+SELECT email, COUNT(*) AS cnt
+FROM employees
+WHERE email IS NOT NULL
+GROUP BY email
+HAVING COUNT(*) > 1;
+
+@q easy Customers with no orders
+@from Asha (mock interviewer)
+Return `name` of customers with no orders, using `NOT EXISTS`.
+@solution
+SELECT c.name FROM customers c
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id);
+
+@q medium Nth highest salary
+@from Asha (mock interviewer)
+Return the 3rd highest distinct salary as `third_highest` using `DENSE_RANK`.
+@solution
+WITH r AS (
+  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rk FROM employees
+)
+SELECT DISTINCT salary AS third_highest FROM r WHERE rk = 3;
+
+@q medium Top 2 products per category
+@from Asha (mock interviewer)
+For each `category`, the 2 products with the most units sold (`product_name`, `units`). Ties broken by product name. Unsold products don't count.
+@solution
+WITH u AS (
+  SELECT p.category, p.product_name, SUM(oi.quantity) AS units
+  FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+  GROUP BY p.category, p.product_name
+),
+r AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY units DESC, product_name) AS rn FROM u
+)
+SELECT category, product_name, units FROM r WHERE rn <= 2;
+
+@q medium Month-over-month growth
+@from Asha (mock interviewer)
+@ordered
+Non-cancelled revenue per month and the change from the previous month as `mom_change` (NULL for the first month). Columns: `month`, `revenue`, `mom_change`, ordered by month.
+@solution
+WITH m AS (
+  SELECT strftime('%Y-%m', o.order_date) AS month, SUM(oi.quantity * p.unit_price) AS revenue
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  JOIN products p ON p.product_id = oi.product_id
+  WHERE o.status <> 'cancelled'
+  GROUP BY month
+)
+SELECT month, revenue, revenue - LAG(revenue) OVER (ORDER BY month) AS mom_change
+FROM m ORDER BY month;
+
+@q medium Employees who earn more than their manager
+@from Asha (mock interviewer)
+Classic! Today nobody at ShopKart out-earns their boss, but HR's proposed raises (the CTE below) would change that. Using `proposed`, return the employee's `first_name` as `employee`, their `salary`, and the manager's salary as `manager_salary` where the employee earns more.
+@starter
+WITH proposed AS (
+  SELECT emp_id, first_name, manager_id,
+         CASE WHEN emp_id = 4 THEN 175000 ELSE salary END AS salary
+  FROM employees
+)
+SELECT ...
+@solution
+WITH proposed AS (
+  SELECT emp_id, first_name, manager_id,
+         CASE WHEN emp_id = 4 THEN 175000 ELSE salary END AS salary
+  FROM employees
+)
+SELECT e.first_name AS employee, e.salary, m.salary AS manager_salary
+FROM proposed e JOIN proposed m ON m.emp_id = e.manager_id
+WHERE e.salary > m.salary;
+@why
+A self join on the same (here: derived) table, with two aliases for the two roles.
+
+@q hard First order per customer
+@from Asha (mock interviewer)
+Each customer's first order: `customer_id`, `order_id`, `order_date`. Use a window function, not `MIN` + join.
+@solution
+WITH r AS (
+  SELECT customer_id, order_id, order_date,
+         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS rn
+  FROM orders
+)
+SELECT customer_id, order_id, order_date FROM r WHERE rn = 1;
+
+@q hard Cohort: orders by signup month
+@from Asha (mock interviewer)
+For customers grouped by signup month (`strftime('%Y-%m', signup_date)` as `cohort`), count customers as `customers` and how many of them have placed at least one order as `buyers`.
+@solution
+SELECT strftime('%Y-%m', c.signup_date) AS cohort,
+       COUNT(*) AS customers,
+       SUM(CASE WHEN EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id) THEN 1 ELSE 0 END) AS buyers
+FROM customers c
+GROUP BY cohort;
+
+@q hard Login streaks (gaps and islands)
+@from Asha (mock interviewer)
+The CTE holds the days one customer opened the ShopKart app. Find each streak of consecutive days: `start_day`, `end_day`, `days`. Hint: the day number minus `ROW_NUMBER()` stays the same inside a streak.
+@starter
+WITH logins(day) AS (
+  VALUES ('2024-03-01'), ('2024-03-02'), ('2024-03-03'), ('2024-03-05'),
+         ('2024-03-06'), ('2024-03-09')
+)
+SELECT ...
+@solution
+WITH logins(day) AS (
+  VALUES ('2024-03-01'), ('2024-03-02'), ('2024-03-03'), ('2024-03-05'),
+         ('2024-03-06'), ('2024-03-09')
+),
+g AS (
+  SELECT day, julianday(day) - ROW_NUMBER() OVER (ORDER BY day) AS grp FROM logins
+)
+SELECT MIN(day) AS start_day, MAX(day) AS end_day, COUNT(*) AS days
+FROM g GROUP BY grp;
+@why
+Three streaks: 1–3 March (3 days), 5–6 March (2), 9 March (1). The same trick finds outages, sessions and subscription periods.
+
+@q hard Pivot: units per category per month
+@from Asha (mock interviewer)
+@ordered
+One row per month (`month`), with columns `electronics`, `accessories`, `furniture` holding units sold (0 if none). Ordered by month.
+@solution
+SELECT strftime('%Y-%m', o.order_date) AS month,
+       SUM(CASE WHEN p.category = 'Electronics' THEN oi.quantity ELSE 0 END) AS electronics,
+       SUM(CASE WHEN p.category = 'Accessories' THEN oi.quantity ELSE 0 END) AS accessories,
+       SUM(CASE WHEN p.category = 'Furniture'   THEN oi.quantity ELSE 0 END) AS furniture
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p ON p.product_id = oi.product_id
+GROUP BY month
+ORDER BY month;
+@why
+The Fabric Warehouse also has a `PIVOT` operator, but `SUM(CASE …)` works everywhere and is what interviewers expect.
