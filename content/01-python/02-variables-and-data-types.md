@@ -12,6 +12,13 @@ time: 45 min
     **Analogy:** labelled jars in a kitchen. The label is the variable name, the contents are the value, and the type is what's inside (flour, sugar, water). You wouldn't pour water into a flour recipe, and Python won't add `"5"` (text) to `5` (number) for you.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 2: the till speaks in text"
+    Priya opens one raw line from a till in the Koramangala café: `"BLR-07,Cappuccino,2,180.00"`. "Everything a till sends is **text**," she says. "The `2` isn't a number yet and `180.00` isn't money yet. Before you can add up the day's sales, you have to give each value the right **type**."
+
+    Today you learn the four types you'll touch every day (`int`, `float`, `str`, `bool`), how to convert between them, and why `"2" + "2"` is `"22"` and not `4`.
+<!-- /story -->
+
 ## What is a variable?
 
 A **variable** is a name that points to a value. Think of it as a label stuck on a box.
@@ -442,6 +449,88 @@ print(7 % 3 == 1 and not False)
 `5.0` (division gives a float), `102` (joins text), `12`, `False` (empty list is falsy), `True`.
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: One order, one total <span class="tag easy">Easy</span>
+
+A till sent `qty = "2"` and `price = "180.00"` (both text). Compute the order total as a number, store it in `total`, and print `Total: 360.0`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Convert first: `int("2")` and `float("180.00")`. Multiplying two strings is an error; multiplying a string by an int repeats it.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+qty = "2"
+price = "180.00"
+total = int(qty) * float(price)
+print("Total:", total)
+assert total == 360.0
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: GST on a bill <span class="tag medium">Medium</span>
+
+A bill of `540.0` rupees needs 5% GST added. Store the GST in `gst`, the final bill in `final`, and round both to 2 decimals. Then set `is_big = True` if the final bill is at least 500, otherwise `False`, **without using `if`**.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`5%` is `0.05`. `round(x, 2)` rounds. A comparison like `final >= 500` already **is** a `bool`, so you can store it straight into a variable.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+bill = 540.0
+gst = round(bill * 0.05, 2)
+final = round(bill + gst, 2)
+is_big = final >= 500
+print(gst, final, is_big)       # 27.0 567.0 True
+assert (gst, final, is_big) == (27.0, 567.0, True)
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Split the bill into notes <span class="tag hard">Hard</span>
+
+A café's cash drawer holds `1735` rupees. Ravi from store ops wants it counted into ₹500, ₹100 and ₹10 notes (largest first), with the rest left as coins. Compute `n500`, `n100`, `n10` and `coins` using only `//` and `%`.
+
+Expected: `3 2 3 5`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`amount // 500` is how many ₹500 notes fit; `amount % 500` is what's left over. Repeat with the leftover for ₹100, then ₹10.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+amount = 1735
+n500, rest = amount // 500, amount % 500   # 3, 235
+n100, rest = rest // 100, rest % 100       # 2, 35
+n10, coins = rest // 10, rest % 10         # 3, 5
+print(n500, n100, n10, coins)
+assert (n500, n100, n10, coins) == (3, 2, 3, 5)
+assert n500 * 500 + n100 * 100 + n10 * 10 + coins == amount
+```
+
+`divmod(amount, 500)` returns both numbers at once, `(3, 235)`: a handy shortcut.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

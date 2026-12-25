@@ -14,6 +14,13 @@ A **comprehension** builds a new list, dict or set in one readable line. It repl
     **Analogy:** a cookie cutter on a conveyor belt. Each item passes by (`for x in nums`), a guard rejects bad ones (`if x > 0`), and the rest get stamped into a new shape (`x * 2`).
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 9: four lines become one"
+    Your cleaning code has lots of "make an empty list, loop, `if`, `append`" blocks. In code review Priya rewrites one of them as `[clean(o) for o in orders if o["qty"] > 0]` and says "read it out loud: *clean each order, for every order, if its quantity is positive*."
+
+    Today you learn list, dict and set **comprehensions**, and when a plain loop is still the better choice.
+<!-- /story -->
+
 ## List comprehensions
 
 ```python
@@ -313,6 +320,91 @@ result = {w: w.upper() for w in ["spark", "sql", "airflow"] if len(w) > 3}
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Prices with GST <span class="tag easy">Easy</span>
+
+`prices = [120, 180, 200]`. Build `with_gst`, each price × 1.05 rounded to 2 decimals, in one line.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`[expression for x in items]`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+prices = [120, 180, 200]
+with_gst = [round(p * 1.05, 2) for p in prices]
+assert with_gst == [126.0, 189.0, 210.0]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Menu as a lookup <span class="tag medium">Medium</span>
+
+```python
+rows = [("espresso", "120"), ("latte", "200"), ("tea", ""), ("mocha", "220")]
+```
+
+Build `menu`, a dict of Title-Case name → int price, skipping rows with an empty price. Then build `cheap`, the **set** of names under ₹200.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+A dict comprehension looks like `{k: v for ... if ...}`. Empty strings are "falsy", so `if price` skips them.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+rows = [("espresso", "120"), ("latte", "200"), ("tea", ""), ("mocha", "220")]
+menu = {name.title(): int(price) for name, price in rows if price}
+cheap = {name for name, price in menu.items() if price < 200}
+assert menu == {"Espresso": 120, "Latte": 200, "Mocha": 220}
+assert cheap == {"Espresso"}
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Flatten the basket <span class="tag hard">Hard</span>
+
+Each order holds a basket:
+
+```python
+orders = [{"id": 1, "items": ["Latte", "Muffin"]}, {"id": 2, "items": []}, {"id": 3, "items": ["Tea"]}]
+```
+
+Build `lines`, one tuple `(order_id, item)` per item, using **one** comprehension with two `for`s. Then build `labels` that maps each order id to `"empty"` or `"ok"` using a conditional expression.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Nested `for`s go in the same order as nested loops: `[(o["id"], i) for o in orders for i in o["items"]]`. A value-changing `if/else` goes at the **front**: `"ok" if o["items"] else "empty"`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+orders = [{"id": 1, "items": ["Latte", "Muffin"]}, {"id": 2, "items": []}, {"id": 3, "items": ["Tea"]}]
+lines = [(o["id"], item) for o in orders for item in o["items"]]
+labels = {o["id"]: ("ok" if o["items"] else "empty") for o in orders}
+assert lines == [(1, "Latte"), (1, "Muffin"), (3, "Tea")]
+assert labels == {1: "ok", 2: "empty", 3: "ok"}
+```
+
+Turning "one row per order" into "one row per item" is called **exploding** a list. PySpark has a function with exactly that name, `explode`.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

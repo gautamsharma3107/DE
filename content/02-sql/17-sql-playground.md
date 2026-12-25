@@ -86,6 +86,92 @@ Two joined tables both have that column. Prefix it with a table alias (`c.custom
 
 A join is missing its ON condition, or you joined on the wrong key. Check with `SELECT COUNT(*)` after each join.
 
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Boss level 1: best customer <span class="tag medium">Medium</span>
+
+**The founders:** The customer with the highest non-cancelled revenue. Return `name` and `revenue`.
+
+<div class="sqlplay" data-check="U0VMRUNUIGMubmFtZSwgU1VNKG9pLnF1YW50aXR5ICogcC51bml0X3ByaWNlKSBBUyByZXZlbnVlCkZST00gb3JkZXJzIG8KSk9JTiBjdXN0b21lcnMgYyBPTiBjLmN1c3RvbWVyX2lkID0gby5jdXN0b21lcl9pZApKT0lOIG9yZGVyX2l0ZW1zIG9pIE9OIG9pLm9yZGVyX2lkID0gby5vcmRlcl9pZApKT0lOIHByb2R1Y3RzIHAgT04gcC5wcm9kdWN0X2lkID0gb2kucHJvZHVjdF9pZApXSEVSRSBvLnN0YXR1cyA8PiAnY2FuY2VsbGVkJwpHUk9VUCBCWSBjLmN1c3RvbWVyX2lkLCBjLm5hbWUKT1JERVIgQlkgcmV2ZW51ZSBERVNDCkxJTUlUIDE7" data-id="17-sql-playground/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT c.name, SUM(oi.quantity * p.unit_price) AS revenue
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p ON p.product_id = oi.product_id
+WHERE o.status <> 'cancelled'
+GROUP BY c.customer_id, c.name
+ORDER BY revenue DESC
+LIMIT 1;
+```
+
+Returns 1 row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Boss level 2: basket pairs <span class="tag hard">Hard</span>
+
+**The founders:** Which pairs of products were bought **in the same order**? Return `product_a`, `product_b` (names, a < b alphabetically) and `orders` (how many orders had both).
+
+<div class="sqlplay" data-check="U0VMRUNUIHBhLnByb2R1Y3RfbmFtZSBBUyBwcm9kdWN0X2EsIHBiLnByb2R1Y3RfbmFtZSBBUyBwcm9kdWN0X2IsIENPVU5UKCopIEFTIG9yZGVycwpGUk9NIG9yZGVyX2l0ZW1zIGEKSk9JTiBvcmRlcl9pdGVtcyBiIE9OIGIub3JkZXJfaWQgPSBhLm9yZGVyX2lkIEFORCBiLnByb2R1Y3RfaWQgPD4gYS5wcm9kdWN0X2lkCkpPSU4gcHJvZHVjdHMgcGEgT04gcGEucHJvZHVjdF9pZCA9IGEucHJvZHVjdF9pZApKT0lOIHByb2R1Y3RzIHBiIE9OIHBiLnByb2R1Y3RfaWQgPSBiLnByb2R1Y3RfaWQKV0hFUkUgcGEucHJvZHVjdF9uYW1lIDwgcGIucHJvZHVjdF9uYW1lCkdST1VQIEJZIHBhLnByb2R1Y3RfbmFtZSwgcGIucHJvZHVjdF9uYW1lOw==" data-id="17-sql-playground/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT pa.product_name AS product_a, pb.product_name AS product_b, COUNT(*) AS orders
+FROM order_items a
+JOIN order_items b ON b.order_id = a.order_id AND b.product_id <> a.product_id
+JOIN products pa ON pa.product_id = a.product_id
+JOIN products pb ON pb.product_id = b.product_id
+WHERE pa.product_name < pb.product_name
+GROUP BY pa.product_name, pb.product_name;
+```
+
+Returns 5 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Boss level 3: share of revenue <span class="tag hard">Hard</span>
+
+**The founders:** Each `category` with its non-cancelled revenue and `pct` of total revenue (rounded to 1 decimal).
+
+<div class="sqlplay" data-check="V0lUSCBjIEFTICgKICBTRUxFQ1QgcC5jYXRlZ29yeSwgU1VNKG9pLnF1YW50aXR5ICogcC51bml0X3ByaWNlKSBBUyByZXZlbnVlCiAgRlJPTSBvcmRlcnMgbwogIEpPSU4gb3JkZXJfaXRlbXMgb2kgT04gb2kub3JkZXJfaWQgPSBvLm9yZGVyX2lkCiAgSk9JTiBwcm9kdWN0cyBwIE9OIHAucHJvZHVjdF9pZCA9IG9pLnByb2R1Y3RfaWQKICBXSEVSRSBvLnN0YXR1cyA8PiAnY2FuY2VsbGVkJwogIEdST1VQIEJZIHAuY2F0ZWdvcnkKKQpTRUxFQ1QgY2F0ZWdvcnksIHJldmVudWUsIFJPVU5EKDEwMC4wICogcmV2ZW51ZSAvIFNVTShyZXZlbnVlKSBPVkVSICgpLCAxKSBBUyBwY3QgRlJPTSBjOw==" data-id="17-sql-playground/3">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH c AS (
+  SELECT p.category, SUM(oi.quantity * p.unit_price) AS revenue
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  JOIN products p ON p.product_id = oi.product_id
+  WHERE o.status <> 'cancelled'
+  GROUP BY p.category
+)
+SELECT category, revenue, ROUND(100.0 * revenue / SUM(revenue) OVER (), 1) AS pct FROM c;
+```
+
+Returns 3 rows.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
+
 ## Recap
 
 ### Cheat card

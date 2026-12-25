@@ -34,6 +34,13 @@ We'll build a **Products API** in two steps: first with an in-memory dict (to le
 </div>
 </div>
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 48: create, read, update, delete"
+    The store-ops team wants to manage the menu themselves: add a seasonal drink, change a price, remove an item that's sold out for good. That's the four basic operations every data API needs: **C**reate, **R**ead, **U**pdate, **D**elete.
+
+    Today you build full CRUD for the menu, first in memory, then on a real database, with the right HTTP method and status code for each operation.
+<!-- /story -->
+
 ## Step 1: CRUD with an in-memory store
 
 ```python
@@ -437,6 +444,161 @@ def bulk_create(items: list[ProductCreate], session: SessionDep):
 Pydantic validates every item first; one invalid item makes the whole request a 422, which keeps the batch all-or-nothing.
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last. (Needs `pip install fastapi httpx`.)
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Add a seasonal drink <span class="tag easy">Easy</span>
+
+Write `POST /menu` that takes `{"name": "Pumpkin Latte", "price": 240}`, stores it in a dict, and returns **201**. Adding a name that already exists must return **409 Conflict**.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Check `if item.name in MENU: raise HTTPException(409, ...)` before inserting.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+class Item(BaseModel):
+    name: str
+    price: int = Field(gt=0)
+
+MENU: dict[str, int] = {"Latte": 200}
+app = FastAPI()
+
+@app.post("/menu", status_code=201)
+def add(item: Item):
+    if item.name in MENU:
+        raise HTTPException(409, f"{item.name} already exists")
+    MENU[item.name] = item.price
+    return item
+
+c = TestClient(app)
+assert c.post("/menu", json={"name": "Pumpkin Latte", "price": 240}).status_code == 201
+assert c.post("/menu", json={"name": "Latte", "price": 210}).status_code == 409
+assert MENU["Latte"] == 200
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Change a price, remove an item <span class="tag medium">Medium</span>
+
+Add `PATCH /menu/{name}` (change only the price, 404 if missing) and `DELETE /menu/{name}` (returns **204** with no body; deleting something already gone returns 404).
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+A PATCH body model can have just `price: int`. For 204 use `status_code=204` on the decorator and return `None`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+class PriceChange(BaseModel):
+    price: int = Field(gt=0)
+
+MENU = {"Latte": 200, "Tea": 60}
+app = FastAPI()
+
+def must_exist(name: str) -> None:
+    if name not in MENU:
+        raise HTTPException(404, f"{name} not found")
+
+@app.patch("/menu/{name}")
+def change_price(name: str, body: PriceChange):
+    must_exist(name)
+    MENU[name] = body.price
+    return {"name": name, "price": body.price}
+
+@app.delete("/menu/{name}", status_code=204)
+def remove(name: str):
+    must_exist(name)
+    del MENU[name]
+
+c = TestClient(app)
+assert c.patch("/menu/Latte", json={"price": 210}).json() == {"name": "Latte", "price": 210}
+assert c.patch("/menu/Mocha", json={"price": 210}).status_code == 404
+assert c.delete("/menu/Tea").status_code == 204
+assert c.delete("/menu/Tea").status_code == 404
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: CRUD on SQLite, one connection per request <span class="tag hard">Hard</span>
+
+Store the menu in SQLite instead of a dict. Use a dependency `get_db()` that opens a connection per request and closes it afterwards (a `yield` dependency). Implement `POST /menu` and `GET /menu/{name}`, and make the test use its own temporary database file.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`def get_db(): con = sqlite3.connect(DB_PATH); try: yield con; finally: con.close()`. Routes take `con = Depends(get_db)`. Use `?` placeholders, and catch `sqlite3.IntegrityError` for duplicates (409).
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import pathlib, sqlite3, tempfile
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+DB_PATH = pathlib.Path(tempfile.mkdtemp()) / "menu.db"
+with sqlite3.connect(DB_PATH) as con:
+    con.execute("CREATE TABLE menu (name TEXT PRIMARY KEY, price INTEGER NOT NULL)")
+
+class Item(BaseModel):
+    name: str
+    price: int = Field(gt=0)
+
+def get_db():
+    con = sqlite3.connect(DB_PATH)
+    try:
+        yield con
+    finally:
+        con.close()
+
+app = FastAPI()
+
+@app.post("/menu", status_code=201)
+def add(item: Item, con: sqlite3.Connection = Depends(get_db)):
+    try:
+        with con:
+            con.execute("INSERT INTO menu VALUES (?, ?)", (item.name, item.price))
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, f"{item.name} already exists")
+    return item
+
+@app.get("/menu/{name}")
+def read(name: str, con: sqlite3.Connection = Depends(get_db)):
+    row = con.execute("SELECT name, price FROM menu WHERE name = ?", (name,)).fetchone()
+    if row is None:
+        raise HTTPException(404, f"{name} not found")
+    return {"name": row[0], "price": row[1]}
+
+c = TestClient(app)
+assert c.post("/menu", json={"name": "Latte", "price": 200}).status_code == 201
+assert c.post("/menu", json={"name": "Latte", "price": 200}).status_code == 409
+assert c.get("/menu/Latte").json() == {"name": "Latte", "price": 200}
+assert c.get("/menu/Chai").status_code == 404
+```
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

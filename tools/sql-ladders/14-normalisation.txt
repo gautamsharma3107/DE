@@ -1,0 +1,95 @@
+@story The spreadsheet that broke
+Before you joined, Sales kept orders in one giant spreadsheet. **Arjun** shows you the damage:
+
+> "Anil Traders moved office, so we updated the city on some rows and forgot others. Now they're in two cities at once! Can the database stop that from happening?"
+
+Normalisation splits data so each fact lives in exactly one place. These tickets start from a flat, spreadsheet-style table (built with a CTE) and take it apart, then glue it back together with joins.
+
+@q easy Build the flat sheet
+@from Arjun (Sales)
+Rebuild the "one big sheet" from the normalised tables: `order_id`, `order_date`, customer `name`, `city`, `product_name`, `quantity`, `unit_price`.
+@solution
+SELECT o.order_id, o.order_date, c.name, c.city, p.product_name, oi.quantity, p.unit_price
+FROM orders o
+JOIN customers c    ON c.customer_id = o.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p     ON p.product_id = oi.product_id;
+@why
+This is denormalisation: handy for reading, risky for writing. Note how Anil Traders' city repeats on every row.
+
+@q easy Spot the repetition
+@from Arjun (Sales)
+In the flat sheet, how many times does each customer `name` appear? Return `name` and `rows`.
+@solution
+WITH flat AS (
+  SELECT c.name, oi.product_id
+  FROM orders o
+  JOIN customers c    ON c.customer_id = o.customer_id
+  JOIN order_items oi ON oi.order_id = o.order_id
+)
+SELECT name, COUNT(*) AS rows FROM flat GROUP BY name;
+
+@q medium Simulate the update anomaly
+@from Arjun (Sales)
+The CTE `sheet` below has a city typo on one row. Find customers that appear with **more than one** city. Return `name` and `cities` (count of distinct cities).
+@starter
+WITH sheet AS (
+  SELECT o.order_id, c.name,
+         CASE WHEN o.order_id = 110 THEN 'Navi Mumbai' ELSE c.city END AS city
+  FROM orders o JOIN customers c ON c.customer_id = o.customer_id
+)
+SELECT ...
+@solution
+WITH sheet AS (
+  SELECT o.order_id, c.name,
+         CASE WHEN o.order_id = 110 THEN 'Navi Mumbai' ELSE c.city END AS city
+  FROM orders o JOIN customers c ON c.customer_id = o.customer_id
+)
+SELECT name, COUNT(DISTINCT city) AS cities
+FROM sheet
+GROUP BY name
+HAVING COUNT(DISTINCT city) > 1;
+@why
+In a normalised design the city is stored once in `customers`, so this contradiction can't happen.
+
+@q medium Extract a dimension
+@from Asha (Data lead)
+From the flat sheet, pull out the distinct products as a little lookup: `product_name`, `unit_price`, one row each.
+@solution
+WITH flat AS (
+  SELECT p.product_name, p.unit_price
+  FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+)
+SELECT DISTINCT product_name, unit_price FROM flat;
+
+@q hard Check a functional dependency
+@from Asha (Data lead)
+In 3NF, `dept_id → dept_name` must hold. Prove it on the joined employee view: return any `dept_id` that maps to more than one `dept_name`. Return `dept_id` and the count as `names`. Here you should get no rows: the design is clean.
+@nocheck
+@solution
+SELECT e.dept_id, COUNT(DISTINCT d.dept_name) AS names
+FROM employees e JOIN departments d ON d.dept_id = e.dept_id
+GROUP BY e.dept_id
+HAVING COUNT(DISTINCT d.dept_name) > 1;
+
+@q hard Split a multi-value column (1NF)
+@from Priya (Engineering)
+The CTE holds a 1NF violation: several phone numbers in one text cell. Split it into one row per `(customer_id, phone)` with a recursive CTE.
+@starter
+WITH raw(customer_id, phones) AS (
+  VALUES (1, '98200,98201'), (2, '99100'), (3, '97300,97301,97302')
+)
+SELECT ...
+@solution
+WITH RECURSIVE raw(customer_id, phones) AS (
+  VALUES (1, '98200,98201'), (2, '99100'), (3, '97300,97301,97302')
+),
+split(customer_id, phone, rest) AS (
+  SELECT customer_id, '', phones || ',' FROM raw
+  UNION ALL
+  SELECT customer_id, SUBSTR(rest, 1, INSTR(rest, ',') - 1), SUBSTR(rest, INSTR(rest, ',') + 1)
+  FROM split WHERE rest <> ''
+)
+SELECT customer_id, phone FROM split WHERE phone <> '';
+@why
+In the Fabric Warehouse this is one line: `CROSS APPLY STRING_SPLIT(phones, ',')`. In Spark: `explode(split(phones, ','))`.

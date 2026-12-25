@@ -1,0 +1,70 @@
+@story Leaderboards for the Monday meeting
+Every Monday ShopKart's founders look at "top" lists. **Arjun** from Sales messages you:
+
+> "Can you give me our priciest products, newest customers and the biggest line items? Sorted, please, and only the top few. The founders don't scroll."
+
+Sorting and cutting a list short is `ORDER BY` plus `LIMIT` (in the Fabric Warehouse: `TOP`).
+
+@q easy Price list, cheapest first
+@from Arjun (Sales)
+@ordered
+Show `product_name` and `unit_price`, cheapest first.
+@solution
+SELECT product_name, unit_price FROM products ORDER BY unit_price;
+
+@q easy Three priciest products
+@from Arjun (Sales)
+@ordered
+The 3 most expensive products, most expensive first.
+@solution
+SELECT product_name, unit_price FROM products ORDER BY unit_price DESC LIMIT 3;
+
+@q easy Newest customer
+@from Arjun (Sales)
+@ordered
+Who signed up most recently? Return just that one customer's `name` and `signup_date`.
+@solution
+SELECT name, signup_date FROM customers ORDER BY signup_date DESC LIMIT 1;
+
+@q medium By department, then salary
+@from Neha (HR)
+@ordered
+List `dept_id`, `first_name`, `salary` sorted by `dept_id` ascending and, inside each department, by salary highest first, then `first_name` A–Z for equal salaries. Leave out the employee with no department.
+@solution
+SELECT dept_id, first_name, salary FROM employees
+WHERE dept_id IS NOT NULL
+ORDER BY dept_id, salary DESC, first_name;
+
+@q medium Biggest line items
+@from Finance
+@ordered
+The 5 order lines (`order_items`) with the highest `quantity`. Break ties by `order_id` then `product_id`, both ascending.
+@solution
+SELECT * FROM order_items
+ORDER BY quantity DESC, order_id, product_id
+LIMIT 5;
+@why
+Without a tie-breaker, "top 5" can change between runs. Always make the sort unique.
+
+@q medium Page two
+@from Priya (Engineering)
+@ordered
+The website shows customers 3 per page, ordered by `customer_id`. Return page 2 (customers 4, 5, 6).
+@solution
+SELECT * FROM customers ORDER BY customer_id LIMIT 3 OFFSET 3;
+
+@q hard Second most expensive
+@from Arjun (Sales)
+Return the `product_name` of the second most expensive product.
+@solution
+SELECT product_name FROM products ORDER BY unit_price DESC LIMIT 1 OFFSET 1;
+
+@q hard Cities A to Z, unknown last
+@from Arjun (Sales)
+@ordered
+List customer `name` and `city` sorted by city A–Z, with the customer who has no city at the **end**, then by name.
+@solution
+SELECT name, city FROM customers
+ORDER BY city IS NULL, city, name;
+@why
+`city IS NULL` is 0 for real cities and 1 for NULL, so NULLs sort last. Many databases also accept `NULLS LAST`.

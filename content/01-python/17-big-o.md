@@ -14,6 +14,13 @@ time: 40 min
     **Analogy:** finding a friend's name. O(1) = you know their seat number. O(n) = you walk past every seat. O(n²) = for every person, you compare them with every other person. O(log n) = an alphabetical phone book you keep opening in the middle.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 27: the job that got slower every month"
+    Bean & Byte is growing fast: 40 stores became 120. The duplicate-order check that took 2 seconds in January now takes **3 hours**. The code didn't change; only the amount of data did.
+
+    Priya draws two lines on the whiteboard, one straight and one curving sharply upward. "This is the difference between **O(n)** and **O(n²)**. From today, for every piece of code, ask: *if the data grows 10×, how much slower does this get?*" Welcome to the DSA half of the section, where every lesson starts from a real Bean & Byte problem.
+<!-- /story -->
+
 ## Big-O: how does the work grow?
 
 Big-O describes how the number of steps grows as the input size `n` grows. We ignore constants and keep the biggest term.
@@ -262,6 +269,118 @@ result = [c for c in customers if c in ids] # O(1) each -> O(n) total
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Name the Big-O <span class="tag easy">Easy</span>
+
+Give the Big-O of each snippet (n = number of orders): (a) `orders[0]`, (b) `sum(orders)`, (c) a loop over orders with another loop over orders inside, (d) `x in set_of_orders`, (e) `sorted(orders)`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Ask "how many times does the work repeat as n grows?" A single pass is n; a pass inside a pass is n × n. Sorting is the famous n log n.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+answers = {"a": "O(1)", "b": "O(n)", "c": "O(n^2)", "d": "O(1) average", "e": "O(n log n)"}
+assert answers["c"] == "O(n^2)"
+```
+
+(a) indexing jumps straight to the slot; (b) touches each item once; (c) n × n pairs; (d) a set uses hashing, so membership is constant time on average; (e) good comparison sorts can't beat n log n.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Fix the 3-hour duplicate check <span class="tag medium">Medium</span>
+
+This finds order IDs that appear more than once. Explain why it's O(n²), then rewrite it in O(n).
+
+```text
+def dupes(ids):
+    out = []
+    for i in range(len(ids)):
+        for j in range(i + 1, len(ids)):
+            if ids[i] == ids[j] and ids[i] not in out:
+                out.append(ids[i])
+    return out
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+One pass with a `seen` set: if the id is already in `seen`, it's a duplicate. Set lookups are O(1).
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def dupes_fast(ids):
+    seen, out = set(), set()
+    for x in ids:
+        if x in seen:
+            out.add(x)
+        seen.add(x)
+    return sorted(out)
+
+assert dupes_fast(["o1", "o2", "o1", "o3", "o2", "o1"]) == ["o1", "o2"]
+```
+
+The original compares every pair: about n²/2 comparisons (and `not in out` adds another scan). For 1 million orders that's 500 billion steps. The set version does 1 million.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Measure it, don't guess <span class="tag hard">Hard</span>
+
+Time the slow and fast duplicate finders on 1,000 and 2,000 IDs. Show that doubling n roughly **quadruples** the slow one's time but only **doubles** the fast one's.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Use `time.perf_counter()` before and after. Compute the ratio `t(2000) / t(1000)` for each version. Expect about 4 for O(n²) and about 2 for O(n), with some noise.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import time
+
+def slow(ids):
+    return [ids[i] for i in range(len(ids)) for j in range(i + 1, len(ids)) if ids[i] == ids[j]]
+
+def fast(ids):
+    seen, out = set(), []
+    for x in ids:
+        if x in seen:
+            out.append(x)
+        seen.add(x)
+    return out
+
+def timed(fn, n, reps=3):
+    ids = [f"o{i % (n // 2)}" for i in range(n)]
+    best = float("inf")
+    for _ in range(reps):
+        t = time.perf_counter(); fn(ids); best = min(best, time.perf_counter() - t)
+    return best
+
+slow_ratio = timed(slow, 2000) / timed(slow, 1000)
+fast_ratio = timed(fast, 20000) / timed(fast, 10000)
+print(f"slow x{slow_ratio:.1f}, fast x{fast_ratio:.1f}")
+assert slow_ratio > 2.8          # ~4 (quadratic)
+assert fast_ratio < 3.0          # ~2 (linear)
+```
+
+Big-O is about the **shape** of growth. Measuring two sizes and comparing the ratio is a quick way to check your analysis on real code.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

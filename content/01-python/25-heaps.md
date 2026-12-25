@@ -29,6 +29,13 @@ It's stored as a list shaped like a complete binary tree where every parent ≤ 
 <div class="dg-cap">No pointers needed: the children of index <code>i</code> live at <code>2i + 1</code> and <code>2i + 2</code>, and its parent at <code>(i − 1) // 2</code>. The only rule: every parent ≤ its children. Siblings can be in any order, so a heap is <b>not</b> fully sorted.</div>
 </div>
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 35: always serve the most urgent first"
+    The kitchen display must always show the **most urgent** order on top: online orders with the nearest pickup time first, even though orders arrive in a random sequence. Re-sorting the whole list after every new order is wasteful.
+
+    A **heap** keeps the smallest (or most urgent) item at the top, and adding or removing costs only O(log n). Python's `heapq` gives you one for free. Today: priority queues, top-K, and merging sorted streams.
+<!-- /story -->
+
 ## heapq: Python's min-heap
 
 ```python
@@ -280,6 +287,110 @@ for _ in range(int(input())):
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Next order to make <span class="tag easy">Easy</span>
+
+Orders arrive as `(pickup_minute, order)`: `[(30, "Latte"), (5, "Tea"), (18, "Mocha")]`. Push them into a heap, then pop them all in urgency order.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`heapq.heappush(heap, item)` and `heapq.heappop(heap)`. Tuples are compared by their first item.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import heapq
+
+heap = []
+for item in [(30, "Latte"), (5, "Tea"), (18, "Mocha")]:
+    heapq.heappush(heap, item)
+order = [heapq.heappop(heap)[1] for _ in range(len(heap))]
+assert order == ["Tea", "Mocha", "Latte"]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Top 3 stores without sorting everything <span class="tag medium">Medium</span>
+
+With 10,000 stores you only need the 3 best. Keep a **min-heap of size 3**: push each store, and pop the smallest whenever the heap grows past 3. Compare your result to `heapq.nlargest`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+The heap's top (`heap[0]`) is the weakest of your current top 3, which is exactly the one to kick out. Cost: O(n log k) instead of O(n log n).
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import heapq, random
+
+sales = {f"S{i:04d}": random.randint(0, 100_000) for i in range(10_000)}
+heap = []
+for store, amount in sales.items():
+    heapq.heappush(heap, (amount, store))
+    if len(heap) > 3:
+        heapq.heappop(heap)
+top3 = sorted(heap, reverse=True)
+assert [a for a, _ in top3] == [a for a, _ in heapq.nlargest(3, ((a, s) for s, a in sales.items()))]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Merge three cities' sorted logs <span class="tag hard">Hard</span>
+
+Each city writes its own log sorted by time. Produce one combined log sorted by time **without** joining and re-sorting everything. Use a heap that holds one "next item" per city.
+
+```python
+blr = [(1, "BLR"), (4, "BLR"), (9, "BLR")]
+pun = [(2, "PUN"), (3, "PUN")]
+mum = [(5, "MUM"), (8, "MUM")]
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Push `(time, city_index, position)` for the first item of each list. Pop the smallest, output it, and push the next item from **the same** list. `heapq.merge` does this for you; write it yourself once.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import heapq
+
+def k_way_merge(lists):
+    heap = [(lst[0], i, 0) for i, lst in enumerate(lists) if lst]
+    heapq.heapify(heap)
+    out = []
+    while heap:
+        item, i, pos = heapq.heappop(heap)
+        out.append(item)
+        if pos + 1 < len(lists[i]):
+            heapq.heappush(heap, (lists[i][pos + 1], i, pos + 1))
+    return out
+
+blr = [(1, "BLR"), (4, "BLR"), (9, "BLR")]
+pun = [(2, "PUN"), (3, "PUN")]
+mum = [(5, "MUM"), (8, "MUM")]
+merged = k_way_merge([blr, pun, mum])
+assert [t for t, _ in merged] == [1, 2, 3, 4, 5, 8, 9]
+assert merged == list(heapq.merge(blr, pun, mum))
+```
+
+The heap never holds more than one item per city, so this works even when each log is a huge file read line by line. That's how "external sort" merges sorted chunks that don't fit in memory.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

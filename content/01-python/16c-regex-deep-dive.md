@@ -18,6 +18,13 @@ In data engineering you reach for regex when cleaning messy columns (phone numbe
 
 The Python-for-DE lesson gave a short taste. This lesson builds the skill properly, one piece at a time.
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 24: the free-text feedback box"
+    The loyalty app has a "Tell us more" box. Marketing wants every **order ID** (`ORD-` + 6 digits), **phone number** and **email** people mention, pulled out of 20,000 free-text comments, and phone numbers masked before analysts see them.
+
+    String methods can't describe "ORD, a dash, then exactly six digits". **Regular expressions** can. Today: patterns, groups, `findall`, `sub` and named groups.
+<!-- /story -->
+
 ## Always use raw strings: r"..."
 
 ```python
@@ -520,6 +527,114 @@ dict(re.findall(r"(\w+)=([\w.-]+)", line))
 Two groups → `findall` returns `(key, value)` tuples, and `dict()` turns a list of pairs into a dict.
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Find order IDs <span class="tag easy">Easy</span>
+
+From `"Order ORD-104233 was cold, ORD-99 too. Also ORD-555120!"` extract every valid order ID (exactly 6 digits): `["ORD-104233", "ORD-555120"]`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`\d{6}` is exactly six digits. Add `\b` (word boundary) at the end so `ORD-1234567` wouldn't match its first 6 digits.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import re
+
+text = "Order ORD-104233 was cold, ORD-99 too. Also ORD-555120!"
+ids = re.findall(r"\bORD-\d{6}\b", text)
+assert ids == ["ORD-104233", "ORD-555120"]
+assert re.findall(r"\bORD-\d{6}\b", "ORD-1234567") == []
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Mask phone numbers <span class="tag medium">Medium</span>
+
+Replace every 10-digit phone number in a comment with `XXXXXX` + its last 4 digits. `"Call me on 9820011111 or 9820033333"` → `"Call me on XXXXXX1111 or XXXXXX3333"`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Capture the last 4 digits in a group: `\b\d{6}(\d{4})\b`, and refer to it in the replacement as `\1`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import re
+
+def mask(text: str) -> str:
+    return re.sub(r"\b\d{6}(\d{4})\b", r"XXXXXX\1", text)
+
+assert mask("Call me on 9820011111 or 9820033333") == "Call me on XXXXXX1111 or XXXXXX3333"
+assert mask("Order 12345 is fine") == "Order 12345 is fine"
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Parse the POS log line <span class="tag hard">Hard</span>
+
+Turn each log line into a dict using **named groups**, and skip lines that don't match:
+
+```python
+logs = [
+    "2026-12-24 08:15:02 [BLR-07] SALE ORD-104233 amount=180.00",
+    "2026-12-24 08:15:09 [PUN-01] REFUND ORD-104199 amount=60.50",
+    "garbage line",
+]
+```
+
+Expected first dict: `{"date": "2026-12-24", "store": "BLR-07", "kind": "SALE", "order": "ORD-104233", "amount": 180.0}`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`(?P<name>...)` names a group, and `m.groupdict()` returns them all. Square brackets are special in regex, so escape them: `\[`. Use `re.compile` once outside the loop.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import re
+
+LINE = re.compile(
+    r"(?P<date>\d{4}-\d{2}-\d{2}) \S+ "
+    r"\[(?P<store>[A-Z]{3}-\d{2})\] "
+    r"(?P<kind>SALE|REFUND) "
+    r"(?P<order>ORD-\d{6}) "
+    r"amount=(?P<amount>\d+\.\d{2})"
+)
+
+logs = [
+    "2026-12-24 08:15:02 [BLR-07] SALE ORD-104233 amount=180.00",
+    "2026-12-24 08:15:09 [PUN-01] REFUND ORD-104199 amount=60.50",
+    "garbage line",
+]
+parsed = []
+for line in logs:
+    m = LINE.match(line)
+    if m:
+        row = m.groupdict()
+        row["amount"] = float(row["amount"])
+        parsed.append(row)
+
+assert parsed[0] == {"date": "2026-12-24", "store": "BLR-07", "kind": "SALE", "order": "ORD-104233", "amount": 180.0}
+assert len(parsed) == 2 and parsed[1]["kind"] == "REFUND"
+```
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

@@ -54,6 +54,13 @@ Every pattern below is shown the same way: **the signals** that tell you to use 
 
 ---
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 40: the same nine shapes, again and again"
+    After a month of interviews, you notice something: the questions change, but the **shapes** repeat. "Count things" is a hash map. "Something about a sorted list from both ends" is two pointers. "The best stretch of N days" is a sliding window.
+
+    Today you learn the nine linear patterns that cover most array and string problems, each with the clue in the question that gives it away.
+<!-- /story -->
+
 ## Pattern 1: Hash map counting / lookup
 
 <div class="split" markdown="1">
@@ -664,6 +671,102 @@ def insert(intervals: list[list[int]], new: list[int]) -> list[list[int]]:
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. **Name the pattern before you code.** Open the hint if you're stuck, and the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Two receipts that match the refund <span class="tag easy">Easy</span>
+
+A customer was refunded ₹430 for two items but nobody wrote down which. The item prices are **sorted**: `[60, 120, 150, 200, 230, 310]`. Return the pair of prices that sums to 430, using O(1) extra memory.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Pattern: **two pointers** (sorted + pair + no extra memory). Start at both ends; if the sum is too small move the left pointer right, if too big move the right pointer left.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def pair_sum(prices, target):
+    i, j = 0, len(prices) - 1
+    while i < j:
+        s = prices[i] + prices[j]
+        if s == target:
+            return prices[i], prices[j]
+        if s < target:
+            i += 1
+        else:
+            j -= 1
+    return None
+
+assert pair_sum([60, 120, 150, 200, 230, 310], 430) == (120, 310)
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Longest stretch with no repeated item <span class="tag medium">Medium</span>
+
+A customer's order history: `["Latte", "Tea", "Mocha", "Tea", "Cookie", "Latte", "Muffin"]`. Find the length of the longest run of **consecutive** orders with no item repeated. (LeetCode 3 in disguise; answer 5: Mocha, Tea, Cookie, Latte, Muffin.)
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Pattern: **variable sliding window** ("longest stretch" + "no repeats"). Keep `last_seen[item] = index`. When an item repeats inside the window, jump the left edge to just after its last position.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def longest_unique(orders):
+    last_seen, left, best = {}, 0, 0
+    for right, item in enumerate(orders):
+        if item in last_seen and last_seen[item] >= left:
+            left = last_seen[item] + 1
+        last_seen[item] = right
+        best = max(best, right - left + 1)
+    return best
+
+assert longest_unique(["Latte", "Tea", "Mocha", "Tea", "Cookie", "Latte", "Muffin"]) == 5
+assert longest_unique([]) == 0
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Merge the maintenance windows <span class="tag hard">Hard</span>
+
+Three teams booked database maintenance windows (hours): `[(1, 3), (8, 10), (2, 6), (15, 18), (17, 20)]`. Merge overlapping windows, then report the total hours the database is down.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Pattern: **merge intervals**. Sort by start; if a window starts before the last merged one ends, extend that one's end with `max`; otherwise start a new merged window.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def merge(windows):
+    merged = []
+    for start, end in sorted(windows):
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return [tuple(w) for w in merged]
+
+m = merge([(1, 3), (8, 10), (2, 6), (15, 18), (17, 20)])
+assert m == [(1, 6), (8, 10), (15, 20)]
+assert sum(e - s for s, e in m) == 12
+```
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

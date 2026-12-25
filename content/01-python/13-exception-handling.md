@@ -14,6 +14,13 @@ Pipelines meet bad data, network timeouts and missing files every day. **Excepti
     **Analogy:** a safety net under a trapeze. `try` is the trick, `except` is the net that catches a fall, `finally` is the crew who tidy up the ring whether the trick worked or not.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 18: one bad row killed the whole night"
+    At 2 AM the nightly job crashed with `ValueError: could not convert string to float: 'N/A'`. One till in Delhi had sent `N/A` as a price, and because of that single row, **none** of the 40 stores' data was loaded. Meera's dashboard was empty all morning.
+
+    Priya's rule: "A pipeline should **catch** bad rows, **set them aside** with a reason, and keep going, and only stop for problems that make the whole run wrong." Today: `try/except/else/finally`, raising your own errors, and custom exception classes.
+<!-- /story -->
+
 ## try / except
 
 ```python
@@ -323,6 +330,121 @@ print(failures)  # 2
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: A safe converter <span class="tag easy">Easy</span>
+
+Write `to_price(text)` that returns a float, or `None` if the text can't be converted. `to_price("180.5")` → `180.5`, `to_price("N/A")` → `None`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Wrap `float(text)` in `try`, and catch only `ValueError`, not everything.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def to_price(text: str) -> float | None:
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+assert to_price("180.5") == 180.5
+assert to_price("N/A") is None
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Good rows in, bad rows aside <span class="tag medium">Medium</span>
+
+```python
+rows = [("BLR-07", "200"), ("DEL-12", "N/A"), ("PUN-01", "60"), ("MUM-03", "")]
+```
+
+Build `good` (list of `(store, float)`) and `rejects` (list of `(store, reason)` where reason is the error message), so one bad row never stops the loop.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Put `try/except ValueError as e` **inside** the loop. `str(e)` is the reason. The `else:` block of a try runs only when no error happened, which is a tidy place to append to `good`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+rows = [("BLR-07", "200"), ("DEL-12", "N/A"), ("PUN-01", "60"), ("MUM-03", "")]
+good, rejects = [], []
+for store, price in rows:
+    try:
+        value = float(price)
+    except ValueError as e:
+        rejects.append((store, str(e)))
+    else:
+        good.append((store, value))
+
+assert good == [("BLR-07", 200.0), ("PUN-01", 60.0)]
+assert [s for s, _ in rejects] == ["DEL-12", "MUM-03"]
+print(rejects)
+```
+
+A rejects list (often written to a "quarantine" table) is standard practice: the run succeeds, and someone can fix the bad rows later.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Stop the run when too much is bad <span class="tag hard">Hard</span>
+
+A few bad rows are normal; 50% bad rows means something upstream broke. Create a custom exception `TooManyRejects(Exception)`, and write `load(rows, max_bad_ratio=0.2)` that returns the good rows, but **raises** `TooManyRejects` with a helpful message if the share of bad rows is above the limit. Use `finally` to always record the number of rows processed in a dict `stats["seen"]`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Reuse Mission 2's loop, then compare `len(bad) / len(rows)` with the limit and `raise TooManyRejects(f"...")`. Code in `finally:` runs whether the function returns or raises.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+class TooManyRejects(Exception):
+    """Raised when the share of bad rows says the source itself is broken."""
+
+stats = {}
+
+def load(rows, max_bad_ratio: float = 0.2):
+    good, bad = [], []
+    try:
+        for store, price in rows:
+            try:
+                good.append((store, float(price)))
+            except ValueError:
+                bad.append(store)
+        ratio = len(bad) / len(rows) if rows else 0
+        if ratio > max_bad_ratio:
+            raise TooManyRejects(f"{len(bad)}/{len(rows)} rows bad ({ratio:.0%}), limit {max_bad_ratio:.0%}")
+        return good
+    finally:
+        stats["seen"] = len(rows)
+
+ok = load([("A", "1"), ("B", "2"), ("C", "3"), ("D", "4"), ("E", "x")])
+assert len(ok) == 4 and stats["seen"] == 5
+try:
+    load([("A", "1"), ("B", "x")])
+    assert False
+except TooManyRejects as e:
+    print("Run stopped:", e)
+assert stats["seen"] == 2          # finally still ran
+```
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

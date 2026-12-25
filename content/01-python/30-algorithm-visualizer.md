@@ -21,6 +21,11 @@ Every animation from the DSA lessons in one place, for quick revision. Each one 
     2. Reset, and **predict** each step out loud before pressing ▶|.
     3. Then write the code from memory and compare with the lesson.
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 44: watch it, don't just read it"
+    Before your interview, Priya gives one last tip: "If you can't explain an algorithm by drawing it, you don't know it yet." This page is your playground: every animation from the DSA lessons in one place. Pick one, press Play, and try to say out loud what happens **before** each step does.
+<!-- /story -->
+
 ## Sorting
 
 <div class="viz" data-viz="bubble-sort"></div>

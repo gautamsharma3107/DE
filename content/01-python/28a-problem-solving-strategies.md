@@ -26,6 +26,13 @@ The next two lessons give you the **patterns** (the tools), and the one after th
 <div class="dg-cap">Beginners jump straight to code. Strong problem solvers spend the first third of their time understanding and planning, and the code then almost writes itself.</div>
 </div>
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 39: staring at a blank editor"
+    Bean & Byte is hiring a second data engineer, and Arjun asks you to sit in on the coding interviews. The candidate who got the offer wasn't the fastest typist. She **restated the problem**, tried a tiny example by hand, said the slow solution out loud first, and only then improved it.
+
+    Priya: "That's a method, and you can learn it." Today: a repeatable way to attack any problem you've never seen, from understanding it to testing your answer.
+<!-- /story -->
+
 ## The 6-step method (U-M-P-I-R-E)
 
 Use the same six steps for every problem: LeetCode, HackerRank, an interview, or a real pipeline bug at work.
@@ -405,6 +412,110 @@ def product_except_self(nums: list[int]) -> list[int]:
 O(n) time, O(1) extra space (the output doesn't count).
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. For each one, **write the steps down first** (restate, example, brute force, improve, test), then code. Open the hint if you're stuck, and the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Restate, then solve <span class="tag easy">Easy</span>
+
+Meera asks: "Which day this week had sales closest to our ₹50,000 target?" `week = {"Mon": 41000, "Tue": 52500, "Wed": 49000, "Thu": 61000, "Fri": 47500}`. Restate it as a precise question, then solve it. Ties go to the earlier day.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Restated: "return the key whose value has the smallest **absolute difference** from 50,000". `min(..., key=...)` keeps the first item among ties.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+week = {"Mon": 41000, "Tue": 52500, "Wed": 49000, "Thu": 61000, "Fri": 47500}
+closest = min(week, key=lambda day: abs(week[day] - 50000))
+assert closest == "Wed"
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Brute force first, then improve <span class="tag medium">Medium</span>
+
+"Find the longest run of consecutive days where sales went **up** every day." `sales = [5, 6, 3, 4, 7, 9, 2, 8]` → the run `3, 4, 7, 9` has length 4. Write the O(n²) brute force (try every start), then an O(n) version, and check they agree on random data.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Brute force: for each start, walk forward while it keeps rising. Improvement: one pass with a counter that grows while `sales[i] > sales[i-1]` and resets to 1 otherwise.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import random
+
+def longest_rise_brute(s):
+    best = 0
+    for i in range(len(s)):
+        j = i
+        while j + 1 < len(s) and s[j + 1] > s[j]:
+            j += 1
+        best = max(best, j - i + 1)
+    return best
+
+def longest_rise(s):
+    if not s:
+        return 0
+    best = run = 1
+    for i in range(1, len(s)):
+        run = run + 1 if s[i] > s[i - 1] else 1
+        best = max(best, run)
+    return best
+
+assert longest_rise([5, 6, 3, 4, 7, 9, 2, 8]) == 4
+for _ in range(200):                                   # test against the brute force
+    data = [random.randint(0, 9) for _ in range(random.randint(0, 15))]
+    assert longest_rise(data) == longest_rise_brute(data)
+```
+
+Keeping the brute force around as a **checker** for the fast version is one of the most useful habits you can build.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Edge cases first <span class="tag hard">Hard</span>
+
+Write `split_bill(total, people)` that splits a bill in **paise** so the shares differ by at most 1 paisa and add up exactly to the total (e.g. ₹100.00 among 3 → `[3334, 3333, 3333]`). Before coding, list the edge cases: 0 people, 1 person, total of 0, total smaller than people.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Work in integers (paise) to avoid float rounding. `base, extra = divmod(total, people)`: the first `extra` people pay `base + 1`. Decide what 0 people should do: raising `ValueError` is clearer than returning `[]`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def split_bill(total_paise: int, people: int) -> list[int]:
+    if people <= 0:
+        raise ValueError("need at least one person")
+    base, extra = divmod(total_paise, people)
+    return [base + 1] * extra + [base] * (people - extra)
+
+assert split_bill(10000, 3) == [3334, 3333, 3333]
+assert split_bill(10000, 1) == [10000]
+assert split_bill(0, 4) == [0, 0, 0, 0]
+assert split_bill(2, 3) == [1, 1, 0]
+assert sum(split_bill(99999, 7)) == 99999
+try:
+    split_bill(100, 0); assert False
+except ValueError:
+    pass
+```
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

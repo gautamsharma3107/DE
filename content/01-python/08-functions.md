@@ -14,6 +14,13 @@ A **function** is a named, reusable block of code. Instead of copying the same 1
     **Analogy:** a coffee machine. You put in beans and water (arguments), press the button (call), and get coffee (return value). You don't need to know how it works inside each time, and what happens inside the machine stays inside the machine.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 10: the same 6 lines, copied 4 times"
+    Your loader has the same "clean the item name, convert the price, add GST" code copied in four places. Then Meera reports a bug, and you fix it in three of the four. Priya: "That's why we write **functions**. One name, one place to fix."
+
+    Today you learn to define functions, pass arguments, return values (including several at once), and write a docstring so the next engineer knows what it does.
+<!-- /story -->
+
 ## Defining and calling
 
 ```python
@@ -434,6 +441,106 @@ def pipeline(value, *steps):
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: `add_gst` with a default rate <span class="tag easy">Easy</span>
+
+Write `add_gst(amount, rate=0.05)` that returns the amount with tax, rounded to 2 decimals. `add_gst(200)` → `210.0`, `add_gst(200, 0.18)` → `236.0`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+A default value in the `def` line is used when the caller leaves that argument out.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def add_gst(amount: float, rate: float = 0.05) -> float:
+    """Return amount plus GST, rounded to paise."""
+    return round(amount * (1 + rate), 2)
+
+assert add_gst(200) == 210.0
+assert add_gst(200, 0.18) == 236.0
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Daily summary in one call <span class="tag medium">Medium</span>
+
+Write `summarise(bills)` that returns **three** values: count, total and average (2 decimals). For an empty list return `(0, 0, 0.0)` instead of crashing.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`return a, b, c` returns a tuple; the caller can unpack it with `n, t, avg = summarise(...)`. Guard the empty case first, because dividing by zero raises an error.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def summarise(bills: list[float]) -> tuple[int, float, float]:
+    if not bills:
+        return 0, 0, 0.0
+    total = sum(bills)
+    return len(bills), total, round(total / len(bills), 2)
+
+n, t, avg = summarise([180, 240, 90])
+assert (n, t, avg) == (3, 510, 170.0)
+assert summarise([]) == (0, 0, 0.0)
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Refactor the copy-paste <span class="tag hard">Hard</span>
+
+Turn this copy-pasted block into one function `clean_order(raw)` and apply it to all rows:
+
+```text
+item = raw1["item"].strip().title(); qty = int(raw1["qty"]); amount = round(qty * float(raw1["price"]) * 1.05, 2)
+item = raw2["item"].strip().title(); qty = int(raw2["qty"]); amount = round(qty * float(raw2["price"]) * 1.05, 2)
+...
+```
+
+It should return a dict `{"item", "qty", "amount"}` and **reuse** `add_gst` from Mission 1 instead of repeating `* 1.05`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Functions can call other functions. Build the dict at the end and return it. Then a list comprehension applies it to every row.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def add_gst(amount: float, rate: float = 0.05) -> float:
+    return round(amount * (1 + rate), 2)
+
+def clean_order(raw: dict) -> dict:
+    """Turn one raw till row (all strings) into a typed, taxed order."""
+    qty = int(raw["qty"])
+    return {
+        "item": raw["item"].strip().title(),
+        "qty": qty,
+        "amount": add_gst(qty * float(raw["price"])),
+    }
+
+raw_rows = [{"item": " latte", "qty": "2", "price": "200"}, {"item": "TEA ", "qty": "1", "price": "60"}]
+clean = [clean_order(r) for r in raw_rows]
+assert clean == [{"item": "Latte", "qty": 2, "amount": 420.0}, {"item": "Tea", "qty": 1, "amount": 63.0}]
+```
+
+Now a GST change is a one-line fix, and `clean_order` can be unit-tested on its own (lesson 16e).
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

@@ -14,6 +14,13 @@ This lesson gathers the everyday tools that show up in real DE work: dates, rege
     **Analogy:** a toolbox tour on your first day at a workshop: what each tool is for and when to grab it. You'll learn each one properly at its own bench.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 21: the first real pipeline"
+    Three weeks in, Arjun gives you the real ticket: **"Every morning at 6, pull yesterday's loyalty sign-ups from the app's API, clean them, and load them into the database."**
+
+    This lesson is your toolbox for that ticket: dates for "yesterday", `requests` for the API, `sqlite3` for the database, regex for cleaning phone numbers, a first look at pandas, and pytest to prove it works. You'll use every one of them again in the section's final project.
+<!-- /story -->
+
 ## Dates and times
 
 ```python
@@ -400,6 +407,126 @@ print(f"wrote {len(rows)} users")
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: "Yesterday", for any day <span class="tag easy">Easy</span>
+
+Write `yesterday(today)` that takes a `date` and returns the previous day as `"YYYY-MM-DD"`. It must handle 1 March in a leap year and 1 January.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`today - timedelta(days=1)` handles month and year boundaries for you; `.isoformat()` gives the string.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from datetime import date, timedelta
+
+def yesterday(today: date) -> str:
+    return (today - timedelta(days=1)).isoformat()
+
+assert yesterday(date(2028, 3, 1)) == "2028-02-29"
+assert yesterday(date(2027, 1, 1)) == "2026-12-31"
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Load sign-ups into SQLite, safely <span class="tag medium">Medium</span>
+
+Create an in-memory SQLite table `signups(member_id TEXT PRIMARY KEY, phone TEXT)`. Insert the rows below with **one** `executemany` and **parameter placeholders** (never f-strings in SQL). Running the load twice must not duplicate rows.
+
+```python
+rows = [("m1", "98200 11111"), ("m2", "98200-22222")]
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`INSERT OR REPLACE INTO signups VALUES (?, ?)` makes the load **idempotent**: re-running it updates rather than duplicates. `?` placeholders also protect you from SQL injection.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import sqlite3
+
+rows = [("m1", "98200 11111"), ("m2", "98200-22222")]
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE signups (member_id TEXT PRIMARY KEY, phone TEXT)")
+for _ in range(2):                                  # run the load twice
+    with con:                                       # commits, or rolls back on error
+        con.executemany("INSERT OR REPLACE INTO signups VALUES (?, ?)", rows)
+assert con.execute("SELECT COUNT(*) FROM signups").fetchone()[0] == 2
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Clean phones, then load: a mini E-T-L <span class="tag hard">Hard</span>
+
+Write `extract()` (returns the raw API payload below), `transform(payload)` (keep only digits of the phone, drop rows whose phone doesn't end up as exactly 10 digits, lower-case the email) and `load(con, rows)`. Run all three and check what landed.
+
+```python
+payload = {"data": [
+    {"id": "m1", "phone": "+91 98200-11111", "email": "Asha@Mail.com"},
+    {"id": "m2", "phone": "12345", "email": "x@y.com"},
+    {"id": "m3", "phone": "(982) 003-3333", "email": "RAVI@mail.com"},
+]}
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`re.sub(r"\D", "", phone)` deletes every non-digit. `+91 98200-11111` becomes 12 digits, so keep the **last 10** when the number starts with `91` and has 12 digits.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import re, sqlite3
+
+def extract() -> dict:
+    return {"data": [
+        {"id": "m1", "phone": "+91 98200-11111", "email": "Asha@Mail.com"},
+        {"id": "m2", "phone": "12345", "email": "x@y.com"},
+        {"id": "m3", "phone": "(982) 003-3333", "email": "RAVI@mail.com"},
+    ]}
+
+def transform(payload: dict) -> list[tuple]:
+    out = []
+    for r in payload["data"]:
+        digits = re.sub(r"\D", "", r["phone"])
+        if len(digits) == 12 and digits.startswith("91"):
+            digits = digits[2:]
+        if len(digits) == 10:
+            out.append((r["id"], digits, r["email"].lower()))
+    return out
+
+def load(con, rows) -> None:
+    con.execute("CREATE TABLE IF NOT EXISTS members (id TEXT PRIMARY KEY, phone TEXT, email TEXT)")
+    with con:
+        con.executemany("INSERT OR REPLACE INTO members VALUES (?, ?, ?)", rows)
+
+con = sqlite3.connect(":memory:")
+load(con, transform(extract()))
+assert con.execute("SELECT * FROM members ORDER BY id").fetchall() == [
+    ("m1", "9820011111", "asha@mail.com"),
+    ("m3", "9820033333", "ravi@mail.com"),
+]
+```
+
+Three small functions are easy to test one by one: give `transform` a fake payload and check the output, without needing the real API or database.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

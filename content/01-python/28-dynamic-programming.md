@@ -14,6 +14,13 @@ time: 75 min
     **Analogy:** someone asks "what's 1+1+1+1+1+1+1+1?" You count: 8. They add "+1". You don't recount; you say 9, because you remembered 8. That remembering is DP.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 38: the combo that greedy got wrong"
+    Marketing's new combo builder picks items to fill a ₹500 budget with the **most loyalty points**. The greedy rule "take the item with the most points first" gave a worse combo than one a customer found by hand.
+
+    Priya: "When choices affect each other, you have to consider them all, but you can **remember** answers to sub-problems so you never solve the same one twice." That's **dynamic programming**. Today: memoisation, tables, and the classic shapes: climbing stairs, coin change, knapsack and edit distance.
+<!-- /story -->
+
 ## When to use DP
 
 1. The problem asks for a **count** ("how many ways"), a **min/max** ("cheapest", "longest"), or **yes/no** ("is it possible").
@@ -340,6 +347,111 @@ def get_ways(n: int, coins: list[int]) -> int:
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Ways to stack the cup tower <span class="tag easy">Easy</span>
+
+A display tower is built from blocks of height 1 or 2. How many different ways can you build a tower of height `n`? `ways(4) == 5`. Make `ways(80)` instant with memoisation.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+The last block is a 1 or a 2, so `ways(n) = ways(n-1) + ways(n-2)`. Add `@functools.cache` so each `n` is computed once.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from functools import cache
+
+@cache
+def ways(n: int) -> int:
+    if n <= 1:
+        return 1
+    return ways(n - 1) + ways(n - 2)
+
+assert ways(4) == 5
+assert ways(80) == 37889062373143906
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Fewest vouchers <span class="tag medium">Medium</span>
+
+Vouchers come in values `[1, 3, 4]` (hundreds of rupees). What's the fewest vouchers that add up to exactly 6? Greedy says 3 (4+1+1); find the true answer, 2, with a bottom-up table. Return `-1` if it's impossible.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`best[a]` = fewest vouchers for amount `a`. `best[0] = 0`; for each amount, try every voucher `v ≤ a`: `best[a] = min(best[a], best[a - v] + 1)`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def fewest(values: list[int], amount: int) -> int:
+    INF = float("inf")
+    best = [0] + [INF] * amount
+    for a in range(1, amount + 1):
+        for v in values:
+            if v <= a and best[a - v] + 1 < best[a]:
+                best[a] = best[a - v] + 1
+    return best[amount] if best[amount] != INF else -1
+
+assert fewest([1, 3, 4], 6) == 2
+assert fewest([5], 3) == -1
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: The best combo under ₹500 (0/1 knapsack) <span class="tag hard">Hard</span>
+
+Each item can be picked at most once:
+
+```python
+items = [("Latte", 200, 30), ("Sandwich", 250, 40), ("Muffin", 150, 25), ("Cold Brew", 300, 45)]
+# (name, price, points)
+```
+
+Find the maximum points with a budget of ₹500, **and** which items give it.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Prices are multiples of 50, so work in units of 50 (budget = 10). Use a 1-D table `best[b]` and loop the budget **downwards** for each item so each item is used at most once. To recover the items, also store the chosen list per budget.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def best_combo(items, budget):
+    unit = 50
+    cap = budget // unit
+    best = [(0, [])] * (cap + 1)                 # (points, items) for each budget
+    for name, price, points in items:
+        w = price // unit
+        for b in range(cap, w - 1, -1):          # downwards = each item once
+            cand = best[b - w][0] + points
+            if cand > best[b][0]:
+                best[b] = (cand, best[b - w][1] + [name])
+    return best[cap]
+
+items = [("Latte", 200, 30), ("Sandwich", 250, 40), ("Muffin", 150, 25), ("Cold Brew", 300, 45)]
+points, chosen = best_combo(items, 500)
+assert points == 75 and sorted(chosen) == ["Cold Brew", "Latte"]
+```
+
+Greedy by points per rupee grabs the Muffin (0.167 points/₹), then the Sandwich (0.16), and is stuck at 65 points with ₹100 unused. DP checks every budget level and finds Latte + Cold Brew = 75 points, spending exactly ₹500.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

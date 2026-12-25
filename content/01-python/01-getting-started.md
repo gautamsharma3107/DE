@@ -12,6 +12,15 @@ time: 30 min
     **Analogy:** a recipe. You follow step 1, then step 2, then step 3. If a step is written wrong ("add 2 cups of flour" with a typo), the cook stops and tells you which step confused them. Python does the same: it stops and prints an error that names the line.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 1: your first morning as a data engineer"
+    Meet **Bean & Byte**, a chain of 40 coffee shops in Pune, Bengaluru, Mumbai and Delhi. Every till sends a line of data each time someone buys a coffee. You have just joined as the **junior data engineer**.
+
+    Your mentor **Priya** (senior data engineer) shows you the problem on day one: the analyst **Meera** opens a spreadsheet of yesterday's sales every morning and copies numbers into a report by hand. It takes her two hours, and on Mondays she gets it wrong. "By the end of this course," Priya says, "a Python script does that in two seconds, and you'll be the one who wrote it."
+
+    Every lesson in this section is one step of that job. Today's step is the smallest one: get Python running and make it say something.
+<!-- /story -->
+
 ## Why Python for data engineering?
 
 Python is the most-used language in data engineering. You will use it to:
@@ -321,6 +330,109 @@ if 5 > 3:
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: The welcome banner <span class="tag easy">Easy</span>
+
+Priya wants every pipeline script to start by printing a banner, so the logs are easy to scan. Print exactly these three lines:
+
+```text
+==============================
+Bean & Byte daily sales loader
+==============================
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`print()` prints one line. A string times a number repeats it: `"=" * 30` is thirty `=` signs.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+line = "=" * 30
+print(line)
+print("Bean & Byte daily sales loader")
+print(line)
+assert len(line) == 30
+```
+
+Storing the line in a variable means you can change its length in one place.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Fix Meera's broken script <span class="tag medium">Medium</span>
+
+Meera tried to write her first script and got errors. Find and fix the **three** mistakes:
+
+```text
+print("Store count:" 40)
+if 40 > 30:
+print("Big chain!")
+Print("done")
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Read each error's **last line**. Look for a missing comma between two things you print, a line that should be indented under the `if`, and a capital letter Python doesn't recognise.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+print("Store count:", 40)   # 1. comma between the two values
+if 40 > 30:
+    print("Big chain!")     # 2. the body of the if must be indented
+print("done")               # 3. Python is case-sensitive: print, not Print
+```
+
+The three errors are a `SyntaxError`, an `IndentationError` and a `NameError`. You will meet all three again, so it pays to recognise them now.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: The 2-hour job, in numbers <span class="tag hard">Hard</span>
+
+Meera spends 2 hours a day on her manual report, 5 days a week. Write a script that prints how many **hours per year** (52 weeks) she spends on it, and how many **full 8-hour working days** that is. Expected output:
+
+```text
+Hours per year: 520
+Working days per year: 65.0
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Do the maths in steps: hours per week first (`2 * 5`), then per year. `/` always gives a decimal answer in Python, which is why the second line ends in `.0`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+hours_per_day = 2
+days_per_week = 5
+weeks_per_year = 52
+
+hours_per_year = hours_per_day * days_per_week * weeks_per_year
+print("Hours per year:", hours_per_year)
+print("Working days per year:", hours_per_year / 8)
+
+assert hours_per_year == 520
+assert hours_per_year / 8 == 65.0
+```
+
+That's 65 working days, three whole months of a person's time, which is exactly why companies hire data engineers to automate this.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

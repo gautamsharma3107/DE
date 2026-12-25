@@ -1,0 +1,58 @@
+@story The phone list
+**Neha Kapoor** from HR pings you on your first morning:
+
+> "Hi! I'm making a contact sheet for the new office. Can you pull names and emails for me? And Arjun in Sales wants a price list. Nothing fancy, just the right columns."
+
+Picking the right columns, renaming them and computing new ones is exactly what `SELECT` does. Every ticket below is a real ShopKart request.
+
+@q easy Contact sheet
+@from Neha (HR)
+Return each employee's `first_name`, `last_name` and `email`.
+@solution
+SELECT first_name, last_name, email FROM employees;
+
+@q easy Price list
+@from Arjun (Sales)
+Show `product_name` and `unit_price`, but call the columns `item` and `price`.
+@solution
+SELECT product_name AS item, unit_price AS price FROM products;
+
+@q easy Which cities?
+@from Arjun (Sales)
+Which cities do our customers come from? Each city once.
+@solution
+SELECT DISTINCT city FROM customers;
+@why
+`DISTINCT` keeps one copy of each value, and the missing city (`NULL`) counts as one value too.
+
+@q medium Monthly pay
+@from Neha (HR)
+Show `first_name`, `salary` and the monthly salary as `monthly`. Divide by `12.0`, not `12`: in SQLite, whole number ÷ whole number drops the decimals.
+@solution
+SELECT first_name, salary, salary / 12.0 AS monthly FROM employees;
+
+@q medium Price with GST
+@from Arjun (Sales)
+Show `product_name`, `unit_price` and the price including 18% GST as `price_with_gst`.
+@solution
+SELECT product_name, unit_price, unit_price * 1.18 AS price_with_gst FROM products;
+
+@q medium Full names
+@from Neha (HR)
+Return one column `full_name` like `Priya Nair` (first name, a space, last name). In SQLite you glue text with `||`.
+@solution
+SELECT first_name || ' ' || last_name AS full_name FROM employees;
+
+@q hard Segment by city pairs
+@from Arjun (Sales)
+List each distinct combination of `segment` and `city` from customers.
+@solution
+SELECT DISTINCT segment, city FROM customers;
+@why
+`DISTINCT` works on the whole row: two rows are duplicates only if *every* selected column matches.
+
+@q hard Line value sheet
+@from Asha (Data lead)
+From `order_items`, show `order_id`, `product_id`, `quantity` and a constant column `source` with the text `'shopkart_app'`. Data engineers add columns like this to tag where data came from.
+@solution
+SELECT order_id, product_id, quantity, 'shopkart_app' AS source FROM order_items;

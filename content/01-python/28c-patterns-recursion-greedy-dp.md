@@ -39,6 +39,13 @@ time: 60 min
 
 ---
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 41: when one pass isn't enough"
+    Some problems can't be solved by walking a list once. "List every way to…" needs **backtracking**. "Fewest steps through the city grid" needs **BFS**. "Best total, where choices affect each other" needs **DP**, and sometimes a simple **greedy** rule is provably enough.
+
+    Today you learn the six branching patterns and the question-words that point to each.
+<!-- /story -->
+
 ## Pattern 10: Recursion (the foundation)
 
 <div class="split" markdown="1">
@@ -554,6 +561,116 @@ def can_complete_circuit(gas: list[int], cost: list[int]) -> int:
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. **Name the pattern before you code.** Open the hint if you're stuck, and the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Every topping combination <span class="tag easy">Easy</span>
+
+A latte can have any subset of `["vanilla", "caramel", "oat"]` (including none). List every subset. How many are there for n toppings?
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Pattern: **backtracking / subsets** ("list every…"). For each topping you either take it or skip it, so there are 2ⁿ subsets.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def subsets(items):
+    out = []
+    def go(i, chosen):
+        if i == len(items):
+            out.append(list(chosen)); return
+        go(i + 1, chosen)                     # skip items[i]
+        chosen.append(items[i])
+        go(i + 1, chosen)                     # take items[i]
+        chosen.pop()
+    go(0, [])
+    return out
+
+result = subsets(["vanilla", "caramel", "oat"])
+assert len(result) == 2 ** 3
+assert [] in result and ["vanilla", "caramel", "oat"] in result
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: The delivery rider's grid <span class="tag medium">Medium</span>
+
+The city is a grid: `.` is road, `#` is blocked. Find the fewest moves (up/down/left/right) from `S` to `D`, or `-1`.
+
+```python
+grid = ["S.#.",
+        "..#.",
+        "...D"]
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Pattern: **BFS on a grid** ("fewest moves", every move costs the same). Queue `(row, col, dist)` and a `seen` set.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from collections import deque
+
+def fewest_moves(grid):
+    rows, cols = len(grid), len(grid[0])
+    start = next((r, c) for r in range(rows) for c in range(cols) if grid[r][c] == "S")
+    queue, seen = deque([(*start, 0)]), {start}
+    while queue:
+        r, c, d = queue.popleft()
+        if grid[r][c] == "D":
+            return d
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] != "#" and (nr, nc) not in seen:
+                seen.add((nr, nc))
+                queue.append((nr, nc, d + 1))
+    return -1
+
+assert fewest_moves(["S.#.", "..#.", "...D"]) == 5
+assert fewest_moves(["S#D"]) == -1
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Don't open two neighbouring pop-ups <span class="tag hard">Hard</span>
+
+Bean & Byte can run weekend pop-up stalls along one street. Expected profit per spot: `[40, 70, 30, 50, 90, 20]`. Two **neighbouring** spots can't both open (they'd steal each other's customers). Find the best total. (House Robber, LeetCode 198.)
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Pattern: **DP** ("best total" + choices that block each other; greedy "take the biggest" fails). At each spot: `best = max(skip_it, take_it) = max(prev, prev2 + profit)`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def best_popups(profits):
+    prev2, prev = 0, 0          # best up to i-2, best up to i-1
+    for p in profits:
+        prev2, prev = prev, max(prev, prev2 + p)
+    return prev
+
+assert best_popups([40, 70, 30, 50, 90, 20]) == 160      # spots 1, 3, 5 (40 + 30 + 90) or spots 2 and 5 (70 + 90)
+assert best_popups([]) == 0
+```
+
+Greedy "open the most profitable spot first" takes 90, then 70, then must skip 40 and 30 (neighbours) and ends at 160 too here, but on `[50, 60, 50]` greedy picks 60 (total 60) while DP picks 50 + 50 = 100.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

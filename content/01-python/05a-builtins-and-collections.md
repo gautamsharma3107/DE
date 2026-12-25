@@ -16,6 +16,13 @@ Python ships with about 70 **built-in functions** that are always available, no 
 
 Knowing these well is the difference between writing 12 lines of loops and writing one clear line. Interviewers notice.
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 7: Priya's toolbox"
+    You proudly show Priya 15 lines that count how many of each item was sold. She replies with one: `Counter(items).most_common(3)`. "Python ships with a toolbox," she says. "Learn what's in it, and half your loops disappear."
+
+    Today: `zip`, `enumerate`, `sorted` with a key, `any`/`all`, unpacking, and the `collections` module (`Counter`, `defaultdict`, `deque`, `namedtuple`).
+<!-- /story -->
+
 ## The built-ins you will use every day
 
 <div class="dg">
@@ -642,6 +649,97 @@ print(*c.values())
 Counter is a dict, so it keeps first-appearance order.
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: The top-3 board <span class="tag easy">Easy</span>
+
+`items = ["Latte", "Espresso", "Latte", "Mocha", "Latte", "Espresso", "Tea"]`. Build `top2`, a list of the two best sellers with counts: `[("Latte", 3), ("Espresso", 2)]`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`from collections import Counter`, then `.most_common(n)`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from collections import Counter
+
+items = ["Latte", "Espresso", "Latte", "Mocha", "Latte", "Espresso", "Tea"]
+top2 = Counter(items).most_common(2)
+assert top2 == [("Latte", 3), ("Espresso", 2)]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Orders grouped by store <span class="tag medium">Medium</span>
+
+From `orders = [("BLR", "o1"), ("PUN", "o2"), ("BLR", "o3"), ("DEL", "o4"), ("PUN", "o5")]`, build `by_store`, a dict of lists: `{"BLR": ["o1", "o3"], "PUN": ["o2", "o5"], "DEL": ["o4"]}`, without any `if key in dict` check.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`defaultdict(list)` creates an empty list the first time you touch a new key, so `by_store[store].append(oid)` just works.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from collections import defaultdict
+
+orders = [("BLR", "o1"), ("PUN", "o2"), ("BLR", "o3"), ("DEL", "o4"), ("PUN", "o5")]
+by_store = defaultdict(list)
+for store, oid in orders:
+    by_store[store].append(oid)
+assert dict(by_store) == {"BLR": ["o1", "o3"], "PUN": ["o2", "o5"], "DEL": ["o4"]}
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Last 3 temperatures per machine <span class="tag hard">Hard</span>
+
+Each espresso machine sends temperature readings. Ops only wants the **last 3** per machine, and an alert if **all** of a machine's last 3 are above 96 °C.
+
+```python
+readings = [("M1", 94), ("M2", 97), ("M1", 97), ("M2", 98), ("M1", 98), ("M2", 99), ("M1", 99)]
+```
+
+Build `last3` (machine → list of its last 3 readings) and `alerts` (a sorted list of machines to alert on). Expected: `last3 == {"M1": [97, 98, 99], "M2": [97, 98, 99]}`, `alerts == ["M1", "M2"]`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+A `deque(maxlen=3)` throws away the oldest item automatically when a 4th arrives. Combine it with `defaultdict(lambda: deque(maxlen=3))`, then use `all(...)`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from collections import defaultdict, deque
+
+readings = [("M1", 94), ("M2", 97), ("M1", 97), ("M2", 98), ("M1", 98), ("M2", 99), ("M1", 99)]
+window = defaultdict(lambda: deque(maxlen=3))
+for machine, temp in readings:
+    window[machine].append(temp)
+
+last3 = {m: list(q) for m, q in window.items()}
+alerts = sorted(m for m, q in window.items() if len(q) == 3 and all(t > 96 for t in q))
+assert last3 == {"M1": [97, 98, 99], "M2": [97, 98, 99]}
+assert alerts == ["M1", "M2"]
+```
+
+This is a tiny **sliding window**, the same idea streaming systems like Kafka consumers use for "last N events" alerts.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

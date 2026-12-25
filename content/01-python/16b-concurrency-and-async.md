@@ -14,6 +14,13 @@ You need 200 pages from a paginated API. Each call takes ~1 second. One after an
     **Analogy:** one chef with three pots. Instead of staring at pot 1 until it boils, the chef puts it on, starts pot 2, chops for pot 3, and comes back when each one needs attention. One chef, three dishes in the time of about one.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 23: 40 stores, 40 slow API calls"
+    The new job calls the POS vendor's API once per store. Each call takes about 1 second, almost all of it **waiting** for the network. 40 stores × 1 second = 40 seconds, and next year there will be 120 stores.
+
+    Priya: "While you wait for store 1, you could already be asking for store 2." Today you learn threads, processes and `asyncio`, and the rule for choosing: **waiting** (I/O-bound) → threads or async; **calculating** (CPU-bound) → processes.
+<!-- /story -->
+
 ## First, name the bottleneck
 
 - **I/O-bound** — waiting on network, disk or a database. The CPU is idle. *This is 90% of data engineering:* API calls, file reads, DB queries.
@@ -256,6 +263,117 @@ A teammate parallelised a JSON-parsing job (pure CPU) with 8 threads and got *ze
 Threads: the GIL lets only one thread execute Python bytecode at a time, and CPU-bound code never waits, so it never releases the GIL — 8 threads take turns on one core (plus switching overhead). Processes: each has its own interpreter and GIL, so 8 cores genuinely run in parallel; ~6× rather than 8× because of process startup, pickling data in/out, and shared memory bandwidth.
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last. (The "API" is faked with `sleep`, so the solutions run anywhere.)
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Threads for slow calls <span class="tag easy">Easy</span>
+
+`fetch(store)` sleeps 0.2 s and returns `(store, 100)`. Fetch 5 stores with a `ThreadPoolExecutor` so the whole thing takes well under 1 second, and keep results in the same order as the input.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`pool.map(fetch, stores)` runs calls in parallel threads and returns results **in input order**.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+def fetch(store):
+    time.sleep(0.2)            # pretend network wait
+    return store, 100
+
+stores = ["BLR-07", "PUN-01", "DEL-12", "MUM-03", "HYD-02"]
+start = time.perf_counter()
+with ThreadPoolExecutor(max_workers=5) as pool:
+    results = list(pool.map(fetch, stores))
+elapsed = time.perf_counter() - start
+assert [s for s, _ in results] == stores
+assert elapsed < 0.6, elapsed
+print(f"5 calls in {elapsed:.2f}s instead of ~1.0s")
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: The same with asyncio <span class="tag medium">Medium</span>
+
+Rewrite Mission 1 with `async def fetch` and `asyncio.gather`. Then limit it so **at most 2** calls run at the same time (the vendor's rate limit), and check that the run takes about 3 rounds.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Use `await asyncio.sleep(...)`, never `time.sleep`, inside async code. An `asyncio.Semaphore(2)` used as `async with sem:` lets only 2 tasks inside at once.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import asyncio, time
+
+async def fetch(store, sem):
+    async with sem:
+        await asyncio.sleep(0.1)
+        return store, 100
+
+async def main(stores):
+    sem = asyncio.Semaphore(2)
+    return await asyncio.gather(*(fetch(s, sem) for s in stores))
+
+stores = ["BLR-07", "PUN-01", "DEL-12", "MUM-03", "HYD-02"]
+start = time.perf_counter()
+results = asyncio.run(main(stores))
+elapsed = time.perf_counter() - start
+assert [s for s, _ in results] == stores
+assert 0.25 < elapsed < 0.5, elapsed        # 5 calls, 2 at a time = 3 rounds of 0.1s
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: One failing store must not sink the batch <span class="tag hard">Hard</span>
+
+Store `DEL-12`'s API raises `ConnectionError`. Using `asyncio.gather(..., return_exceptions=True)`, collect `ok` (store → value) and `failed` (list of store codes) so the other stores still load.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+With `return_exceptions=True`, an exception is **returned** in the result list instead of raised. Check each result with `isinstance(r, Exception)` and zip it back to its store.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import asyncio
+
+async def fetch(store):
+    await asyncio.sleep(0.01)
+    if store == "DEL-12":
+        raise ConnectionError("vendor timeout")
+    return 100
+
+async def main(stores):
+    return await asyncio.gather(*(fetch(s) for s in stores), return_exceptions=True)
+
+stores = ["BLR-07", "DEL-12", "PUN-01"]
+results = asyncio.run(main(stores))
+ok = {s: r for s, r in zip(stores, results) if not isinstance(r, Exception)}
+failed = [s for s, r in zip(stores, results) if isinstance(r, Exception)]
+assert ok == {"BLR-07": 100, "PUN-01": 100}
+assert failed == ["DEL-12"]
+```
+
+Without `return_exceptions=True`, the first error is raised from `gather` and you lose the results of the calls that worked.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

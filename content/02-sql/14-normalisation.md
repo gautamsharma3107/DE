@@ -14,6 +14,15 @@ time: 50 min
 **By the end you can:** spot the update/insert/delete anomalies, normalise a table to 1NF, 2NF and 3NF, and explain when denormalising is the right call.
 </div>
 
+<!-- story:start -->
+!!! example "🎫 The spreadsheet that broke"
+    Before you joined, Sales kept orders in one giant spreadsheet. **Arjun** shows you the damage:
+
+    > "Anil Traders moved office, so we updated the city on some rows and forgot others. Now they're in two cities at once! Can the database stop that from happening?"
+
+    Normalisation splits data so each fact lives in exactly one place. These tickets start from a flat, spreadsheet-style table (built with a CTE) and take it apart, then glue it back together with joins.
+<!-- story:end -->
+
 ## The problem: one big messy table
 
 Imagine orders stored in a single spreadsheet-like table:
@@ -273,6 +282,164 @@ enrolments(student_id FK, course_id FK, grade)  PK = (student_id, course_id)
 (a) OLTP: normalised, fast small writes. (b) OLAP: denormalised star schema in a warehouse/lakehouse, optimised for big reads.
 </details>
 </div>
+
+<!-- ladder:start -->
+## Practice ladder: ShopKart tickets
+
+Real requests from your teammates at **ShopKart**, the online store whose data lives in the practice database. They climb from 🟢 easy to 🔴 hard. Write your query in the editor and press **Run**: boxes marked *Auto-checked* compare your result with the expected answer and tell you what is off. Your solved tickets are saved in this browser.
+
+<div class="ladder" markdown="1">
+
+<div class="q" markdown="1">
+#### 1. Build the flat sheet <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** Rebuild the "one big sheet" from the normalised tables: `order_id`, `order_date`, customer `name`, `city`, `product_name`, `quantity`, `unit_price`.
+
+<div class="sqlplay" data-check="U0VMRUNUIG8ub3JkZXJfaWQsIG8ub3JkZXJfZGF0ZSwgYy5uYW1lLCBjLmNpdHksIHAucHJvZHVjdF9uYW1lLCBvaS5xdWFudGl0eSwgcC51bml0X3ByaWNlCkZST00gb3JkZXJzIG8KSk9JTiBjdXN0b21lcnMgYyAgICBPTiBjLmN1c3RvbWVyX2lkID0gby5jdXN0b21lcl9pZApKT0lOIG9yZGVyX2l0ZW1zIG9pIE9OIG9pLm9yZGVyX2lkID0gby5vcmRlcl9pZApKT0lOIHByb2R1Y3RzIHAgICAgIE9OIHAucHJvZHVjdF9pZCA9IG9pLnByb2R1Y3RfaWQ7" data-id="14-normalisation/1">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT o.order_id, o.order_date, c.name, c.city, p.product_name, oi.quantity, p.unit_price
+FROM orders o
+JOIN customers c    ON c.customer_id = o.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p     ON p.product_id = oi.product_id;
+```
+
+Returns 18 rows. This is denormalisation: handy for reading, risky for writing. Note how Anil Traders' city repeats on every row.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Spot the repetition <span class="tag easy">Easy</span>
+
+**Arjun (Sales):** In the flat sheet, how many times does each customer `name` appear? Return `name` and `rows`.
+
+<div class="sqlplay" data-check="V0lUSCBmbGF0IEFTICgKICBTRUxFQ1QgYy5uYW1lLCBvaS5wcm9kdWN0X2lkCiAgRlJPTSBvcmRlcnMgbwogIEpPSU4gY3VzdG9tZXJzIGMgICAgT04gYy5jdXN0b21lcl9pZCA9IG8uY3VzdG9tZXJfaWQKICBKT0lOIG9yZGVyX2l0ZW1zIG9pIE9OIG9pLm9yZGVyX2lkID0gby5vcmRlcl9pZAopClNFTEVDVCBuYW1lLCBDT1VOVCgqKSBBUyByb3dzIEZST00gZmxhdCBHUk9VUCBCWSBuYW1lOw==" data-id="14-normalisation/2">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH flat AS (
+  SELECT c.name, oi.product_id
+  FROM orders o
+  JOIN customers c    ON c.customer_id = o.customer_id
+  JOIN order_items oi ON oi.order_id = o.order_id
+)
+SELECT name, COUNT(*) AS rows FROM flat GROUP BY name;
+```
+
+Returns 7 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Simulate the update anomaly <span class="tag medium">Medium</span>
+
+**Arjun (Sales):** The CTE `sheet` below has a city typo on one row. Find customers that appear with **more than one** city. Return `name` and `cities` (count of distinct cities).
+
+<div class="sqlplay" data-check="V0lUSCBzaGVldCBBUyAoCiAgU0VMRUNUIG8ub3JkZXJfaWQsIGMubmFtZSwKICAgICAgICAgQ0FTRSBXSEVOIG8ub3JkZXJfaWQgPSAxMTAgVEhFTiAnTmF2aSBNdW1iYWknIEVMU0UgYy5jaXR5IEVORCBBUyBjaXR5CiAgRlJPTSBvcmRlcnMgbyBKT0lOIGN1c3RvbWVycyBjIE9OIGMuY3VzdG9tZXJfaWQgPSBvLmN1c3RvbWVyX2lkCikKU0VMRUNUIG5hbWUsIENPVU5UKERJU1RJTkNUIGNpdHkpIEFTIGNpdGllcwpGUk9NIHNoZWV0CkdST1VQIEJZIG5hbWUKSEFWSU5HIENPVU5UKERJU1RJTkNUIGNpdHkpID4gMTs=" data-id="14-normalisation/3">WITH sheet AS (
+  SELECT o.order_id, c.name,
+         CASE WHEN o.order_id = 110 THEN 'Navi Mumbai' ELSE c.city END AS city
+  FROM orders o JOIN customers c ON c.customer_id = o.customer_id
+)
+SELECT ...</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH sheet AS (
+  SELECT o.order_id, c.name,
+         CASE WHEN o.order_id = 110 THEN 'Navi Mumbai' ELSE c.city END AS city
+  FROM orders o JOIN customers c ON c.customer_id = o.customer_id
+)
+SELECT name, COUNT(DISTINCT city) AS cities
+FROM sheet
+GROUP BY name
+HAVING COUNT(DISTINCT city) > 1;
+```
+
+Returns 1 row. In a normalised design the city is stored once in `customers`, so this contradiction can't happen.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 4. Extract a dimension <span class="tag medium">Medium</span>
+
+**Asha (Data lead):** From the flat sheet, pull out the distinct products as a little lookup: `product_name`, `unit_price`, one row each.
+
+<div class="sqlplay" data-check="V0lUSCBmbGF0IEFTICgKICBTRUxFQ1QgcC5wcm9kdWN0X25hbWUsIHAudW5pdF9wcmljZQogIEZST00gb3JkZXJfaXRlbXMgb2kgSk9JTiBwcm9kdWN0cyBwIE9OIHAucHJvZHVjdF9pZCA9IG9pLnByb2R1Y3RfaWQKKQpTRUxFQ1QgRElTVElOQ1QgcHJvZHVjdF9uYW1lLCB1bml0X3ByaWNlIEZST00gZmxhdDs=" data-id="14-normalisation/4">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH flat AS (
+  SELECT p.product_name, p.unit_price
+  FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+)
+SELECT DISTINCT product_name, unit_price FROM flat;
+```
+
+Returns 5 rows.
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 5. Check a functional dependency <span class="tag hard">Hard</span>
+
+**Asha (Data lead):** In 3NF, `dept_id → dept_name` must hold. Prove it on the joined employee view: return any `dept_id` that maps to more than one `dept_name`. Return `dept_id` and the count as `names`. Here you should get no rows: the design is clean.
+
+<div class="sqlplay">SELECT </div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+SELECT e.dept_id, COUNT(DISTINCT d.dept_name) AS names
+FROM employees e JOIN departments d ON d.dept_id = e.dept_id
+GROUP BY e.dept_id
+HAVING COUNT(DISTINCT d.dept_name) > 1;
+```
+
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 6. Split a multi-value column (1NF) <span class="tag hard">Hard</span>
+
+**Priya (Engineering):** The CTE holds a 1NF violation: several phone numbers in one text cell. Split it into one row per `(customer_id, phone)` with a recursive CTE.
+
+<div class="sqlplay" data-check="V0lUSCBSRUNVUlNJVkUgcmF3KGN1c3RvbWVyX2lkLCBwaG9uZXMpIEFTICgKICBWQUxVRVMgKDEsICc5ODIwMCw5ODIwMScpLCAoMiwgJzk5MTAwJyksICgzLCAnOTczMDAsOTczMDEsOTczMDInKQopLApzcGxpdChjdXN0b21lcl9pZCwgcGhvbmUsIHJlc3QpIEFTICgKICBTRUxFQ1QgY3VzdG9tZXJfaWQsICcnLCBwaG9uZXMgfHwgJywnIEZST00gcmF3CiAgVU5JT04gQUxMCiAgU0VMRUNUIGN1c3RvbWVyX2lkLCBTVUJTVFIocmVzdCwgMSwgSU5TVFIocmVzdCwgJywnKSAtIDEpLCBTVUJTVFIocmVzdCwgSU5TVFIocmVzdCwgJywnKSArIDEpCiAgRlJPTSBzcGxpdCBXSEVSRSByZXN0IDw+ICcnCikKU0VMRUNUIGN1c3RvbWVyX2lkLCBwaG9uZSBGUk9NIHNwbGl0IFdIRVJFIHBob25lIDw+ICcnOw==" data-id="14-normalisation/6">WITH raw(customer_id, phones) AS (
+  VALUES (1, '98200,98201'), (2, '99100'), (3, '97300,97301,97302')
+)
+SELECT ...</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```sql
+WITH RECURSIVE raw(customer_id, phones) AS (
+  VALUES (1, '98200,98201'), (2, '99100'), (3, '97300,97301,97302')
+),
+split(customer_id, phone, rest) AS (
+  SELECT customer_id, '', phones || ',' FROM raw
+  UNION ALL
+  SELECT customer_id, SUBSTR(rest, 1, INSTR(rest, ',') - 1), SUBSTR(rest, INSTR(rest, ',') + 1)
+  FROM split WHERE rest <> ''
+)
+SELECT customer_id, phone FROM split WHERE phone <> '';
+```
+
+Returns 6 rows. In the Fabric Warehouse this is one line: `CROSS APPLY STRING_SPLIT(phones, ',')`. In Spark: `explode(split(phones, ','))`.
+
+</details>
+</div>
+
+</div>
+<!-- ladder:end -->
 
 ## Recap
 

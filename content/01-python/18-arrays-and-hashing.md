@@ -12,6 +12,13 @@ time: 75 min
     **Analogy:** an array is a row of numbered lockers; a hash table is a receptionist who knows instantly which locker your name is in.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 28: \"which two items add up to the voucher?\""
+    Marketing runs a promo: "Spend exactly ₹350 on two items and get a free cookie." They want to know, for each store's menu, which pair of items hits ₹350. Checking every pair is O(n²); with a **hash map** of "price → item I've already seen" it's one pass.
+
+    Arrays and hash maps solve a huge share of interview questions and real pipeline problems: counting, deduplicating, joining and lookups. Today you learn their costs and the patterns built on them: hashing, prefix sums, two pointers and sliding windows.
+<!-- /story -->
+
 ## Arrays (Python lists)
 
 An **array** stores items next to each other in memory, so reading `arr[i]` is O(1). Python's `list` is a dynamic array: it grows automatically.
@@ -380,6 +387,100 @@ def longest_consecutive(nums: list[int]) -> int:
 O(n): each number is visited at most twice.
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: The ₹350 voucher pair <span class="tag easy">Easy</span>
+
+`menu = [("Tea", 60), ("Latte", 200), ("Muffin", 150), ("Mocha", 220)]`. Return the first pair of item names whose prices add to 350, in one pass: `("Latte", "Muffin")`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+This is Two Sum. Keep a dict `price → name` of items seen so far; for each item, check whether `350 - price` is already in it.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def voucher_pair(menu, target=350):
+    seen = {}
+    for name, price in menu:
+        if target - price in seen:
+            return seen[target - price], name
+        seen[price] = name
+    return None
+
+menu = [("Tea", 60), ("Latte", 200), ("Muffin", 150), ("Mocha", 220)]
+assert voucher_pair(menu) == ("Latte", "Muffin")
+assert voucher_pair(menu, 1000) is None
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Sales between any two hours, instantly <span class="tag medium">Medium</span>
+
+`hourly = [5, 12, 30, 22, 8, 15]` is sales per hour (index = hour since opening). Meera asks many questions like "total from hour 1 to hour 3 inclusive?". Build a prefix-sum list once, then answer each question in O(1) with `range_sum(i, j)`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`prefix[k]` = sum of the first k hours, with `prefix[0] = 0`. Then the sum from i to j is `prefix[j + 1] - prefix[i]`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from itertools import accumulate
+
+hourly = [5, 12, 30, 22, 8, 15]
+prefix = [0, *accumulate(hourly)]          # [0, 5, 17, 47, 69, 77, 92]
+
+def range_sum(i: int, j: int) -> int:
+    return prefix[j + 1] - prefix[i]
+
+assert range_sum(1, 3) == 12 + 30 + 22
+assert range_sum(0, 5) == sum(hourly)
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: The busiest 3-hour window <span class="tag hard">Hard</span>
+
+Ops wants to schedule an extra barista for the busiest **3 consecutive hours**. Return the start hour and the total, using a sliding window in O(n). For `hourly` above: start 1, total 64.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Sum the first 3 hours. Then slide: add the hour entering the window, subtract the one leaving. Track the best.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def busiest_window(hourly: list[int], k: int) -> tuple[int, int]:
+    window = sum(hourly[:k])
+    best, best_start = window, 0
+    for right in range(k, len(hourly)):
+        window += hourly[right] - hourly[right - k]
+        if window > best:
+            best, best_start = window, right - k + 1
+    return best_start, best
+
+assert busiest_window([5, 12, 30, 22, 8, 15], 3) == (1, 64)
+assert busiest_window([1, 1, 9], 1) == (2, 9)
+```
+
+Streaming systems compute exactly this ("tumbling" and "sliding" windows) on live data. You'll meet it again in the Streaming section.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

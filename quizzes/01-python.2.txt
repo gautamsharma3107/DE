@@ -41,6 +41,13 @@ Q: Why create a custom exception like `class DataQualityError(Exception)`?
 - Custom exceptions can't be caught by mistake, so they always crash the program
 = Specific exception names make logs and handling clearer.
 
+Q: One till sent `N/A` as a price. What's the best behaviour for a nightly load of 40 stores?
+- Let the error crash the whole job so someone notices
+- Wrap the whole loop in one `try` and skip the rest of the file
++ Catch the error per row, set the row aside with a reason, keep going, and fail only if too many rows are bad
+- Replace every bad price with 0 and carry on silently
+= A `try/except` inside the loop isolates bad rows; a reject-ratio check still stops the run when the source itself is broken.
+
 # 14-file-handling
 Q: Why open files with `with open(...) as f:`?
 - The file is read into memory in one go, which is faster for big files
@@ -83,6 +90,13 @@ Q: Where should a database password used by a script come from?
 - A comment at the top of the file
 - The Git commit message
 = Secrets in code leak through Git. Read them with `os.environ["DB_PASSWORD"]`.
+
+Q: Why write `summary.json.tmp` and then `replace()` it onto `summary.json`?
+- Temporary files are written faster
++ The rename is all-or-nothing, so readers never see a half-written file
+- JSON files must have a `.tmp` copy
+- It keeps a backup of the old summary
+= If the job crashes mid-write, only the `.tmp` file is broken. The real file is switched in one step, only after the write succeeded.
 
 # 15-modules-packages-venv
 Q: What does `if __name__ == "__main__":` do?
@@ -127,6 +141,13 @@ Q: Why use `logging` instead of `print` in a pipeline?
 + Logging adds levels, timestamps and can send output to files or monitoring tools
 = You can turn `DEBUG` messages off in production without editing code.
 
+Q: A teammate imports your `report.py` and the whole report runs. What was missing?
+- An `__init__.py` file
+- A `requirements.txt`
++ The `if __name__ == "__main__":` guard around the call to `main()`
+- A virtual environment
+= Code at the top level runs on import. Behind the guard, `main()` runs only when the file is executed as a script.
+
 # 16-python-for-data-engineers
 Q: Which time zone should pipelines store timestamps in?
 - The server's local time
@@ -162,6 +183,13 @@ Q: What is pytest used for?
 - Installing packages
 - Profiling memory
 = Tests prove your transformations still work after every change.
+
+Q: Why use `INSERT OR REPLACE ... VALUES (?, ?)` with a primary key when loading sign-ups?
+- It's faster than a plain `INSERT`
++ Re-running the load updates rows instead of duplicating them, and `?` placeholders prevent SQL injection
+- SQLite doesn't support plain `INSERT`
+- Placeholders let you skip the primary key
+= Idempotent loads (safe to re-run) plus parameterised queries are two habits every pipeline needs.
 
 # 16a-pandas-deep-dive
 Q: What's the difference between `loc` and `iloc`?
@@ -206,6 +234,13 @@ Q: Your CSV doesn't fit in RAM. What's the first thing to try in pandas?
 + Read it in pieces with `chunksize=` (and smaller dtypes like `category`)
 = Chunking streams the file. If that still isn't enough, move to Spark.
 
+Q: You `merge` sales onto a store list with the default join and Delhi is missing from the store list. What happens to Delhi's sales?
+- They appear with city `NaN`
++ They disappear from the result, because the default is an inner join
+- pandas raises a `KeyError`
+- They are added to the first city
+= `merge` defaults to `how="inner"`. Use `how="left"` and `fillna("Unknown")` to keep unmatched rows.
+
 # 16b-concurrency-and-async
 Q: Most data ingestion jobs are which kind of work?
 - CPU-bound: mostly busy parsing, converting and calculating values
@@ -241,6 +276,13 @@ Q: What's an `asyncio.Semaphore` used for in API ingestion?
 - Encrypting each request before it's sent to the API
 - Storing responses so the same request is never made twice
 = Bounded concurrency plus backoff is the polite, production-ready pattern.
+
+Q: With `asyncio.gather(*tasks, return_exceptions=True)`, what happens when one store's API call fails?
+- The whole gather raises and the other results are lost
++ The exception is returned in that store's slot and the other results are kept
+- The failed task is retried automatically
+- The failed store is silently removed from the list
+= With `return_exceptions=True`, check each result with `isinstance(r, Exception)` to split successes from failures.
 
 # 16c-regex-deep-dive
 Q: Why write regex patterns as raw strings like `r"\d+"`?
@@ -285,6 +327,13 @@ Q: When should you NOT use regex?
 - For collapsing repeated spaces into a single space
 = Use `json`, `csv` or an HTML parser; regex breaks on nested or quoted content.
 
+Q: Which pattern masks a 10-digit phone, keeping its last 4 digits, with `re.sub(pattern, r"XXXXXX\1", text)`?
+- `r"\d{10}"`
++ `r"\b\d{6}(\d{4})\b"`
+- `r"(\d{6})\d{4}"`
+- `r"\b(\d{4})\d{6}\b"`
+= The group `(\d{4})` captures the last four digits, `\1` puts them back, and `\b` stops it matching inside longer numbers.
+
 # 16d-dates-and-times
 Q: What do you get from subtracting one `datetime` from another?
 - A `datetime`
@@ -320,6 +369,13 @@ Q: What's the difference between `dt.replace(tzinfo=...)` and `dt.astimezone(...
 - Both remove the time zone and return a naive datetime
 + `replace` just labels the same clock time with a zone; `astimezone` converts the time to another zone
 = Use `astimezone` to move an aware time from UTC to, say, Asia/Kolkata.
+
+Q: A Mumbai sale is stamped `2026-12-24T20:00:00+00:00`. Which India date does it belong to?
+- 2026-12-24
++ 2026-12-25
+- 2026-12-23
+- It depends on the server's time zone
+= 20:00 UTC + 5:30 = 01:30 IST the next day. Convert with `astimezone(ZoneInfo("Asia/Kolkata"))` before taking `.date()`.
 
 # 16e-testing-unittest-pytest
 Q: What are the three steps of a test?
@@ -370,3 +426,103 @@ Q: Why use `pytest.approx` when comparing floats?
 - `approx` rounds both numbers to whole numbers before comparing
 - `==` is slow for floats, and `approx` compares them faster
 = `assert total == pytest.approx(0.3)` allows a small tolerance.
+
+Q: What does pytest's built-in `tmp_path` fixture give a test?
+- The path of the test file itself
++ A fresh, empty temporary folder for that test only
+- The current working directory
+- A folder shared by all tests in the run
+= Tests can write files into `tmp_path` freely; they never touch real data and never interfere with each other.
+
+# 16f-logging-config-and-cli
+Q: With `logging.basicConfig(level=logging.INFO)`, which of these calls produces no output?
++ `log.debug("row 17 parsed")`
+- `log.info("loaded 5120 rows")`
+- `log.warning("store DEL-12 sent no file")`
+- `log.error("could not parse price")`
+= DEBUG (10) is below the INFO threshold (20), so it's dropped. Switch the level to DEBUG when hunting a bug.
+
+Q: Where should `logging.basicConfig(...)` be called in a project with several modules?
+- At the top of every module
++ Once, in the entry script's `main()`
+- Inside each function that logs
+- Nowhere; logging configures itself
+= Only the first `basicConfig` call takes effect. Library modules should just do `log = logging.getLogger(__name__)`.
+
+Q: Your job catches an exception, logs it with `log.error`, and the script ends normally. What does the scheduler see?
+- A failed run, because an error was logged
++ A successful run, because the exit code is 0
+- A warning, because of the ERROR level
+- Nothing; schedulers ignore exit codes
+= Schedulers read the exit code, not the log. Return 1 (or re-raise) after logging a failure.
+
+Q: `BB_DRY_RUN=false` is set in the environment. What is `bool(os.environ.get("BB_DRY_RUN"))`?
++ `True`, because any non-empty string is truthy
+- `False`, because the text says false
+- `None`
+- It raises a `ValueError`
+= Environment values are always strings. Compare the text instead: `.lower() in ("1", "true", "yes")`.
+
+Q: A setting is given as a CLI flag, as an environment variable, and as a default in code. Which one should win?
+- The default in code
+- The environment variable
++ The CLI flag
+- Whichever was defined last in the file
+= The usual precedence is CLI > environment > default: the most specific instruction for this run wins.
+
+Q: Where should an API key for the loyalty service live?
+- In a constant at the top of the script
+- In a comment in the config file committed to Git
++ In an environment variable or a secret store such as Key Vault
+- In the log file, so it's easy to find
+= Anything in code or Git is readable by everyone with repo access, forever. Secrets come from the environment or a vault.
+
+Q: What does `log.exception("bad price in row %d", 17)` add compared with `log.error(...)`?
+- It raises the exception again
++ It records the full traceback, at ERROR level
+- It sends an email to the team
+- It stops the program
+= Call it inside an `except` block; the traceback is the first thing you need when investigating a failure.
+
+# 16g-project-daily-sales-pipeline
+Q: Why is `order_id` the primary key of the `sales` table in the project?
+- Because SQLite requires an integer key
++ So `INSERT OR REPLACE` makes re-running the load replace rows instead of doubling them
+- So the rows are sorted by order
+- To make the table smaller
+= An idempotent load (same result however often it runs) is the most important property of a production job.
+
+Q: 3 of 4 rows in today's files have bad prices and `--max-bad` is 0.2. What should the pipeline do?
+- Load the one good row and exit 0
+- Replace bad prices with 0 and load all four
++ Log an error, load nothing, and exit with code 1
+- Retry reading the files until they're valid
+= A high reject share means the source itself is broken. Stopping before writing protects the dashboard from half a day of data.
+
+Q: A latte was sold at 19:00 UTC on 24 December in Bengaluru. Which day does the pipeline count it on?
+- 24 December, the UTC date
++ 25 December, because 19:00 UTC is 00:30 IST
+- It's rejected as a future sale
+- It depends on the server's clock
+= The pipeline converts each UTC time to Asia/Kolkata before taking the date, at the edge, once.
+
+Q: The till sent order 104234 twice. Which step removes the second copy?
+- `to_sale`, because the row is invalid
++ `dedupe`, using a set of order IDs already seen
+- `load`, because SQLite rejects duplicates silently
+- `daily_totals`, by dividing by two
+= The `seen` set keeps the first copy of each order ID, so the duplicate never reaches the totals.
+
+Q: Which test is the most valuable one in the project?
+- Testing that `print` works
+- Testing that the CSV module can read a file
++ Running the whole pipeline twice and checking the database totals are identical
+- Testing that the summary file is valid JSON
+= The run-twice test proves the load is idempotent, which is exactly the bug that would double revenue after a retry.
+
+Q: Why does `split()` put its `try/except` inside the loop over rows?
+- Exceptions can't be caught outside a loop
++ So one bad row is set aside with a reason and the remaining rows are still processed
+- To make the loop run faster
+- So the error message includes the line number
+= A single `try` around the whole loop would stop at the first bad row and lose everything after it.
