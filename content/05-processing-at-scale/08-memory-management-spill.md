@@ -13,6 +13,17 @@ Two of the most common Spark complaints are "my job is slow and the Spark UI say
     part for keeping things (storage: cache). When a task's papers don't fit on the desk, it puts some
     on the floor (spills to disk): slower, but it survives. If even that fails, the executor dies (OOM).
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 3: the 2 AM out-of-memory"
+    At 2:07 AM the nightly job dies: `java.lang.OutOfMemoryError: Java heap space` on the **driver**.
+    The cause is one innocent-looking line someone added for debugging: `rows = big_df.collect()`.
+    The next night a different stage shows **Spill (Disk): 180 GB** and runs 4× slower. Two kinds of
+    memory trouble, two different fixes. This lesson teaches you to tell them apart.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: from enough memory to OOM" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Fits</span><span class="ar"></span><span class="bx c-ghost">2. Grows</span><span class="ar"></span><span class="bx c-ghost">3. Spill</span><span class="ar"></span><span class="bx c-ghost">4. Overhead blows up</span><span class="ar"></span><span class="bx c-ghost">5. Fix</span></div><div class="dg-row"><span class="bx c-green">task: 150 MB, desk: 2 GB</span></div></div>
@@ -209,6 +220,167 @@ pandas/Python UDFs run in separate Python worker processes, which use **memory o
 Spill happens when a task's execution memory (for sorts, hash aggregations, joins, shuffle buffers) runs out: Spark writes intermediate data to local disk and merges it back later, which adds serialisation and disk I/O. The Spark UI shows Spill (Memory) and Spill (Disk). Reduce it by making partitions smaller (more shuffle partitions or repartition), fixing skew, selecting fewer columns and filtering before wide operations, avoiding huge collect_list-style aggregations, and only then increasing memory per task (bigger nodes or fewer cores per executor).
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spill, animated
+
+<div class="viz" data-viz="memory-spill"></div>
+
+## Spark SQL side by side
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark: safe ways to look at data**
+
+```python
+orders.show(5)                     # 5 rows to the driver
+orders.limit(5).toPandas()         # bounded
+orders.agg(F.count("*")).first()   # one number
+# never on big data: orders.collect() / orders.toPandas()
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+SELECT * FROM orders LIMIT 5;
+SELECT COUNT(*) FROM orders;
+SET spark.sql.shuffle.partitions = 400;  -- smaller tasks, less spill
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Will it fit? <span class="tag medium">Medium</span>
+An executor has 28 GB, of which Spark gives about 60% to "unified memory" (execution + storage). It runs 4 tasks at once. A sort needs ~2× its input in memory. For tasks of 1, 3 and 8 GB of input, which ones spill?
+
+<div class="sqlplay">SELECT 28 * 0.6 / 4 AS gb_per_task;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH t(task_input_gb) AS (VALUES (1), (3), (8))
+SELECT task_input_gb,
+       ROUND(28 * 0.6 / 4, 1) AS gb_per_task,
+       task_input_gb * 2 AS gb_needed,
+       CASE WHEN task_input_gb * 2 > 28 * 0.6 / 4 THEN 'spills' ELSE 'fits' END AS result
+FROM t;</div>
+
+About 4.2 GB per task: the 1 GB task fits, the 3 and 8 GB tasks spill. Fix by making tasks smaller (more shuffle partitions, or let AQE split them), not by doubling the executor.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Replace the collect <span class="tag easy">Easy</span>
+The debugging line was `rows = orders.collect(); print(len(rows), rows[:3])`. Rewrite it so the driver never receives more than 3 rows.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+print(orders.count(), orders.take(3))
+```
+
+`count()` returns one number; `take(3)` stops after 3 rows. The driver's memory no longer depends on the table size.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Make tasks smaller <span class="tag medium">Medium</span>
+A `groupBy` on a 400 GB shuffle spills with 200 shuffle partitions. Compute how many partitions give ~200 MB tasks and set it (or let AQE do it).
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+shuffle_gb = 400
+target_mb = 200
+n = int(shuffle_gb * 1024 / target_mb)
+print(n)                                              # 2048
+spark.conf.set("spark.sql.shuffle.partitions", str(n))
+# or keep AQE on and set the size it aims for:
+spark.conf.set("spark.sql.adaptive.advisoryPartitionSizeInBytes", "200m")
+spark.conf.set("spark.sql.shuffle.partitions", "4")   # (reset for the small practice data)
+```
+
+200 partitions of 2 GB each would need far more memory per task than an executor has. 2,048 tasks of 200 MB fit comfortably.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Diagnose from the symptom <span class="tag hard">Hard</span>
+Match each symptom to its likely cause and fix: (a) `OutOfMemoryError` on the driver right after `toPandas()`; (b) one task spills 50 GB, others 0; (c) every task spills a little; (d) executors lost with "container killed for exceeding memory limits" in a pandas UDF stage.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| (a) driver OOM after `toPandas()` | Whole result pulled to one machine | Aggregate or `limit` first; write to a table instead |
+| (b) one task spills 50 GB | **Skew**: one hot key | AQE skew join, broadcast, or salting (Lesson 10) |
+| (c) all tasks spill a little | Tasks too big for executor memory | More shuffle partitions / AQE advisory size |
+| (d) container killed in pandas UDF | Python worker memory is **outside** the JVM heap | Smaller Arrow batches (`spark.sql.execution.arrow.maxRecordsPerBatch`), bigger memory overhead, or a built-in function |
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

@@ -13,6 +13,17 @@ Aggregating turns many rows into a few summary rows: revenue per city, orders pe
     per city with the total. `groupBy` chooses the buckets; `agg` says what to calculate in each bucket
     (sum, count, average…).
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Week 2: the Monday dashboard"
+    The CEO wants a Monday-morning table: **revenue per category per month**, months across the top,
+    plus a grand total. Today that's three numbers; after launch it's millions of order lines. You'll
+    build it with `groupBy().agg()`, turn months into columns with `pivot`, and add subtotals with
+    `rollup`, and learn why Spark computes partial sums *before* shuffling.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: groupBy + agg across a cluster" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Rows spread out</span><span class="ar"></span><span class="bx c-ghost">2. Partial sums</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle by key</span><span class="ar"></span><span class="bx c-ghost">4. Final sums</span><span class="ar"></span><span class="bx c-ghost">5. Optional pivot</span></div><div class="dg-row"><span class="bx c-blue">p0: Pune 10, Delhi 5</span><span class="bx c-blue">p1: Pune 7, Delhi 3</span></div></div>
@@ -383,6 +394,240 @@ rev.withColumn("pct_of_total", F.round(F.col("revenue") * 100 / total, 1)).show(
 A window-function version (no `first()`) is in Lesson 11: `F.sum("revenue").over(Window.partitionBy())`.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## What a groupBy really does across partitions
+
+`groupBy("city").sum("amount")` is a shuffle with a trick: each partition sums its own rows first (partial aggregation), so only small partial sums cross the network. Step through both modes:
+
+<div class="viz" data-viz="shuffle-hash"></div>
+
+## Spark SQL side by side
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+lines = (order_items.join(products, "product_id")
+         .join(orders, "order_id")
+         .withColumn("revenue", F.col("quantity") * F.col("unit_price"))
+         .withColumn("month", F.date_format("order_date", "yyyy-MM")))
+(lines.groupBy("category").pivot("month")
+      .agg(F.sum("revenue")).orderBy("category").show())
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+SELECT * FROM (
+  SELECT p.category,
+         date_format(o.order_date, 'yyyy-MM') AS month,
+         oi.quantity * p.unit_price AS revenue
+  FROM order_items oi
+  JOIN products p ON p.product_id = oi.product_id
+  JOIN orders o   ON o.order_id = oi.order_id
+)
+PIVOT (SUM(revenue) FOR month IN
+  ('2024-01', '2024-02', '2024-03', '2024-04'))
+ORDER BY category
+```
+
+</div>
+</div>
+
+Tip: pass the pivot values explicitly (`pivot("month", ["2024-01", ...])`); otherwise Spark runs an extra job just to find the distinct values.
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Revenue per category <span class="tag easy">Easy</span>
+Total revenue (`quantity × unit_price`) and number of units per category, delivered orders only.
+
+<div class="sqlplay">SELECT * FROM products;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT p.category, SUM(oi.quantity) AS units,
+       SUM(oi.quantity * p.unit_price) AS revenue
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id
+JOIN orders o ON o.order_id = oi.order_id
+WHERE o.status = 'delivered'
+GROUP BY p.category
+ORDER BY revenue DESC;</div>
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Pivot by hand <span class="tag medium">Medium</span>
+SQLite has no `PIVOT`. Build the CEO table with **conditional aggregation**: one row per category, a column per month Jan–Apr 2024.
+
+<div class="sqlplay">SELECT strftime('%Y-%m', order_date) AS m, COUNT(*) FROM orders GROUP BY m;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT p.category,
+  SUM(CASE WHEN strftime('%Y-%m', o.order_date) = '2024-01' THEN oi.quantity * p.unit_price ELSE 0 END) AS jan,
+  SUM(CASE WHEN strftime('%Y-%m', o.order_date) = '2024-02' THEN oi.quantity * p.unit_price ELSE 0 END) AS feb,
+  SUM(CASE WHEN strftime('%Y-%m', o.order_date) = '2024-03' THEN oi.quantity * p.unit_price ELSE 0 END) AS mar,
+  SUM(CASE WHEN strftime('%Y-%m', o.order_date) = '2024-04' THEN oi.quantity * p.unit_price ELSE 0 END) AS apr
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id
+JOIN orders o ON o.order_id = oi.order_id
+GROUP BY p.category;</div>
+
+This "CASE inside SUM" pattern works in every database and is exactly what Spark's `pivot` does under the hood. Spark SQL also accepts `SUM(revenue) FILTER (WHERE month = '2024-01')`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Subtotals with a grand total <span class="tag hard">Hard</span>
+Revenue per category **and** segment, plus a subtotal per category and one grand total row. (Spark has `ROLLUP`; in SQLite use `UNION ALL`.)
+
+<div class="sqlplay">SELECT segment, COUNT(*) FROM customers GROUP BY segment;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH x AS (
+  SELECT p.category, c.segment, oi.quantity * p.unit_price AS revenue
+  FROM order_items oi
+  JOIN products p ON p.product_id = oi.product_id
+  JOIN orders o ON o.order_id = oi.order_id
+  JOIN customers c ON c.customer_id = o.customer_id
+)
+SELECT category, segment, SUM(revenue) AS revenue FROM x GROUP BY category, segment
+UNION ALL
+SELECT category, '(all)', SUM(revenue) FROM x GROUP BY category
+UNION ALL
+SELECT '(all)', '(all)', SUM(revenue) FROM x
+ORDER BY 1, 2;</div>
+
+Spark SQL does it in one line: `GROUP BY ROLLUP(category, segment)`; PySpark: `.rollup("category", "segment").agg(F.sum("revenue"))`. Subtotal rows have `NULL` in the rolled-up column (use `grouping()` to tell them apart from real nulls).
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Several aggregates at once <span class="tag easy">Easy</span>
+Per `status`: number of orders, number of distinct customers, first and last order date.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+res = orders.groupBy("status").agg(
+    F.count("*").alias("n_orders"),
+    F.countDistinct("customer_id").alias("n_customers"),
+    F.min("order_date").alias("first"), F.max("order_date").alias("last"))
+res.show()
+assert res.filter("status = 'delivered'").first()["n_orders"] == 8
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. The CEO table <span class="tag medium">Medium</span>
+Revenue per category per month as a pivot, months as columns, missing values as 0.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+lines = (order_items.join(products, "product_id").join(orders, "order_id")
+         .withColumn("revenue", F.col("quantity") * F.col("unit_price"))
+         .withColumn("month", F.date_format("order_date", "yyyy-MM")))
+months = ["2024-01", "2024-02", "2024-03", "2024-04"]
+ceo = lines.groupBy("category").pivot("month", months).agg(F.sum("revenue")).na.fill(0)
+ceo.orderBy("category").show()
+assert ceo.filter("category = 'Furniture'").first()["2024-04"] == 34000
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Rollup with labels <span class="tag hard">Hard</span>
+Revenue by `category` and `segment` with subtotals and a grand total, where subtotal rows say `"ALL"` instead of null.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+x = (order_items.join(products, "product_id").join(orders, "order_id")
+     .join(customers, "customer_id")
+     .withColumn("revenue", F.col("quantity") * F.col("unit_price")))
+res = (x.rollup("category", "segment")
+        .agg(F.sum("revenue").alias("revenue"),
+             F.grouping("category").alias("g_cat"), F.grouping("segment").alias("g_seg"))
+        .select(F.when(F.col("g_cat") == 1, "ALL").otherwise(F.col("category")).alias("category"),
+                F.when(F.col("g_seg") == 1, "ALL").otherwise(F.col("segment")).alias("segment"),
+                "revenue")
+        .orderBy("category", "segment"))
+res.show(truncate=False)
+total = res.filter("category = 'ALL'").first()["revenue"]
+assert total == x.agg(F.sum("revenue")).first()[0]
+```
+
+`grouping(col)` is 1 on rows where that column was rolled up, so you never confuse a subtotal with a genuinely missing segment.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

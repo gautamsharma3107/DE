@@ -18,6 +18,18 @@ And in Fabric, a third: the **Native Execution Engine**, which replaces parts of
     **Tungsten** is the engine that runs it with compact memory and machine-generated code instead of
     general-purpose interpretation. You get both for free, as long as you use DataFrames and built-ins.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 3: 'but I put the filter last!'"
+    A teammate is sure their job is slow because the `filter` comes after three joins. You run
+    `explain()` and show them: Catalyst already moved the filter down to the file scan. The real
+    problem is a Python UDF in the middle, which Catalyst can't see through and Fabric's Native
+    Execution Engine can't run. Knowing what the optimizer *can* and *can't* rewrite saves you from
+    "optimising" the wrong thing.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: Catalyst's four phases" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Parsed</span><span class="ar"></span><span class="bx c-ghost">2. Analyzed</span><span class="ar"></span><span class="bx c-ghost">3. Optimized</span><span class="ar"></span><span class="bx c-ghost">4. Physical</span><span class="ar"></span><span class="bx c-ghost">5. Codegen</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Unresolved: 'filter('amount > 100)</code></span></div></div>
@@ -284,6 +296,190 @@ The filter calls a Python UDF. Catalyst can't see inside it, so it can't push it
 Catalyst is Spark SQL's extensible, rule-based and cost-based optimizer. It turns a DataFrame/SQL query into an unresolved logical plan, resolves it against the catalog (analysis), applies optimisation rules such as predicate pushdown, column pruning, constant folding and null-filter inference, and then generates physical plans and chooses one (join strategies, exchanges), using statistics for cost decisions. Tungsten is the execution layer: a compact binary row format (UnsafeRow), explicit memory management, cache-aware algorithms, and whole-stage code generation that fuses a chain of operators into one generated Java function to avoid per-row virtual calls. In Fabric, the Native Execution Engine goes further by running supported operators in vectorised C++ (Velox via Gluten).
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side: the four plans
+
+`explain(mode="extended")` and `EXPLAIN EXTENDED` show all four Catalyst phases: parsed, analyzed, optimized and physical.
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+q = (orders.join(customers, "customer_id")
+           .select("order_id", "city", "status")
+           .filter("status = 'delivered'"))
+q.explain(mode="extended")
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+EXPLAIN EXTENDED
+SELECT o.order_id, c.city
+FROM orders o JOIN customers c
+  ON c.customer_id = o.customer_id
+WHERE o.status = 'delivered';
+```
+
+</div>
+</div>
+
+In the **optimized** plan the `Filter` sits directly on top of the `orders` scan, below the `Join`: that's **predicate pushdown**. Unused columns (`segment`, `signup_date`) are gone: **column pruning**.
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Constant folding and filter pushdown, by hand <span class="tag medium">Medium</span>
+Catalyst rewrites queries before running them. Rewrite this query the way Catalyst would (fold the constant, push the filter before the join) and check that both return the same rows.
+
+<div class="sqlplay">SELECT o.order_id, c.city
+FROM orders o JOIN customers c ON c.customer_id = o.customer_id
+WHERE o.order_date >= date('2024-01-01', '+' || (30 + 30) || ' days');</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT o.order_id, c.city
+FROM (SELECT order_id, customer_id FROM orders WHERE order_date >= '2024-03-01') o
+JOIN customers c ON c.customer_id = o.customer_id;</div>
+
+`30 + 30` became `60` and the date expression became the literal `'2024-03-01'` (**constant folding**); the filter now runs before the join and only two columns are kept (**pushdown + pruning**). Catalyst does this for you, so write for readability, not for "manual optimisation".
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. A filter Catalyst can't push <span class="tag hard">Hard</span>
+Pushdown into the file scan only works when the filter is on a **raw column**. Which of these filters can be pushed to a Parquet scan of `orders`: `order_date >= '2024-03-01'`, `strftime('%m', order_date) = '03'`, `my_udf(order_date) = 3`? Rewrite the second one so it can be pushed.
+
+<div class="sqlplay">SELECT COUNT(*) FROM orders WHERE strftime('%m', order_date) = '03';</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT COUNT(*) FROM orders
+WHERE order_date >= '2024-03-01' AND order_date < '2024-04-01';</div>
+
+Only the first can be pushed as is. A function wrapped around the column (`month(order_date) = 3`) must be computed for every row, so the Parquet min/max statistics can't skip files; a range on the raw column can. A UDF is opaque: never pushed.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Find the pushdown <span class="tag easy">Easy</span>
+Write orders to Parquet, read it back with a filter on `status`, and find `PushedFilters` in the plan.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import tempfile, os
+p = os.path.join(tempfile.mkdtemp(), "orders")
+orders.write.parquet(p)
+q = spark.read.parquet(p).filter("status = 'delivered'").select("order_id")
+plan = q._jdf.queryExecution().executedPlan().toString()
+print([l.strip() for l in plan.splitlines() if "PushedFilters" in l or "ReadSchema" in l])
+assert "EqualTo(status,delivered)" in plan
+```
+
+`PushedFilters` = given to the Parquet reader (it can skip row groups); `ReadSchema` shows only the columns actually read.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. The UDF blocks pushdown <span class="tag medium">Medium</span>
+Replace the filter with a Python UDF that does the same check and show that `PushedFilters` is now empty.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import tempfile, os
+from pyspark.sql.types import BooleanType
+p = os.path.join(tempfile.mkdtemp(), "orders")
+orders.write.parquet(p)
+is_delivered = F.udf(lambda s: s == "delivered", BooleanType())
+q = spark.read.parquet(p).filter(is_delivered("status"))
+plan = q._jdf.queryExecution().executedPlan().toString()
+print([l.strip() for l in plan.splitlines() if "PushedFilters" in l])
+assert "EqualTo(status,delivered)" not in plan
+```
+
+Every row is read, shipped to a Python worker and checked there. Same answer, far more work.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Whole-stage codegen <span class="tag hard">Hard</span>
+Print the generated Java code for a simple filter + projection and find the name of the fused function. What does "fused" buy you?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+q = orders.filter("customer_id > 2").selectExpr("order_id * 2 AS x")
+q.explain(mode="codegen")      # look for "WholeStageCodegen" and processNext()
+```
+
+The `*(1)` prefix on operators in the physical plan means they were compiled into **one** Java function (`processNext`) that loops over rows: no virtual function call per operator per row, values stay in CPU registers. In Fabric, the Native Execution Engine goes one step further and runs supported operators as vectorised C++ (Velox), which is why avoiding UDFs matters even more there.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

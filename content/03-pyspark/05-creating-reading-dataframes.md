@@ -13,6 +13,16 @@ Every pipeline starts by getting data into a DataFrame. This lesson covers build
     **point at a path**. `spark.read.format("csv").option("header", True).load(path)` reads like a sentence:
     "read CSV, which has a header, from here".
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Day 5: three teams, three formats"
+    Finance emails a **CSV** of refunds every night. The mobile app sends **JSON** events. The old
+    warehouse can export **Parquet**. Asha's rule: "Read everything with an explicit reader, look at it
+    before you trust it, and land it in the lakehouse as Delta." Today you write those three readers.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: the reader pattern" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Pick format</span><span class="ar"></span><span class="bx c-ghost">2. Set options</span><span class="ar"></span><span class="bx c-ghost">3. Load path(s)</span><span class="ar"></span><span class="bx c-ghost">4. Handle bad rows</span><span class="ar"></span><span class="bx c-ghost">5. Inspect</span></div><div class="dg-row"><span class="bx c-ghost left"><code>spark.read.format('csv')</code></span></div></div>
@@ -448,6 +458,197 @@ raw.filter("_corrupt_record IS NULL").drop("_corrupt_record") \
 `cache()` matters: Spark doesn't allow queries that reference *only* the corrupt-record column on a raw CSV scan, and caching also avoids reading the file twice.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side
+
+Spark SQL can query files directly, without creating a table first. Handy for a quick look.
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+# Fabric only: Files/ paths point at the lakehouse
+refunds = (spark.read.option("header", True)
+                     .option("inferSchema", True)
+                     .csv("Files/raw/refunds/*.csv"))
+refunds.show(5)
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+-- Fabric only
+SELECT *
+FROM parquet.`Files/raw/warehouse_export/`
+LIMIT 5;
+
+CREATE OR REPLACE TEMP VIEW refunds
+USING csv
+OPTIONS (path 'Files/raw/refunds/*.csv', header 'true', inferSchema 'true');
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Look before you trust <span class="tag easy">Easy</span>
+After reading a file, the first thing to check is its shape. Return the number of rows, the number of distinct customers and the earliest and latest order date in `orders`.
+
+<div class="sqlplay">SELECT * FROM orders LIMIT 3;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT COUNT(*) AS n_rows,
+       COUNT(DISTINCT customer_id) AS n_customers,
+       MIN(order_date) AS first_order,
+       MAX(order_date) AS last_order
+FROM orders;</div>
+
+PySpark: `orders.agg(F.count("*"), F.countDistinct("customer_id"), F.min("order_date"), F.max("order_date"))`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Build a small DataFrame by hand <span class="tag medium">Medium</span>
+Tests often need a tiny table written inline. Write a query that returns three refund rows `(order_id, amount)`: (101, 700), (105, 8500), (999, 100), without any table, then keep only the ones whose order exists.
+
+<div class="sqlplay">SELECT 1 AS x;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH refunds(order_id, amount) AS (
+  VALUES (101, 700), (105, 8500), (999, 100)
+)
+SELECT r.*
+FROM refunds r
+WHERE r.order_id IN (SELECT order_id FROM orders);</div>
+
+Order 999 doesn't exist, so it's dropped. Spark SQL writes the inline table as `SELECT * FROM VALUES (101, 700), (105, 8500), (999, 100) AS refunds(order_id, amount)`. PySpark: `spark.createDataFrame([(101, 700), ...], "order_id INT, amount INT")`.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Create, then inspect <span class="tag easy">Easy</span>
+Create a DataFrame of three refunds `(order_id, amount, reason)` with an explicit DDL schema, then print its schema and row count.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+refunds = spark.createDataFrame(
+    [(101, 700.0, "damaged"), (105, 8500.0, "late"), (999, 100.0, "unknown order")],
+    "order_id INT, amount DOUBLE, reason STRING")
+refunds.printSchema()
+print(refunds.count())
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Read JSON with nested fields <span class="tag medium">Medium</span>
+The app sends events like `{"user": {"id": 1, "city": "Mumbai"}, "event": "view", "ts": "2024-03-01T10:00:00"}`. Build a DataFrame from two such JSON strings and select `user.id`, `user.city` and `event` as flat columns.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+lines = ['{"user": {"id": 1, "city": "Mumbai"}, "event": "view", "ts": "2024-03-01T10:00:00"}',
+         '{"user": {"id": 2, "city": "Delhi"}, "event": "buy", "ts": "2024-03-01T10:05:00"}']
+events = spark.read.json(spark.sparkContext.parallelize(lines))
+flat = events.select(F.col("user.id").alias("user_id"), F.col("user.city").alias("city"), "event")
+flat.show()
+assert flat.columns == ["user_id", "city", "event"]
+```
+
+In Fabric you'd point `spark.read.json("Files/raw/events/")` at the folder instead.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Catch bad rows while reading <span class="tag hard">Hard</span>
+One refund line is broken: `"106,abc,late"`. Read the CSV lines so that bad rows are **kept** in a `_corrupt_record` column instead of silently becoming nulls, and count them.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+csv_lines = spark.sparkContext.parallelize(["101,700,damaged", "106,abc,late", "105,8500,late"])
+schema = "order_id INT, amount DOUBLE, reason STRING, _corrupt_record STRING"
+raw = (spark.read.schema(schema)
+            .option("mode", "PERMISSIVE")
+            .option("columnNameOfCorruptRecord", "_corrupt_record")
+            .csv(csv_lines)
+            .cache())          # Spark needs the data cached before filtering on the corrupt column
+bad = raw.filter(F.col("_corrupt_record").isNotNull())
+bad.show(truncate=False)
+assert bad.count() == 1
+```
+
+`PERMISSIVE` keeps the row and puts the original text in `_corrupt_record`. `DROPMALFORMED` would drop it silently and `FAILFAST` would stop the job. In production, write the bad rows to a quarantine table.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

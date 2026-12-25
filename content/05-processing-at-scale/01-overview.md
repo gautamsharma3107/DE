@@ -17,6 +17,17 @@ The good news: slow Spark jobs are slow for a small number of reasons, and once 
     Making that fast is mostly about three things: **read less**, **move less** (shuffles), and **keep every
     core equally busy** (no skew). Every lesson in this section is one of those three.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 3: the Big Billion Sale"
+    The app worked. ShopKart now has **40 million orders** and marketing has announced a 3-day sale
+    with **100× normal traffic**. Last week's nightly job already took 90 minutes and cost twice what
+    finance budgeted. Asha gives you the sale as your project: "Make the pipelines fast *and* cheap
+    before Friday." This section is how. Each lesson fixes one real problem from that week.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: where time goes in a Spark job" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Read</span><span class="ar"></span><span class="bx c-ghost">2. Compute</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle</span><span class="ar"></span><span class="bx c-ghost">4. Wait for slowest task</span><span class="ar"></span><span class="bx c-ghost">5. Write</span></div><div class="dg-row"><span class="bx c-ghost left"><code>scan 2 TB of Parquet</code></span></div></div>
@@ -167,6 +178,154 @@ Use a **Fabric trial** at [app.fabric.microsoft.com](https://app.fabric.microsof
 | Adding more nodes first | Costs more; skew or shuffles still dominate | Find the bottleneck in the Spark UI first |
 | Changing five settings at once | You can't tell which one helped | Change one thing, measure, repeat |
 | Measuring a single run | Caches and autoscale make numbers noisy | Run several times and compare medians (Lesson 15) |
+
+
+<!-- az-practice -->
+
+## The whole section in one animation
+
+Every performance problem in this section is visible in this picture: stages, shuffles, broadcasts. Come back to it after each lesson and you'll see more in it every time.
+
+<div class="viz" data-viz="spark-dag"></div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Size up the problem <span class="tag easy">Easy</span>
+Before tuning anything, measure. Count rows in each table and work out how many order lines there are per order on average.
+
+<div class="sqlplay">SELECT COUNT(*) FROM order_items;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT (SELECT COUNT(*) FROM orders) AS orders,
+       (SELECT COUNT(*) FROM order_items) AS lines,
+       ROUND(1.0 * (SELECT COUNT(*) FROM order_items) / (SELECT COUNT(*) FROM orders), 2) AS lines_per_order;</div>
+
+1.5 lines per order. At 40 M orders that's 60 M order lines: a join that multiplies rows by 1.5 is fine; one that multiplies by 1,000 (a missing join key) is a disaster you can spot with this ratio.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Which table is the "small side"? <span class="tag medium">Medium</span>
+Join strategy depends on table size. Rank the four tables by row count, and say which ones you'd broadcast.
+
+<div class="sqlplay">SELECT COUNT(*) FROM products;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT name, n FROM (
+  SELECT 'order_items' AS name, COUNT(*) AS n FROM order_items
+  UNION ALL SELECT 'orders', COUNT(*) FROM orders
+  UNION ALL SELECT 'customers', COUNT(*) FROM customers
+  UNION ALL SELECT 'products', COUNT(*) FROM products
+) ORDER BY n DESC;</div>
+
+Facts (`order_items`, `orders`) grow with every sale; dimensions (`products`, `customers`) grow slowly. Products is the classic broadcast candidate. Customers too, until it passes ~100–200 MB.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Make big test data <span class="tag medium">Medium</span>
+Performance needs volume. Generate 1 million fake order lines from `spark.range`, with a random `product_id` between 1 and 6 and a quantity between 1 and 5.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+big = (spark.range(1_000_000)
+       .select(F.col("id").alias("line_id"),
+               (F.floor(F.rand(seed=42) * 6) + 1).cast("int").alias("product_id"),
+               (F.floor(F.rand(seed=7) * 5) + 1).cast("int").alias("quantity")))
+print(big.count(), big.rdd.getNumPartitions())
+```
+
+`spark.range` is generated in parallel on the executors (nothing comes from the driver), so it scales to billions of rows. Use a `seed` so your benchmark is repeatable.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. First timing <span class="tag hard">Hard</span>
+Time "revenue per category" on the 1 M rows twice: once joining `products` normally, once with `F.broadcast(products)`. Use the `noop` writer so you time the work, not `show()`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import time
+big = (spark.range(1_000_000)
+       .select((F.floor(F.rand(seed=42) * 6) + 1).cast("int").alias("product_id"),
+               (F.floor(F.rand(seed=7) * 5) + 1).cast("int").alias("quantity")))
+
+def run(prod):
+    t = time.time()
+    (big.join(prod, "product_id").groupBy("category")
+        .agg(F.sum(F.col("quantity") * F.col("unit_price")))
+        .write.format("noop").mode("overwrite").save())
+    return round(time.time() - t, 2)
+
+spark.conf.set("spark.sql.autoBroadcastJoinThreshold", -1)
+print("shuffle join:", run(products), "s")
+print("broadcast   :", run(F.broadcast(products)), "s")
+spark.conf.unset("spark.sql.autoBroadcastJoinThreshold")
+```
+
+The `noop` format runs the full plan and throws the result away: the fairest way to time a job. Run each version 2–3 times and keep the middle value (Lesson 15 explains why).
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

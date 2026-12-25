@@ -13,6 +13,17 @@ Spark is **lazy** and **forgetful**: every action recomputes its DataFrame from 
     at it many times; wasteful if you use it once. And the note takes space on the desk (memory) that
     your joins and sorts also need.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 3: the same table read five times"
+    The marketing notebook builds a cleaned `customers_enriched` DataFrame and then runs five reports
+    on it. The Spark UI shows the raw files being read **five times**, one per action. One `cache()`
+    cut the notebook from 11 minutes to 3. A week later someone cached *everything* and the pool ran
+    out of memory. Caching is a tool with a cost; this lesson is when to use it.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: when a cache actually helps" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Expensive DataFrame</span><span class="ar"></span><span class="bx c-ghost">2. Mark for cache</span><span class="ar"></span><span class="bx c-ghost">3. First action fills it</span><span class="ar"></span><span class="bx c-ghost">4. Reuse</span><span class="ar"></span><span class="bx c-ghost">5. Release</span></div><div class="dg-row"><span class="bx c-ghost left"><code>silver = big_join(...).filter(...)</code></span></div></div>
@@ -210,6 +221,187 @@ Possible reasons: (1) the cached data didn't fit in storage memory, so most part
 `cache()` is `persist()` with the default level (memory, spilling to disk: MEMORY_AND_DISK_DESER in PySpark). `persist(level)` lets you choose memory/disk/serialised/replicated/off-heap. Both are lazy, keep the lineage, live only for the application, and are freed with `unpersist()`. `checkpoint()` writes the data to reliable storage and truncates the lineage, useful for very long iterative plans; `localCheckpoint()` truncates lineage using executor storage (faster, not fault tolerant). For sharing results across jobs or pipeline steps, write a Delta table.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Lazy evaluation and cache, animated
+
+Choose the **cache()** mode and watch the "rows read" counter stop at one read.
+
+<div class="viz" data-viz="lazy-plan"></div>
+
+## Spark SQL side by side
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+enriched = orders.join(customers, "customer_id")
+enriched.cache()
+enriched.count()                 # fills the cache
+print(enriched.storageLevel)
+enriched.unpersist()
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+CACHE TABLE enriched AS
+SELECT * FROM orders JOIN customers USING (customer_id);
+
+SELECT COUNT(*) FROM enriched;
+UNCACHE TABLE enriched;
+```
+
+</div>
+</div>
+
+`CACHE TABLE` is **eager** (it runs immediately); `CACHE LAZY TABLE` behaves like `df.cache()`.
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Materialise once, query many times <span class="tag medium">Medium</span>
+SQLite's version of a cache is a temp table. Build `enriched` (orders + customer city + order revenue) once, then answer two questions from it: revenue per city and orders per status.
+
+<div class="sqlplay">SELECT 1;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">DROP TABLE IF EXISTS enriched;
+CREATE TEMP TABLE enriched AS
+SELECT o.order_id, o.status, c.city, SUM(oi.quantity * p.unit_price) AS revenue
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN products p ON p.product_id = oi.product_id
+GROUP BY o.order_id, o.status, c.city;
+SELECT city, SUM(revenue) AS revenue FROM enriched GROUP BY city ORDER BY revenue DESC;
+SELECT status, COUNT(*) AS n FROM enriched GROUP BY status;</div>
+
+The joins run once; both reports read the small result. In Spark that's `enriched.cache()` (session only) or `saveAsTable` (survives the session and can be shared).
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Is it cached? <span class="tag easy">Easy</span>
+Cache `customers`, check `is_cached` and `storageLevel`, then unpersist it.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+customers.cache()
+customers.count()
+print(customers.is_cached, customers.storageLevel)    # True, Disk Memory Deserialized 1x Replicated
+customers.unpersist()
+assert not customers.is_cached
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Measure the win <span class="tag medium">Medium</span>
+Build an expensive DataFrame (1 M rows, a join and a groupBy), run two actions on it without and with `cache()`, and time both.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import time
+big = (spark.range(1_000_000).select((F.col("id") % 6 + 1).cast("int").alias("product_id"), F.col("id"))
+       .join(products, "product_id").groupBy("category").agg(F.count("*").alias("n")))
+
+def two_actions(df):
+    t = time.time(); df.count(); df.collect(); return round(time.time() - t, 2)
+
+print("no cache:", two_actions(big))
+big.cache()
+print("cache   :", two_actions(big))      # first action fills it, second reads memory
+big.unpersist()
+```
+
+On tiny data the difference is small (or even negative: caching has a cost). The win grows with how expensive the plan is and how many actions reuse it.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Cache, checkpoint or table? <span class="tag hard">Hard</span>
+For each case pick `cache()`, `localCheckpoint()` or `saveAsTable`: (a) a notebook runs 5 reports on one cleaned DataFrame; (b) an iterative loop builds a plan so long that planning takes minutes; (c) two different notebooks/pipelines need the same cleaned data.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+(a) **cache()**: reuse within one session, freed at the end. (b) **localCheckpoint()** (or `checkpoint()` with a checkpoint dir): it materialises the data *and cuts the lineage*, so the plan stops growing. (c) **saveAsTable**: the only one that survives the session and can be read by others (and by Power BI).
+
+```python
+df = orders
+for i in range(20):
+    df = df.withColumn(f"c{i}", F.lit(i))
+    if i % 10 == 9:
+        df = df.localCheckpoint()      # lineage reset every 10 steps
+print(len(df.columns))
+```
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

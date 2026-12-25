@@ -13,6 +13,17 @@ Every table in a Fabric Lakehouse is a **Delta table**. Delta turns a folder of 
     a new diary entry saying which files were added or removed. Readers follow the diary, so they
     always see a complete version, and you can flip back to old pages (time travel).
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Week 4: the double-loaded file"
+    Monday's orders file was loaded twice after a pipeline retry. Revenue for Monday is now exactly
+    double, and the CEO has already screenshotted the dashboard. With plain Parquet you'd rebuild the
+    whole table. With **Delta** you look at `DESCRIBE HISTORY`, **time travel** to the version before the
+    second load, restore it, and switch the load to a **MERGE** so a retry can never duplicate rows again.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: what a MERGE does to a Delta table" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Version 0</span><span class="ar"></span><span class="bx c-ghost">2. Updates arrive</span><span class="ar"></span><span class="bx c-ghost">3. Rewrite affected files</span><span class="ar"></span><span class="bx c-ghost">4. Commit to the log</span><span class="ar"></span><span class="bx c-ghost">5. Time travel</span></div><div class="dg-row"><span class="bx c-blue">part-001.parquet (id 1, 2)</span></div></div>
@@ -464,6 +475,203 @@ source = source.withColumn("rn", F.row_number().over(w)).filter("rn = 1").drop("
 ```
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side: MERGE
+
+The upsert is the heart of every Silver layer. Both forms do exactly the same thing.
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark (Delta API)**
+
+```python
+# Fabric only: needs a Delta table
+from delta.tables import DeltaTable
+tgt = DeltaTable.forName(spark, "silver_orders")
+(tgt.alias("t")
+    .merge(updates.alias("s"), "t.order_id = s.order_id")
+    .whenMatchedUpdateAll()
+    .whenNotMatchedInsertAll()
+    .execute())
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+-- Fabric only
+MERGE INTO silver_orders AS t
+USING updates AS s
+  ON t.order_id = s.order_id
+WHEN MATCHED THEN UPDATE SET *
+WHEN NOT MATCHED THEN INSERT *;
+
+DESCRIBE HISTORY silver_orders;
+SELECT * FROM silver_orders VERSION AS OF 3;
+RESTORE TABLE silver_orders TO VERSION AS OF 3;
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+SQLite has no `MERGE`, but it has `INSERT ... ON CONFLICT DO UPDATE` (an "upsert"), which behaves the same for a key.
+
+<div class="q" markdown="1">
+#### 1. Upsert a status change <span class="tag easy">Easy</span>
+Order 108 was delivered and a new order 113 arrived. Apply both with one upsert, then look at the last three orders.
+
+<div class="sqlplay">SELECT * FROM orders WHERE order_id >= 108;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">INSERT INTO orders (order_id, customer_id, order_date, status) VALUES
+  (108, 6, '2024-03-05', 'delivered'),
+  (113, 8, '2024-04-20', 'pending')
+ON CONFLICT(order_id) DO UPDATE SET status = excluded.status;
+SELECT * FROM orders ORDER BY order_id DESC LIMIT 3;</div>
+
+Run it twice: the result is the same. That's **idempotency**, which is why loads use MERGE instead of INSERT. (Press *Reset database* afterwards.)
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Detect the double load <span class="tag medium">Medium</span>
+Simulate the retry bug: a staging table that got the same rows twice. Find the duplicated keys and how many copies each has.
+
+<div class="sqlplay">WITH staging AS (SELECT * FROM orders UNION ALL SELECT * FROM orders WHERE order_date = '2024-03-05')
+SELECT * FROM staging ORDER BY order_id;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH staging AS (SELECT * FROM orders UNION ALL SELECT * FROM orders WHERE order_date = '2024-03-05')
+SELECT order_id, COUNT(*) AS copies
+FROM staging
+GROUP BY order_id
+HAVING COUNT(*) > 1;</div>
+
+Put this check right before every MERGE: a MERGE fails if the **source** has two rows for the same key ("multiple source rows matched").
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Dedupe the source before MERGE <span class="tag easy">Easy</span>
+`updates` contains order 108 twice (pending, then delivered with a later `updated_at`). Keep the latest row per key.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+updates = spark.createDataFrame([
+    (108, "pending", "2024-03-05 09:00:00"),
+    (108, "delivered", "2024-03-07 18:00:00"),
+    (113, "pending", "2024-04-20 10:00:00")], "order_id INT, status STRING, updated_at STRING")
+w = Window.partitionBy("order_id").orderBy(F.desc("updated_at"))
+latest = updates.withColumn("rn", F.row_number().over(w)).filter("rn = 1").drop("rn")
+assert latest.count() == 2
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. MERGE without Delta, to understand it <span class="tag medium">Medium</span>
+Implement the upsert logic with plain DataFrames: the result must contain every order, with the status from `latest` where the key matches, plus new keys. (This is what MERGE computes; Delta just does it transactionally and only rewrites the affected files.)
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+updates = spark.createDataFrame([(108, "delivered"), (113, "pending")], "order_id INT, status STRING")
+merged = (orders.alias("t").join(updates.alias("s"), "order_id", "full")
+          .select("order_id",
+                  F.col("t.customer_id"), F.col("t.order_date"),
+                  F.coalesce(F.col("s.status"), F.col("t.status")).alias("status")))
+merged.orderBy("order_id").show()
+assert merged.count() == 13
+assert merged.filter("order_id = 108").first()["status"] == "delivered"
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Undo the double load <span class="tag hard">Hard</span>
+Write the Fabric notebook cell that finds the version before the bad load and restores it, then proves the row count is back to normal.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+# Fabric only
+hist = spark.sql("DESCRIBE HISTORY silver_orders").select("version", "timestamp", "operation", "operationMetrics")
+hist.show(truncate=False)                       # spot the second WRITE/APPEND
+bad_version = 7                                 # from the history above
+before = spark.read.option("versionAsOf", bad_version - 1).table("silver_orders").count()
+spark.sql(f"RESTORE TABLE silver_orders TO VERSION AS OF {bad_version - 1}")
+assert spark.read.table("silver_orders").count() == before
+```
+
+`RESTORE` itself is a new version in the history, so even the undo can be undone. Time travel only works while the old files haven't been removed by `VACUUM` (7 days by default).
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

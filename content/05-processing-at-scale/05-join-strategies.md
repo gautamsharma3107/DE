@@ -13,6 +13,17 @@ Joins are where most Spark time goes in real pipelines. The SQL meaning of a joi
     give everyone a copy (broadcast). If both are huge, sort both decks by number and walk through them
     together (sort-merge). Picking the wrong method is the #1 cause of slow joins.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 3: 500 GB meets 2 MB"
+    The sale-day report joins 500 GB of order lines with the 2 MB products table. The plan says
+    `SortMergeJoin`: Spark is shuffling and sorting all 500 GB just to look up a product name. Why?
+    Someone wrapped `products` in a UDF-heavy view, so Spark couldn't estimate its size and gave up on
+    broadcasting. One `broadcast()` hint later, the job drops from 25 minutes to 3.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: how Spark chooses a join strategy" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Hints?</span><span class="ar"></span><span class="bx c-ghost">2. Small side?</span><span class="ar"></span><span class="bx c-ghost">3. Shuffled hash?</span><span class="ar"></span><span class="bx c-ghost">4. Default big × big</span><span class="ar"></span><span class="bx c-ghost">5. No equality?</span></div><div class="dg-row"><span class="bx c-ghost left"><code>F.broadcast(dim) / /*+ MERGE */</code></span></div></div>
@@ -259,6 +270,201 @@ A sort-merge join where one side is 40 KB: Spark shuffles and sorts **800 GB** o
 Broadcast hash join copies the small side to every executor, builds an in-memory hash table, and streams the big side through it in place: no shuffle of the big side, no sort, very fast, but the small side must fit in driver and executor memory (auto-chosen under `spark.sql.autoBroadcastJoinThreshold`, 10 MB default; forced with `broadcast()`). Sort-merge join shuffles both sides by key, sorts each partition and merges them; it scales to any size because sorted data can spill, so it's the default for big ⨝ big equi-joins. Shuffle hash join is in between (shuffle, no sort, hash the smaller side per partition). Non-equi joins use broadcast nested loop or cartesian. AQE can switch SMJ to BHJ at run time when a side turns out small.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side: join hints
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+oi, p = order_items, products
+oi.join(F.broadcast(p), "product_id").explain()
+oi.join(p.hint("shuffle_hash"), "product_id").explain()
+oi.join(p.hint("merge"), "product_id").explain()
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+EXPLAIN SELECT /*+ BROADCAST(p) */ *
+FROM order_items oi JOIN products p USING (product_id);
+
+EXPLAIN SELECT /*+ SHUFFLE_HASH(p) */ *
+FROM order_items oi JOIN products p USING (product_id);
+
+EXPLAIN SELECT /*+ MERGE(p) */ *
+FROM order_items oi JOIN products p USING (product_id);
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. How SQLite joins <span class="tag easy">Easy</span>
+Every engine picks a join strategy. Use SQLite's `EXPLAIN QUERY PLAN` on a join of `order_items` and `products` and find which table it scans and which it looks up.
+
+<div class="sqlplay">EXPLAIN QUERY PLAN
+SELECT * FROM order_items oi JOIN products p ON p.product_id = oi.product_id;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+SQLite scans `order_items` and does an indexed lookup into `products` by its primary key: a **nested-loop join with an index**. Spark has no indexes, so its equivalent of "look up the small table" is to build a hash table from the small side and **broadcast** it: the broadcast hash join.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Will the join explode? <span class="tag medium">Medium</span>
+Before a big join, check how many rows it will produce. Count the result of joining `orders` to `order_items`, and the worst "fan-out" (most lines for a single order).
+
+<div class="sqlplay">SELECT COUNT(*) FROM orders;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT (SELECT COUNT(*) FROM orders o JOIN order_items oi ON oi.order_id = o.order_id) AS joined_rows,
+       (SELECT MAX(n) FROM (SELECT COUNT(*) AS n FROM order_items GROUP BY order_id)) AS max_fanout;</div>
+
+18 rows, max 2 lines per order: safe. If a key has 1 million rows on **both** sides, the join produces 10¹² rows for that key, and no strategy saves you. Check key counts first.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Read the strategy from the plan <span class="tag easy">Easy</span>
+Join `order_items` with `products` and print which join operator Spark chose. Then disable auto-broadcast and check again.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import tempfile, os
+# Save products as files first: Spark only knows a table's size when it comes from
+# files or a Delta table (in-memory test data has "unknown" = huge size).
+path = os.path.join(tempfile.mkdtemp(), "products")
+products.write.parquet(path)
+prod_t = spark.read.parquet(path)
+
+def strategy(df):
+    plan = df._jdf.queryExecution().executedPlan().toString()
+    return [s for s in ["BroadcastHashJoin", "SortMergeJoin", "ShuffledHashJoin", "BroadcastNestedLoopJoin"] if s in plan]
+
+print(strategy(order_items.join(prod_t, "product_id")))           # ['BroadcastHashJoin']
+spark.conf.set("spark.sql.autoBroadcastJoinThreshold", -1)
+print(strategy(order_items.join(prod_t, "product_id")))           # ['SortMergeJoin']
+spark.conf.unset("spark.sql.autoBroadcastJoinThreshold")
+```
+
+In Fabric, `spark.read.table("products")` on a Delta table already carries its size, so the first line is what you'd see there.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. The non-equi join trap <span class="tag medium">Medium</span>
+Join orders to a "promo periods" table on `order_date BETWEEN start AND end`. Which strategy does Spark use, and why is it dangerous on big data?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+promos = spark.createDataFrame([("New Year", "2024-01-01", "2024-01-10"), ("Spring", "2024-03-01", "2024-03-15")],
+                               "promo STRING, start STRING, end STRING") \
+              .select("promo", F.to_date("start").alias("start"), F.to_date("end").alias("end"))
+j = orders.join(promos, orders.order_date.between(promos.start, promos.end), "left")
+j.explain()      # BroadcastNestedLoopJoin
+j.select("order_id", "order_date", "promo").show()
+```
+
+With no equality condition Spark can't hash or sort-merge, so it compares **every** order with **every** promo (nested loop). Fine when one side is tiny and broadcast; catastrophic for big × big. Fix big ranges by adding an equality key, e.g. join on the month first.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Broadcast size limit <span class="tag hard">Hard</span>
+Estimate how big `products` is in Spark's eyes (`sizeInBytes` from the optimized plan statistics), and set the broadcast threshold just below it to see the strategy flip.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import tempfile, os
+path = os.path.join(tempfile.mkdtemp(), "products")
+products.write.parquet(path)
+prod_t = spark.read.parquet(path)
+
+size = int(str(prod_t._jdf.queryExecution().optimizedPlan().stats().sizeInBytes()))
+print("products estimated bytes:", size)            # a few KB: the Parquet file size
+spark.conf.set("spark.sql.autoBroadcastJoinThreshold", str(size - 1))
+plan = order_items.join(prod_t, "product_id")._jdf.queryExecution().executedPlan().toString()
+print("BroadcastHashJoin" in plan)      # False now: products is 1 byte too big
+spark.conf.unset("spark.sql.autoBroadcastJoinThreshold")
+
+# For comparison: in-memory data has no statistics at all
+print(int(str(products._jdf.queryExecution().optimizedPlan().stats().sizeInBytes())))   # 9223372036854775807
+```
+
+Spark decides from **estimates**. Missing statistics (like the in-memory DataFrame's "infinite" size above), stale ones, or a UDF in a view can make a small table look huge or a huge one look small. That's why explicit `broadcast()` hints exist, and why AQE re-checks sizes at run time.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

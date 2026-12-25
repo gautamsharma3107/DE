@@ -25,6 +25,18 @@ There are three different "partitionings" in Spark, and mixing them up is the mo
     sit idle; too many tiny slices and you spend all your time cutting. Aim for slices of about
     100–200 MB, and make sure slices are roughly the same size.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 3: 40,000 tiny files"
+    Someone wrote the events table with `partitionBy("user_id")`. The lakehouse now has 40,000
+    folders, each holding a 2 KB file, and a simple count takes 6 minutes just to *list* them.
+    Meanwhile the orders job reads 3 huge gzip files, so only 3 cores ever work. Too many partitions
+    in one place, too few in another. This lesson is about choosing partitions on purpose: in memory,
+    after a shuffle, and on disk.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: choosing the right partition count" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Measure size</span><span class="ar"></span><span class="bx c-ghost">2. Target size</span><span class="ar"></span><span class="bx c-ghost">3. Compute count</span><span class="ar"></span><span class="bx c-ghost">4. Check cores</span><span class="ar"></span><span class="bx c-ghost">5. Let AQE help</span></div><div class="dg-row"><span class="bx c-ghost left"><code>shuffle write = 60 GB</code></span></div></div>
@@ -254,6 +266,201 @@ After the join there are 200 shuffle partitions, each with rows from all 365 dat
 `repartition(n[, cols])` does a full shuffle and produces evenly sized partitions; it can increase or decrease the count and, with columns, hash-partitions by key. `coalesce(n)` only decreases the count by merging existing partitions without a shuffle, so it's cheap but can leave partitions uneven, and because it adds no stage boundary it lowers parallelism of the whole upstream stage. Use `repartition` to fix parallelism or co-locate keys; use `coalesce` to cheaply cut the number of output files after light work.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## repartition vs coalesce, animated
+
+<div class="viz" data-viz="repartition-coalesce"></div>
+
+## Spark SQL side by side
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+by_range = orders.repartitionByRange(3, "order_date")
+(by_range.groupBy(F.spark_partition_id().alias("p"))
+         .agg(F.min("order_date"), F.max("order_date"))
+         .orderBy("p").show())
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+SELECT /*+ REPARTITION_BY_RANGE(3, order_date) */ *
+FROM orders;
+
+-- on disk, in Fabric:
+-- CREATE TABLE orders_by_month
+-- USING DELTA PARTITIONED BY (order_month)
+-- AS SELECT *, date_format(order_date,'yyyy-MM') AS order_month FROM orders
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Grade a partition column <span class="tag easy">Easy</span>
+A good on-disk partition column has **few** distinct values. Count the distinct values of `customer_id`, `order_date`, `status` and the order month.
+
+<div class="sqlplay">SELECT COUNT(DISTINCT customer_id) FROM orders;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT COUNT(DISTINCT customer_id) AS customers,
+       COUNT(DISTINCT order_date) AS days,
+       COUNT(DISTINCT status) AS statuses,
+       COUNT(DISTINCT strftime('%Y-%m', order_date)) AS months
+FROM orders;</div>
+
+Scale it up: 40 M orders have millions of customers (terrible: millions of folders), ~1,000 days (OK for huge tables), 4 statuses (skewed), ~36 months (usually best). Rule of thumb: each partition folder should hold at least ~1 GB.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Range vs hash <span class="tag medium">Medium</span>
+Simulate `repartitionByRange(3, order_date)`: split orders into 3 groups of consecutive dates with roughly equal counts, using `NTILE`.
+
+<div class="sqlplay">SELECT order_id, order_date FROM orders ORDER BY order_date;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT bucket, COUNT(*) AS n, MIN(order_date) AS from_date, MAX(order_date) AS to_date
+FROM (SELECT order_date, NTILE(3) OVER (ORDER BY order_date) AS bucket FROM orders)
+GROUP BY bucket;</div>
+
+Range partitioning keeps neighbouring values together (great before writing sorted files or for range filters). Hash partitioning scatters them evenly (great for joins and groupBy).
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Input partitions from files <span class="tag easy">Easy</span>
+Set `spark.sql.files.maxPartitionBytes` to 1 MB and to 128 MB and compare how many partitions a 1-million-row Parquet file is read into.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import tempfile, os
+p = os.path.join(tempfile.mkdtemp(), "big")
+spark.range(1_000_000).selectExpr("id", "id % 97 AS k", "uuid() AS u").coalesce(1).write.parquet(p)
+for size in ["1m", "128m"]:
+    spark.conf.set("spark.sql.files.maxPartitionBytes", size)
+    print(size, spark.read.parquet(p).rdd.getNumPartitions())
+spark.conf.unset("spark.sql.files.maxPartitionBytes")
+```
+
+Smaller max bytes → more, smaller input tasks. Parquet is splittable by row group; a single `.csv.gz` is not and always becomes one task.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Fix the 40,000 folders <span class="tag medium">Medium</span>
+Write `events` partitioned by **month** instead of `user_id`, and make each month a single file.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import tempfile, os
+events = (spark.range(10_000)
+          .select((F.col("id") % 500).alias("user_id"),
+                  F.date_add(F.lit("2024-01-01").cast("date"), (F.col("id") % 120).cast("int")).alias("event_date")))
+out = os.path.join(tempfile.mkdtemp(), "events")
+(events.withColumn("event_month", F.date_format("event_date", "yyyy-MM"))
+       .repartition("event_month")                 # one task (→ one file) per month
+       .write.partitionBy("event_month").parquet(out))
+print(sorted(os.listdir(out)))
+```
+
+`repartition("event_month")` before `partitionBy("event_month")` sends each month's rows to one task, so each folder gets one file instead of one file per task.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Sort within partitions for skipping <span class="tag hard">Hard</span>
+Write orders range-partitioned by date into 2 files and sorted inside each, then show (via the file min/max) that the two files cover non-overlapping date ranges.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import tempfile, os
+out = os.path.join(tempfile.mkdtemp(), "orders_sorted")
+orders.repartitionByRange(2, "order_date").sortWithinPartitions("order_date").write.parquet(out)
+res = (spark.read.parquet(out)
+       .groupBy(F.input_file_name().alias("file"))
+       .agg(F.min("order_date").alias("min_d"), F.max("order_date").alias("max_d"))
+       .orderBy("min_d"))
+res.show(truncate=False)
+r = res.collect()
+assert r[0]["max_d"] < r[1]["min_d"]
+```
+
+Non-overlapping min/max per file is what lets a query like `WHERE order_date >= '2024-03-01'` **skip** whole files. Delta's Z-order and liquid clustering automate exactly this.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

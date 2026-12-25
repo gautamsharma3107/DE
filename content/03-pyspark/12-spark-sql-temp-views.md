@@ -19,6 +19,17 @@ You don't have to choose between SQL and PySpark. Both compile to the **same pla
     A temp view is a **nickname** for a DataFrame so you can query it with SQL. Nothing is copied:
     SQL and Python both turn into the same plan, so pick whichever reads better for each step.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Week 3: Kavya only speaks SQL"
+    Kavya, the sales analyst, is brilliant at SQL and has never written Python. You give her a
+    notebook where your PySpark cleaning ends with `createOrReplaceTempView("clean_orders")`, and from
+    there she writes `%%sql` cells. Same engine, same speed, two languages. By Friday she's asking how
+    to pass a date parameter safely, and that's the last part of this lesson.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: mixing Python and SQL" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. DataFrame in Python</span><span class="ar"></span><span class="bx c-ghost">2. Give it a SQL name</span><span class="ar"></span><span class="bx c-ghost">3. Query with SQL</span><span class="ar"></span><span class="bx c-ghost">4. Same engine</span><span class="ar"></span><span class="bx c-ghost">5. Back to Python</span></div><div class="dg-row"><span class="bx c-ghost left"><code>orders = spark.read.table('silver_orders')</code></span></div></div>
@@ -281,6 +292,183 @@ orders_between("2026-02-01", "2026-02-28").show()
 ```
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side: passing parameters
+
+Never paste user input into SQL with f-strings. Spark 3.4+ supports **named parameters**:
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**Unsafe**
+
+```python
+# not runnable on purpose: don't do this
+status = "delivered' OR '1'='1"
+spark.sql(f"SELECT * FROM orders WHERE status = '{status}'")
+```
+
+</div>
+<div markdown="1">
+
+**Safe**
+
+```python
+status = "delivered"
+spark.sql("SELECT * FROM orders WHERE status = :status",
+          args={"status": status}).show()
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. A view for Kavya <span class="tag easy">Easy</span>
+Create a view `delivered_orders` with only delivered orders, then query it for the count per customer.
+
+<div class="sqlplay">SELECT * FROM orders WHERE status = 'delivered';</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">DROP VIEW IF EXISTS delivered_orders;
+CREATE TEMP VIEW delivered_orders AS
+SELECT * FROM orders WHERE status = 'delivered';
+SELECT customer_id, COUNT(*) AS n FROM delivered_orders GROUP BY customer_id;</div>
+
+In Spark: `df.createOrReplaceTempView("delivered_orders")` from Python, or `CREATE OR REPLACE TEMP VIEW` in SQL. A temp view lives only in your Spark session.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. CTEs instead of nested subqueries <span class="tag medium">Medium</span>
+Using CTEs, find customers whose total revenue is above the average customer revenue.
+
+<div class="sqlplay">SELECT 1;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH rev AS (
+  SELECT o.customer_id, SUM(oi.quantity * p.unit_price) AS revenue
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  JOIN products p ON p.product_id = oi.product_id
+  GROUP BY o.customer_id
+), avg_rev AS (SELECT AVG(revenue) AS a FROM rev)
+SELECT c.name, r.revenue
+FROM rev r JOIN customers c ON c.customer_id = r.customer_id, avg_rev
+WHERE r.revenue > avg_rev.a
+ORDER BY r.revenue DESC;</div>
+
+The same query runs unchanged in Spark SQL.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Python → SQL → Python <span class="tag easy">Easy</span>
+Register `products` as a view, select Electronics with SQL, and continue in PySpark with `.orderBy`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+products.createOrReplaceTempView("products")
+elec = spark.sql("SELECT product_name, unit_price FROM products WHERE category = 'Electronics'")
+elec.orderBy(F.desc("unit_price")).show()
+assert elec.count() == 3
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. A parameterised report <span class="tag medium">Medium</span>
+Write `orders_between(start, end)` that returns orders in a date range using `spark.sql` with **named parameters**.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def orders_between(start: str, end: str):
+    return spark.sql(
+        "SELECT * FROM orders WHERE order_date BETWEEN to_date(:start) AND to_date(:end)",
+        args={"start": start, "end": end})
+
+assert orders_between("2024-03-01", "2024-03-31").count() == 4
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Global temp view <span class="tag hard">Hard</span>
+A second notebook in the same **high-concurrency session** needs your view. What do you create, and how is it queried?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+orders.createOrReplaceGlobalTempView("orders_g")
+spark.sql("SELECT COUNT(*) FROM global_temp.orders_g").show()
+```
+
+Global temp views live in the special `global_temp` database and are visible to every SparkSession of the same Spark application (which is what Fabric's high-concurrency mode shares). For anything that must outlive the session, save a real Delta table instead.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

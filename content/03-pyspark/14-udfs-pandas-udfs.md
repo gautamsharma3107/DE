@@ -13,6 +13,17 @@ Sometimes no built-in function does what you need: a custom checksum, a business
     leave Spark's fast engine, travel to Python and come back. A **pandas UDF** sends rows in big
     batches instead of one by one, which is much faster. A **built-in** function skips the trip entirely.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Week 3: the 10× slower job"
+    A teammate wrote a Python UDF to add 18% GST to every order line. On 12 rows nobody noticed. On
+    the first real day of app traffic the job went from 4 minutes to 40. The fix was one line:
+    `F.col("amount") * 1.18`. This lesson explains *why* a Python UDF is slow, when a **pandas UDF**
+    is the right tool, and how to almost never need either.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: the cost of a Python UDF" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Spark JVM</span><span class="ar"></span><span class="bx c-ghost">2. Serialise</span><span class="ar"></span><span class="bx c-ghost">3. Python runs</span><span class="ar"></span><span class="bx c-ghost">4. Send back</span><span class="ar"></span><span class="bx c-ghost">5. pandas UDF</span></div><div class="dg-row"><span class="bx c-ghost left"><code>rows in Tungsten binary format</code></span></div></div>
@@ -334,6 +345,190 @@ spark.createDataFrame([("4539578763621486",), ("1234567812345678",)], "card STRI
 Python UDFs serialise every row from the JVM to a Python worker and back, are invisible to the Catalyst optimizer (so no pushdown/pruning through them), and make Fabric's Native Execution Engine fall back to the JVM for that stage. Fixes, in order: replace with built-in functions or SQL expressions; if impossible, use a vectorised `pandas_udf` (Arrow batches); or at least `useArrow=True`. Confirm with `explain()` (look for `BatchEvalPython` / `ArrowEvalPython`) and the Spark UI stage times.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side
+
+You can register a Python function for SQL, but a built-in expression is always the first choice.
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark (UDF, avoid if a built-in exists)**
+
+```python
+from pyspark.sql.types import DoubleType
+gst = F.udf(lambda x: x * 1.18, DoubleType())
+spark.udf.register("gst_udf", lambda x: x * 1.18, DoubleType())
+products.select("product_name", gst("unit_price").alias("with_gst")).show()
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL (built-in, fast)**
+
+```sql
+SELECT product_name,
+       round(unit_price * 1.18, 2) AS with_gst,
+       gst_udf(unit_price)         AS same_but_slow
+FROM products
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Replace the GST UDF <span class="tag easy">Easy</span>
+Write the GST calculation as plain SQL: price with 18% GST, rounded to 2 decimals.
+
+<div class="sqlplay">SELECT product_name, unit_price FROM products;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT product_name, unit_price, ROUND(unit_price * 1.18, 2) AS with_gst
+FROM products;</div>
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. A "UDF" that is really a CASE <span class="tag medium">Medium</span>
+A teammate's UDF returns a delivery SLA in days: metro cities (Mumbai, Delhi, Bengaluru) 2 days, other known cities 4, unknown city 7. Write it in SQL.
+
+<div class="sqlplay">SELECT name, city FROM customers;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT name, city,
+       CASE WHEN city IN ('Mumbai', 'Delhi', 'Bengaluru') THEN 2
+            WHEN city IS NOT NULL THEN 4
+            ELSE 7 END AS sla_days
+FROM customers;</div>
+
+Most "business rule" UDFs are a `CASE WHEN` (or `F.when`) in disguise.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. UDF → built-in <span class="tag easy">Easy</span>
+Rewrite without a UDF: `F.udf(lambda s: s.strip().upper() if s else None)("city")`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+res = customers.select("name", F.upper(F.trim("city")).alias("city_up"))
+res.show()
+```
+
+`upper(trim(null))` is null, so the `if s` check comes for free.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. A vectorised pandas UDF <span class="tag medium">Medium</span>
+Some logic really needs Python (say, a library call). Write a **pandas UDF** that rounds GST prices to the nearest 9 (e.g. 1,769 → 1,769; 1,770 → 1,779) and apply it to `unit_price * 1.18`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import pandas as pd
+from pyspark.sql.functions import pandas_udf
+
+@pandas_udf("double")
+def to_nine(p: pd.Series) -> pd.Series:
+    return (p // 10) * 10 + 9            # works on a whole batch at once
+
+res = products.select("product_name", to_nine(F.col("unit_price") * 1.18).alias("shelf_price"))
+res.show()
+```
+
+A pandas UDF gets batches of thousands of rows through Apache Arrow, instead of one row at a time. Still slower than a built-in (`F.floor(x / 10) * 10 + 9` would do here!), but often 10–100× faster than a plain Python UDF.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Per-group pandas logic <span class="tag hard">Hard</span>
+For each customer, compute the median order revenue with pandas using `groupBy().applyInPandas`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import pandas as pd
+order_rev = (order_items.join(products, "product_id").join(orders, "order_id")
+             .groupBy("customer_id", "order_id")
+             .agg(F.sum(F.col("quantity") * F.col("unit_price")).alias("revenue")))
+
+def median_rev(pdf: pd.DataFrame) -> pd.DataFrame:
+    return pd.DataFrame({"customer_id": [pdf.customer_id.iloc[0]],
+                         "median_revenue": [float(pdf.revenue.median())]})
+
+res = order_rev.groupBy("customer_id").applyInPandas(
+    median_rev, schema="customer_id INT, median_revenue DOUBLE")
+res.orderBy("customer_id").show()
+```
+
+Each group must fit in one executor's memory. And in this case `F.median("revenue")` (Spark 3.4+) is the built-in that makes the UDF unnecessary.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

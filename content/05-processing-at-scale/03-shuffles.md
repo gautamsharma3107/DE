@@ -15,6 +15,18 @@ Shuffles are not bad (you can't group without one), but they are the **most expe
     own letters by destination, writes them to boxes on disk, and then every office drives over to
     collect the boxes addressed to it. Slow because of sorting, disk and all that driving.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 3: the 2 TB shuffle"
+    The "sales per user" job shows **Shuffle Write: 2.1 TB** in the Spark UI, for a table that's only
+    900 GB on disk. Asha explains: the job joins clicks to users *first* and aggregates *after*, so
+    every click row (with every column) crosses the network. Aggregate first, select fewer columns,
+    and the shuffle drops to 3 GB. Shuffles are where Spark spends your money; this lesson is how to
+    spot them and shrink them.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: anatomy of one shuffle" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Map side</span><span class="ar"></span><span class="bx c-ghost">2. Partition by hash</span><span class="ar"></span><span class="bx c-ghost">3. Write shuffle files</span><span class="ar"></span><span class="bx c-ghost">4. Fetch</span><span class="ar"></span><span class="bx c-ghost">5. Reduce</span></div><div class="dg-row"><span class="bx c-blue">task 0: rows A,B,C,A</span><span class="bx c-blue">task 1: rows B,C,A</span></div></div>
@@ -307,6 +319,200 @@ A window with no `partitionBy` puts all 2 billion rows into a single partition (
 A shuffle repartitions data by key across executors. Map tasks serialise rows, partition them by hash, and write them to local disk; reduce tasks fetch blocks from every map task over the network and deserialise them; and there's a barrier between stages. So it costs CPU, disk, network and waiting. Reduce it by filtering and selecting columns before wide operations, broadcasting small tables, aggregating before joining, reusing partitioning across join + groupBy on the same key, removing unnecessary `distinct`/`orderBy`, and letting AQE coalesce partitions. Check by counting `Exchange` nodes in `explain()` and comparing shuffle write size to input size in the Spark UI.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side: aggregate before you join
+
+Same answer, very different shuffle sizes.
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**Shuffle-heavy**
+
+```sql
+SELECT c.city, SUM(oi.quantity) AS units
+FROM order_items oi
+JOIN orders o    ON o.order_id = oi.order_id
+JOIN customers c ON c.customer_id = o.customer_id
+GROUP BY c.city
+```
+
+</div>
+<div markdown="1">
+
+**Pre-aggregated**
+
+```sql
+WITH per_order AS (
+  SELECT order_id, SUM(quantity) AS units
+  FROM order_items GROUP BY order_id
+)
+SELECT c.city, SUM(p.units) AS units
+FROM per_order p
+JOIN orders o    ON o.order_id = p.order_id
+JOIN customers c ON c.customer_id = o.customer_id
+GROUP BY c.city
+```
+
+</div>
+</div>
+
+Run `EXPLAIN FORMATTED` on both and count the `Exchange` nodes and their input rows. On big data, the right-hand one moves one row per order instead of one per line.
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. How many rows would cross the network? <span class="tag easy">Easy</span>
+A shuffle moves every row. Compare: rows going into `GROUP BY order_id` on `order_items` (no partial aggregation) vs rows after a per-order pre-aggregation.
+
+<div class="sqlplay">SELECT COUNT(*) FROM order_items;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT (SELECT COUNT(*) FROM order_items) AS rows_without_preagg,
+       (SELECT COUNT(DISTINCT order_id) FROM order_items) AS rows_with_preagg;</div>
+
+18 vs 12 here. On real data (say 50 lines per order) pre-aggregation cuts the shuffle 50×. Spark's partial aggregation does this automatically **within each partition**; you do it explicitly when a join sits between.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Simulate map-side combine <span class="tag medium">Medium</span>
+Pretend `order_items` lives in 3 partitions (`order_id % 3`). Compute partial sums of quantity per `product_id` **within each partition**, then the final sums. How many partial rows would be shuffled?
+
+<div class="sqlplay">SELECT order_id % 3 AS part, product_id, quantity FROM order_items ORDER BY part;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH partial AS (
+  SELECT order_id % 3 AS part, product_id, SUM(quantity) AS q
+  FROM order_items GROUP BY order_id % 3, product_id
+)
+SELECT (SELECT COUNT(*) FROM partial) AS partial_rows_shuffled,
+       product_id, SUM(q) AS total_qty
+FROM partial GROUP BY product_id ORDER BY product_id;</div>
+
+The partial step is `HashAggregate(partial)` in the plan; the final is `HashAggregate(final)` after the `Exchange`. Same totals, fewer rows moved.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Count the Exchanges <span class="tag easy">Easy</span>
+How many shuffles (`Exchange`) does this plan contain? Check with `explain()`: `orders.groupBy("customer_id").count().orderBy("count")`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+q = orders.groupBy("customer_id").count().orderBy("count")
+plan = q._jdf.queryExecution().executedPlan().toString()
+print(plan)
+print("Exchanges:", plan.count("Exchange"))
+```
+
+Two: `hashpartitioning(customer_id)` for the groupBy and `rangepartitioning(count)` for the global sort. (`explain()` prints the same plan; the `_jdf` trick just lets you count it in code.)
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Remove a shuffle <span class="tag medium">Medium</span>
+This code shuffles `order_items` twice. Rewrite it so the second aggregation reuses the first.
+
+```python
+a = order_items.groupBy("order_id").agg(F.sum("quantity").alias("units"))
+b = order_items.groupBy("order_id").agg(F.count("*").alias("lines"))
+res = a.join(b, "order_id")
+```
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+res = order_items.groupBy("order_id").agg(F.sum("quantity").alias("units"),
+                                          F.count("*").alias("lines"))
+res.explain()     # one Exchange and no join, instead of two Exchanges plus a join
+assert res.count() == 12
+```
+
+Compute every aggregate for the same key in **one** `agg()` call.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Window vs groupBy + join <span class="tag hard">Hard</span>
+"Each order line with its order's total quantity": write it once with `groupBy` + join and once with a window, and compare the number of `Exchange` nodes.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+spark.conf.set("spark.sql.autoBroadcastJoinThreshold", -1)
+tot = order_items.groupBy("order_id").agg(F.sum("quantity").alias("order_qty"))
+v1 = order_items.join(tot, "order_id")
+v2 = order_items.withColumn("order_qty", F.sum("quantity").over(Window.partitionBy("order_id")))
+for name, q in [("groupBy+join", v1), ("window", v2)]:
+    print(name, q._jdf.queryExecution().executedPlan().toString().count("Exchange"))
+spark.conf.unset("spark.sql.autoBroadcastJoinThreshold")
+```
+
+The window needs one shuffle by `order_id`; the groupBy + join version shuffles for the aggregate and for the join (unless the aggregate is small enough to broadcast).
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 
