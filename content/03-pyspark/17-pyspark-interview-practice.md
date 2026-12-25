@@ -17,6 +17,17 @@ Twenty problems in the style of real data-engineering interviews and LeetCode's 
     (filter, aggregate, join, window), write it, then sanity-check edge cases like nulls, ties and
     duplicates. Practise saying those steps out loud.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 2: the interview loop"
+    ShopKart is growing and Asha asks you to help **interview** the next data engineer. You realise the
+    best questions are the ones you solved in the last month: latest row per key, top-N per group,
+    running totals, orphans, skew. This page is the question bank. Try each one yourself before
+    opening the answer, then try explaining it out loud in two minutes.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: solving any PySpark interview problem" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Restate</span><span class="ar"></span><span class="bx c-ghost">2. Pick pattern</span><span class="ar"></span><span class="bx c-ghost">3. Write it</span><span class="ar"></span><span class="bx c-ghost">4. Edge cases</span><span class="ar"></span><span class="bx c-ghost">5. Talk performance</span></div><div class="dg-row"><span class="bx c-ghost left"><code>"one row per customer, their latest order"</code></span></div></div>
@@ -499,6 +510,196 @@ Use MERGE on a business key (or `replaceWhere` for a date slice) instead of plai
 | Ignoring ties in "top N" questions | Wrong count of rows returned | Ask about ties; choose `row_number` vs `dense_rank` on purpose |
 | Not mentioning performance | Answer seems junior | Mention shuffles, broadcast joins and skew in one line |
 
+
+
+<!-- az-practice -->
+
+## Spark SQL versions of the interview classics
+
+Interviewers often say "now do it in SQL". Here are the three patterns you'll be asked most, in Spark SQL.
+
+```sql
+-- 1. Top 2 products by revenue in each category
+SELECT * FROM (
+  SELECT p.category, p.product_name, SUM(oi.quantity * p.unit_price) AS revenue,
+         dense_rank() OVER (PARTITION BY p.category ORDER BY SUM(oi.quantity * p.unit_price) DESC) AS rk
+  FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+  GROUP BY p.category, p.product_name
+) WHERE rk <= 2;
+
+-- 2. Second-highest product price (NULL if there isn't one)
+SELECT max(unit_price) AS second_highest
+FROM products
+WHERE unit_price < (SELECT max(unit_price) FROM products);
+
+-- 3. Customers who reordered within 60 days of a previous order
+SELECT DISTINCT customer_id FROM (
+  SELECT customer_id,
+         datediff(order_date, lag(order_date) OVER (PARTITION BY customer_id ORDER BY order_date)) AS gap
+  FROM orders
+) WHERE gap <= 60;
+```
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Top 2 products per category <span class="tag medium">Medium</span>
+By revenue, using a window function.
+
+<div class="sqlplay">SELECT * FROM products;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT * FROM (
+  SELECT p.category, p.product_name, SUM(oi.quantity * p.unit_price) AS revenue,
+         DENSE_RANK() OVER (PARTITION BY p.category ORDER BY SUM(oi.quantity * p.unit_price) DESC) AS rk
+  FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+  GROUP BY p.category, p.product_name
+) t WHERE rk <= 2
+ORDER BY category, rk;</div>
+
+You can use an aggregate inside a window's `ORDER BY`: the window runs after `GROUP BY`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Quick re-orderers <span class="tag hard">Hard</span>
+Customers who placed another order within **60 days** of a previous one.
+
+<div class="sqlplay">SELECT customer_id, order_date FROM orders ORDER BY 1, 2;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT DISTINCT customer_id FROM (
+  SELECT customer_id,
+         julianday(order_date) - julianday(LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date)) AS gap
+  FROM orders
+) t
+WHERE gap <= 60;</div>
+
+Customers 1 (14 days), 2 (52 days) and 5 (42 days). Customer 3 waited 73 days. `LAG` compares each row with the previous one in its partition; a self-join would also work but is slower on big data.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Gaps and islands <span class="tag hard">Hard</span>
+For customer 1, group their order months into streaks of consecutive months. Hint: month number minus row number is constant within a streak.
+
+<div class="sqlplay">SELECT DISTINCT strftime('%Y-%m', order_date) FROM orders WHERE customer_id = 1;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH m AS (
+  SELECT DISTINCT customer_id,
+         CAST(strftime('%Y', order_date) AS INT) * 12 + CAST(strftime('%m', order_date) AS INT) AS mnum
+  FROM orders
+), g AS (
+  SELECT customer_id, mnum,
+         mnum - ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY mnum) AS grp
+  FROM m
+)
+SELECT customer_id, MIN(mnum) % 12 AS first_month, COUNT(*) AS streak_len
+FROM g
+GROUP BY customer_id, grp
+ORDER BY customer_id, first_month;</div>
+
+Customer 1 ordered in January and March: two streaks of length 1. The `value − row_number()` trick is one of the most re-used interview patterns.
+</details>
+</div>
+
+## Graded practice: timed drills (PySpark)
+
+Give yourself **10 minutes** each, the usual time in a live coding round.
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Second-highest price per category <span class="tag medium">Medium</span>
+Return each category's second-highest price (skip categories with only one price).
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+w = Window.partitionBy("category").orderBy(F.desc("unit_price"))
+res = (products.withColumn("rk", F.dense_rank().over(w))
+               .filter("rk = 2").select("category", "unit_price"))
+res.show()
+assert {r.category for r in res.collect()} == {"Electronics", "Accessories"}
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Month-over-month growth <span class="tag hard">Hard</span>
+Monthly revenue and the % change from the previous month.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+monthly = (order_items.join(products, "product_id").join(orders, "order_id")
+           .groupBy(F.date_format("order_date", "yyyy-MM").alias("month"))
+           .agg(F.sum(F.col("quantity") * F.col("unit_price")).alias("revenue")))
+w = Window.orderBy("month")            # fine: only a handful of rows after groupBy
+res = monthly.withColumn("prev", F.lag("revenue").over(w)) \
+             .withColumn("growth_pct", F.round(100 * (F.col("revenue") - F.col("prev")) / F.col("prev"), 1))
+res.orderBy("month").show()
+assert res.count() == 4
+```
+
+Say out loud *why* the un-partitioned window is OK here: it runs on 4 rows after the aggregation, not on the raw data.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

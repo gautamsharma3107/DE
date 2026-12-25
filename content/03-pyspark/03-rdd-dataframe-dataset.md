@@ -14,6 +14,17 @@ Spark has three ways to hold distributed data. You will use **DataFrames** 99% o
     and plan smarter (skip columns, push filters down). That's why DataFrames are faster and why you'll
     use them almost every time.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Day 3: the intern's RDD code"
+    You find last summer's intern notebook. It computes revenue with
+    `sc.textFile(...).map(lambda line: line.split(",")).reduceByKey(...)`. It works, but it's slow,
+    nobody can read it, and Fabric's fast **Native Execution Engine** can't help it at all. Asha:
+    "Rewrite it with DataFrames. Same answer, a third of the code, and Spark can finally optimise it."
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: why the DataFrame route is faster" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Your code</span><span class="ar"></span><span class="bx c-ghost">2. Logical plan</span><span class="ar"></span><span class="bx c-ghost">3. Catalyst optimises</span><span class="ar"></span><span class="bx c-ghost">4. Tungsten executes</span><span class="ar"></span><span class="bx c-ghost">5. RDD: no shortcuts</span></div><div class="dg-row"><span class="bx c-ghost left"><code>df.filter(col('amount') > 100).select('id')</code></span></div></div>
@@ -247,6 +258,193 @@ df = spark.createDataFrame([(l,) for l in lines], ["line"])
 Built-in functions are expressions Catalyst understands; they run inside the JVM (or Fabric's native engine) on compact binary data with generated code. A Python lambda/UDF is a black box: Spark must serialise each row, send it to a Python worker process, run the function, and send the result back. That serialisation plus the lost optimisations (no pushdown, no pruning across the function) make it much slower.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side (and the RDD way)
+
+Total quantity sold per product, three ways. Only the last two get Catalyst's optimisations.
+
+```python
+# RDD (old, avoid): Spark can't see inside the lambdas
+rdd_totals = (order_items.rdd
+              .map(lambda r: (r.product_id, r.quantity))
+              .reduceByKey(lambda a, b: a + b)
+              .sortByKey()
+              .collect())
+print(rdd_totals)
+```
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**DataFrame**
+
+```python
+(order_items.groupBy("product_id")
+            .agg(F.sum("quantity").alias("qty"))
+            .orderBy("product_id").show())
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+SELECT product_id, SUM(quantity) AS qty
+FROM order_items
+GROUP BY product_id
+ORDER BY product_id
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Rewrite reduceByKey as SQL <span class="tag easy">Easy</span>
+The intern's RDD job did `map(lambda r: (r.order_id, r.quantity)).reduceByKey(add)`. Write the SQL that returns the same pairs.
+
+<div class="sqlplay">SELECT * FROM order_items;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT order_id, SUM(quantity) AS total_qty
+FROM order_items
+GROUP BY order_id
+ORDER BY order_id;</div>
+
+`reduceByKey` = `GROUP BY` + an aggregate. The DataFrame form is `order_items.groupBy("order_id").sum("quantity")`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. The intern's second job <span class="tag medium">Medium</span>
+The RDD code filtered to orders with more than 3 items in total, then joined the customer name. Write it in SQL.
+
+<div class="sqlplay">SELECT * FROM orders LIMIT 3;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT o.order_id, c.name, SUM(oi.quantity) AS items
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN customers c ON c.customer_id = o.customer_id
+GROUP BY o.order_id, c.name
+HAVING SUM(oi.quantity) > 3
+ORDER BY items DESC;</div>
+
+`HAVING` filters after grouping. In PySpark: `.groupBy(...).agg(F.sum("quantity").alias("items")).filter("items > 3")`.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. RDD → DataFrame <span class="tag easy">Easy</span>
+Rewrite with the DataFrame API: `orders.rdd.filter(lambda r: r.status == "shipped").map(lambda r: r.order_id).collect()`
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+ids = [r.order_id for r in orders.filter(F.col("status") == "shipped").select("order_id").collect()]
+print(ids)   # [106, 110]
+assert sorted(ids) == [106, 110]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Word count, the classic <span class="tag medium">Medium</span>
+Count how often each word appears in the product names (lower-case), using DataFrames only (no RDD).
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+words = (products
+         .select(F.explode(F.split(F.lower("product_name"), " ")).alias("word"))
+         .groupBy("word").count()
+         .orderBy(F.desc("count"), "word"))
+words.show()
+```
+
+`split` makes an array, `explode` turns each array element into its own row. This is the DataFrame replacement for `flatMap`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Why is the RDD version slower? <span class="tag hard">Hard</span>
+Run `explain()` on your DataFrame answer to question 2 of the SQL practice, and compare with the RDD version. Give two concrete reasons the DataFrame one is faster in Fabric.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+big = (orders.join(order_items, "order_id").join(customers, "customer_id")
+             .groupBy("order_id", "name").agg(F.sum("quantity").alias("items"))
+             .filter("items > 3"))
+big.explain()
+```
+
+1. **Catalyst** can see the columns and the filter, so it prunes unused columns, pushes filters down and picks broadcast joins. A lambda is a black box.
+2. **Tungsten / Native Execution Engine** run DataFrame operators as compact binary rows (or vectorised native code in Fabric). RDD lambdas send every row through Python object serialisation, which is many times slower.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

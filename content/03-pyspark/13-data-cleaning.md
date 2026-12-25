@@ -13,6 +13,18 @@ Real data is messy: missing values, the same customer typed three ways, duplicat
     numbers stored as numbers, no duplicates, and bad items put aside (quarantined) instead of
     thrown away. Do it in a fixed order and the steps stay simple.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Week 3: the vendor file from hell"
+    A new marketplace seller sends their customer list: names in random CASE, cities with trailing
+    spaces (`"Pune "`), the same customer three times, signup dates in two formats and a few rows with
+    no id at all. Load it raw and every dashboard downstream lies. This lesson is the seven-step
+    cleaning routine Asha makes every new joiner learn: **profile, standardise, type, dedupe, fill,
+    validate, assert.**
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: Bronze to Silver cleaning" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Profile</span><span class="ar"></span><span class="bx c-ghost">2. Standardise text</span><span class="ar"></span><span class="bx c-ghost">3. Fix types</span><span class="ar"></span><span class="bx c-ghost">4. Dedupe</span><span class="ar"></span><span class="bx c-ghost">5. Validate + quarantine</span></div><div class="dg-row"><span class="bx c-ghost left"><code>nulls, distinct values, min/max</code></span></div></div>
@@ -383,6 +395,220 @@ df = (df.withColumn("phone_clean",
 Make the load **idempotent**: (1) dedupe within the batch on the business key (`order_id`) keeping the latest version; (2) instead of blind `append`, `MERGE` into the Silver Delta table on `order_id` so re-loading the same rows updates instead of inserting (Lesson 16); (3) record processed file names (`_metadata.file_path`) in a control table and skip files already loaded; (4) add an `assert_unique(order_id)` check so the run fails before bad numbers reach Gold.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+raw = spark.createDataFrame(
+    [(" anil traders", "Mumbai "), ("ANIL TRADERS", "mumbai"), ("Zara Khan", None)],
+    "name STRING, city STRING")
+clean = (raw
+   .withColumn("name", F.initcap(F.trim("name")))
+   .withColumn("city", F.initcap(F.trim("city")))
+   .dropDuplicates(["name"])
+   .fillna({"city": "Unknown"}))
+clean.show()
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+SELECT DISTINCT
+       initcap(trim(name))                     AS name,
+       coalesce(initcap(trim(city)), 'Unknown') AS city
+FROM VALUES (' anil traders', 'Mumbai '),
+            ('ANIL TRADERS', 'mumbai'),
+            ('Zara Khan', NULL) AS raw(name, city)
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Profile a table <span class="tag easy">Easy</span>
+For `customers`: total rows, rows with a missing city, distinct cities, and distinct segments.
+
+<div class="sqlplay">SELECT * FROM customers;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT COUNT(*) AS n_rows,
+       SUM(CASE WHEN city IS NULL THEN 1 ELSE 0 END) AS null_city,
+       COUNT(DISTINCT city) AS n_cities,
+       COUNT(DISTINCT segment) AS n_segments
+FROM customers;</div>
+
+`COUNT(DISTINCT col)` ignores NULLs, which is why `n_cities` is 6 and not 7. Spark SQL also has `count_if(city IS NULL)`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Standardise and dedupe the vendor file <span class="tag medium">Medium</span>
+Clean the inline vendor rows: trim, fix case, drop duplicates, `'Unknown'` for a missing city, and drop rows without a name.
+
+<div class="sqlplay">WITH raw(name, city) AS (VALUES (' anil traders', 'Mumbai '), ('ANIL TRADERS', 'mumbai'), ('Zara Khan', NULL), (NULL, 'Pune'))
+SELECT * FROM raw;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH raw(name, city) AS (VALUES (' anil traders', 'Mumbai '), ('ANIL TRADERS', 'mumbai'), ('Zara Khan', NULL), (NULL, 'Pune'))
+SELECT DISTINCT LOWER(TRIM(name)) AS name_key,
+       COALESCE(UPPER(SUBSTR(TRIM(city), 1, 1)) || LOWER(SUBSTR(TRIM(city), 2)), 'Unknown') AS city
+FROM raw
+WHERE name IS NOT NULL;</div>
+
+SQLite has no `initcap`, so the solution builds it by hand. Spark SQL: `initcap(trim(city))`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Rule checks with a quarantine flag <span class="tag hard">Hard</span>
+Mark every order as `ok` or with the **first** rule it breaks: unknown customer, missing date, or status not in the allowed list.
+
+<div class="sqlplay">SELECT DISTINCT status FROM orders;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT o.order_id,
+  CASE WHEN c.customer_id IS NULL THEN 'unknown customer'
+       WHEN o.order_date IS NULL THEN 'missing date'
+       WHEN o.status NOT IN ('delivered','shipped','cancelled','pending') THEN 'bad status'
+       ELSE 'ok' END AS dq_result
+FROM orders o
+LEFT JOIN customers c ON c.customer_id = o.customer_id;</div>
+
+All 12 are `ok` today. In the pipeline, rows that aren't `ok` go to a quarantine table instead of Silver.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Null report <span class="tag easy">Easy</span>
+Count the nulls in **every** column of `customers` in one pass.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+nulls = customers.select([F.count(F.when(F.col(c).isNull(), 1)).alias(c) for c in customers.columns])
+nulls.show()
+assert nulls.first()["city"] == 1
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Two date formats in one column <span class="tag medium">Medium</span>
+Signup dates arrive as `"2024-01-15"` or `"15/01/2024"`. Parse both into a proper date.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+raw = spark.createDataFrame([("2024-01-15",), ("15/01/2024",), ("garbage",)], "d STRING")
+parsed = raw.withColumn("signup_date", F.coalesce(
+    F.expr("try_to_timestamp(d, 'yyyy-MM-dd')").cast("date"),
+    F.expr("try_to_timestamp(d, 'dd/MM/yyyy')").cast("date")))
+parsed.show()
+assert parsed.filter("signup_date IS NULL").count() == 1
+```
+
+`try_to_timestamp` returns null instead of failing (ANSI mode is on by default in Spark 4 / Fabric Runtime 2.0), so `coalesce` simply takes the first format that worked.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Split good rows from quarantine <span class="tag hard">Hard</span>
+Write `validate(df)` that returns `(good, bad)` for orders: bad if the customer is unknown or the status isn't allowed, with a `reason` column on the bad rows. Test it with an extra broken order.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+ALLOWED = ["delivered", "shipped", "cancelled", "pending"]
+
+def validate(df):
+    checked = (df.join(customers.select("customer_id", F.lit(True).alias("_known")), "customer_id", "left")
+                 .withColumn("reason",
+                     F.when(F.col("_known").isNull(), "unknown customer")
+                      .when(~F.col("status").isin(ALLOWED), "bad status"))
+                 .drop("_known"))
+    return (checked.filter("reason IS NULL").drop("reason"),
+            checked.filter("reason IS NOT NULL"))
+
+extra = spark.createDataFrame([(999, 42, "2024-05-01", "lost")],
+                              "order_id INT, customer_id INT, order_date STRING, status STRING") \
+             .withColumn("order_date", F.to_date("order_date"))
+good, bad = validate(orders.unionByName(extra))
+bad.show()
+assert good.count() == 12 and bad.count() == 1
+```
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

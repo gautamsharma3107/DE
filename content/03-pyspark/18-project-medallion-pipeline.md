@@ -13,6 +13,17 @@ Time to put the whole section together. You'll build a small but realistic pipel
     as delivered), Silver is the prep room (washed, chopped, checked), Gold is the serving counter
     (dishes shaped for customers, i.e. a star schema for Power BI). Each room has its own notebook.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 2: put it all together"
+    Asha's challenge: "Build the real thing." Raw files land in **Bronze**, cleaned and deduplicated
+    rows go to **Silver** with a MERGE, and a star schema in **Gold** feeds the CEO's Power BI report.
+    Everything you learned in this section shows up once. When you finish, this is the project you
+    talk about in interviews.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: the project end to end" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Land raw</span><span class="ar"></span><span class="bx c-ghost">2. Bronze</span><span class="ar"></span><span class="bx c-ghost">3. Silver</span><span class="ar"></span><span class="bx c-ghost">4. Gold</span><span class="ar"></span><span class="bx c-ghost">5. Serve + schedule</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Files/landing/orders_2026-03-01.json</code></span></div></div>
@@ -387,6 +398,142 @@ Pick a few to make the project your own:
 | No reconciliation between layers | Gold silently drifts from Silver | Assert Gold totals = Silver totals for the same period |
 | One giant notebook | Hard to rerun one layer or debug | One notebook per layer, orchestrated by a pipeline |
 
+
+
+<!-- az-practice -->
+
+## Check your Gold layer with SQL
+
+A pipeline isn't done until you can prove the numbers. These are the checks Asha runs on every new Gold table. Try them on the practice data first.
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Reconcile Gold with the source <span class="tag easy">Easy</span>
+Total revenue of delivered orders computed two ways (from order lines, and per customer then summed) must be equal.
+
+<div class="sqlplay">SELECT 1;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH lines AS (
+  SELECT o.customer_id, oi.quantity * p.unit_price AS revenue
+  FROM orders o JOIN order_items oi ON oi.order_id = o.order_id
+  JOIN products p ON p.product_id = oi.product_id
+  WHERE o.status = 'delivered'
+), per_customer AS (SELECT customer_id, SUM(revenue) AS r FROM lines GROUP BY customer_id)
+SELECT (SELECT SUM(revenue) FROM lines) AS from_lines,
+       (SELECT SUM(r) FROM per_customer) AS from_customers;</div>
+
+If the two numbers differ after a join, you have duplicated or dropped rows somewhere.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Fact rows without a dimension <span class="tag medium">Medium</span>
+In a star schema, every fact row's key must exist in the dimension. Count order lines whose product isn't in `products` and orders whose customer isn't in `customers`.
+
+<div class="sqlplay">SELECT COUNT(*) FROM order_items;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT
+  (SELECT COUNT(*) FROM order_items oi WHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.product_id = oi.product_id)) AS lines_without_product,
+  (SELECT COUNT(*) FROM orders o WHERE NOT EXISTS (SELECT 1 FROM customers c WHERE c.customer_id = o.customer_id)) AS orders_without_customer;</div>
+
+Both should be 0. In a real Gold layer you map unknown keys to an "Unknown" dimension row (key `-1`) instead of dropping the fact.
+</details>
+</div>
+
+## Graded practice: stretch the project
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Build `fact_sales` <span class="tag medium">Medium</span>
+One row per order line with `order_id, order_date, customer_id, product_id, quantity, net_amount`, delivered and shipped orders only.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+fact_sales = (order_items.join(orders, "order_id").join(products.select("product_id", "unit_price"), "product_id")
+              .filter(F.col("status").isin("delivered", "shipped"))
+              .select("order_id", "order_date", "customer_id", "product_id", "quantity",
+                      (F.col("quantity") * F.col("unit_price")).alias("net_amount")))
+fact_sales.show(5)
+assert fact_sales.count() == 16   # 18 lines minus cancelled 104 and pending 108
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. A date dimension <span class="tag hard">Hard</span>
+Generate `dim_date` for 2024 (one row per day) with `date_key` (yyyymmdd as int), `month`, `quarter`, `weekday` and `is_weekend`.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+dim_date = (spark.sql("SELECT explode(sequence(to_date('2024-01-01'), to_date('2024-12-31'), interval 1 day)) AS d")
+            .select(F.date_format("d", "yyyyMMdd").cast("int").alias("date_key"),
+                    F.col("d").alias("date"),
+                    F.month("d").alias("month"), F.quarter("d").alias("quarter"),
+                    F.date_format("d", "E").alias("weekday"),
+                    F.dayofweek("d").isin(1, 7).alias("is_weekend")))
+assert dim_date.count() == 366          # 2024 is a leap year
+```
+
+Every Power BI model needs a proper date table; generating it in Gold keeps it consistent for everyone.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

@@ -18,6 +18,17 @@ Your code is correct. Now it needs to be fast and cheap, because in Fabric every
     and keep every core busy with roughly equal-sized pieces of work. Partitioning decides how the data
     is cut into those pieces, both in memory and on disk.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Week 4: the nightly job takes 2 hours"
+    Launch week. The nightly sales job used to take 4 minutes; now it takes 2 hours. The Spark UI shows
+    199 tasks finishing in seconds and **one task running for 1 h 50 min**. Asha points at the screen:
+    "Partitions. Too few in one place, too many tiny ones in another, and one giant hot key." This
+    lesson is your first look at Spark performance; Section 5 goes deep.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: a tuning loop" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Measure</span><span class="ar"></span><span class="bx c-ghost">2. Read less</span><span class="ar"></span><span class="bx c-ghost">3. Shuffle less</span><span class="ar"></span><span class="bx c-ghost">4. Balance the work</span><span class="ar"></span><span class="bx c-ghost">5. Write well</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Spark UI: duration, shuffle bytes, spill</code></span></div></div>
@@ -363,6 +374,191 @@ result.join(spark.read.table("dim_country"), "country_code").write.saveAsTable("
 Open the Spark UI / Fabric monitoring for the run. Find the slowest **stage**; check its **task duration distribution** (one long task = skew), **shuffle read/write** (big shuffles = missing broadcast or late filtering), and **spill** (memory pressure → more/smaller partitions). Read `explain()` for missing pushdown/pruning, SortMergeJoin where a broadcast fits, Python UDFs, or Cartesian products. Check input file counts and sizes (small-files problem → `OPTIMIZE`). Then change one thing at a time and re-measure.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## repartition vs coalesce, animated
+
+<div class="viz" data-viz="repartition-coalesce"></div>
+
+## Spark SQL side by side
+
+Partitioning hints work in SQL too.
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+a = orders.repartition(8, "customer_id")
+b = orders.coalesce(1)
+print(a.rdd.getNumPartitions(), b.rdd.getNumPartitions())
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+SELECT /*+ REPARTITION(8, customer_id) */ * FROM orders;
+SELECT /*+ COALESCE(1) */ * FROM orders;
+SELECT /*+ REBALANCE */ * FROM orders;
+```
+
+</div>
+</div>
+
+On disk, `df.write.partitionBy("order_month")` in PySpark is `PARTITIONED BY (order_month)` in a `CREATE TABLE` statement.
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Would partitioning by status help? <span class="tag easy">Easy</span>
+You want to `partitionBy` a column on disk. A good column has few distinct values and a reasonably even spread. Check `status`.
+
+<div class="sqlplay">SELECT status FROM orders;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT status, COUNT(*) AS n,
+       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM orders), 1) AS pct
+FROM orders GROUP BY status ORDER BY n DESC;</div>
+
+67% of rows are `delivered`: one huge folder and three tiny ones. A date column (month) is usually the better partition key, because queries filter on it and it spreads evenly.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Find the hot key <span class="tag medium">Medium</span>
+The 2-hour task is a hot key. Find which customer has the most order **lines** and what share of all lines that is.
+
+<div class="sqlplay">SELECT * FROM order_items;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT o.customer_id, COUNT(*) AS lines,
+       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM order_items), 1) AS pct
+FROM order_items oi JOIN orders o ON o.order_id = oi.order_id
+GROUP BY o.customer_id
+ORDER BY lines DESC
+LIMIT 3;</div>
+
+Anil Traders (customer 1) owns the most lines. On the real data one corporate buyer had 40%: that's the 1 h 50 min task. Section 5, Lesson "Data skew" shows the fixes.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Rows per partition <span class="tag easy">Easy</span>
+Repartition `orders` by `customer_id` into 3 partitions and show how many rows land in each.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+r = orders.repartition(3, "customer_id")
+r.groupBy(F.spark_partition_id().alias("pid")).count().orderBy("pid").show()
+assert r.rdd.getNumPartitions() == 3
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Write partitioned by month <span class="tag medium">Medium</span>
+Write `orders` to Parquet partitioned by `order_month`, then read back only March and check in the plan that only one folder is scanned.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import tempfile, os
+path = os.path.join(tempfile.mkdtemp(), "orders_by_month")
+(orders.withColumn("order_month", F.date_format("order_date", "yyyy-MM"))
+       .write.mode("overwrite").partitionBy("order_month").parquet(path))
+print(sorted(os.listdir(path)))       # order_month=2024-01, ... folders
+
+march = spark.read.parquet(path).filter("order_month = '2024-03'")
+march.explain()                       # PartitionFilters: [... (order_month = 2024-03)]
+assert march.count() == 4
+```
+
+In Fabric use a lakehouse path like `Files/curated/orders_by_month` or `saveAsTable` with `partitionBy`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Coalesce before writing <span class="tag hard">Hard</span>
+After a big job, `result` has 200 partitions of 1 MB each and the write creates 200 tiny files. Write it as about 4 files **without** a full shuffle, and explain when that's the wrong choice.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import tempfile, os
+result = orders.repartition(200)
+out = os.path.join(tempfile.mkdtemp(), "result")
+result.coalesce(4).write.mode("overwrite").parquet(out)
+files = [f for f in os.listdir(out) if f.endswith(".parquet")]
+assert len(files) <= 4
+```
+
+`coalesce(4)` merges partitions without a shuffle. It's wrong when the upstream work is heavy: coalesce also reduces the parallelism of the **whole last stage**, so 4 tasks would do the work 200 could. Then use `repartition(4)` (a shuffle, but the heavy work stays parallel), or in Fabric enable **optimize write** and let it size the files.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

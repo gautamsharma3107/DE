@@ -13,6 +13,17 @@ A **schema** is the list of columns, their types, and whether they can be null. 
     Get the labels right and dates sort like dates, money adds like money, and `00123` keeps its
     leading zeros. Get them wrong and bugs hide in your data for months.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Day 6: the leading-zero disaster"
+    The new supplier file has PIN codes like `040001` and prices like `"1,500"`. `inferSchema` read the
+    PIN codes as integers (`40001`, the zero is gone forever) and the prices as strings. Nobody
+    noticed for a week. Asha's new rule for the team: **every production read uses an explicit
+    schema.** Today you learn to write one, and to cast safely when the data lies.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: from messy text to typed columns" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Raw strings</span><span class="ar"></span><span class="bx c-ghost">2. Declare schema</span><span class="ar"></span><span class="bx c-ghost">3. Cast safely</span><span class="ar"></span><span class="bx c-ghost">4. Flatten nesting</span><span class="ar"></span><span class="bx c-ghost">5. Typed table</span></div><div class="dg-row nowrap"><table class="dt"><tr><th>id</th><th>amount</th><th>day</th></tr><tr><td>"007"</td><td>"12.50"</td><td>"2026-01-05"</td></tr></table></div></div>
@@ -339,6 +350,189 @@ From the flat `lines` DataFrame (`order_id, sku, qty`), rebuild one row per orde
 ```
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+typed = (products
+   .withColumn("unit_price", F.col("unit_price").cast("decimal(10,2)"))
+   .withColumn("price_txt", F.format_number("unit_price", 0)))
+typed.printSchema()
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+SELECT product_id,
+       CAST(unit_price AS DECIMAL(10,2)) AS unit_price,
+       format_number(unit_price, 0)      AS price_txt
+FROM products;
+
+DESCRIBE products;
+```
+
+</div>
+</div>
+
+Use `try_cast` in Spark SQL (or `F.try_to_number` / `.try_cast` in PySpark 4) when bad text should become `NULL` instead of failing the job.
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. What type is it really? <span class="tag easy">Easy</span>
+SQLite stores a type per value. Use `typeof()` to check what type `unit_price` and `order_date` actually hold.
+
+<div class="sqlplay">SELECT unit_price FROM products;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT DISTINCT typeof(unit_price) AS price_type,
+       (SELECT DISTINCT typeof(order_date) FROM orders) AS date_type
+FROM products;</div>
+
+Dates come back as **text**. SQLite has no real DATE type, which is exactly why Spark schemas matter: in Spark you'd declare `order_date DATE` and get date maths and partition pruning for free. Spark SQL: `DESCRIBE orders` or `typeof(col)`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Clean a price stored as text <span class="tag medium">Medium</span>
+The supplier file stores prices as text with commas. Turn `'1,500'`, `'55,000'` and `'n/a'` into numbers, with `NULL` for the bad one.
+
+<div class="sqlplay">SELECT REPLACE('1,500', ',', '') AS cleaned;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH raw(price_txt) AS (VALUES ('1,500'), ('55,000'), ('n/a'))
+SELECT price_txt,
+       CASE WHEN REPLACE(price_txt, ',', '') GLOB '[0-9]*'
+            THEN CAST(REPLACE(price_txt, ',', '') AS REAL) END AS price
+FROM raw;</div>
+
+Spark SQL is simpler: `try_cast(replace(price_txt, ',', '') AS DECIMAL(10,2))` returns `NULL` for `'n/a'`.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Write a schema <span class="tag easy">Easy</span>
+Write the `StructType` for the supplier file: `pin_code` (keep leading zeros!), `product_name`, `price` (money) and `in_stock` (true/false).
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from pyspark.sql.types import StructType, StructField, StringType, DecimalType, BooleanType
+supplier_schema = StructType([
+    StructField("pin_code", StringType(), False),      # text, never a number
+    StructField("product_name", StringType(), True),
+    StructField("price", DecimalType(10, 2), True),     # exact money, no float rounding
+    StructField("in_stock", BooleanType(), True),
+])
+df = spark.createDataFrame([("040001", "Mouse", None, True)], supplier_schema)
+assert df.first()["pin_code"] == "040001"
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Safe cast with a bad-row count <span class="tag medium">Medium</span>
+Given prices as text `["1,500", "55,000", "n/a"]`, produce a decimal column (null when invalid) and count how many rows failed to convert.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+raw = spark.createDataFrame([("1,500",), ("55,000",), ("n/a",)], "price_txt STRING")
+clean = raw.withColumn("price", F.expr("try_cast(replace(price_txt, ',', '') AS DECIMAL(10,2))"))
+bad = clean.filter(F.col("price").isNull() & F.col("price_txt").isNotNull()).count()
+clean.show()
+assert bad == 1
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Nested to flat and back <span class="tag hard">Hard</span>
+Build one row per order with an **array of structs** `items: [{product_id, quantity}]` from `order_items`, then flatten it back and check you get the original 18 rows.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+nested = (order_items.groupBy("order_id")
+          .agg(F.collect_list(F.struct("product_id", "quantity")).alias("items")))
+nested.printSchema()
+
+flat = nested.select("order_id", F.explode("items").alias("it")) \
+             .select("order_id", "it.product_id", "it.quantity")
+assert flat.count() == order_items.count() == 18
+```
+
+This is how JSON order documents usually arrive: nested. `explode` + `struct.field` flattens them for analytics.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

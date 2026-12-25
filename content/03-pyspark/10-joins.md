@@ -13,6 +13,17 @@ Joins combine two DataFrames on matching keys. You learned the logic in SQL (Sec
     customer number. The join **type** decides what happens to slips with no card (and cards with no
     slips). In Spark the hard part is physical: matching rows must end up on the same machine.
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Week 2: Finance finds a ghost"
+    Finance's revenue total doesn't match yours. After an hour you find it: the refunds file has a row
+    for an order that doesn't exist, and your inner join silently dropped it. Meanwhile Marketing wants
+    "customers who signed up but never ordered" (hello, Zara Khan). Both questions are joins, and the
+    **join type** decides which rows survive. Pick the wrong one and the numbers are quietly wrong.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: broadcast join vs shuffle join" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Two tables</span><span class="ar"></span><span class="bx c-ghost">2. Is one small?</span><span class="ar"></span><span class="bx c-ghost">3. Broadcast it</span><span class="ar"></span><span class="bx c-ghost">4. Local hash join</span><span class="ar"></span><span class="bx c-ghost">5. Big × big = sort-merge</span></div><div class="dg-row"><span class="bx c-blue">orders: 500 M rows</span><span class="bx c-purple">cities: 300 rows</span></div></div>
@@ -412,6 +423,222 @@ print("orphans:", orders.join(customers, "customer_id", "left_anti").count())   
 `F.broadcast` is the same function as `from pyspark.sql.functions import broadcast`.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side
+
+Spark SQL supports every PySpark join type, including the two that ANSI SQL hides behind `EXISTS`.
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+never = customers.join(orders, "customer_id", "left_anti")
+buyers = customers.join(orders, "customer_id", "left_semi")
+never.select("name").show()
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+SELECT c.name
+FROM customers c
+LEFT ANTI JOIN orders o
+  ON o.customer_id = c.customer_id;
+
+SELECT c.*
+FROM customers c
+LEFT SEMI JOIN orders o
+  ON o.customer_id = c.customer_id;
+```
+
+</div>
+</div>
+
+Broadcast hint in SQL: `SELECT /*+ BROADCAST(p) */ ... FROM order_items oi JOIN products p ...`.
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. Who never ordered? <span class="tag easy">Easy</span>
+Marketing's list: customers with no orders at all.
+
+<div class="sqlplay">SELECT customer_id, name FROM customers;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT c.name
+FROM customers c
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id);</div>
+
+Zara Khan. Spark SQL: `LEFT ANTI JOIN`; PySpark: `how="left_anti"`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Products that never sold <span class="tag medium">Medium</span>
+Return each product with its total units sold, **including** products with 0 sales (show 0, not NULL).
+
+<div class="sqlplay">SELECT * FROM products;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">SELECT p.product_name, COALESCE(SUM(oi.quantity), 0) AS units
+FROM products p
+LEFT JOIN order_items oi ON oi.product_id = p.product_id
+GROUP BY p.product_id, p.product_name
+ORDER BY units;</div>
+
+The Webcam shows 0. An inner join would have dropped it, which is exactly Finance's "ghost" problem in reverse.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Find the ghost refund <span class="tag hard">Hard</span>
+Given refunds for orders 101, 105 and 999, return the refunds whose order doesn't exist, and separately the total refunded for real orders.
+
+<div class="sqlplay">WITH refunds(order_id, amount) AS (VALUES (101, 700), (105, 8500), (999, 100))
+SELECT * FROM refunds;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH refunds(order_id, amount) AS (VALUES (101, 700), (105, 8500), (999, 100))
+SELECT 'orphan' AS kind, r.order_id, r.amount
+FROM refunds r LEFT JOIN orders o ON o.order_id = r.order_id
+WHERE o.order_id IS NULL
+UNION ALL
+SELECT 'matched total', NULL, SUM(r.amount)
+FROM refunds r JOIN orders o ON o.order_id = r.order_id;</div>
+
+`LEFT JOIN ... WHERE right.key IS NULL` is the portable anti-join. Always count orphans before trusting a total.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Order lines with names <span class="tag easy">Easy</span>
+Join `order_items` to `products` and `orders` to get `order_id, order_date, product_name, quantity`. How many rows?
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+lines = (order_items.join(products, "product_id")
+                    .join(orders, "order_id")
+                    .select("order_id", "order_date", "product_name", "quantity"))
+lines.show(5)
+assert lines.count() == 18
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Customer summary with zero rows kept <span class="tag medium">Medium</span>
+Every customer with their number of orders and total revenue; customers without orders show 0.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+rev = (orders.join(order_items, "order_id").join(products, "product_id")
+       .groupBy("customer_id")
+       .agg(F.countDistinct("order_id").alias("n_orders"),
+            F.sum(F.col("quantity") * F.col("unit_price")).alias("revenue")))
+summary = (customers.join(rev, "customer_id", "left")
+           .na.fill(0, ["n_orders", "revenue"])
+           .select("name", "n_orders", "revenue").orderBy(F.desc("revenue")))
+summary.show(truncate=False)
+assert summary.filter("name = 'Zara Khan'").first()["n_orders"] == 0
+```
+
+Aggregate **before** joining to customers: the join then works on one row per customer instead of one per order line.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Join on a date range <span class="tag hard">Hard</span>
+Prices changed: the Laptop cost 50,000 until 2024-02-14 and 55,000 from 2024-02-15. Using the price history below, find the price that applied to each laptop order line.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+hist = spark.createDataFrame(
+    [(1, 50000.0, "2024-01-01", "2024-02-14"), (1, 55000.0, "2024-02-15", "9999-12-31")],
+    "product_id INT, price DOUBLE, valid_from STRING, valid_to STRING") \
+    .select("product_id", "price", F.to_date("valid_from").alias("vf"), F.to_date("valid_to").alias("vt"))
+
+laptop_lines = order_items.filter("product_id = 1").join(orders, "order_id")
+priced = laptop_lines.join(
+    hist,
+    (laptop_lines.product_id == hist.product_id) &
+    laptop_lines.order_date.between(hist.vf, hist.vt),
+    "left").select("order_id", "order_date", "quantity", "price")
+priced.orderBy("order_id").show()
+assert priced.filter("order_id = 101").first()["price"] == 50000
+```
+
+A non-equi join (`between`) can't use a hash join on the range part, so Spark joins on `product_id` and then filters. Keep the history table small, or broadcast it.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 

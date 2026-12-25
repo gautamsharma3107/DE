@@ -13,6 +13,17 @@ Everything so far is Apache Spark. This lesson is about the **Fabric** layer on 
     two things: make the job faster (Spark tuning) and make it use fewer CU-seconds (right-size pools,
     turn on Fabric's native engine, choose the right write profile, stop idle sessions).
 
+<!-- az-story -->
+
+!!! example "The ShopKart story · Month 3: the bill doubled"
+    The Fabric capacity metrics app shows Spark using **twice the Capacity Units** of last month, and the
+    sale hasn't even started. The culprits: notebooks that each start a new session, a custom pool
+    sized for the sale running all month, and the Native Execution Engine switched off "to be safe".
+    In Fabric, performance tuning and cost tuning are the same job: every CU-second is money.
+
+<!-- az-story-end -->
+
+
 <div class="walk" data-title="Play the flow: a cost-aware Fabric tuning pass" markdown="1">
 <div class="frame" markdown="1">
 <div class="dg"><div class="dg-row"><span class="bx c-yellow">1. Check pool</span><span class="ar"></span><span class="bx c-ghost">2. Enable NEE</span><span class="ar"></span><span class="bx c-ghost">3. Resource profile</span><span class="ar"></span><span class="bx c-ghost">4. Share sessions</span><span class="ar"></span><span class="bx c-ghost">5. Measure CU use</span></div><div class="dg-row"><span class="bx c-ghost left"><code>Starter pool vs custom pool, node size, autoscale</code></span></div></div>
@@ -229,6 +240,186 @@ Bronze: `writeHeavy`, auto compaction on, V-Order off. Silver: `writeHeavy` or `
 Start by measuring in the monitoring hub/Spark UI. Then the Fabric levers: latest runtime, Native Execution Engine, the right resource profile per workload (writeHeavy vs readHeavyForPBI), sensible pool shape (fewer, larger nodes for shuffle-heavy jobs; single node for small data; autoscale), high concurrency / runMultiple to avoid many sessions, and stopping idle sessions since they consume CUs. Then Spark levers: filter and prune early, broadcast dimensions, right-sized shuffle partitions with AQE, skew handling, no Python UDFs. Then table layout: compaction (auto compaction / OPTIMIZE / adaptive target file size), liquid clustering or Z-order on filter columns, V-Order for Power BI tables, VACUUM. Re-measure duration and CU consumption after each change.
 </details>
 </div>
+
+
+<!-- az-practice -->
+
+## Spark SQL side by side: session settings
+
+Most Fabric Spark switches are ordinary Spark settings: set them per session in code, or once in an **Environment**.
+
+<div class="split" markdown="1">
+<div markdown="1">
+
+**PySpark**
+
+```python
+# Fabric only
+spark.conf.set("spark.native.enabled", "true")               # Native Execution Engine
+spark.conf.set("spark.microsoft.delta.optimizeWrite.enabled", "true")
+spark.conf.set("spark.fabric.resourceProfile", "writeHeavy")
+print(spark.conf.get("spark.sql.shuffle.partitions"))
+```
+
+</div>
+<div markdown="1">
+
+**Spark SQL**
+
+```sql
+-- Fabric only
+SET spark.native.enabled = true;
+SET spark.microsoft.delta.optimizeWrite.enabled = true;
+SET spark.fabric.resourceProfile = readHeavyForPBI;
+SET spark.sql.shuffle.partitions;
+```
+
+</div>
+</div>
+
+## Practice in SQL (runs in your browser)
+
+These run on the ShopKart practice database right here in your browser (the SQLite engine). The same queries run in Fabric with `spark.sql("""...""")` once the setup block further down has created the temp views. Where Spark SQL spells a function differently, the solution says so.
+
+<div class="q" markdown="1">
+#### 1. What did each job cost? <span class="tag medium">Medium</span>
+In Fabric, **1 Capacity Unit = 2 Spark vCores**, so a session uses `vCores ÷ 2` CUs for as long as it runs. Given these runs, compute CU-hours per run and the most expensive notebook.
+
+<div class="sqlplay">WITH runs(notebook, vcores, minutes) AS (VALUES ('nb_silver', 16, 25), ('nb_gold', 32, 10), ('nb_marketing', 64, 45), ('nb_silver', 16, 30))
+SELECT * FROM runs;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH runs(notebook, vcores, minutes) AS (VALUES ('nb_silver', 16, 25), ('nb_gold', 32, 10), ('nb_marketing', 64, 45), ('nb_silver', 16, 30))
+SELECT notebook, COUNT(*) AS runs,
+       ROUND(SUM(vcores / 2.0 * minutes / 60.0), 1) AS cu_hours
+FROM runs
+GROUP BY notebook
+ORDER BY cu_hours DESC;</div>
+
+`nb_marketing` (64 vCores for 45 minutes) costs more than everything else combined: the first place to look. Often the fix is a smaller pool or autoscale, not code.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. Idle sessions <span class="tag hard">Hard</span>
+A session keeps its vCores until it times out. For these sessions (start, last activity, end), compute the **idle** CU-hours wasted after the last activity.
+
+<div class="sqlplay">WITH s(id, vcores, start_ts, last_active, end_ts) AS (VALUES (1, 8, '2024-03-01 09:00', '2024-03-01 09:12', '2024-03-01 09:32'), (2, 16, '2024-03-01 10:00', '2024-03-01 10:05', '2024-03-01 10:25'))
+SELECT * FROM s;</div>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+<div class="sqlplay">WITH s(id, vcores, start_ts, last_active, end_ts) AS (VALUES (1, 8, '2024-03-01 09:00', '2024-03-01 09:12', '2024-03-01 09:32'), (2, 16, '2024-03-01 10:00', '2024-03-01 10:05', '2024-03-01 10:25'))
+SELECT id,
+       ROUND((julianday(end_ts) - julianday(last_active)) * 24 * 60) AS idle_minutes,
+       ROUND(vcores / 2.0 * (julianday(end_ts) - julianday(last_active)) * 24, 2) AS idle_cu_hours
+FROM s;</div>
+
+20 idle minutes per session. Fixes: lower the session timeout, call `notebookutils.session.stop()` at the end of scheduled notebooks, and use **high-concurrency mode** so several notebooks share one session.
+</details>
+</div>
+
+## Graded practice: PySpark
+
+<details class="hint" markdown="1"><summary>Setup: the ShopKart tables as DataFrames (run this first)</summary>
+
+Paste this into a Fabric notebook cell (or a local `pyspark` session). It builds the same tables as the SQL practice database and registers them as temp views, so both `orders.filter(...)` and `spark.sql("SELECT ... FROM orders")` work.
+
+```python
+from pyspark.sql import SparkSession, functions as F, Window
+spark = SparkSession.builder.getOrCreate()   # already exists in a Fabric notebook
+
+customers = spark.createDataFrame([
+    (1, "Anil Traders", "Mumbai", "Corporate", "2023-01-05"),
+    (2, "Sunita Kumar", "Delhi", "Consumer", "2023-02-11"),
+    (3, "Bright Solutions", "Bengaluru", "Small Business", "2023-03-20"),
+    (4, "Farhan Ali", "Hyderabad", "Consumer", "2023-05-02"),
+    (5, "Green Leaf Pvt Ltd", "Pune", "Corporate", "2023-06-18"),
+    (6, "Lakshmi Rao", "Chennai", "Consumer", "2023-08-09"),
+    (7, "Om Electronics", "Delhi", "Small Business", "2023-10-25"),
+    (8, "Zara Khan", None, "Consumer", "2024-01-15"),
+], "customer_id INT, name STRING, city STRING, segment STRING, signup_date STRING") \
+    .withColumn("signup_date", F.to_date("signup_date"))
+
+products = spark.createDataFrame([
+    (1, "Laptop", "Electronics", 55000.0), (2, "Monitor", "Electronics", 12000.0),
+    (3, "Keyboard", "Accessories", 1500.0), (4, "Mouse", "Accessories", 700.0),
+    (5, "Desk Chair", "Furniture", 8500.0), (6, "Webcam", "Electronics", 3200.0),
+], "product_id INT, product_name STRING, category STRING, unit_price DOUBLE")
+
+orders = spark.createDataFrame([
+    (101, 1, "2024-01-03", "delivered"), (102, 2, "2024-01-09", "delivered"),
+    (103, 1, "2024-01-17", "delivered"), (104, 3, "2024-02-02", "cancelled"),
+    (105, 4, "2024-02-14", "delivered"), (106, 5, "2024-02-20", "shipped"),
+    (107, 2, "2024-03-01", "delivered"), (108, 6, "2024-03-05", "pending"),
+    (109, 7, "2024-03-11", "delivered"), (110, 1, "2024-03-28", "shipped"),
+    (111, 5, "2024-04-02", "delivered"), (112, 3, "2024-04-15", "delivered"),
+], "order_id INT, customer_id INT, order_date STRING, status STRING") \
+    .withColumn("order_date", F.to_date("order_date"))
+
+order_items = spark.createDataFrame([
+    (101, 1, 2), (101, 4, 2), (102, 3, 1), (103, 2, 3), (103, 3, 3), (104, 1, 1),
+    (105, 5, 1), (105, 4, 1), (106, 1, 5), (106, 2, 5), (107, 4, 2), (108, 5, 2),
+    (109, 2, 1), (109, 3, 2), (110, 1, 1), (111, 5, 4), (111, 3, 4), (112, 2, 2),
+], "order_id INT, product_id INT, quantity INT")
+
+# Give each DataFrame a SQL name too, so spark.sql("SELECT ... FROM orders") works
+for name, df in [("customers", customers), ("products", products),
+                 ("orders", orders), ("order_items", order_items)]:
+    df.createOrReplaceTempView(name)
+```
+</details>
+
+<div class="q" markdown="1">
+#### 1. Print the settings that matter <span class="tag easy">Easy</span>
+Print AQE, shuffle partitions, broadcast threshold and the max partition bytes of your current session.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+for k in ["spark.sql.adaptive.enabled", "spark.sql.shuffle.partitions",
+          "spark.sql.autoBroadcastJoinThreshold", "spark.sql.files.maxPartitionBytes"]:
+    print(k, "=", spark.conf.get(k))
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 2. A cost-aware notebook ending <span class="tag medium">Medium</span>
+Write the last cell of a scheduled Fabric notebook: log row counts of what it wrote, then stop the session so it doesn't idle.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+# Fabric only
+written = {t: spark.read.table(t).count() for t in ["silver_orders", "silver_customers"]}
+print(written)
+notebookutils.session.stop()      # free the vCores now instead of after the idle timeout
+```
+
+In a pipeline you can also pass the counts back with `notebookutils.notebook.exit(json.dumps(written))`.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 3. Size the sale-day pool <span class="tag hard">Hard</span>
+Normal days need 16 vCores for 30 minutes. Sale days process 10× the data. Using the waves arithmetic from Lesson 2, propose a pool for sale days and estimate CU-hours if run time stays ~30 minutes.
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+normal_vcores, minutes = 16, 30
+sale_vcores = normal_vcores * 10          # 10× data, same time → ~10× cores (if it parallelises)
+cu_hours = sale_vcores / 2 * minutes / 60     # 1 CU = 2 vCores
+print(sale_vcores, "vCores,", cu_hours, "CU-hours")   # 160 vCores, 40.0 CU-hours
+```
+
+Use a custom pool with **autoscale** (e.g. min 2, max 20 nodes of 8 vCores) instead of a fixed 160-vCore pool all month: you pay for the extra nodes only on sale days. Check that the job really scales (no skew, enough partitions) before paying for 10× the cores.
+</details>
+</div>
+
+<!-- az-practice-end -->
 
 ## Recap
 
