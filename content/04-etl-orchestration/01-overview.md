@@ -129,6 +129,7 @@ Copying a 500-million-row table every night is slow and expensive. Instead, pipe
 | 4 | Orchestration concepts | Read and design DAGs; explain scheduler, executor, task states |
 | 5 | Fabric Data Factory tour | Choose between pipeline, Copy job, Dataflow Gen2, Mirroring and Airflow job |
 | 6 | Copy activity & Copy job | Ingest from databases, files and APIs, with incremental copy |
+| 6a | REST API ingestion | Page through an API, handle auth, retries and rate limits, load safely |
 | 7 | Dataflows Gen2 | Clean data low-code with Power Query and land it in a Lakehouse |
 | 8 | Notebook & SQL activities | Run notebooks/stored procedures from pipelines and pass values both ways |
 | 9 | Parameters, expressions & control flow | Build one metadata-driven pipeline that loads 50 tables |

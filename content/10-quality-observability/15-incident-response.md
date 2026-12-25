@@ -228,6 +228,15 @@ In a small team one person may wear two hats, but separating "fixing" from "comm
 6. **07:55 Verify**: freshness OK, row counts normal, reconciled totals match source.
 7. **08:00 Close** with an update; postmortem scheduled.
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Fixing before telling anyone | Users make decisions on bad data while you work | Declare the incident and post a status update first |
+| No owner named | Everyone assumes someone else is on it | One incident lead, named in the first message |
+| Blame in the postmortem | People hide mistakes next time | Blameless: ask what let it happen, not who |
+| Action items with no owner or date | The same incident happens again | Every action item gets an owner and a due date |
+
 ## Practice
 
 <div class="q" markdown="1">

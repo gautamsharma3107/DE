@@ -327,6 +327,15 @@ The honest tile puts U3's purchase in the window it happened and ignores U4's 25
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Windowing by ingest time | Late events land in the wrong window | Window by `event_time`, with a watermark |
+| Watermark shorter than the real delays | Late purchases are silently dropped | Measure delays first; route late events to a side table |
+| No dedup on `event_id` | At-least-once delivery double-counts sales | Deduplicate on the event id within the watermark |
+| A live tile with no freshness shown | Users trust a number that stopped updating | Show 'last event at…' next to every live metric |
+
 ## Your score card
 
 <div class="dg">

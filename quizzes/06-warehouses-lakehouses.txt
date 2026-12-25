@@ -70,6 +70,42 @@ Q: OLTP vs OLAP: which describes analytics?
 - Neither
 = OLTP = many small transactions (the app); OLAP = big analytical reads.
 
+# 02a-file-formats
+Q: Why does `SELECT SUM(amount)` on a 120-column table read far less data from Parquet than from CSV?
+- Parquet files are always encrypted, so the engine can skip the decryption step
++ Parquet stores each column separately, so only the amount column is read
+- CSV files are limited to 64 columns, so the engine must split them first
+- Parquet keeps a copy of every SUM in its footer, so nothing is read at all
+= Column pruning: a columnar file reads only the columns the query needs.
+
+Q: What is Delta, compared with Parquet?
+- A faster compression codec that replaces snappy inside Parquet files
+- A row-based binary format designed for Kafka messages
++ Parquet data files plus a transaction log that gives ACID, MERGE and time travel
+- A Fabric-only file type that other engines cannot read
+= The `_delta_log` folder of commits is what turns files into a table.
+
+Q: Which format is the usual choice for events in motion, such as Event Hubs Capture?
++ Avro, a compact row format whose schema travels with the data
+- CSV, because every streaming tool can read plain text
+- Parquet, because streams only ever read one column
+- Delta, because messages need time travel
+= Row formats suit whole messages; columnar suits analytics at rest.
+
+Q: Why was the JSON file the biggest in the one-million-order test?
+- JSON always stores numbers as 64-bit floats with full precision
++ Every record repeats every key name as text
+- JSON files are stored twice for safety by default
+- JSON cannot be compressed by any tool
+= Parquet and Avro store the schema once, not on every row.
+
+Q: What should you do before reading a partner's CSV in Spark?
+- Let Spark infer the schema, because it is always correct for CSV
+- Convert it to JSON first, because Spark cannot read CSV
++ Pass an explicit schema, so types are right and the data isn't read twice
+- Gzip it into one big file, so a single task reads it faster
+= Inference can drop leading zeros and costs an extra pass.
+
 # 03-delta-lake-deep-dive
 Q: What is the `_delta_log` folder?
 - A folder of error logs written whenever a Spark job that touches the table fails

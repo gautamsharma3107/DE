@@ -346,6 +346,15 @@ A short post-mortem then writes itself: *what happened* (timeline above), *impac
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Monitoring only whether jobs succeeded | A 'successful' load with 312 rows goes unnoticed | Check volume, freshness, nulls and schema too |
+| Fixed thresholds | Alerts break as the business grows | Rolling baselines (previous N loads) |
+| One alert per failed check per day | Alert fatigue; the real incident is ignored | One health status per table, with the streak length |
+| Freshness = 'the job ran' | A table re-using yesterday's load looks fine | Freshness = age of the newest data |
+
 ## Your score card
 
 <div class="dg">

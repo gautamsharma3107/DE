@@ -112,6 +112,7 @@ A Delta table is a folder of normal Parquet files **plus a transaction log** (`_
 | # | Lesson | You'll be able to… |
 |---|---|---|
 | 2 | Warehouse vs lake vs lakehouse | Explain OLTP vs OLAP, row vs column storage, and why lakehouses won |
+| 2a | File formats | Choose CSV, JSON, Avro, Parquet or Delta and explain why columnar is faster |
 | 3 | Delta Lake deep dive | Read a `_delta_log`, explain ACID, time travel, OPTIMIZE, VACUUM, V-Order, liquid clustering |
 | 4 | OneLake architecture | Navigate tenant → workspace → item → table, use ABFS paths, explain "one copy" |
 | 5 | Shortcuts & Mirroring | Bring S3/ADLS/other-workspace data in without copying; mirror a database |

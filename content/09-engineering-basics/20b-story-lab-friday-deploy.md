@@ -312,6 +312,15 @@ All four pass: **GO**, with the numbers to show the CTO. Whether to deploy on a 
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Merging with red CI | Broken code reaches the deploy step | Branch protection: required checks must pass |
+| Hotfix straight to prod | The fix skips the tests that would have caught the next bug | Fast-track through test, with an approval |
+| Measuring only deploy count | You go fast and break things without noticing | Track all four DORA metrics together |
+| Secrets in the workflow file | Anyone who can read the repo can use them | Store them as secrets or in Key Vault |
+
 ## Your score card
 
 <div class="dg">

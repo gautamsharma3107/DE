@@ -276,6 +276,15 @@ Structure your own story (the capstone works well): **context** (sources, volume
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Jumping to tools ('I'd use Kafka') | Sounds like buzzwords, misses the requirements | Start with requirements, volume and latency |
+| Ignoring failure and re-runs | The design breaks on the first bad night | Say how it is idempotent and how you backfill |
+| No numbers | You can't justify the design | Estimate rows/day, size and cost out loud |
+| Overbuilding (streaming for a daily report) | Costly and complex for no benefit | Pick the simplest design that meets the SLA |
+
 ## Recap
 
 - Use the four-part shape: **define, how it works, trade-off, example**.

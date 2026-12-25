@@ -332,6 +332,15 @@ Three fact table types, one business: the **transaction** fact (`fact_sales`, on
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Joining facts to the dimension on `customer_id` | Each sale matches every version of the customer and is double-counted | Join on the surrogate key `customer_key` |
+| Counting rows in an SCD2 dimension as customers | 10 customers reported as 12 | `COUNT(DISTINCT customer_id)` or filter `is_current = 1` |
+| `valid_to` left NULL for current rows | `BETWEEN valid_from AND valid_to` misses them | Use a far-future date like `9999-12-31` |
+| Overlapping or gapped validity ranges | A sale matches two versions, or none | Test: new `valid_from` = old `valid_to` + 1 day |
+
 ## Your score card
 
 <div class="dg">

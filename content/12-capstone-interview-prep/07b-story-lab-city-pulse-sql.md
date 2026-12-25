@@ -332,6 +332,15 @@ That last sentence matters most: a story about something that **broke and how yo
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Joining weather to sales on date only | Every city's sales match every city's weather | Join on date **and** city |
+| Treating correlation as cause | 'Rain causes sales' with no evidence | Say 'related to', and check holidays and weekdays |
+| Appending each weather load | Re-runs duplicate days | MERGE on (date, city) |
+| A demo with no numbers | Interviewers can't tell what you built | Lead with one result, then the design |
+
 ## Your score card
 
 <div class="dg">

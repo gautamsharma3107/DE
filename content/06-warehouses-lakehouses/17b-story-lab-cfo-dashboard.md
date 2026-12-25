@@ -356,6 +356,15 @@ The totals match, and the dashboard now reads 112 rows instead of 280 (in real l
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Summing stock on hand across dates | A number that never existed (stock isn't additive over time) | Take the latest snapshot, or average across time |
+| Days with no sales simply missing | Charts skip days and moving averages are wrong | Start from `dim_date` and LEFT JOIN the facts |
+| Comparing March with February without the new store | Growth looks bigger than it really is | Compare like-for-like stores, then show the new store separately |
+| Averaging averages | Small stores weigh as much as big ones | Divide total revenue by total orders |
+
 ## Your score card
 
 <div class="dg">

@@ -221,6 +221,49 @@ Q: You need several tables from one database landed daily with minimal setup. Be
 - Power BI
 = Copy job handles many tables and incremental copy in one item.
 
+# 06a-rest-api-ingestion
+Q: Your API loader gets HTTP 401 Unauthorized. What should it do?
+- Retry six times with exponential backoff, then give up quietly
++ Stop at once and alert: the key or token is wrong or expired, and retrying won't fix it
+- Wait for the Retry-After header and then call the same page again
+- Skip that page and carry on with the next cursor
+= Retry only 429 and 5xx. Other 4xx errors are your request's fault.
+
+Q: Why should the watermark be updated only after the bronze MERGE succeeds?
+- Because Fabric locks the control table while a notebook is running
+- Because the API returns the watermark only on the last page
++ So that a crash makes the next run repeat the same window instead of skipping it
+- Because updating it first makes the API return fewer pages
+= Land, load, then move the watermark. The MERGE makes the repeat harmless.
+
+Q: Which pagination style stays correct when records are added while you page?
+- Offset and limit, because the offset always points to the same row
+- Page number, because the API recalculates pages after each request
++ Cursor or next-link paging, because the API remembers where you are
+- None of them; you must always download the whole dataset instead
+= Offset and page-number paging shift when rows are inserted, giving duplicates or gaps.
+
+Q: What is the main reason to land each page as raw JSON in Files before building a table?
++ If parsing has a bug, you can re-parse the files without calling the API again
+- JSON files are faster for Power BI to read than Delta tables
+- The REST connector cannot write directly to any other format
+- Fabric deletes API responses that are not stored as files within an hour
+= Raw files are your replayable record of what the source sent.
+
+Q: Where should a notebook get the API key from?
+- A variable at the top of the notebook, so teammates can see it
+- A text file in the Lakehouse Files area next to the raw data
++ Azure Key Vault, read at run time with notebookutils.credentials.getSecret()
+- The Git repository's README, so the CI pipeline can find it
+= Secrets never belong in code, Git or the lakehouse.
+
+Q: Which is a real limit of the Copy activity's generic REST connector?
+- It can only call APIs that need no authentication at all
++ It only supports JSON responses, and can't paginate a response whose top level is a bare array
+- It can only copy one page and never follows pagination rules
+- It can write only to a Warehouse, never to a Lakehouse
+= For unusual APIs, switch to a Python notebook.
+
 # 07-dataflows-gen2
 Q: What is query folding?
 + Pushing Power Query steps down to the source so the source does the work

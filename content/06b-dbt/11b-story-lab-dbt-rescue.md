@@ -405,6 +405,15 @@ In Fabric you run it with a **dbt job** item (schedule it, or call it from a pip
 </details>
 </div>
 
+## Common mistakes
+
+| Mistake | What goes wrong | Do this instead |
+|---|---|---|
+| Cleaning logic copied into every model | Rules drift apart; one model still has the old bug | Clean once in staging, or in a macro |
+| Tests only on raw sources | Bad data passes into marts unnoticed | Test the models users read, not just the sources |
+| Incremental model with no lookback or unique key | Late rows are missed, or duplicated | `unique_key` + merge, with a small lookback window |
+| Hard-coded table names instead of `ref()` | dbt can't build the DAG, so models run in the wrong order | Always `{{ ref('model') }}` and `{{ source('src','table') }}` |
+
 ## Your score card
 
 <div class="dg">
