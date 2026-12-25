@@ -147,6 +147,10 @@ Give the answer you'd say aloud in about 30 seconds.
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the CFO's Monday dashboard](17b-story-lab-cfo-dashboard.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Lakehouse = Spark-first, any data, SQL endpoint read-only.

@@ -233,6 +233,10 @@ Bytes scanned can fall from terabytes to a few gigabytes per run.
 | Using user accounts for pipelines | Use dedicated **service accounts** with narrow roles; avoid downloading service-account keys. |
 | Granting primitive roles (Owner/Editor) | Use predefined roles like *BigQuery Data Viewer*, *Storage Object Viewer*. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Organization → folders → projects; billing and IAM attach at each level.

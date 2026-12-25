@@ -182,6 +182,10 @@ An event with `amount = "abc"` crashes your Silver job every time it restarts.
 | Assuming events arrive in order | Use event time, sequence numbers and watermarks. |
 | Writing to DB and Kafka separately in the app | Use the outbox pattern to avoid one succeeding while the other fails. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Transient errors → retry with backoff; permanent → dead-letter queue.

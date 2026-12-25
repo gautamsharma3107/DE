@@ -244,6 +244,10 @@ A tumbling window trigger creates a series of fixed-size, contiguous, non-overla
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the night the orders pipeline broke](17b-story-lab-night-shift.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - ADF = Azure-hosted predecessor of Fabric Data Factory; same pipeline/activity model.

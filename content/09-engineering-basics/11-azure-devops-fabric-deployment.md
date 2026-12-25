@@ -242,6 +242,10 @@ Many teams **combine** them: Git integration on Dev, CI tests on every PR, then 
 | Testing only in Dev | Test against Test-environment data and capacity before Prod. |
 | No rollback plan | Keep releases tagged in Git so you can redeploy the last good version. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Dev → Test → Prod workspaces, each on suitable capacity.

@@ -275,6 +275,10 @@ Use lineage to list upstream models and check which changed (git log, state:modi
 | ☐ | Tests, unit tests, contracts, docs, exposures, and dbt build gates |
 | ☐ | Environments, slim CI with defer, and running dbt in a Fabric pipeline |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: rescuing the SQL spaghetti with dbt](11b-story-lab-dbt-rescue.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Know: models/ref/DAG, sources, materializations, incremental, snapshots, tests, Jinja, CI.

@@ -169,6 +169,10 @@ Requirements: 200 stores send sales hourly; HQ wants daily dashboards; the e-com
 | Data mesh in a 5-person team | Mesh is an organisational pattern; small teams usually need a well-run central platform. |
 | Designing without non-functional requirements | Ask about latency, volume, security and cost before drawing boxes. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Medallion: Bronze (raw) → Silver (clean) → Gold (business-ready).

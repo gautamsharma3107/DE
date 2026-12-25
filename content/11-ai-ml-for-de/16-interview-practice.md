@@ -292,6 +292,10 @@ Three groups. **Copilot** to help me build: code in notebooks, Dataflow Gen2 tra
 | No mention of leakage for ML questions | Always mention point-in-time correctness. |
 | Ignoring cost | Estimate tokens and caching strategy. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - ML data: features, labels, leakage, splits, versioning.

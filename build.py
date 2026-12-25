@@ -497,6 +497,10 @@ def build() -> None:
     db_sql = (ASSETS / "practice_db.sql").read_text(encoding="utf-8")
     (OUT / "assets" / "practice-db.js").write_text(
         "window.PRACTICE_DB_SQL = " + json.dumps(db_sql) + ";", encoding="utf-8")
+    # The KiranaKart lab database used by the Story labs (<div class="sqlplay" data-db="lab">)
+    lab_sql = (ASSETS / "lab_db.sql").read_text(encoding="utf-8")
+    (OUT / "assets" / "lab-db.js").write_text(
+        "window.LAB_DB_SQL = " + json.dumps(lab_sql) + ";", encoding="utf-8")
 
     flat = [les for sec in sections for les in sec["lessons"]]
     for les in flat:

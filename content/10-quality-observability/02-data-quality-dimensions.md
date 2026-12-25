@@ -282,6 +282,10 @@ The 50 duplicate IDs are the most serious (they double-count customers), so uniq
 | Measuring accuracy without a trusted reference | Accuracy needs a source of truth (e.g. finance system totals). |
 | One overall 'quality score' | Report per dimension and per table so owners know what to fix. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Six dimensions: completeness, uniqueness, validity, accuracy, consistency, timeliness.

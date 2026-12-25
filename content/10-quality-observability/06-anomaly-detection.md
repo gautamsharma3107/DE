@@ -240,6 +240,10 @@ z = (31 − 49) ÷ 1.3 ≈ **−13.8** → far beyond the usual ±3 threshold �
 | Too-low thresholds | Alert fatigue makes people ignore real problems; tune on history. |
 | Including past incidents in the baseline | Exclude known bad days or use robust methods (IQR, median). |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Watch row counts, null rates, sums, distinct counts and durations.

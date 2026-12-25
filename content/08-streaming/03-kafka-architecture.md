@@ -187,6 +187,10 @@ Topic `orders`, 2,000 events/s at peak, and per-customer order must be kept.
 | Replication factor 1 in production | Use 3 replicas and `acks=all` for data you can't lose. |
 | Null keys for events that need order | Null keys spread round-robin; set a key when order matters. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Topic → partitions → ordered records with offsets.

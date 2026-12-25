@@ -179,6 +179,10 @@ Ask: number of tables, number of platforms, incident cost, team time.
 | Assuming every tool supports Fabric fully | Check connector support for Fabric Lakehouse/Warehouse before choosing. |
 | Leaving all auto-monitors on | Tune or mute noisy monitors early. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Platforms automate baselines, anomaly alerts, lineage and incident tracking.

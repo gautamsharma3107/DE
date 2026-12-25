@@ -124,6 +124,10 @@ Almost always: the data's backstory (nobody needs the API's history), tool tour 
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: City Pulse, the questions behind the dashboard](07b-story-lab-city-pulse-sql.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Resume: verb + what + stack + number; three bullets; link the repo.

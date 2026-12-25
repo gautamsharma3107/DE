@@ -185,6 +185,10 @@ Repo layout: platform repo (Terraform modules + env folders, remote state per en
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - No human applies: scan → plan on PR → review the plan → merge → dev → gate → prod, applying the reviewed artifact.

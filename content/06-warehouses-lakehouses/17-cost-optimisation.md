@@ -249,6 +249,10 @@ Every overwrite writes a full new copy and keeps the old files for time travel, 
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the CFO's Monday dashboard](17b-story-lab-cfo-dashboard.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Pay for compute and storage; compute is usually the big one.

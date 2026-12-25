@@ -160,6 +160,10 @@ Goal: ADLS `stsalesprod` must not be reachable from the internet, but Fabric mus
 | Overlapping CIDR ranges between VNets or on-prem | Plan address space up front; overlapping ranges can't be peered. |
 | Blaming permissions for a network block | Read the error: 403 *AuthorizationPermissionMismatch* = RBAC; *This request is not authorized* from a firewall = network. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - CIDR (e.g. 10.0.0.0/16) defines an address range; subnets carve it up.

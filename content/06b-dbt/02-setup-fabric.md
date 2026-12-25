@@ -254,6 +254,10 @@ In `dbt_asha_marts.fct_orders`. dbt prefixes custom schemas with the target sche
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: rescuing the SQL spaghetti with dbt](11b-story-lab-dbt-rescue.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Need: Git project + profile (target) + runner.

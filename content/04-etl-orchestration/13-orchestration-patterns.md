@@ -264,6 +264,10 @@ Worst case without retries: 70 + 80 + 10 = 160 min. Allowing one full retry of t
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the night the orders pipeline broke](17b-story-lab-night-shift.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Know the names: sequential, parallel, fan-out/fan-in, parent/child, sensor, quality gate, concurrency control, SLA, backfill.

@@ -190,6 +190,10 @@ A food-delivery app wants "orders per restaurant" on an ops screen.
 | Using a queue when many consumers need the same events | Queues hand each message to one consumer; use pub/sub or a log (Kafka) for fan-out. |
 | Running Lambda architecture by default | Two code paths double maintenance; one streaming path (Kappa) or micro-batch is often enough. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Bounded = has an end (batch); unbounded = never ends (stream).

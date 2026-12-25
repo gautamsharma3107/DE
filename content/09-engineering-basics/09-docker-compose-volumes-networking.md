@@ -200,6 +200,10 @@ volumes:
 | `depends_on` without a healthcheck | Wait for `service_healthy`, not just 'started'. |
 | `docker compose down -v` by habit | `-v` deletes volumes, which means your data. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Volumes persist data; bind mounts map host folders.

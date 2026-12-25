@@ -290,3 +290,7 @@ Use the **STAR** shape (Situation, Task, Action, Result) and the lifecycle:
 "**Situation:** our nightly Fabric pipeline loaded orders twice after a copy retry, so Gold revenue was 40% too high, and the CFO noticed before we did. **Task:** I led the response. **Action:** I opened an incident as SEV1 and posted in the sales channel within 10 minutes with impact and next update time. I used lineage to list affected reports, paused the semantic model refresh and restored the Gold table to the last good Delta version, so people saw correct (one-day-old) numbers. Then we found the Silver step appended instead of merging, changed it to a MERGE on order_id, backfilled the two affected days with our date-parameterised pipeline, and reconciled totals with the source before closing. **Result:** correct numbers by noon. In the blameless postmortem we added uniqueness tests on every primary key and a volume anomaly alert; the same failure mode would now be caught within minutes, before Gold."
 </details>
 </div>
+
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

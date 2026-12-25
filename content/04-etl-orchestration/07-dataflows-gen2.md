@@ -213,6 +213,10 @@ The custom column early in the query **breaks query folding**, so Power Query pu
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the night the orders pipeline broke](17b-story-lab-night-shift.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Dataflow Gen2 = Power Query + a destination, low-code ETL.

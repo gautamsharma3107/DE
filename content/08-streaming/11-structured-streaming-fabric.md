@@ -288,6 +288,10 @@ Event: `{"order_id": "A1", "amount": 500, "event_time": "10:01"}` sent twice by 
 | Running streams in an interactive notebook for production | Use a Spark Job Definition with retry policy, or a scheduled `availableNow` job. |
 | One checkpoint folder for several queries | Each query needs its own checkpoint. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Bronze: append raw + metadata; Silver: foreachBatch + MERGE; Gold: watermarked windows.

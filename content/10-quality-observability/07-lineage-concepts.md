@@ -140,6 +140,10 @@ Without lineage you'd find the consumers when they break.
 | Only table-level lineage for column changes | Use column-level lineage where available, or search code. |
 | Lineage without owners | Pair each node with an owner to know whom to tell. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Upstream = where it came from (root cause); downstream = who uses it (impact).

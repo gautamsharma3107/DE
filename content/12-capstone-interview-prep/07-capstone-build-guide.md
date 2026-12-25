@@ -194,6 +194,10 @@ This log becomes your interview timeline and proves steady progress.
 | Skipping the resume logic in M2 | Resumable ingestion is a strong interview talking point. |
 | No tests until the end | Add a test with each milestone; M7 then just wires CI. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: City Pulse, the questions behind the dashboard](07b-story-lab-city-pulse-sql.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Eight milestones, each with a checkpoint.

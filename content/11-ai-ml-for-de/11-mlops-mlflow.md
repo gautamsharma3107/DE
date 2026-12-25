@@ -197,6 +197,10 @@ with mlflow.start_run():
 | Not recording data versions | Log the Delta version or dataset hash. |
 | Retraining on a fixed calendar regardless of drift | Combine schedule with drift and performance triggers. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Lifecycle: data → train → evaluate → register → deploy → monitor → retrain.

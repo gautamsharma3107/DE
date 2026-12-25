@@ -215,6 +215,10 @@ Rule of thumb: *steady → reserve, spiky but interruptible → spot, unknown �
 | Leaving compute running 24×7 for a nightly job | Use auto-pause, scale-to-zero or serverless so you pay only while work runs. |
 | Picking a region by habit | Choose for data residency rules, latency to users and service availability (not every service is in every region). |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - IaaS = you manage the OS; PaaS = you manage code and data; SaaS = you just use it (Fabric is SaaS).

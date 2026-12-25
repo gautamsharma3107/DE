@@ -212,6 +212,10 @@ A dedicated pool at DW3000c is used only from 08:00 to 18:00 on weekdays, but th
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the CFO's Monday dashboard](17b-story-lab-cfo-dashboard.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Synapse: dedicated SQL pool, serverless SQL pool, Spark pools, pipelines.

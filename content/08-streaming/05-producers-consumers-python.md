@@ -299,6 +299,10 @@ Each setting maps to a guarantee: `acks=all` (durability), idempotence (no dupli
 | Processing for minutes inside the consumer loop | The group thinks you died and rebalances; keep work short or hand off. |
 | Not closing the consumer | Call `consumer.close()` so the group rebalances cleanly and offsets are committed. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Producer: `produce()` buffers, background thread sends, callback confirms.

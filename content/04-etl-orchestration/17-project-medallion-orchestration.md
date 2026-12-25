@@ -352,6 +352,10 @@ Add a **Copy activity** (REST source → `bronze_prices`) after `if_data_arrived
 
 > "I orchestrated a Bronze-Silver-Gold pipeline in Microsoft Fabric Data Factory. The run date is a parameter, defaulting to yesterday from the trigger time, so any day can be re-run or backfilled through a ForEach that invokes the same pipeline. Before doing work, a Get Metadata check confirms the day's files have landed, and fails fast with a 'data late' error if not. Three notebooks run with tuned retries and a shared Spark session; each logs Started/Succeeded/Failed rows to a run-log Delta table and returns JSON through its exit value. Silver has a quality gate: hard failure above 25% quarantined rows, a Teams warning above 5%. Gold runs a reconciliation check before the semantic model refresh, so the report never shows partial data. A single failure handler hangs off the last activity on 'failed or skipped', posts the actual error to Teams, then a Fail activity keeps the run red. It's scheduled daily with failure notifications, and weekly OPTIMIZE runs in a separate maintenance pipeline."
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the night the orders pipeline broke](17b-story-lab-night-shift.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - A production pipeline = parameters + arrival check + idempotent steps + checks + run log + one failure handler.

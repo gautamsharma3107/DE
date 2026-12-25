@@ -129,6 +129,10 @@ Days 0–30: register the three source types with managed identities, scan every
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Purview = scan (Data Map inventory + classifications + lineage) → curate (Unified Catalog: glossary, data products, quality) → protect (labels → protection + DLP policies) → audit.

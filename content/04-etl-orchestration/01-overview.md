@@ -189,6 +189,10 @@ Total ≈ 12 minutes; data is ready long before the 07:00 business deadline.
 | Transforming inside the copy step | Hard to debug and to re-run | Land raw first (bronze), transform in a separate step |
 | Scheduling by hope ("source is usually done by 1am") | Pipeline runs on half-loaded data | Wait for a signal (file arrives / control table) or add a check |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the night the orders pipeline broke](17b-story-lab-night-shift.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Pipeline = extract, transform, load; orchestration = when, in what order, and what happens on failure.

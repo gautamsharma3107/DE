@@ -204,6 +204,10 @@ Other ways to share code in Fabric, and when they fit:
 | Not bumping the version | Follow semantic versioning so users know what changed. |
 | Importing from the repo root by accident | Use the `src/` layout so tests run against the installed package. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Standard layout: `src/`, `tests/`, `pyproject.toml`, `README.md`.

@@ -292,3 +292,39 @@ Q: How does the capstone help behavioural rounds?
 - Only for coding rounds, where you can show the notebooks
 - Only for SQL rounds, where you can show your queries
 = Mine it for the five stories.
+
+# 07b-story-lab-city-pulse-sql
+Q: Before joining weather to sales, why roll sales up to one row per city per day?
+- Because weather tables can't be joined to fact tables
++ Both sides must have the same grain, or weather values repeat on every order line
+- Daily rows load faster in Direct Lake
+- Because sales are stored in a different lakehouse
+= Join at a matching grain.
+
+Q: Why build `fact_city_day` starting from the weather table with a LEFT JOIN to sales?
+- Weather data is more accurate than sales data
++ It keeps days with no sales (revenue 0), so averages aren't biased to busy days
+- LEFT JOIN removes duplicate weather rows
+- Sales can't be the left table of a join
+= Start from the side that has every row.
+
+Q: Rainy days showed higher average revenue in one city, but there were only 4 rainy days. What's the honest conclusion?
+- Rain clearly increases sales in that city
+- Rain clearly decreases sales in other cities
++ Too few rainy days to tell; check again with more data
+- The weather API must be wrong
+= Report sample sizes with every finding.
+
+Q: The weather API revises the last 3 days. How does the daily load stay correct and idempotent?
++ Re-fetch the last 3 days and MERGE on (city, date)
+- Append the last 3 days to the gold table every morning
+- Delete the whole weather table and reload all history daily
+- Only load days older than 3 days
+= Lookback + merge: corrections land, re-runs change nothing.
+
+Q: Holidays are best modelled as…
+- A column copied onto every fact row
+- A separate fact table joined to sales
++ An attribute of the date dimension (is_holiday)
+- A filter in the Power BI report only
+= Holidays describe dates, so they live in dim_date.

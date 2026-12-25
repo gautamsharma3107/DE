@@ -184,6 +184,10 @@ Each pillar narrowed the search; together they found the cause in minutes.
 | Running heavy data scans for every check | Use metadata (Delta history, row counts) first; scan data only when needed. |
 | Ignoring lineage | Without lineage you can't find the root cause or the impact. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Testing = known rules before release; monitoring = known signals; observability = explaining unknown problems.

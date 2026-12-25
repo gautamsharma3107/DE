@@ -204,6 +204,10 @@ Least privilege achieved: the group, not the person, holds access, and only to G
 | Adding many people as Fabric workspace Admin | Most users need Viewer or item-level share; Admin is for a couple of owners. |
 | Default ACLs not set | Without default ACLs, new files written later don't inherit the folder's permissions. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Least privilege: smallest role, narrowest scope, assigned to groups.

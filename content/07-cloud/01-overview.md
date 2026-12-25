@@ -172,6 +172,10 @@ Reading ads this way tells you which lessons to revise before each interview.
 | Skipping identity because it feels like 'admin work' | Identity and access are among the most-asked interview topics for cloud data roles. |
 | Learning AWS, Azure and GCP equally at the start | Go deep on Azure + Fabric first, then use the mapping tables to translate. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Cloud = rent compute and storage on demand; pay for what you use.

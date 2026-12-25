@@ -277,6 +277,10 @@ Adding an optional column → minor version (2.2.0). Removing `currency` → maj
 | Data team writing contracts alone | Producers must own and agree to them. |
 | Making every field strict at once | Start with critical columns and rules; grow over time. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Contract = schema + rules + SLA + ownership + versioning.

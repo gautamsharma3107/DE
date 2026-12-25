@@ -240,6 +240,10 @@ Project pins `pandas==2.1.4`; you need a 2.2 feature.
 | `%pip install` at the top of every production notebook | Use a Fabric Environment item; inline installs slow every run and drift. |
 | Committing the `.venv` folder | Add it to `.gitignore`; commit only the lock/requirements file. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - venv = isolated packages per project.

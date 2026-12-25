@@ -280,6 +280,10 @@ Suspect a fan-out. (1) Check the grain of every table in the query: count rows p
 | ☐ | Bridge tables with weights, and flattening hierarchies |
 | ☐ | Kimball vs Inmon vs Data Vault, star vs OBT, Direct Lake modelling rules |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: Meera moved to Mumbai](12b-story-lab-meera-moves.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Use the four steps aloud: process, grain, dimensions, facts.

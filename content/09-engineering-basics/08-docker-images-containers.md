@@ -249,6 +249,10 @@ Requirements are copied **before** the code so the slow `pip install` layer is c
 | Using `latest` tags in production | Pin versions: `python:3.12-slim`, `ingest:1.0.3`. |
 | Running as root | Add a non-root `USER`. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Image = template (layers); container = running instance.

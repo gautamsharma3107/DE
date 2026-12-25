@@ -246,6 +246,10 @@ A reviewer can approve this in minutes because every question is already answere
 | Taking review comments personally | Reviews are about the code; ask questions and explain choices. |
 | Pushing directly to main | Protect main: require PRs, approvals and passing checks. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - PR = branch + description + review + checks.

@@ -174,6 +174,10 @@ A report shows wrong margin.
 | Expecting Fabric lineage to show code-level details | It shows item-level flows; read notebooks for logic. |
 | Ignoring external sources | Register external systems in Purview to complete the map. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Fabric lineage view: item-level, per workspace, with impact analysis.

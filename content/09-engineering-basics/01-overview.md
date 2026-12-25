@@ -152,6 +152,10 @@ Every tool in this section appears once in this single fix.
 | Treating tests as optional for data work | Pipelines break silently; tests and checks are your early warning. |
 | Learning every tool at once | Follow the path: Git → Linux → Docker → CI/CD → testing → quality. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Git = history and collaboration; PRs = review.

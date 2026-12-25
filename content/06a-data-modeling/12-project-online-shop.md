@@ -321,6 +321,10 @@ SELECT 'revenue mismatch', CASE WHEN ABS(
 2. Add a `dim_customer_profile` **mini-dimension** for loyalty tier.
 3. Rebuild the same model with **dbt** in the next section and compare the amount of code.
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: Meera moved to Mumbai](12b-story-lab-meera-moves.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Bus matrix → grains → dimensions/SCD → build → test → semantic model.

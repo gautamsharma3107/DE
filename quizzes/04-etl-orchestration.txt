@@ -666,3 +666,39 @@ Q: What's a backfill?
 - Filling nulls
 - A Fabric item
 = Parameterised, idempotent pipelines make backfills easy.
+
+# 17b-story-lab-night-shift
+Q: Order 5007 arrived twice: first as `shipped`, then as `delivered`. Which pattern keeps one row per order with the newest values?
+- `SELECT DISTINCT *` over all columns of the raw table
++ `ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY _ingested_at DESC)` and keep row 1
+- `GROUP BY order_id` and take `MIN(status)` for each order
+- Delete every order that appears more than once in bronze
+= DISTINCT only removes exact copies; the two versions differ, so you rank them and keep the newest.
+
+Q: Why should the incremental filter compare `_ingested_at` with the watermark instead of `order_ts`?
+- Ingestion timestamps are always stored with time zones
+- Order timestamps are not allowed in a WHERE clause
++ A late order has an old `order_ts` but a new `_ingested_at`, so it would be skipped
+- Comparing on ingestion time makes the Copy activity run faster
+= Order 5015 happened on 3 Jan but arrived on 5 Jan; a business-time filter would miss it forever.
+
+Q: The Copy activity failed three times because the day's file hadn't arrived yet. What fixes this properly?
+- Increase the retry count from 3 to 30 with the same interval
+- Switch the Copy activity to a Dataflow Gen2
++ Start the run when the file lands (event trigger) or wait for it with Get Metadata + Until
+- Delete the failed runs from the Monitoring hub
+= Retries fix short glitches; a missing file is a timing problem, so trigger on arrival or wait for it.
+
+Q: Why is "overwrite silver" or "MERGE on order_id" safe to re-run, while "append" is not?
++ Re-running produces the same final table, but appending adds the same rows again
+- Append is slower, so it times out more often during retries
+- MERGE and overwrite skip the data-quality rules on a second run
+- Append is not supported by Delta tables in a Fabric lakehouse
+= That's idempotency: one run or five runs give the same result.
+
+Q: SQLite turned the text `'N/A'` into 0 when cast. What does the Fabric Warehouse offer to avoid this?
+- `CAST(... AS INT)`, which ignores text values
++ `TRY_CAST`, which returns NULL when the value can't be converted
+- `COALESCE`, which converts any text into a number
+- `ISNUMERIC`, which repairs the value before casting
+= TRY_CAST (and Spark's try_cast) return NULL instead of failing or inventing a number.

@@ -360,6 +360,10 @@ Write these six lines in your README; they're your interview story.
 | Closing the firewall before creating the trusted-access rule | Add the resource-instance rule first, then close public access. |
 | Forgetting to destroy the lab | Run `terraform destroy` and pause/delete the capacity when you're done. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Budget first, then Terraform for Azure and Fabric resources.

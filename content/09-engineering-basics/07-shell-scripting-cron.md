@@ -244,6 +244,10 @@ Crontab line to run it at 02:15 every day:
 | Cron jobs with no logging | Redirect output to a log file (`>> log 2>&1`). |
 | Assuming cron has your PATH | Use full paths or set PATH at the top of the crontab. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Shebang + `set -euo pipefail` at the top of every script.

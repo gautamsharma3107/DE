@@ -244,6 +244,10 @@ The last line groups identical error messages and shows the most frequent first.
 | Opening a 10 GB file in an editor | Use `head`, `tail`, `less`, `grep` instead. |
 | Forgetting quotes around paths with spaces | Quote: `cp "my file.csv" data/`. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Navigate: `pwd`, `cd`, `ls`. Manage: `mkdir`, `cp`, `mv`, `rm`.

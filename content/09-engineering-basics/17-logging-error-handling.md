@@ -376,6 +376,10 @@ Transient errors retry with backoff; anything else propagates and fails the pipe
 | Logging secrets or personal data | Log IDs and counts, not passwords, tokens or emails. |
 | Retrying everything | Retry only transient errors, with a limit and backoff. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Use `logging` with levels and a consistent format.

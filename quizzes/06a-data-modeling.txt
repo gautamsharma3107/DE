@@ -479,3 +479,39 @@ Q: How would you describe a semi-additive measure with an example?
 - It adds across everything, including time, e.g. sales amount
 - It's a text column that is summed by length, e.g. city name
 = Use last-value or average over time.
+
+# 12b-story-lab-meera-moves
+Q: In an SCD Type 2 customer dimension, what does the fact table store to link a sale to a customer?
+- The business key, such as customer_id = 'C03'
++ The surrogate key of the version valid on the sale date
+- The customer's current city, copied onto the sale
+- The row number of the customer in the dimension
+= The surrogate key pins each sale to the version that was true at the time.
+
+Q: Marketing wants Meera's whole history counted under her current city. Which join gives "as is"?
+- Join the fact to the dimension on customer_key only
+- Filter the dimension to is_current = 0
++ Go from the fact's version to the customer_id, then to the row where is_current = 1
+- Join the fact to the dimension on city
+= Through the business key to the current version: that's the "as is" view.
+
+Q: When loading a sale from 20 Feb for customer C05, how do you find the right customer_key?
+- Take the row where is_current = 1
+- Take the row with the highest customer_key
++ Take the row where '2026-02-20' is between valid_from and valid_to
+- Take the first row inserted for C05
+= A point-in-time lookup; is_current is wrong when reloading history.
+
+Q: What does a Type 6 dimension add to Type 2?
+- A separate history table for every attribute
++ A current-value column overwritten on every version of the customer
+- A second fact table with the durable key
+- A rule that ignores all changes to the attribute
+= Historical and current value side by side, at the cost of updating old rows.
+
+Q: Why does a periodic snapshot fact need a "skeleton" (every customer × every month)?
+- To make the table load faster in Fabric
+- Because the Warehouse rejects tables with gaps
++ So months with zero orders still get a row, showing who went quiet
+- To avoid storing surrogate keys in the snapshot
+= Without the skeleton, quiet months simply disappear.

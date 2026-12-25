@@ -246,6 +246,10 @@ Saying this mapping out loud is a strong interview answer when the company is on
 | Public S3 buckets | Keep *Block Public Access* on; share via roles or presigned URLs. |
 | Assuming S3 is a file system | S3 has no real folders; 'renames' are copy + delete, so design paths carefully. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - S3 ≈ Blob/ADLS; IAM roles ≈ managed identities; EC2 ≈ VMs.

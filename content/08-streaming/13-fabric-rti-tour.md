@@ -159,6 +159,10 @@ Everything in RTI consumes **Fabric capacity units (CU)**: Eventstream while run
 | Building custom alerting code | Use Activator rules for conditions and actions. |
 | Forgetting retention and caching policies | Set Eventhouse retention and hot-cache periods to control cost. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Real-Time hub: catalogue of streams. Eventstream: ingest + transform + route.

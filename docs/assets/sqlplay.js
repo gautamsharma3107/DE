@@ -3,12 +3,19 @@
 // Usage in a lesson:  <div class="sqlplay">SELECT * FROM employees;</div>
 // Practice-ladder boxes also carry data-check (base64 of the model answer), data-id and
 // optionally data-ordered="1": Run then compares the learner's result with the answer's.
+// Story labs use the KiranaKart lab database instead:  <div class="sqlplay" data-db="lab">…</div>
 (function () {
   "use strict";
   var boxes = document.querySelectorAll(".sqlplay");
   if (!boxes.length) return;
   var prefix = window.SITE_PREFIX || "";
-  var SQL = null, db = null, loading = null;
+  var SQL = null, loading = null, dbs = {}, dataLoads = {};
+  // Each database has its own data file and is created on first use.
+  var SOURCES = {
+    practice: { file: "practice-db.js", global: "PRACTICE_DB_SQL", label: "practice" },
+    lab: { file: "lab-db.js", global: "LAB_DB_SQL", label: "KiranaKart lab" }
+  };
+  function dbOf(box) { var n = box.getAttribute("data-db"); return SOURCES[n] ? n : "practice"; }
 
   function load(src) {
     return new Promise(function (ok, fail) {
@@ -17,21 +24,28 @@
       document.head.appendChild(s);
     });
   }
-  function ready() {
+  function engine() {
     if (loading) return loading;
     loading = load("sql-wasm.js").then(function () { return load("sql-wasm-b64.js"); })
-      .then(function () { return load("practice-db.js"); })
       .then(function () {
         var bin = Uint8Array.from(atob(window.SQL_WASM_B64), function (c) { return c.charCodeAt(0); });
         return window.initSqlJs({ wasmBinary: bin });
       })
-      .then(function (S) { SQL = S; resetDb(); });
+      .then(function (S) { SQL = S; });
     return loading;
   }
-  function resetDb() {
-    if (db) db.close();
-    db = new SQL.Database();
-    db.exec(window.PRACTICE_DB_SQL);
+  function ready(name) {
+    name = name || "practice";
+    if (!dataLoads[name]) dataLoads[name] = load(SOURCES[name].file);
+    return Promise.all([engine(), dataLoads[name]]).then(function () {
+      if (!dbs[name]) resetDb(name);
+      return dbs[name];
+    });
+  }
+  function resetDb(name) {
+    if (dbs[name]) dbs[name].close();
+    dbs[name] = new SQL.Database();
+    dbs[name].exec(window[SOURCES[name].global]);
   }
 
   // ---------- answer checker (practice ladders) ----------
@@ -46,9 +60,9 @@
     if (String(v).trim() !== "" && !isNaN(n) && /^-?[\d.]+(e-?\d+)?$/i.test(String(v).trim())) return String(Math.round(n * 100) / 100);
     return String(v);
   }
-  function freshRun(sql) {
+  function freshRun(sql, name) {
     var d = new SQL.Database();
-    try { d.exec(window.PRACTICE_DB_SQL); var r = d.exec(sql); return r.length ? r[r.length - 1] : { columns: [], values: [] }; }
+    try { d.exec(window[SOURCES[name || "practice"].global]); var r = d.exec(sql); return r.length ? r[r.length - 1] : { columns: [], values: [] }; }
     finally { d.close(); }
   }
   function compare(mine, want, ordered) {
@@ -67,15 +81,15 @@
     }
     return "";
   }
-  function freshExec(sql) {
+  function freshExec(sql, name) {
     var d = new SQL.Database();
-    try { d.exec(window.PRACTICE_DB_SQL); return d.exec(sql); } finally { d.close(); }
+    try { d.exec(window[SOURCES[name || "practice"].global]); return d.exec(sql); } finally { d.close(); }
   }
   function check(box, out, results) {
     var sol = b64(box.getAttribute("data-check")), id = box.getAttribute("data-id");
     var verdict = h("div", "sp-verdict");
     var mine = results.length ? results[results.length - 1] : { columns: [], values: [] }, want;
-    try { want = freshRun(sol); } catch (e) { return; }
+    try { want = freshRun(sol, dbOf(box)); } catch (e) { return; }
     var why = compare(mine, want, box.getAttribute("data-ordered") === "1");
     if (!why) {
       verdict.className += " ok"; verdict.textContent = "✅ Correct! Your result matches the expected answer.";
@@ -150,6 +164,7 @@
   }
 
   boxes.forEach(function (box) {
+    var dbName = dbOf(box);
     var initial = box.textContent.trim();
     box.innerHTML = "";
     var ta = h("textarea", "sp-editor"); ta.value = initial; ta.spellcheck = false;
@@ -166,18 +181,18 @@
 
     function exec() {
       out.innerHTML = "<div class='sp-info'>Loading SQL engine…</div>";
-      ready().then(function () {
+      ready(dbName).then(function (db) {
         var t0 = performance.now();
         // Auto-checked tickets run on a fresh copy of the practice data, so DDL/DML tickets can be re-run.
         var checked = box.hasAttribute("data-check"), res;
-        try { res = checked ? freshExec(ta.value) : db.exec(ta.value); renderResults(out, res, Math.round(performance.now() - t0)); }
+        try { res = checked ? freshExec(ta.value, dbName) : db.exec(ta.value); renderResults(out, res, Math.round(performance.now() - t0)); }
         catch (e) { out.innerHTML = ""; out.appendChild(h("div", "sp-error", "Error: " + e.message)); return; }
         if (checked) check(box, out, res);
       }).catch(function () { out.innerHTML = ""; out.appendChild(h("div", "sp-error", "Couldn't load the SQL engine.")); });
     }
     run.onclick = exec;
     reset.onclick = function () { ta.value = initial; out.innerHTML = ""; };
-    resetDbBtn.onclick = function () { ready().then(function () { resetDb(); out.innerHTML = "<div class='sp-info'>Database reset to the original practice data.</div>"; }); };
+    resetDbBtn.onclick = function () { ready(dbName).then(function () { resetDb(dbName); out.innerHTML = "<div class='sp-info'>Database reset to the original " + SOURCES[dbName].label + " data.</div>"; }); };
     ta.onkeydown = function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); exec(); }
       if (e.key === "Tab") { e.preventDefault(); var s = ta.selectionStart; ta.value = ta.value.slice(0, s) + "  " + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 2; }

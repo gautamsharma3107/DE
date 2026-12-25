@@ -263,6 +263,10 @@ The insert **succeeds**: `NOT ENFORCED` constraints are not checked. You catch i
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: Meera moved to Mumbai](12b-story-lab-meera-moves.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Entities, attributes, relationships; PK/FK connect them.

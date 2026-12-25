@@ -197,6 +197,10 @@ Months later: `spark.read.option("versionAsOf", version).table("features.churn_t
 | Not logging data versions | Log Delta versions (or hashes) with every training run. |
 | VACUUM deleting old versions you rely on | Set retention to cover your reproducibility window, or snapshot training sets. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Train / validation / test; test is touched once.

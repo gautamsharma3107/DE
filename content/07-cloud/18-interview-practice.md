@@ -324,6 +324,10 @@ Storage per GB (cheaper long-term rate), compute either **on-demand per TB scann
 | Listing services without saying why | Every service you name should come with the reason you'd use it. |
 | Saying 'I'd use a service principal with a secret' as the default | Lead with managed/workspace identity; mention secrets only as a fallback. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Answer pattern: define → structure → example → trade-off.

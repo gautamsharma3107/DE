@@ -332,6 +332,10 @@ Risks: one bug affects every table; debugging is harder because everything is dy
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the night the orders pipeline broke](17b-story-lab-night-shift.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Parameters = inputs; variables = values set during the run; expressions start with `@`.

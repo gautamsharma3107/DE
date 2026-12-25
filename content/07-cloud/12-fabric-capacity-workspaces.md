@@ -201,6 +201,10 @@ A team plans: nightly Spark loads (~1 hour), a Warehouse used by 20 analysts in 
 | Pausing a capacity that still has users | Pausing makes all items on it unavailable; schedule only for dev/test. |
 | Thinking bursting is free extra power | Burst is borrowed from the future; it's paid back by smoothing and can lead to throttling. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Capacity = shared CU pool bought as an F SKU; workspaces are assigned to a capacity.

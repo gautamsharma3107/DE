@@ -326,6 +326,10 @@ A new requirement: `silver.orders.currency` must be INR, USD or EUR.
 | Not testing the framework by breaking data | Inject nulls, duplicates and stale data to prove each gate works. |
 | No history of results | Write every run to `dq_results` for trends and anomaly detection. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Rules table → rule engine → gate notebooks → pipeline.

@@ -187,6 +187,10 @@ Events may arrive twice after a retry. Payments must be counted once.
 | Committing offsets before writing results | That's at-most-once; write first, then commit. |
 | Deduplicating on timestamps | Use a real business or event ID. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - At-most-once: may lose. At-least-once: may duplicate. Exactly-once: effect happens once.

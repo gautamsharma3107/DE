@@ -273,6 +273,10 @@ ALTER TABLE silver_orders ADD CONSTRAINT positive_amount CHECK (amount > 0);
 | Adding a CHECK constraint to a table that already has violations | Clean existing data first; the ALTER will fail. |
 | Only using one mechanism | Combine: constraints as guardrails, notebook checks for logic, Purview for scoring. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Delta constraints: NOT NULL and CHECK; fail the write on violation.

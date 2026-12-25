@@ -191,6 +191,10 @@ The data engineer also decides: chunk metadata to store (source, permissions, up
 | Never deleting chunks of removed documents | Sync deletes, or the assistant cites deleted content. |
 | Changing embedding model without full re-index | Old and new vectors aren't comparable; rebuild. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Stores vectors + metadata; queries by similarity.
