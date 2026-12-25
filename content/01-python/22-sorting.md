@@ -14,6 +14,13 @@ In real code you'll call `sorted()` (Python uses **Timsort**, O(n log n)). But i
     **Analogy:** insertion sort is how you sort playing cards in your hand. Merge sort is two people each sorting half a deck, then merging the two piles by always taking the smaller top card.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 32: why does sort order matter so much?"
+    Sorting is everywhere in data work: leaderboards, "latest record per customer", merge joins, and partitioned files written in order so queries can skip what they don't need. Python's `sorted()` is excellent, so why learn how sorts work?
+
+    Because interviews ask, and because the **ideas** (merge two sorted halves, split around a pivot, count instead of compare) come back in Spark's shuffle, database merge joins and external sorts of files too big for memory.
+<!-- /story -->
+
 ## Overview
 
 | Algorithm | Best | Average | Worst | Extra space | Stable? |
@@ -371,6 +378,101 @@ def merge(nums1, m, nums2, n):
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Stable sort for the leaderboard <span class="tag easy">Easy</span>
+
+`rows = [("BLR-07", 500), ("PUN-01", 700), ("DEL-12", 500), ("MUM-03", 700)]` are already in A-Z-ish arrival order. Sort by sales, biggest first, so that ties keep their **original order**.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Python's sort is **stable**: equal keys keep their relative order. `reverse=True` keeps stability too.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+rows = [("BLR-07", 500), ("PUN-01", 700), ("DEL-12", 500), ("MUM-03", 700)]
+board = sorted(rows, key=lambda r: r[1], reverse=True)
+assert board == [("PUN-01", 700), ("MUM-03", 700), ("BLR-07", 500), ("DEL-12", 500)]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Merge sort, by hand <span class="tag medium">Medium</span>
+
+Implement `merge_sort(nums)` (split in half, sort each half recursively, merge the halves). Check it against `sorted()` on 200 random bills.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Base case: a list of 0 or 1 items is sorted. The merge step uses two pointers, like merging two sorted queues.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import random
+
+def merge_sort(nums: list[int]) -> list[int]:
+    if len(nums) <= 1:
+        return nums
+    mid = len(nums) // 2
+    left, right = merge_sort(nums[:mid]), merge_sort(nums[mid:])
+    out, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            out.append(left[i]); i += 1
+        else:
+            out.append(right[j]); j += 1
+    return out + left[i:] + right[j:]
+
+bills = [random.randint(50, 900) for _ in range(200)]
+assert merge_sort(bills) == sorted(bills)
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Sort 1 million ratings with counting sort <span class="tag hard">Hard</span>
+
+Customers rate their coffee 1–5 stars. With a million ratings, a comparison sort does about 20 million comparisons. Write `counting_sort(ratings)` that runs in O(n) by counting how many of each star value exist, then rebuilding the list.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`counts = [0] * 6`; `counts[r] += 1` for every rating; then output `[star] * counts[star]` for star 1 to 5.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import random
+
+def counting_sort(ratings: list[int], low: int = 1, high: int = 5) -> list[int]:
+    counts = [0] * (high + 1)
+    for r in ratings:
+        counts[r] += 1
+    out = []
+    for star in range(low, high + 1):
+        out.extend([star] * counts[star])
+    return out
+
+ratings = [random.randint(1, 5) for _ in range(100_000)]
+assert counting_sort(ratings) == sorted(ratings)
+```
+
+Counting sort beats n log n because it never compares two items. It only works when the possible values form a small known range, like stars, ages or hours of the day.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

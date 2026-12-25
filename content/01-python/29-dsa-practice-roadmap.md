@@ -14,6 +14,13 @@ Data engineering coding rounds are usually **LeetCode Easy–Medium** plus Pytho
     **Analogy:** learning to drive. Ten lessons where you actually drive beat a hundred hours of watching videos. Repeating the tricky junction is what makes it automatic.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 43: your own interview is coming"
+    Priya has news: Bean & Byte's parent company has a **Data Engineer II** opening, and she's recommending you. The interview has a 45-minute coding round. "You know the patterns now," she says. "What you need is **reps**: the right problems, in the right order, with a timer running."
+
+    This lesson is your training plan, and the missions below are a timed mock round.
+<!-- /story -->
+
 ## How to practise
 
 1. **Set a 25-minute timer** per problem. Stuck at 25? Read the hint/solution, then **close it and re-type it from memory**.
@@ -274,6 +281,105 @@ def check_header(header_line, expected):
 **5. Only solving, never explaining.** Interviews grade how you talk through the problem. Practise saying the plan and the Big-O out loud.
 
 **6. Ignoring Python fluency.** Many DE screens are "parse this log / group these records" rather than graph theory. Keep doing the data-flavoured questions below.
+
+<!-- missions -->
+## Mission practice: a timed mock round
+
+Set a timer for **45 minutes** and do all three without hints. Then check your answers and redo any you missed in three days' time.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: First non-repeating item (10 min) <span class="tag easy">Easy</span>
+
+Return the first item in today's orders that was ordered exactly once: `["Latte", "Tea", "Latte", "Mocha", "Tea", "Cookie"]` → `"Mocha"`. Return `None` if every item repeats.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Two passes: count everything, then walk the list in order and return the first with count 1.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from collections import Counter
+
+def first_unique(orders):
+    counts = Counter(orders)
+    return next((o for o in orders if counts[o] == 1), None)
+
+assert first_unique(["Latte", "Tea", "Latte", "Mocha", "Tea", "Cookie"]) == "Mocha"
+assert first_unique(["Tea", "Tea"]) is None
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Group anagram item codes (15 min) <span class="tag medium">Medium</span>
+
+A buggy till scrambled item codes. Group codes that are anagrams of each other: `["tea", "eat", "lat", "tal", "ate", "mocha"]` → `[["tea", "eat", "ate"], ["lat", "tal"], ["mocha"]]` (groups in first-seen order).
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Anagrams have the same sorted letters. Use `"".join(sorted(code))` as a dict key; dicts keep insertion order.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from collections import defaultdict
+
+def group_anagrams(codes):
+    groups = defaultdict(list)
+    for c in codes:
+        groups["".join(sorted(c))].append(c)
+    return list(groups.values())
+
+assert group_anagrams(["tea", "eat", "lat", "tal", "ate", "mocha"]) == [["tea", "eat", "ate"], ["lat", "tal"], ["mocha"]]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Shortest window containing every item of a combo (20 min) <span class="tag hard">Hard</span>
+
+In the order stream `["Tea", "Latte", "Cookie", "Tea", "Muffin", "Latte", "Cookie"]`, find the length of the shortest run of consecutive orders that contains **all** of `{"Latte", "Cookie", "Muffin"}`. (Answer: 3, `Muffin, Latte, Cookie`.)
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Variable sliding window: grow the right edge until the window has every needed item (track counts and how many distinct needed items are covered); then shrink from the left while it still has them, recording the best length.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from collections import Counter
+
+def shortest_cover(stream, need):
+    have, covered, left, best = Counter(), 0, 0, float("inf")
+    for right, item in enumerate(stream):
+        if item in need:
+            have[item] += 1
+            if have[item] == 1:
+                covered += 1
+        while covered == len(need):
+            best = min(best, right - left + 1)
+            gone = stream[left]
+            if gone in need:
+                have[gone] -= 1
+                if have[gone] == 0:
+                    covered -= 1
+            left += 1
+    return best if best != float("inf") else 0
+
+stream = ["Tea", "Latte", "Cookie", "Tea", "Muffin", "Latte", "Cookie"]
+assert shortest_cover(stream, {"Latte", "Cookie", "Muffin"}) == 3
+assert shortest_cover(["Tea"], {"Latte"}) == 0
+```
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

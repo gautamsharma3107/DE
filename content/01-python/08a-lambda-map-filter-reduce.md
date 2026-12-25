@@ -20,6 +20,13 @@ In the functions lesson you learned that **functions are values**: you can store
 
 These are also the building blocks of PySpark (`rdd.map`, `df.filter`) and pandas (`df["x"].apply(lambda v: ...)`), so time spent here pays off later.
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 11: \"sort the stores by sales, biggest first\""
+    Meera wants the store leaderboard sorted by sales, but your data is a list of `(store, sales)` tuples and `sorted()` sorts by store name. Priya types `sorted(rows, key=lambda r: r[1], reverse=True)` and it's done.
+
+    A **lambda** is a tiny unnamed function you write right where you need it. Today you use lambdas with `sorted`, `min`, `max`, `map`, `filter` and `reduce`, the same "apply a function to every row" thinking that PySpark is built on.
+<!-- /story -->
+
 ## Functions are values (a 30-second refresher)
 
 ```python
@@ -564,6 +571,92 @@ ranking = sorted(totals.items(), key=lambda kv: (-kv[1], kv[0]))
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: The leaderboard <span class="tag easy">Easy</span>
+
+`rows = [("BLR-07", 4520), ("PUN-01", 12890), ("DEL-12", 980)]`. Build `board`, sorted by sales, biggest first, and `worst`, the row with the lowest sales.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`key=lambda r: r[1]` tells `sorted` and `min` to compare the second item.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+rows = [("BLR-07", 4520), ("PUN-01", 12890), ("DEL-12", 980)]
+board = sorted(rows, key=lambda r: r[1], reverse=True)
+worst = min(rows, key=lambda r: r[1])
+assert [s for s, _ in board] == ["PUN-01", "BLR-07", "DEL-12"]
+assert worst == ("DEL-12", 980)
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Sort by city, then by sales <span class="tag medium">Medium</span>
+
+```python
+rows = [("BLR-07", 4520), ("PUN-01", 12890), ("BLR-02", 7000), ("PUN-04", 300)]
+```
+
+Sort so the city (the part before `-`) is A→Z, and **within each city** sales go biggest first.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+A key can return a tuple; Python compares tuples item by item. To make sales descending while city is ascending, negate the number: `(city, -sales)`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+rows = [("BLR-07", 4520), ("PUN-01", 12890), ("BLR-02", 7000), ("PUN-04", 300)]
+ordered = sorted(rows, key=lambda r: (r[0].split("-")[0], -r[1]))
+assert ordered == [("BLR-02", 7000), ("BLR-07", 4520), ("PUN-01", 12890), ("PUN-04", 300)]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: A mini map → filter → reduce pipeline <span class="tag hard">Hard</span>
+
+```python
+raw = ["180", "abc", "240", "-50", "90"]
+```
+
+Using `map`, `filter` and `functools.reduce` (no loops, no comprehensions): keep only values that are digits, convert to int, keep amounts ≥ 100, and add them up into `total`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`str.isdigit` is False for `"abc"` and for `"-50"` (the minus sign isn't a digit). Chain from the inside out: `filter(str.isdigit, raw)` → `map(int, ...)` → `filter(lambda x: x >= 100, ...)` → `reduce(lambda a, b: a + b, ..., 0)`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from functools import reduce
+
+raw = ["180", "abc", "240", "-50", "90"]
+digits = filter(str.isdigit, raw)
+amounts = map(int, digits)
+big = filter(lambda x: x >= 100, amounts)
+total = reduce(lambda acc, x: acc + x, big, 0)
+assert total == 420
+```
+
+In everyday Python you'd write `sum(int(x) for x in raw if x.isdigit() and int(x) >= 100)`. The map/filter/reduce shape is worth knowing because Spark's RDD API and many interview questions use it.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

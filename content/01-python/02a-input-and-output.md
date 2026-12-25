@@ -31,6 +31,13 @@ You also learn how to make output look neat (lined-up columns, two decimal place
 <div class="dg-cap">The keyboard is called <b>standard input</b> (stdin). The screen is <b>standard output</b> (stdout). Files, pipes and coding-site judges can stand in for either one, and your code does not change.</div>
 </div>
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 3: a report people can actually read"
+    Your first script works, but its output looks like `BLR-07 4521.5 0.1234`. Meera frowns: "Is that rupees? Is that a percentage?" Priya laughs: "Output is a user interface. Format it."
+
+    Today you learn `input()` to ask questions, and **f-strings** to print numbers with commas, two decimals, percentages and neat columns, so a report reads like `BLR-07   ₹4,521.50   12.3%`.
+<!-- /story -->
+
 ## print(): sending text out
 
 You have used `print()` since lesson 1. It can do a lot more than print one thing.
@@ -705,6 +712,96 @@ print(sum(map(int, sys.stdin.read().split())))
 `read()` takes everything at once; `split()` with no argument splits on spaces **and** newlines, so line breaks do not matter.
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Money with commas <span class="tag easy">Easy</span>
+
+Build the string `"Today's sales: ₹1,234,567.50"` from `sales = 1234567.5` using one f-string, and store it in `msg`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+The format spec `:,.2f` means "thousands commas, 2 decimals": `f"{x:,.2f}"`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+sales = 1234567.5
+msg = f"Today's sales: ₹{sales:,.2f}"
+print(msg)
+assert msg == "Today's sales: ₹1,234,567.50"
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Growth as a percentage <span class="tag medium">Medium</span>
+
+Yesterday a café sold `4000.0`, today `4520.0`. Store in `line` the text `"Growth: +13.0%"`. If sales had dropped, the sign should be `-` automatically.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Growth = (today − yesterday) / yesterday. The spec `:+.1%` multiplies by 100, adds a `%`, and always shows the sign.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+yesterday, today = 4000.0, 4520.0
+growth = (today - yesterday) / yesterday      # 0.13
+line = f"Growth: {growth:+.1%}"
+print(line)
+assert line == "Growth: +13.0%"
+assert f"{(3000 - 4000) / 4000:+.1%}" == "-25.0%"
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: The aligned store report <span class="tag hard">Hard</span>
+
+Print the three stores below as a table where the store column is 8 characters wide (left-aligned) and the sales column is 12 wide (right-aligned, commas, 2 decimals). Build the lines in a list called `lines` too.
+
+```python
+stores = [("BLR-07", 4521.5), ("PUN-01", 12890.0), ("DEL-12", 980.25)]
+```
+
+Expected:
+
+```text
+BLR-07      4,521.50
+PUN-01     12,890.00
+DEL-12        980.25
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`<8` pads to 8 on the right (left-align), `>12` pads on the left (right-align). They combine with commas: `f"{x:>12,.2f}"`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+stores = [("BLR-07", 4521.5), ("PUN-01", 12890.0), ("DEL-12", 980.25)]
+lines = [f"{name:<8}{amount:>12,.2f}" for name, amount in stores]
+for line in lines:
+    print(line)
+assert lines[0] == "BLR-07      4,521.50"
+assert all(len(l) == 20 for l in lines)
+```
+
+Right-aligning numbers lines up the decimal points, which is what makes a column of money easy to scan.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

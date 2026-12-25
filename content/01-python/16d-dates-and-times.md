@@ -16,6 +16,13 @@ Almost every table a data engineer touches has a date or a timestamp: order date
 
 This lesson covers Python's `datetime` module thoroughly: the four main types, parsing and formatting, date arithmetic, Unix timestamps, time zones and daylight saving time, plus the recipes you need for partitions and backfills.
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 25: the sales that happened tomorrow"
+    The POS vendor sends timestamps in **UTC**. A latte sold in Mumbai at 1:30 AM on 25 December shows up as 20:00 on 24 December. Meera's "sales by day" chart has been putting late-night orders on the wrong day for months.
+
+    Today you learn `date`, `datetime`, `timedelta`, parsing and formatting, and the one rule that prevents this bug: **store in UTC, convert to local time (`Asia/Kolkata`) only when you need a local day or hour.**
+<!-- /story -->
+
 ## The four types
 
 ```python
@@ -581,6 +588,101 @@ late_records(recs)    # ([the second record], 125.0)
 Both values are aware, so the IST and UTC strings subtract correctly.
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Parse the till's date format <span class="tag easy">Easy</span>
+
+The till writes `"24/12/2026 08:15"`. Parse it into a `datetime` and print it in ISO format `"2026-12-24T08:15:00"`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`datetime.strptime(text, "%d/%m/%Y %H:%M")` parses; `.isoformat()` formats.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from datetime import datetime
+
+dt = datetime.strptime("24/12/2026 08:15", "%d/%m/%Y %H:%M")
+assert dt.isoformat() == "2026-12-24T08:15:00"
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: UTC to the café's local day <span class="tag medium">Medium</span>
+
+Write `local_day(utc_text)` that takes `"2026-12-24T20:00:00+00:00"` and returns the **India** calendar date as a string (`"2026-12-25"`, because 20:00 UTC is 01:30 IST the next day).
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`datetime.fromisoformat` understands the `+00:00`. Then `.astimezone(ZoneInfo("Asia/Kolkata"))` converts, and `.date()` takes the day.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata")
+
+def local_day(utc_text: str) -> str:
+    return datetime.fromisoformat(utc_text).astimezone(IST).date().isoformat()
+
+assert local_day("2026-12-24T20:00:00+00:00") == "2026-12-25"
+assert local_day("2026-12-24T10:00:00+00:00") == "2026-12-24"
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Backfill a week, and bucket by hour <span class="tag hard">Hard</span>
+
+1. A job failed for a week. Build `days`, the list of date strings from `2026-12-28` to `2027-01-03` inclusive, to re-run one by one.
+2. Given UTC order times, count orders per **IST hour** into a dict `per_hour`.
+
+```python
+orders_utc = ["2026-12-24T02:40:00+00:00", "2026-12-24T03:10:00+00:00", "2026-12-24T03:29:00+00:00"]
+```
+
+Before you run anything, **predict** the answer on paper (IST is UTC + 5 hours 30 minutes). Then let the code check your prediction.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Loop with `start + timedelta(days=i)` for `i in range((end - start).days + 1)`; the `+ 1` makes the end date inclusive. For the hours, convert each time with `.astimezone(ZoneInfo("Asia/Kolkata"))`, take `.hour`, and count with `Counter`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from collections import Counter
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+start, end = date(2026, 12, 28), date(2027, 1, 3)
+days = [(start + timedelta(days=i)).isoformat() for i in range((end - start).days + 1)]
+assert days[0] == "2026-12-28" and days[-1] == "2027-01-03" and len(days) == 7
+
+IST = ZoneInfo("Asia/Kolkata")
+orders_utc = ["2026-12-24T02:40:00+00:00", "2026-12-24T03:10:00+00:00", "2026-12-24T03:29:00+00:00"]
+per_hour = dict(Counter(datetime.fromisoformat(t).astimezone(IST).hour for t in orders_utc))
+assert per_hour == {8: 3}      # 08:10, 08:40 and 08:59 IST
+```
+
+Most people predict two different hours, because 03:10 "looks like" a later hour. The half-hour offset makes mental maths unreliable, so always let the timezone library do the conversion, and test with real timestamps.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

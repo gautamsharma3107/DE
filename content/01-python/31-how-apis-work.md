@@ -14,6 +14,13 @@ An **API** (Application Programming Interface) lets one program talk to another.
     **Analogy:** a restaurant. You (client) give your order (request) to the waiter (API). The kitchen (server) prepares it and the waiter brings back your food, or says "sorry, we're out of that" (404).
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 45: the app team wants your data"
+    Good news: you got the Data Engineer II role. First ticket: the mobile app team wants to show each customer their loyalty points and the menu, **live**. They can't read your database directly (that would be a security and performance nightmare). They need an **API**: a doorway with rules where they ask for data over HTTP and get JSON back.
+
+    You already **call** APIs. This week you'll **build** one. First, the basics everyone should know: requests, methods, status codes, JSON, pagination and authentication.
+<!-- /story -->
+
 ## The restaurant analogy
 
 - **You** (the client) don't walk into the kitchen.
@@ -22,15 +29,15 @@ An **API** (Application Programming Interface) lets one program talk to another.
 
 <div class="walk" data-title="One API call, start to finish" markdown="1">
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row nowrap"><span class="bx c-blue">🐍 your pipeline<small>client</small></span><span class="ar hot">GET /orders?date=2024-01-15</span><span class="bx c-ghost">🌐 API server</span><span class="bx c-ghost">🗄️ database</span></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-blue">🐍 your pipeline<small>client</small></span><span class="ar hot">GET /orders?date=2024-01-15</span><span class="bx c-ghost">🌐 API server</span><span class="bx c-ghost">🗄️ database</span></div></div>
 <p class="say" markdown="1">Your code (the **client**) sends an HTTP **request** over the internet: a method (GET), a path (/orders), some options (?date=…) and headers (like your API token).</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row nowrap"><span class="bx c-blue">🐍 your pipeline</span><span class="ar"></span><span class="bx c-purple">🌐 API server<small>checks token ✔<br>validates params ✔</small></span><span class="ar hot">SELECT …</span><span class="bx c-yellow">🗄️ database</span></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-blue">🐍 your pipeline</span><span class="ar"></span><span class="bx c-purple">🌐 API server<small>checks token ✔<br>validates params ✔</small></span><span class="ar hot">SELECT …</span><span class="bx c-yellow">🗄️ database</span></div></div>
 <p class="say" markdown="1">The **server** checks who you are and whether the request makes sense, then fetches the data from wherever it really lives. You never see or touch that database directly.</p>
 </div>
 <div class="frame" markdown="1">
-<div class="dg"><div class="dg-row nowrap"><span class="bx c-green">🐍 your pipeline<small>resp.json() → list of dicts</small></span><span class="ar ar-left hot">200 OK + JSON body</span><span class="bx c-purple">🌐 API server</span><span class="bx c-yellow">🗄️ database</span></div></div>
+<div class="dg"><div class="dg-row"><span class="bx c-green">🐍 your pipeline<small>resp.json() → list of dicts</small></span><span class="ar ar-left hot">200 OK + JSON body</span><span class="bx c-purple">🌐 API server</span><span class="bx c-yellow">🗄️ database</span></div></div>
 <p class="say" markdown="1">The server sends back a **response**: a status code (200 = success), headers, and a body, usually JSON. Your code turns the JSON into Python objects and carries on.</p>
 </div>
 </div>
@@ -276,9 +283,9 @@ for req in [("GET", "/orders/1", "secret"), ("GET", "/orders/9", "secret"), ("GE
 
 Open these in your browser; a browser address bar does a `GET`:
 
-- <https://jsonplaceholder.typicode.com/users>
-- <https://jsonplaceholder.typicode.com/users/1>
-- <https://jsonplaceholder.typicode.com/posts?userId=1>
+- [`/users`](https://jsonplaceholder.typicode.com/users) on jsonplaceholder.typicode.com
+- [`/users/1`](https://jsonplaceholder.typicode.com/users/1)
+- [`/posts?userId=1`](https://jsonplaceholder.typicode.com/posts?userId=1)
 
 To try other methods use **Postman**, **Thunder Client** (VS Code extension), or `curl`:
 
@@ -329,6 +336,127 @@ print(len(posts), posts[0]["title"])
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. They use a **fake** API (a plain Python function), so they run without internet. Open the hint if you're stuck, and the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Read the status code <span class="tag easy">Easy</span>
+
+Write `explain(status)` that returns `"ok"` for 2xx, `"your mistake"` for 4xx, `"their mistake, retry later"` for 5xx, and `"other"` otherwise. Which ones should a pipeline **retry**?
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`status // 100` gives the first digit. Retry 5xx (server trouble) and 429 (rate limited); never blindly retry other 4xx, because the request itself is wrong.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def explain(status: int) -> str:
+    return {2: "ok", 4: "your mistake", 5: "their mistake, retry later"}.get(status // 100, "other")
+
+def should_retry(status: int) -> bool:
+    return status >= 500 or status == 429
+
+assert [explain(s) for s in (200, 201, 404, 503, 302)] == ["ok", "ok", "your mistake", "their mistake, retry later", "other"]
+assert should_retry(503) and should_retry(429) and not should_retry(400)
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Follow every page <span class="tag medium">Medium</span>
+
+The loyalty API returns 2 members per page plus a `next` page number (or `None`). Write `fetch_all()` that keeps calling `fake_api(page)` until there is no next page, and returns every member.
+
+```python
+MEMBERS = ["m1", "m2", "m3", "m4", "m5"]
+def fake_api(page=1):
+    start = (page - 1) * 2
+    nxt = page + 1 if start + 2 < len(MEMBERS) else None
+    return {"data": MEMBERS[start:start + 2], "next": nxt}
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`page = 1`, then `while page is not None:` call, extend the results, set `page = response["next"]`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+MEMBERS = ["m1", "m2", "m3", "m4", "m5"]
+calls = []
+def fake_api(page=1):
+    calls.append(page)
+    start = (page - 1) * 2
+    nxt = page + 1 if start + 2 < len(MEMBERS) else None
+    return {"data": MEMBERS[start:start + 2], "next": nxt}
+
+def fetch_all():
+    out, page = [], 1
+    while page is not None:
+        resp = fake_api(page)
+        out.extend(resp["data"])
+        page = resp["next"]
+    return out
+
+assert fetch_all() == MEMBERS
+assert calls == [1, 2, 3]
+```
+
+Forgetting pagination is one of the most common silent bugs: the job "works" but only ever loads the first 100 rows.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Respect the rate limit <span class="tag hard">Hard</span>
+
+The fake API returns `429` with a `retry_after` (seconds) when called too fast. Write `call_politely(fn, max_tries=4)` that waits the suggested time and retries on 429, retries 5xx with **exponential backoff** (0.01, 0.02, 0.04 s), returns the body on 200, and raises `RuntimeError` after `max_tries`. Pass a `sleep` function in so the test can record waits instead of really sleeping.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Loop `for attempt in range(max_tries)`. For 429 wait `retry_after`; for 5xx wait `base * 2 ** attempt`. Injecting `sleep` as a parameter is a standard trick that makes time-based code testable.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def call_politely(fn, max_tries=4, base=0.01, sleep=None):
+    import time
+    sleep = sleep or time.sleep
+    for attempt in range(max_tries):
+        status, body = fn()
+        if status == 200:
+            return body
+        if status == 429:
+            sleep(body.get("retry_after", 1))
+        elif status >= 500:
+            sleep(base * 2 ** attempt)
+        else:
+            raise RuntimeError(f"won't retry a {status}")
+    raise RuntimeError(f"gave up after {max_tries} tries")
+
+responses = iter([(503, {}), (429, {"retry_after": 2}), (500, {}), (200, {"points": 120})])
+waits = []
+assert call_politely(lambda: next(responses), sleep=waits.append) == {"points": 120}
+assert waits == [0.01, 2, 0.04]
+
+try:
+    call_politely(lambda: (503, {}), max_tries=2, sleep=lambda s: None)
+    assert False
+except RuntimeError as e:
+    assert "gave up" in str(e)
+```
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

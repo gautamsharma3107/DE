@@ -12,6 +12,13 @@ time: 45 min
     **Analogy:** a flight simulator. You practise every situation (good request, missing item, bad key) on the ground, with fake weather (overrides), before real passengers board.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 50: ship it, with tests"
+    Last day of the section. The menu API goes to production next week, and Arjun's rule is simple: **no tests, no release**. Then the final project: a **Pipeline Status API** that tells Meera, at a glance, whether last night's loads succeeded, so she never again opens an empty dashboard and wonders why.
+
+    Look how far you've come since day 1's banner: types, files, errors, classes, tests, algorithms, and now a tested, secured API. Next stop: SQL.
+<!-- /story -->
+
 ## Testing with TestClient
 
 <div class="dg">
@@ -358,6 +365,163 @@ You're adding `GET /pipelines/{id}/health` (success rate + avg duration of the l
 Unit-test the calculation as a pure function with hand-built run lists: all success → 1.0; 15/20 success → 0.75; fewer than 20 runs → uses what exists; zero runs → defined behaviour (e.g. nulls, not a crash); duration ignores unfinished runs. Then two endpoint tests: seeded pipeline returns the precomputed numbers (200), unknown pipeline → 404. Keeping the maths out of the route function is what makes the cheap unit tests possible.
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last. (Needs `pip install fastapi httpx pytest`.)
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Test the health check <span class="tag easy">Easy</span>
+
+Write `GET /health` returning `{"status": "ok"}` and a test function `test_health()` for it.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Create the `TestClient` once at module level; each test calls it and asserts on status and body.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+client = TestClient(app)
+
+def test_health():
+    r = client.get("/health")
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok"}
+
+test_health()
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Swap the real database for a fake one in tests <span class="tag medium">Medium</span>
+
+`GET /runs/latest` reads from `get_store()`, which in production talks to a real database. In the test, replace it with a fake store using `app.dependency_overrides`, so the test needs no database.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`app.dependency_overrides[get_store] = lambda: FakeStore()`. Clear the overrides at the end so other tests aren't affected.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+class RealStore:
+    def latest(self):
+        raise RuntimeError("would connect to the production database")
+
+def get_store():
+    return RealStore()
+
+app = FastAPI()
+
+@app.get("/runs/latest")
+def latest(store=Depends(get_store)):
+    return store.latest()
+
+class FakeStore:
+    def latest(self):
+        return {"job": "daily_sales", "status": "success", "rows": 5120}
+
+def test_latest_uses_fake():
+    app.dependency_overrides[get_store] = lambda: FakeStore()
+    try:
+        r = TestClient(app).get("/runs/latest")
+        assert r.json()["status"] == "success"
+    finally:
+        app.dependency_overrides.clear()
+
+test_latest_uses_fake()
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: The Pipeline Status API <span class="tag hard">Hard</span>
+
+Build the final project in miniature:
+
+- `POST /runs` records a run `{job, status: "success" | "failed", rows}` and returns 201 with an `id`.
+- `GET /runs/summary` returns, per job, the **latest** status and rows, plus `"stale": true` if the latest run failed **or** loaded fewer than half the rows of the previous successful run (a classic data-quality alarm).
+
+Write tests that cover a healthy job, a failed job and a job whose row count suddenly dropped.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Keep runs in a list (in insertion order). For each job, the latest run is the last one; the previous successful run is the last success **before** it. Compare `latest.rows < prev.rows / 2`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from typing import Literal
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+class RunIn(BaseModel):
+    job: str
+    status: Literal["success", "failed"]
+    rows: int = Field(ge=0)
+
+app = FastAPI()
+RUNS: list[dict] = []
+
+@app.post("/runs", status_code=201)
+def record(run: RunIn):
+    row = {"id": len(RUNS) + 1, **run.model_dump()}
+    RUNS.append(row)
+    return row
+
+@app.get("/runs/summary")
+def summary():
+    out = {}
+    for job in dict.fromkeys(r["job"] for r in RUNS):
+        runs = [r for r in RUNS if r["job"] == job]
+        latest = runs[-1]
+        prev_ok = next((r for r in reversed(runs[:-1]) if r["status"] == "success"), None)
+        dropped = prev_ok is not None and latest["rows"] < prev_ok["rows"] / 2
+        out[job] = {"status": latest["status"], "rows": latest["rows"],
+                    "stale": latest["status"] == "failed" or dropped}
+    return out
+
+c = TestClient(app)
+for body in [{"job": "sales", "status": "success", "rows": 5000},
+             {"job": "sales", "status": "success", "rows": 5100},
+             {"job": "menu", "status": "failed", "rows": 0},
+             {"job": "loyalty", "status": "success", "rows": 900},
+             {"job": "loyalty", "status": "success", "rows": 300}]:
+    assert c.post("/runs", json=body).status_code == 201
+
+s = c.get("/runs/summary").json()
+assert s["sales"] == {"status": "success", "rows": 5100, "stale": False}
+assert s["menu"]["stale"] is True                    # failed
+assert s["loyalty"]["stale"] is True                 # 300 < 900 / 2
+assert c.post("/runs", json={"job": "x", "status": "maybe", "rows": 1}).status_code == 422
+```
+
+"Did it run?" isn't enough; "did it load roughly the amount we expected?" catches the silent failures. You'll build much richer versions of this check in the Quality & Observability section.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

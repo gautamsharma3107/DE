@@ -50,6 +50,13 @@ balance = deposit(balance, 500)    # easy to mix up which balance belongs to who
 
 With a class, the data and the functions that change it travel together, and each account looks after itself. When you have 1 account, plain variables are fine. When you have 1,000 accounts, or 20 different data sources each with its own settings, classes keep things organised.
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 15: an order is more than a dict"
+    Orders have been dicts so far, and last week someone typed `order["ammount"]`, and the typo slipped silently into production. Priya suggests a **class**: a blueprint that says every `Order` has a store, an item, a quantity and a price, and knows how to compute its own total.
+
+    Today you learn classes, objects, `__init__`, methods, and the "dunder" methods like `__repr__` that make objects print nicely.
+<!-- /story -->
+
 ## Your first class
 
 ```python
@@ -418,6 +425,140 @@ class Rectangle:
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: The `Order` class <span class="tag easy">Easy</span>
+
+Write `Order(store, item, qty, price)` with a method `total()` that returns `qty * price`. `Order("BLR-07", "Latte", 2, 200).total()` → `400`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Save each argument on `self` in `__init__`; methods read them back with `self.qty`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+class Order:
+    def __init__(self, store: str, item: str, qty: int, price: float):
+        self.store = store
+        self.item = item
+        self.qty = qty
+        self.price = price
+
+    def total(self) -> float:
+        return self.qty * self.price
+
+assert Order("BLR-07", "Latte", 2, 200).total() == 400
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: A readable, sortable order <span class="tag medium">Medium</span>
+
+Add `__repr__` so `print(order)` shows `Order(BLR-07, Latte x2 = 400)`, and `__lt__` so a list of orders can be passed to `sorted()` (by total).
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`__lt__(self, other)` answers "is self less than other?". Return `self.total() < other.total()`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+class Order:
+    def __init__(self, store, item, qty, price):
+        self.store, self.item, self.qty, self.price = store, item, qty, price
+
+    def total(self):
+        return self.qty * self.price
+
+    def __repr__(self):
+        return f"Order({self.store}, {self.item} x{self.qty} = {self.total()})"
+
+    def __lt__(self, other):
+        return self.total() < other.total()
+
+orders = [Order("BLR-07", "Latte", 2, 200), Order("PUN-01", "Tea", 1, 60)]
+assert repr(orders[0]) == "Order(BLR-07, Latte x2 = 400)"
+assert [o.item for o in sorted(orders)] == ["Tea", "Latte"]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: A `Store` that guards its own data <span class="tag hard">Hard</span>
+
+Write `Store(code)` that keeps a private list of orders. It needs:
+
+- `add(order)`: raises `ValueError` if the order's store code doesn't match, or if `qty <= 0`;
+- a **property** `revenue` (read like an attribute, no brackets) returning the sum of totals;
+- `__len__` so `len(store)` is the number of orders;
+- a **class attribute** `count` tracking how many `Store` objects exist.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Put `count = 0` directly in the class body and do `Store.count += 1` in `__init__`. Use `@property` above `def revenue(self)`. Name the list `self._orders`; the underscore says "internal, don't touch".
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+class Order:
+    def __init__(self, store, item, qty, price):
+        self.store, self.item, self.qty, self.price = store, item, qty, price
+    def total(self):
+        return self.qty * self.price
+
+class Store:
+    count = 0
+
+    def __init__(self, code: str):
+        self.code = code
+        self._orders: list[Order] = []
+        Store.count += 1
+
+    def add(self, order: Order) -> None:
+        if order.store != self.code:
+            raise ValueError(f"order for {order.store} sent to {self.code}")
+        if order.qty <= 0:
+            raise ValueError("quantity must be positive")
+        self._orders.append(order)
+
+    @property
+    def revenue(self) -> float:
+        return sum(o.total() for o in self._orders)
+
+    def __len__(self) -> int:
+        return len(self._orders)
+
+blr = Store("BLR-07")
+blr.add(Order("BLR-07", "Latte", 2, 200))
+blr.add(Order("BLR-07", "Tea", 1, 60))
+assert (len(blr), blr.revenue) == (2, 460)
+for bad in [Order("PUN-01", "Tea", 1, 60), Order("BLR-07", "Tea", 0, 60)]:
+    try:
+        blr.add(bad)
+        assert False
+    except ValueError:
+        pass
+Store("PUN-01")
+assert Store.count == 2
+```
+
+The class now **refuses** bad data at the door, which is far cheaper than finding it in a dashboard a week later.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

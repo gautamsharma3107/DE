@@ -36,6 +36,13 @@ countdown(3)   # 3 2 1 Go!
 <div class="dg-cap">Each call handles one small piece and passes a smaller problem inward. Without the base case the dolls never end, and Python stops you with <code>RecursionError</code>.</div>
 </div>
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 31: folders inside folders inside folders"
+    The supplier's SFTP server has invoices buried in folders like `2026/12/week-52/BLR/`. You don't know how deep it goes. Priya: "To count the files in a folder, count the files here, then **ask the same question** about each sub-folder." That's **recursion**: a function that calls itself on a smaller piece of the problem.
+
+    Later the menu team asks: "List every combo of 2 items under ₹300." Trying options, and **backing out** when one goes over budget, is **backtracking**.
+<!-- /story -->
+
 ## How it runs: the call stack
 
 ```python
@@ -372,6 +379,110 @@ def generate_parenthesis(n: int) -> list[str]:
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Count files at any depth <span class="tag easy">Easy</span>
+
+The folder tree is a nested dict: a value of `None` is a file, a dict is a sub-folder. Write `count_files(tree)` recursively.
+
+```python
+tree = {"2026": {"12": {"inv1.pdf": None, "BLR": {"inv2.pdf": None, "inv3.pdf": None}}}, "readme.txt": None}
+```
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Base case: a file counts as 1. Recursive case: a folder's count is the sum of its children's counts.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def count_files(tree: dict) -> int:
+    total = 0
+    for value in tree.values():
+        total += 1 if value is None else count_files(value)
+    return total
+
+tree = {"2026": {"12": {"inv1.pdf": None, "BLR": {"inv2.pdf": None, "inv3.pdf": None}}}, "readme.txt": None}
+assert count_files(tree) == 4
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Flatten nested JSON <span class="tag medium">Medium</span>
+
+The loyalty API returns nested JSON. Write `flatten(d)` that turns `{"member": {"id": "m1", "address": {"city": "Pune"}}, "points": 120}` into `{"member.id": "m1", "member.address.city": "Pune", "points": 120}`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Pass a `prefix` down the recursion. If a value is a dict, recurse with `prefix + key + "."`; otherwise store it.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def flatten(d: dict, prefix: str = "") -> dict:
+    out = {}
+    for key, value in d.items():
+        name = f"{prefix}{key}"
+        if isinstance(value, dict):
+            out.update(flatten(value, name + "."))
+        else:
+            out[name] = value
+    return out
+
+data = {"member": {"id": "m1", "address": {"city": "Pune"}}, "points": 120}
+assert flatten(data) == {"member.id": "m1", "member.address.city": "Pune", "points": 120}
+```
+
+This is exactly what `pandas.json_normalize` and Spark's "select nested fields" do when you load JSON into a table.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Every combo within budget <span class="tag hard">Hard</span>
+
+`menu = [("Tea", 60), ("Muffin", 150), ("Latte", 200), ("Cookie", 80)]`. List every combo of **exactly 2 different items** costing at most ₹300, using backtracking (choose, explore, un-choose), and prune any branch already over budget.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`backtrack(start, chosen, cost)`: if `len(chosen) == 2`, record it. Otherwise loop `i` from `start`, skip items that would exceed the budget, `append`, recurse with `i + 1`, then `pop`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def combos(menu, size=2, budget=300):
+    out = []
+    def backtrack(start, chosen, cost):
+        if len(chosen) == size:
+            out.append(tuple(chosen))
+            return
+        for i in range(start, len(menu)):
+            name, price = menu[i]
+            if cost + price > budget:
+                continue                    # prune: this branch can't work
+            chosen.append(name)
+            backtrack(i + 1, chosen, cost + price)
+            chosen.pop()                    # un-choose
+    backtrack(0, [], 0)
+    return out
+
+menu = [("Tea", 60), ("Muffin", 150), ("Latte", 200), ("Cookie", 80)]
+assert combos(menu) == [("Tea", "Muffin"), ("Tea", "Latte"), ("Tea", "Cookie"), ("Muffin", "Cookie"), ("Latte", "Cookie")]
+```
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

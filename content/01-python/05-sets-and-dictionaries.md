@@ -14,6 +14,13 @@ These two are the most important tools for fast lookups. Both use **hashing** un
     **Analogy:** a dict is a phone book (name → number). A set is a guest list at the door: the bouncer only cares whether your name is on it, and each name appears once.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 6: \"How much did each store sell?\""
+    Meera's first real question: "Total sales **per store**, please." You have a list of 5,000 orders. Looping through all of them once for each of 40 stores would work, but Priya shows you a better tool: a **dictionary**, where each store code points to its running total, and you only walk through the orders **once**.
+
+    And when ops asks "which loyalty members visited both Pune and Mumbai?", that's a **set** intersection in one line. Today: dicts for lookups and grouping, sets for uniqueness.
+<!-- /story -->
+
 ## How hashing makes lookups instant
 
 Imagine finding a name in a list of 10 million customers. A list has to check items one by one (up to 10 million checks). A set or dict jumps straight to the right place. Here is the trick:
@@ -506,6 +513,109 @@ print("extra in target:", sorted(target - source))  # [6]
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Price lookup <span class="tag easy">Easy</span>
+
+The menu is `menu = {"Espresso": 120, "Cappuccino": 180, "Latte": 200}`. Write `price_of(item)` that returns the price, or `0` if the item isn't on the menu (no `KeyError`).
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`dict.get(key, default)` returns the default instead of raising an error.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+menu = {"Espresso": 120, "Cappuccino": 180, "Latte": 200}
+
+def price_of(item: str) -> int:
+    return menu.get(item, 0)
+
+assert price_of("Latte") == 200
+assert price_of("Mocha") == 0
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Sales per store in one pass <span class="tag medium">Medium</span>
+
+```python
+orders = [("BLR-07", 180), ("PUN-01", 240), ("BLR-07", 90), ("DEL-12", 410), ("PUN-01", 60)]
+```
+
+Build `totals = {"BLR-07": 270, "PUN-01": 300, "DEL-12": 410}` with a single loop.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+The grouping pattern: `totals[store] = totals.get(store, 0) + amount`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+orders = [("BLR-07", 180), ("PUN-01", 240), ("BLR-07", 90), ("DEL-12", 410), ("PUN-01", 60)]
+totals = {}
+for store, amount in orders:
+    totals[store] = totals.get(store, 0) + amount
+print(totals)
+assert totals == {"BLR-07": 270, "PUN-01": 300, "DEL-12": 410}
+```
+
+This "walk once, update a dict" pattern is what SQL's `GROUP BY` does under the hood.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Loyalty overlap report <span class="tag hard">Hard</span>
+
+```python
+pune = ["m1", "m2", "m3", "m2", "m7"]
+mumbai = ["m3", "m4", "m7", "m7"]
+```
+
+These are member IDs seen at each city's cafés (with repeats). Compute `both` (visited both cities), `only_pune`, `all_members`, and `repeat_pune` (members who visited Pune more than once). All four should be sets.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`set(pune) & set(mumbai)` is "in both", `-` is "in the first but not the second", `|` is "in either". For repeats, count with a dict first or use `pune.count(m)`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+pune = ["m1", "m2", "m3", "m2", "m7"]
+mumbai = ["m3", "m4", "m7", "m7"]
+p, m = set(pune), set(mumbai)
+
+both = p & m
+only_pune = p - m
+all_members = p | m
+seen, repeat_pune = set(), set()
+for member in pune:
+    if member in seen:
+        repeat_pune.add(member)
+    seen.add(member)
+
+assert both == {"m3", "m7"}
+assert only_pune == {"m1", "m2"}
+assert all_members == {"m1", "m2", "m3", "m4", "m7"}
+assert repeat_pune == {"m2"}
+```
+
+The `seen` set trick finds duplicates in one pass, because `in` on a set is instant, while `pune.count()` inside a loop re-scans the whole list each time.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

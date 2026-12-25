@@ -12,6 +12,13 @@ time: 75 min
     **Analogy:** an office building. Middleware is the front door that logs everyone in and out. A dependency is the security desk for one particular floor, checking your badge before you reach that room. Authentication is showing your ID; authorization is whether your badge opens *this* door.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 49: who is calling, and how fast?"
+    The menu API is a hit, a little too much of one. Someone outside the company found it and changed the price of a latte to ₹1. And Arjun wants to know how long each request takes.
+
+    Today you add the two things every real API needs: **authentication** (only callers with a valid key or token get in, and only admins may change prices) and **middleware** (code that runs around every request, for timing, logging and request IDs).
+<!-- /story -->
+
 ## Dependencies (`Depends`)
 
 A **dependency** is a function FastAPI runs **before** your endpoint, passing its result in. Use it for shared logic: database sessions, pagination, getting the current user, checking permissions.
@@ -407,6 +414,139 @@ A user with a valid token calls an admin-only endpoint. Which code? A request ha
 Valid token but wrong role → **403 Forbidden** (we know who you are; you're not allowed). Expired token → **401 Unauthorized** (we can't confirm who you are).
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last. (Needs `pip install fastapi httpx`.)
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: An API-key gate <span class="tag easy">Easy</span>
+
+Protect `GET /sales` so it needs the header `X-API-Key: beanbyte-dev`. Missing or wrong key → **401**.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Write a dependency `require_key(x_api_key: str | None = Header(None))` that raises `HTTPException(401)`. FastAPI maps the `x_api_key` argument to the `X-API-Key` header.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+API_KEYS = {"beanbyte-dev"}           # in real life: from a secret store, never in code
+
+def require_key(x_api_key: str | None = Header(None)):
+    if x_api_key not in API_KEYS:
+        raise HTTPException(401, "missing or invalid API key")
+
+app = FastAPI()
+
+@app.get("/sales", dependencies=[Depends(require_key)])
+def sales():
+    return {"BLR-07": 4520}
+
+c = TestClient(app)
+assert c.get("/sales").status_code == 401
+assert c.get("/sales", headers={"X-API-Key": "nope"}).status_code == 401
+assert c.get("/sales", headers={"X-API-Key": "beanbyte-dev"}).json() == {"BLR-07": 4520}
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Time every request <span class="tag medium">Medium</span>
+
+Add HTTP middleware that measures each request and adds the header `X-Process-Time-ms`, plus an `X-Request-ID` header (a new UUID per request) so a request can be traced through the logs.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`@app.middleware("http") async def timer(request, call_next):` start a timer, `response = await call_next(request)`, set `response.headers[...]`, return it.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+import time, uuid
+from fastapi import FastAPI, Request
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.middleware("http")
+async def timer(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    response.headers["X-Process-Time-ms"] = f"{(time.perf_counter() - start) * 1000:.1f}"
+    response.headers["X-Request-ID"] = str(uuid.uuid4())
+    return response
+
+@app.get("/ping")
+def ping():
+    return {"ok": True}
+
+c = TestClient(app)
+r1, r2 = c.get("/ping"), c.get("/ping")
+assert float(r1.headers["X-Process-Time-ms"]) >= 0
+assert r1.headers["X-Request-ID"] != r2.headers["X-Request-ID"]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Staff can read, only admins can change prices <span class="tag hard">Hard</span>
+
+Each API key now belongs to a user with a role: `{"key-ravi": "staff", "key-priya": "admin"}`. `GET /menu` needs any valid key (401 otherwise). `PATCH /menu/{name}` needs the **admin** role: a valid staff key must get **403 Forbidden**, not 401. Build it with two stacked dependencies.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`current_role()` checks the key and returns the role (401 if unknown). `require_admin(role = Depends(current_role))` raises 403 if the role isn't admin. 401 = "who are you?", 403 = "I know who you are, and you're not allowed".
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+KEYS = {"key-ravi": "staff", "key-priya": "admin"}
+MENU = {"Latte": 200}
+
+def current_role(x_api_key: str | None = Header(None)) -> str:
+    if x_api_key not in KEYS:
+        raise HTTPException(401, "unknown key")
+    return KEYS[x_api_key]
+
+def require_admin(role: str = Depends(current_role)) -> str:
+    if role != "admin":
+        raise HTTPException(403, "admins only")
+    return role
+
+app = FastAPI()
+
+@app.get("/menu")
+def menu(role: str = Depends(current_role)):
+    return MENU
+
+@app.patch("/menu/{name}")
+def set_price(name: str, price: int, role: str = Depends(require_admin)):
+    MENU[name] = price
+    return {name: price}
+
+c = TestClient(app)
+assert c.get("/menu").status_code == 401
+assert c.get("/menu", headers={"X-API-Key": "key-ravi"}).status_code == 200
+assert c.patch("/menu/Latte?price=1", headers={"X-API-Key": "key-ravi"}).status_code == 403
+assert c.patch("/menu/Latte?price=210", headers={"X-API-Key": "key-priya"}).json() == {"Latte": 210}
+```
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

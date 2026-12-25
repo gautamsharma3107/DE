@@ -12,6 +12,13 @@ time: 45 min
     **Analogy:** a stack of plates (you take the top one) vs a line at a ticket counter (first come, first served).
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 30: undo, and first come first served"
+    Two features land on your desk the same week. The loyalty app needs **Undo** for the last few edits a customer made to their order: the last change made is the first one undone. And the drive-through needs a fair line: the first car in is the first car served.
+
+    The first is a **stack** (last in, first out), the second a **queue** (first in, first out). Today you build both, and use a stack to check that the brackets in a config file are balanced.
+<!-- /story -->
+
 ## Stack: Last In, First Out (LIFO)
 
 Like a stack of plates: you add to the top and take from the top.
@@ -300,6 +307,101 @@ print(*d)
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Undo the last edits <span class="tag easy">Easy</span>
+
+A customer's order edits arrive as `["add Latte", "add Muffin", "remove Latte", "add Mocha"]`. Push them on a stack; then undo twice. Which two edits were undone (in undo order), and what's left?
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+A Python list is a stack: `append` pushes, `pop()` removes the last item.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+edits = []
+for e in ["add Latte", "add Muffin", "remove Latte", "add Mocha"]:
+    edits.append(e)
+undone = [edits.pop(), edits.pop()]
+assert undone == ["add Mocha", "remove Latte"]
+assert edits == ["add Latte", "add Muffin"]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Drive-through queue <span class="tag medium">Medium</span>
+
+Simulate the drive-through: cars `["KA01", "KA02", "MH12", "DL03"]` arrive; the window serves 1 car per minute. Return `served` in order and how many minutes the last car waited **in the line** before being served (each car waits 1 minute for each car in front of it).
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`collections.deque` gives O(1) `popleft()`; `list.pop(0)` shifts every element and is O(n).
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from collections import deque
+
+line = deque(["KA01", "KA02", "MH12", "DL03"])
+served, minute, waits = [], 0, {}
+while line:
+    car = line.popleft()
+    waits[car] = minute
+    served.append(car)
+    minute += 1
+
+assert served == ["KA01", "KA02", "MH12", "DL03"]
+assert waits["DL03"] == 3
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Is the config file balanced? <span class="tag hard">Hard</span>
+
+A pipeline config like `{"stores": [{"id": "BLR-07"}]}` breaks the job if a bracket is missing. Write `balanced(text)` that returns `True` only if every `(`, `[` and `{` is closed in the right order. Ignore all other characters. (LeetCode 20, Valid Parentheses.)
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Push each opening bracket. On a closing bracket, the stack's top must be its matching opener, otherwise return False. At the end the stack must be empty.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def balanced(text: str) -> bool:
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in text:
+        if ch in "([{":
+            stack.append(ch)
+        elif ch in pairs:
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+    return not stack
+
+assert balanced('{"stores": [{"id": "BLR-07"}]}')
+assert not balanced('{"stores": [{"id": "BLR-07"}}')
+assert not balanced("(]")
+assert not balanced("((")
+```
+
+(A real JSON parser also handles brackets inside strings; this is the core idea it uses.)
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 
