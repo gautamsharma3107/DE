@@ -12,6 +12,13 @@ time: 45 min
     **Analogy:** the number-guessing game. "Is it higher or lower than 50?" Each answer cuts the possibilities in half.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 33: find one order in 50 million"
+    A customer disputes order `ORD-48213907` from last March. The archive holds 50 million orders **sorted by order number**. Scanning from the start could take 50 million checks. Binary search takes at most **26**.
+
+    Priya: "Every time you see *sorted*, think *binary search*. And sometimes you can binary-search the **answer** itself, like the smallest number of delivery vans that gets everything delivered in time."
+<!-- /story -->
+
 ## Linear search: O(n)
 
 Check every item until you find it. Works on any list.
@@ -281,6 +288,110 @@ def min_eating_speed(piles: list[int], h: int) -> int:
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Find the disputed order <span class="tag easy">Easy</span>
+
+Write `find(ids, target)` that returns the index of `target` in the sorted list `ids`, or `-1`, using binary search. Count how many steps it takes on a list of 1,000,000 numbers.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Keep `lo` and `hi`. Look at `mid = (lo + hi) // 2`; if the target is bigger, move `lo = mid + 1`, otherwise `hi = mid - 1`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def find(ids, target):
+    lo, hi, steps = 0, len(ids) - 1, 0
+    while lo <= hi:
+        steps += 1
+        mid = (lo + hi) // 2
+        if ids[mid] == target:
+            return mid, steps
+        if ids[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1, steps
+
+ids = list(range(0, 2_000_000, 2))            # 1,000,000 sorted order numbers
+idx, steps = find(ids, 1_482_390)
+assert ids[idx] == 1_482_390 and steps <= 20
+assert find(ids, 7)[0] == -1
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: First order after a time <span class="tag medium">Medium</span>
+
+`times = ["08:01", "08:15", "08:15", "09:02", "10:30"]` is sorted. Find the index of the **first** order at or after `"08:15"`, and the number of orders strictly before `"09:00"`, with the `bisect` module.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`bisect_left(a, x)` returns the first position where `x` could be inserted, which is also "how many items are < x". Same-length `"HH:MM"` strings sort correctly as text.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+from bisect import bisect_left
+
+times = ["08:01", "08:15", "08:15", "09:02", "10:30"]
+assert bisect_left(times, "08:15") == 1          # first order at/after 08:15
+assert bisect_left(times, "09:00") == 3          # 3 orders before 09:00
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: The smallest van that finishes in time <span class="tag hard">Hard</span>
+
+Deliveries must go **in order**: `boxes = [30, 50, 20, 40, 60, 10]` (kg). A van makes one trip per hour carrying consecutive boxes up to its capacity. What is the **smallest capacity** that finishes within `hours = 3`? (Answer: 80.) This is LeetCode 1011.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Binary search on the **answer**. The capacity lies between `max(boxes)` and `sum(boxes)`. Write `trips_needed(cap)`; if it is ≤ hours, try smaller, otherwise try bigger.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def trips_needed(boxes, cap):
+    trips, load = 1, 0
+    for b in boxes:
+        if load + b > cap:
+            trips, load = trips + 1, 0
+        load += b
+    return trips
+
+def smallest_capacity(boxes, hours):
+    lo, hi = max(boxes), sum(boxes)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if trips_needed(boxes, mid) <= hours:
+            hi = mid          # mid works; maybe something smaller does too
+        else:
+            lo = mid + 1      # mid is too small
+    return lo
+
+assert smallest_capacity([30, 50, 20, 40, 60, 10], 3) == 80   # trips: [30,50] [20,40] [60,10]
+assert smallest_capacity([10, 10], 1) == 20
+```
+
+Spot the pattern: "find the minimum X such that a yes/no check passes", where bigger X never makes the answer worse. That's binary search on the answer.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

@@ -47,6 +47,13 @@ A **linked list** is a chain of **nodes**. Each node holds a value and a pointer
 
 You rarely build linked lists in Python day-to-day, but they're an interview classic because they test pointer handling.
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 29: the order queue on the barista's screen"
+    The barista screen shows orders in a chain: each ticket knows only **which ticket comes next**. When a customer cancels, you unhook one ticket and link its neighbours, without shifting 50 others the way a Python list would.
+
+    That chain is a **linked list**. You'll rarely build one in pipeline code, but it is a favourite in interviews, and it teaches you to think in pointers, the same thinking behind trees and graphs.
+<!-- /story -->
+
 ## Building one
 
 ```python
@@ -295,6 +302,165 @@ def add_two_numbers(l1, l2):
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last. All three use this small `Ticket` node:
+
+```python
+class Ticket:
+    def __init__(self, order, next=None):
+        self.order, self.next = order, next
+
+def build(*orders):
+    head = None
+    for o in reversed(orders):
+        head = Ticket(o, head)
+    return head
+
+def to_list(head):
+    out = []
+    while head:
+        out.append(head.order)
+        head = head.next
+    return out
+```
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Count waiting orders <span class="tag easy">Easy</span>
+
+Write `count(head)` that returns how many tickets are in the chain.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Walk with `while node:` and `node = node.next`, adding 1 each step.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+class Ticket:
+    def __init__(self, order, next=None):
+        self.order, self.next = order, next
+
+def build(*orders):
+    head = None
+    for o in reversed(orders):
+        head = Ticket(o, head)
+    return head
+
+def count(head) -> int:
+    n = 0
+    while head:
+        n += 1
+        head = head.next
+    return n
+
+assert count(build("Latte", "Tea", "Mocha")) == 3
+assert count(None) == 0
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Cancel an order <span class="tag medium">Medium</span>
+
+Write `cancel(head, order)` that removes the **first** ticket with that order and returns the (possibly new) head. Cancelling the very first ticket must work too.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Put a **dummy** node in front of the head. Then every real ticket has a "previous" node, so removing the first one is no longer a special case: `prev.next = prev.next.next`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+class Ticket:
+    def __init__(self, order, next=None):
+        self.order, self.next = order, next
+
+def build(*orders):
+    head = None
+    for o in reversed(orders):
+        head = Ticket(o, head)
+    return head
+
+def to_list(head):
+    out = []
+    while head:
+        out.append(head.order); head = head.next
+    return out
+
+def cancel(head, order):
+    dummy = Ticket(None, head)
+    prev = dummy
+    while prev.next:
+        if prev.next.order == order:
+            prev.next = prev.next.next
+            break
+        prev = prev.next
+    return dummy.next
+
+assert to_list(cancel(build("Latte", "Tea", "Mocha"), "Tea")) == ["Latte", "Mocha"]
+assert to_list(cancel(build("Latte", "Tea"), "Latte")) == ["Tea"]
+assert to_list(cancel(build("Latte"), "Chai")) == ["Latte"]
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: Merge two counters' queues by time <span class="tag hard">Hard</span>
+
+Two counters each keep a chain of `(minute, order)` tickets, already sorted by minute. Merge them into one sorted chain **without creating new tickets** (just relink them). This is LeetCode 21, Merge Two Sorted Lists.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+Use a dummy node and a `tail` pointer. Repeatedly attach the smaller of the two heads to `tail.next` and advance that list. When one runs out, attach the rest of the other.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+class Ticket:
+    def __init__(self, order, next=None):
+        self.order, self.next = order, next
+
+def build(*orders):
+    head = None
+    for o in reversed(orders):
+        head = Ticket(o, head)
+    return head
+
+def to_list(head):
+    out = []
+    while head:
+        out.append(head.order); head = head.next
+    return out
+
+def merge(a, b):
+    dummy = tail = Ticket(None)
+    while a and b:
+        if a.order[0] <= b.order[0]:
+            tail.next, a = a, a.next
+        else:
+            tail.next, b = b, b.next
+        tail = tail.next
+    tail.next = a or b
+    return dummy.next
+
+c1 = build((1, "Latte"), (4, "Tea"), (9, "Mocha"))
+c2 = build((2, "Chai"), (3, "Espresso"), (10, "Cookie"))
+assert [m for m, _ in to_list(merge(c1, c2))] == [1, 2, 3, 4, 9, 10]
+```
+
+The same "two sorted inputs, one pointer each" idea is how databases do a **merge join** and how Spark merges sorted files.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 
