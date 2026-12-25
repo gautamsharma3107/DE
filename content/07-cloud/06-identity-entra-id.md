@@ -201,6 +201,10 @@ Result: no secret exists anywhere, and the access shows up in logs as the ADF id
 | Long-lived client secrets for CI/CD | Use **federated credentials** (OIDC) so GitHub/Azure DevOps get tokens without a secret. |
 | Assigning roles to individual users | Assign to **groups**; add and remove people from the group. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Authentication = who you are (Entra ID); authorization = what you may do (RBAC, ACLs, Fabric roles).

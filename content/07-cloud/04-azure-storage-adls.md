@@ -289,6 +289,10 @@ Why it works:
 | Putting rarely read data in Hot tier forever | Add lifecycle rules to move it to Cool/Cold/Archive. |
 | Choosing LRS for critical production data | Use ZRS (zone failure) or GZRS/RA-GZRS (region failure) for data you can't lose. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Storage account → container → folders → files; ADLS Gen2 = Blob + hierarchical namespace.

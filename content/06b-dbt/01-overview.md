@@ -145,6 +145,10 @@ From all the `ref()` calls, dbt builds a **DAG** (directed acyclic graph) and ru
 | Writing CREATE/INSERT in models | Breaks materializations | Only SELECT; dbt writes the DDL |
 
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: rescuing the SQL spaghetti with dbt](11b-story-lab-dbt-rescue.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - dbt = transform layer: SELECT-only models, `ref()`, DAG, tests, docs.

@@ -157,6 +157,10 @@ Count orders per 5-minute window; events can arrive up to 10 minutes late.
 | Watermark too short | Valid late events get dropped; measure real lateness first. |
 | Expecting append mode to output immediately | Append waits until the watermark passes the window end; use update mode for early results. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Event time = when it happened; processing time = when we saw it.

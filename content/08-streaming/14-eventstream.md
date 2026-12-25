@@ -180,6 +180,10 @@ Source: custom endpoint receiving `orders` JSON.
 | Not checking the data preview before publishing | Preview each node to catch schema problems early. |
 | Ignoring 'data errors' in runtime logs | Malformed events may be dropped; monitor and fix the producer. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Canvas: sources → operators → destinations.

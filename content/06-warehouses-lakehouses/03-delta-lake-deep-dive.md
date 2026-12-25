@@ -301,6 +301,10 @@ A 3 TB `events` table is filtered by `event_date` (always) and often by `user_id
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the CFO's Monday dashboard](17b-story-lab-cfo-dashboard.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Delta = Parquet files + `_delta_log` of JSON commits (+ checkpoints).

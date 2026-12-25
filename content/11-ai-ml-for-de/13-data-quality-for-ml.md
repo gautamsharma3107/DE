@@ -225,6 +225,10 @@ Rule of thumb: < 0.1 stable, 0.1–0.25 watch, > 0.25 significant drift → aler
 | Different code for training and scoring features | Share feature code; compare online vs offline values. |
 | Retraining automatically on any drift | Investigate first; drift can be a data bug, not a real change. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Layers: feature validation, drift detection, skew checks, contracts.

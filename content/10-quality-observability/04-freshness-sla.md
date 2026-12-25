@@ -249,6 +249,10 @@ FROM gold.fact_sales;
 | Same threshold for every table | Set thresholds from each table's schedule and users' needs. |
 | Alerting every 5 minutes for the same breach | Deduplicate alerts; notify once, then on recovery. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Freshness = now − last update; catches silent failures.

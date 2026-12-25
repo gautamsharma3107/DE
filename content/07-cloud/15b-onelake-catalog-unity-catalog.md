@@ -169,6 +169,10 @@ Interview: "Fabric for BI, Databricks for ML, one governance story — no data c
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - OneLake catalog = Fabric's find-and-trust layer: Explore + Govern, endorsement, domains, tags, lineage, impact analysis, external sharing.

@@ -1,12 +1,19 @@
 // In-browser SQL playground. Runs real SQLite (sql.js, WebAssembly) on the practice database,
 // so lessons work offline and without installing anything.
 // Usage in a lesson:  <div class="sqlplay">SELECT * FROM employees;</div>
+// Story labs use the KiranaKart lab database instead:  <div class="sqlplay" data-db="lab">…</div>
 (function () {
   "use strict";
   var boxes = document.querySelectorAll(".sqlplay");
   if (!boxes.length) return;
   var prefix = window.SITE_PREFIX || "";
-  var SQL = null, db = null, loading = null;
+  var SQL = null, loading = null, dbs = {};
+  // Each database has its own data file and is created on first use.
+  var SOURCES = {
+    practice: { file: "practice-db.js", global: "PRACTICE_DB_SQL", label: "practice" },
+    lab: { file: "lab-db.js", global: "LAB_DB_SQL", label: "KiranaKart lab" }
+  };
+  var dataLoads = {};
 
   function load(src) {
     return new Promise(function (ok, fail) {
@@ -15,21 +22,28 @@
       document.head.appendChild(s);
     });
   }
-  function ready() {
+  function engine() {
     if (loading) return loading;
     loading = load("sql-wasm.js").then(function () { return load("sql-wasm-b64.js"); })
-      .then(function () { return load("practice-db.js"); })
       .then(function () {
         var bin = Uint8Array.from(atob(window.SQL_WASM_B64), function (c) { return c.charCodeAt(0); });
         return window.initSqlJs({ wasmBinary: bin });
       })
-      .then(function (S) { SQL = S; resetDb(); });
+      .then(function (S) { SQL = S; });
     return loading;
   }
-  function resetDb() {
-    if (db) db.close();
-    db = new SQL.Database();
-    db.exec(window.PRACTICE_DB_SQL);
+  function ready(name) {
+    var src = SOURCES[name];
+    if (!dataLoads[name]) dataLoads[name] = load(src.file);
+    return Promise.all([engine(), dataLoads[name]]).then(function () {
+      if (!dbs[name]) resetDb(name);
+      return dbs[name];
+    });
+  }
+  function resetDb(name) {
+    if (dbs[name]) dbs[name].close();
+    dbs[name] = new SQL.Database();
+    dbs[name].exec(window[SOURCES[name].global]);
   }
 
   function h(tag, cls, text) {
@@ -62,6 +76,7 @@
   }
 
   boxes.forEach(function (box) {
+    var dbName = SOURCES[box.getAttribute("data-db")] ? box.getAttribute("data-db") : "practice";
     var initial = box.textContent.trim();
     box.innerHTML = "";
     var ta = h("textarea", "sp-editor"); ta.value = initial; ta.spellcheck = false;
@@ -77,7 +92,7 @@
 
     function exec() {
       out.innerHTML = "<div class='sp-info'>Loading SQL engine…</div>";
-      ready().then(function () {
+      ready(dbName).then(function (db) {
         var t0 = performance.now();
         try { renderResults(out, db.exec(ta.value), Math.round(performance.now() - t0)); }
         catch (e) { out.innerHTML = ""; out.appendChild(h("div", "sp-error", "Error: " + e.message)); }
@@ -85,7 +100,7 @@
     }
     run.onclick = exec;
     reset.onclick = function () { ta.value = initial; out.innerHTML = ""; };
-    resetDbBtn.onclick = function () { ready().then(function () { resetDb(); out.innerHTML = "<div class='sp-info'>Database reset to the original practice data.</div>"; }); };
+    resetDbBtn.onclick = function () { ready(dbName).then(function () { resetDb(dbName); out.innerHTML = "<div class='sp-info'>Database reset to the original " + SOURCES[dbName].label + " data.</div>"; }); };
     ta.onkeydown = function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); exec(); }
       if (e.key === "Tab") { e.preventDefault(); var s = ta.selectionStart; ta.value = ta.value.slice(0, s) + "  " + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 2; }

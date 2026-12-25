@@ -198,6 +198,10 @@ Feature `orders_30d` for customer C42:
 | Online and offline computed by different code | One definition, materialised to both. |
 | No freshness monitoring on the online store | Stale online features silently degrade predictions. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Offline = history for training; online = latest for serving.

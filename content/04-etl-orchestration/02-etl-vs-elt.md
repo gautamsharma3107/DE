@@ -234,6 +234,10 @@ An interviewer asks: "ETL is dead, right? Everyone does ELT now." Give a balance
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the night the orders pipeline broke](17b-story-lab-night-shift.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - ETL = transform before loading; ELT = load raw, transform inside the platform.

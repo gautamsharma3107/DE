@@ -774,3 +774,39 @@ Q: Why both unit tests and data-quality checks?
 - Unit tests replace DQ checks once coverage is over 80%
 + Unit tests catch bugs in logic; DQ checks catch bad data even when the code is right
 = Bad input can break correct code.
+
+# 20b-story-lab-friday-deploy
+Q: You pushed a commit containing a storage key. What's the FIRST thing to do?
+- Delete the file and push a new commit
+- Rewrite the branch history with a force-push
++ Rotate (replace) the key, because it must be treated as leaked
+- Make the GitHub repository private
+= Removing it from Git doesn't un-leak it.
+
+Q: Which of these is a DORA metric?
+- Number of lines of code changed per week
++ Change failure rate
+- Number of open pull requests
+- Average CI run duration
+= The four: deployment frequency, lead time, change failure rate, time to restore.
+
+Q: Why copy `requirements.txt` and run `pip install` before copying the rest of the code in a Dockerfile?
+- pip can't read files copied after the code
++ Code changes then reuse the cached dependency layer, so builds are faster
+- It makes the final image run as a non-root user
+- Docker requires requirements to be the first file copied
+= Layer caching: change the code, keep the installed packages.
+
+Q: What does `concurrency` with `cancel-in-progress: true` do in a GitHub Actions workflow?
+- Runs all jobs of the workflow in parallel
+- Cancels the workflow if it runs longer than 15 minutes
++ Cancels an older run of the same group when a newer one starts
+- Prevents two people from merging at the same time
+= A new push to the PR makes the old run pointless.
+
+Q: A hotfix version went to prod without passing test. How can a Fabric deployment pipeline make that visible?
+- By deleting the test stage
++ By requiring approval before deploying to the prod stage
+- By turning off Git integration in prod
+- By deploying to all stages at once
+= Approvals turn skipping into a deliberate, recorded decision.

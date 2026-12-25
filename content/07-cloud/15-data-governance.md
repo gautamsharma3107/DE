@@ -175,6 +175,10 @@ New data product: *Customer 360* Gold lakehouse.
 | Labels that aren't enforced | Pair sensitivity labels with protection policies (DLP, access restrictions). |
 | Duplicate copies 'for my team' | Use shortcuts and shared semantic models instead of copies. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Governance = discover, understand (lineage, glossary), protect (labels, access), trust (quality, endorsement).

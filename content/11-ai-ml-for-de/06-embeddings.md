@@ -214,6 +214,10 @@ print(util.cos_sim(q, d))   # highest score → "How to request a refund"
 | Re-embedding everything every run | Embed only new or changed content (hash the text). |
 | Ignoring the model's input limit | Chunk long documents before embedding. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Embedding = vector capturing meaning; similar meaning → close vectors.

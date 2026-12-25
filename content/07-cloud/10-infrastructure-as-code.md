@@ -328,6 +328,10 @@ No one clicked in the portal, so dev and prod stay identical.
 | Committing `terraform.tfstate` or `.tfvars` with secrets | Keep state in a remote backend; get secrets from Key Vault or pipeline variables. |
 | Copy-pasting the whole config per environment | Use variables and modules; one codebase, many `.tfvars`. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - IaC = infrastructure in version-controlled text: repeatable, reviewable, recoverable.

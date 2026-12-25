@@ -810,3 +810,39 @@ Q: What's AWS's and GCP's name for Azure Blob Storage?
 - IAM and Pub/Sub
 - Glue and Dataflow
 = Mapping terms shows transferable knowledge.
+
+# 17b-story-lab-cloud-bill
+Q: Which query step best shows WHEN a cloud cost increase started?
+- Total cost per service over the whole period
++ Daily totals compared with the previous day using LAG
+- The average daily cost of the period
+- Cost per resource group, sorted by name
+= Day-over-day change finds the step; the breakdown that day finds the cause.
+
+Q: An F8 capacity has how many CU-seconds available per hour?
+- 8
+- 3,600
++ 28,800
+- 64,000
+= 8 capacity units × 3,600 seconds.
+
+Q: Usage went over 100% of the capacity for two hours. What does Fabric do first?
+- It stops every running job immediately
+- It automatically upgrades the capacity to the next SKU
++ It smooths the usage over time, and throttles only when too much future capacity is used
+- It sends the bill for the extra usage to the admin
+= Smoothing then throttling: delays first, rejections later.
+
+Q: What is the safest way to save money on a dev Fabric capacity used only during office hours?
+- Delete the dev workspace every evening
+- Move all dev work to the prod capacity
++ Pause and resume it on a schedule with automation
+- Lower the dev capacity to F2 permanently
+= Capacities bill while running; an automated pause costs nothing at night.
+
+Q: Which access setup follows least privilege in a prod Fabric workspace?
+- Each engineer is added as Admin individually
+- A vendor guest gets Contributor so they can fix reports
++ Roles are given to Entra ID groups, with very few admins
+- Everyone gets Member so they can share items
+= Groups, few admins, no guest writers.

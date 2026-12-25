@@ -190,6 +190,10 @@ scored.write.mode("overwrite").saveAsTable("gold.churn_scores")
 | Not logging predictions | Store inputs, scores and model version for monitoring and audits. |
 | Unpinned model versions in production | Reference an explicit version and promote deliberately. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Batch (scheduled tables), streaming (events), real-time (APIs).

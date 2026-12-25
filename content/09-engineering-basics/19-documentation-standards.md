@@ -237,6 +237,10 @@ Lakehouse: the team writes PySpark, and the SQL endpoint covers analyst reads.
 | Comments that repeat the code | Explain *why*, not *what*. |
 | No data dictionary | Describe tables and columns in Fabric item descriptions or the catalog. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - README: what, why, how to run, how to change.

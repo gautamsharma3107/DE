@@ -395,3 +395,7 @@ A **unit test** checks the model's SQL **logic** with fixed, hand-written input 
 </div>
 
 **Official docs:** [Great Expectations GX Core](https://docs.greatexpectations.io/docs/core/introduction/) · [dbt data tests](https://docs.getdbt.com/docs/build/data-tests) · [dbt unit tests](https://docs.getdbt.com/docs/build/unit-tests) · [dbt with Fabric Data Warehouse](https://learn.microsoft.com/fabric/data-warehouse/tutorial-setup-dbt)
+
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.

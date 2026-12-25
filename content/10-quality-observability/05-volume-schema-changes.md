@@ -305,6 +305,10 @@ if removed:
 | Letting Delta `mergeSchema` silently accept everything | Detect and review schema changes; only auto-accept additive ones. |
 | Checking only row counts, not keys | Also check distinct keys and null rates after joins. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Volume: compare counts with history; watch zero and double loads.

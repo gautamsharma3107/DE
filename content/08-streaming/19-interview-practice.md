@@ -313,6 +313,10 @@ Cover the right column and test yourself.
 | Saying 'Kafka guarantees exactly-once' with no detail | Explain idempotent producers, checkpoints and idempotent sinks. |
 | Forgetting operations | Mention lag monitoring, DLQ and replay in every design. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Core topics: partitions/keys, consumer groups/lag, guarantees, windows/watermarks, checkpoints.

@@ -75,6 +75,10 @@ Continue the capstone (milestones 5–8) alongside real applications.
 | Reading model answers without attempting first | Attempt, then compare; that's where learning happens. |
 | A capstone you can't explain | Every design choice should have a one-sentence reason. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: City Pulse, the questions behind the dashboard](07b-story-lab-city-pulse-sql.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Four rounds: coding, SQL, system design, behavioural.

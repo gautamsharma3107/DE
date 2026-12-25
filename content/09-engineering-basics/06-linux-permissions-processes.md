@@ -233,6 +233,10 @@ kill <PID>                # stop it politely (SIGTERM)
 | `kill -9` as the first try | Use plain `kill` (SIGTERM) first so the program can clean up. |
 | Password SSH logins on servers | Use SSH keys and disable password login. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Permissions: r=4, w=2, x=1 for owner, group, others.

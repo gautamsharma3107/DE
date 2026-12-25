@@ -232,6 +232,10 @@ If the shortcut's connection has delete permission on S3, the files are **delete
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the CFO's Monday dashboard](17b-story-lab-cfo-dashboard.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Shortcut = link, no copy; works for OneLake, ADLS, S3, GCS and more.

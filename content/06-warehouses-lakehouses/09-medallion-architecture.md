@@ -215,6 +215,10 @@ You discover Silver parsed dates as MM/dd instead of dd/MM for three months. Des
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the CFO's Monday dashboard](17b-story-lab-cfo-dashboard.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Bronze = raw + audit columns, Silver = clean/conformed, Gold = business-ready (often a star).

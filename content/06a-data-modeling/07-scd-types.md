@@ -233,6 +233,10 @@ Key **27** (Pune): it's valid from 2026-03-15 to 2026-06-09 inclusive. Condition
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: Meera moved to Mumbai](12b-story-lab-meera-moves.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Type 0 fixed, 1 overwrite, 2 new row, 3 previous column; 4–7 are hybrids.

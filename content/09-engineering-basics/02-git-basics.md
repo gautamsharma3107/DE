@@ -263,6 +263,10 @@ Then open a pull request on GitHub. Read `git status` before every `add` and `co
 | Committing data files or `.env` | Add them to `.gitignore` before the first commit. |
 | Using `git reset --hard` to undo | It deletes uncommitted work; prefer `git restore` or `git revert` for shared history. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Three areas: working directory → staging area → repository.

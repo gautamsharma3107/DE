@@ -146,6 +146,10 @@ With these checks, the data team knows at 02:41, pauses the Gold refresh and mes
 | Alerting on everything | Start with freshness and volume on your most important tables. |
 | No owner per table | Every monitored table needs someone who acts on its alerts. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Data quality = rules; observability = continuous health watching.

@@ -659,3 +659,75 @@ Q: Which Fabric item maps to Snowflake's virtual warehouse idea of compute?
 - A semantic model
 + Fabric capacity (the compute that engines draw on)
 = Storage (OneLake) and compute (capacity) are separate in both.
+
+# 09a-materialized-lake-views
+Q: What is a materialized lake view in Fabric?
+- A normal view that is recomputed each time someone queries it
++ A stored, automatically refreshed query result saved as a Delta table in a lakehouse
+- A Power BI semantic model built on top of the Warehouse
+- A shortcut that points to a table in another workspace
+= It stores the answer (like a table) and keeps it fresh (like a view).
+
+Q: How does Fabric know to refresh `silver.orders` before `gold.daily_sales`?
+- You set the order with a numeric priority on each view
+- Views refresh alphabetically by schema name
++ It reads each view's SELECT and builds the lineage (dependency graph)
+- It refreshes them in the order they were created
+= Gold's SELECT names silver.orders, so silver must be refreshed first.
+
+Q: A constraint is written `CHECK (amount > 0) ON MISMATCH DROP`. What happens to a row with amount -60?
+- The whole refresh fails and nothing is written
++ The row is left out and counted in the refresh details
+- The amount is changed to 0 and the row is kept
+- The row is moved to a quarantine table automatically
+= DROP removes failing rows; FAIL (the default) would stop the refresh.
+
+Q: Every refresh of a gold MLV is a full refresh even though only a few rows changed. What's the most likely fix?
+- Rename the view so it's recreated with new settings
+- Run the refresh from a notebook loop instead of the schedule
++ Enable change data feed on the source tables
+- Add PARTITIONED BY to the gold view
+= Incremental refresh needs delta.enableChangeDataFeed on the sources.
+
+Q: Which job is NOT a good fit for a materialized lake view?
+- Daily revenue per store read by many reports
+- Cleaning bronze orders into silver with simple rules
++ Calling a weather API every hour and saving the response
+- Joining orders and products into one reusable table
+= MLVs are SQL over lakehouse tables; API calls belong in a notebook or pipeline.
+
+# 17b-story-lab-cfo-dashboard
+Q: `fact_sales` has one row per order line. How do you count orders correctly?
+- `COUNT(*)`
+- `COUNT(order_line_id)`
++ `COUNT(DISTINCT order_id)`
+- `SUM(quantity)`
+= One order has several lines, so COUNT(*) overstates orders.
+
+Q: Why start from `dim_date` with a LEFT JOIN to find days with no sales?
++ Days without sales have no rows in the fact table, so only the date dimension contains them
+- The fact table doesn't store dates, only date keys
+- LEFT JOIN is faster than INNER JOIN on large fact tables
+- dim_date is the only table with a primary key
+= You can't find missing rows in the table they're missing from.
+
+Q: Stock on hand is recorded at each month end. Why is summing it across months wrong?
+- Stock levels can't be summed across stores either
+- SUM ignores NULL values in snapshot tables
++ It's semi-additive: each month counts the same physical stock again
+- Snapshot tables must be averaged across every dimension
+= Sum across stores and products, but take the last (or average) value over time.
+
+Q: Which window function gives the previous month's revenue next to the current month?
+- `RANK() OVER (ORDER BY month_num)`
++ `LAG(revenue) OVER (ORDER BY month_num)`
+- `SUM(revenue) OVER (ORDER BY month_num)`
+- `FIRST_VALUE(revenue) OVER (ORDER BY month_num)`
+= LAG reads the value from the row before.
+
+Q: Total revenue was flat but "like-for-like" revenue fell after a new store opened. What does that suggest?
+- The new store's data was loaded twice
+- Like-for-like revenue always falls after a new month
++ The new store added revenue partly by taking customers from existing stores
+- The fact table is missing the new store's rows
+= That's cannibalisation: growth from opening stores, not from existing ones.

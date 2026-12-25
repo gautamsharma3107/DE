@@ -206,6 +206,10 @@ conf = {
 | Connection strings in notebooks | Store in Key Vault, or use Entra ID authentication. |
 | Too few partitions for future scale | Partition count limits parallel readers; plan ahead (it's fixed on Standard). |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Namespace ≈ Kafka cluster; event hub ≈ topic; partitions and consumer groups work the same.

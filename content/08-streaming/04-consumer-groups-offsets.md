@@ -159,6 +159,10 @@ Lag on group `orders-to-silver` grows from 0 to 500,000 over an hour.
 | Using `auto.offset.reset=latest` for a new pipeline that needs history | Use `earliest` when the group must read existing events. |
 | Ignoring rebalances | Long processing between polls triggers rebalances; keep batches short or raise `max.poll.interval.ms`. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - One partition → one consumer per group; groups are independent.

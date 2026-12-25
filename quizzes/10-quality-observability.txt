@@ -616,3 +616,39 @@ Q: "The dashboard is wrong." What's your first question?
 - Blame the source team and ask them to resend all of yesterday's data
 - Rewrite the dashboard's measures from scratch, since they're probably wrong
 = Clarify, then trace.
+
+# 16b-story-lab-silent-failure
+Q: Every pipeline was green, but a table stopped updating three days ago. How should freshness be measured?
+- By whether the last pipeline run succeeded
++ On the data itself: last load time or max timestamp, against an SLA
+- By the number of activities in the pipeline
+- By the size of the table in OneLake
+= A job can succeed while loading nothing.
+
+Q: Why compute the volume baseline from the previous 7 days, excluding today?
++ So today's unusual value doesn't pull its own baseline towards it
+- Because SQL can't include the current row in a window
+- To make the z-score always positive
+- Because only 7 days of data are kept in Fabric
+= The value you're testing shouldn't be part of what it's compared with.
+
+Q: Saturday was flagged as an anomaly because sales are always higher on weekends. What's the better baseline?
+- A fixed threshold of 1,000 rows
+- The average of all days ever loaded
++ The same weekday in previous weeks
+- The previous day only
+= Seasonality: compare like with like.
+
+Q: Which schema change is usually the most dangerous for downstream tables?
+- A new column was added at the end
++ A column used in joins was removed
+- The table got a new description
+- A column was renamed in the Power BI model only
+= Removed columns (and type changes) break joins and sums.
+
+Q: In the incident timeline, the failing store check started two days after a schema change. What was the check?
+- The root cause of the incident
++ A downstream symptom of the earlier schema change
+- A false alarm that should be deleted
+- Unrelated to the schema change
+= The first signal isn't always the root cause, and symptoms appear downstream later.

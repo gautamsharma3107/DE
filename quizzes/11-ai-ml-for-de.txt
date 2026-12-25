@@ -580,3 +580,39 @@ Q: How do you detect a model going stale?
 - Check whether the model file got bigger
 - Restart it weekly so it stays fresh
 = Then retrain.
+
+# 15b-story-lab-churn-model
+Q: A churn model was 98% accurate in training and useless in production. What's the most likely cause?
+- The production server was too slow
++ Leakage: training features contained information from after the label date
+- The model had too few features
+- The test set was too large
+= Too-good-to-be-true accuracy is the classic sign of leakage.
+
+Q: How do you build leak-free training rows from dated feature snapshots?
+- Join each label to the newest snapshot in the table
+- Join each label to the oldest snapshot in the table
++ Join each label to the latest snapshot on or before its label date
+- Average all snapshots for each customer
+= A point-in-time (as-of) join.
+
+Q: For a churn model used on future customers, which train/test split is best?
+- A random 80/20 split of all rows
++ Train on earlier label dates, test on later ones
+- Train and test on the same rows
+- Split by customer name alphabetically
+= A time-based split mirrors how the model will be used.
+
+Q: The retriever found a relevant chunk at rank 2, rank 3 and rank 1 for three questions, and none for the fourth. What is the MRR?
+- 0.75
++ About 0.46
+- 1.0
+- 0.33
+= (1/2 + 1/3 + 1 + 0) / 4 ≈ 0.46.
+
+Q: An LLM pipeline returns `invalid_json` sometimes. What's the data engineering fix?
+- Retry with exponential backoff until it succeeds
+- Switch to a bigger model
++ Ask for structured output with a schema, validate it, and quarantine failures
+- Ignore the failed rows and continue
+= It's a contract problem, not a capacity problem.

@@ -288,6 +288,10 @@ Each use keeps it running ~10 min + 60 min idle ≈ 70 min. 6 × 70 min = 7 hour
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the CFO's Monday dashboard](17b-story-lab-cfo-dashboard.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Storage, compute (virtual warehouses) and cloud services are separate.

@@ -286,6 +286,10 @@ With `run` then `test`, every model is rebuilt first, so a bad staging model has
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: rescuing the SQL spaghetti with dbt](11b-story-lab-dbt-rescue.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Generic tests: unique, not_null, accepted_values, relationships; singular tests are SQL files.

@@ -288,6 +288,10 @@ Before moving on, make sure you can explain each of these without notes:
 | ☐ | Snowflake virtual warehouses, Databricks Unity Catalog, BigQuery slots and partitioning, Redshift dist/sort keys, Synapse pools |
 | ☐ | Five cost levers that work on any platform |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the CFO's Monday dashboard](17b-story-lab-cfo-dashboard.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Answer: requirement → storage → model → performance/cost → trade-off.

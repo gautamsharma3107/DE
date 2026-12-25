@@ -177,6 +177,10 @@ For the data agent: add clear table and column descriptions and example question
 | Pasting Copilot code without reading it | Review and test generated code like a teammate's PR. |
 | Forgetting capacity and tenant settings | Check SKU requirements and admin settings first. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Copilot = assistant for building; AI functions/PREDICT = AI inside pipelines; data agents = Q&A for users.

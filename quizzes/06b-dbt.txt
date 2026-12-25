@@ -429,3 +429,39 @@ Q: Which Fabric item does dbt-fabric target?
 - Eventhouse
 - Power BI
 = The Lakehouse SQL endpoint is read-only.
+
+# 11b-story-lab-dbt-rescue
+Q: What does a dbt test compile into?
+- A Python function that returns True or False
++ A SELECT that returns the failing rows; zero rows means it passed
+- A stored procedure that fixes the bad rows
+- A CHECK constraint added to the table
+= Every test is a query for problems.
+
+Q: Staging keeps every version of every order. Where should the `unique` test on order_id go?
+- On the source table in sources.yml
+- On stg_orders, so problems are caught as early as possible
++ On int_orders_latest, where one row per order is supposed to be true
+- On every model in the project with a macro
+= Test a rule where it's meant to hold; duplicates in staging are expected.
+
+Q: What does `{{ ref('stg_orders') }}` do besides inserting the table name?
+- It copies stg_orders into the current model
++ It tells dbt this model depends on stg_orders, so stg_orders is built first
+- It refreshes stg_orders every time the model is queried
+- It runs the tests defined on stg_orders
+= ref() is how dbt builds the DAG and the run order.
+
+Q: An incremental model re-reads the last 3 days on every run. What makes that safe?
+- The `is_incremental()` macro deletes the old rows first
+- Fabric Warehouse ignores duplicate rows automatically
++ A unique_key with the merge strategy, so re-read rows update instead of duplicating
+- Running `dbt test` before `dbt run`
+= Lookback + merge on a key = idempotent incremental loads.
+
+Q: A customer changed city twice between two nightly snapshot runs. What does a dbt snapshot record?
++ Only the change from the stored value to the value at the second run
+- Both changes, in the order they happened
+- Nothing, because snapshots ignore city columns
+- An error, because two changes happened in one day
+= Snapshots compare states at run time; in-between changes are invisible.

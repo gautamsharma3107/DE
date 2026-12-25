@@ -170,6 +170,10 @@ Result: a developer can experiment freely in dev, cannot break prod, and finance
 | Not tagging resources | Add owner/env/cost-centre tags from day one; finding the owner of an orphaned resource later is painful. |
 | Deleting a resource group without checking its contents | `az resource list -g <rg>` first: deleting the group deletes **everything** in it. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Tenant → management groups → subscriptions → resource groups → resources.

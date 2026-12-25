@@ -330,6 +330,10 @@ Every sentence in that answer maps to a lesson in this section, and each one inv
 | No numbers | Report recall, accuracy, cost and run times. |
 | Leaving the capacity on | Pause it after each session. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Bronze → Silver (PII masked) → AI enrichment → RAG index → ML model → monitoring.

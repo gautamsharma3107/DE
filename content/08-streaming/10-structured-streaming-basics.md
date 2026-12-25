@@ -239,6 +239,10 @@ q = (spark.readStream.schema(schema).json("Files/landing/orders/")
 | No schema on file sources | Streaming file sources need an explicit schema. |
 | Using `complete` output mode on huge aggregations | Complete rewrites everything each batch; prefer append/update. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - A stream = an unbounded table; your query runs incrementally.

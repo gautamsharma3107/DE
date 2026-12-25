@@ -213,6 +213,10 @@ Schema v1 for `orders`: `order_id`, `amount`. The team wants `currency`.
 | Sending plain JSON with no contract | Use JSON Schema at least, so bad events are rejected at the door. |
 | Upgrading producers before consumers under BACKWARD compatibility | Upgrade consumers first. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Serialization formats: JSON (readable, big), Avro/Protobuf (compact, schema-driven).

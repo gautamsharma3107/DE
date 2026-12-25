@@ -162,6 +162,10 @@ In Fabric, **Mirroring** or Eventstream's CDC sources can replace steps 1–3 fo
 | Appending CDC events to Silver | Apply them with MERGE on the primary key, in order. |
 | No dead-letter queue on sinks | Configure `errors.tolerance` + DLQ so one bad record doesn't stop the connector. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Source connectors bring data into Kafka; sink connectors push it out.

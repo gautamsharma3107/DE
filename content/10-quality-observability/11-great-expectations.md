@@ -302,6 +302,10 @@ Run result: 3 blocking passed, 1 warning failed (12 odd coupon codes).
 | Results only in notebook output | Write results to a Delta table for dashboards and history. |
 | Installing GX with `%pip` in every run | Use a Fabric Environment item with GX pinned. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Context → data source → batch → expectation suite → validation → checkpoint.

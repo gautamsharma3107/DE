@@ -176,6 +176,10 @@ Golden set: 50 questions, each with the article that answers it.
 | Filtering permissions after generation | Filter by permissions at retrieval time, before the LLM sees anything. |
 | Stuffing 30 chunks into the prompt | Fewer, better-ranked chunks (rerank) give better answers and cost less. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Question → embed → retrieve (filter by permission) → rerank → prompt → answer with citations.

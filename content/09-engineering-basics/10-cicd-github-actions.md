@@ -265,6 +265,10 @@ Every PR now shows a green tick or a red cross. Turn on branch protection to req
 | CI that takes 30 minutes | Cache dependencies, run fast unit tests on every PR and slow tests nightly. |
 | Deploying to prod on every push | Use environments with required reviewers for prod. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: should we deploy on Friday?](20b-story-lab-friday-deploy.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Workflow → jobs → steps; triggers like `push`, `pull_request`, `schedule`.

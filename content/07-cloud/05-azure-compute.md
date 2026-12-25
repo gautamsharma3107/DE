@@ -163,6 +163,10 @@ Cost: a few rupees a month, versus a VM idling 24×7.
 | Forgetting the Function timeout | Consumption-plan Functions have time limits; long work belongs in a pipeline, Spark or a container job. |
 | Oversizing clusters 'just in case' | Start small, look at the Spark UI/monitoring hub, then scale; enable autoscale. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Spectrum: VMs (most control) → containers → serverless functions → managed Spark/SQL (least to manage).

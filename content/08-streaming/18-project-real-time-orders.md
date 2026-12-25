@@ -343,6 +343,10 @@ Screenshot each result for your README.
 | No README | Write problem, architecture, decisions and results; it's what reviewers read. |
 | Leaving the capacity running after the demo | Pause the capacity and stop the producer. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the Holi flash sale, live](18b-story-lab-holi-flash-sale.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Producer → Eventstream → Eventhouse (KQL medallion) + Lakehouse (Spark Silver).

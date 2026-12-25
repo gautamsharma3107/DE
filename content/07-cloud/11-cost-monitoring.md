@@ -206,6 +206,10 @@ Note: pausing a capacity makes its workspaces' items unavailable, so never do th
 | Ignoring egress and transaction costs | Moving data across regions and millions of small reads cost money too. |
 | Only watching cost, not health | Use Azure Monitor alerts and the Fabric Capacity Metrics app alongside cost views. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Cost drivers: compute time, storage GB and tier, transactions, data egress.

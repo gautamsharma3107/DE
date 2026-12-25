@@ -247,6 +247,10 @@ No `unique_key`, so the strategy behaves like append, and the filter uses `order
 </details>
 </div>
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: rescuing the SQL spaghetti with dbt](11b-story-lab-dbt-rescue.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - `is_incremental()` + `{{ this }}` filter new rows; `unique_key` enables upserts.

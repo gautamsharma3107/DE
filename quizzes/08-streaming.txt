@@ -702,3 +702,39 @@ Q: What's a watermark, in one line?
 - The offset of the last message read
 - The key used to pick each partition
 = It bounds state and decides when results are final.
+
+# 18b-story-lab-holi-flash-sale
+Q: A purchase happened at 10:05:30 but reached Eventstream at 10:12:30. Which window does it belong in for correct numbers?
++ The 10:05–10:10 window, by event time
+- The 10:10–10:15 window, by ingest time
+- Both windows, because it's late
+- Neither, because late events are always dropped
+= Event time gives the true answer; ingest time puts it in the wrong window.
+
+Q: With a 10-minute watermark, when is an event dropped from the live result?
+- When it arrives more than 10 seconds after the previous event
++ When its event time is older than the latest event time seen minus 10 minutes
+- When its window has more than 10 events
+- When it's the 10th event from the same user
+= The watermark is "latest event time − allowed lateness".
+
+Q: The same event ID arrived twice, 30 seconds apart. What delivery guarantee explains that?
+- Exactly once
+- At most once
++ At least once
+- Best effort ordering
+= Retries cause duplicates; the consumer must deduplicate.
+
+Q: "Purchases in the last 10 minutes, updated every 5 minutes" is which window type?
+- Tumbling
++ Hopping
+- Session
+- Snapshot
+= Fixed length, overlapping windows that hop forward.
+
+Q: How do you split a user's events into sessions with a 5-minute gap rule in SQL?
+- GROUP BY user_id and 5-minute buckets of event time
+- ROW_NUMBER() per user, then keep row 1
++ Flag a new session when the gap since the previous event is over 5 minutes, then take a running sum of the flags
+- Join each event to the next event of a different user
+= The gaps-and-islands pattern.

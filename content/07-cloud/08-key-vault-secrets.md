@@ -162,6 +162,10 @@ Start: `password = "Etl@2026!"` in a Fabric notebook.
 | Forgetting purge protection when the vault holds encryption keys | Turn it on; a deleted key can make encrypted data unreadable forever. |
 | Deleting the leaked line from Git and moving on | Rotate the secret; history, forks and caches still contain it. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the cloud bill that doubled](17b-story-lab-cloud-bill.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Key Vault stores secrets (strings), keys (crypto) and certificates, all versioned.

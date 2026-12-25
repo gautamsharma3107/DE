@@ -216,6 +216,10 @@ features = daily.withColumn("orders_30d", F.sum("n").over(w))
 | Computing features with today's snapshot for old labels | Store feature history by date. |
 | No documentation of feature definitions | Write each feature's definition, window and source. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the churn model that was too good](15b-story-lab-churn-model.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Features: counts, sums, ratios, recency, categorical encodings, embeddings.

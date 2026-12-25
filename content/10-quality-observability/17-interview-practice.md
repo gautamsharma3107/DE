@@ -302,6 +302,10 @@ Use STAR with numbers. Example: "**Situation:** our sales dashboard had two or t
 | Forgetting freshness | Mention it first; it's the most common silent failure. |
 | No example | Describe one real or project incident and the check it led to. |
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the silent failure](16b-story-lab-silent-failure.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - DQ dimensions + observability pillars are the vocabulary.

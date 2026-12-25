@@ -309,6 +309,10 @@ Use **STAR** (Situation, Task, Action, Result) and the project from lesson 17 if
 - [ ] Describe the lesson 17 project using the interview script.
 - [ ] Translate between Fabric, ADF and Airflow vocabulary without hesitating.
 
+<!-- story-lab-link -->
+!!! example "Practise it live"
+    Try this section's ideas on real (made-up) data in **[Story lab: the night the orders pipeline broke](17b-story-lab-night-shift.html)**: 10 graded missions with live SQL, hints, solutions and the exact result you should get.
+
 ## Recap
 
 - Use a fixed structure: clarify → ingest → transform → orchestrate → operate.
