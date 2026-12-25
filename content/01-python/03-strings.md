@@ -14,6 +14,13 @@ A **string** (`str`) is text. In data engineering you clean strings all day: tri
     **Analogy:** a string is a row of numbered Scrabble tiles glued to a board. You can read any tile or photocopy a section, but to "change" it you lay out a fresh row.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 4: \"Cappuccino\", \"cappuccino \" and \"CAPPUCCINO\""
+    Meera's top-items chart shows **three** different cappuccinos. The tills were typed in by hand at different cafés, so the same item arrives as `"Cappuccino"`, `" cappuccino "` and `"CAPPUCCINO"`. To Python those are three different strings.
+
+    Priya calls this the most common bug in data engineering: **dirty text**. Today you learn the string tools that clean it: `strip`, `lower`, `title`, `replace`, `split` and slicing.
+<!-- /story -->
+
 ## Creating strings
 
 ```python
@@ -403,6 +410,100 @@ def length_of_last_word(s: str) -> int:
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: One cappuccino, not three <span class="tag easy">Easy</span>
+
+Write `clean_item(name)` that trims spaces and returns the name in Title Case, so `" cappuccino "`, `"CAPPUCCINO"` and `"Cappuccino"` all become `"Cappuccino"`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+String methods return a **new** string, so you can chain them: `name.strip().title()`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def clean_item(name: str) -> str:
+    return name.strip().title()
+
+assert {clean_item(n) for n in [" cappuccino ", "CAPPUCCINO", "Cappuccino"]} == {"Cappuccino"}
+assert clean_item("  iced  latte") == "Iced  Latte"   # note: inner double space survives
+```
+
+The last line shows a limit: `strip` only cleans the ends. Mission 3 fixes inner spaces.
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Pull apart a till line <span class="tag medium">Medium</span>
+
+A till line looks like `"BLR-07|2026-12-24 08:15|Cappuccino|2"`. Write `parse_line(line)` that returns a tuple `(city, store_no, date, item, qty)` like `("BLR", 7, "2026-12-24", "Cappuccino", 2)`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`line.split("|")` gives 4 pieces. Then split the store code on `"-"`, and the timestamp on `" "`. `int("07")` is `7`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def parse_line(line: str) -> tuple:
+    store, ts, item, qty = line.split("|")
+    city, num = store.split("-")
+    date = ts.split(" ")[0]          # or ts[:10]
+    return city, int(num), date, item, int(qty)
+
+assert parse_line("BLR-07|2026-12-24 08:15|Cappuccino|2") == ("BLR", 7, "2026-12-24", "Cappuccino", 2)
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: The item-name normaliser <span class="tag hard">Hard</span>
+
+Real till names are worse: `"  iced   LATTE (large) "`, `"Iced-Latte (LARGE)"`. Write `normalise(name)` that:
+
+1. lower-cases,
+2. turns `-` into a space,
+3. removes anything in round brackets (assume at most one pair),
+4. collapses repeated spaces into one and trims the ends,
+5. returns Title Case.
+
+Both examples must give `"Iced Latte"`.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+For brackets, find the positions with `.find("(")` and `.find(")")` and slice them out. To collapse spaces, `" ".join(text.split())` works because `split()` with no argument splits on any run of whitespace.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+def normalise(name: str) -> str:
+    text = name.lower().replace("-", " ")
+    start, end = text.find("("), text.find(")")
+    if start != -1 and end != -1:
+        text = text[:start] + text[end + 1:]
+    return " ".join(text.split()).title()
+
+assert normalise("  iced   LATTE (large) ") == "Iced Latte"
+assert normalise("Iced-Latte (LARGE)") == "Iced Latte"
+assert normalise("Filter Coffee") == "Filter Coffee"
+```
+
+The `" ".join(text.split())` trick is worth memorising: it fixes leading, trailing and repeated spaces in one go.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 

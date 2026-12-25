@@ -12,6 +12,13 @@ time: 45 min
     **Analogy:** a list is a shopping list on a whiteboard: you add, cross out and reorder. A tuple is a printed receipt: you can read it, but you can't edit it.
 
 
+<!-- story -->
+!!! example "☕ Bean & Byte, day 5: a day of orders in one variable"
+    One order is easy. But the Bandra café made 312 orders yesterday, and you need them **all** in one place, in the order they happened, so you can count them, sort them and find the biggest.
+
+    That's what a **list** is for. And when Priya says "a store's location `(19.06, 72.83)` should never change by accident", that's a **tuple**. Today you learn both, plus slicing, sorting and the copy trap that bites every beginner.
+<!-- /story -->
+
 ## Lists: an ordered, changeable collection
 
 A **list** holds many values in order. Think of a column of values or a batch of records.
@@ -423,6 +430,95 @@ print(hash(t))
 ```
 </details>
 </div>
+
+<!-- missions -->
+## Mission practice: Bean & Byte
+
+Three graded missions from your job at Bean & Byte: 🟢 easy, 🟡 medium, 🔴 hard. Write your own code first, open the hint if you're stuck, and open the solution last.
+
+<div class="q" markdown="1">
+#### 🟢 Mission 1: Morning rush stats <span class="tag easy">Easy</span>
+
+`bills = [180, 240, 90, 410, 180, 75]` are the first six bills of the day. Compute `count`, `total`, `biggest` and `average` (rounded to 2 decimals).
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`len`, `sum` and `max` all work on lists. Average = total / count.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+bills = [180, 240, 90, 410, 180, 75]
+count, total, biggest = len(bills), sum(bills), max(bills)
+average = round(total / count, 2)
+print(count, total, biggest, average)
+assert (count, total, biggest, average) == (6, 1175, 410, 195.83)
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🟡 Mission 2: Top 3 bills, without touching the original <span class="tag medium">Medium</span>
+
+Using the same `bills`, build `top3` (the three biggest, largest first) and `last2` (the last two bills of the list as they arrived). The original list must **not** change order.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`sorted(bills, reverse=True)` returns a **new** sorted list; `bills.sort()` would change the original. Then slice: `[:3]` and `[-2:]`.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+bills = [180, 240, 90, 410, 180, 75]
+top3 = sorted(bills, reverse=True)[:3]
+last2 = bills[-2:]
+assert top3 == [410, 240, 180]
+assert last2 == [180, 75]
+assert bills == [180, 240, 90, 410, 180, 75]   # untouched
+```
+</details>
+</div>
+
+<div class="q" markdown="1">
+#### 🔴 Mission 3: The shared-list bug <span class="tag hard">Hard</span>
+
+A teammate wrote this to make a daily sales grid for 3 stores × 4 time slots, then recorded ₹500 for store 0, slot 1:
+
+```text
+grid = [[0] * 4] * 3
+grid[0][1] = 500
+print(grid)   # [[0, 500, 0, 0], [0, 500, 0, 0], [0, 500, 0, 0]]  ← all three changed!
+```
+
+Explain why every row changed, then build `grid` correctly so only store 0 gets 500.
+
+<details class="hint" markdown="1"><summary>Hint</summary>
+
+`[row] * 3` copies the **reference** three times, so all three "rows" are one and the same list object. Build a fresh inner list on each loop instead.
+
+</details>
+
+<details class="solution" markdown="1"><summary>Show solution</summary>
+
+```python
+grid = [[0] * 4 for _ in range(3)]   # a NEW inner list each time
+grid[0][1] = 500
+print(grid)
+assert grid == [[0, 500, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+
+bad = [[0] * 4] * 3
+assert bad[0] is bad[1]              # proof: the same object three times
+assert grid[0] is not grid[1]
+```
+
+`[0] * 4` on its own is fine, because ints can't be changed in place. The problem only appears when the repeated thing is itself a mutable list.
+</details>
+</div>
+<!-- /missions -->
 
 ## Recap
 
