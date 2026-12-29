@@ -5,6 +5,7 @@ VS Code, Databricks and Fabric without needing any file from this repo.
 """
 
 COMMON = r'''
+import builtins as _builtins
 import ast as _ast, base64 as _b64, contextlib as _ctx, copy as _copy, io as _io, json as _json, sys as _sys
 
 try:
@@ -50,12 +51,27 @@ def _is_check_cell(src):
     return any(line.strip().startswith(("check_answer(", "check_sql(")) for line in (src or "").splitlines())
 
 
+def _rec_input(prompt=""):
+    """input() that remembers what you typed, so the check can replay it."""
+    if _IP is not None and _IP.user_ns.get("_FAKE_INPUT") is not None:
+        if len(_CUR.get("inputs", [])) >= 20:
+            raise EOFError("no more test input")
+        print(prompt, end="")
+        v = str(_IP.user_ns["_FAKE_INPUT"])
+    else:
+        v = _CUR.get("real_input", _builtins.input)(prompt)
+    _CUR.setdefault("inputs", []).append(v)
+    return v
+
+
 def _pre(info):
     src = getattr(info, "raw_cell", "") or ""
     _CUR.clear()
     if _is_check_cell(src):
         return
-    _CUR.update(src=src, snap=_snapshot(_IP.user_ns), tee=_Tee(_sys.stdout), old=_sys.stdout)
+    _CUR.update(src=src, snap=_snapshot(_IP.user_ns), tee=_Tee(_sys.stdout), old=_sys.stdout,
+                real_input=_builtins.input, inputs=[])
+    _builtins.input = _rec_input
     _sys.stdout = _CUR["tee"]
 
 
@@ -63,8 +79,9 @@ def _post(result):
     if not _CUR:
         return
     _sys.stdout = _CUR["old"]
+    _builtins.input = _CUR["real_input"]
     _LAST.update(src=_CUR["src"], out="".join(_CUR["tee"].parts), snap=_CUR["snap"],
-                 value=getattr(result, "result", None))
+                 value=getattr(result, "result", None), inputs=list(_CUR["inputs"]))
 
 
 if _IP is not None and not getattr(_IP, "_de_hooks", False):
@@ -92,6 +109,17 @@ def _rows(x):
     if type(x).__name__ == "DataFrame" and hasattr(x, "itertuples"):
         return list(x.columns), [tuple(_round(c) for c in r) for r in x.itertuples(index=False)]
     return None
+
+
+def _plain(v):
+    """Data we can compare (not apps, clients, responses or other objects)."""
+    if v is None or isinstance(v, (int, float, str, bool, bytes)):
+        return True
+    if isinstance(v, (list, tuple, set, frozenset)):
+        return all(_plain(x) for x in list(v)[:200])
+    if isinstance(v, dict):
+        return all(_plain(k) and _plain(x) for k, x in list(v.items())[:200])
+    return _rows(v) is not None
 
 
 def _norm(v):
@@ -128,7 +156,25 @@ def _same(mine, want, ordered=False):
 
 
 def _run_capture(code, ns):
-    """Run code in ns, return (stdout, value of the last expression)."""
+    """Run code in ns, return (stdout, value of the last expression).
+
+    input() calls get the same answers you typed when you ran your own cell."""
+    feed = iter(_LAST.get("inputs") or [])
+
+    def _replay(prompt=""):
+        try:
+            return next(feed)
+        except StopIteration:
+            raise EOFError("the solution asked for more input than you typed") from None
+
+    old_input, _builtins.input = _builtins.input, _replay
+    try:
+        return _run_capture_inner(code, ns)
+    finally:
+        _builtins.input = old_input
+
+
+def _run_capture_inner(code, ns):
     tree = _ast.parse(code)
     last = None
     if tree.body and isinstance(tree.body[-1], _ast.Expr):
@@ -214,11 +260,16 @@ def check_answer(n, show=False):
                 except AssertionError:
                     print("🤔 Not yet. This test failed:\n    " + a)
                     return
+            keep = [k for k in q.get("keep", []) if k in ns and _plain(ns[k])]
             box = dict(_LAST["snap"] or ns)
-            _run_capture(sol, box)
-            for name in q.get("keep", []):
+            try:
+                if keep:
+                    _run_capture(sol, box)
+            except Exception:
+                keep = []
+            for name in keep:
                 v = box.get(name)
-                if callable(v) or type(v).__name__ in ("module", "type") or name not in ns:
+                if not _plain(v) or name not in ns:
                     continue
                 why = _same(ns[name], v, q.get("ordered", False))
                 if why:
@@ -260,6 +311,8 @@ def check_answer(n, show=False):
                 if name not in ns:
                     why = f"your code didn't create `{name}`"
                     break
+                if not _plain(box.get(name)):
+                    continue
                 why = _same(ns[name], box.get(name), q.get("ordered", False))
                 if why:
                     why = f"`{name}`: {why}"
@@ -299,9 +352,31 @@ def _statements(script):
     return out
 
 
-def _fresh_db():
+def _udfs(con):
+    """A few MySQL functions that LeetCode answers use, so they also run on SQLite."""
+    import datetime as _dt
+
+    def _d(x):
+        return _dt.date.fromisoformat(str(x)[:10])
+
+    def _date_format(d, fmt):
+        if d is None:
+            return None
+        return _dt.datetime.fromisoformat(str(d)).strftime(fmt.replace("%i", "%M"))
+
+    con.create_function("CONCAT", -1, lambda *a: None if any(x is None for x in a) else "".join(str(x) for x in a))
+    con.create_function("DATEDIFF", 2, lambda a, b: None if a is None or b is None else (_d(a) - _d(b)).days)
+    con.create_function("DATE_FORMAT", 2, _date_format)
+    con.create_function("LEFT", 2, lambda s, n: None if s is None else str(s)[: int(n)])
+    con.create_function("RIGHT", 2, lambda s, n: None if s is None else (str(s)[-int(n):] if int(n) else ""))
+    con.create_function("IF", 3, lambda c, a, b: a if c else b)
+
+
+def _fresh_db(extra=None):
+    """The practice database, or only a question's own sample tables when it has them."""
     con = _sqlite3.connect(":memory:")
-    con.executescript(_b64.b64decode(_DB).decode())
+    _udfs(con)
+    con.executescript(_b64.b64decode(extra).decode() if extra else _b64.b64decode(_DB).decode())
     return con
 
 
@@ -372,11 +447,11 @@ def check_sql(n, query, show=False):
         print("✍️  Write your query between the triple quotes, then run this cell.")
         return
     try:
-        mine, _ = _exec(_fresh_db(), query)
+        mine, _ = _exec(_fresh_db(q.get("extra")), query)
     except Exception as e:
         print(f"❌ SQL error: {e}")
         return
-    want, _ = _exec(_fresh_db(), _b64.b64decode(q["sql"]).decode())
+    want, _ = _exec(_fresh_db(q.get("extra")), _b64.b64decode(q["sql"]).decode())
     mine, want = mine or ([], []), want or ([], [])
     a = ["\u0001".join(_sql_cell(c) for c in r) for r in mine[1]]
     b = ["\u0001".join(_sql_cell(c) for c in r) for r in want[1]]

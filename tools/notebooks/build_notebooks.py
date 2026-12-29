@@ -36,6 +36,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fuzz  # noqa: E402
 import helpers_src  # noqa: E402
+import leetcode_data as lc  # noqa: E402
 import quizzes as quizmod  # noqa: E402
 
 REPO = "gautamsharma3107/DE"
@@ -53,7 +54,8 @@ PIP_NAMES = {"fastapi": "fastapi", "httpx": "httpx", "pydantic": "pydantic", "uv
              "pyarrow": "pyarrow", "yaml": "pyyaml", "dotenv": "python-dotenv", "aiohttp": "aiohttp",
              "jwt": "pyjwt", "multipart": "python-multipart", "sqlalchemy": "sqlalchemy",
              "polars": "polars", "duckdb": "duckdb", "numpy": "numpy", "pandas": "pandas",
-             "zoneinfo": None, "tzdata": "tzdata", "openpyxl": "openpyxl"}
+             "zoneinfo": None, "tzdata": "tzdata", "openpyxl": "openpyxl", "pwdlib": "pwdlib[argon2]",
+             "pydantic_settings": "pydantic-settings", "sqlmodel": "sqlmodel", "email_validator": "email-validator", "starlette": "starlette"}
 
 
 # --------------------------------------------------------------------------- parsing
@@ -380,21 +382,29 @@ class Builder:
         sol_sql += [b[2] for b in blocks(sol_inner.split("\n")) if b[0] == "fence" and b[1] == "sql"]
         sol_py = [b[2] for b in blocks(sol_inner.split("\n")) if b[0] == "fence" and b[1] in ("python", "py")]
         sql_q = starter is not None or (sol_sql and not sol_py and self.kind != "python")
+        slug_m = re.search(r"leetcode\.com/problems/([a-z0-9-]+)", inner)
+        lslug = slug_m.group(1) if slug_m and slug_m.group(1) in lc.D else None
         if sql_q and sol_sql:
             self.uses_sql = True
             ordered = 'data-ordered="1"' in sp_attrs or top_level_order_by(sol_sql[-1])
             self.qs[str(n)] = {"sql": b64(sol_sql[-1]), "ordered": bool(ordered)}
+            if lslug and lc.tables_used(lslug, sol_sql[-1]):
+                self.qs[str(n)]["extra"] = b64(lc.sql_script(lslug))
+                parts.append("This question uses its own small tables (LeetCode's columns, our own rows). "
+                             "Your query in the cell below runs on them:\n\n" + lc.preview_md(lslug))
             parts.append("*Write your query in the cell below and run it: it shows your result and checks it.*")
             self.text("\n\n".join(p for p in parts if p.strip()))
             self.code(f'check_sql({n}, """\n{triple(starter or "SELECT ")}\n""")', "answer-sql", q=n,
                       solution=sol_sql[-1])
-        elif sol_py and self.kind in ("python", "pyspark"):
+        elif sol_py and self.kind in ("python", "pyspark") and grading_plan("\n\n".join(sol_py), inner)["mode"] != "none":
             code = sol_py[-1] if len(sol_py) == 1 else "\n\n".join(sol_py)
             info = grading_plan(code, inner)
             info["code"] = b64(code)
             self.qs[str(n)] = info
             parts.append(self.check_note(info))
             self.text("\n\n".join(p for p in parts if p.strip()))
+            if lslug and self.kind == "pyspark" and lc.tables_used(lslug, code, sql=False):
+                self.code(lc.spark_code(lslug), "data")
             self.code("# ✍️ Your code here\n", "answer", q=n, solution=code)
             self.code(f"check_answer({n})", "check", q=n)
         else:
@@ -411,11 +421,14 @@ class Builder:
             extra = f" Use the same names as the question: {names}." if names else ""
             return f"*Write your code in the first cell, run it, then run the check under it. The check runs the tests from the model solution against your code.{extra}*"
         if info["mode"] == "func":
-            fns = " and ".join(f"`{k}({v})`" for k, v in info["sigs"].items())
+            fns = " (or ".join(f"`{k}({v})`" for k, v in info["sigs"].items()) + ")" * (len(info["sigs"]) - 1)
             return (f"*Write {fns} in the first cell (same name), run it, then run the check under it. "
                     "The check calls your function with 25 test inputs and compares the results with the model solution.*")
         if info["mode"] == "stdout":
-            return "*Write your code in the first cell and run it (print your result), then run the check under it. The check compares what your cell printed with the expected output.*"
+            extra = (" Your code reads its input with `input()`: type the values when asked, and the check feeds the same values to the model solution."
+                     if info.get("stdin") else "")
+            return ("*Write your code in the first cell and run it (print your result), then run the check under it. "
+                    f"The check compares what your cell printed with the expected output.{extra}*")
         if info["mode"] == "value":
             return "*Write your code in the first cell so that its **last line** is your result (like the solution), run it, then run the check under it.*"
         names = ", ".join(f"`{x}`" for x in info.get("names", []))
@@ -468,7 +481,7 @@ def grading_plan(code, question=""):
         sigs = {s.name: ast.unparse(s.args) for s in tree.body if isinstance(s, ast.FunctionDef) and s.name in tests}
         return {"mode": "func", "tests": tests, "sigs": sigs}
     if re.search(r"\bprint\(|\.show\(", code):
-        return {"mode": "stdout"}
+        return {"mode": "stdout", "stdin": bool(re.search(r"\binput\(", code))}
     if tree.body and isinstance(tree.body[-1], ast.Expr):
         return {"mode": "value", "ordered": ordered}
     plain = [x for x in assigned if not x[0].isupper()]
@@ -522,6 +535,10 @@ def build_lesson(path, quizzes, run=True, images=True, browser=None):
             if c is not None and c.cell_type == "code":
                 for m in re.finditer(r"^\s*(?:from|import)\s+([a-zA-Z_]\w*)", c.source, re.M):
                     b.imports.add(m.group(1))
+    if any("EmailStr" in c.source for c in b.cells if c is not None and c.cell_type == "code"):
+        b.imports.add("email_validator")
+    if "fastapi" in b.imports:
+        b.imports.add("httpx")          # fastapi.testclient needs it
     b.cells[setup_idx] = setup_cell(b)
     nb = new_notebook(cells=b.cells)
     nb.metadata = {"kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"},
@@ -619,8 +636,13 @@ def main():
         browser = pw.chromium.launch(executable_path="/opt/pw-browsers/chromium")
     report = []
     for path in lesson_paths(args.lessons):
-        print(f"• {path.parent.name}/{path.stem}")
-        nb, b = build_lesson(path, quizzes, run=not args.no_run, images=not args.no_images, browser=browser)
+        print(f"• {path.parent.name}/{path.stem}", flush=True)
+        try:
+            nb, b = build_lesson(path, quizzes, run=not args.no_run, images=not args.no_images, browser=browser)
+        except Exception as e:  # keep going; the summary lists failures
+            print(f"   ✗ FAILED: {type(e).__name__}: {str(e)[:300]}", flush=True)
+            report.append((path.stem, {"failed": str(e)[:200]}))
+            continue
         dest = OUT / path.parent.name / (path.stem + ".ipynb")
         dest.parent.mkdir(parents=True, exist_ok=True)
         for c in nb.cells:
@@ -632,6 +654,8 @@ def main():
         browser.close()
         pw.stop()
     write_index()
+    failed = [r for r in report if "failed" in r[1]]
+    print(f"\nBuilt {len(report) - len(failed)} notebooks, {len(failed)} failed: {[f[0] for f in failed]}")
 
 
 SECTION_TITLES = {"01-python": "Python + DSA", "02-sql": "SQL", "03-pyspark": "PySpark + DataFrames"}

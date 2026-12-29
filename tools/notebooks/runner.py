@@ -13,9 +13,10 @@ import re
 import sys
 
 from nbclient import NotebookClient
-from nbformat.v4 import new_markdown_cell
+from nbformat.v4 import new_code_cell, new_markdown_cell
 
 LONG_RUNNING = re.compile(r"uvicorn\.run\(|while True:|app\.run\(|serve_forever|time\.sleep\(\s*[1-9]\d")
+NETWORK = re.compile(r"ConnectError|ConnectionError|ProxyError|URLError|Max retries|gaierror|NameResolution|ConnectTimeout")
 STDIN = re.compile(r"\binput\(")
 ASYNC_RUN = re.compile(r"^asyncio\.run\((.*)\)\s*$", re.M)
 
@@ -61,25 +62,34 @@ def finalize(nb, b, root):
             c.source = ASYNC_RUN.sub(r"await \1  # in a notebook, use await instead of asyncio.run(...)", c.source)
         if LONG_RUNNING.search(c.source):
             nb.cells[i] = _as_text(c, "it starts a server or runs for a long time, so run it as a script instead.")
+    import tempfile
+    workdir = tempfile.mkdtemp(prefix=f"nb-{b.slug}-")   # lesson code may write files: keep them out of the repo
     for _pass in range(4):
         run = copy.deepcopy(nb)
         for c in run.cells:
             r = role(c)
             if r in ("answer", "answer-free"):
-                c.source = c.metadata["de"].get("solution") or "pass"
+                c.source = _without_asserts(c.metadata["de"].get("solution") or "pass")
             elif r == "answer-sql":
                 q = c.metadata["de"]["q"]
                 sol = c.metadata["de"]["solution"].replace("\\", "\\\\").replace('"""', '\\"\\"\\"')
                 c.source = f'check_sql({q}, """\n{sol}\n""")'
-            if r and STDIN.search(c.source):
-                c.source = "import builtins as _bi\n_bi.input = lambda p='': (print(p, end=''), '3')[1]\n" + c.source
-        client = NotebookClient(run, timeout=180, kernel_name="python3", allow_errors=True,
-                                interrupt_on_timeout=True, resources={"metadata": {"path": str(root)}})
+        # answer input() calls with "3" while testing (the helpers' input() reads _FAKE_INPUT)
+        k = next(i for i, c in enumerate(run.cells) if role(c) == "setup")
+        limit = "import resource; resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))\n" if b.kind == "python" else ""
+        fake = new_code_cell(limit + "_FAKE_INPUT = '3'")
+        fake.metadata["de"] = {"role": "fake"}
+        run.cells.insert(k + 1, fake)
+        client = NotebookClient(run, timeout=60, kernel_name="python3", allow_errors=True,
+                                interrupt_on_timeout=True, resources={"metadata": {"path": workdir}})
         client.execute()
+        run.cells.pop(k + 1)
         changed = False
         for i, (c, rc) in enumerate(zip(nb.cells, run.cells)):
             r = role(c)
-            if r == "example" and _error(rc) and not STDIN.search(c.source):
+            if r == "example" and _error(rc) and NETWORK.search(_error(rc)):
+                c.metadata["de"]["role"] = "example-online"     # works with internet (Colab etc.), not in the build sandbox
+            elif r == "example" and _error(rc) and not STDIN.search(c.source):
                 nb.cells[i] = _as_text(c, f"running it here raises `{_error(rc)}`. Copy it into a new cell to try it.")
                 changed = True
             elif r == "setup" and _error(rc):
@@ -106,7 +116,7 @@ def finalize(nb, b, root):
         if c.cell_type != "code":
             continue
         r = role(c)
-        if r in ("example", "example-sql", "setup") and not STDIN.search(c.source):
+        if r in ("example", "example-sql", "setup", "data") and not STDIN.search(c.source):
             outs = [o for o in rc.get("outputs", []) if not (o.get("output_type") == "stream" and o.get("name") == "stderr")]
             c.outputs = outs
         else:
@@ -117,6 +127,21 @@ def finalize(nb, b, root):
         stats["sql_checks"] += r == "answer-sql"
     stats["shown_as_text"] = sum(1 for c in nb.cells if role(c) == "shown")
     b.stats = stats
+
+
+def _without_asserts(code):
+    """The model solution as a learner would write it: without the tests at the end."""
+    import ast
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return code
+    lines = code.split("\n")
+    for st in reversed(tree.body):
+        if isinstance(st, ast.Assert):
+            del lines[st.lineno - 1: st.end_lineno]
+    out = "\n".join(lines).strip()
+    return out or "pass"
 
 
 def _replace_note(nb, i, new):
