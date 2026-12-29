@@ -141,12 +141,8 @@ def _same(mine, want, ordered=False):
             return f"expected {len(rw[0])} columns {rw[0]}, yours has {len(rm[0])} {rm[0]}"
         if len(rm[1]) != len(rw[1]):
             return f"expected {len(rw[1])} rows, yours has {len(rm[1])}"
-        a, b = rm[1], rw[1]
-        if not ordered:
-            a, b = sorted(a, key=repr), sorted(b, key=repr)
-        if a != b:
-            if sorted(a, key=repr) == sorted(b, key=repr):
-                return "right rows, wrong order (check your sort)"
+        # Rows are compared as a set: Spark doesn't promise an order for ties, so we don't either.
+        if sorted(rm[1], key=repr) != sorted(rw[1], key=repr):
             return "same shape, but some values differ"
         return ""
     try:

@@ -236,6 +236,34 @@ D = {
     ],
 }
 
+# HackerRank SQL questions (same idea: their columns, our own rows)
+_STATION = ("STATION", "station", "ID int, CITY string, STATE string, LAT_N double, LONG_W double",
+            [(1, "Pune", "MH", 18.52, 73.85), (2, "Agra", "UP", 27.17, 78.0), (3, "Ooty", "TN", 11.41, 76.69),
+             (4, "Indore", "MP", 22.71, 75.85), (5, "Pune", "MH", 18.5, 73.9), (6, "Udaipur", "RJ", 24.58, 73.71),
+             (7, "Erode", "TN", 11.34, 77.71), (8, "Thiruvananthapuram", "KL", 8.52, 76.93), (9, "Agra", "UP", 27.2, 78.1),
+             (10, "Kota", "RJ", 25.21, 75.86)])
+_CITY = ("CITY", "city", "ID int, NAME string, COUNTRYCODE string, DISTRICT string, POPULATION int",
+         [(1661, "Sayama", "JPN", "Saitama", 162472), (3878, "Scottsdale", "USA", "Arizona", 202705),
+          (3965, "Corona", "USA", "California", 124966), (3973, "Concord", "USA", "California", 121780),
+          (3977, "Cedar Rapids", "USA", "Iowa", 120758), (4054, "Fairfield", "USA", "California", 92256),
+          (1024, "Pune", "IND", "Maharashtra", 3124458), (3982, "Coral Springs", "USA", "Florida", 117549)])
+D.update({
+    "select-all-sql": [_CITY],
+    "revising-the-select-query": [_CITY],
+    "weather-observation-station-1": [_STATION],
+    "weather-observation-station-4": [_STATION],
+    "weather-observation-station-5": [_STATION],
+    "weather-observation-station-6": [_STATION],
+    "more-than-75-marks": [
+        ("STUDENTS", "students", "ID int, Name string, Marks int",
+         [(1, "Ashley", 81), (2, "Samantha", 75), (3, "Julia", 76), (4, "Belvet", 84), (5, "Ravi", 90), (6, "Kabir", 92)]),
+    ],
+    "what-type-of-triangle": [
+        ("TRIANGLES", "triangles", "A int, B int, C int",
+         [(20, 20, 23), (20, 20, 20), (20, 21, 22), (13, 14, 30), (5, 5, 9), (3, 4, 5)]),
+    ],
+})
+
 SQL_TYPES = {"int": "INTEGER", "bigint": "INTEGER", "double": "REAL", "string": "TEXT", "date": "DATE"}
 
 
@@ -296,8 +324,9 @@ def tables_used(slug, code, sql=True):
     if sql:
         code = re.sub(r"--[^\n]*", "", code)
     for table, var, _s, _r in D.get(slug, []):
-        name = table if sql else var
-        flags = re.I if sql else 0
-        if re.search(rf"\b{re.escape(name)}\b", code, flags):
+        if sql:
+            if re.search(rf"\b(?:FROM|JOIN)\s+{re.escape(table)}\b", code, re.I):
+                return True
+        elif re.search(rf"\b{re.escape(var)}\b", code):
             return True
     return False

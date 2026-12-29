@@ -17,6 +17,9 @@ from nbformat.v4 import new_code_cell, new_markdown_cell
 
 LONG_RUNNING = re.compile(r"uvicorn\.run\(|while True:|app\.run\(|serve_forever|time\.sleep\(\s*[1-9]\d")
 NETWORK = re.compile(r"ConnectError|ConnectionError|ProxyError|URLError|Max retries|gaierror|NameResolution|ConnectTimeout")
+PLATFORM = re.compile(r"notebookutils|mssparkutils|dbutils|DeltaTable|delta\.tables|format\([\"']delta|\.saveAsTable|"
+                      r"PATH_NOT_FOUND|Files/|Tables/|abfss://|onelake|SparkClassNotFound|ClassNotFoundException|"
+                      r"DATA_SOURCE_NOT_FOUND|TABLE_OR_VIEW_NOT_FOUND|%%sql|display\(")
 STDIN = re.compile(r"\binput\(")
 ASYNC_RUN = re.compile(r"^asyncio\.run\((.*)\)\s*$", re.M)
 
@@ -64,6 +67,7 @@ def finalize(nb, b, root):
             nb.cells[i] = _as_text(c, "it starts a server or runs for a long time, so run it as a script instead.")
     import tempfile
     workdir = tempfile.mkdtemp(prefix=f"nb-{b.slug}-")   # lesson code may write files: keep them out of the repo
+    platform_notes = []
     for _pass in range(4):
         run = copy.deepcopy(nb)
         for c in run.cells:
@@ -87,7 +91,14 @@ def finalize(nb, b, root):
         changed = False
         for i, (c, rc) in enumerate(zip(nb.cells, run.cells)):
             r = role(c)
-            if r == "example" and _error(rc) and NETWORK.search(_error(rc)):
+            if r == "example" and _error(rc) and b.kind == "pyspark" and PLATFORM.search(_error(rc) + c.source):
+                c.metadata["de"]["role"] = "example-platform"   # needs a Lakehouse / Delta / notebookutils
+                note = new_markdown_cell("*▶ The cell above runs in Fabric or Databricks (it needs a Lakehouse, Delta "
+                                         "or the platform's tools), so it has no saved output here.*")
+                note.metadata["de"] = {"role": "platform-note"}
+                platform_notes.append((c, note))
+                changed = True
+            elif r == "example" and _error(rc) and NETWORK.search(_error(rc)):
                 c.metadata["de"]["role"] = "example-online"     # works with internet (Colab etc.), not in the build sandbox
             elif r == "example" and _error(rc) and not STDIN.search(c.source):
                 nb.cells[i] = _as_text(c, f"running it here raises `{_error(rc)}`. Copy it into a new cell to try it.")
@@ -108,6 +119,9 @@ def finalize(nb, b, root):
                 _replace_note(nb, i, "*Write your query in the cell below and compare your result with the solution.*")
                 stats["checks_dropped"] += 1
                 changed = True
+        for cell, note in platform_notes:
+            nb.cells.insert(nb.cells.index(cell) + 1, note)
+        platform_notes.clear()
         nb.cells = [c for c in nb.cells if c is not None]
         if not changed:
             break

@@ -382,7 +382,7 @@ class Builder:
         sol_sql += [b[2] for b in blocks(sol_inner.split("\n")) if b[0] == "fence" and b[1] == "sql"]
         sol_py = [b[2] for b in blocks(sol_inner.split("\n")) if b[0] == "fence" and b[1] in ("python", "py")]
         sql_q = starter is not None or (sol_sql and not sol_py and self.kind != "python")
-        slug_m = re.search(r"leetcode\.com/problems/([a-z0-9-]+)", inner)
+        slug_m = re.search(r"(?:leetcode\.com/problems|hackerrank\.com/challenges)/([a-z0-9-]+)", inner)
         lslug = slug_m.group(1) if slug_m and slug_m.group(1) in lc.D else None
         if sql_q and sol_sql:
             self.uses_sql = True
@@ -390,7 +390,7 @@ class Builder:
             self.qs[str(n)] = {"sql": b64(sol_sql[-1]), "ordered": bool(ordered)}
             if lslug and lc.tables_used(lslug, sol_sql[-1]):
                 self.qs[str(n)]["extra"] = b64(lc.sql_script(lslug))
-                parts.append("This question uses its own small tables (LeetCode's columns, our own rows). "
+                parts.append("This question uses its own small tables (the puzzle's columns, our own rows). "
                              "Your query in the cell below runs on them:\n\n" + lc.preview_md(lslug))
             parts.append("*Write your query in the cell below and run it: it shows your result and checks it.*")
             self.text("\n\n".join(p for p in parts if p.strip()))
@@ -518,6 +518,8 @@ def build_lesson(path, quizzes, run=True, images=True, browser=None):
     setup_idx = len(b.cells)
     b.cells.append(None)          # setup cell is filled in at the end
     body = re.sub(r"^\s*#\s+(.+)$", lambda m: "# " + m.group(1), body.strip("\n"), count=1, flags=re.M)
+    if kind == "pyspark":
+        body = pyspark_reorder(body, slug)
     b.run(body)
     qs = quizzes.get(section, {}).get(slug, [])
     if qs:
@@ -549,6 +551,36 @@ def build_lesson(path, quizzes, run=True, images=True, browser=None):
         import runner
         runner.finalize(nb, b, ROOT)
     return nb, b
+
+
+LESSON7 = ROOT / "content" / "03-pyspark" / "07-core-transformations.md"
+
+
+def pyspark_reorder(body, slug):
+    """Make each PySpark notebook run top to bottom on its own.
+
+    * Lessons 8-13 use the customers/orders sample DataFrames made in lesson 7: add them at the top.
+    * The ShopKart setup sits under "Graded practice", but "Spark SQL side by side" above it already
+      needs those tables: move the setup to the start of that block.
+    """
+    m = re.search(r'<details class="hint"[^>]*><summary>Setup: the ShopKart tables.*?</details>', body, re.S)
+    if m and "<!-- az-practice -->" in body:
+        block = m.group(0)
+        body = body.replace(block, "")
+        body = body.replace("<!-- az-practice -->", "<!-- az-practice -->\n\n" + block + "\n", 1)
+    code_before_practice = body.split("<!-- az-practice -->")[0]
+    uses = re.search(r"\b(orders|customers)\.", code_before_practice)
+    defines = re.search(r"^\s*(orders|customers)\s*=", code_before_practice, re.M)
+    if slug != "07-core-transformations" and uses and (not defines or defines.start() > uses.start()):
+        sample = re.search(r"## Sample data for the next few lessons.*?```python\n(.*?)```", LESSON7.read_text(encoding="utf-8"), re.S)
+        if sample:
+            lines = body.split("\n")
+            h1 = next(i for i, l in enumerate(lines) if l.startswith("# "))
+            # after the H1 paragraph and its tip box would be nicer, but right after the title keeps it simple
+            lines.insert(h1 + 1, "\n**⚙️ Sample data from lesson 7** (the `customers` and `orders` DataFrames this lesson uses). "
+                         "Run it once.\n\n```python\n" + sample.group(1).rstrip() + "\n```\n")
+            body = "\n".join(lines)
+    return body
 
 
 def setup_cell(b):
